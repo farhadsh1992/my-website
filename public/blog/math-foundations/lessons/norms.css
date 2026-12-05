@@ -1,0 +1,58 @@
+/* Vector and matrix norms lesson — embedded in the math-foundations page, page palette (light only). */
+.norms-lesson {
+  --paper: #fffef9;
+  --panel: #eff3f7;
+  --ink: #17202b;
+  --muted: #404b59;
+  --rule: #cbd0d7;
+  --grid: #e1e6ed;
+  --accent: #163357;
+  --l1: #bf6d22;
+  --l2: #3f74b8;
+  color: var(--ink);
+  container-type: inline-size;
+}
+.norms-lesson *, .norms-lesson *::before, .norms-lesson *::after { box-sizing: border-box; }
+.norms-lesson .lesson-intro { font-size: 1.08rem; color: var(--muted); max-width: 46rem; }
+.norms-lesson .subtitle { color: #284e7c; margin: 0 0 .6rem; font: italic 1.4rem/1.2 Georgia, serif; }
+.norms-lesson h4 { margin: 0 0 .6rem; font: 400 clamp(1.5rem, 4cqi, 2.1rem)/1.15 Georgia, serif; letter-spacing: -.025em; }
+.norms-lesson h5 { margin: 0 0 .65rem; font-size: 1.08rem; }
+.norms-lesson p { max-width: 72ch; }
+.norms-lesson nav { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1rem 0 .5rem; }
+.norms-lesson nav a { display: inline-block; border: 1px solid var(--rule); border-radius: 999px; padding: .25rem .8rem; text-decoration: none; font-size: .86rem; background: var(--panel); }
+.norms-lesson nav a:hover { border-color: var(--accent); }
+.norms-lesson a { color: var(--accent); text-underline-offset: .25em; }
+.norms-lesson section { padding-block: 1.6rem .6rem; border-top: 1px solid var(--rule); scroll-margin-top: 1rem; }
+.norms-lesson nav + section { border-top: 0; }
+.norms-lesson .definitions, .norms-lesson .split, .norms-lesson .plot-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 4cqi, 2.5rem); align-items: center; }
+.norms-lesson .definitions { align-items: start; }
+.norms-lesson .equation { color: var(--accent); font: 1.12rem/1.75 Georgia, serif; overflow-wrap: anywhere; border-left: 3px solid #39577c; background: #e8edf4; padding: .5rem .9rem; }
+.norms-lesson .lab { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; margin-block: 1.2rem; padding: clamp(.85rem, 3cqi, 1.5rem); }
+.norms-lesson button, .norms-lesson select, .norms-lesson input[type="number"] {
+  color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: .35rem .6rem; font: inherit;
+}
+.norms-lesson button { cursor: pointer; margin-top: .9rem; color: var(--accent); }
+.norms-lesson button:hover { border-color: var(--accent); }
+.norms-lesson .slider { display: grid; grid-template-columns: 1fr auto; gap: .2rem .75rem; margin-block: 1rem; max-width: 28rem; font-weight: 650; font-size: .92rem; }
+.norms-lesson input[type="range"] { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--accent); }
+.norms-lesson output, .norms-lesson .readouts { font-variant-numeric: tabular-nums; }
+.norms-lesson .readouts { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
+.norms-lesson .readouts strong, .norms-lesson .readouts small { display: block; }
+.norms-lesson .readouts strong { font: 400 2rem/1.25 Georgia, serif; }
+.norms-lesson .l1 { color: var(--l1); }
+.norms-lesson .l2 { color: var(--l2); }
+.norms-lesson .matrix { display: grid; grid-template-columns: repeat(2, minmax(0, 6rem)); gap: .5rem; border-inline: 2px solid var(--accent); border-radius: .5rem; width: fit-content; max-width: 100%; padding: .5rem; }
+.norms-lesson .matrix input { width: 100%; min-width: 0; }
+.norms-lesson figure { margin: 0; min-width: 0; }
+.norms-lesson canvas { display: block; width: 100%; height: auto; aspect-ratio: 1.2; background: var(--paper); border-radius: 10px; }
+.norms-lesson figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1rem; font-size: .85rem; }
+.norms-lesson .table-wrap { overflow-x: auto; max-width: 100%; margin-block: 1rem; }
+.norms-lesson table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.norms-lesson caption { text-align: left; font-weight: 650; color: var(--muted); padding-block: .4rem; }
+.norms-lesson th, .norms-lesson td { text-align: left; padding: .55rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.norms-lesson thead { background: var(--panel); }
+.norms-lesson .lab thead { background: var(--paper); }
+.norms-lesson #norms-comparison table { min-width: 35rem; }
+@container (max-width: 660px) {
+  .norms-lesson .definitions, .norms-lesson .split, .norms-lesson .plot-pair { grid-template-columns: minmax(0, 1fr); }
+}

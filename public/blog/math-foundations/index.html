@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Study the mathematical foundations of machine learning through worked examples and interactive graphs."><title>Mathematical Foundations · ML Interview Notes</title><link rel="canonical" href="https://farhadshad.com/blog/math-foundations/"><link rel="icon" type="image/png" href="../../assets/images/favicon.png"><link rel="stylesheet" href="styles.css"><script src="script.js" defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Study the mathematical foundations of machine learning through worked examples and interactive graphs."><title>Mathematical Foundations · ML Interview Notes</title><link rel="canonical" href="https://farhadshad.com/blog/math-foundations/"><link rel="icon" type="image/png" href="../../assets/images/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="lessons/probability-distributions.css"><link rel="stylesheet" href="lessons/norms.css"><link rel="stylesheet" href="lessons/svd.css"><script src="script.js" defer></script><script src="lessons/probability-distributions.js" defer></script><script src="lessons/norms.js" defer></script><script src="lessons/svd.js" defer></script></head>
 <body><a class="skip" href="#content">Skip to lessons</a>
 <header id="top"><div class="hero"><div class="hero-text"><p class="back"><a href="../../blog.html">← Back to blog</a></p><p class="eyebrow">Machine learning interview notes</p><h1>Mathematical<br>foundations</h1><p class="intro">Study the math behind machine learning with worked examples, Python, and interactive graphs.</p><div class="chapter-links"><a href="#linear-algebra">Linear algebra</a><a href="#probability-and-statistics">Probability and statistics</a><a href="#calculus-and-optimization">Calculus and optimization</a></div></div><figure class="author"><img src="assets/author.png" width="400" height="383" alt="Farhad Shadmand"><figcaption>Farhad Shadmand</figcaption></figure></div></header>
 <div class="layout"><aside><details class="menu" open><summary>Contents</summary><nav aria-label="Lesson contents"><details class="nav-group" open><summary>Linear algebra</summary><ul><li><a href="#scalars-vectors-matrices-and-tensors">Scalars, vectors, matrices and tensors</a></li><li><a href="#matrix-multiplication">Matrix multiplication</a></li><li><a href="#dot-product-and-cosine-similarity">Dot product and cosine similarity</a></li><li><a href="#linear-independence-basis-and-rank">Linear independence, basis and rank</a></li><li><a href="#eigenvalues-and-eigenvectors">Eigenvalues and eigenvectors</a></li><li><a href="#singular-value-decomposition-svd">Singular Value Decomposition (SVD)</a></li><li><a href="#matrix-norms-l1-l2-and-frobenius">Matrix norms: L1, L2 and Frobenius</a></li><li><a href="#positive-definite-matrices">Positive definite matrices</a></li><li><a href="#orthogonality-and-projections">Orthogonality and projections</a></li><li><a href="#covariance-matrices">Covariance matrices</a></li></ul></details><details class="nav-group"><summary>Probability and statistics</summary><ul><li><a href="#conditional-probability">Conditional probability</a></li><li><a href="#bayes-theorem">Bayes&#x27; theorem</a></li><li><a href="#joint-and-marginal-probability">Joint and marginal probability</a></li><li><a href="#probability-distributions">Probability distributions</a></li><li><a href="#gaussian-bernoulli-binomial-and-poisson-distributions">Gaussian, Bernoulli, Binomial and Poisson distributions</a></li><li><a href="#expectation-variance-and-standard-deviation">Expectation, variance and standard deviation</a></li><li><a href="#covariance-and-correlation">Covariance and correlation</a></li><li><a href="#maximum-likelihood-estimation-mle">Maximum Likelihood Estimation (MLE)</a></li><li><a href="#maximum-a-posteriori-estimation-map">Maximum A Posteriori Estimation (MAP)</a></li><li><a href="#central-limit-theorem">Central Limit Theorem</a></li><li><a href="#hypothesis-testing-and-p-values">Hypothesis testing and p-values</a></li><li><a href="#confidence-intervals">Confidence intervals</a></li><li><a href="#kl-divergence">KL divergence</a></li><li><a href="#entropy-and-cross-entropy">Entropy and cross-entropy</a></li><li><a href="#mutual-information">Mutual information</a></li></ul></details><details class="nav-group"><summary>Calculus and optimization</summary><ul><li><a href="#derivatives-and-partial-derivatives">Derivatives and partial derivatives</a></li><li><a href="#chain-rule">Chain rule</a></li><li><a href="#gradient-jacobian-and-hessian">Gradient, Jacobian and Hessian</a></li><li><a href="#convex-and-non-convex-functions">Convex and non-convex functions</a></li><li><a href="#local-and-global-minima">Local and global minima</a></li><li><a href="#gradient-descent">Gradient descent</a></li><li><a href="#stochastic-gradient-descent">Stochastic gradient descent</a></li><li><a href="#mini-batch-gradient-descent">Mini-batch gradient descent</a></li><li><a href="#constrained-optimization">Constrained optimization</a></li><li><a href="#lagrange-multipliers">Lagrange multipliers</a></li></ul></details><details class="nav-group"><summary>Related sections</summary><ul><li><a href="#batch-step-and-epoch">Batch, step and epoch</a></li><li><a href="#kkt-conditions">KKT conditions</a></li></ul></details></nav></details></aside><main id="content" tabindex="-1"><section class="chapter" aria-labelledby="linear-algebra"><h2 id="linear-algebra">Linear algebra</h2><div class="articles">
@@ -13,9 +13,1040 @@
 
 <article id="eigenvalues-and-eigenvectors"><h3>Eigenvalues and eigenvectors</h3><p class="badge">Illustrated placeholder</p><figure><img src="assets/eigenvalues-and-eigenvectors.svg" width="520" height="205" alt="Topic preview · Av = λv" loading="lazy"><figcaption>Topic preview · Av = λv</figcaption></figure></article>
 
-<article id="singular-value-decomposition-svd"><h3>Singular Value Decomposition (SVD)</h3><p class="badge">Illustrated placeholder</p><figure><img src="assets/singular-value-decomposition-svd.svg" width="520" height="205" alt="Topic preview · A = UΣVᵀ" loading="lazy"><figcaption>Topic preview · A = UΣVᵀ</figcaption></figure></article>
+<article id="singular-value-decomposition-svd" class="lesson-article"><h3>Singular Value Decomposition (SVD)</h3>
+<div class="svd-lab" data-svd>
+<div class="svd-hero-grid"><div><p><strong>Singular Value Decomposition (SVD)</strong> is a fundamental matrix factorization technique in linear algebra that decomposes a matrix into three simpler matrices. These matrices describe the geometric transformation, scaling, and underlying structure of the original matrix.</p>
+<p>SVD is widely used in machine learning, deep learning, dimensionality reduction, image compression, noise reduction, recommendation systems, and large language model optimization.</p>
+<p><strong>Learning resource:</strong> <a href="https://www.youtube.com/watch?v=nbBvuuNVfco">Singular Value Decomposition – YouTube</a></p>
+</div><div class="svd-hero-visual"><svg viewBox="0 0 300 240" role="img" aria-label="A unit circle and its rotated elliptical image"><path d="M20 120H280 M150 15V225" class="svd-guide"/><path d="M40 190L260 50" class="svd-guide"/><circle cx="150" cy="120" r="64" class="svd-guide"/><ellipse cx="150" cy="120" rx="117" ry="42" transform="rotate(-32 150 120)" class="svd-shape"/><circle cx="249" cy="58" r="4" class="svd-point"/></svg><strong>A = UΣVᵀ</strong></div></div>
+<details class="svd-toc"><summary>On this page · 16 sections</summary><ol><li><a href="#svd-mathematical-definition">Mathematical Definition</a></li><li><a href="#svd-orthogonal-normalized-and-orthonormal-vectors">Orthogonal, Normalized, and Orthonormal Vectors</a></li><li><a href="#svd-properties-of-u-and-v">Properties of U and V</a></li><li><a href="#svd-geometric-interpretation-of-svd">Geometric Interpretation of SVD</a></li><li><a href="#svd-how-to-calculate-singular-values-and-singular-vectors">How to Calculate Singular Values and Singular Vectors</a></li><li><a href="#svd-numerical-example">Numerical Example</a></li><li><a href="#svd-full-reduced-compact-and-truncated-svd">Full, Reduced, Compact, and Truncated SVD</a></li><li><a href="#svd-low-rank-matrix-approximation">Low-Rank Matrix Approximation</a></li><li><a href="#svd-svd-for-image-compression">SVD for Image Compression</a></li><li><a href="#svd-svd-and-principal-component-analysis-pca">SVD and Principal Component Analysis (PCA)</a></li><li><a href="#svd-relationship-between-svd-and-matrix-norms">Relationship Between SVD and Matrix Norms</a></li><li><a href="#svd-svd-in-deep-learning-and-large-language-models">SVD in Deep Learning and Large Language Models</a></li><li><a href="#svd-svd-vs.-eigenvalue-decomposition">SVD vs. Eigenvalue Decomposition</a></li><li><a href="#svd-python-implementation">Python Implementation</a></li><li><a href="#svd-applications-in-machine-learning-and-deep-learning">Applications in Machine Learning and Deep Learning</a></li><li><a href="#svd-summary">Summary</a></li></ol></details>
+<section class="svd-section"><h4 id="svd-mathematical-definition"><span class="svd-section-number">1</span> Mathematical Definition</h4>
+<p>Every real matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">A\in\mathbb{R}^{m\times n}</annotation></semantics></math>, whether square or rectangular, has a Singular Value Decomposition:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>A</mi><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{A=U\Sigma V^\top}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<div class="svd-table" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Matrix</th>
+<th>Dimensions (full SVD)</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">m\times n</annotation></semantics></math></td>
+<td>Original matrix</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>×</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">m\times m</annotation></semantics></math></td>
+<td>Left singular vectors</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">m\times n</annotation></semantics></math></td>
+<td>Non-negative singular values</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">n\times n</annotation></semantics></math></td>
+<td>Right singular vectors</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>V</mi><mi>⊤</mi></msup><annotation encoding="application/x-tex">V^\top</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">n\times n</annotation></semantics></math></td>
+<td>Transpose of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<figure class="svd-factor">
+<div class="svd-flow">
+<span>A · 6 × 4</span><span>=</span><span>U · 6 × 6</span><span>×</span><span>Σ · 6 × 4</span><span>×</span><span>Vᵀ · 4 × 4</span>
+</div>
+<figcaption>
+Full SVD of an illustrative 6 × 4 rectangular matrix.
+</figcaption>
+</figure>
+<p>The matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math> is rectangular diagonal, meaning that all its off-diagonal elements are zero:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Σ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>σ</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>⋯</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>σ</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>⋯</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>σ</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>⋯</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd><mtd columnalign="center" style="text-align: center"><mo>⋱</mo></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\Sigma=
+\begin{bmatrix}
+\sigma_1&amp;0&amp;0&amp;\cdots\\
+0&amp;\sigma_2&amp;0&amp;\cdots\\
+0&amp;0&amp;\sigma_3&amp;\cdots\\
+\vdots&amp;\vdots&amp;\vdots&amp;\ddots
+\end{bmatrix}
+</annotation></semantics></math></p>
+<p>The singular values are non-negative and conventionally arranged in descending order:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>≥</mo><msub><mi>σ</mi><mn>2</mn></msub><mo>≥</mo><mi>⋯</mi><mo>≥</mo><msub><mi>σ</mi><mrow><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>,</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+\sigma_1\geq\sigma_2\geq\cdots
+\geq\sigma_{\min(m,n)}\geq0
+</annotation></semantics></math></p>
+<p>Larger singular values represent directions in which the matrix produces greater scaling.</p>
+</section><section class="svd-section"><h4 id="svd-orthogonal-normalized-and-orthonormal-vectors"><span class="svd-section-number">2</span> Orthogonal, Normalized, and Orthonormal Vectors</h4>
+<p>Before understanding SVD, it is important to understand three mathematical concepts.</p>
+<h5 id="svd-orthogonal-vectors">Orthogonal vectors</h5>
+<p>Two vectors are orthogonal when their dot product equals zero:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>u</mi><mi>⊤</mi></msup><mi>v</mi><mo>=</mo><mn>0</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{u^\top v=0}
+</annotation></semantics></math></p>
+<p>For example:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>v</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+u=\begin{bmatrix}2\\0\end{bmatrix},
+\qquad
+v=\begin{bmatrix}0\\3\end{bmatrix}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mi>⊤</mi></msup><mi>v</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>×</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>×</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+u^\top v=(2\times0)+(0\times3)=0
+</annotation></semantics></math></p>
+<h5 id="svd-normalized-vectors">Normalized vectors</h5>
+<p>A vector is normalized when its L2 norm equals 1:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo stretchy="false" form="postfix">∥</mo><mi>u</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\|u\|_2=1}
+</annotation></semantics></math></p>
+<p>Any nonzero vector can be normalized using:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>u</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mi>u</mi><mrow><mo stretchy="false" form="postfix">∥</mo><mi>u</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\hat{u}=\frac{u}{\|u\|_2}
+</annotation></semantics></math></p>
+<p>For example:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+u=\begin{bmatrix}3\\4\end{bmatrix}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>u</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>=</mo><msqrt><mrow><msup><mn>3</mn><mn>2</mn></msup><mo>+</mo><msup><mn>4</mn><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">
+\|u\|_2=\sqrt{3^2+4^2}=5
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>u</mi><mo accent="true">̂</mo></mover><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0.6</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.8</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\hat{u}=
+\begin{bmatrix}0.6\\0.8\end{bmatrix}
+</annotation></semantics></math></p>
+<h5 id="svd-orthonormal-vectors">Orthonormal vectors</h5>
+<p>A set of vectors is orthonormal when its vectors are both mutually orthogonal and individually normalized.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msubsup><mi>u</mi><mi>i</mi><mi>⊤</mi></msubsup><msub><mi>u</mi><mi>j</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>1</mn></mtd><mtd columnalign="left" style="text-align: left"><mi>i</mi><mo>=</mo><mi>j</mi></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mi>i</mi><mo>≠</mo><mi>j</mi></mtd></mtr></mtable></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+u_i^\top u_j=
+\begin{cases}
+1&amp;i=j\\
+0&amp;i\neq j
+\end{cases}
+}
+</annotation></semantics></math></p>
+<div class="svd-figures">
+<figure>
+<strong>Orthogonal</strong><svg viewBox="0 0 150 155" width="100%" xmlns="http://www.w3.org/2000/svg"><path d="M15 120 H140 M35 140 V10" stroke="currentColor" opacity=".3" /><path d="M35 120 H125" stroke="#648cdb" stroke-width="3" /><path d="M125 120 l-9 -5 v10 Z" fill="#648cdb" /><path d="M35 120 V25" stroke="#dc9236" stroke-width="3" /><path d="M35 25 l-5 9 h10 Z" fill="#dc9236" /><path d="M35 106 H49 V120" stroke="currentColor" fill="none" /><text x="112" y="111" font-size="12" fill="#648cdb">u</text><text x="44" y="32" font-size="12" fill="#dc9236">v</text><text x="54" y="100" font-size="10" fill="currentColor">90°</text></svg>
+<figcaption>
+Perpendicular directions
+</figcaption>
+</figure>
+<figure>
+<strong>Normalized</strong><svg viewBox="0 0 150 155" width="100%" xmlns="http://www.w3.org/2000/svg"><path d="M10 78 H140 M75 10 V145" stroke="currentColor" opacity=".3" /><circle cx="75" cy="78" r="52" stroke="currentColor" stroke-dasharray="4 4" opacity=".4" fill="none" /><path d="M75 78 L106.2 36.4" stroke="#648cdb" stroke-width="3" /><circle cx="106.2" cy="36.4" r="3.5" fill="#648cdb" /><text x="81" y="45" font-size="12" fill="#648cdb">1</text><text x="109" y="28" font-size="11" fill="currentColor">û</text></svg>
+<figcaption>
+Unit length
+</figcaption>
+</figure>
+<figure>
+<strong>Orthonormal</strong><svg viewBox="0 0 150 155" width="100%" xmlns="http://www.w3.org/2000/svg"><path d="M10 78 H140 M75 10 V145" stroke="currentColor" opacity=".3" /><circle cx="75" cy="78" r="52" stroke="currentColor" stroke-dasharray="4 4" opacity=".4" fill="none" /><path d="M75 78 H127" stroke="#648cdb" stroke-width="3" /><path d="M127 78 l-8 -4 v8 Z" fill="#648cdb" /><path d="M75 78 V26" stroke="#dc9236" stroke-width="3" /><path d="M75 26 l-4 8 h8 Z" fill="#dc9236" /><path d="M75 66 H87 V78" stroke="currentColor" fill="none" /><text x="101" y="92" font-size="12" fill="#648cdb">1</text><text x="62" y="52" font-size="12" fill="#dc9236">1</text></svg>
+<figcaption>
+Perpendicular and unit length
+</figcaption>
+</figure>
+</div>
+</section><section class="svd-section"><h4 id="svd-properties-of-u-and-v"><span class="svd-section-number">3</span> Properties of U and V</h4>
+<p>In the full SVD of a real matrix, both <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math> are <strong>orthogonal matrices</strong>, meaning their columns and rows form orthonormal bases.</p>
+<p>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>U</mi><mi>⊤</mi></msup><mi>U</mi><mo>=</mo><mi>U</mi><msup><mi>U</mi><mi>⊤</mi></msup><mo>=</mo><msub><mi>I</mi><mi>m</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{U^\top U=UU^\top=I_m}
+</annotation></semantics></math></p>
+<p>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>V</mi><mi>⊤</mi></msup><mi>V</mi><mo>=</mo><mi>V</mi><msup><mi>V</mi><mi>⊤</mi></msup><mo>=</mo><msub><mi>I</mi><mi>n</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{V^\top V=VV^\top=I_n}
+</annotation></semantics></math></p>
+<p>Consequently:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>U</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>=</mo><msup><mi>U</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">
+U^{-1}=U^\top
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>V</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>=</mo><msup><mi>V</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">
+V^{-1}=V^\top
+</annotation></semantics></math></p>
+<p><strong>Important correction:</strong> For an original matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">A\in\mathbb{R}^{m\times n}</annotation></semantics></math>, the identity matrices associated with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math> have dimensions <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>×</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">m\times m</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">n\times n</annotation></semantics></math>, respectively. An identity matrix is always square.</p>
+<p>For complex-valued matrices, the corresponding matrices are called <strong>unitary matrices</strong>, and the conjugate transpose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>U</mi><mi>H</mi></msup><annotation encoding="application/x-tex">U^H</annotation></semantics></math> replaces the ordinary transpose.</p>
+</section><section class="svd-section"><h4 id="svd-geometric-interpretation-of-svd"><span class="svd-section-number">4</span> Geometric Interpretation of SVD</h4>
+<p>One of the most powerful interpretations of SVD is that every linear transformation can be decomposed into three simpler geometric operations:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup><mi>x</mi></mrow><annotation encoding="application/x-tex">
+Ax=U\Sigma V^\top x
+</annotation></semantics></math></p>
+<p>The operations are applied from right to left.</p>
+<div class="svd-table" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Matrix</th>
+<th>Geometric meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Step 1</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>V</mi><mi>⊤</mi></msup><annotation encoding="application/x-tex">V^\top</annotation></semantics></math></td>
+<td>Rotation or reflection of the input</td>
+</tr>
+<tr>
+<td>Step 2</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math></td>
+<td>Scaling along principal directions</td>
+</tr>
+<tr>
+<td>Step 3</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math></td>
+<td>Rotation or reflection of the output</td>
+</tr>
+</tbody>
+</table></div>
+<p>An orthogonal transformation preserves lengths and angles. The singular values in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math> determine how much the input is stretched or compressed along each principal direction.</p>
+<h5>
+Interactive SVD transformation
+</h5>
+<div class="svd-widget" data-widget="geometry">
+<div class="svd-geometry">
+<div>
+<svg data-plot viewBox="0 0 360 360" role="img" aria-label="Transformation of the unit circle and two marked vectors">
+<path d="M36 12V348 M12 36H348 M84 12V348 M12 84H348 M132 12V348 M12 132H348 M180 12V348 M12 180H348 M228 12V348 M12 228H348 M276 12V348 M12 276H348 M324 12V348 M12 324H348" fill="none" stroke="currentColor" opacity=".14"/><path d="M12 180H348 M180 12V348" stroke="currentColor" opacity=".45"/><circle cx="180" cy="180" r="48" class="svd-guide"/><path data-shape class="svd-shape"/><line data-x class="svd-x" x1="180" y1="180"/><line data-y class="svd-y" x1="180" y1="180"/><circle data-dot r="4" class="svd-point"/><text x="334" y="170">x</text><text x="190" y="27">y</text>
+</svg>
+<p class="svd-legend">
+Dashed circle · input   <span class="svd-x">●</span> e₁   <span class="svd-y">●</span> e₂
+</p>
+</div>
+<div class="svd-fields">
+<label>Stage<select name="stage"><option>Input</option><option>Vᵀ</option><option>ΣVᵀ</option><option selected>UΣVᵀ</option></select></label><label>First singular value (σ₁)
+<output data-value="s1">
+2
+</output>
+<input name="s1" type="range" min="0" max="2.8" step="0.1" value="2"></label><label>Second singular value (σ₂)
+<output data-value="s2">
+0.8
+</output>
+<input name="s2" type="range" min="0" max="2" step="0.1" value="0.8"></label><label>Input rotation (Vᵀ)
+<output data-value="inputAngle">
+-30°
+</output>
+<input name="inputAngle" type="range" min="-180" max="180" step="5" value="-30"></label><label>Output rotation (U)
+<output data-value="outputAngle">
+35°
+</output>
+<input name="outputAngle" type="range" min="-180" max="180" step="5" value="35"></label><button type="button" data-reset>Reset transformation</button>
+</div>
+</div>
+<p data-result aria-live="polite">
+</p>
+<p>
+Rotate the marked vectors to see the action of Vᵀ. A rotated unit circle has the same outline. This demo uses rotations for both orthogonal factors.
+</p>
+</div>
+<p>In either scaling stage, set σ₂ to zero while σ₁ stays positive. The ellipse collapses to a line segment and the rank drops to one. Set both to zero to see the rank-zero map.</p>
+</section><section class="svd-section"><h4 id="svd-how-to-calculate-singular-values-and-singular-vectors"><span class="svd-section-number">5</span> How to Calculate Singular Values and Singular Vectors</h4>
+<p>SVD is closely related to eigenvalue decomposition.</p>
+<p>Starting with:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">
+A=U\Sigma V^\top
+</annotation></semantics></math></p>
+<p>Calculate:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi><mo>=</mo><mi>V</mi><msup><mi mathvariant="normal">Σ</mi><mi>⊤</mi></msup><msup><mi>U</mi><mi>⊤</mi></msup><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">
+A^\top A
+=V\Sigma^\top U^\top U\Sigma V^\top
+</annotation></semantics></math></p>
+<p>Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>U</mi><mi>⊤</mi></msup><mi>U</mi><mo>=</mo><msub><mi>I</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">U^\top U=I_m</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi><mo>=</mo><mi>V</mi><msup><mi mathvariant="normal">Σ</mi><mi>⊤</mi></msup><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{A^\top A=V\Sigma^\top\Sigma V^\top}
+</annotation></semantics></math></p>
+<p>Similarly:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>A</mi><msup><mi>A</mi><mi>⊤</mi></msup><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi mathvariant="normal">Σ</mi><mi>⊤</mi></msup><msup><mi>U</mi><mi>⊤</mi></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{AA^\top=U\Sigma\Sigma^\top U^\top}
+</annotation></semantics></math></p>
+<p>This gives us three important relationships.</p>
+<div class="svd-table" role="region" aria-label="Comparison table" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Component</th>
+<th>How it is obtained</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Right singular vectors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math></td>
+<td>Eigenvectors of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi></mrow><annotation encoding="application/x-tex">A^\top A</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Left singular vectors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math></td>
+<td>Eigenvectors of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msup><mi>A</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">AA^\top</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Singular values <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\sigma_i</annotation></semantics></math></td>
+<td>Square roots of the corresponding eigenvalues</td>
+</tr>
+</tbody>
+</table></div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>σ</mi><mi>i</mi></msub><mo>=</mo><msqrt><msub><mi>λ</mi><mi>i</mi></msub></msqrt></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\sigma_i=\sqrt{\lambda_i}}
+</annotation></semantics></math></p>
+<p>For every nonzero singular value:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>u</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><mi>A</mi><msub><mi>v</mi><mi>i</mi></msub></mrow><msub><mi>σ</mi><mi>i</mi></msub></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{u_i=\frac{Av_i}{\sigma_i}}
+</annotation></semantics></math></p>
+<p>Equivalently:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><msub><mi>σ</mi><mi>i</mi></msub><msub><mi>u</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+Av_i=\sigma_i u_i
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><msub><mi>u</mi><mi>i</mi></msub><mo>=</mo><msub><mi>σ</mi><mi>i</mi></msub><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+A^\top u_i=\sigma_i v_i
+</annotation></semantics></math></p>
+<figure class="svd-factor">
+<div class="svd-flow">
+<span>AᵀA → vᵢ</span><span>λᵢ → √λᵢ = σᵢ</span><span>AAᵀ → uᵢ</span>
+</div>
+<figcaption>
+The two Gram matrices share the same positive eigenvalues.
+</figcaption>
+</figure>
+<p>Practical SVD algorithms generally avoid forming AᵀA directly because squaring the spectrum worsens conditioning. Pair singular vectors using the equations above for positive singular values, including repeated values. Complete the zero-singular-value bases with orthonormal vectors from the appropriate null spaces.</p>
+</section><section class="svd-section"><h4 id="svd-numerical-example"><span class="svd-section-number">6</span> Numerical Example</h4>
+<p>Consider the symmetric matrix:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+A=
+\begin{bmatrix}
+3&amp;1\\
+1&amp;3
+\end{bmatrix}
+</annotation></semantics></math></p>
+<h5 id="svd-step-1-calculate-atop-a">Step 1: Calculate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi></mrow><annotation encoding="application/x-tex">A^\top A</annotation></semantics></math></h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+A^\top A=
+\begin{bmatrix}3&amp;1\\1&amp;3\end{bmatrix}
+\begin{bmatrix}3&amp;1\\1&amp;3\end{bmatrix}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>10</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>10</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+A^\top A=
+\begin{bmatrix}
+10&amp;6\\
+6&amp;10
+\end{bmatrix}
+</annotation></semantics></math></p>
+<h5 id="svd-step-2-calculate-the-eigenvalues">Step 2: Calculate the eigenvalues</h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">det</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi><mo>−</mo><mi>λ</mi><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+\det(A^\top A-\lambda I)=0
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>−</mo><mi>λ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>−</mo><mn>36</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+(10-\lambda)^2-36=0
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>=</mo><mn>16</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>λ</mi><mn>2</mn></msub><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">
+\lambda_1=16,\qquad \lambda_2=4
+</annotation></semantics></math></p>
+<h5 id="svd-step-3-calculate-the-singular-values">Step 3: Calculate the singular values</h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>=</mo><msqrt><mn>16</mn></msqrt><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">
+\sigma_1=\sqrt{16}=4
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>2</mn></msub><mo>=</mo><msqrt><mn>4</mn></msqrt><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">
+\sigma_2=\sqrt{4}=2
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Σ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\Sigma=
+\begin{bmatrix}
+4&amp;0\\
+0&amp;2
+\end{bmatrix}
+</annotation></semantics></math></p>
+<h5 id="svd-step-4-calculate-the-singular-vectors">Step 4: Calculate the singular vectors</h5>
+<p>The normalized eigenvectors are:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+v_1=\frac{1}{\sqrt{2}}
+\begin{bmatrix}1\\1\end{bmatrix}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>2</mn></msub><mo>=</mo><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+v_2=\frac{1}{\sqrt{2}}
+\begin{bmatrix}1\\-1\end{bmatrix}
+</annotation></semantics></math></p>
+<p>For this particular symmetric positive-definite matrix:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>=</mo><mi>V</mi><mo>=</mo><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+U=V=\frac{1}{\sqrt{2}}
+\begin{bmatrix}
+1&amp;1\\
+1&amp;-1
+\end{bmatrix}
+</annotation></semantics></math></p>
+<h5 id="svd-step-5-reconstruct-the-original-matrix">Step 5: Reconstruct the original matrix</h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\begin{bmatrix}3&amp;1\\1&amp;3\end{bmatrix}
+=
+\frac{1}{\sqrt{2}}
+\begin{bmatrix}1&amp;1\\1&amp;-1\end{bmatrix}
+\begin{bmatrix}4&amp;0\\0&amp;2\end{bmatrix}
+\frac{1}{\sqrt{2}}
+\begin{bmatrix}1&amp;1\\1&amp;-1\end{bmatrix}
+}
+</annotation></semantics></math></p>
+</section><section class="svd-section"><h4 id="svd-full-reduced-compact-and-truncated-svd"><span class="svd-section-number">7</span> Full, Reduced, Compact, and Truncated SVD</h4>
+<p>There are several forms of SVD, depending on how many singular vectors and singular values are retained.</p>
+<p>Let:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>,</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>r</mi><mo>=</mo><mrow><mi mathvariant="normal">rank</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+q=\min(m,n),\qquad r=\operatorname{rank}(A)
+</annotation></semantics></math></p>
+<div class="svd-table" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>U dimensions</th>
+<th>Σ dimensions</th>
+<th>Vᵀ dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full SVD</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>×</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">m\times m</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">m\times n</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">n\times n</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Reduced SVD</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>×</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">m\times q</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>×</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">q\times q</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">q\times n</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Compact SVD</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>×</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">m\times r</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>×</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">r\times r</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">r\times n</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Truncated SVD</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>×</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">m\times k</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>×</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">k\times k</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">k\times n</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<figure class="svd-factor">
+<div class="svd-flow">
+<span>Full: 6×6 · 6×4 · 4×4</span><span>→</span><span>Reduced: 6×4 · 4×4 · 4×4</span><span>→</span><span>k = 2: 6×2 · 2×2 · 2×4</span>
+</div>
+<figcaption>
+Example for an original 6 × 4 matrix. Truncated SVD retains only the selected number of components.
+</figcaption>
+</figure>
+<p>In reduced and truncated SVD, the columns of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>U</mi><mi>k</mi></msub><annotation encoding="application/x-tex">U_k</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>k</mi></msub><annotation encoding="application/x-tex">V_k</annotation></semantics></math> remain orthonormal:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>U</mi><mi>k</mi><mi>⊤</mi></msubsup><msub><mi>U</mi><mi>k</mi></msub><mo>=</mo><msub><mi>I</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">
+U_k^\top U_k=I_k
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>V</mi><mi>k</mi><mi>⊤</mi></msubsup><msub><mi>V</mi><mi>k</mi></msub><mo>=</mo><msub><mi>I</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">
+V_k^\top V_k=I_k
+</annotation></semantics></math></p>
+<p>The products <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mi>k</mi></msub><msubsup><mi>U</mi><mi>k</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">U_kU_k^\top</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>k</mi></msub><msubsup><mi>V</mi><mi>k</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">V_kV_k^\top</annotation></semantics></math> are orthogonal projectors onto the retained subspaces. They equal the full identities only if <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">k=m</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">k=n</annotation></semantics></math>, respectively. A rank-zero compact SVD can be interpreted using empty factors.</p>
+</section><section class="svd-section"><h4 id="svd-low-rank-matrix-approximation"><span class="svd-section-number">8</span> Low-Rank Matrix Approximation</h4>
+<p>SVD allows a matrix to be expressed as a sum of rank-one matrices:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>A</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>r</mi></munderover><msub><mi>σ</mi><mi>i</mi></msub><msub><mi>u</mi><mi>i</mi></msub><msubsup><mi>v</mi><mi>i</mi><mi>⊤</mi></msubsup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{A=\sum_{i=1}^{r}\sigma_i u_i v_i^\top}
+</annotation></semantics></math></p>
+<p>Each singular value and its corresponding singular vectors contribute one rank-one component to the original matrix.</p>
+<p>By keeping only the largest <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> singular values, we obtain a low-rank approximation:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>A</mi><mi>k</mi></msub><mo>=</mo><msub><mi>U</mi><mi>k</mi></msub><msub><mi mathvariant="normal">Σ</mi><mi>k</mi></msub><msubsup><mi>V</mi><mi>k</mi><mi>⊤</mi></msubsup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{A_k=U_k\Sigma_kV_k^\top}
+</annotation></semantics></math></p>
+<p>Or equivalently:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>k</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>σ</mi><mi>i</mi></msub><msub><mi>u</mi><mi>i</mi></msub><msubsup><mi>v</mi><mi>i</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">
+A_k=\sum_{i=1}^{k}\sigma_i u_i v_i^\top
+</annotation></semantics></math></p>
+<p>According to the <strong>Eckart–Young–Mirsky theorem</strong>, truncated SVD provides an optimal approximation among matrices of rank at most <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> under the Frobenius and spectral norms.</p>
+<p>The Frobenius reconstruction error is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo stretchy="false" form="postfix">∥</mo><mi>A</mi><mo>−</mo><msub><mi>A</mi><mi>k</mi></msub><msub><mo stretchy="false" form="postfix">∥</mo><mi>F</mi></msub><mo>=</mo><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mi>r</mi></munderover><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\|A-A_k\|_F=
+\sqrt{\sum_{i=k+1}^{r}\sigma_i^2}
+}
+</annotation></semantics></math></p>
+<h5>
+Interactive singular value truncation
+</h5>
+<div class="svd-widget" data-widget="truncation">
+<p>
+Illustrative spectrum of a rank-10 matrix.
+</p>
+<label>Retained rank (k)
+<output data-value="rank">
+3
+</output>
+<input name="rank" type="range" min="0" max="10" step="1" value="3"></label>
+<div class="svd-bars" data-bars="" aria-label="Singular values in descending order">
 
-<article id="matrix-norms-l1-l2-and-frobenius"><h3>Matrix norms: L1, L2 and Frobenius</h3><p class="badge">Illustrated placeholder</p><figure><img src="assets/matrix-norms-l1-l2-and-frobenius.svg" width="520" height="205" alt="Topic preview · ‖x‖₁   ‖x‖₂   ‖A‖ꜰ" loading="lazy"><figcaption>Topic preview · ‖x‖₁   ‖x‖₂   ‖A‖ꜰ</figcaption></figure></article>
+</div>
+<p>
+<span class="svd-x">●</span> Retained   <span class="svd-muted">●</span> Discarded
+</p>
+<p data-result aria-live="polite">
+</p>
+</div>
+<p>The spectral error is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>A</mi><mo>−</mo><msub><mi>A</mi><mi>k</mi></msub><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>=</mo><msub><mi>σ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">\|A-A_k\|_2=\sigma_{k+1}</annotation></semantics></math> for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&lt;</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">k&lt;q</annotation></semantics></math>, and zero at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">k=q</annotation></semantics></math>. A tie across the truncation boundary can yield multiple minimizers. Keeping the largest singular values preserves the greatest possible squared Frobenius energy for the selected rank.</p>
+</section><section class="svd-section"><h4 id="svd-svd-for-image-compression"><span class="svd-section-number">9</span> SVD for Image Compression</h4>
+<p>A grayscale image can be represented as a matrix of pixel intensities:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+A\in\mathbb{R}^{m\times n}
+</annotation></semantics></math></p>
+<p>Instead of storing all the original pixel values, we can approximate the image using truncated SVD:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>k</mi></msub><mo>=</mo><msub><mi>U</mi><mi>k</mi></msub><msub><mi mathvariant="normal">Σ</mi><mi>k</mi></msub><msubsup><mi>V</mi><mi>k</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">
+A_k=U_k\Sigma_kV_k^\top
+</annotation></semantics></math></p>
+<p>The dense representation stores the following number of values:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mtext mathvariant="normal">original</mtext></msub><mo>=</mo><mi>m</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">
+N_{\text{original}}=mn
+</annotation></semantics></math></p>
+<p>The factorized representation stores:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>N</mi><mtext mathvariant="normal">compressed</mtext></msub><mo>=</mo><mi>k</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>+</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{N_{\text{compressed}}=k(m+n+1)}
+</annotation></semantics></math></p>
+<h5>
+Interactive image storage calculator
+</h5>
+<div class="svd-widget" data-widget="image">
+<div class="svd-calc-fields">
+<label>Image height<input name="rows" type="number" min="1" max="1000000" step="1" required value="1080"></label><label>Image width<input name="cols" type="number" min="1" max="1000000" step="1" required value="1920"></label><label>Retained rank (k)
+<output data-value="rank">
+50
+</output>
+<input name="rank" type="range" min="1" max="1080" step="1" value="50"></label>
+</div>
+<p data-result aria-live="polite">
+</p>
+<div class="svd-comparison" data-comparison="" aria-hidden="true">
+<div>
+Original
+<div>
+<i></i>
+</div>
+</div>
+<div>
+Factorized
+<div>
+<i></i>
+</div>
+</div>
+</div>
+</div>
+<p>Assumes equal numerical precision for all stored values and excludes metadata overhead.</p>
+<p>The factors save space only when k(m+n+1) is less than mn. A smaller rank uses fewer stored values but may remove important image details. A larger rank generally improves reconstruction quality but requires more storage.</p>
+</section><section class="svd-section"><h4 id="svd-svd-and-principal-component-analysis-pca"><span class="svd-section-number">10</span> SVD and Principal Component Analysis (PCA)</h4>
+<p>SVD is one of the most important computational methods for performing PCA.</p>
+<p>Given a mean-centered dataset:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>N</mi><mo>×</mo><mi>d</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+X\in\mathbb{R}^{N\times d}
+</annotation></semantics></math></p>
+<p>We calculate:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">
+X=U\Sigma V^\top
+</annotation></semantics></math></p>
+<p>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">N\geq2</annotation></semantics></math>, the sample covariance matrix is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi></mrow><annotation encoding="application/x-tex">
+C=\frac{1}{N-1}X^\top X
+</annotation></semantics></math></p>
+<p>Substituting the SVD:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mi>V</mi><msup><mi mathvariant="normal">Σ</mi><mi>⊤</mi></msup><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">
+C=\frac{1}{N-1}V\Sigma^\top\Sigma V^\top
+</annotation></semantics></math></p>
+<p>Therefore, the principal component directions are the columns of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>, and their associated variances are:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>λ</mi><mi>i</mi></msub><mo>=</mo><mfrac><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\lambda_i=\frac{\sigma_i^2}{N-1}}
+</annotation></semantics></math></p>
+<p>The first principal component captures the direction of greatest variance. The second captures the greatest remaining variance along an orthogonal direction.</p>
+<p>The lower-dimensional representation of the dataset is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>Z</mi><mo>=</mo><mi>X</mi><msub><mi>V</mi><mi>k</mi></msub><mo>=</mo><msub><mi>U</mi><mi>k</mi></msub><msub><mi mathvariant="normal">Σ</mi><mi>k</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{Z=XV_k=U_k\Sigma_k}
+</annotation></semantics></math></p>
+<p>The centered data has rank at most <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\min(N-1,d)</annotation></semantics></math>. Divide each component variance by their sum for the explained-variance ratio when the total is positive. Constant centered data has zero variance in every direction and an undefined ratio.</p>
+</section><section class="svd-section"><h4 id="svd-relationship-between-svd-and-matrix-norms"><span class="svd-section-number">11</span> Relationship Between SVD and Matrix Norms</h4>
+<p>SVD provides a direct way to calculate several important matrix properties.</p>
+<div class="svd-table" role="region" aria-label="Comparison table" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Matrix rank</td>
+<td>Number of nonzero singular values</td>
+</tr>
+<tr>
+<td>Spectral norm</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>A</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>=</mo><msub><mi>σ</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\|A\|_2=\sigma_1</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Frobenius norm</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>A</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>F</mi></msub><mo>=</mo><msqrt><mrow><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt></mrow><annotation encoding="application/x-tex">\|A\|_F=\sqrt{\sum_i\sigma_i^2}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Nuclear norm</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>A</mi><msub><mo stretchy="false" form="postfix">∥</mo><mo>*</mo></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>σ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\|A\|_*=\sum_i\sigma_i</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Condition number (full rank)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>σ</mi><mi mathvariant="normal">max</mi></msub><mi>/</mi><msub><mi>σ</mi><mi mathvariant="normal">min</mi></msub></mrow><annotation encoding="application/x-tex">\kappa_2(A)=\sigma_{\max}/\sigma_{\min}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>For a rank-deficient nonzero matrix the displayed condition ratio is conventionally infinite. The zero matrix has no meaningful condition ratio (0/0). Numerical rank uses a tolerance.</p>
+<p>In particular, the Frobenius norm can be calculated either directly from the matrix elements or from its singular values:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo stretchy="false" form="postfix">∥</mo><mi>A</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>F</mi></msub><mo>=</mo><msqrt><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder><msubsup><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow></msqrt><mo>=</mo><msqrt><mrow><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\|A\|_F
+=\sqrt{\sum_{i,j}a_{ij}^2}
+=\sqrt{\sum_i\sigma_i^2}
+}
+</annotation></semantics></math></p>
+<p>For our previous numerical example:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+A=\begin{bmatrix}3&amp;1\\1&amp;3\end{bmatrix}
+</annotation></semantics></math></p>
+<p>Using the matrix elements:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>A</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>F</mi></msub><mo>=</mo><msqrt><mrow><mn>9</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>9</mn></mrow></msqrt><mo>=</mo><msqrt><mn>20</mn></msqrt></mrow><annotation encoding="application/x-tex">
+\|A\|_F=\sqrt{9+1+1+9}=\sqrt{20}
+</annotation></semantics></math></p>
+<p>Using the singular values:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>A</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>F</mi></msub><mo>=</mo><msqrt><mrow><msup><mn>4</mn><mn>2</mn></msup><mo>+</mo><msup><mn>2</mn><mn>2</mn></msup></mrow></msqrt><mo>=</mo><msqrt><mn>20</mn></msqrt></mrow><annotation encoding="application/x-tex">
+\|A\|_F=\sqrt{4^2+2^2}=\sqrt{20}
+</annotation></semantics></math></p>
+<p>Both methods produce the same result.</p>
+</section><section class="svd-section"><h4 id="svd-svd-in-deep-learning-and-large-language-models"><span class="svd-section-number">12</span> SVD in Deep Learning and Large Language Models</h4>
+<p>Modern neural networks contain large weight matrices. SVD can be used to approximate these matrices with smaller factors to reduce memory consumption and computational requirements.</p>
+<p>Given a neural network weight matrix:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+W\in\mathbb{R}^{m\times n}
+</annotation></semantics></math></p>
+<p>We can approximate it using:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>≈</mo><msub><mi>U</mi><mi>k</mi></msub><msub><mi mathvariant="normal">Σ</mi><mi>k</mi></msub><msubsup><mi>V</mi><mi>k</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">
+W\approx U_k\Sigma_kV_k^\top
+</annotation></semantics></math></p>
+<p>By combining the singular values with one of the factors:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><msub><mi>U</mi><mi>k</mi></msub><msub><mi mathvariant="normal">Σ</mi><mi>k</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>C</mi><mo>=</mo><msubsup><mi>V</mi><mi>k</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">
+B=U_k\Sigma_k,\qquad C=V_k^\top
+</annotation></semantics></math></p>
+<p>We obtain:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>W</mi><mo>≈</mo><mi>B</mi><mi>C</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{W\approx BC}
+</annotation></semantics></math></p>
+<figure class="svd-factor">
+<div class="svd-flow">
+<span>Input · n</span><span>→</span><span>C · k × n</span><span>→</span><span>B · m × k</span><span>→</span><span>Output · m</span>
+</div>
+<figcaption>
+Low-rank factorization replaces a large weight matrix with two smaller matrices.
+</figcaption>
+</figure>
+<p>The original parameter count is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">original</mtext></msub><mo>=</mo><mi>m</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">
+P_{\text{original}}=mn
+</annotation></semantics></math></p>
+<p>The factorized parameter count is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>P</mi><mtext mathvariant="normal">factorized</mtext></msub><mo>=</mo><mi>k</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>+</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{P_{\text{factorized}}=k(m+n)}
+</annotation></semantics></math></p>
+<h5>
+Interactive neural network compression
+</h5>
+<div class="svd-widget" data-widget="neural">
+<div class="svd-calc-fields">
+<label>Weight matrix rows<input name="rows" type="number" min="1" max="1000000" step="1" required value="4096"></label><label>Weight matrix columns<input name="cols" type="number" min="1" max="1000000" step="1" required value="4096"></label><label>Retained rank (k)
+<output data-value="rank">
+256
+</output>
+<input name="rank" type="range" min="1" max="4096" step="1" value="256"></label><label>Numerical precision<select name="bits"><option value="32">FP32</option><option value="16" selected>FP16</option><option value="8">INT8</option><option value="4">INT4</option></select></label>
+</div>
+<p data-result aria-live="polite">
+</p>
+<div class="svd-comparison" data-comparison="" aria-hidden="true">
+<div>
+Original
+<div>
+<i></i>
+</div>
+</div>
+<div>
+Factorized
+<div>
+<i></i>
+</div>
+</div>
+</div>
+</div>
+<p>Theoretical storage estimates exclude quantization metadata, biases, runtime buffers and other model parameters. Actual inference speed and model quality must be benchmarked.</p>
+<h5 id="svd-svd-vs.-lora">SVD vs. LoRA</h5>
+<p>Although SVD and LoRA both use low-rank matrices, they have different objectives.</p>
+<div class="svd-table" role="region" aria-label="Comparison table" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>Truncated SVD</th>
+<th>LoRA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full name</td>
+<td>Singular Value Decomposition</td>
+<td>Low-Rank Adaptation</td>
+</tr>
+<tr>
+<td>Objective</td>
+<td>Approximate existing weights</td>
+<td>Learn task-specific weight updates</td>
+</tr>
+<tr>
+<td>Original weights</td>
+<td>Can be replaced with factors</td>
+<td>Usually remain frozen</td>
+</tr>
+<tr>
+<td>Factorization</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>≈</mo><mi>B</mi><mi>C</mi></mrow><annotation encoding="application/x-tex">W\approx BC</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mo>′</mo></msup><mo>=</mo><mi>W</mi><mo>+</mo><mi>B</mi><mi>C</mi></mrow><annotation encoding="application/x-tex">W&#39;=W+BC</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Training required</td>
+<td>Not for decomposition</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Main application</td>
+<td>Model compression</td>
+<td>Parameter-efficient fine-tuning</td>
+</tr>
+<tr>
+<td>Rank selection</td>
+<td>Based on approximation requirements</td>
+<td>Selected as a training hyperparameter</td>
+</tr>
+</tbody>
+</table></div>
+<p>LoRA commonly scales the learned update, for example <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>′</mi><mo>=</mo><mi>W</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mi>/</mi><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mi>B</mi><mi>C</mi></mrow><annotation encoding="application/x-tex">W\prime=W+(\alpha/k)BC</annotation></semantics></math>. SVD can also be used to initialize low-rank adapters or compress neural network layers after training.</p>
+</section><section class="svd-section"><h4 id="svd-svd-vs.-eigenvalue-decomposition"><span class="svd-section-number">13</span> SVD vs. Eigenvalue Decomposition</h4>
+<div class="svd-table" role="region" aria-label="Comparison table" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>SVD</th>
+<th>Eigenvalue decomposition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Formula</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">A=U\Sigma V^\top</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>Q</mi><mi mathvariant="normal">Λ</mi><msup><mi>Q</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">A=Q\Lambda Q^{-1}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Matrix shape</td>
+<td>Square or rectangular</td>
+<td>Square only</td>
+</tr>
+<tr>
+<td>Existence</td>
+<td>Every matrix</td>
+<td>Requires diagonalizability for this form</td>
+</tr>
+<tr>
+<td>Values</td>
+<td>Non-negative singular values</td>
+<td>Eigenvalues may be negative or complex</td>
+</tr>
+<tr>
+<td>Vector bases</td>
+<td>Two orthonormal bases</td>
+<td>One eigenvector basis</td>
+</tr>
+<tr>
+<td>Orthogonality</td>
+<td>Always orthonormal singular-vector bases</td>
+<td>Not guaranteed for general matrices</td>
+</tr>
+<tr>
+<td>Main applications</td>
+<td>Compression, PCA, low-rank approximation</td>
+<td>Stability, dynamics, spectral analysis</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a real symmetric positive-semidefinite matrix, SVD and orthogonal eigenvalue decomposition coincide up to choices of basis and signs.</p>
+</section><section class="svd-section"><h4 id="svd-python-implementation"><span class="svd-section-number">14</span> Python Implementation</h4>
+<p>SVD can be calculated using NumPy or PyTorch.</p>
+<h5 id="svd-numpy">NumPy</h5>
+<div class="sourceCode" id="svd-cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="svd-cb1-1"><a href="#svd-cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="svd-cb1-2"><a href="#svd-cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="svd-cb1-3"><a href="#svd-cb1-3" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([</span>
+<span id="svd-cb1-4"><a href="#svd-cb1-4" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">3</span>, <span class="dv">1</span>],</span>
+<span id="svd-cb1-5"><a href="#svd-cb1-5" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">1</span>, <span class="dv">3</span>]</span>
+<span id="svd-cb1-6"><a href="#svd-cb1-6" aria-hidden="true" tabindex="-1"></a>], dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<span id="svd-cb1-7"><a href="#svd-cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="svd-cb1-8"><a href="#svd-cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Reduced SVD</span></span>
+<span id="svd-cb1-9"><a href="#svd-cb1-9" aria-hidden="true" tabindex="-1"></a>U, S, Vt <span class="op">=</span> np.linalg.svd(A, full_matrices<span class="op">=</span><span class="va">False</span>)</span>
+<span id="svd-cb1-10"><a href="#svd-cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="svd-cb1-11"><a href="#svd-cb1-11" aria-hidden="true" tabindex="-1"></a>Sigma <span class="op">=</span> np.diag(S)</span>
+<span id="svd-cb1-12"><a href="#svd-cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="svd-cb1-13"><a href="#svd-cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Reconstruct the original matrix</span></span>
+<span id="svd-cb1-14"><a href="#svd-cb1-14" aria-hidden="true" tabindex="-1"></a>A_reconstructed <span class="op">=</span> U <span class="op">@</span> Sigma <span class="op">@</span> Vt</span>
+<span id="svd-cb1-15"><a href="#svd-cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="svd-cb1-16"><a href="#svd-cb1-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;U:&quot;</span>, U)</span>
+<span id="svd-cb1-17"><a href="#svd-cb1-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Singular values:&quot;</span>, S)</span>
+<span id="svd-cb1-18"><a href="#svd-cb1-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;V transpose:&quot;</span>, Vt)</span>
+<span id="svd-cb1-19"><a href="#svd-cb1-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Reconstructed matrix:&quot;</span>, A_reconstructed)</span></code></pre></div>
+<h5 id="svd-pytorch">PyTorch</h5>
+<div class="sourceCode" id="svd-cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="svd-cb2-1"><a href="#svd-cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="svd-cb2-2"><a href="#svd-cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="svd-cb2-3"><a href="#svd-cb2-3" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> torch.tensor([</span>
+<span id="svd-cb2-4"><a href="#svd-cb2-4" aria-hidden="true" tabindex="-1"></a>    [<span class="fl">3.</span>, <span class="fl">1.</span>],</span>
+<span id="svd-cb2-5"><a href="#svd-cb2-5" aria-hidden="true" tabindex="-1"></a>    [<span class="fl">1.</span>, <span class="fl">3.</span>]</span>
+<span id="svd-cb2-6"><a href="#svd-cb2-6" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="svd-cb2-7"><a href="#svd-cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="svd-cb2-8"><a href="#svd-cb2-8" aria-hidden="true" tabindex="-1"></a>U, S, Vh <span class="op">=</span> torch.linalg.svd(</span>
+<span id="svd-cb2-9"><a href="#svd-cb2-9" aria-hidden="true" tabindex="-1"></a>    A, full_matrices<span class="op">=</span><span class="va">False</span></span>
+<span id="svd-cb2-10"><a href="#svd-cb2-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="svd-cb2-11"><a href="#svd-cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="svd-cb2-12"><a href="#svd-cb2-12" aria-hidden="true" tabindex="-1"></a>A_reconstructed <span class="op">=</span> U <span class="op">@</span> torch.diag(S) <span class="op">@</span> Vh</span>
+<span id="svd-cb2-13"><a href="#svd-cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="svd-cb2-14"><a href="#svd-cb2-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Singular values:&quot;</span>, S)</span>
+<span id="svd-cb2-15"><a href="#svd-cb2-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Reconstructed matrix:&quot;</span>, A_reconstructed)</span></code></pre></div>
+<h5 id="svd-low-rank-approximation">Low-rank approximation</h5>
+<div class="sourceCode" id="svd-cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="svd-cb3-1"><a href="#svd-cb3-1" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> <span class="dv">1</span></span>
+<span id="svd-cb3-2"><a href="#svd-cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="svd-cb3-3"><a href="#svd-cb3-3" aria-hidden="true" tabindex="-1"></a>U_k <span class="op">=</span> U[:, :k]</span>
+<span id="svd-cb3-4"><a href="#svd-cb3-4" aria-hidden="true" tabindex="-1"></a>S_k <span class="op">=</span> S[:k]</span>
+<span id="svd-cb3-5"><a href="#svd-cb3-5" aria-hidden="true" tabindex="-1"></a>Vh_k <span class="op">=</span> Vh[:k, :]</span>
+<span id="svd-cb3-6"><a href="#svd-cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="svd-cb3-7"><a href="#svd-cb3-7" aria-hidden="true" tabindex="-1"></a>A_k <span class="op">=</span> U_k <span class="op">@</span> torch.diag(S_k) <span class="op">@</span> Vh_k</span>
+<span id="svd-cb3-8"><a href="#svd-cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="svd-cb3-9"><a href="#svd-cb3-9" aria-hidden="true" tabindex="-1"></a>error <span class="op">=</span> torch.linalg.matrix_norm(</span>
+<span id="svd-cb3-10"><a href="#svd-cb3-10" aria-hidden="true" tabindex="-1"></a>    A <span class="op">-</span> A_k, <span class="bu">ord</span><span class="op">=</span><span class="st">&quot;fro&quot;</span></span>
+<span id="svd-cb3-11"><a href="#svd-cb3-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="svd-cb3-12"><a href="#svd-cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="svd-cb3-13"><a href="#svd-cb3-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Low-rank approximation:&quot;</span>, A_k)</span>
+<span id="svd-cb3-14"><a href="#svd-cb3-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Reconstruction error:&quot;</span>, error)</span></code></pre></div>
+</section><section class="svd-section"><h4 id="svd-applications-in-machine-learning-and-deep-learning"><span class="svd-section-number">15</span> Applications in Machine Learning and Deep Learning</h4>
+<div class="svd-table" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Purpose of SVD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PCA</td>
+<td>Dimensionality reduction</td>
+</tr>
+<tr>
+<td>Image compression</td>
+<td>Reduce image storage requirements</td>
+</tr>
+<tr>
+<td>Image denoising</td>
+<td>Remove components associated with noise</td>
+</tr>
+<tr>
+<td>Recommendation systems</td>
+<td>Discover latent user and item features</td>
+</tr>
+<tr>
+<td>Latent Semantic Analysis</td>
+<td>Extract latent semantic relationships</td>
+</tr>
+<tr>
+<td>Neural network compression</td>
+<td>Approximate large weight matrices</td>
+</tr>
+<tr>
+<td>LLM optimization</td>
+<td>Reduce parameters and potentially inference costs</td>
+</tr>
+<tr>
+<td>LoRA initialization</td>
+<td>Initialize low-rank adaptation matrices</td>
+</tr>
+<tr>
+<td>Pseudoinverse</td>
+<td>Solve least-squares problems</td>
+</tr>
+<tr>
+<td>Numerical analysis</td>
+<td>Analyze matrix rank and conditioning</td>
+</tr>
+<tr>
+<td>Computer vision</td>
+<td>Matrix factorization and geometric estimation</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="svd-section"><h4 id="svd-summary"><span class="svd-section-number">16</span> Summary</h4>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>A</mi><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{A=U\Sigma V^\top}
+</annotation></semantics></math></p>
+<figure class="svd-factor">
+<div class="svd-flow">
+<span>U · output directions</span><span>Σ · scaling</span><span>Vᵀ · input directions</span>
+</div>
+<figcaption>
+Left singular vectors, singular values, and transposed right singular vectors.
+</figcaption>
+</figure>
+<hr />
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>U</mi><mi>⊤</mi></msup><mi>U</mi><mo>=</mo><msub><mi>I</mi><mi>m</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>V</mi><mi>⊤</mi></msup><mi>V</mi><mo>=</mo><msub><mi>I</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">
+U^\top U=I_m,\qquad V^\top V=I_n
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>i</mi></msub><mo>=</mo><msqrt><mrow><msub><mi>λ</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow></msqrt></mrow><annotation encoding="application/x-tex">
+\sigma_i=\sqrt{\lambda_i(A^\top A)}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>k</mi></msub><mo>=</mo><msub><mi>U</mi><mi>k</mi></msub><msub><mi mathvariant="normal">Σ</mi><mi>k</mi></msub><msubsup><mi>V</mi><mi>k</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">
+A_k=U_k\Sigma_kV_k^\top
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>A</mi><mo>−</mo><msub><mi>A</mi><mi>k</mi></msub><msub><mo stretchy="false" form="postfix">∥</mo><mi>F</mi></msub><mo>=</mo><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mi>r</mi></munderover><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt></mrow><annotation encoding="application/x-tex">
+\|A-A_k\|_F=\sqrt{\sum_{i=k+1}^{r}\sigma_i^2}
+</annotation></semantics></math></p>
+<p><strong>Key takeaway:</strong> SVD decomposes any matrix into orthogonal transformations and non-negative scaling factors. By retaining only the largest singular values, we can construct optimal low-rank approximations, making SVD a fundamental mathematical tool for dimensionality reduction, data compression, computer vision, and efficient deep learning.</p>
+</section>
+</div>
+</article>
+
+<article id="matrix-norms-l1-l2-and-frobenius" class="lesson-article"><h3>Matrix norms: L1, L2 and Frobenius</h3>
+<div class="norms-lesson" data-norms-lesson>
+<p class="lesson-intro">A norm measures the size of a vector or matrix. Use norms to measure distances, compare model weights, and quantify reconstruction error.</p>
+<nav aria-label="Lesson sections">
+      <a href="#norms-vectors">Vector norms</a><a href="#norms-balls">Unit balls</a><a href="#norms-matrix">Frobenius</a><a href="#norms-regularization">Regularization</a><a href="#norms-comparison">Comparison</a>
+    </nav>
+    <section id="norms-vectors">
+      <h4>Two ways to measure a vector</h4>
+      <div class="definitions">
+        <div><h5>L1 · Manhattan norm</h5>
+          <p>Sum the absolute values of the components. Think of walking along city blocks, moving only horizontally or vertically.</p>
+          <p class="equation"><math aria-label="L1 norm equals the sum of absolute component values"><mrow><mo>‖</mo><mi>x</mi><msub><mo>‖</mo><mn>1</mn></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>|</mo></mrow></math></p>
+          <p><strong>Example.</strong> For <i>x</i> = (−3, 4), |−3| + |4| = <strong>7</strong>.</p>
+          <p>Used in Lasso, sparse representations, mean absolute error, and nearest-neighbor search.</p>
+        </div>
+        <div><h5>L2 · Euclidean norm</h5>
+          <p>Square each component, add the squares, and take the square root. The Pythagorean theorem gives the straight-line length.</p>
+          <p class="equation"><math aria-label="L2 norm equals the square root of the sum of squared components"><mrow><mo>‖</mo><mi>x</mi><msub><mo>‖</mo><mn>2</mn></msub><mo>=</mo><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt></mrow></math></p>
+          <p><strong>Example.</strong> For the same vector, √(9 + 16) = <strong>5</strong>.</p>
+          <p>Used in Euclidean clustering, embedding normalization, and gradient clipping.</p>
+        </div>
+      </div>
+      <div class="lab split">
+        <div>
+          <h5>Compare the paths</h5>
+          <label class="slider">Horizontal x₁ <output data-value="x">−3</output><input data-input="x" type="range" min="-5" max="5" step=".5" value="-3"></label>
+          <label class="slider">Vertical x₂ <output data-value="y">4</output><input data-input="y" type="range" min="-5" max="5" step=".5" value="4"></label>
+          <div class="readouts" aria-live="polite">
+            <div class="l1">L1 <strong data-value="l1">7</strong><small data-value="l1-detail">|−3| + |4|</small></div>
+            <div class="l2">L2 <strong data-value="l2">5</strong><small data-value="l2-detail">√((−3)² + (4)²)</small></div>
+          </div>
+          <button type="button" data-reset="vector">Reset vector</button>
+        </div>
+        <figure><canvas data-plot="vector" role="img" aria-label="Distance paths for the selected vector"></canvas>
+          <figcaption><span class="l1">Dashed · Manhattan</span><span class="l2">Solid · Euclidean</span></figcaption></figure>
+      </div>
+      <p>For a vector with <i>n</i> components, ‖x‖₂ ≤ ‖x‖₁ ≤ √<i>n</i> ‖x‖₂. To measure distance between two points, take the norm of their difference.</p>
+    </section>
+    <section id="norms-balls">
+      <h4>How Lp changes the unit ball</h4>
+      <p>A unit ball contains every vector whose norm is at most 1. In two dimensions, L1 gives a diamond and L2 gives a disk. As <i>p</i> grows, the shape approaches the square of the maximum norm.</p>
+      <p class="equation"><math aria-label="Lp norm equals the pth root of the sum of absolute components raised to p"><mrow><mo>‖</mo><mi>x</mi><msub><mo>‖</mo><mi>p</mi></msub><mo>=</mo><msup><mrow><mo>(</mo><msub><mo>∑</mo><mi>i</mi></msub><msup><mrow><mo>|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>|</mo></mrow><mi>p</mi></msup><mo>)</mo></mrow><mrow><mn>1</mn><mo>/</mo><mi>p</mi></mrow></msup><mo>,</mo><mspace width="1em"/><mn>1</mn><mo>≤</mo><mi>p</mi><mo>&lt;</mo><mi>∞</mi></mrow></math></p>
+      <div class="lab split">
+        <div><h5>Explore the boundary</h5>
+          <label>Exponent <i>p</i> <select data-input="p"><option value="1">1 · Manhattan</option><option value="2">2 · Euclidean</option><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="Infinity">∞ · Maximum</option></select></label>
+          <p class="equation" data-value="ball-rule" aria-live="polite">|x₁| + |x₂| ≤ 1</p>
+          <p>The dashed diamond and dotted circle mark the L1 and L2 boundaries.</p>
+        </div>
+        <figure><canvas data-plot="ball" role="img" aria-label="Lp unit ball with L1 and L2 reference boundaries"></canvas></figure>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Lp examples">
+        <table><caption>Common Lp norms</caption><thead><tr><th scope="col">p</th><th scope="col">Norm</th><th scope="col">Formula</th></tr></thead>
+          <tbody><tr><th scope="row">1</th><td>Manhattan</td><td>∑ᵢ |xᵢ|</td></tr><tr><th scope="row">2</th><td>Euclidean</td><td>√(∑ᵢ xᵢ²)</td></tr><tr><th scope="row">3</th><td>L3</td><td>∛(∑ᵢ |xᵢ|³)</td></tr><tr><th scope="row">∞</th><td>Maximum</td><td>maxᵢ |xᵢ|</td></tr></tbody></table>
+      </div>
+    </section>
+    <section id="norms-matrix">
+      <h4>Frobenius norm</h4>
+      <p>Flatten a real matrix into a vector and take its L2 norm. Each entry aᵢⱼ contributes its square, regardless of its position.</p>
+      <p class="equation"><math aria-label="Frobenius norm equals the square root of the double sum of squared matrix entries"><mrow><mo>‖</mo><mi>A</mi><msub><mo>‖</mo><mi>F</mi></msub><mo>=</mo><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msubsup><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow></msqrt></mrow></math></p>
+      <p>For the diagonal matrix below, flattening gives (3, 0, 0, 4), with length √(9 + 0 + 0 + 16) = <strong>5</strong>. Equivalently, ‖A‖<sub>F</sub> = √(tr(AᵀA)) = √(∑ᵢ σᵢ²), where σᵢ are the singular values.</p>
+      <div class="lab split">
+        <div><h5>Edit a 2 × 2 matrix</h5>
+          <div class="matrix">
+            <input type="number" step="any" value="3" aria-label="Row 1, column 1" data-matrix>
+            <input type="number" step="any" value="0" aria-label="Row 1, column 2" data-matrix>
+            <input type="number" step="any" value="0" aria-label="Row 2, column 1" data-matrix>
+            <input type="number" step="any" value="4" aria-label="Row 2, column 2" data-matrix>
+          </div>
+          <button type="button" data-reset="matrix">Reset matrix</button>
+        </div>
+        <div aria-live="polite">
+          <p class="equation" data-value="matrix-detail">√(9 + 0 + 0 + 16)</p>
+          <div class="readouts"><div>Sum of squares <strong data-value="sum">25</strong></div><div>Frobenius norm <strong data-value="frobenius">5</strong></div></div>
+        </div>
+      </div>
+      <p>Use this norm to compare matrices, evaluate low-rank approximations, or measure image reconstruction error. In model compression, the squared reconstruction error ‖W − Ŵ‖<sub>F</sub>² measures how much the quantized weights Ŵ differ from the original weights W.</p>
+    </section>
+    <section id="norms-regularization">
+      <h4>Regularization and model weights</h4>
+      <p>Regularization adds a penalty to the training loss to control model complexity. L1 adds λ∑ᵢ |wᵢ|. Ridge-style L2 adds λ∑ᵢ wᵢ², the <strong>squared</strong> L2 norm. The strength λ is nonnegative.</p>
+      <div class="lab">
+        <h5>From penalty to weight shrinkage</h5>
+        <label class="slider">Regularization strength λ <output data-value="lambda">0.6</output><input data-input="lambda" type="range" min="0" max="2" step=".05" value=".6"></label>
+        <div class="plot-pair">
+          <figure><canvas data-plot="penalty" role="img" aria-label="L1 and squared L2 penalties for one weight"></canvas>
+            <figcaption><span class="l1">Dashed · λ|w|</span><span class="l2">Solid · λw²</span></figcaption></figure>
+          <figure><canvas data-plot="weights" role="img" aria-label="Original and regularized example weights"></canvas>
+            <figcaption><span>Gray · Original</span><span class="l1">L1</span><span class="l2">L2</span></figcaption></figure>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Regularized weight values">
+          <table><caption>Example neural-network weights</caption><thead><tr><th scope="col">Weight</th><th scope="col">Original</th><th scope="col">L1</th><th scope="col">L2</th></tr></thead><tbody data-weight-rows></tbody></table>
+        </div>
+        <p>For this example, each weight starts at <i>a</i> and minimizes ½(w − a)² plus its penalty. L1 gives sign(a) max(|a| − λ, 0), while L2 gives a/(1 + 2λ). L1’s sharp corner at zero allows exact zeros. L2 shrinks the weights smoothly. Real training outcomes depend on the loss and data.</p>
+      </div>
+    </section>
+    <section id="norms-comparison">
+      <h4>Norms at a glance</h4>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Norm comparison">
+        <table><caption>Comparison of L1, L2, and Frobenius</caption>
+          <thead><tr><th scope="col">Property</th><th scope="col">L1</th><th scope="col">L2</th><th scope="col">Frobenius</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Input</th><td>Vector</td><td>Vector</td><td>Matrix</td></tr>
+            <tr><th scope="row">Calculation</th><td>Sum of absolute values</td><td>Square root of sum of squares</td><td>Square root of sum of all entry squares</td></tr>
+            <tr><th scope="row">Geometry</th><td>Manhattan length</td><td>Euclidean length</td><td>Euclidean length of the flattened matrix</td></tr>
+            <tr><th scope="row">Differentiability</th><td>Nondifferentiable when a component is zero</td><td>Nondifferentiable at the zero vector</td><td>Nondifferentiable at the zero matrix</td></tr>
+            <tr><th scope="row">Applications</th><td>Lasso, MAE, feature selection</td><td>Ridge, embeddings, gradient clipping</td><td>SVD, matrix approximation, quantization</td></tr>
+            <tr><th scope="row">Worked result</th><td>7</td><td>5</td><td>5</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+</div>
+</article>
 
 <article id="positive-definite-matrices"><h3>Positive definite matrices</h3><p class="badge">Illustrated placeholder</p><figure><img src="assets/positive-definite-matrices.svg" width="520" height="205" alt="Topic preview · xᵀAx &gt; 0" loading="lazy"><figcaption>Topic preview · xᵀAx &gt; 0</figcaption></figure></article>
 
@@ -89,7 +1120,162 @@
 
 <article id="joint-and-marginal-probability"><h3>Joint and marginal probability</h3><p class="badge">Illustrated placeholder</p><figure><img src="assets/joint-and-marginal-probability.svg" width="520" height="205" alt="Topic preview · P(X=x) = Σᵧ P(X=x,Y=y)" loading="lazy"><figcaption>Topic preview · P(X=x) = Σᵧ P(X=x,Y=y)</figcaption></figure></article>
 
-<article id="probability-distributions"><h3>Probability distributions</h3><p class="badge">Illustrated placeholder</p><figure><img src="assets/probability-distributions.svg" width="520" height="205" alt="Topic preview · X ∼ P" loading="lazy"><figcaption>Topic preview · X ∼ P</figcaption></figure></article>
+<article id="probability-distributions" class="lesson-article"><h3>Probability distributions</h3>
+<div class="pd-lesson">
+<p class="lesson-intro">Model uncertainty by counting outcomes, measuring area, and tracking how probability accumulates.</p>
+<nav aria-label="Lesson sections">
+        <a href="#pd-discrete">Discrete</a>
+        <a href="#pd-continuous">Continuous</a>
+        <a href="#pd-cdf">Cumulative</a>
+        <a href="#pd-common">Common distributions</a>
+        <a href="#pd-ml">Machine learning</a>
+      </nav>
+<div class="pd-content">
+    <section class="pd-card pd-overview">
+      <h4>What is a probability distribution?</h4>
+      <p>A probability distribution describes the possible values of a random variable and how probability is spread across those values. It helps us model uncertainty, make predictions, and draw conclusions from data.</p>
+      <div class="pd-grid">
+        <div><h5>Count outcomes</h5><p>A discrete variable has countable values. For the number of emails received today, you can ask for the probability of exactly three.</p></div>
+        <div><h5>Measure intervals</h5><p>A continuous variable represents values such as height, temperature, or waiting time. The probability of waiting between two and five minutes is the area under its density curve over that interval.</p></div>
+      </div>
+      <a href="https://www.youtube.com/watch?v=-7QG2itL1u4">Watch Random Variables and Probability Distributions on YouTube</a>
+    </section>
+    <section class="pd-card" id="pd-discrete">
+      <h4>Discrete distributions</h4>
+      <p>The probability mass function (PMF) gives the probability of each exact outcome. Every mass is between zero and one, and summing over the possible outcomes gives one.</p>
+      <div class="pd-formula">p(x) = P(X = x), &nbsp; 0 ≤ p(x) ≤ 1, &nbsp; ∑<sub>x</sub> p(x) = 1</div>
+      <h5>Five fair coin tosses</h5>
+      <p>Let X be the number of heads. There are 32 equally likely toss sequences, and 10 of them contain exactly three heads.</p>
+      <table>
+        <caption>Probability of each head count</caption>
+        <thead><tr><th scope="col">Heads</th><th scope="col">Probability</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">0</th><td>3.125%</td></tr><tr><th scope="row">1</th><td>15.625%</td></tr>
+          <tr><th scope="row">2</th><td>31.250%</td></tr><tr><th scope="row">3</th><td>31.250%</td></tr>
+          <tr><th scope="row">4</th><td>15.625%</td></tr><tr><th scope="row">5</th><td>3.125%</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">Total</th><td>100%</td></tr></tfoot>
+      </table>
+      <h5>Explore the binomial distribution</h5>
+      <p>The binomial distribution counts successes in n independent trials with the same success probability p. The binomial coefficient counts the ways to place k successes among n trials.</p>
+      <div class="pd-formula">
+        <math aria-label="P of X equals k is n choose k times p to the k times one minus p to the n minus k">
+          <mrow><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo>)</mo><mo>=</mo>
+          <mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>)</mo><msup><mi>p</mi><mi>k</mi></msup>
+          <msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup></mrow>
+        </math>
+        <span> &nbsp; E[X] = np</span>
+      </div>
+      <form class="pd-demo" data-pd-demo="binomial" hidden>
+        <div class="pd-controls">
+          <label>Trials (n) <span data-value="n"></span><input name="n" type="range" min="1" max="20" value="5"></label>
+          <label>Probability of heads (p) <span data-value="p"></span><input name="p" type="range" min="0.05" max="0.95" step="0.05" value="0.50"></label>
+          <label>Selected heads (k) <span data-value="k"></span><input name="k" type="range" min="0" max="5" value="3"></label>
+        </div>
+        <canvas data-chart="binomial" role="img"></canvas>
+        <output></output>
+        <button type="reset">Reset binomial parameters</button>
+      </form>
+    </section>
+    <section class="pd-card" id="pd-continuous">
+      <h4>Continuous distributions</h4>
+      <p>The probability density function (PDF) is nonnegative, and its total area is one. Integrating between two bounds gives the probability of falling in that interval. A single exact value has zero probability because a point has zero area. Density is measured per unit of x and can exceed one.</p>
+      <div class="pd-formula">f(x) ≥ 0, &nbsp; ∫<sub>−∞</sub><sup>∞</sup> f(x) dx = 1<br>P(a ≤ X ≤ b) = ∫<sub>a</sub><sup>b</sup> f(x) dx, &nbsp; P(X = x) = 0</div>
+      <h5>Explore the Gaussian distribution</h5>
+      <p>The Gaussian, or normal, distribution is symmetric around its mean μ. The standard deviation σ controls its spread. The graph rescales to keep the curve visible as σ changes.</p>
+      <div class="pd-formula">
+        <math aria-label="Gaussian density is one over sigma times the square root of two pi, times e raised to negative x minus mu squared over two sigma squared">
+          <mrow><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo>
+          <mfrac><mn>1</mn><mrow><mi>σ</mi><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt></mrow></mfrac>
+          <msup><mi>e</mi><mrow><mo>−</mo><mfrac><msup><mrow><mo>(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo>)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac></mrow></msup></mrow>
+        </math>
+      </div>
+      <form class="pd-demo" data-pd-demo="gaussian" hidden>
+        <div class="pd-controls">
+          <label>Mean (μ) <span data-value="mu"></span><input name="mu" type="range" min="0" max="10" step=".5" value="5"></label>
+          <label>Standard deviation (σ) <span data-value="sigma"></span><input name="sigma" type="range" min=".5" max="3" step=".1" value="1"></label>
+          <label>Lower bound (a) <span data-value="a"></span><input name="a" type="range" min="-5" max="15" step=".5" value="4"></label>
+          <label>Upper bound (b) <span data-value="b"></span><input name="b" type="range" min="-5" max="15" step=".5" value="6"></label>
+        </div>
+        <canvas data-chart="gaussian" role="img"></canvas>
+        <output></output>
+        <button type="reset">Reset Gaussian parameters</button>
+      </form>
+      <noscript><p>Enable JavaScript to use the interactive charts. For the default Gaussian (μ = 5, σ = 1), P(4 ≤ X ≤ 6) ≈ 68.27%.</p></noscript>
+    </section>
+    <section class="pd-card" id="pd-cdf">
+      <h4>Cumulative distribution functions</h4>
+      <p>The cumulative distribution function (CDF) gives the probability that X is at or below x. It rises from zero toward one, jumping at discrete outcomes and rising continuously for distributions with a density. The charts follow the parameters above.</p>
+      <div class="pd-formula">F(x) = P(X ≤ x)<br>Discrete &nbsp; F(x) = ∑<sub>t ≤ x</sub> p(t)<br>Continuous &nbsp; F(x) = ∫<sub>−∞</sub><sup>x</sup> f(t) dt</div>
+      <div class="pd-grid pd-charts">
+        <figure><canvas data-chart="binomial-cdf" role="img" aria-label="Binomial CDF"></canvas><figcaption>The binomial CDF jumps by the PMF at every integer outcome.</figcaption></figure>
+        <figure><canvas data-chart="gaussian-cdf" role="img" aria-label="Gaussian CDF"></canvas><figcaption>The Gaussian interval probability equals F(b) − F(a).</figcaption></figure>
+      </div>
+      <table>
+        <caption>How PMF, PDF, and CDF compare</caption>
+        <thead><tr><th scope="col">Function</th><th scope="col">Applies to</th><th scope="col">What you read</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">PMF</th><td>Discrete</td><td>Bar height is exact-outcome probability. The masses sum to 1.</td></tr>
+          <tr><th scope="row">PDF</th><td>Continuous</td><td>Curve height is density. The total area is 1, and a single point has zero area.</td></tr>
+          <tr><th scope="row">CDF</th><td>Both</td><td>Height is the accumulated probability up to and including x.</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="pd-card" id="pd-common">
+      <h4>Common distributions</h4>
+      <div class="pd-grid pd-charts">
+        <figure><canvas data-chart="bernoulli" role="img" aria-label="Bernoulli PMF with mass 0.65 at zero and 0.35 at one"></canvas><figcaption><strong>Bernoulli</strong> models one success-or-failure trial.</figcaption></figure>
+        <figure><canvas data-chart="poisson" role="img" aria-label="Poisson PMF with rate 4, concentrated around 3 and 4"></canvas><figcaption><strong>Poisson</strong> models event counts in a fixed interval at a constant rate with independent increments. The chart shows counts 0–12 at rate 4.</figcaption></figure>
+        <figure><canvas data-chart="uniform" role="img" aria-label="Uniform density equal to one fourth between zero and four and zero outside that interval"></canvas><figcaption><strong>Uniform</strong> gives equal probability to equal-length intervals within its range.</figcaption></figure>
+        <figure><canvas data-chart="exponential" role="img" aria-label="Exponential density starting at one half and decaying toward zero"></canvas><figcaption><strong>Exponential</strong> models the waiting time to the next event in a Poisson process.</figcaption></figure>
+      </div>
+      <dl class="pd-reference">
+        <div><dt>Binomial</dt><dd>Successes in a fixed number of independent trials with constant p.</dd></div>
+        <div><dt>Geometric</dt><dd>Trials up to and including the first success under the same assumptions.</dd></div>
+        <div><dt>Categorical</dt><dd>One outcome drawn from a finite set of named categories.</dd></div>
+        <div><dt>Gaussian</dt><dd>A symmetric bell-shaped density for quantities such as measurement noise.</dd></div>
+        <div><dt>Beta</dt><dd>A flexible density on [0, 1], often used as a prior for an unknown probability.</dd></div>
+        <div><dt>Gamma</dt><dd>A positive-valued distribution that includes the waiting time until several arrivals in a Poisson process.</dd></div>
+      </dl>
+    </section>
+    <section class="pd-card" id="pd-ml">
+      <h4>Applications in machine learning</h4>
+      <table>
+        <thead><tr><th scope="col">Application</th><th scope="col">Distribution or role</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Binary classification</th><td>Bernoulli over two labels</td></tr>
+          <tr><th scope="row">Multiclass classification</th><td>Categorical over classes</td></tr>
+          <tr><th scope="row">Count regression</th><td>Poisson for event counts</td></tr>
+          <tr><th scope="row">Regression with Gaussian noise</th><td>Gaussian likelihood for continuous targets</td></tr>
+          <tr><th scope="row">Weight initialization</th><td>Gaussian or uniform draws</td></tr>
+          <tr><th scope="row">Variational autoencoders</th><td>Often a Gaussian latent prior and approximate posterior</td></tr>
+          <tr><th scope="row">Diffusion models</th><td>Gaussian noise in many continuous diffusion models</td></tr>
+          <tr><th scope="row">Bayesian learning</th><td>Prior and posterior distributions over unknowns</td></tr>
+          <tr><th scope="row">LLM next-token prediction</th><td>Categorical over vocabulary tokens</td></tr>
+          <tr><th scope="row">Uncertainty estimation</th><td>Predictive distributions over possible outcomes</td></tr>
+        </tbody>
+      </table>
+      <h5>Illustrative next-token probabilities</h5>
+      <p>Softmax converts a model’s scores, called logits, into probabilities that sum to one. Here z<sub>i</sub> is token i’s logit and V is the vocabulary size.</p>
+      <div class="pd-formula">
+        <math aria-label="P of X equals i is e to the logit z i divided by the sum of e to the logit z j over all vocabulary tokens">
+          <mrow><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>i</mi><mo>)</mo><mo>=</mo>
+          <mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>i</mi></msub></msup>
+          <mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>V</mi></munderover><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></mrow>
+        </math>
+      </div>
+      <figure class="pd-demo">
+        <blockquote>The capital of Portugal is …</blockquote>
+        <div class="pd-token"><span>“ Lisbon”</span><meter aria-label="Lisbon" min="0" max="100" value="92">92%</meter><span>92%</span></div>
+        <div class="pd-token"><span>“ Porto”</span><meter aria-label="Porto" min="0" max="100" value="3">3%</meter><span>3%</span></div>
+        <div class="pd-token"><span>“ Madrid”</span><meter aria-label="Madrid" min="0" max="100" value="1">1%</meter><span>1%</span></div>
+        <div class="pd-token"><span>Other tokens</span><meter aria-label="Other tokens combined" min="0" max="100" value="4">4%</meter><span>4%</span></div>
+        <figcaption>Fictional example with 100% total probability. Actual token boundaries depend on the tokenizer. “Other tokens” combines the remaining vocabulary mass.</figcaption>
+      </figure>
+    </section>
+</div>
+</div>
+</article>
 
 <article id="gaussian-bernoulli-binomial-and-poisson-distributions"><h3>Gaussian, Bernoulli, Binomial and Poisson distributions</h3><p class="badge">Illustrated placeholder</p><figure><img src="assets/gaussian-bernoulli-binomial-and-poisson-distributions.svg" width="520" height="205" alt="Topic preview · 𝒩 · Bern · Bin · Pois" loading="lazy"><figcaption>Topic preview · 𝒩 · Bern · Bin · Pois</figcaption></figure></article>
 
