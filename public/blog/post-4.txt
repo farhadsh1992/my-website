@@ -1,0 +1,7 @@
+Hiding Messages in Images: Style Transfer, GANs and Aesthetic QR Codes
+December 2026
+Link: blog/qr-hiding/
+
+My notes from 2020–2021 on hiding a message inside a picture and decoding it again with deep learning — how scanners read QR codes, neural style transfer, pix2pix and CycleGAN, and the aesthetic QR papers (ART-UP, SEE QR, ArtCoder).
+
+Includes an interactive demo: type a message, hide it in a picture, watch a virtual scanner find the weak modules, repair them, and scan the result in your browser.

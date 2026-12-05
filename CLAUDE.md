@@ -24,11 +24,12 @@ Full instructions: `public/blog/README.txt`.
 - Format: line 1 title, line 2 date, optional line 3 `Link: <url>`, blank line, then paragraphs separated by blank lines.
 - Optional cover: `post-N.{jpg,jpeg,png,gif,webp,svg,mp4,webm}`.
 - With a `Link:` line the tile opens that page. Long-form posts live as self-contained pages in their own folder, e.g. `public/blog/math-foundations/` (interactive ML math notes, linked from `post-2.txt`). Such pages keep their own CSS/JS and link back to `../../blog.html`.
-- Other long-form post pages: `public/blog/quantization/` (GGUF / K-quants / I-quants guide, linked from `post-3.txt`).
+- Other long-form post pages: `public/blog/quantization/` (GGUF / K-quants / I-quants guide, linked from `post-3.txt`) and `public/blog/qr-hiding/` (deep learning notes on hiding messages in images, linked from `post-4.txt`; its `qr.js` is a self-written QR encoder, byte mode, versions 1–6, used by the interactive demo in `script.js`).
 - Post pages share a look: dark navy header band (`#101b28`, bottom border `#709ed7`), blue accents, "← Back to blog" link, and a circular author photo (`assets/author.png`, a 400px copy of `public/assets/images/profile.png`) on the right of the header.
 
 ## Local preview
 
 ```
-cd public && python3 -m http.server 8000
+node scripts/serve-blog.mjs 8080    # zero-dependency Node server for public/, supports clean URLs like /blog
 ```
+(or `cd public && python3 -m http.server 8000`)

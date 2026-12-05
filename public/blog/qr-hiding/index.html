@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hiding Messages in Images · Style Transfer, GANs and Aesthetic QR Codes</title>
+<meta name="description" content="My study notes on hiding and decoding messages in images with deep learning: QR code scanning, neural style transfer, GANs and aesthetic QR codes, with an interactive demo.">
+<link rel="canonical" href="https://farhadshad.com/blog/qr-hiding/">
+<link rel="icon" type="image/png" href="../../assets/images/favicon.png">
+<link rel="stylesheet" href="style.css">
+<script src="qr.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the article</a>
+
+<header class="hero-band" id="top">
+  <div class="hero">
+    <div class="hero-text">
+      <p class="back"><a href="../../blog.html">← Back to blog</a></p>
+      <p class="eyebrow">Deep learning notes · 2020–2021</p>
+      <h1>Hiding messages in images</h1>
+      <p class="intro">What I learned reviewing papers on neural style transfer, GANs and aesthetic QR codes: how a picture can carry a machine-readable message, and how a scanner gets it back out.</p>
+      <div class="chapter-links">
+        <a href="#qr-basics">How QR codes work</a>
+        <a href="#style-transfer">Style transfer</a>
+        <a href="#gans">GANs</a>
+        <a href="#aesthetic-qr">Aesthetic QR codes</a>
+        <a href="#demo">Try the demo</a>
+      </div>
+    </div>
+    <figure class="author">
+      <img src="assets/author.png" width="400" height="383" alt="Farhad Shadmand">
+      <figcaption>Farhad Shadmand</figcaption>
+    </figure>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <details class="menu" open>
+      <summary>Contents</summary>
+      <nav aria-label="Article contents">
+        <ol>
+          <li><a href="#why">Why hide a message in a picture?</a></li>
+          <li><a href="#qr-basics">How a QR code carries a message</a></li>
+          <li><a href="#scanners">How a scanner reads it</a></li>
+          <li><a href="#style-transfer">Neural style transfer</a></li>
+          <li><a href="#gans">GANs for image-to-image translation</a></li>
+          <li><a href="#aesthetic-qr">Aesthetic QR codes</a></li>
+          <li><a href="#demo">Demo: hide a message</a></li>
+          <li><a href="#experiments">My first experiments</a></li>
+          <li><a href="#decoding">Finding and decoding codes</a></li>
+          <li><a href="#takeaways">What I took away</a></li>
+          <li><a href="#references">Reading list</a></li>
+        </ol>
+      </nav>
+    </details>
+  </aside>
+
+  <main id="content" tabindex="-1">
+
+    <!-- 1 -->
+    <section id="why">
+      <h2><span class="num">1</span>Why hide a message in a picture?</h2>
+      <p>A QR code is one of the most reliable ways to move a short message from paper or a screen into a phone: it is cheap, holds a lot of data, and survives dirt, blur and bad lighting. But it looks like a clutter of black and white squares, and it is hard to make it fit a poster, a product or a face.</p>
+      <p>From 2020 to 2021 I filled a series of notebooks while studying one question: <strong>can a deep learning model hide a message inside an image people actually want to look at, so that a normal scanner can still decode it?</strong> It is close to a visible watermark that carries data. There are two sides to it:</p>
+      <div class="two-col">
+        <div class="pill-card"><h3>Encoder: hide</h3><p>Take a picture and a message, and produce one image that keeps the look of the picture while carrying the message's bits.</p></div>
+        <div class="pill-card"><h3>Decoder: read</h3><p>A camera or a model finds the code in a photo, samples it and recovers the message, even after printing, blur and colour shifts.</p></div>
+      </div>
+      <p>My notes moved through three areas, and this post follows the same path: how QR codes and scanners work, the style transfer and GAN models that can redraw an image, and the papers that combine the two into scanning-robust <em>aesthetic QR codes</em>. In the middle there is an interactive demo where you can hide your own message in a picture and scan it back.</p>
+    </section>
+
+    <!-- 2 -->
+    <section id="qr-basics">
+      <h2><span class="num">2</span>How a QR code carries a message</h2>
+      <p>A QR code is a square matrix of <strong>modules</strong>. Each module is dark or light, which means one bit, and 8 bits make a <strong>codeword</strong>. The codewords are split into one or more blocks, and each block has two parts: <em>data codewords</em> and <em>error correction codewords</em>.</p>
+      <p>The symbol has two kinds of region:</p>
+      <ul>
+        <li><strong>Function patterns</strong> help the scanner find the code: three <em>finder patterns</em> in the corners, separators, <em>timing</em> lines and smaller <em>alignment</em> patterns.</li>
+        <li><strong>The encoding region</strong> holds the codewords plus <em>format information</em>, which stores the error correction level and the mask pattern.</li>
+      </ul>
+      <figure class="canvas-figure">
+        <canvas id="anatomy" width="420" height="420" aria-label="Anatomy of a QR code with function patterns coloured"></canvas>
+        <figcaption>
+          <span class="legend"><i style="--c:#101b28"></i>Finder patterns</span>
+          <span class="legend"><i style="--c:#709ed7"></i>Timing</span>
+          <span class="legend"><i style="--c:#e08a2e"></i>Alignment</span>
+          <span class="legend"><i style="--c:#8b5cf6"></i>Format information</span>
+          <span class="legend"><i style="--c:#7a8a9d"></i>Data + error correction</span>
+          <br>A version-2 code built live by this page's own encoder. The grey modules are the only ones that carry the message.
+        </figcaption>
+      </figure>
+      <h3>Reed–Solomon error correction</h3>
+      <p>QR codes use <strong>Reed–Solomon (RS)</strong> codes, written as (c, k), where c is the total number of codewords and k the number of data codewords. Both are fixed by the <em>version</em> (size) and the <em>error correction level</em>:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Level</th><th>Recovers about</th><th>Typical use</th></tr></thead>
+          <tbody>
+            <tr><td>L</td><td>7% of codewords</td><td>Clean screens, maximum capacity</td></tr>
+            <tr><td>M</td><td>15%</td><td>The common default</td></tr>
+            <tr><td>Q</td><td>25%</td><td>Industrial labels</td></tr>
+            <tr><td>H</td><td>30%</td><td>Logos, damage, <strong>and hiding a picture in the code</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="callout">That error correction budget is the key resource for everything that follows. Every module we "spend" on the picture instead of on the message has to be paid for by error correction.</p>
+    </section>
+
+    <!-- 3 -->
+    <section id="scanners">
+      <h2><span class="num">3</span>How a scanner reads it</h2>
+      <p>Most of the papers I read build on the open-source <strong>ZXing</strong> library, which reads a QR code in three steps.</p>
+      <figure>
+        <svg class="diagram" viewBox="0 0 760 150" role="img" aria-label="Scanner pipeline from camera image to decoded message">
+          <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#425368"/></marker></defs>
+          <g class="d-box"><rect x="6" y="40" width="110" height="64" rx="10"/><text x="61" y="68">Camera</text><text x="61" y="86" class="d-small">RGB photo</text></g>
+          <g class="d-box"><rect x="156" y="40" width="130" height="64" rx="10"/><text x="221" y="68">Preprocess</text><text x="221" y="86" class="d-small">gray + local threshold</text></g>
+          <g class="d-box"><rect x="326" y="40" width="130" height="64" rx="10"/><text x="391" y="68">Detect</text><text x="391" y="86" class="d-small">finder 1:1:3:1:1</text></g>
+          <g class="d-box"><rect x="496" y="40" width="130" height="64" rx="10"/><text x="561" y="68">Sample</text><text x="561" y="86" class="d-small">module centres</text></g>
+          <g class="d-box d-accent"><rect x="666" y="40" width="88" height="64" rx="10"/><text x="710" y="68">RS decode</text><text x="710" y="86" class="d-small">message</text></g>
+          <path d="M116 72H152" class="d-line" marker-end="url(#arr)"/><path d="M286 72H322" class="d-line" marker-end="url(#arr)"/><path d="M456 72H492" class="d-line" marker-end="url(#arr)"/><path d="M626 72H662" class="d-line" marker-end="url(#arr)"/>
+          <text x="380" y="134" class="d-small">Only the pixels near each module's centre decide the bit. Everything else is free for the picture.</text>
+        </svg>
+      </figure>
+      <h3>1. Preprocessing</h3>
+      <p>The image is converted to grayscale and then to binary. A single global threshold fails under uneven light, so ZXing uses a <strong>hybrid local block average</strong>: it splits the image into 8×8-pixel blocks without overlap, averages each one, and uses the mean of the 5×5 blocks around a block as that block's threshold.</p>
+      <div class="formula">T<sub>i</sub> = (1 / |Γ(S<sub>i</sub>)|) · Σ<sub>S<sub>j</sub> ∈ Γ(S<sub>i</sub>)</sub> mean(S<sub>j</sub>)</div>
+      <p>where S<sub>i</sub> is the i-th block and Γ(S<sub>i</sub>) its 5×5 neighbourhood of blocks.</p>
+      <h3>2. Detection</h3>
+      <p>Each finder pattern is three nested squares: dark 7×7, light 5×5 and dark 3×3 modules. A line through its centre always gives the run-length ratio <strong>dark : light : dark : light : dark = 1 : 1 : 3 : 1 : 1</strong>, whatever the angle. The scanner searches for that ratio, and the relative positions of the three finders give the code's position and orientation.</p>
+      <h3>3. Recognition</h3>
+      <p>The scanner estimates the module size, then <strong>samples the centre pixel of each module</strong> to build the bit matrix, and finally runs Reed–Solomon decoding to fix errors.</p>
+      <p class="callout">The insight behind most aesthetic QR methods: <strong>a QR code is still readable if you replace every square module with a smaller concentric spot.</strong> Pixels nearer the centre are more likely to be sampled, so the space between the spots can be given to the picture.</p>
+      <h3>Two kinds of scanning error</h3>
+      <p>The ART-UP paper (2018) splits scanning failures into two kinds, and I found this the clearest way to think about robustness:</p>
+      <ul>
+        <li><strong>Thresholding errors:</strong> the real threshold differs from the expected one because of lighting, the camera and nearby image content. ART-UP models the actual threshold t<sub>x</sub> as Gaussian around the expected local mean t<sub>x0</sub>, computed over a 3a × 3a window (a is the module side).</li>
+        <li><strong>Sampling errors:</strong> rotation, scaling and perspective move the sampled position away from the module centre.</li>
+      </ul>
+      <div class="formula">
+        <div>P(t<sub>x</sub>) = 1/√(2πσ²) · exp(−(t<sub>x</sub> − t<sub>x0</sub>)² / 2σ²)</div>
+        <div>t<sub>x0</sub> = (1 / |R(x)|) · Σ<sub>i ∈ R(x)</sub> Y<sub>i</sub>,  H<sub>x</sub> = 1 if Y<sub>x</sub> ≥ t<sub>x</sub>, else 0</div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section id="style-transfer">
+      <h2><span class="num">4</span>Neural style transfer</h2>
+      <p>To make a code look like a painting, the aesthetic QR papers borrow from neural style transfer. My first notebooks went through its main steps.</p>
+
+      <h3>The first model: Gatys et al. (2015)</h3>
+      <p>Pass images through a VGG network pretrained on ImageNet and compare their feature maps. <strong>Content</strong> is taken from a deep layer (conv4_2), which keeps structure but not exact pixels. <strong>Style</strong> is taken from conv1_1, conv2_1, conv3_1, conv4_1 and conv5_1, which go from edges to corners, textures, parts and whole objects.</p>
+      <p>The unusual part: training updates <em>the pixels of the output image</em>, not the weights of the network.</p>
+      <h3>The Gram matrix</h3>
+      <p>Style is measured by correlations between filter responses. Flatten each feature map into a row of F (filters × pixels); the Gram matrix is</p>
+      <div class="formula"><div>G<sub>ij</sub> = Σ<sub>k</sub> F<sub>ik</sub> · F<sub>jk</sub>    (i, j = filters, k = pixel)</div></div>
+      <div class="worked">
+        <h4>Worked example</h4>
+        <p>Two filters applied to a 3-pixel image give F = [[1, 2, 0], [0, 1, 3]]. Then G<sub>11</sub> = 1+4+0 = 5, G<sub>12</sub> = G<sub>21</sub> = 0+2+0 = 2 and G<sub>22</sub> = 0+1+9 = 10, so <strong>G = [[5, 2], [2, 10]]</strong>. It looks like a correlation matrix without subtracting the mean, and it has no spatial positions left. That is why it captures texture and colour but not layout, and why it works even when the style and output images have different sizes.</p>
+      </div>
+      <pre><code># Content and style layers I used with Keras VGG19
+content_layers = ['block4_conv2']
+style_layers   = ['block1_conv1', 'block2_conv1', 'block3_conv1',
+                  'block4_conv1', 'block5_conv1']
+style_weights  = {'block1_conv1': 1.0, 'block2_conv1': 0.8,
+                  'block3_conv1': 0.5, 'block4_conv1': 0.3,
+                  'block5_conv1': 0.1}
+
+def gram_matrix(x):                       # x: (1, H, W, C)
+    g = tf.linalg.einsum('bijc,bijd->bcd', x, x)
+    hw = tf.cast(tf.shape(x)[1] * tf.shape(x)[2], tf.float32)
+    return g / hw</code></pre>
+
+      <h3>Feed-forward style transfer (Johnson et al., 2016)</h3>
+      <p>Optimising pixels is slow, so Johnson et al. train a <strong>transformation network</strong> once and run it in a single forward pass. A fixed VGG-16 acts as the <em>loss network</em>, with four losses:</p>
+      <ul>
+        <li><strong>Feature reconstruction</strong> (content): ‖φ<sub>j</sub>(ŷ) − φ<sub>j</sub>(y<sub>c</sub>)‖² / C<sub>j</sub>H<sub>j</sub>W<sub>j</sub>. It keeps spatial structure, not exact colour or texture.</li>
+        <li><strong>Style reconstruction:</strong> the squared Frobenius norm between Gram matrices, G<sub>j</sub>(x) = ψψᵀ / CHW.</li>
+        <li><strong>Pixel loss:</strong> a normalised Euclidean distance, used when an exact target exists.</li>
+        <li><strong>Total variation</strong> regularisation for spatial smoothness.</li>
+      </ul>
+      <p>The same network trained without the style loss does single-image super-resolution, which is a nice reminder that these are general image-to-image networks.</p>
+
+      <h3>Normalisation is the style</h3>
+      <p>The biggest surprise in my notes: much of "style" lives in the per-channel <strong>mean and standard deviation</strong> of feature maps.</p>
+      <ul>
+        <li><strong>Batch norm (BN)</strong> normalises each channel over the whole batch.</li>
+        <li><strong>Instance norm (IN)</strong> normalises each channel of each image separately. Ulyanov et al. found that just swapping BN for IN improves style transfer a lot.</li>
+        <li><strong>Conditional IN</strong> (Dumoulin et al.) learns one pair (γ<sup>s</sup>, β<sup>s</sup>) per style. The same convolution weights produce 32 completely different styles.</li>
+        <li><strong>StyleBank</strong> (2017) uses an encoder, a bank of per-style convolution filters K<sub>i</sub> and a decoder. Styles can be mixed linearly, Σ w<sub>i</sub>K<sub>i</sub>, or per region with K-means masks.</li>
+        <li><strong>AdaIN</strong> (Huang & Belongie, 2017) has no learned affine parameters at all. It copies the statistics of any style image, so it works for arbitrary styles.</li>
+      </ul>
+      <div class="formula"><div>AdaIN(x, y) = σ(y) · (x − μ(x)) / σ(x) + μ(y)</div></div>
+      <p>In the arbitrary style transfer network, a VGG-19 encoder (up to relu4_1) encodes content and style, AdaIN aligns them, and a decoder that mirrors the encoder maps them back to an image. It uses nearest-neighbour upsampling against checkerboard artefacts, reflection padding, and <em>no</em> normalisation in the decoder.</p>
+
+      <div class="demo" id="adain-demo">
+        <h4>Try it: AdaIN on one feature channel</h4>
+        <p class="demo-note">The grey histogram is a content feature channel. Move the style statistics and watch AdaIN re-centre and re-scale it (blue). The shape stays the same: only μ and σ change.</p>
+        <div class="controls">
+          <label>Style mean μ(y) <output id="mu-out">2.0</output><input type="range" id="mu" min="-4" max="6" step="0.1" value="2"></label>
+          <label>Style spread σ(y) <output id="sd-out">0.6</output><input type="range" id="sd" min="0.2" max="3" step="0.1" value="0.6"></label>
+        </div>
+        <canvas id="adain-canvas" width="720" height="220" aria-label="Histogram of a feature channel before and after AdaIN"></canvas>
+        <p class="demo-readout" id="adain-readout"></p>
+      </div>
+      <pre><code>def adain(content, style, eps=1e-5):      # (N, H, W, C) feature maps
+    mc, vc = tf.nn.moments(content, axes=[1, 2], keepdims=True)
+    ms, vs = tf.nn.moments(style,   axes=[1, 2], keepdims=True)
+    return tf.sqrt(vs + eps) * (content - mc) / tf.sqrt(vc + eps) + ms</code></pre>
+    </section>
+
+    <!-- 5 -->
+    <section id="gans">
+      <h2><span class="num">5</span>GANs for image-to-image translation</h2>
+      <p>Style transfer changes how an image looks. To learn a full mapping between two kinds of image, such as label map to photo or day to night, my notes moved on to conditional GANs. A generator produces an image, and a discriminator learns to tell it from real ones.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>Supervised (paired data)</th><th>Unsupervised (unpaired)</th></tr></thead>
+          <tbody>
+            <tr><th>Unimodal (one output per input)</th><td>pix2pix, CRN</td><td>CycleGAN, UNIT, DiscoGAN, DualGAN, StarGAN</td></tr>
+            <tr><th>Multimodal (many outputs)</th><td>pix2pixHD, vid2vid, BicycleGAN</td><td>MUNIT</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>pix2pix (2017)</h3>
+      <p>pix2pix is a general framework for paired translation. Two ideas stuck with me:</p>
+      <ul>
+        <li><strong>U-Net generator.</strong> Input and output share a lot of low-level structure, such as edge positions, so skip connections join layer i to layer n − i and that information does not have to squeeze through the bottleneck.</li>
+        <li><strong>L1 + PatchGAN.</strong> L1 loss captures the low frequencies well but gives blurry results, so the discriminator only has to judge high-frequency structure. It classifies each N×N patch as real or fake and averages the answers.</li>
+      </ul>
+      <div class="formula"><div>G* = arg min<sub>G</sub> max<sub>D</sub>  L<sub>cGAN</sub>(G, D) + λ · L<sub>L1</sub>(G)</div></div>
+      <figure>
+        <svg class="diagram" viewBox="0 0 760 260" role="img" aria-label="U-Net generator with skip connections, from 256 by 256 down to 1 by 1 and back">
+          <g id="unet"></g>
+        </svg>
+        <figcaption>The pix2pix U-Net generator I built in TensorFlow: 256×256×3 is halved eight times down to a 1×1×512 bottleneck, then upsampled back, concatenating the matching encoder output at every level (dashed).</figcaption>
+      </figure>
+
+      <h3>CycleGAN (2017)</h3>
+      <p>CycleGAN works without paired examples. It learns G: X → Y and F: Y → X together and asks that translating there and back returns the input, like translating a sentence from English to French and back.</p>
+      <figure>
+        <svg class="diagram" viewBox="0 0 760 190" role="img" aria-label="CycleGAN: two generators between domains X and Y with cycle consistency">
+          <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#425368"/></marker></defs>
+          <g class="d-box"><circle cx="180" cy="95" r="52"/><text x="180" y="92">Domain X</text><text x="180" y="110" class="d-small">e.g. horses</text></g>
+          <g class="d-box"><circle cx="580" cy="95" r="52"/><text x="580" y="92">Domain Y</text><text x="580" y="110" class="d-small">e.g. zebras</text></g>
+          <path d="M235 70 C330 25 430 25 525 70" class="d-line" marker-end="url(#arr2)"/>
+          <path d="M525 120 C430 165 330 165 235 120" class="d-line" marker-end="url(#arr2)"/>
+          <text x="380" y="30">G : X → Y</text><text x="380" y="176">F : Y → X</text>
+          <text x="60" y="30" class="d-small">D<tspan baseline-shift="sub">X</tspan> judges X</text><text x="700" y="30" class="d-small">D<tspan baseline-shift="sub">Y</tspan> judges Y</text>
+          <text x="380" y="100" class="d-accent-text">F(G(x)) ≈ x,  G(F(y)) ≈ y</text>
+        </svg>
+      </figure>
+      <div class="formula">
+        <div>L = L<sub>GAN</sub>(G, D<sub>Y</sub>) + L<sub>GAN</sub>(F, D<sub>X</sub>) + λ · L<sub>cyc</sub>(G, F)</div>
+        <div>L<sub>cyc</sub> = E‖F(G(x)) − x‖<sub>1</sub> + E‖G(F(y)) − y‖<sub>1</sub></div>
+      </div>
+      <p>Training details from the paper: Adam, batch size 1, learning rate 0.0002 for 100 epochs, then decayed linearly to zero over the next 100.</p>
+      <p class="callout">Cycle consistency is really an <em>encode → decode</em> constraint, and that is exactly the shape of a hiding problem: one network writes, another reads, and the loss checks that the message survives the round trip.</p>
+
+      <h3>pix2pixHD (2018)</h3>
+      <p>Plain pix2pix becomes unstable at high resolution. pix2pixHD reaches 2048×1024 with three changes:</p>
+      <ul>
+        <li><strong>A coarse-to-fine generator:</strong> a global network G<sub>1</sub> at 1024×512 and a local enhancer G<sub>2</sub> at 4× the pixels. Each is a convolutional front end, residual blocks and a transposed-convolution back end. G<sub>1</sub> is trained first, then G<sub>2</sub>, then both together.</li>
+        <li><strong>Three multi-scale discriminators</strong> (C64-C128-C256-C512) with identical structure, run on the image at three scales. The coarse one keeps the result globally consistent; the fine one adds detail.</li>
+        <li><strong>Feature matching loss</strong> on the discriminators' intermediate layers, plus an optional VGG perceptual loss. Instance boundary maps make it possible to add, remove or recolour individual objects.</li>
+      </ul>
+      <div class="formula"><div>L<sub>FM</sub>(G, D<sub>k</sub>) = E Σ<sub>i=1..T</sub> (1/N<sub>i</sub>) ‖D<sub>k</sub><sup>(i)</sup>(s, x) − D<sub>k</sub><sup>(i)</sup>(s, G(s))‖<sub>1</sub></div></div>
+      <p>I also took notes on StyleGAN, which borrows AdaIN to control image synthesis at each scale, and on pixel2style2pixel, which encodes a real image straight into StyleGAN's latent space.</p>
+    </section>
+
+    <!-- 6 -->
+    <section id="aesthetic-qr">
+      <h2><span class="num">6</span>Aesthetic QR codes: hiding the code in a picture</h2>
+      <p>This is where my notes on QR codes and on image generation meet. Existing methods fall into four groups:</p>
+      <div class="four-grid">
+        <div class="mini-card"><h4>Embedded</h4><p>Place a small logo and let error correction absorb the damage.</p></div>
+        <div class="mini-card"><h4>Deformation</h4><p>Change the shape and colour of the modules.</p></div>
+        <div class="mini-card"><h4>Manual</h4><p>Designed and rendered by hand.</p></div>
+        <div class="mini-card"><h4>Blended</h4><p>Blend a large picture into the whole code.</p></div>
+      </div>
+      <p>The papers agree on three open problems: <strong>diversity</strong> (most methods only change the blended image), <strong>artistic quality</strong>, and <strong>robustness</strong>. Many methods tune parameters to keep modules "probably fine" but never check whether the output actually has errors.</p>
+
+      <div class="timeline">
+        <article class="paper">
+          <p class="paper-year">2013</p>
+          <h3>Halftone QR codes</h3>
+          <p>Turns the picture into a halftone image and builds an importance map of its salient features. Each module is drawn as a 3×3 binary pattern where only the centre has to match the code bit, so the other sub-modules can follow the halftone picture.</p>
+        </article>
+        <article class="paper">
+          <p class="paper-year">2014</p>
+          <h3>Two-stage image blending</h3>
+          <p>First a <strong>module-based</strong> stage builds a binary aesthetic code module by module. Then a <strong>pixel-based</strong> stage adds colour pixel by pixel. The decoding chain it optimises for is grayscale, binarisation, detection and bit-stream decoding.</p>
+        </article>
+        <article class="paper">
+          <p class="paper-year">2018</p>
+          <h3>ART-UP: scanning-robust aesthetic QR codes</h3>
+          <p>Three stages (binary, grayscale and colour aesthetic) driven by a <strong>module-based scanning probability model</strong>. It quantifies thresholding and sampling errors (section 3) and prevents them during generation instead of hoping they don't happen.</p>
+        </article>
+        <article class="paper">
+          <p class="paper-year">2018</p>
+          <h3>Style transfer of facial images for aesthetic QR codes</h3>
+          <p>Uses CNN style transfer as a preprocessing step on the face image, which improves the decoding rate while keeping the face recognisable. It checks different backgrounds with ART-UP's error analysis, showing correct and wrong modules in green and red.</p>
+        </article>
+        <article class="paper paper-key">
+          <p class="paper-year">2018</p>
+          <h3>SEE QR: Stylize aEsthEtic QR codes</h3>
+          <p>The paper I marked "important" in my notes. A three-stage pipeline:</p>
+          <ul>
+            <li><strong>Stage A, baseline aesthetic code Q<sub>a</sub>:</strong> convert the picture to gray and split it into (17 + 4V)² modules of a × a pixels. Give each module a priority weight from how far its pixels are from the threshold ω, weighted by a centred Gaussian. Then reorder the code with the QArt algorithm so high-priority modules match the picture, and draw each module as a spot on top of the picture.</li>
+            <li><strong>Stage B, style transfer:</strong> stylise Q<sub>a</sub> with a perceptual-loss network. Low VGG layers produce dense, fragmented textures that look like QR modules, so it uses relu1_2, relu2_1, relu3_1 and relu4_3 for style, and relu1_1, relu2_1, relu3_1 and relu4_3 for content.</li>
+            <li><strong>Stage C, error correction:</strong> a virtual reader samples each module through a circular spot S(k, a/4) and checks the thresholding against a local block-mean threshold. Modules that would misread are repaired, balancing visual quality against readability.</li>
+          </ul>
+          <div class="formula">
+            <div>w<sub>x</sub> = |I<sup>gray</sup><sub>x</sub> − ω|</div>
+            <div>G(i, j) = 1/(2πσ²) · exp(−(i² + j²) / 2σ²),  σ = (a − 1)/6</div>
+            <div>W<sub>M<sub>k</sub></sub> = Σ<sub>x ∈ M<sub>k</sub></sub> w<sub>x</sub> · G(x),  with Σ G(x) = 1</div>
+          </div>
+          <figure>
+            <svg class="diagram" viewBox="0 0 760 150" role="img" aria-label="SEE QR three-stage pipeline">
+              <defs><marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#425368"/></marker></defs>
+              <g class="d-box"><rect x="6" y="40" width="120" height="70" rx="10"/><text x="66" y="70">Picture I</text><text x="66" y="88" class="d-small">+ message M</text></g>
+              <g class="d-box"><rect x="166" y="30" width="160" height="90" rx="10"/><text x="246" y="58">Stage A</text><text x="246" y="78" class="d-small">module priority + QArt</text><text x="246" y="96" class="d-small">→ Q_a</text></g>
+              <g class="d-box"><rect x="366" y="30" width="160" height="90" rx="10"/><text x="446" y="58">Stage B</text><text x="446" y="78" class="d-small">style transfer (VGG-16)</text><text x="446" y="96" class="d-small">→ Q_b, not robust yet</text></g>
+              <g class="d-box d-accent"><rect x="566" y="30" width="188" height="90" rx="10"/><text x="660" y="58">Stage C</text><text x="660" y="78" class="d-small">virtual reader + repair</text><text x="660" y="96" class="d-small">→ robust Q_c</text></g>
+              <path d="M126 75H162" class="d-line" marker-end="url(#arr3)"/><path d="M326 75H362" class="d-line" marker-end="url(#arr3)"/><path d="M526 75H562" class="d-line" marker-end="url(#arr3)"/>
+            </svg>
+          </figure>
+        </article>
+        <article class="paper">
+          <p class="paper-year">2020</p>
+          <h3>Style transfer for QR codes</h3>
+          <p>A "blended QR" (picture + code) goes through a style transfer network f<sub>w</sub>: 6 convolution blocks (conv + normalisation + ReLU) and 5 residual blocks, with 9×9 kernels at input and output and 3×3 elsewhere. A fixed VGG-16 computes the loss. Stylisation can damage the anchor points, so they are corrected afterwards, using a fourth, smaller anchor to find the centre for distortion correction.</p>
+        </article>
+        <article class="paper paper-key">
+          <p class="paper-year">2020</p>
+          <h3>ArtCoder: end-to-end stylised QR codes</h3>
+          <p>ArtCoder is the first end-to-end method: it stylises the picture and fuses the message at the same time, Q = ψ(I<sub>s</sub>, I<sub>c</sub>, M), with three competing losses:</p>
+          <div class="formula"><div>L<sub>total</sub> = λ<sub>1</sub> ℓ<sub>style</sub>(I<sub>s</sub>, Q) + λ<sub>2</sub> ℓ<sub>content</sub>(I<sub>c</sub>, Q) + λ<sub>3</sub> ℓ<sub>code</sub>(M, Q)</div></div>
+          <ul>
+            <li><strong>Sampling-Simulation (SS) layer:</strong> a convolution with kernel size a, stride a, no padding and fixed Gaussian weights. It visits every module exactly once and outputs an m × m map F of "what a scanner would sample". Because it is a convolution, the code loss can be backpropagated.</li>
+            <li><strong>Module-based code loss:</strong> each module has its own sub-loss against the target bit matrix mm = ε<sub>QR</sub>(M).</li>
+            <li><strong>Competition mechanism:</strong> in every iteration a virtual QR reader finds the modules that are currently wrong, and only their code losses are switched on (κ = 1). The other modules are left to the style and content losses, so the output settles where it is both artistic and readable.</li>
+          </ul>
+          <div class="formula">
+            <div>F<sub>M<sub>k</sub></sub> = Σ<sub>(i,j) ∈ M<sub>k</sub></sub> G(i, j) · Q<sub>M<sub>k</sub></sub>(i, j)</div>
+            <div>ℓ<sub>code</sub> = Σ<sub>k</sub> κ<sub>M<sub>k</sub></sub> · ‖mm<sub>M<sub>k</sub></sub> − F<sub>M<sub>k</sub></sub>‖²,  κ<sub>M<sub>k</sub></sub> = R<sub>QR</sub>(Q<sub>M<sub>k</sub></sub>) ⊕ mm<sub>M<sub>k</sub></sub></div>
+          </div>
+          <pre><code># Sketch of ArtCoder's SS layer and code loss (PyTorch)
+import torch, torch.nn.functional as F
+
+def gaussian_kernel(a):
+    i = torch.arange(a, dtype=torch.float32) - (a - 1) / 2
+    sigma = (a - 1) / 6
+    g = torch.exp(-(i[:, None] ** 2 + i[None, :] ** 2) / (2 * sigma ** 2))
+    return (g / g.sum()).view(1, 1, a, a)
+
+def ss_layer(q_gray, a):                  # q_gray: (N, 1, m*a, m*a) in [0, 1]
+    return F.conv2d(q_gray, gaussian_kernel(a), stride=a)   # (N, 1, m, m)
+
+def code_loss(f_map, target_bits, wrong_mask):
+    # wrong_mask = kappa: 1 where the virtual reader currently misreads
+    return (wrong_mask * (target_bits - f_map) ** 2).sum()</code></pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section id="demo" class="demo-section">
+      <h2><span class="num">7</span>Try it: hide a message in a picture</h2>
+      <p>This demo puts the ideas above together in your browser. It encodes your message as a real QR code with the encoder written for this page. Every data module becomes a <strong>centre spot</strong> drawn on top of the picture, shifting the picture's own colour darker or lighter instead of painting black or white. A <strong>virtual reader</strong> then samples each module with a Gaussian, like ArtCoder's SS layer, and compares the sample with a local 3a × 3a mean threshold, like ART-UP. Modules it would misread turn red; modules too close to the threshold turn amber. <strong>Repair</strong> runs a small Stage C / competition loop that strengthens only those modules until the reader is happy.</p>
+      <div class="qr-demo">
+        <div class="qr-controls">
+          <label class="wide">Message <input type="text" id="msg" value="https://farhadshad.com/blog" maxlength="120" spellcheck="false"></label>
+          <label>Error correction
+            <select id="ecl"><option value="L">L · 7%</option><option value="M">M · 15%</option><option value="Q">Q · 25%</option><option value="H" selected>H · 30%</option></select>
+          </label>
+          <label>Picture
+            <select id="pic"><option value="sunset">Sunset (generated)</option><option value="waves">Colour waves (generated)</option><option value="mosaic">Mosaic (generated)</option><option value="upload">Upload your own…</option></select>
+          </label>
+          <input type="file" id="upload" accept="image/*" hidden>
+          <label>Spot size r / a <output id="spot-out">0.30</output><input type="range" id="spot" min="0.12" max="0.5" step="0.01" value="0.30"></label>
+          <label>Spot contrast <output id="contrast-out">0.45</output><input type="range" id="contrast" min="0.1" max="1" step="0.05" value="0.45"></label>
+          <label>View
+            <select id="view"><option value="picture">Picture</option><option value="errors">Picture + error map</option><option value="scanner">What the reader sees</option><option value="plain">Plain QR code</option></select>
+          </label>
+          <div class="buttons">
+            <button type="button" id="repair">Repair errors</button>
+            <button type="button" id="scan">Scan with browser</button>
+            <button type="button" id="download">Download PNG</button>
+          </div>
+        </div>
+        <div class="qr-stage">
+          <canvas id="qr-canvas" width="600" height="600" aria-label="Picture with a hidden QR code"></canvas>
+          <div class="qr-stats" id="qr-stats" aria-live="polite"></div>
+          <p class="qr-scan" id="qr-scan" aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="demo-note">Pictures you upload stay in your browser and are never sent anywhere. "Scan with browser" uses the built-in QR reader in Chrome and Edge. In other browsers, download the PNG or point your phone's camera at the screen. Try a small spot with low contrast, see how many modules go red, then press Repair. The virtual reader is deliberately stricter than the browser's reader, because a phone camera sees a blurred, unevenly lit, slightly rotated copy, not this clean PNG.</p>
+      <details class="explain">
+        <summary>How the demo maps to the papers</summary>
+        <ul>
+          <li><strong>Centre spots</strong>: SEE QR replaces each module with a circular spot S(k, r); the scanner samples centres (ZXing).</li>
+          <li><strong>Colour-preserving dark/light</strong>: each spot scales the picture's own colour towards a target luminance, a simple version of the colour stage in ART-UP and two-stage blending.</li>
+          <li><strong>Finder, timing and alignment patterns stay solid</strong>, as in most papers, because detection depends on them.</li>
+          <li><strong>Virtual reader</strong>: Gaussian-weighted sample per module, σ = (a − 1)/6 (the SS layer), against the mean of a 3a × 3a window (ART-UP's t<sub>x0</sub>). "Fragile" means within 14 gray levels of the threshold.</li>
+          <li><strong>Repair</strong>: like ArtCoder's competition mechanism, only modules that are currently wrong or fragile get a stronger spot. Everything else keeps the picture.</li>
+          <li>Not included: style transfer itself (Stage B) and QArt's module reordering. Both need a trained network or a full RS solver.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- 8 -->
+    <section id="experiments">
+      <h2><span class="num">8</span>My first experiments</h2>
+      <p>Before reading the aesthetic QR papers in depth, I tried the obvious thing in a notebook: generate a QR code, turn a photo into a binary "where is it dark or light" map, and combine the two.</p>
+      <pre><code>import qrcode, cv2, numpy as np
+
+# 1. A QR code with the highest error correction level
+qr = qrcode.QRCode(version=3, error_correction=qrcode.constants.ERROR_CORRECT_H,
+                   box_size=10, border=1)
+qr.add_data("Hello World")
+qr.make(fit=True)
+qr_img = np.array(qr.make_image(fill_color="black", back_color="white").convert("L")) > 127
+
+# 2. Weight map: how far each pixel is from the mid-gray threshold
+gray = cv2.cvtColor(cv2.imread("photo.jpg"), cv2.COLOR_BGR2GRAY).astype(np.float32)
+omega = 255 / 2
+weight = np.abs(gray - omega)              # w_x in SEE QR, Stage A
+binary = (gray > omega).astype(np.uint8)   # 1 = light, 0 = dark
+
+# 3. My naive blend: multiply the two
+binary = cv2.resize(binary, qr_img.shape[::-1], interpolation=cv2.INTER_NEAREST)
+blend = binary * qr_img</code></pre>
+      <p>The result taught me why the papers exist. Multiplying is a logical AND: every dark region of the photo wipes out the light modules under it, so the code stops scanning as soon as the photo has large shadows. The weight map was the useful part. It is the same w<sub>x</sub> as SEE QR's Stage A, and the fix is to <em>prioritise</em> which modules follow the picture (QArt) and to keep only a small centre spot for the code.</p>
+      <pre><code># Stage A module priorities with the Gaussian centre weighting
+def module_priority(gray, a, omega=127.5):
+    m = gray.shape[0] // a
+    i = np.arange(a) - (a - 1) / 2
+    sigma = (a - 1) / 6
+    g = np.exp(-(i[:, None] ** 2 + i[None, :] ** 2) / (2 * sigma ** 2))
+    g /= g.sum()
+    w = np.abs(gray[:m * a, :m * a] - omega).reshape(m, a, m, a)
+    return np.einsum('aibj,ij->ab', w, g)      # (m, m) priority per module</code></pre>
+      <p>I also played with classic filters (Sobel edges, ridge filters, embossing) on photos and on random 256×256 message codes, to get a feel for which image structures survive a transformation. And I trained pix2pix and CycleGAN from the TensorFlow tutorials (facades, maps, horse2zebra), which became the base for thinking about a generator that writes a code and a reader that recovers it.</p>
+    </section>
+
+    <!-- 9 -->
+    <section id="decoding">
+      <h2><span class="num">9</span>Finding and decoding codes</h2>
+      <p>The other half of the problem is reading the message back from a real photo.</p>
+      <ul>
+        <li><strong>Classical decoding (2D barcode image decoding, 2013):</strong> preprocess, find the code from its position detection patterns, undo the distortion with a perspective transform, resample the modules, and finish with Reed–Solomon. The paper also lists why QR codes work so well: up to 30% data recovery, scanning from any direction, and several encoding modes and versions.</li>
+        <li><strong>Deep detection (2017):</strong> YOLO (Darknet-19, 416×416 input) adapted to find both 1D barcodes and QR codes, with a 0.991 detection rate on the Muenster BarcodeDB benchmark. The detector finds the code; a classical decoder reads it.</li>
+        <li><strong>CNN-based QR detection (2015)</strong> and QR-specific networks such as <em>qrnet</em> were on my list as starting points for a learned reader.</li>
+      </ul>
+      <pre><code># Decode every barcode / QR code in an image and draw its outline
+import cv2, numpy as np
+from pyzbar.pyzbar import decode
+
+img = cv2.imread("stylized_qr.png")
+for code in decode(img):
+    text = code.data.decode("utf-8")
+    print(code.type, text)
+    pts = np.array(code.polygon, np.int32).reshape((-1, 1, 2))
+    cv2.polylines(img, [pts], True, (255, 0, 255), 5)</code></pre>
+      <h3>Hiding instead of showing</h3>
+      <p>An aesthetic QR code hides its message in plain sight: anyone can scan it. My reading list also had the step beyond that, <strong>steganography</strong>, where the message is invisible:</p>
+      <ul>
+        <li><em>Self-Contained Stylization via Steganography for Reverse and Serial Style Transfer</em> hides the original image's information inside the stylised output, so the stylisation can be undone.</li>
+        <li><em>Invisible Steganography via Generative Adversarial Networks</em> (2018).</li>
+        <li><em>An Image Style Transfer Network Using Multilevel Noise Encoding and Its Application in Coverless Steganography</em>.</li>
+      </ul>
+      <p>A related note was on protecting printed documents: every printer leaves its own halftone screening pattern. That can be frequency-modulated (same dot size, varying spacing) or amplitude-modulated (same spacing, varying dot size), and a Fourier analysis can detect it as a physical "digital tag".</p>
+    </section>
+
+    <!-- 10 -->
+    <section id="takeaways">
+      <h2><span class="num">10</span>What I took away</h2>
+      <ol class="takeaways">
+        <li><strong>The scanner defines the budget.</strong> Readers sample module centres and threshold locally, so a picture can use everything outside a small spot. That fact alone explains half the papers.</li>
+        <li><strong>Error correction is a resource, not a safety net.</strong> Level H gives about 30% of codewords to spend on beauty; a robust method checks how much it has actually spent.</li>
+        <li><strong>Good results come from competing losses.</strong> Style, content and code pull in different directions; ArtCoder's trick of switching on the code loss only for modules that are currently wrong lets them settle into a balance.</li>
+        <li><strong>A differentiable reader enables end-to-end training.</strong> Writing the sampler as a fixed Gaussian convolution turns "can a phone scan this?" into a loss you can backpropagate. The same encode → decode pattern drives CycleGAN and learned watermarking.</li>
+      </ol>
+    </section>
+
+    <!-- 11 -->
+    <section id="references">
+      <h2><span class="num">11</span>Reading list</h2>
+      <div class="refs">
+        <div>
+          <h3>QR codes and aesthetic QR</h3>
+          <ul>
+            <li><a href="https://arxiv.org/abs/1803.02280" rel="noopener">ART-UP: scanning-robust aesthetic QR codes (2018)</a></li>
+            <li><a href="https://arxiv.org/abs/1803.01146" rel="noopener">Stylize Aesthetic QR Code (SEE QR, 2018)</a></li>
+            <li><a href="https://paperswithcode.com/paper/an-end-to-end-method-for-producing-scanning" rel="noopener">ArtCoder: end-to-end scanning-robust stylized QR codes (2020)</a></li>
+            <li><a href="https://link.springer.com/article/10.1007/s11042-019-08555-4" rel="noopener">Style transfer for QR code (2020)</a></li>
+            <li><a href="https://www.researchgate.net/publication/332470853_Arbitrary_Style_Transfer_of_Facial_Image_Based_on_Feed-Forward_Network_and_Its_Application_in_Aesthetic_QR_Code" rel="noopener">Arbitrary style transfer of facial images for aesthetic QR codes (2018)</a></li>
+            <li><a href="https://link.springer.com/chapter/10.1007/978-3-319-14442-9_16" rel="noopener">Aesthetic QR codes based on two-stage image blending</a></li>
+            <li><a href="http://vecg.cs.ucl.ac.uk/Projects/SmartGeometry/halftone_QR/halftoneQR_sigga13.html" rel="noopener">Halftone QR codes (2013)</a></li>
+            <li><a href="https://cgv.cs.nthu.edu.tw/projects/Recreational_Graphics/MQRC" rel="noopener">Micrography QR codes (2019)</a></li>
+            <li><a href="https://research.swtch.com/qart" rel="noopener">QArt codes (Russ Cox)</a></li>
+            <li><a href="https://github.com/zxing/zxing" rel="noopener">ZXing</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Style transfer</h3>
+          <ul>
+            <li><a href="https://openaccess.thecvf.com/content_cvpr_2016/html/Gatys_Image_Style_Transfer_CVPR_2016_paper.html" rel="noopener">Gatys et al., Image style transfer using CNNs</a></li>
+            <li><a href="https://arxiv.org/abs/1603.08155" rel="noopener">Johnson et al., Perceptual losses (2016)</a></li>
+            <li><a href="https://arxiv.org/abs/1607.08022" rel="noopener">Ulyanov et al., Instance normalization</a></li>
+            <li><a href="https://arxiv.org/abs/1610.07629" rel="noopener">Dumoulin et al., A learned representation for artistic style</a></li>
+            <li><a href="https://arxiv.org/abs/1703.09210" rel="noopener">StyleBank (2017)</a></li>
+            <li><a href="https://arxiv.org/abs/1703.06868" rel="noopener">Huang &amp; Belongie, AdaIN (2017)</a></li>
+            <li><a href="https://arxiv.org/abs/1606.05897" rel="noopener">Preserving color in neural style transfer</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>GANs</h3>
+          <ul>
+            <li><a href="https://arxiv.org/abs/1611.07004" rel="noopener">pix2pix: image-to-image translation with conditional GANs</a></li>
+            <li><a href="https://arxiv.org/abs/1703.10593" rel="noopener">CycleGAN (2017)</a></li>
+            <li><a href="https://arxiv.org/abs/1711.11585" rel="noopener">pix2pixHD (2018)</a></li>
+            <li><a href="https://arxiv.org/abs/1812.04948" rel="noopener">StyleGAN (2019)</a></li>
+            <li><a href="https://github.com/eladrich/pixel2style2pixel" rel="noopener">pixel2style2pixel (2020)</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Steganography and detection</h3>
+          <ul>
+            <li><a href="https://arxiv.org/abs/1812.03910" rel="noopener">Self-contained stylization via steganography</a></li>
+            <li><a href="https://link.springer.com/article/10.1007/s11042-018-6951-z" rel="noopener">Invisible steganography via GANs (2018)</a></li>
+            <li><a href="https://www.researchgate.net/publication/335768124_An_Image_Style_Transfer_Network_Using_Multilevel_Noise_Encoding_and_Its_Application_in_Coverless_Steganography" rel="noopener">Style transfer with multilevel noise encoding for coverless steganography</a></li>
+            <li><a href="https://github.com/sharkdp/qrnet" rel="noopener">qrnet</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="page-footer"><a href="#top">Back to top ↑</a> · <a href="../../blog.html">← Back to blog</a></footer>
+</body>
+</html>
