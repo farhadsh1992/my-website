@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Learning for Audio · From Spectrograms to Neural Watermarks</title>
+<meta name="description" content="My study notes on deep learning for audio: sampling, spectrograms and Mel features, sound classification, augmentation, and neural audio watermarking (AudioSeal, WavMark, XAttnMark, WaveVerify), with interactive demos.">
+<link rel="canonical" href="https://farhadshad.com/blog/audio-deep-learning/">
+<link rel="icon" type="image/png" href="../../assets/images/favicon.png">
+<link rel="stylesheet" href="style.css">
+<script src="dsp.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the article</a>
+
+<header class="hero-band" id="top">
+  <div class="hero">
+    <div class="hero-text">
+      <p class="back"><a href="../../blog.html">← Back to blog</a></p>
+      <p class="eyebrow">Deep learning notes · 2025–2026</p>
+      <h1>Deep learning for audio</h1>
+      <p class="intro">From how a computer hears to how a neural network hides an inaudible watermark in speech, and how easily that watermark can be washed out again. My notes, with sounds you can play and change.</p>
+      <div class="chapter-links">
+        <a href="#digital-audio">Digital audio</a>
+        <a href="#spectrograms">Spectrograms</a>
+        <a href="#lab">Audio lab</a>
+        <a href="#watermarking">Watermarking</a>
+        <a href="#wm-demo">Watermark demo</a>
+      </div>
+    </div>
+    <figure class="author">
+      <img src="assets/author.png" width="400" height="383" alt="Farhad Shadmand">
+      <figcaption>Farhad Shadmand</figcaption>
+    </figure>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <details class="menu" open>
+      <summary>Contents</summary>
+      <nav aria-label="Article contents">
+        <ol>
+          <li><a href="#why">Why audio, and why now?</a></li>
+          <li><a href="#digital-audio">How a computer hears</a></li>
+          <li><a href="#spectrograms">From waveform to spectrogram</a></li>
+          <li><a href="#lab">Audio lab</a></li>
+          <li><a href="#classification">Classifying sounds with a CNN</a></li>
+          <li><a href="#augmentation">Data augmentation</a></li>
+          <li><a href="#watermarking">Neural audio watermarking</a></li>
+          <li><a href="#audioseal">AudioSeal in depth</a></li>
+          <li><a href="#models">WavMark, XAttnMark, WaveVerify</a></li>
+          <li><a href="#generative">Watermarks inside the generator</a></li>
+          <li><a href="#wm-demo">Demo: hide a message in sound</a></li>
+          <li><a href="#attacks">Deep watermarks are shallow</a></li>
+          <li><a href="#metrics">Measuring audio quality</a></li>
+          <li><a href="#beyond">Speech recognition and beyond</a></li>
+          <li><a href="#takeaways">What I took away</a></li>
+          <li><a href="#references">Reading list</a></li>
+        </ol>
+      </nav>
+    </details>
+  </aside>
+
+  <main id="content" tabindex="-1">
+
+    <!-- 1 -->
+    <section id="why">
+      <h2><span class="num">1</span>Why audio, and why now?</h2>
+      <p>Zero-shot voice synthesis can now imitate a person's voice from a few seconds of recording, and most listeners cannot tell real from synthetic speech with any meaningful accuracy. The same models that power assistants and real-time translation have been used to clone voices without consent, for phishing calls, scam calls and fabricated recordings. At the same time, creators see their recordings used for AI training and editing at scale, with no way to trace where the content came from.</p>
+      <p>One answer is <strong>watermarking</strong>: embed a signal in the audio that the ear cannot hear but an algorithm can reliably detect, even after compression and editing. These notes are my path to understanding that problem, starting from the basics:</p>
+      <ol class="roadmap">
+        <li><strong>Signal basics:</strong> sampling, bit depth, Fourier transforms, spectrograms and the Mel scale.</li>
+        <li><strong>Deep learning on audio:</strong> preparing data, a CNN sound classifier and augmentation.</li>
+        <li><strong>Neural watermarking:</strong> AudioSeal, WavMark, XAttnMark and WaveVerify, plus watermarks built into the generator itself.</li>
+        <li><strong>The other side:</strong> attacks that remove watermarks, and the metrics used to judge whether audio still sounds right.</li>
+      </ol>
+      <p class="callout">Every sound on this page is synthesised in your browser (chirps, chords, drums and a vowel-like voice), so nothing is downloaded and no real person's voice is used. Press play on any of them.</p>
+    </section>
+
+    <!-- 2 -->
+    <section id="digital-audio">
+      <h2><span class="num">2</span>How a computer hears</h2>
+      <p>Sound is a pressure wave. The number of cycles per second is its <strong>frequency</strong>, in hertz (Hz). Recording turns it into numbers in three stages: a microphone converts sound pressure into a voltage, a preamplifier makes that voltage bigger, and an analogue-to-digital converter measures it at fixed intervals.</p>
+      <ul>
+        <li><strong>Sample rate F<sub>s</sub>:</strong> how many measurements per second. 44,100 Hz is the music standard, so a 10-second clip is 441,000 numbers; speech models often use 16 kHz.</li>
+        <li><strong>Bit depth Q:</strong> how precisely each sample is measured. Q bits give 2<sup>Q</sup> possible values; 16 or 24 bits are standard.</li>
+      </ul>
+      <h3>Nyquist, aliasing and quantization</h3>
+      <p>The <strong>Nyquist–Shannon sampling theorem</strong> says a sample rate F<sub>s</sub> can perfectly represent any signal whose frequencies stay below F<sub>s</sub>/2, the <em>Nyquist frequency</em>. Anything above it does not disappear: it folds back and shows up as a false lower frequency. That is <strong>aliasing</strong>, the same effect as a wagon wheel that seems to spin backwards in a film. Human hearing covers about 20 Hz to 20 kHz, which is why 44.1 kHz was chosen.</p>
+      <div class="formula">
+        <div>F<sub>s</sub> &gt; 2 · f<sub>max</sub>         f<sub>alias</sub> = | f − F<sub>s</sub> · round(f / F<sub>s</sub>) |</div>
+        <div>SQNR<sub>dB</sub> = 20 · log<sub>10</sub>(2<sup>Q</sup>) ≈ 6.02 · Q   →   16 bits ≈ 96 dB, 24 bits ≈ 144 dB</div>
+      </div>
+      <div class="demo" id="alias-demo">
+        <h4>Try it: sampling, aliasing and bit depth</h4>
+        <div class="controls">
+          <label><span>Tone frequency f</span> <output id="af-out">1200 Hz</output><input type="range" id="af" min="100" max="9500" step="50" value="1200"></label>
+          <label><span>Sample rate F<sub>s</sub></span> <output id="afs-out">8000 Hz</output><input type="range" id="afs" min="1000" max="16000" step="250" value="8000"></label>
+          <label><span>Bit depth Q</span> <output id="aq-out">16 bits</output><input type="range" id="aq" min="2" max="16" step="1" value="16"></label>
+        </div>
+        <canvas id="alias-canvas" width="760" height="240" aria-label="A sine wave, its samples and the frequency a listener would hear"></canvas>
+        <p class="demo-readout" id="alias-readout"></p>
+        <div class="buttons"><button type="button" id="alias-play">Play what is heard</button></div>
+      </div>
+      <p>Bit depth sets the <strong>dynamic range</strong>, the gap between the loudest and quietest sounds that can be recorded without distortion. Human hearing spans about 100 dB, and 24-bit recordings (which need 50% more storage) mostly buy protection against <strong>clipping</strong>, which happens when the input exceeds what the converter can represent. File size depends only on sample rate, bit depth, channels and duration. Lossy codecs such as MP3, AAC and Opus shrink it further by removing what human hearing is unlikely to notice.</p>
+      <p>Two related tricks: <strong>dithering</strong> deliberately adds a little noise before quantizing, so that low-level detail survives as gentle hiss instead of correlated distortion, and <strong>noise shaping</strong> pushes that noise towards high frequencies where it is less audible.</p>
+    </section>
+
+    <!-- 3 -->
+    <section id="spectrograms">
+      <h2><span class="num">3</span>From waveform to spectrogram</h2>
+      <p>A waveform tells you how loud a sound is over time, but not which pitches it contains. The <strong>Fourier transform</strong> decomposes a signal into the pure frequencies that make it up. The lowest one is the <em>fundamental frequency</em>, and whole-number multiples of it are <em>harmonics</em>: a 200 Hz voice also has energy at 400, 600, 800 Hz and so on.</p>
+      <div class="formula"><div>X[k] = Σ<sub>n=0..N−1</sub> x[n] · e<sup>−i2πkn/N</sup> = Σ x[n] · (cos(2πkn/N) − i·sin(2πkn/N))</div></div>
+      <p>The FFT computes this in O(N log N). But one FFT over a whole clip loses the time information, so the <strong>short-time Fourier transform (STFT)</strong> slides a window along the signal, takes an FFT of each window and stacks the results. The result is a <strong>spectrogram</strong>: time on the x-axis, frequency on the y-axis, and colour for energy.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Parameter</th><th>Meaning</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td><code>n_fft</code></td><td>samples per FFT frame</td><td>frequency resolution; gives 1 + n_fft/2 bins</td></tr>
+            <tr><td><code>win_length</code></td><td>length of the window applied before the FFT</td><td>usually equal to n_fft</td></tr>
+            <tr><td><code>hop_length</code></td><td>samples between frames</td><td>smaller = more time detail and more computation; frames ≈ 1 + len(y)/hop</td></tr>
+            <tr><td><code>n_mels</code>, <code>fmin</code>, <code>fmax</code></td><td>Mel bands and the frequency range they cover</td><td>height of a Mel spectrogram</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Decibels and the Mel scale</h3>
+      <p>We hear both loudness and pitch roughly logarithmically, so two changes turn a spectrogram into the <strong>log-Mel spectrogram</strong> that most audio models use as input:</p>
+      <ul>
+        <li><strong>Decibels for colour:</strong> dB = 20·log<sub>10</sub>(A / A<sub>ref</sub>) for amplitudes, or 10·log<sub>10</sub>(P / P<sub>ref</sub>) for power. Every +10 dB is ten times the intensity.</li>
+        <li><strong>The Mel scale for the frequency axis:</strong> triangular filters, narrow at low frequencies and wide at high ones, sum the power spectrum into perceptual bands.</li>
+      </ul>
+      <div class="formula">
+        <div>mel(f) = 2595 · log<sub>10</sub>(1 + f / 700)</div>
+        <div>P(f, t) = |STFT(y)(f, t)|²       M(m, t) = Σ<sub>f</sub> H<sub>m</sub>(f) · P(f, t)</div>
+      </div>
+      <figure>
+        <canvas id="melbank" width="760" height="170" aria-label="Triangular Mel filter bank from 0 to 8 kHz"></canvas>
+        <figcaption>A 24-band Mel filter bank for 16 kHz audio, drawn by this page. Each triangle H<sub>m</sub>(f) collects the energy of nearby FFT bins; look how many fit below 1 kHz compared with above 4 kHz.</figcaption>
+      </figure>
+      <p>For speech recognition, <strong>MFCCs</strong> (Mel-frequency cepstral coefficients) go one step further and take a discrete cosine transform of the log-Mel spectrum. Their frame-to-frame differences, <em>deltas</em> Δ<sub>k</sub> = f<sub>k</sub> − f<sub>k−1</sub> and <em>delta-deltas</em>, add how the features change.</p>
+      <h3>Preparing a track for a model</h3>
+      <ol>
+        <li>Pick one format, usually WAV, 16-bit PCM, at 16 kHz or 44.1 kHz.</li>
+        <li>Use mono unless left/right information matters. Stereo to mono is the average: y<sub>mono</sub>[n] = (y<sub>L</sub>[n] + y<sub>R</sub>[n]) / 2.</li>
+        <li>Normalise loudness, trim leading and trailing silence, and avoid clipping.</li>
+        <li>Split into equal chunks (for example 1–5 s, optionally overlapping) and label each chunk.</li>
+        <li>Feed either raw samples or, more usually, log-Mel spectrograms to the model.</li>
+      </ol>
+      <pre><code>import librosa, numpy as np
+
+y, sr = librosa.load("clip.wav", sr=22050, mono=True)   # resample + mix to mono
+y, _ = librosa.effects.trim(y, top_db=20)                # drop edges 20 dB below the peak
+
+D = librosa.stft(y, n_fft=2048, hop_length=512)          # complex, (1 + n_fft//2, frames)
+S_db = librosa.amplitude_to_db(np.abs(D), ref=np.max)    # magnitude -> dB, loudest = 0 dB
+
+M = librosa.feature.melspectrogram(y=y, sr=sr, n_mels=128)   # power Mel spectrogram
+M_db = librosa.power_to_db(M, ref=np.max)                    # power -> dB (10·log10)</code></pre>
+      <p class="note">A small fix from my own notebook: I first converted the Mel spectrogram with <code>amplitude_to_db</code>. Mel spectrograms are power, so <code>power_to_db</code> is the right call; the other doubles every dB value.</p>
+    </section>
+
+    <!-- 4 -->
+    <section id="lab" class="demo-section">
+      <h2><span class="num">4</span>Audio lab: see and hear what a model sees</h2>
+      <p>Choose a sound, apply the transformations from my notes, and compare the waveform and spectrogram before and after. These are the same edits used for data augmentation and, later, as attacks on watermarks.</p>
+      <div class="lab">
+        <div class="lab-controls">
+          <label>Sound
+            <select id="lab-src"><option value="voice">Synthetic voice (vowels)</option><option value="chord">Piano-like chord</option><option value="chirp">Chirp 150 Hz → 7 kHz</option><option value="drums">Drum loop</option><option value="music">Chords + drums</option></select>
+          </label>
+          <label>Add noise
+            <select id="lab-noise"><option value="off">Off</option><option value="30">30 dB SNR</option><option value="20">20 dB SNR</option><option value="10">10 dB SNR</option><option value="0">0 dB SNR</option></select>
+          </label>
+          <label class="check"><input type="checkbox" id="lab-pink"> Pink noise instead of white</label>
+          <label>Speed (changes pitch too) <output id="lab-speed-out">1.00×</output><input type="range" id="lab-speed" min="0.7" max="1.5" step="0.05" value="1"></label>
+          <label>Low-pass filter
+            <select id="lab-lp"><option value="off">Off</option><option value="4000">4 kHz</option><option value="2000">2 kHz</option><option value="1000">1 kHz</option></select>
+          </label>
+          <label>Bit depth
+            <select id="lab-bits"><option value="16">16 bits</option><option value="8">8 bits</option><option value="4">4 bits</option><option value="3">3 bits</option></select>
+          </label>
+          <label>Resample without anti-alias filter
+            <select id="lab-ds"><option value="off">Off</option><option value="8000">8 kHz</option><option value="4000">4 kHz</option></select>
+          </label>
+          <label class="check"><input type="checkbox" id="lab-mask"> Time mask (zero a random 20%)</label>
+          <label class="check"><input type="checkbox" id="lab-specaug"> SpecAugment on the spectrogram</label>
+          <label>Spectrogram scale
+            <select id="lab-scale"><option value="mel">Log-Mel (64 bands)</option><option value="linear">Linear frequency</option></select>
+          </label>
+        </div>
+        <div class="lab-stage">
+          <div class="lab-pane">
+            <div class="pane-head"><strong>Original</strong><button type="button" class="play" data-play="orig">▶ Play</button></div>
+            <canvas id="lab-wave-a" width="640" height="90" aria-label="Original waveform"></canvas>
+            <canvas id="lab-spec-a" width="640" height="200" aria-label="Original spectrogram"></canvas>
+          </div>
+          <div class="lab-pane">
+            <div class="pane-head"><strong>Transformed</strong><button type="button" class="play" data-play="proc">▶ Play</button></div>
+            <canvas id="lab-wave-b" width="640" height="90" aria-label="Transformed waveform"></canvas>
+            <canvas id="lab-spec-b" width="640" height="200" aria-label="Transformed spectrogram"></canvas>
+          </div>
+          <p class="demo-readout" id="lab-readout"></p>
+        </div>
+      </div>
+      <p class="demo-note">The spectrograms use a 512-point Hann window with a 128-sample hop at 16 kHz, then 64 Mel bands and a dB scale clipped to 80 dB below the peak, like <code>librosa.power_to_db(..., top_db=80)</code>. Things to try: the chirp at 4 kHz resampling (watch it fold back down), the voice at 3 bits, and SpecAugment's grey bars.</p>
+    </section>
+
+    <!-- 5 -->
+    <section id="classification">
+      <h2><span class="num">5</span>Classifying sounds with a CNN</h2>
+      <p>A spectrogram is an image, so the first model I built treats it like one: sound file → log-Mel spectrogram → CNN → class. I followed the <em>Audio Deep Learning Made Simple</em> tutorial on <strong>UrbanSound8K</strong>, a corpus of about 4-second city sounds in 10 classes (sirens, dogs, drilling and so on). Its authors recommend 10-fold cross-validation over the predefined folds.</p>
+      <figure>
+        <svg class="diagram" viewBox="0 0 760 150" role="img" aria-label="Sound classification pipeline">
+          <defs><marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#425368"/></marker></defs>
+          <g class="d-box"><rect x="6" y="40" width="112" height="70" rx="10"/><text x="62" y="70">WAV file</text><text x="62" y="88" class="d-small">4 s, mixed rates</text></g>
+          <g class="d-box"><rect x="150" y="40" width="140" height="70" rx="10"/><text x="220" y="64">Standardise</text><text x="220" y="82" class="d-small">44.1 kHz, 2 ch, 4 s</text><text x="220" y="98" class="d-small">+ time shift</text></g>
+          <g class="d-box"><rect x="322" y="40" width="140" height="70" rx="10"/><text x="392" y="64">Mel spectrogram</text><text x="392" y="82" class="d-small">(2, 64, 344), dB</text><text x="392" y="98" class="d-small">+ SpecAugment</text></g>
+          <g class="d-box"><rect x="494" y="40" width="130" height="70" rx="10"/><text x="559" y="64">4 conv blocks</text><text x="559" y="82" class="d-small">8→16→32→64 ch</text><text x="559" y="98" class="d-small">ReLU + BatchNorm</text></g>
+          <g class="d-box d-accent"><rect x="656" y="40" width="98" height="70" rx="10"/><text x="705" y="70">Pool + Linear</text><text x="705" y="88" class="d-small">10 classes</text></g>
+          <path d="M118 75H146" class="d-line" marker-end="url(#arrA)"/><path d="M290 75H318" class="d-line" marker-end="url(#arrA)"/><path d="M462 75H490" class="d-line" marker-end="url(#arrA)"/><path d="M624 75H652" class="d-line" marker-end="url(#arrA)"/>
+        </svg>
+      </figure>
+      <p>The data preparation was the real work. Some files are mono and most are stereo; some are 48 kHz and most 44.1 kHz; lengths differ. Each item is resampled, converted to two channels, padded or truncated to 4 s, randomly time-shifted, converted to a 64-band Mel spectrogram in dB, and finally given two frequency masks and two time masks.</p>
+      <pre><code>class AudioClassifier(nn.Module):
+    def __init__(self, n_classes=10):
+        super().__init__()
+        def block(c_in, c_out, k, p):
+            conv = nn.Conv2d(c_in, c_out, kernel_size=k, stride=2, padding=p)
+            nn.init.kaiming_normal_(conv.weight, a=0.1)
+            conv.bias.data.zero_()
+            return [conv, nn.ReLU(), nn.BatchNorm2d(c_out)]
+        self.conv = nn.Sequential(*block(2, 8, 5, 2), *block(8, 16, 3, 1),
+                                  *block(16, 32, 3, 1), *block(32, 64, 3, 1))
+        self.pool = nn.AdaptiveAvgPool2d(1)
+        self.lin = nn.Linear(64, n_classes)
+
+    def forward(self, x):                      # x: (batch, 2, 64, 344)
+        x = self.pool(self.conv(x)).flatten(1)
+        return self.lin(x)
+
+# training: CrossEntropyLoss, Adam(lr=1e-3), OneCycleLR, batch 16, 80/20 split,
+# inputs normalised per batch: x = (x - x.mean()) / x.std()</code></pre>
+      <p>Other datasets in my notes: <strong>ESC-50</strong> (2,000 environmental clips, 50 classes), <strong>AudioSet</strong> (632 event classes), <strong>RAVDESS</strong> (acted emotional speech, which I used to explore librosa) and Mozilla <strong>Common Voice</strong> (crowd-sourced speech).</p>
+    </section>
+
+    <!-- 6 -->
+    <section id="augmentation">
+      <h2><span class="num">6</span>Data augmentation</h2>
+      <p>Audio datasets are small compared with image datasets, so augmentation matters. It can be applied to the raw waveform or to the spectrogram; augmenting the spectrogram usually works better. Everything below can be tried in the <a href="#lab">audio lab</a>.</p>
+      <div class="two-col">
+        <div class="pill-card">
+          <h3>Raw audio</h3>
+          <ul>
+            <li><strong>Add noise</strong> at a chosen SNR, white or pink.</li>
+            <li><strong>Time shift</strong>, wrapping around for textures like rain, or padding with silence for speech.</li>
+            <li><strong>Speed change:</strong> playing at sr × 1.5 changes duration and pitch together.</li>
+            <li><strong>Time stretch</strong> and <strong>pitch shift</strong> separately need a phase vocoder (<code>librosa.effects.time_stretch</code>, <code>pitch_shift</code>).</li>
+            <li><strong>Time masking</strong> and <strong>cut &amp; splice</strong>: replace a random region with a fragment of another clip that has the same label.</li>
+          </ul>
+        </div>
+        <div class="pill-card">
+          <h3>Spectrogram (SpecAugment)</h3>
+          <ul>
+            <li><strong>Frequency mask:</strong> blank a band of consecutive Mel bins, which shows up as a horizontal bar.</li>
+            <li><strong>Time mask:</strong> blank a range of frames, which shows up as a vertical bar.</li>
+            <li>Masked cells are filled with the spectrogram mean.</li>
+          </ul>
+        </div>
+      </div>
+      <pre><code>def add_noise(x, snr_db, rng=np.random.default_rng()):
+    noise = rng.standard_normal(len(x))
+    k = np.sqrt(np.mean(x**2) / np.mean(noise**2)) / 10 ** (snr_db / 20)
+    return x + k * noise
+
+def pink_noise(x, std=0.01):                      # 1/f power = 1/sqrt(f) amplitude
+    T = x.shape[-1]
+    W = torch.fft.rfft(torch.randn(T))
+    f = torch.arange(1, W.shape[0] + 1)
+    pink = torch.fft.irfft(W / f.sqrt(), n=T)
+    return x + pink / pink.std() * std
+
+def cut_and_splice(x, other, max_frac=0.3, rng=np.random.default_rng()):
+    L = min(len(x), len(other))
+    n = int(L * rng.random() * max_frac)
+    s = int((L - n) * rng.random())
+    y = x.copy()
+    y[s:s + n] = other[s:s + n]                  # 'other' has the same label
+    return y</code></pre>
+      <p class="note">In my notebook I first defined SNR as max amplitude divided by noise standard deviation. The usual definition, used above and in the lab, is the ratio of signal power to noise power in dB.</p>
+    </section>
+
+    <!-- 7 -->
+    <section id="watermarking">
+      <h2><span class="num">7</span>Neural audio watermarking</h2>
+      <p>An audio watermarking system has two parts: a <strong>generator G</strong> that embeds the watermark and a <strong>detector D</strong> that recovers it. With audio x ∈ ℝ<sup>T</sup> and a K-bit message w ∈ {0,1}<sup>K</sup>:</p>
+      <div class="formula">
+        <div>x<sub>w</sub> = G(x, w)      G: ℝ<sup>T</sup> × {0,1}<sup>K</sup> → ℝ<sup>T</sup></div>
+        <div>D<sub>det</sub>: ℝ<sup>T</sup> → [0, 1]  (is there a watermark?)    D<sub>msg</sub>: ℝ<sup>T</sup> → [0, 1]<sup>K</sup>  (probability of each bit)</div>
+        <div>The detector sees T(x<sub>w</sub>), where T is compression, cropping, filtering…</div>
+      </div>
+      <p>The watermark must be <strong>imperceptible</strong>, <strong>robust</strong> to those transformations, and preferably able to carry a <strong>message</strong>, for example which model or user generated the audio.</p>
+      <h3>Before deep learning</h3>
+      <p>Classical methods used interpretable signal processing: <strong>LSB</strong> (least significant bit) coding, <strong>echo hiding</strong>, <strong>spread spectrum</strong> (Kirovski &amp; Malvar, 2003), <strong>patchwork</strong> and <strong>QIM</strong> (quantization index modulation), detected by correlation. The demo in section 11 is a spread-spectrum watermark, which makes these ideas easy to see.</p>
+      <h3>The deep-learning families</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Model</th><th>How it embeds</th><th>Domain</th></tr></thead>
+          <tbody>
+            <tr><td><strong>AudioSeal</strong> (2024)</td><td>EnCodec-like generator predicts an additive waveform δ; sample-level detector</td><td>waveform</td></tr>
+            <tr><td><strong>WavMark</strong> (2023)</td><td>invertible network whose weights are shared by embedder and detector</td><td>STFT</td></tr>
+            <tr><td><strong>Timbre-Watermark</strong> (2023)</td><td>CNN on the magnitude spectrogram, inverted with the original phase</td><td>magnitude spectrogram</td></tr>
+            <tr><td><strong>MaskMark</strong> (2024)</td><td>multiplicative mask on the magnitude spectrogram</td><td>magnitude spectrogram</td></tr>
+            <tr><td><strong>Collaborative</strong> (2023–24)</td><td>a watermarked HiFi-GAN vocoder synthesises the audio from a Mel spectrogram</td><td>vocoder</td></tr>
+            <tr><td><strong>XAttnMark</strong> (2025)</td><td>separate generator/detector plus cross-attention decoding with a shared embedding table</td><td>waveform</td></tr>
+            <tr><td><strong>WaveVerify</strong> (2025)</td><td>FiLM-conditioned generator, Mixture-of-Experts detector, separate locator</td><td>waveform</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>All of these are <strong>post-hoc</strong>: they add a low-magnitude signature to audio that already exists, typically at 20–30 dB signal-to-noise ratio. Section 10 covers watermarks built into the generator instead, and section 12 explains why that difference matters.</p>
+    </section>
+
+    <!-- 8 -->
+    <section id="audioseal">
+      <h2><span class="num">8</span>AudioSeal in depth</h2>
+      <p><em>Proactive Detection of Voice Cloning with Localized Watermarking</em> (San Roman et al., ICML 2024) was the paper I studied most closely. Its generator outputs a watermark waveform δ with the same shape as the input, and the result is simply <strong>s<sub>w</sub> = s + δ</strong>. Its detector answers <em>at every sample</em> whether the watermark is present, so it can localise watermarked fragments inside a longer edited clip.</p>
+      <h3>Architecture</h3>
+      <ul>
+        <li>Input is the raw waveform, (B, C, T) at 16 kHz. No spectrogram.</li>
+        <li>Generator: an EnCodec / SEANet-style encoder (convolutions, residual layers and an LSTM, downsampling ratios 8, 5, 4, 2, 128-dimensional latent) and a mirrored decoder with transposed convolutions.</li>
+        <li>Detector: an encoder plus a transposed convolution and a linear layer that outputs sample-wise logits: 1 channel for presence, plus b = 16 channels for the message bits.</li>
+        <li>Trained on a 4.5K-hour subset of VoxPopuli.</li>
+      </ul>
+      <h3>Training for localisation</h3>
+      <p>To learn <em>where</em> the watermark is, AudioSeal picks k random starting points and changes the next T/2k samples of s<sub>w</sub> in one of four ways:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Outcome</th><th>Probability</th><th>s<sub>w</sub>(t) becomes</th><th>Label y(t)</th></tr></thead>
+          <tbody>
+            <tr><td>Revert to original</td><td>0.4</td><td>s(t)</td><td>0</td></tr>
+            <tr><td>Silence</td><td>0.2</td><td>0</td><td>0</td></tr>
+            <tr><td>Another clip from the batch</td><td>0.2</td><td>s′(t)</td><td>0</td></tr>
+            <tr><td>Leave watermarked</td><td>0.2</td><td>s(t) + δ(t)</td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>It also applies audio edits during training: band-pass, high-pass and low-pass filters, boosting (s<sub>out</sub> = a·s, a &gt; 1), ducking (a &lt; 1), and more.</p>
+      <h3>Two groups of losses</h3>
+      <div class="formula">
+        <div><strong>Perceptual</strong> (generator):  L<sub>en</sub> = λ<sub>ℓ1</sub>L<sub>ℓ1</sub> + λ<sub>msspec</sub>L<sub>msspec</sub> + λ<sub>adv</sub>L<sub>adv</sub> + λ<sub>loud</sub>L<sub>loud</sub></div>
+        <div><strong>Detection</strong> (detector and generator):  L<sub>de</sub> = λ<sub>loc</sub>L<sub>loc</sub> + λ<sub>dec</sub>L<sub>dec</sub></div>
+        <div>L<sub>loc</sub> = (1/T) Σ<sub>t</sub> BCE(D(s′)<sub>t</sub>, y<sub>t</sub>)     L<sub>dec</sub> = mean over {t : y<sub>t</sub> = 1} of (1/b) Σ<sub>k</sub> BCE(D<sub>k</sub>(s′)<sub>t</sub>, m<sub>k</sub>)</div>
+      </div>
+      <ul>
+        <li><strong>L1</strong>, (1/T)·Σ|δ(t)|, keeps the watermark small overall.</li>
+        <li><strong>Multi-scale Mel spectrogram loss</strong> (Gritsenko et al., 2020) compares s and s<sub>w</sub> at several resolutions.</li>
+        <li><strong>Adversarial losses</strong> from discriminators on multi-scale STFTs. This combination comes from EnCodec's audio-compression training.</li>
+        <li><strong>TF-Loudness</strong>, the new one, is based on <em>auditory masking</em>.</li>
+      </ul>
+      <h3>TF-Loudness: hide where the sound is loud</h3>
+      <p>The human ear cannot hear a quiet sound when a louder sound is present at a similar <em>time</em> and a similar <em>frequency</em>. It is like whispering a secret in a restaurant: while the band plays you can whisper quite loudly and nobody notices, but when the band pauses even a soft whisper is heard. A loud drum (low) also does not hide a high whistle; masking needs both time and frequency to match. It is the audio version of embedding more strongly in textured image regions and less in flat ones.</p>
+      <ol>
+        <li>Split the signal s and the watermark δ into B non-overlapping frequency bands.</li>
+        <li>Cut every band into windows of size W with overlap r, giving time-frequency <em>tiles</em> s<sub>b</sub><sup>w</sup> and δ<sub>b</sub><sup>w</sup>.</li>
+        <li>Measure the loudness of each tile with ITU-R BS.1770-4: K-weighting (a filter that approximates the ear's sensitivity, strongest around 2–5 kHz), mean square, then log, so Loudness ≈ −0.691 + 10·log<sub>10</sub>(mean square), in LUFS.</li>
+        <li>Take the watermark-to-signal difference per tile, l<sub>b</sub><sup>w</sup> = Loudness(δ<sub>b</sub><sup>w</sup>) − Loudness(s<sub>b</sub><sup>w</sup>). At −40 the watermark is masked; at −5 it is probably audible.</li>
+        <li>Combine with a softmax-weighted sum: <strong>L<sub>loud</sub> = Σ<sub>b,w</sub> softmax(l)<sub>b</sub><sup>w</sup> · l<sub>b</sub><sup>w</sup></strong>.</li>
+      </ol>
+      <p class="callout">The softmax is the clever part. It makes the loss a <strong>smooth maximum</strong> that focuses on the single most audible tile. With a plain average, the generator could lower the loss by pushing an already-inaudible tile from −40 to −80 dB, which changes nothing for a listener and wastes watermark energy. With the softmax, that tile's gradient is almost zero, so the generator keeps the watermark strong where it is masked (good for robustness) and weak only where it would be heard.</p>
+      <pre><code>def tf_loudness_loss(s, delta, bands, W, hop):
+    l = []
+    for lo, hi in bands:                          # B frequency bands
+        s_b, d_b = bandpass(s, lo, hi), bandpass(delta, lo, hi)
+        s_w = s_b.unfold(-1, W, hop)              # (..., n_windows, W)
+        d_w = d_b.unfold(-1, W, hop)
+        l.append(loudness(d_w) - loudness(s_w))   # BS.1770: K-weight -> mean square -> log
+    l = torch.stack(l, dim=-2).flatten(-2)        # every (band, window) tile
+    return (torch.softmax(l, dim=-1) * l).sum(-1).mean()</code></pre>
+      <p>Amplitude is what a microphone measures; <strong>loudness</strong> is what the brain reports, and it depends on both amplitude and frequency. That is why the loss uses K-weighted loudness rather than raw energy.</p>
+    </section>
+
+    <!-- 9 -->
+    <section id="models">
+      <h2><span class="num">9</span>WavMark, XAttnMark and WaveVerify</h2>
+      <article class="paper paper-key">
+        <p class="paper-year">2023</p>
+        <h3>WavMark: invertible watermarking for audio generation</h3>
+        <p>WavMark works in the frequency domain, which earlier work found more robust. One-second units of 16 kHz audio go through an STFT with a Hamming window of 1,000 samples and a hop of 400, giving a 2 × 501 × 41 feature map: 501 = 1000/2 + 1 frequency bins, 41 = 16000/400 + 1 frames, and 2 channels for the complex values. The 32-bit message is expanded by a linear layer to waveform length and put through the same STFT.</p>
+        <p>The core is an <strong>invertible neural network</strong>, the same idea as INN-based image steganography such as HiNet. Each block l updates the audio x and the message m:</p>
+        <div class="formula">
+          <div>x<sup>l+1</sup> = x<sup>l</sup> + φ(m<sup>l</sup>)      m<sup>l+1</sup> = m<sup>l</sup> ⊙ exp(σ(ρ(x<sup>l+1</sup>))) + η(x<sup>l+1</sup>)</div>
+          <div>inverse:  m<sup>l</sup> = (m<sup>l+1</sup> − η(x<sup>l+1</sup>)) ⊙ exp(−σ(ρ(x<sup>l+1</sup>)))      x<sup>l</sup> = x<sup>l+1</sup> − φ(m<sup>l</sup>)</div>
+        </div>
+        <p>Because the block is exactly invertible, the <em>same weights</em> embed and extract. φ, ρ and η are five-layer densely connected 2D CNNs; a four-layer 1D CNN discriminator improves imperceptibility. A shift module moves the decoding window randomly during training, and <strong>Brute Force Detection</strong> slides along the audio at test time to find where a watermark starts, using some of the 32 bits as a fixed pattern. Losses: L2 on the message, L2 between original and watermarked audio, and an adversarial term, trained with a curriculum over about 5,000 hours of LibriSpeech, Common Voice, AudioSet and the Free Music Archive. Evaluated with BER, SNR and PESQ.</p>
+      </article>
+      <article class="paper">
+        <p class="paper-year">2025 · ICML</p>
+        <h3>XAttnMark: robust audio watermarking with cross-attention</h3>
+        <p>XAttnMark combines the best of both earlier designs: the <strong>parameter sharing</strong> that makes WavMark learn efficiently and the <strong>separate generator and detector</strong> that make AudioSeal robust. A shared embedding table plus a <strong>cross-attention</strong> module decodes the message in the detector; a simple conditioning mechanism spreads the message over time before injection; and a per-tile <strong>time-frequency masking loss</strong> computes masking energy with an asymmetric 2D kernel and uses it to weight an L2 loss in the Mel domain. It is aimed at source attribution, tracing generated audio back to where it came from.</p>
+      </article>
+      <article class="paper">
+        <p class="paper-year">2025</p>
+        <h3>WaveVerify: FiLM generator and Mixture-of-Experts detector</h3>
+        <p>Built on the lightweight HILCodec architecture, WaveVerify has a <strong>generator</strong> (with a discriminator), a <strong>detector</strong> for <em>what</em> the message is and a <strong>locator</strong> for <em>where</em> it is.</p>
+        <ul>
+          <li><strong>FiLM embedding:</strong> the message goes through an MLP that produces γ and β, which modulate the generator's feature maps: F′ = γ ⊙ F + β. This spreads the watermark across frequency bands and time scales.</li>
+          <li><strong>Detector:</strong> a SEANet encoder (kernel 7, strides 2-2-2-2, channels 128→256→384→512, GroupNorm and Mish activations) and a decoder with E = 4 experts, each three depthwise-separable convolutions. About 4.5M parameters; the experts specialise in different distortions.</li>
+          <li><strong>Locator:</strong> a slimmer SEANet (three blocks of 64 channels, transposed convolutions with strides 8, 4, 2) that predicts presence for every sample.</li>
+        </ul>
+        <div class="formula"><div>L<sub>total</sub> = L<sub>rec</sub> + λ<sub>det</sub>·E<sub>ε</sub>[L<sub>det</sub>] + λ<sub>loc</sub>·E<sub>ε</sub>[L<sub>loc</sub>] + L<sub>adv</sub>,   L<sub>rec</sub> = λ<sub>wave</sub>L<sub>wave</sub> + λ<sub>spec</sub>L<sub>spec</sub> + λ<sub>mel</sub>L<sub>mel</sub></div></div>
+        <p>L<sub>spec</sub> uses STFT windows of 512 and 2048; L<sub>mel</sub> uses 150 and 80 bands; L<sub>det</sub> is a bit-wise BCE masked to watermarked regions; L<sub>adv</sub> is a least-squares GAN term with feature matching. Training mixes LibriSpeech, Common Voice, CMU ARCTIC and DiPCo.</p>
+      </article>
+    </section>
+
+    <!-- 10 -->
+    <section id="generative">
+      <h2><span class="num">10</span>Watermarks inside the generator</h2>
+      <p>A newer line of work stops adding a signal afterwards and instead changes <em>how the audio is generated</em>, so the watermark is part of the content itself.</p>
+      <div class="three-grid">
+        <div class="mini-card">
+          <h4>DuraMark (2026)</h4>
+          <p>For LLM-based text-to-speech. Signal-level watermarks get smoothed away as redundant detail, and editing pitch makes prosody unnatural, so DuraMark hides the bits in <strong>syllable durations</strong> (in frames) using a duration-controllable TTS model. A duration extractor reads them back.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Aligned-IS (NeurIPS 2025)</h4>
+          <p>A distortion-free statistical watermark for autoregressive audio models, like text-LLM watermarks. Problem: decoding tokens to a waveform and re-encoding gives <strong>different tokens</strong> even without an attack. Those mismatches are acoustically similar, so clustering tokens and watermarking clusters fixes much of it.</p>
+        </div>
+        <div class="mini-card">
+          <h4>PRoADS (2026)</h4>
+          <p>Steganography for audio diffusion models: the message is hidden in the <strong>initial noise</strong> through an orthogonal matrix projection, and recovered with latent optimisation and <strong>backward-Euler inversion</strong>. Diffusion steganography can hide in the generated content, the intermediate states or the initial noise.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section id="wm-demo" class="demo-section">
+      <h2><span class="num">11</span>Try it: hide a message in sound</h2>
+      <p>This demo embeds two characters (16 bits) into a clip with a classical <strong>spread-spectrum</strong> watermark, the kind of signal neural models learn to improve on. Each bit gets its own segment of the clip, where a secret pseudo-random ±1 sequence is added with the bit's sign. The detector correlates the audio with the same sequence; it needs the secret seed, but not the original audio. With <strong>masking-aware</strong> on, the watermark follows the loudness of the music, the idea behind TF-Loudness. The tile map shows the per-tile watermark-to-signal loudness l<sub>b</sub><sup>w</sup>.</p>
+      <div class="wm">
+        <div class="wm-controls">
+          <label>Message (2 characters) <input type="text" id="wm-msg" value="FS" maxlength="2" spellcheck="false"></label>
+          <label>Host sound
+            <select id="wm-src"><option value="music">Chords + drums (with a quiet gap)</option><option value="voice">Synthetic voice</option><option value="chord">Piano-like chord</option></select>
+          </label>
+          <label>Watermark level <output id="wm-db-out">−25 dB</output><input type="range" id="wm-db" min="-45" max="-10" step="1" value="-25"></label>
+          <label class="check"><input type="checkbox" id="wm-mask" checked> Masking-aware (louder where the music is loud)</label>
+          <label>Attack
+            <select id="wm-attack">
+              <option value="none">None</option>
+              <option value="gain">Volume × 0.5</option>
+              <option value="noise20">Add noise, 20 dB SNR</option>
+              <option value="noise10">Add noise, 10 dB SNR</option>
+              <option value="noise0">Add noise, 0 dB SNR</option>
+              <option value="bits8">Re-quantize to 8 bits</option>
+              <option value="shift">Crop the first 300 samples</option>
+              <option value="denoise">Noise + spectral-gate denoiser</option>
+              <option value="lowpass">Low-pass at 4 kHz</option>
+              <option value="vocoder">Mel "vocoder" re-synthesis</option>
+            </select>
+          </label>
+          <div class="buttons wm-play">
+            <button type="button" class="play" data-wm="host">▶ Original</button>
+            <button type="button" class="play" data-wm="marked">▶ Watermarked</button>
+            <button type="button" class="play" data-wm="delta">▶ Watermark × 10</button>
+            <button type="button" class="play" data-wm="attacked">▶ After attack</button>
+          </div>
+        </div>
+        <div class="wm-stage">
+          <canvas id="wm-tiles" width="700" height="210" aria-label="Watermark-to-signal loudness per time-frequency tile"></canvas>
+          <div class="tile-legend"><span>−60 dB · masked</span><i></i><span>0 dB · audible</span></div>
+          <div class="wm-bits" id="wm-bits" aria-live="polite"></div>
+          <div class="qr-stats" id="wm-stats" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="demo-note">Things to try: compare masking-aware on and off at −20 dB and watch the quiet gap in the tile map; raise the noise until bits flip (masking-aware is quieter in the gaps, so it gives in first); notice that the low-pass filter, volume, re-quantizing and cropping barely matter, while the vocoder re-synthesis wipes the message out. The Mel "vocoder" keeps only a 128-band Mel spectrogram and rebuilds the waveform with Griffin-Lim, a simple stand-in for the neural vocoders in section 12. Notice the red high-frequency tiles: a plain spread-spectrum watermark is white noise, so it is loudest <em>relative to the music</em> exactly where the music has little energy. Masking-aware embedding only follows loudness over time; learned generators like AudioSeal also shape the watermark across frequency, which is what the TF-Loudness loss pushes them to do. Tiles use 6 bands and 2048-sample windows, no K-weighting, and treat anything quieter than 50 dB below the clip's average tile as silence.</p>
+    </section>
+
+    <!-- 12 -->
+    <section id="attacks">
+      <h2><span class="num">12</span>Deep audio watermarks are shallow</h2>
+      <p><em>Deep Audio Watermarks are Shallow: Limitations of Post-Hoc Watermarking Techniques for Speech</em> (2025) asks a sobering question: what happens when watermarked speech goes through the kinds of processing it will meet in the real world, or an attacker who knows nothing about the watermark? Because post-hoc methods add a <strong>low-magnitude</strong> signal (20–30 dB below the speech), anything that regenerates or cleans the audio tends to remove it too.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Category</th><th>Examples evaluated</th></tr></thead>
+          <tbody>
+            <tr><td>Signal processing</td><td>speed, reverb (MIT impulse responses), pitch shift (±1 semitone), low-pass 4 kHz, high-pass 500 Hz, 6-band EQ (±1 dB), Gaussian noise at 20/10/0 dB, time stretch</td></tr>
+            <tr><td>Codecs</td><td>MP3 and Opus (24 kbps); neural codecs EnCodec (24 kbps), ESC (9), DAC (8), Spectral-Codec (6.9), FACodec (4.8), SpeechTokenizer (4), TiCodec (3), VoiceCraft-EnCodec (2.2)</td></tr>
+            <tr><td>Vocoders</td><td>BigVGAN, BigVGAN-v2, DiffWave, HiFi-GAN, Vocos: re-synthesise the waveform from a Mel spectrogram</td></tr>
+            <tr><td>Denoisers</td><td>add noise at 20/10/0 dB, then run a generative denoiser, which removes the watermark along with the noise</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>Phase shift, waveform dropout, gain scaling and sample quantization had virtually no effect, which you can confirm in the demo above.</li>
+        <li>The study focuses on <strong>detection</strong> (is there a watermark?) rather than message recovery, sets thresholds on clean audio, and leaves out optimisation-based attacks because single-pass neural transformations already remove the watermarks while keeping quality high.</li>
+        <li>Data: 200 five-second voiced segments from the clean DAPS set (10 male and 10 female speakers). Methods with different native sample rates are handled by band-splitting: watermark the low band at the method's own rate, resample back and add the untouched high band.</li>
+        <li>Quality is checked with <strong>ASR-CER</strong> (intelligibility), <strong>SIM</strong> (speaker identity) and <strong>SQUIM-MOS</strong> (perceived quality).</li>
+      </ul>
+      <p class="callout">The lesson I took: a watermark that lives in "low-level" detail is only as strong as the weakest processing step between generation and detection. That is the motivation for generator-level methods like DuraMark and Aligned-IS in section 10.</p>
+    </section>
+
+    <!-- 13 -->
+    <section id="metrics">
+      <h2><span class="num">13</span>Measuring audio quality</h2>
+      <p>Imperceptibility needs numbers. The papers use a mix of signal metrics, perceptual models and learned predictors of human ratings:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Metric</th><th>What it measures</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><strong>SNR / SI-SNR</strong></td><td>energy of the change relative to the signal, in dB</td><td>SI-SNR first rescales, so volume changes are not counted</td></tr>
+            <tr><td><strong>PESQ</strong></td><td>predicted listening-test quality (ITU-T P.862)</td><td>−0.5 to 4.5; above 4 is good</td></tr>
+            <tr><td><strong>STOI</strong></td><td>intelligibility: can the words still be understood?</td><td>correlates short-time envelopes in ⅓-octave bands over ~400 ms</td></tr>
+            <tr><td><strong>ViSQOL</strong></td><td>perceived quality from gammatone spectrogram similarity</td><td>~1–5 for speech (16 kHz), ~1–4.75 for audio (48 kHz)</td></tr>
+            <tr><td><strong>MOS</strong></td><td>mean opinion score from a listening test, rated 1 (bad) to 5 (excellent)</td><td>20 or more listeners per clip; slow and expensive</td></tr>
+            <tr><td><strong>SQUIM-MOS</strong></td><td>neural estimate of MOS (TorchAudio-SQUIM)</td><td>needs only a <em>non-matching</em> clean reference</td></tr>
+            <tr><td><strong>ASR-CER</strong></td><td>character error rate of a HuBERT-based recogniser</td><td>lower = more intelligible</td></tr>
+            <tr><td><strong>BER, MIoU</strong></td><td>wrong message bits; overlap of predicted and true watermarked regions</td><td>robustness and localisation</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="formula"><div>SI-SNR(s, ŝ) = 10 · log<sub>10</sub>( ‖αs‖² / ‖αs − ŝ‖² ),   α = ⟨s, ŝ⟩ / ‖s‖²</div></div>
+      <h3>Predicting MOS without listeners</h3>
+      <p>In a listening test people never hear the clean original; they compare with their memory of clean speech. <strong>NORESQA-MOS</strong> (NOn-matching REference Speech Quality Assessment) copies that: a shared speech encoder embeds the test clip and <em>any</em> clean clip (a different speaker saying different words), and the network learns to predict the quality difference between pairs with known MOS. SQUIM's subjective model follows this approach. Such encoders are typically self-supervised models like <strong>WavLM</strong>: a 7-layer CNN turns 16 kHz audio into one vector every 20 ms, followed by a Transformer (12 layers × 768 for Base, about 95M parameters; 24 × 1024 for Large, about 316M) with gated relative position bias.</p>
+      <pre><code>from torchaudio.pipelines import SQUIM_SUBJECTIVE
+
+model = SQUIM_SUBJECTIVE.get_model()
+# both (batch, time), 16 kHz mono; the reference is ANY clean speech clip
+mos = model(test_waveform, non_matching_clean_reference)</code></pre>
+    </section>
+
+    <!-- 14 -->
+    <section id="beyond">
+      <h2><span class="num">14</span>Speech recognition and beyond</h2>
+      <p>The detection side of the attack study relies on speech recognition, so I also tried <strong>Whisper</strong> and <strong>WhisperX</strong>: Transformer sequence-to-sequence models that handle multilingual transcription, translation, language identification and voice activity detection as one token-prediction problem. WhisperX adds word-level timestamps through forced alignment.</p>
+      <pre><code>import whisper, whisperx
+
+result = whisper.load_model("large", "cpu").transcribe("speech.wav")
+
+model = whisperx.load_model("large-v2", "cuda", compute_type="float16")
+audio = whisperx.load_audio("speech.wav")
+result = model.transcribe(audio)
+align_model, meta = whisperx.load_align_model(language_code=result["language"], device="cpu")
+aligned = whisperx.align(result["segments"], align_model, meta, "speech.wav", "cpu")</code></pre>
+      <p>Still open in my notebooks: attention for audio (target sound extraction, Audio Spectrogram Transformers, mixture-of-experts spoofing detection), diffusion and flow-matching audio generation (UniFlow-Audio, generative pre-training for speech with flow matching, video-to-audio with diffusion transformers) and the difference between generating MIDI and generating waveforms.</p>
+    </section>
+
+    <!-- 15 -->
+    <section id="takeaways">
+      <h2><span class="num">15</span>What I took away</h2>
+      <ol class="takeaways">
+        <li><strong>Most "audio" models are image models on a log-Mel spectrogram.</strong> Getting the sample rate, channels, length and dB scaling consistent matters more than the architecture.</li>
+        <li><strong>Perception is the real constraint.</strong> Loudness is not amplitude, and masking depends on time <em>and</em> frequency. TF-Loudness turns that into a loss, and its softmax spends effort only where a listener would notice.</li>
+        <li><strong>Localisation is a separate task from decoding.</strong> AudioSeal's sample-level detector and WaveVerify's locator answer "where?", which matters once audio is edited and spliced.</li>
+        <li><strong>Post-hoc watermarks are only as strong as the next processing step.</strong> Codecs, vocoders and denoisers regenerate exactly the low-level detail those watermarks live in; generator-level watermarks are the response.</li>
+      </ol>
+    </section>
+
+    <!-- 16 -->
+    <section id="references">
+      <h2><span class="num">16</span>Reading list</h2>
+      <div class="refs">
+        <div>
+          <h3>Watermarking and steganography</h3>
+          <ul>
+            <li><a href="https://arxiv.org/abs/2401.17264" rel="noopener">AudioSeal: proactive detection of voice cloning with localized watermarking</a> · <a href="https://github.com/facebookresearch/audioseal" rel="noopener">code</a></li>
+            <li><a href="https://arxiv.org/abs/2308.12770" rel="noopener">WavMark: watermarking for audio generation</a></li>
+            <li><a href="https://arxiv.org/abs/2502.04230" rel="noopener">XAttnMark: robust audio watermarking with cross-attention</a></li>
+            <li><a href="https://arxiv.org/abs/2507.21150" rel="noopener">WaveVerify</a> · <a href="https://github.com/vcbsl/WaveVerify" rel="noopener">code</a></li>
+            <li><a href="https://arxiv.org/abs/2312.03410" rel="noopener">Timbre-Watermark</a></li>
+            <li><a href="https://arxiv.org/abs/2504.10782" rel="noopener">Deep audio watermarks are shallow</a> · <a href="https://deep-watermark.github.io/" rel="noopener">demo</a></li>
+            <li><a href="https://arxiv.org/abs/2606.15264" rel="noopener">DuraMark: duration-embedded watermarking in LLM-based TTS</a></li>
+            <li><a href="https://github.com/g-milis/AlignedIS" rel="noopener">Aligned-IS</a></li>
+            <li><a href="https://arxiv.org/abs/2603.10314" rel="noopener">PRoADS: audio diffusion steganography</a></li>
+            <li><a href="https://github.com/facebookresearch/omnisealbench" rel="noopener">OmniSealBench</a> · <a href="https://github.com/wawabinger/Awesome-Audio-Watermarking" rel="noopener">Awesome Audio Watermarking</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Audio fundamentals and models</h3>
+          <ul>
+            <li><a href="https://huggingface.co/learn/audio-course/en/chapter0/introduction" rel="noopener">Hugging Face audio course</a></li>
+            <li><a href="https://towardsdatascience.com/audio-deep-learning-made-simple-part-1-state-of-the-art-techniques-da1d3dff2504/" rel="noopener">Audio Deep Learning Made Simple, parts 1–3</a></li>
+            <li><a href="https://github.com/musikalkemist/DeepLearningForAudioWithPython" rel="noopener">Deep Learning for Audio with Python</a></li>
+            <li><a href="https://www.kaggle.com/code/robikscube/working-with-audio-in-python" rel="noopener">Working with audio in Python (Kaggle)</a></li>
+            <li><a href="https://urbansounddataset.weebly.com/urbansound8k.html" rel="noopener">UrbanSound8K</a> · <a href="https://github.com/karolpiczak/ESC-50" rel="noopener">ESC-50</a> · <a href="https://research.google.com/audioset/" rel="noopener">AudioSet</a></li>
+            <li><a href="https://docs.pytorch.org/audio/main/tutorials/squim_tutorial.html" rel="noopener">TorchAudio-SQUIM tutorial</a></li>
+            <li><a href="https://arxiv.org/abs/2106.07447" rel="noopener">HuBERT</a></li>
+            <li><a href="https://github.com/openai/whisper" rel="noopener">Whisper</a> · <a href="https://github.com/m-bain/whisperx" rel="noopener">WhisperX</a></li>
+            <li><a href="https://arxiv.org/abs/2509.24391" rel="noopener">UniFlow-Audio: unified flow matching for audio generation</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="page-footer"><a href="#top">Back to top ↑</a> · <a href="../../blog.html">← Back to blog</a></footer>
+</body>
+</html>

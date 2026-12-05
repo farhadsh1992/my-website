@@ -31,6 +31,11 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://farhadshad.com/blog/audio-deep-learning/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://farhadshad.com/ai-twin</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
