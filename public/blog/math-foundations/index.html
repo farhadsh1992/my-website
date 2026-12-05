@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Study the mathematical foundations of machine learning through worked examples and interactive graphs."><title>Mathematical Foundations · ML Interview Notes</title><link rel="canonical" href="https://farhadshad.com/blog/math-foundations/"><link rel="icon" type="image/png" href="../../assets/images/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="lessons/probability-distributions.css"><link rel="stylesheet" href="lessons/norms.css"><link rel="stylesheet" href="lessons/svd.css"><script src="script.js" defer></script><script src="lessons/probability-distributions.js" defer></script><script src="lessons/norms.js" defer></script><script src="lessons/svd.js" defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Study the mathematical foundations of machine learning through worked examples and interactive graphs."><title>Mathematical Foundations · ML Interview Notes</title><link rel="canonical" href="https://farhadshad.com/blog/math-foundations/"><link rel="icon" type="image/png" href="../../assets/images/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="lessons/probability-distributions.css"><link rel="stylesheet" href="lessons/norms.css"><link rel="stylesheet" href="lessons/svd.css"><link rel="stylesheet" href="lessons/expectation.css"><script src="script.js" defer></script><script src="lessons/probability-distributions.js" defer></script><script src="lessons/norms.js" defer></script><script src="lessons/svd.js" defer></script><script src="lessons/expectation.js" defer></script></head>
 <body><a class="skip" href="#content">Skip to lessons</a>
 <header id="top"><div class="hero"><div class="hero-text"><p class="back"><a href="../../blog.html">← Back to blog</a></p><p class="eyebrow">Machine learning interview notes</p><h1>Mathematical<br>foundations</h1><p class="intro">Study the math behind machine learning with worked examples, Python, and interactive graphs.</p><div class="chapter-links"><a href="#linear-algebra">Linear algebra</a><a href="#probability-and-statistics">Probability and statistics</a><a href="#calculus-and-optimization">Calculus and optimization</a></div></div><figure class="author"><img src="assets/author.png" width="400" height="383" alt="Farhad Shadmand"><figcaption>Farhad Shadmand</figcaption></figure></div></header>
 <div class="layout"><aside><details class="menu" open><summary>Contents</summary><nav aria-label="Lesson contents"><details class="nav-group" open><summary>Linear algebra</summary><ul><li><a href="#scalars-vectors-matrices-and-tensors">Scalars, vectors, matrices and tensors</a></li><li><a href="#matrix-multiplication">Matrix multiplication</a></li><li><a href="#dot-product-and-cosine-similarity">Dot product and cosine similarity</a></li><li><a href="#linear-independence-basis-and-rank">Linear independence, basis and rank</a></li><li><a href="#eigenvalues-and-eigenvectors">Eigenvalues and eigenvectors</a></li><li><a href="#singular-value-decomposition-svd">Singular Value Decomposition (SVD)</a></li><li><a href="#matrix-norms-l1-l2-and-frobenius">Matrix norms: L1, L2 and Frobenius</a></li><li><a href="#positive-definite-matrices">Positive definite matrices</a></li><li><a href="#orthogonality-and-projections">Orthogonality and projections</a></li><li><a href="#covariance-matrices">Covariance matrices</a></li></ul></details><details class="nav-group"><summary>Probability and statistics</summary><ul><li><a href="#conditional-probability">Conditional probability</a></li><li><a href="#bayes-theorem">Bayes&#x27; theorem</a></li><li><a href="#joint-and-marginal-probability">Joint and marginal probability</a></li><li><a href="#probability-distributions">Probability distributions</a></li><li><a href="#gaussian-bernoulli-binomial-and-poisson-distributions">Gaussian, Bernoulli, Binomial and Poisson distributions</a></li><li><a href="#expectation-variance-and-standard-deviation">Expectation, variance and standard deviation</a></li><li><a href="#covariance-and-correlation">Covariance and correlation</a></li><li><a href="#maximum-likelihood-estimation-mle">Maximum Likelihood Estimation (MLE)</a></li><li><a href="#maximum-a-posteriori-estimation-map">Maximum A Posteriori Estimation (MAP)</a></li><li><a href="#central-limit-theorem">Central Limit Theorem</a></li><li><a href="#hypothesis-testing-and-p-values">Hypothesis testing and p-values</a></li><li><a href="#confidence-intervals">Confidence intervals</a></li><li><a href="#kl-divergence">KL divergence</a></li><li><a href="#entropy-and-cross-entropy">Entropy and cross-entropy</a></li><li><a href="#mutual-information">Mutual information</a></li></ul></details><details class="nav-group"><summary>Calculus and optimization</summary><ul><li><a href="#derivatives-and-partial-derivatives">Derivatives and partial derivatives</a></li><li><a href="#chain-rule">Chain rule</a></li><li><a href="#gradient-jacobian-and-hessian">Gradient, Jacobian and Hessian</a></li><li><a href="#convex-and-non-convex-functions">Convex and non-convex functions</a></li><li><a href="#local-and-global-minima">Local and global minima</a></li><li><a href="#gradient-descent">Gradient descent</a></li><li><a href="#stochastic-gradient-descent">Stochastic gradient descent</a></li><li><a href="#mini-batch-gradient-descent">Mini-batch gradient descent</a></li><li><a href="#constrained-optimization">Constrained optimization</a></li><li><a href="#lagrange-multipliers">Lagrange multipliers</a></li></ul></details><details class="nav-group"><summary>Related sections</summary><ul><li><a href="#batch-step-and-epoch">Batch, step and epoch</a></li><li><a href="#kkt-conditions">KKT conditions</a></li></ul></details></nav></details></aside><main id="content" tabindex="-1"><section class="chapter" aria-labelledby="linear-algebra"><h2 id="linear-algebra">Linear algebra</h2><div class="articles">
@@ -1279,10 +1279,964 @@ A_k=U_k\Sigma_kV_k^\top
 
 <article id="gaussian-bernoulli-binomial-and-poisson-distributions"><h3>Gaussian, Bernoulli, Binomial and Poisson distributions</h3><p class="badge">Illustrated placeholder</p><figure><img src="assets/gaussian-bernoulli-binomial-and-poisson-distributions.svg" width="520" height="205" alt="Topic preview · 𝒩 · Bern · Bin · Pois" loading="lazy"><figcaption>Topic preview · 𝒩 · Bern · Bin · Pois</figcaption></figure></article>
 
-<article id="expectation-variance-and-standard-deviation"><h3>Expectation, variance and standard deviation</h3><p>Expectation is a probability-weighted average. Variance measures average squared distance from that mean, and standard deviation puts the spread back in the original units. For continuous variables, replace sums with integrals against the density. A sample variance with denominator n−1 estimates population variance without bias under IID sampling.</p><div class="formula"><div>E[X] = Σₓ x p(x)</div><div>Var(X) = E[X²] − E[X]²</div><div>SD(X) = √Var(X)</div></div><figure><img src="assets/expectation-variance-and-standard-deviation.svg" width="520" height="205" alt="Probability mass at 0, 1 and 2." loading="lazy"><figcaption>Probability mass at 0, 1 and 2.</figcaption></figure><h4>Worked example</h4><p>Let X take 0, 1, 2 with probabilities ¼, ½, ¼. The mean is 0 + ½ + ½ = 1. The second moment is 0 + ½ + 1 = 1.5, so variance is 0.5 and standard deviation is about 0.707. An affine transform aX+b has mean aE[X]+b and variance a²Var(X).</p><section class="demo" data-demo="moments"><h4>Try it</h4><label>Probability of X = 2 <span data-value="p">0.25</span><input type="range" name="p" min="0" max="1" step="0.01" value="0.25"></label><svg viewBox="0 0 520 230" role="img"></svg><output aria-live="polite"></output><noscript>Enable JavaScript to use this demonstration.</noscript></section><h4>Python</h4><pre><code>x, p = [0, 1, 2], [.25, .5, .25]
-mean = sum(v*w for v, w in zip(x, p))
-var = sum(w*(v-mean)**2 for v, w in zip(x, p))
-print(mean, var, var**0.5)</code></pre><h4>Interview question</h4><details><summary>Why does adding a constant leave variance unchanged?</summary><p>The constant shifts both X and its mean by the same amount, so the centered differences stay the same.</p></details></article>
+<article id="expectation-variance-and-standard-deviation" class="lesson-article"><h3>Expectation, variance and standard deviation</h3>
+<div class="ev-lesson">
+<div class="ev-intro"><p>Expectation, variance, and standard deviation are fundamental
+concepts in probability theory and statistics. They describe the central
+tendency and variability of a random variable or dataset.</p>
+<p>These concepts are widely used in machine learning, deep learning,
+statistical inference, data normalization, uncertainty estimation, and
+optimization.</p>
+<p><strong>Learning resource:</strong> <a
+href="https://www.youtube.com/watch?v=dmSRMYQsM8w">Expectation,
+Variance, and Standard Deviation – YouTube</a></p></div>
+<details class="ev-toc"><summary>On this page · 11 sections</summary><ol><li><a href="#ev-expectation-expected-value">Expectation (Expected Value)</a></li><li><a href="#ev-variance">Variance</a></li><li><a href="#ev-standard-deviation">Standard Deviation</a></li><li><a href="#ev-standard-deviation-and-the-gaussian-distribution">Standard Deviation and the Gaussian Distribution</a></li><li><a href="#ev-interactive-gaussian-distribution">Interactive Gaussian Distribution</a></li><li><a href="#ev-interactive-dataset-calculator">Interactive Dataset Calculator</a></li><li><a href="#ev-mathematical-properties">Mathematical Properties</a></li><li><a href="#ev-expectation-and-variance-of-common-distributions">Expectation and Variance of Common Distributions</a></li><li><a href="#ev-applications-in-machine-learning-and-deep-learning">Applications in Machine Learning and Deep Learning</a></li><li><a href="#ev-key-differences">Key Differences</a></li><li><a href="#ev-summary">Summary</a></li></ol></details>
+<div class="ev-content"><section id="ev-expectation-expected-value" class="level2">
+<h4>1. Expectation (Expected Value)</h4>
+<p>The <strong>expected value</strong>, also known as expectation or
+mathematical expectation, represents the theoretical average value of a
+random variable over a large number of repeated experiments.</p>
+<p>To calculate the expected value of a discrete random variable,
+multiply each possible value by its corresponding probability and sum
+the results.</p>
+<section id="ev-discrete-random-variable" class="level3">
+<h5>Discrete random variable</h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>μ</mi><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mu=\mathbb{E}[X]=\sum_{i=1}^{n}x_iP(X=x_i)}
+</annotation></semantics></math></p>
+<p>The notation uses the following symbols.</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>:
+random variable.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>:
+a possible value of the random variable.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(X=x_i)</annotation></semantics></math>:
+probability of that value.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>:
+expected value or population mean.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="double-struck">𝔼</mi><annotation encoding="application/x-tex">\mathbb{E}</annotation></semantics></math>:
+expectation operator.</li>
+</ul>
+</section>
+<section id="ev-continuous-random-variable" class="level3">
+<h5>Continuous random variable</h5>
+<p>For a continuous random variable with probability density function
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msubsup><mo>∫</mo><mrow><mi>−</mi><mi>∞</mi></mrow><mrow><mi>+</mi><mi>∞</mi></mrow></msubsup><mi>x</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mathbb{E}[X]=\int_{-\infty}^{+\infty}xf(x)\,dx}
+</annotation></semantics></math></p>
+<p>Instead of summing individual probabilities, we integrate over the
+probability density function.</p>
+</section>
+<section id="ev-example-1-rolling-a-fair-die" class="level3">
+<h5>Example 1: Rolling a fair die</h5>
+<p>Consider rolling a fair six-sided die. Each possible outcome has a
+probability of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">1/6</annotation></semantics></math>.</p>
+<div class="ev-table"><table>
+<thead>
+<tr>
+<th>Outcome
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math></th>
+<th>Probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>i</mi></msub><annotation encoding="application/x-tex">p_i</annotation></semantics></math></th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><msub><mi>p</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_i p_i</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1/6</td>
+<td>0.1667</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1/6</td>
+<td>0.3333</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1/6</td>
+<td>0.5000</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1/6</td>
+<td>0.6667</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1/6</td>
+<td>0.8333</td>
+</tr>
+<tr>
+<td>6</td>
+<td>1/6</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>1</strong></td>
+<td><strong>3.5</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>6</mn></mrow><mn>6</mn></mfrac></mrow><annotation encoding="application/x-tex">
+\mathbb{E}[X]=\frac{1+2+3+4+5+6}{6}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>3.5</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mathbb{E}[X]=3.5}
+</annotation></semantics></math></p>
+<p>The expected value is the theoretical balance point of the
+probability distribution. It does not have to be a possible individual
+outcome.</p>
+</section>
+<section id="ev-example-2-unequal-probabilities" class="level3">
+<h5>Example 2: Unequal probabilities</h5>
+<p>Suppose a random variable has the following probability
+distribution:</p>
+<div class="ev-table"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Probability</th>
+<th>Weighted value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>0.2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>20</td>
+<td>0.5</td>
+<td>10</td>
+</tr>
+<tr>
+<td>30</td>
+<td>0.3</td>
+<td>9</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>1.0</strong></td>
+<td><strong>21</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>10</mn><mo stretchy="false" form="prefix">(</mo><mn>0.2</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>20</mn><mo stretchy="false" form="prefix">(</mo><mn>0.5</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>30</mn><mo stretchy="false" form="prefix">(</mo><mn>0.3</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\mathbb{E}[X]=10(0.2)+20(0.5)+30(0.3)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>21</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mathbb{E}[X]=21}
+</annotation></semantics></math></p>
+</section>
+<section id="ev-interactive-expectation-calculator" class="level3">
+<h5>Interactive expectation calculator</h5>
+<p>Adjust the relative probability weights. They are automatically
+normalized so that the probabilities sum to 1.</p>
+<div class="ev-widget" data-widget="weights">
+
+</div>
+</section>
+<section id="ev-expectation-vs.-arithmetic-mean" class="level3">
+<h5>Expectation vs. arithmetic mean</h5>
+<p>For a dataset containing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+equally weighted observations, the arithmetic mean is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>μ</mi><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>x</mi><mi>i</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mu=\frac{1}{N}\sum_{i=1}^{N}x_i}
+</annotation></semantics></math></p>
+<p>The arithmetic mean is a special case of expectation when each
+observation has equal probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">1/N</annotation></semantics></math>.</p>
+</section>
+<section id="ev-python-implementation" class="level3">
+<h5>Python implementation</h5>
+<div class="sourceCode" id="ev-cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="ev-cb1-1"><a href="#ev-cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="ev-cb1-2"><a href="#ev-cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="ev-cb1-3"><a href="#ev-cb1-3" aria-hidden="true" tabindex="-1"></a>values <span class="op">=</span> np.array([<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>])</span>
+<span id="ev-cb1-4"><a href="#ev-cb1-4" aria-hidden="true" tabindex="-1"></a>probabilities <span class="op">=</span> np.array([<span class="fl">0.2</span>, <span class="fl">0.5</span>, <span class="fl">0.3</span>])</span>
+<span id="ev-cb1-5"><a href="#ev-cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="ev-cb1-6"><a href="#ev-cb1-6" aria-hidden="true" tabindex="-1"></a>expectation <span class="op">=</span> np.<span class="bu">sum</span>(values <span class="op">*</span> probabilities)</span>
+<span id="ev-cb1-7"><a href="#ev-cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="ev-cb1-8"><a href="#ev-cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(expectation)</span>
+<span id="ev-cb1-9"><a href="#ev-cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 21.0</span></span></code></pre></div>
+</section>
+</section>
+<section id="ev-variance" class="level2">
+<h4>2. Variance</h4>
+<p><strong>Variance</strong> measures how widely the values of a random
+variable or dataset are distributed around their mean.</p>
+<p>A small variance indicates that the values are concentrated near the
+mean, whereas a large variance indicates that the values are more widely
+dispersed.</p>
+<section id="ev-mathematical-definition" class="level3">
+<h5>Mathematical definition</h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\operatorname{Var}(X)=
+\mathbb{E}[(X-\mu)^2]
+}
+</annotation></semantics></math></p>
+<p>The notation uses the following symbols.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\mu=\mathbb{E}[X]
+</annotation></semantics></math></p>
+<p>An equivalent and frequently used formula is obtained by expanding
+the squared expression:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msup><mi>X</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mi>μ</mi><mi>X</mi><mo>+</mo><msup><mi>μ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(X)
+=\mathbb{E}[X^2-2\mu X+\mu^2]
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msup><mi>X</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>−</mo><mn>2</mn><mi>μ</mi><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>+</mo><msup><mi>μ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+=\mathbb{E}[X^2]-2\mu\mathbb{E}[X]+\mu^2
+</annotation></semantics></math></p>
+<p>Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">\mathbb{E}[X]=\mu</annotation></semantics></math>:</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msup><mi>X</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>−</mo><msup><mi>μ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\operatorname{Var}(X)=\mathbb{E}[X^2]-\mu^2</annotation></semantics></math></p>
+</section>
+<section id="ev-population-variance" class="level3">
+<h5>Population variance</h5>
+<p>When the entire population is available:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\sigma^2=\frac{1}{N}
+\sum_{i=1}^{N}(x_i-\mu)^2
+}
+</annotation></semantics></math></p>
+</section>
+<section id="ev-sample-variance" class="level3">
+<h5>Sample variance</h5>
+<p>When only a sample from the population is available, the usual
+unbiased estimator of population variance is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>s</mi><mn>2</mn></msup><mo>=</mo><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+s^2=\frac{1}{n-1}
+\sum_{i=1}^{n}(x_i-\bar{x})^2
+}
+</annotation></semantics></math></p>
+<p>The denominator
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+is known as <strong>Bessel’s correction</strong>. It corrects the
+downward bias introduced by estimating the population mean from the same
+sample, under standard independent, identically distributed sampling
+assumptions.</p>
+</section>
+<section id="ev-why-do-we-square-the-differences" class="level3">
+<h5>Why do we square the differences?</h5>
+<p>Consider the dataset:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>8</mn><mo>,</mo><mn>10</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+X=[2,4,6,8,10]
+</annotation></semantics></math></p>
+<p>The mean is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>6</mn><mo>+</mo><mn>8</mn><mo>+</mo><mn>10</mn></mrow><mn>5</mn></mfrac><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">
+\mu=\frac{2+4+6+8+10}{5}=6
+</annotation></semantics></math></p>
+<div class="ev-table"><table>
+<thead>
+<tr>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math></th>
+<th>Deviation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">x_i-\mu</annotation></semantics></math></th>
+<th>Squared deviation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(x_i-\mu)^2</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>−4</td>
+<td>16</td>
+</tr>
+<tr>
+<td>4</td>
+<td>−2</td>
+<td>4</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>8</td>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr>
+<td>10</td>
+<td>4</td>
+<td>16</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>0</strong></td>
+<td><strong>40</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Without squaring, positive and negative deviations cancel each
+other.</p>
+<p>By squaring the differences, we ensure that all contributions are
+non-negative and that larger deviations receive greater weight.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mn>16</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>16</mn></mrow><mn>5</mn></mfrac></mrow><annotation encoding="application/x-tex">
+\sigma^2=\frac{16+4+0+4+16}{5}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mn>8</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\sigma^2=8}
+</annotation></semantics></math></p>
+<div class="ev-widget" data-widget="deviations">
+
+</div>
+<p>Each horizontal segment represents the deviation of an observation
+from the mean. Variance averages the squared lengths of these
+deviations.</p>
+</section>
+<section id="ev-low-variance-vs.-high-variance" class="level3">
+<h5>Low variance vs. high variance</h5>
+<p>Two datasets can have the same mean but very different variances.</p>
+<div class="ev-widget" data-widget="spread">
+
+</div>
+</section>
+<section id="ev-python-implementation-1" class="level3">
+<h5>Python implementation</h5>
+<div class="sourceCode" id="ev-cb2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="ev-cb2-1"><a href="#ev-cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="ev-cb2-2"><a href="#ev-cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="ev-cb2-3"><a href="#ev-cb2-3" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">10</span>])</span>
+<span id="ev-cb2-4"><a href="#ev-cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="ev-cb2-5"><a href="#ev-cb2-5" aria-hidden="true" tabindex="-1"></a>mean <span class="op">=</span> np.mean(x)</span>
+<span id="ev-cb2-6"><a href="#ev-cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="ev-cb2-7"><a href="#ev-cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Population variance</span></span>
+<span id="ev-cb2-8"><a href="#ev-cb2-8" aria-hidden="true" tabindex="-1"></a>variance <span class="op">=</span> np.<span class="bu">sum</span>((x <span class="op">-</span> mean)<span class="op">**</span><span class="dv">2</span>) <span class="op">/</span> <span class="bu">len</span>(x)</span>
+<span id="ev-cb2-9"><a href="#ev-cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="ev-cb2-10"><a href="#ev-cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Sample variance</span></span>
+<span id="ev-cb2-11"><a href="#ev-cb2-11" aria-hidden="true" tabindex="-1"></a>sample_variance <span class="op">=</span> np.<span class="bu">sum</span>((x <span class="op">-</span> mean)<span class="op">**</span><span class="dv">2</span>) <span class="op">/</span> (<span class="bu">len</span>(x) <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="ev-cb2-12"><a href="#ev-cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="ev-cb2-13"><a href="#ev-cb2-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(variance)         <span class="co"># 8.0</span></span>
+<span id="ev-cb2-14"><a href="#ev-cb2-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sample_variance)  <span class="co"># 10.0</span></span></code></pre></div>
+<p>Using built-in NumPy functions:</p>
+<div class="sourceCode" id="ev-cb3"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="ev-cb3-1"><a href="#ev-cb3-1" aria-hidden="true" tabindex="-1"></a>population_variance <span class="op">=</span> np.var(x, ddof<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="ev-cb3-2"><a href="#ev-cb3-2" aria-hidden="true" tabindex="-1"></a>sample_variance <span class="op">=</span> np.var(x, ddof<span class="op">=</span><span class="dv">1</span>)</span></code></pre></div>
+</section>
+</section>
+<section id="ev-standard-deviation" class="level2">
+<h4>3. Standard Deviation</h4>
+<p>The <strong>standard deviation</strong> measures how much the values
+of a random variable or dataset typically deviate from their mean.</p>
+<p>It is defined as the square root of the variance:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">SD</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow></msqrt></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\operatorname{SD}(X)=\sqrt{\operatorname{Var}(X)}
+}
+</annotation></semantics></math></p>
+<section id="ev-population-standard-deviation" class="level3">
+<h5>Population standard deviation</h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><msqrt><mrow><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sigma=\sqrt{\frac{1}{N}\sum_{i=1}^{N}(x_i-\mu)^2}</annotation></semantics></math></p>
+<p>Move the slider to change the spread or drag a dot to edit one
+observation. The arrow keys also move a focused dot.</p>
+<div class="ev-widget" data-widget="sd">
+
+</div>
+</section>
+<section id="ev-sample-standard-deviation" class="level3">
+<h5>Sample standard deviation</h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>s</mi><mo>=</mo><msqrt><mrow><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+s=\sqrt{
+\frac{1}{n-1}
+\sum_{i=1}^{n}(x_i-\bar{x})^2
+}
+}
+</annotation></semantics></math></p>
+</section>
+<section id="ev-example" class="level3">
+<h5>Example</h5>
+<p>Using the previous dataset:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>8</mn><mo>,</mo><mn>10</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+X=[2,4,6,8,10]
+</annotation></semantics></math></p>
+<p>We already calculated:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>6</mn><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">
+\mu=6,\qquad \sigma^2=8
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><msqrt><mn>8</mn></msqrt></mrow><annotation encoding="application/x-tex">
+\sigma=\sqrt{8}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>σ</mi><mo>≈</mo><mn>2.828</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\sigma\approx2.828}
+</annotation></semantics></math></p>
+</section>
+<section id="ev-why-do-we-need-standard-deviation" class="level3">
+<h5>Why do we need standard deviation?</h5>
+<p>Variance uses squared units, which makes it less intuitive to
+interpret. Standard deviation converts the measurement back into the
+original units of the data.</p>
+<div class="ev-table"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Measurement</th>
+<th>Original unit</th>
+<th>Variance unit</th>
+<th>Standard deviation unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Height</td>
+<td>cm</td>
+<td>cm²</td>
+<td>cm</td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td>°C</td>
+<td>°C²</td>
+<td>°C</td>
+</tr>
+<tr>
+<td>Salary</td>
+<td>€</td>
+<td>€²</td>
+<td>€</td>
+</tr>
+<tr>
+<td>Inference latency</td>
+<td>ms</td>
+<td>ms²</td>
+<td>ms</td>
+</tr>
+<tr>
+<td>GPU memory</td>
+<td>GB</td>
+<td>GB²</td>
+<td>GB</td>
+</tr>
+</tbody>
+</table></div>
+<p>For example, if the average inference latency of a model is 100 ms
+and its standard deviation is 10 ms, the standard deviation is directly
+interpretable in milliseconds.</p>
+</section>
+<section id="ev-python-implementation-2" class="level3">
+<h5>Python implementation</h5>
+<div class="sourceCode" id="ev-cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="ev-cb4-1"><a href="#ev-cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="ev-cb4-2"><a href="#ev-cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="ev-cb4-3"><a href="#ev-cb4-3" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">10</span>])</span>
+<span id="ev-cb4-4"><a href="#ev-cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="ev-cb4-5"><a href="#ev-cb4-5" aria-hidden="true" tabindex="-1"></a>mean <span class="op">=</span> np.mean(x)</span>
+<span id="ev-cb4-6"><a href="#ev-cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="ev-cb4-7"><a href="#ev-cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Population variance</span></span>
+<span id="ev-cb4-8"><a href="#ev-cb4-8" aria-hidden="true" tabindex="-1"></a>variance <span class="op">=</span> np.<span class="bu">sum</span>((x <span class="op">-</span> mean)<span class="op">**</span><span class="dv">2</span>) <span class="op">/</span> <span class="bu">len</span>(x)</span>
+<span id="ev-cb4-9"><a href="#ev-cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="ev-cb4-10"><a href="#ev-cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Population standard deviation</span></span>
+<span id="ev-cb4-11"><a href="#ev-cb4-11" aria-hidden="true" tabindex="-1"></a>std <span class="op">=</span> variance<span class="op">**</span><span class="fl">0.5</span></span>
+<span id="ev-cb4-12"><a href="#ev-cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="ev-cb4-13"><a href="#ev-cb4-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(mean)      <span class="co"># 6.0</span></span>
+<span id="ev-cb4-14"><a href="#ev-cb4-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(variance)  <span class="co"># 8.0</span></span>
+<span id="ev-cb4-15"><a href="#ev-cb4-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(std)       <span class="co"># 2.828427</span></span></code></pre></div>
+<p>Using NumPy:</p>
+<div class="sourceCode" id="ev-cb5"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="ev-cb5-1"><a href="#ev-cb5-1" aria-hidden="true" tabindex="-1"></a>population_std <span class="op">=</span> np.std(x, ddof<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="ev-cb5-2"><a href="#ev-cb5-2" aria-hidden="true" tabindex="-1"></a>sample_std <span class="op">=</span> np.std(x, ddof<span class="op">=</span><span class="dv">1</span>)</span></code></pre></div>
+</section>
+</section>
+<section id="ev-standard-deviation-and-the-gaussian-distribution"
+class="level2">
+<h4>4. Standard Deviation and the Gaussian Distribution</h4>
+<p>For a Gaussian (Normal) distribution, standard deviation determines
+the width of the bell-shaped probability density function.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∼</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+X\sim\mathcal{N}(\mu,\sigma^2)
+</annotation></semantics></math></p>
+<p>The Gaussian probability density function is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>σ</mi><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt></mrow></mfrac><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+f(x)=\frac{1}{\sigma\sqrt{2\pi}}
+\exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)
+</annotation></semantics></math></p>
+<section id="ev-the-689599.7-rule" class="level3">
+<h5>The 68–95–99.7 rule</h5>
+<p>For a normal distribution:</p>
+<div class="ev-table"><table>
+<thead>
+<tr>
+<th>Interval</th>
+<th>Probability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>±</mo><mn>1</mn><mi>σ</mi></mrow><annotation encoding="application/x-tex">\mu\pm1\sigma</annotation></semantics></math></td>
+<td>68.27%</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>±</mo><mn>2</mn><mi>σ</mi></mrow><annotation encoding="application/x-tex">\mu\pm2\sigma</annotation></semantics></math></td>
+<td>95.45%</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>±</mo><mn>3</mn><mi>σ</mi></mrow><annotation encoding="application/x-tex">\mu\pm3\sigma</annotation></semantics></math></td>
+<td>99.73%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Approximately 68% of a Gaussian distribution lies within one standard
+deviation of its mean.</p>
+<p>The percentage is not universal for other probability
+distributions.</p>
+</section>
+<section id="ev-where-does-75-come-from" class="level3">
+<h5>Where does 75% come from?</h5>
+<p>According to <strong>Chebyshev’s inequality</strong>, for any
+probability distribution with finite mean and finite, positive
+variance:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">|</mo><mi>X</mi><mo>−</mo><mi>μ</mi><mo stretchy="false" form="prefix">|</mo><mo>≥</mo><mi>k</mi><mi>σ</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mfrac><mn>1</mn><msup><mi>k</mi><mn>2</mn></msup></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+P(|X-\mu|\geq k\sigma)\leq\frac{1}{k^2}
+}
+</annotation></semantics></math></p>
+<p>Equivalently:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">|</mo><mi>X</mi><mo>−</mo><mi>μ</mi><mo stretchy="false" form="prefix">|</mo><mo>&lt;</mo><mi>k</mi><mi>σ</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><msup><mi>k</mi><mn>2</mn></msup></mfrac></mrow><annotation encoding="application/x-tex">
+P(|X-\mu|&lt;k\sigma)\geq1-\frac{1}{k^2}
+</annotation></semantics></math></p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k=2</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><msup><mn>2</mn><mn>2</mn></msup></mfrac><mo>=</mo><mn>0.75</mn></mrow><annotation encoding="application/x-tex">
+1-\frac{1}{2^2}=0.75
+</annotation></semantics></math></p>
+<p>Therefore, at least 75% of the probability lies within two standard
+deviations of the mean, regardless of the distribution’s shape, under
+the stated assumptions.</p>
+<div class="ev-widget" data-widget="chebyshev">
+
+</div>
+</section>
+</section>
+<section id="ev-interactive-gaussian-distribution" class="level2">
+<h4>5. Interactive Gaussian Distribution</h4>
+<p>Adjust the mean and standard deviation to observe how they influence
+the position and shape of a normal distribution.</p>
+<div class="ev-widget" data-widget="gaussian">
+
+</div>
+<p>Increasing the mean shifts the distribution horizontally without
+changing its shape. Increasing the standard deviation makes the
+distribution wider and flatter, while its total probability remains
+equal to 1.</p>
+</section>
+<section id="ev-interactive-dataset-calculator" class="level2">
+<h4>6. Interactive Dataset Calculator</h4>
+<p>Enter or modify the five observations below to calculate the mean,
+variance, and standard deviation automatically.</p>
+<div class="ev-widget" data-widget="dataset">
+
+</div>
+</section>
+<section id="ev-mathematical-properties" class="level2">
+<h4>7. Mathematical Properties</h4>
+<section id="ev-properties-of-expectation" class="level3">
+<h5>Properties of expectation</h5>
+<p>Expectation is a linear operator:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>a</mi><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>+</mo><mi>b</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathbb{E}[aX+b]=a\mathbb{E}[X]+b
+}
+</annotation></semantics></math></p>
+<p>For two random variables:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo>+</mo><mi>Y</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>+</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>Y</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\mathbb{E}[X+Y]=\mathbb{E}[X]+\mathbb{E}[Y]
+</annotation></semantics></math></p>
+<p>This property holds even if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+are not independent.</p>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+are independent:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mi>Y</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>Y</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\mathbb{E}[XY]=\mathbb{E}[X]\mathbb{E}[Y]
+</annotation></semantics></math></p>
+</section>
+<section id="ev-properties-of-variance" class="level3">
+<h5>Properties of variance</h5>
+<p>Adding a constant does not change the variance:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\operatorname{Var}(X+b)=\operatorname{Var}(X)}
+</annotation></semantics></math></p>
+<p>Multiplying by a constant scales the variance by the square of that
+constant:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\operatorname{Var}(aX+b)=a^2\operatorname{Var}(X)
+}
+</annotation></semantics></math></p>
+<p>For two random variables:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>+</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>2</mn><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(X+Y)=
+\operatorname{Var}(X)+
+\operatorname{Var}(Y)+
+2\operatorname{Cov}(X,Y)
+</annotation></semantics></math></p>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+are independent:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>+</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\operatorname{Var}(X+Y)=
+\operatorname{Var}(X)+\operatorname{Var}(Y)
+}
+</annotation></semantics></math></p>
+</section>
+<section id="ev-properties-of-standard-deviation" class="level3">
+<h5>Properties of standard deviation</h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">SD</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">|</mo><mi>a</mi><mo stretchy="false" form="prefix">|</mo><mrow><mi mathvariant="normal">SD</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\operatorname{SD}(aX+b)=|a|\operatorname{SD}(X)
+}
+</annotation></semantics></math></p>
+<div class="ev-table"><table>
+<thead>
+<tr>
+<th>Transformation</th>
+<th>Expectation</th>
+<th>Variance</th>
+<th>Standard deviation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">X+b</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\mu+b</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>X</mi></mrow><annotation encoding="application/x-tex">aX</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>μ</mi></mrow><annotation encoding="application/x-tex">a\mu</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mn>2</mn></msup><msup><mi>σ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">a^2\sigma^2</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>a</mi><mo stretchy="false" form="postfix">|</mo><mi>σ</mi></mrow><annotation encoding="application/x-tex">\lvert a\rvert\sigma</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">aX+b</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>μ</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a\mu+b</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mn>2</mn></msup><msup><mi>σ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">a^2\sigma^2</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>a</mi><mo stretchy="false" form="postfix">|</mo><mi>σ</mi></mrow><annotation encoding="application/x-tex">\lvert a\rvert\sigma</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+</section>
+<section id="ev-expectation-and-variance-of-common-distributions"
+class="level2">
+<h4>8. Expectation and Variance of Common Distributions</h4>
+<div class="ev-table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Distribution</th>
+<th>Expectation</th>
+<th>Variance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bernoulli
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(p)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(1-p)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Binomial
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>,</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(n,p)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">np</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">np(1-p)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Poisson
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\lambda)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Gaussian
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mu,\sigma^2)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Uniform
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a,b)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac{a+b}{2}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mn>12</mn></mfrac><annotation encoding="application/x-tex">\frac{(b-a)^2}{12}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Exponential (rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>$</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>1</mn><mi>λ</mi></mfrac><annotation encoding="application/x-tex">\frac{1}{\lambda}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>1</mn><msup><mi>λ</mi><mn>2</mn></msup></mfrac><annotation encoding="application/x-tex">\frac{1}{\lambda^2}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="ev-applications-in-machine-learning-and-deep-learning"
+class="level2">
+<h4>9. Applications in Machine Learning and Deep Learning</h4>
+<section id="ev-data-standardization-z-score-normalization" class="level3">
+<h5>9.1. Data standardization (Z-score normalization)</h5>
+<p>Standardization transforms a feature so that it has a mean of zero
+and a standard deviation of one, provided the original standard
+deviation is nonzero.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{z_i=\frac{x_i-\mu}{\sigma}}
+</annotation></semantics></math></p>
+<div class="ev-widget" data-widget="standard">
+
+</div>
+</section>
+<section id="ev-interactive-z-score-calculator" class="level3">
+<h5>Interactive Z-score calculator</h5>
+<div class="ev-widget" data-widget="z">
+
+</div>
+</section>
+<section id="ev-batch-normalization" class="level3">
+<h5>9.2. Batch Normalization</h5>
+<p>Batch Normalization uses the mean and variance of activations across
+a mini-batch during training.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>B</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+\mu_B=\frac{1}{m}\sum_{i=1}^{m}x_i
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>B</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>B</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+\sigma_B^2=\frac{1}{m}\sum_{i=1}^{m}(x_i-\mu_B)^2
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>B</mi></msub></mrow><msqrt><mrow><msubsup><mi>σ</mi><mi>B</mi><mn>2</mn></msubsup><mo>+</mo><mi>ϵ</mi></mrow></msqrt></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\hat{x}_i=
+\frac{x_i-\mu_B}{\sqrt{\sigma_B^2+\epsilon}}
+}
+</annotation></semantics></math></p>
+<p>The normalized activations are then transformed using learnable
+parameters:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>γ</mi><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>+</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">
+y_i=\gamma\hat{x}_i+\beta
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>
+is a small constant used for numerical stability.</p>
+<div class="ev-widget" data-widget="batch">
+
+</div>
+</section>
+<section id="ev-layer-normalization-in-transformers-and-llms"
+class="level3">
+<h5>9.3. Layer Normalization in Transformers and LLMs</h5>
+<p>Layer Normalization uses the mean and variance across the normalized
+feature dimensions of an individual input, typically the hidden
+dimensions of a token representation in a Transformer.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+\mu=\frac{1}{d}\sum_{i=1}^{d}x_i
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+\sigma^2=\frac{1}{d}\sum_{i=1}^{d}(x_i-\mu)^2
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>γ</mi><mi>i</mi></msub><mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi></mrow><msqrt><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><mi>ϵ</mi></mrow></msqrt></mfrac><mo>+</mo><msub><mi>β</mi><mi>i</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+y_i=\gamma_i
+\frac{x_i-\mu}{\sqrt{\sigma^2+\epsilon}}
++\beta_i
+}
+</annotation></semantics></math></p>
+<div class="ev-widget" data-widget="layer">
+
+</div>
+<p>Layer Normalization independently normalizes each token’s hidden
+representation.</p>
+<p>Many modern LLM architectures also use <strong>RMSNorm</strong>,
+which normalizes using the root mean square without subtracting the
+mean.</p>
+</section>
+<section id="ev-biasvariance-trade-off" class="level3">
+<h5>9.4. Bias–Variance Trade-off</h5>
+<p>In machine learning, variance can also describe how sensitive a
+trained model’s predictions are to changes in the training dataset.</p>
+<p>For squared-error prediction under standard assumptions:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>−</mo><mover><mi>f</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msup><mrow><mi mathvariant="normal">Bias</mi><mo>&#8289;</mo></mrow><mn>2</mn></msup><mo>+</mo><mrow><mi mathvariant="normal">Variance</mi><mo>&#8289;</mo></mrow><mo>+</mo><msubsup><mi>σ</mi><mi>ϵ</mi><mn>2</mn></msubsup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathbb{E}[(Y-\hat{f}(x))^2]
+=
+\operatorname{Bias}^2+
+\operatorname{Variance}+
+\sigma_{\epsilon}^2
+}
+</annotation></semantics></math></p>
+<div class="ev-widget" data-widget="bias">
+
+</div>
+<p>Illustrative bias–variance trade-off. The optimal model complexity
+balances the two sources of error.</p>
+</section>
+<section id="ev-model-benchmarking" class="level3">
+<h5>9.5. Model benchmarking</h5>
+<p>Expectation, variance, and standard deviation are particularly useful
+when comparing multiple runs of machine learning and LLM benchmarks.</p>
+<p>For example, consider two models with the same average inference
+latency but different levels of variability.</p>
+<p>Illustrative inference latency across five benchmark runs</p>
+<div class="ev-widget" data-widget="benchmark">
+
+</div>
+<div class="ev-table"><table>
+<thead>
+<tr>
+<th><strong>Metric</strong></th>
+<th><strong>Model A</strong></th>
+<th><strong>Model B</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean latency</td>
+<td>100 ms</td>
+<td>100 ms</td>
+</tr>
+<tr>
+<td>Population variance</td>
+<td>2 ms²</td>
+<td>800 ms²</td>
+</tr>
+<tr>
+<td>Population std.</td>
+<td>1.41 ms</td>
+<td>28.28 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>Although both models have the same average latency, Model A provides
+more consistent performance in this illustrative experiment.</p>
+<p>This is why reporting only the mean is insufficient when evaluating
+LLM inference latency, retrieval performance, energy consumption, memory
+usage, or answer quality.</p>
+</section>
+</section>
+<section id="ev-key-differences" class="level2">
+<h4>10. Key Differences</h4>
+<div class="ev-table"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>Expectation</th>
+<th>Variance</th>
+<th>Standard deviation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Symbol</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Measures central tendency</td>
+<td>Measures squared dispersion</td>
+<td>Measures dispersion</td>
+</tr>
+<tr>
+<td>Formula</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathbb{E}[X]</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathbb{E}[(X-\mu)^2]</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{\operatorname{Var}(X)}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Units</td>
+<td>Original units</td>
+<td>Squared units</td>
+<td>Original units</td>
+</tr>
+<tr>
+<td>Can be negative?</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Sensitive to outliers?</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Zero value means</td>
+<td>Mean equals zero</td>
+<td>No variability</td>
+<td>No variability</td>
+</tr>
+<tr>
+<td>Main application</td>
+<td>Average behavior</td>
+<td>Statistical variability</td>
+<td>Interpretable variability</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="ev-summary" class="level2">
+<h4>11. Summary</h4>
+<p>For the example dataset:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>8</mn><mo>,</mo><mn>10</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+X=[2,4,6,8,10]
+</annotation></semantics></math></p>
+<div class="ev-widget" data-widget="summary">
+
+</div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>μ</mi><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mu=\mathbb{E}[X]}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msup><mi>X</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\sigma^2=\mathbb{E}[X^2]-(\mathbb{E}[X])^2}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>σ</mi><mo>=</mo><msqrt><msup><mi>σ</mi><mn>2</mn></msup></msqrt></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\sigma=\sqrt{\sigma^2}}
+</annotation></semantics></math></p>
+<p><strong>Key takeaway:</strong> Expectation tells us where a
+probability distribution is centered. Variance tells us how much its
+values are dispersed around that center using squared deviations.
+Standard deviation expresses that dispersion in the original units of
+the data, making it easier to interpret and compare.</p>
+</section>
+</div>
+<noscript><p>Enable JavaScript to use the interactive calculators and diagrams.</p></noscript>
+</div>
+</article>
 
 <article id="covariance-and-correlation"><h3>Covariance and correlation</h3><p>Covariance measures whether centered variables tend to move together. Pearson correlation scales covariance by both standard deviations, giving a unitless measure of linear association in [−1, 1]. It is undefined when either variance is zero. Independence implies zero covariance when the moments exist. A nonlinear dependency can have zero covariance.</p><div class="formula"><div>Cov(X,Y) = E[(X−μₓ)(Y−μᵧ)]</div><div>ρ = Cov(X,Y)/(σₓσᵧ)</div></div><figure><img src="assets/covariance-and-correlation.svg" width="520" height="205" alt="The three pairs fall on a line with positive slope." loading="lazy"><figcaption>The three pairs fall on a line with positive slope.</figcaption></figure><h4>Worked example</h4><p>For the equally weighted pairs (1,2), (2,4), (3,6), the centered products are 2, 0, 2. Population covariance is 4/3. The variances are 2/3 and 8/3, so their standard deviations multiply to 4/3 and correlation is 1. In feature analysis, changing meters to centimeters changes covariances while preserving correlations.</p><h4>Python</h4><pre><code>from statistics import covariance, correlation
 x, y = [1, 2, 3], [2, 4, 6]

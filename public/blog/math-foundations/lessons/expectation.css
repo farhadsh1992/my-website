@@ -1,0 +1,58 @@
+/* Expectation, variance and standard deviation lesson — embedded in the math-foundations page, page palette (light only). */
+.ev-lesson {
+  --surface: #fffef9; --panel: #eff3f7; --soft: #e8edf4;
+  --ink: #17202b; --muted: #404b59; --line: #cbd0d7;
+  --accent: #3f74b8; --second: #bf6d22; --third: #163357;
+  color: var(--ink);
+}
+.ev-lesson *, .ev-lesson *::before, .ev-lesson *::after { box-sizing: border-box; }
+.ev-lesson a { color: #284e7c; text-underline-offset: .2em; }
+.ev-lesson .ev-intro p { max-width: 65ch; }
+.ev-lesson .ev-intro p:first-child { font-size: 1.08rem; color: var(--muted); }
+.ev-lesson .ev-toc { border: 1px solid var(--line); border-radius: 10px; padding: .6rem .9rem; margin: 1rem 0 1.5rem; background: var(--panel); }
+.ev-lesson .ev-toc summary { cursor: pointer; font-weight: 650; }
+.ev-lesson .ev-toc ol { columns: 2 14rem; column-gap: 2rem; padding-inline-start: 1.45rem; margin: .6rem 0 .2rem; }
+.ev-lesson .ev-toc li { margin-bottom: .3rem; break-inside: avoid; font-size: .9rem; }
+.ev-content section.level2 { padding: 1.6rem 0 1rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+.ev-content section { scroll-margin-top: 1rem; }
+.ev-content h4 { font: 400 clamp(1.5rem, 3vw, 2.1rem)/1.15 Georgia, serif; margin: 0 0 .8rem; letter-spacing: -.025em; }
+.ev-content h5 { font-size: 1.08rem; margin: 1.6rem 0 .5rem; }
+.ev-content pre, .ev-content .ev-table, .ev-content p:has(> math[display=block]) { overflow-x: auto; }
+.ev-content pre { padding: .85rem 1rem; border-radius: 10px; background: #101b28; color: #dde8f5; }
+.ev-content pre a { color: inherit; text-decoration: none; }
+.ev-content math { font-size: 1.1em; }
+.ev-content math[display=block] { padding: .65rem; }
+.ev-lesson table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ev-lesson th, .ev-lesson td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--line); }
+.ev-lesson th { background: var(--panel); }
+.ev-widget { margin: 1rem 0; padding: clamp(.65rem, 2.5vw, 1.25rem); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.ev-widget th { background: var(--soft); }
+.ev-widget figure { margin: .75rem 0 .25rem; min-width: 0; }
+.ev-widget figcaption, .ev-note { color: var(--muted); font-size: .86rem; }
+.ev-widget svg { display: block; width: 100%; height: auto; font: 16px system-ui, sans-serif; background: var(--surface); border-radius: 10px; }
+.ev-widget svg text { fill: var(--ink); }
+.ev-widget svg .axis, .ev-widget svg .guide { stroke: var(--muted); stroke-width: 1; }
+.ev-widget svg .guide { stroke-dasharray: 4 5; }
+.ev-widget svg .primary { color: var(--accent); }
+.ev-widget svg .secondary { color: var(--second); }
+.ev-widget svg .tertiary { color: var(--third); }
+.ev-widget svg .series { fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; }
+.ev-widget svg .secondary.series { stroke-dasharray: 8 4; }
+.ev-widget svg .mark, .ev-widget svg .shade { fill: currentColor; }
+.ev-widget svg .shade { opacity: .24; }
+.ev-widget svg .handle { cursor: ew-resize; }
+.ev-widget svg.ev-draggable { touch-action: none; }
+.ev-controls, .ev-metrics, .ev-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .65rem; }
+.ev-metrics { margin: .75rem 0; }
+.ev-metrics span { display: block; background: var(--surface); padding: .55rem .65rem; border-radius: 8px; font-size: .87rem; border: 1px solid var(--line); }
+.ev-metrics strong { display: block; font: 400 1.4rem Georgia, serif; font-variant-numeric: tabular-nums; color: var(--third); overflow-wrap: anywhere; }
+.ev-lesson button, .ev-lesson select, .ev-lesson input[type=number] { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .35rem .6rem; }
+.ev-lesson button { cursor: pointer; color: var(--third); margin-top: .5rem; }
+.ev-lesson button:hover { border-color: var(--third); }
+.ev-lesson input { max-width: 100%; }
+.ev-lesson input[type=range] { display: block; width: 100%; margin: .35rem 0; accent-color: var(--third); }
+.ev-widget label { display: block; font-weight: 650; font-size: .92rem; }
+.ev-widget label output { float: right; color: #284e7c; }
+.ev-widget output { font-variant-numeric: tabular-nums; }
+.ev-widget .ev-table { overflow-x: auto; }
+.ev-widget input[type=number] { width: 7ch; min-width: 5rem; }
