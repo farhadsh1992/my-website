@@ -1,17 +1,17 @@
 "use strict";
 
-const mint = "#65e5ad";
+const mint = "#659fe5";
 const amber = "#ffca89";
 const fmt = value => Number.isFinite(value)
   ? new Intl.NumberFormat("en", { maximumFractionDigits: 3 }).format(value)
   : "∞";
 
-function line(x1, y1, x2, y2, color = "#7a9d8c") {
+function line(x1, y1, x2, y2, color = "#7a8a9d") {
   return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2"/>`;
 }
 
 function label(x, y, value) {
-  return `<text x="${x}" y="${y}" text-anchor="middle" fill="#e1f4e9" font-size="16" font-family="system-ui">${value}</text>`;
+  return `<text x="${x}" y="${y}" text-anchor="middle" fill="#e1eaf4" font-size="16" font-family="system-ui">${value}</text>`;
 }
 
 function marker(x, y, color = amber) {
@@ -89,7 +89,7 @@ const demonstrations = {
   bound({ c }) {
     const x = Math.max(3,c);
     const picture = graph(0,7,0,16,(X,Y) =>
-      `<rect x="${X(c)}" y="34" width="${X(7)-X(c)}" height="151" fill="#355b49"/>`
+      `<rect x="${X(c)}" y="34" width="${X(7)-X(c)}" height="151" fill="#35465b"/>`
       + sampleCurve(quadratic,0,7,X,Y) + line(X(c),34,X(c),184,amber)
       + marker(X(x),Y(quadratic(x))));
     return [picture, `x* = ${fmt(x)} · Minimum loss ${fmt(quadratic(x))} · KKT multiplier μ = ${fmt(2*(x-3))}`];
@@ -119,7 +119,7 @@ for (const demo of document.querySelectorAll("[data-demo]")) {
       demo.querySelector(`[data-value="${key}"]`).textContent = fmt(value);
     }
     const [picture, description] = demonstrations[demo.dataset.demo](values);
-    chart.innerHTML = '<rect width="520" height="230" rx="12" fill="#102821"/>' + picture;
+    chart.innerHTML = '<rect width="520" height="230" rx="12" fill="#101b28"/>' + picture;
     chart.setAttribute("aria-label", description);
     output.textContent = description;
   }
