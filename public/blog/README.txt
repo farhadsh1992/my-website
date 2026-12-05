@@ -44,6 +44,18 @@ whichever one it finds. Videos play muted, looping, no sound needed.
 If there's no matching file, the post just shows without one — that's
 fine, nothing breaks.
 
+OPTIONAL: LINK THE POST TO A FULL PAGE
+--------------------------------------
+To make the post tile clickable, put a line starting with "Link:"
+right after the date (before the blank line), e.g.
+
+    Mathematical Foundations of Machine Learning
+    December 2026
+    Link: blog/math-foundations/
+
+Put the full page in its own folder inside public/blog/ (see
+public/blog/math-foundations/). Covers can also be .svg files.
+
 THAT'S IT
 ---------
 Just add/edit the .txt file (and optionally the matching .jpg), then:

@@ -1,0 +1,148 @@
+"use strict";
+
+const mint = "#65e5ad";
+const amber = "#ffca89";
+const fmt = value => Number.isFinite(value)
+  ? new Intl.NumberFormat("en", { maximumFractionDigits: 3 }).format(value)
+  : "∞";
+
+function line(x1, y1, x2, y2, color = "#7a9d8c") {
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2"/>`;
+}
+
+function label(x, y, value) {
+  return `<text x="${x}" y="${y}" text-anchor="middle" fill="#e1f4e9" font-size="16" font-family="system-ui">${value}</text>`;
+}
+
+function marker(x, y, color = amber) {
+  return `<circle cx="${x}" cy="${y}" r="5" fill="${color}"/>`;
+}
+
+function bars(values, labels, colors) {
+  return line(36, 185, 484, 185) + values.map((value, i) => {
+    const x = 36 + (i + .5) * 448 / values.length;
+    const height = 145 * value;
+    return `<rect x="${x-23}" y="${185-height}" width="46" height="${height}" rx="4" fill="${colors[i]}"/>`
+      + label(x, 210, labels[i]) + label(x, 175-height, fmt(value));
+  }).join("");
+}
+
+function sampleCurve(f, left, right, X, Y, color = mint) {
+  const values = Array.from({ length: 101 }, (_, index) => {
+    const x = left + (right-left)*index/100;
+    return `${X(x)},${Y(f(x))}`;
+  });
+  return `<polyline points="${values.join(" ")}" fill="none" stroke="${color}" stroke-width="3"/>`;
+}
+
+function graph(left, right, low, high, draw) {
+  const X = x => 45 + 438*(x-left)/(right-left);
+  const Y = y => 184 - 149*(y-low)/(high-low);
+  const axes = line(45, 184, 483, 184) + line(45, 184, 45, 34)
+    + label(45, 211, fmt(left)) + label(483, 211, fmt(right))
+    + label(25, 45, fmt(high)) + label(25, 185, fmt(low));
+  return axes + `<svg x="45" y="34" width="438" height="151" viewBox="45 34 438 151" overflow="hidden">${draw(X,Y)}</svg>`;
+}
+
+const surprise = (p, q) => p === 0 ? 0 : -p*Math.log2(q);
+const quadratic = w => (w-3)**2;
+
+const demonstrations = {
+  moments({ p }) {
+    const mass = [(1-p)/3, 2*(1-p)/3, p];
+    const mean = mass[1]+2*mass[2];
+    const variance = Math.max(0, mass[1]+4*mass[2]-mean*mean);
+    return [bars(mass, ["0", "1", "2"], [mint,mint,mint]),
+      `Mean ${fmt(mean)} · Variance ${fmt(variance)} · Standard deviation ${fmt(Math.sqrt(variance))}`];
+  },
+  entropy({ p, q }) {
+    const h = surprise(p,p)+surprise(1-p,1-p);
+    const cross = surprise(p,q)+surprise(1-p,1-q);
+    return [bars([p,1-p,q,1-q], ["P₁","P₂","Q₁","Q₂"], [mint,mint,amber,amber]),
+      `Entropy ${fmt(h)} bits · Cross-entropy ${fmt(cross)} bits · KL ${fmt(Math.max(0,cross-h))} bits`];
+  },
+  tangent({ x }) {
+    const picture = graph(-2.5, 2.5, -2, 7, (X,Y) =>
+      sampleCurve(t => t*t,-2.5,2.5,X,Y)
+      + sampleCurve(t => x*x+2*x*(t-x),-2.5,2.5,X,Y,amber)
+      + marker(X(x),Y(x*x)));
+    return [picture, `f(${fmt(x)}) = ${fmt(x*x)} · Tangent slope ${fmt(2*x)}`];
+  },
+  descent({ rate, count }) {
+    const iterates = [0];
+    for (let step = 0; step < count; step++) {
+      const current = iterates.at(-1);
+      iterates.push(current-rate*2*(current-3));
+    }
+    const last = iterates.at(-1);
+    const left = Math.min(0,...iterates)-.5;
+    const right = Math.max(6,...iterates)+.5;
+    const high = Math.max(quadratic(left), quadratic(right));
+    const picture = graph(left,right,0,high,(X,Y) =>
+      sampleCurve(quadratic,left,right,X,Y)
+      + iterates.map((w, index) => index > 0
+        ? line(X(iterates[index-1]),Y(quadratic(iterates[index-1])),X(w),Y(quadratic(w)),amber)
+        : "").join("")
+      + iterates.map(w => marker(X(w),Y(quadratic(w)))).join(""));
+    return [picture, `Final w ${fmt(last)} · Loss ${fmt(quadratic(last))} · Iterates ${iterates.map(fmt).join(" → ")}`];
+  },
+  bound({ c }) {
+    const x = Math.max(3,c);
+    const picture = graph(0,7,0,16,(X,Y) =>
+      `<rect x="${X(c)}" y="34" width="${X(7)-X(c)}" height="151" fill="#355b49"/>`
+      + sampleCurve(quadratic,0,7,X,Y) + line(X(c),34,X(c),184,amber)
+      + marker(X(x),Y(quadratic(x))));
+    return [picture, `x* = ${fmt(x)} · Minimum loss ${fmt(quadratic(x))} · KKT multiplier μ = ${fmt(2*(x-3))}`];
+  },
+  equality({ c }) {
+    const x = c/2;
+    const scale = 17;
+    const X = t => 260 + t*scale;
+    const Y = t => 150 - t*scale;
+    const circles = [...new Set([2,4,6,Math.SQRT2*x].filter(r => r > 0))].map(r =>
+      `<circle cx="${X(0)}" cy="${Y(0)}" r="${r*scale}" fill="none" stroke="${mint}"/>`).join("");
+    const picture = line(83,Y(0),437,Y(0)) + line(X(0),35,X(0),205) + circles
+      + line(X(c-8),Y(8),X(c+3),Y(-3),amber) + marker(X(x),Y(x))
+      + label(450,154,"x") + label(260,25,"y");
+    return [picture, `x* = y* = ${fmt(x)} · Minimum loss ${fmt(c*c/2)} · Multiplier λ = ${fmt(-c)}`];
+  }
+};
+
+for (const demo of document.querySelectorAll("[data-demo]")) {
+  const controls = [...demo.querySelectorAll('input[type="range"]')];
+  const chart = demo.querySelector("svg");
+  const output = demo.querySelector("output");
+
+  function update() {
+    const values = Object.fromEntries(controls.map(input => [input.name, Number(input.value)]));
+    for (const [key, value] of Object.entries(values)) {
+      demo.querySelector(`[data-value="${key}"]`).textContent = fmt(value);
+    }
+    const [picture, description] = demonstrations[demo.dataset.demo](values);
+    chart.innerHTML = '<rect width="520" height="230" rx="12" fill="#102821"/>' + picture;
+    chart.setAttribute("aria-label", description);
+    output.textContent = description;
+  }
+
+  demo.addEventListener("input", update);
+  update();
+}
+
+const contents = document.querySelector(".menu");
+const compact = matchMedia("(max-width: 720px)");
+function adjustContents(event) {
+  contents.open = !event.matches;
+}
+compact.addEventListener("change", adjustContents);
+adjustContents(compact);
+
+function expandCurrentTopic() {
+  const active = [...contents.querySelectorAll("a")].find(link => link.hash === location.hash);
+  contents.querySelector('[aria-current]')?.removeAttribute("aria-current");
+  if (active) {
+    active.closest(".nav-group").open = true;
+    active.setAttribute("aria-current", "location");
+  }
+}
+window.addEventListener("hashchange", expandCurrentTopic);
+expandCurrentTopic();

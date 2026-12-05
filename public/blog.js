@@ -7,12 +7,18 @@
     while (bodyLines.length && bodyLines[0].trim() === '') {
       bodyLines.shift();
     }
+    var link = '';
+    var linkMatch = bodyLines.length && bodyLines[0].match(/^\s*link:\s*(\S+)\s*$/i);
+    if (linkMatch) {
+      link = linkMatch[1];
+      bodyLines.shift();
+    }
     var text = bodyLines.join('\n').trim();
     var paragraphs = text
       .split(/\n\s*\n/)
       .map(function (p) { return p.replace(/\s*\n\s*/g, ' ').trim(); })
       .filter(Boolean);
-    return { title: title, date: date, paragraphs: paragraphs };
+    return { title: title, date: date, link: link, paragraphs: paragraphs };
   }
 
   var MEDIA_CANDIDATES = [
@@ -21,6 +27,7 @@
     { ext: 'png', kind: 'image' },
     { ext: 'gif', kind: 'image' },
     { ext: 'webp', kind: 'image' },
+    { ext: 'svg', kind: 'image' },
     { ext: 'mp4', kind: 'video' },
     { ext: 'webm', kind: 'video' },
   ];
@@ -57,7 +64,10 @@
 
     var a = document.createElement('a');
     a.className = 'blog-tile';
-    a.href = '#';
+    a.href = post.link || '#';
+    if (!post.link) {
+      a.addEventListener('click', function (e) { e.preventDefault(); });
+    }
 
     var imgWrap = document.createElement('div');
     imgWrap.className = 'blog-tile-img';

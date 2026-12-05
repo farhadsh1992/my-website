@@ -1,0 +1,32 @@
+# CLAUDE.md
+
+Personal website for Farhad Shadmand (farhadshad.com). Plain static HTML/CSS/JS, no build step.
+
+## Layout
+
+- `public/` — everything that is deployed. Cloudflare Pages serves it as-is (`wrangler.toml`, `pages_build_output_dir = "./public"`); pushing to `main` on GitHub triggers a rebuild.
+  - `index.html`, `cv.html`, `my-projects.html`, `blog.html`, `ai-twin.html` — top-level pages sharing `style.css` and `site.js`.
+  - `site.js` — dark/light theme toggle and the language switcher (en, pt, nl, de, fr, it, es). Translatable text uses `data-en`, `data-pt`, … attributes on the element; add all seven when adding UI text.
+  - `blog/`, `blog.js` — the blog (see below).
+  - `my-projects.js` — project cards on the My Projects page.
+  - `ai-twin.js` — chat UI; calls the Python backend on Render (`https://my-website-1pap.onrender.com/chat`, or `127.0.0.1:8799` locally).
+  - `sitemap.xml`, `robots.txt` — update the sitemap when adding a page.
+- `farhad_digital_twin/` — Python backend for the AI Twin (`api.py`, `app.py`, `tools.py`, `profile.md`). Secrets live in its `.env` (gitignored, never commit).
+- `scripts/build_resume.py`, `scripts/build_resume_docx.py` — generate the résumé PDF/DOCX from `resume_source/`.
+- `public/cv2.html` and `public/style-cv2.css` are a local-only test page (gitignored).
+- `add_to_blogs/` — local staging area for content to turn into blog posts; not deployed.
+
+## Blog
+
+Full instructions: `public/blog/README.txt`.
+
+- Posts are `public/blog/post-N.txt`, numbered upward; `blog.js` fetches `post-1.txt`, `post-2.txt`, … until one is missing and shows them newest first.
+- Format: line 1 title, line 2 date, optional line 3 `Link: <url>`, blank line, then paragraphs separated by blank lines.
+- Optional cover: `post-N.{jpg,jpeg,png,gif,webp,svg,mp4,webm}`.
+- With a `Link:` line the tile opens that page. Long-form posts live as self-contained pages in their own folder, e.g. `public/blog/math-foundations/` (interactive ML math notes, linked from `post-2.txt`). Such pages keep their own CSS/JS and link back to `../../blog.html`.
+
+## Local preview
+
+```
+cd public && python3 -m http.server 8000
+```
