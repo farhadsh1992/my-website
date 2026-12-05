@@ -8,8 +8,10 @@
   // optional "logo" (a small icon path) is shown as a badge over the media.
   // "affiliation" is an optional institution line shown under the modal
   // title, "role" is an optional line describing your part in the work, and
-  // "category" ("isr" or "personal") drives the All / ISR-Coimbra / Home
-  // Project filter above the grid. Optional "cardVideo"/"cardImage"/
+  // "category" ("edgeshore", "isr" or "personal") drives the All / Edge Shore /
+  // ISR-Coimbra / Home Project filter above the grid. Optional "videoFit:
+  // 'contain'" (with "videoBackground") shows the whole clip in the modal
+  // instead of cropping it, for portrait videos. Optional "cardVideo"/"cardImage"/
   // "cardPoster" override the grid card's media only, so the card can show
   // something different (e.g. an animated preview) from the modal, which
   // always falls back to "video"/"image"/"gradient". Optional
@@ -18,6 +20,24 @@
   // The grid and the popup are both built from this array automatically.
   // ---------------------------------------------------------------------
   var PROJECTS = [
+    {
+      id: 'max-studio',
+      title: 'MAX Studio & MAX Agent',
+      category: 'edgeshore',
+      shortDescription: 'A local benchmarking studio and supervised research agent for a private, on-device business AI.',
+      affiliation: 'Edge Shore Consultant',
+      descriptionHtml: '<p><strong>MAX Studio</strong> is a local benchmarking workspace built at Edge Shore Consultant for <strong>Edge AI</strong>, a private business agent that runs entirely on one machine and answers questions from a company\'s own documents. It compares language models, quantizations, document search and chunking strategies, rerankers and agent workflows on the target device, scoring accuracy together with speed and memory, so every design choice is backed by measurements rather than intuition.</p>' +
+        '<p><strong>MAX Agent</strong> is a supervised research and benchmarking agent inside MAX Studio. It searches arXiv, the ACL Anthology, GitHub, Hugging Face and the web, summarises the strongest sources, and turns them into concrete benchmark proposals on our own datasets. Nothing runs or changes without a person approving the exact version. Approved tests run locally in the background without competing with running benchmarks, and the agent writes reports that compare every result.</p>' +
+        '<p>The agent\'s workflow is an executable graph that saves its state after every step, so it resumes safely after a restart. Like Edge AI itself, everything stays on the machine and runs on small open models, with no cloud.</p>',
+      tech: ['Local LLMs', 'RAG', 'AI Agents', 'Benchmarking', 'Quantization', 'Edge AI'],
+      links: [
+        { label: 'Related blog post: GGUF, K-quants and I-quants', url: 'blog/quantization/' }
+      ],
+      video: 'assets/videos/projects/max/max-animation.mp4',
+      poster: 'assets/images/projects/max/poster.jpg',
+      videoFit: 'contain',
+      videoBackground: '#1a1f27'
+    },
     {
       id: 'codeface',
       title: 'CodeFace',
@@ -93,6 +113,24 @@
       video: 'assets/videos/projects/maziar/demo.mp4',
       poster: 'assets/images/projects/maziar/poster.jpg',
       logo: 'assets/images/projects/maziar/logo.png'
+    },
+    {
+      id: 'numenor',
+      title: 'Numenor',
+      category: 'personal',
+      shortDescription: 'A local LaTeX writing workspace with AI help, live PDF preview and SyncTeX.',
+      affiliation: 'Personal Project',
+      descriptionHtml: '<p>Numenor is a local LaTeX writing workspace: a project file tree, a code editor and a live PDF preview side by side, with AI help for writing. It runs on your own computer, so projects stay in a local folder. It is also the second LaTeX editor inside <strong>Maziar</strong>, the macOS paper-writing app it was built for, and runs perfectly well on its own.</p>' +
+        '<p>It compiles with pdfLaTeX, XeLaTeX, LuaLaTeX, latexmk or Tectonic, keeps the PDF view in place across recompiles, and jumps between source and PDF with SyncTeX. Projects start from conference templates (ACL, CVPR, NeurIPS, ICML) or an arXiv/zip import, and a problems panel, outline, search and per-save history with restore help while writing.</p>' +
+        '<p>AI help can run fully on-device (a managed Qwen3 model via llama.cpp, Apple Intelligence or Ollama) or through an OpenAI-compatible endpoint or Gemini, with credentials kept in the macOS Keychain. Projects can be shared with collaborators through per-person links and access codes, with live cursors and edit/view rights, and mirrored into Google Drive, SharePoint, Dropbox or iCloud folders.</p>' +
+        '<p>Based on the open-source OpenPrism project.</p>',
+      tech: ['TypeScript', 'Node.js', 'LaTeX', 'SyncTeX', 'llama.cpp', 'Real-time collaboration'],
+      links: [
+        { label: 'GitHub: Numenor', url: 'https://github.com/farhadsh1992/numenor' },
+        { label: 'GitHub: Maziar (macOS)', url: 'https://github.com/farhadsh1992/maziar-macos' }
+      ],
+      image: 'assets/images/projects/numenor/cover-wide.jpg',
+      cardImage: 'assets/images/projects/numenor/thumb.jpg'
     },
     {
       id: 'cv-autofill',
@@ -226,6 +264,8 @@
       modalVideo.setAttribute('muted', '');
       modalVideo.playsInline = true;
       modalVideo.controls = true;
+      if (project.videoFit) modalVideo.style.objectFit = project.videoFit;
+      if (project.videoBackground) media.style.background = project.videoBackground;
       media.appendChild(modalVideo);
     } else if (project.image) {
       media.style.backgroundImage = 'url(' + project.image + ')';
