@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Study the mathematical foundations of machine learning through worked examples and interactive graphs."><title>Mathematical Foundations · ML Interview Notes</title><link rel="canonical" href="https://farhadshad.com/blog/math-foundations/"><link rel="icon" type="image/png" href="../../assets/images/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="lessons/probability-distributions.css"><link rel="stylesheet" href="lessons/norms.css"><link rel="stylesheet" href="lessons/svd.css"><link rel="stylesheet" href="lessons/expectation.css"><script src="script.js" defer></script><script src="lessons/probability-distributions.js" defer></script><script src="lessons/norms.js" defer></script><script src="lessons/svd.js" defer></script><script src="lessons/expectation.js" defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Study the mathematical foundations of machine learning through worked examples and interactive graphs."><title>Mathematical Foundations · ML Interview Notes</title><link rel="canonical" href="https://farhadshad.com/blog/math-foundations/"><link rel="icon" type="image/png" href="../../assets/images/favicon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="lessons/probability-distributions.css"><link rel="stylesheet" href="lessons/norms.css"><link rel="stylesheet" href="lessons/svd.css"><link rel="stylesheet" href="lessons/expectation.css"><link rel="stylesheet" href="lessons/covariance.css"><script src="script.js" defer></script><script src="lessons/probability-distributions.js" defer></script><script src="lessons/norms.js" defer></script><script src="lessons/svd.js" defer></script><script src="lessons/expectation.js" defer></script><script src="lessons/covariance.js" defer></script></head>
 <body><a class="skip" href="#content">Skip to lessons</a>
 <header id="top"><div class="hero"><div class="hero-text"><p class="back"><a href="../../blog.html">← Back to blog</a></p><p class="eyebrow">Machine learning interview notes</p><h1>Mathematical<br>foundations</h1><p class="intro">Study the math behind machine learning with worked examples, Python, and interactive graphs.</p><div class="chapter-links"><a href="#linear-algebra">Linear algebra</a><a href="#probability-and-statistics">Probability and statistics</a><a href="#calculus-and-optimization">Calculus and optimization</a></div></div><figure class="author"><img src="assets/author.png" width="400" height="383" alt="Farhad Shadmand"><figcaption>Farhad Shadmand</figcaption></figure></div></header>
 <div class="layout"><aside><details class="menu" open><summary>Contents</summary><nav aria-label="Lesson contents"><details class="nav-group" open><summary>Linear algebra</summary><ul><li><a href="#scalars-vectors-matrices-and-tensors">Scalars, vectors, matrices and tensors</a></li><li><a href="#matrix-multiplication">Matrix multiplication</a></li><li><a href="#dot-product-and-cosine-similarity">Dot product and cosine similarity</a></li><li><a href="#linear-independence-basis-and-rank">Linear independence, basis and rank</a></li><li><a href="#eigenvalues-and-eigenvectors">Eigenvalues and eigenvectors</a></li><li><a href="#singular-value-decomposition-svd">Singular Value Decomposition (SVD)</a></li><li><a href="#matrix-norms-l1-l2-and-frobenius">Matrix norms: L1, L2 and Frobenius</a></li><li><a href="#positive-definite-matrices">Positive definite matrices</a></li><li><a href="#orthogonality-and-projections">Orthogonality and projections</a></li><li><a href="#covariance-matrices">Covariance matrices</a></li></ul></details><details class="nav-group"><summary>Probability and statistics</summary><ul><li><a href="#conditional-probability">Conditional probability</a></li><li><a href="#bayes-theorem">Bayes&#x27; theorem</a></li><li><a href="#joint-and-marginal-probability">Joint and marginal probability</a></li><li><a href="#probability-distributions">Probability distributions</a></li><li><a href="#gaussian-bernoulli-binomial-and-poisson-distributions">Gaussian, Bernoulli, Binomial and Poisson distributions</a></li><li><a href="#expectation-variance-and-standard-deviation">Expectation, variance and standard deviation</a></li><li><a href="#covariance-and-correlation">Covariance and correlation</a></li><li><a href="#maximum-likelihood-estimation-mle">Maximum Likelihood Estimation (MLE)</a></li><li><a href="#maximum-a-posteriori-estimation-map">Maximum A Posteriori Estimation (MAP)</a></li><li><a href="#central-limit-theorem">Central Limit Theorem</a></li><li><a href="#hypothesis-testing-and-p-values">Hypothesis testing and p-values</a></li><li><a href="#confidence-intervals">Confidence intervals</a></li><li><a href="#kl-divergence">KL divergence</a></li><li><a href="#entropy-and-cross-entropy">Entropy and cross-entropy</a></li><li><a href="#mutual-information">Mutual information</a></li></ul></details><details class="nav-group"><summary>Calculus and optimization</summary><ul><li><a href="#derivatives-and-partial-derivatives">Derivatives and partial derivatives</a></li><li><a href="#chain-rule">Chain rule</a></li><li><a href="#gradient-jacobian-and-hessian">Gradient, Jacobian and Hessian</a></li><li><a href="#convex-and-non-convex-functions">Convex and non-convex functions</a></li><li><a href="#local-and-global-minima">Local and global minima</a></li><li><a href="#gradient-descent">Gradient descent</a></li><li><a href="#stochastic-gradient-descent">Stochastic gradient descent</a></li><li><a href="#mini-batch-gradient-descent">Mini-batch gradient descent</a></li><li><a href="#constrained-optimization">Constrained optimization</a></li><li><a href="#lagrange-multipliers">Lagrange multipliers</a></li></ul></details><details class="nav-group"><summary>Related sections</summary><ul><li><a href="#batch-step-and-epoch">Batch, step and epoch</a></li><li><a href="#kkt-conditions">KKT conditions</a></li></ul></details></nav></details></aside><main id="content" tabindex="-1"><section class="chapter" aria-labelledby="linear-algebra"><h2 id="linear-algebra">Linear algebra</h2><div class="articles">
@@ -2238,10 +2238,1236 @@ the data, making it easier to interpret and compare.</p>
 </div>
 </article>
 
-<article id="covariance-and-correlation"><h3>Covariance and correlation</h3><p>Covariance measures whether centered variables tend to move together. Pearson correlation scales covariance by both standard deviations, giving a unitless measure of linear association in [−1, 1]. It is undefined when either variance is zero. Independence implies zero covariance when the moments exist. A nonlinear dependency can have zero covariance.</p><div class="formula"><div>Cov(X,Y) = E[(X−μₓ)(Y−μᵧ)]</div><div>ρ = Cov(X,Y)/(σₓσᵧ)</div></div><figure><img src="assets/covariance-and-correlation.svg" width="520" height="205" alt="The three pairs fall on a line with positive slope." loading="lazy"><figcaption>The three pairs fall on a line with positive slope.</figcaption></figure><h4>Worked example</h4><p>For the equally weighted pairs (1,2), (2,4), (3,6), the centered products are 2, 0, 2. Population covariance is 4/3. The variances are 2/3 and 8/3, so their standard deviations multiply to 4/3 and correlation is 1. In feature analysis, changing meters to centimeters changes covariances while preserving correlations.</p><h4>Python</h4><pre><code>from statistics import covariance, correlation
-x, y = [1, 2, 3], [2, 4, 6]
-print(covariance(x, y) * (len(x)-1)/len(x))
-print(correlation(x, y))</code></pre><h4>Interview question</h4><details><summary>Give an example of dependent variables with zero covariance.</summary><p>Let X be uniform on {−1,0,1} and Y=X². Symmetry gives E[X]=E[XY]=0 even though X determines Y.</p></details></article>
+<article id="covariance-and-correlation" class="lesson-article"><h3>Covariance and correlation</h3>
+<div class="cov-lesson">
+<p class="cov-intro">Explore how paired variables move together, from the definition of covariance to PCA and model benchmarking.</p>
+<details class="cov-toc"><summary>On this page · 19 sections</summary><ol><li><a href="#cov-covariance">Covariance</a></li><li><a href="#cov-geometric-interpretation-of-covariance">Geometric Interpretation of Covariance</a></li><li><a href="#cov-numerical-example-of-covariance">Numerical Example of Covariance</a></li><li><a href="#cov-relationship-between-covariance-and-variance">Relationship Between Covariance and Variance</a></li><li><a href="#cov-correlation">Correlation</a></li><li><a href="#cov-understanding-correlation-values">Understanding Correlation Values</a></li><li><a href="#cov-numerical-example-of-correlation">Numerical Example of Correlation</a></li><li><a href="#cov-why-do-we-need-correlation-instead-of-covariance">Why Do We Need Correlation Instead of Covariance?</a></li><li><a href="#cov-interactive-covariance-and-correlation-calculator">Interactive Covariance and Correlation Calculator</a></li><li><a href="#cov-zero-correlation-does-not-mean-independence">Zero Correlation Does Not Mean Independence</a></li><li><a href="#cov-covariance-matrix">Covariance Matrix</a></li><li><a href="#cov-correlation-matrix">Correlation Matrix</a></li><li><a href="#cov-mathematical-properties">Mathematical Properties</a></li><li><a href="#cov-relationship-between-correlation-and-cosine-similarity">Relationship Between Correlation and Cosine Similarity</a></li><li><a href="#cov-pearson-spearman-and-kendall-correlation">Pearson, Spearman, and Kendall Correlation</a></li><li><a href="#cov-python-implementation">Python Implementation</a></li><li><a href="#cov-applications-in-machine-learning-and-deep-learning">Applications in Machine Learning and Deep Learning</a></li><li><a href="#cov-covariance-vs.-correlation">Covariance vs. Correlation</a></li><li><a href="#cov-mathematical-summary">Mathematical Summary</a></li></ol></details>
+<div class="cov-content"><section id="cov-covariance-and-correlation" class="level1">
+
+<p>Covariance and correlation are fundamental statistical concepts used
+to measure the relationship between two random variables. While variance
+measures the dispersion of a single variable around its mean, covariance
+and correlation describe how two variables change together.</p>
+<p>These concepts are widely used in machine learning, deep learning,
+feature selection, Principal Component Analysis (PCA), computer vision,
+financial analysis, and statistical modeling.</p>
+<section id="cov-covariance" class="level2">
+<h4>1. Covariance</h4>
+<p><strong>Covariance</strong> measures the direction of the joint
+variability between two random variables.</p>
+<p>It helps us understand whether two variables tend to increase
+together, decrease together, or move in opposite directions.</p>
+<section id="cov-mathematical-definition" class="level3">
+<h5>Mathematical definition</h5>
+<p>For two random variables
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>−</mo><msub><mi>μ</mi><mi>X</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>−</mo><msub><mi>μ</mi><mi>Y</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\operatorname{Cov}(X,Y)=
+\mathbb{E}[(X-\mu_X)(Y-\mu_Y)]
+}
+</annotation></semantics></math></p>
+<p>An equivalent mathematical expression is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mi>Y</mi><mo stretchy="false" form="postfix">]</mo><mo>−</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>Y</mi><mo stretchy="false" form="postfix">]</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\operatorname{Cov}(X,Y)=
+\mathbb{E}[XY]-\mathbb{E}[X]\mathbb{E}[Y]
+}
+</annotation></semantics></math></p>
+</section>
+<section id="cov-population-covariance" class="level3">
+<h5>Population covariance</h5>
+<p>For a population containing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+paired observations:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>X</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>Y</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\operatorname{Cov}(X,Y)=
+\frac{1}{N}\sum_{i=1}^{N}
+(x_i-\mu_X)(y_i-\mu_Y)
+}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_i,y_i</annotation></semantics></math>:
+paired observations.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>X</mi></msub><annotation encoding="application/x-tex">\mu_X</annotation></semantics></math>:
+mean of variable
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>Y</mi></msub><annotation encoding="application/x-tex">\mu_Y</annotation></semantics></math>:
+mean of variable
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>:
+number of observations.</li>
+</ul>
+</section>
+<section id="cov-sample-covariance" class="level3">
+<h5>Sample covariance</h5>
+<p>When estimating population covariance from a sample:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>s</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+s_{XY}=
+\frac{1}{n-1}\sum_{i=1}^{n}
+(x_i-\bar{x})(y_i-\bar{y})
+}
+</annotation></semantics></math></p>
+<p>The denominator
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+provides an unbiased estimator of population covariance under standard
+independent, identically distributed sampling assumptions.</p>
+</section>
+</section>
+<section id="cov-geometric-interpretation-of-covariance" class="level2">
+<h4>2. Geometric Interpretation of Covariance</h4>
+<p>Covariance can be positive, negative, or zero.</p>
+<table>
+<thead>
+<tr>
+<th>Covariance</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(X,Y)&gt;0</annotation></semantics></math></td>
+<td>Positive linear co-variation</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(X,Y)=0</annotation></semantics></math></td>
+<td>No linear co-variation</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(X,Y)&lt;0</annotation></semantics></math></td>
+<td>Negative linear co-variation</td>
+</tr>
+</tbody>
+</table>
+<section id="cov-why-do-we-multiply-the-deviations" class="level3">
+<h5>Why do we multiply the deviations?</h5>
+<p>Consider the covariance contribution of an individual
+observation:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>X</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>Y</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+(x_i-\mu_X)(y_i-\mu_Y)
+</annotation></semantics></math></p>
+<p>Observations in the upper-right and lower-left quadrants contribute
+positively to covariance. Observations in the other two quadrants
+contribute negatively.</p>
+<p>When both variables are above their means, or both are below their
+means, the product of their deviations is positive. When one variable is
+above its mean and the other is below its mean, the product is
+negative.</p>
+<div data-widget="quadrants"><noscript>Enable JavaScript to run this demonstration.</noscript></div>
+</section>
+</section>
+<section id="cov-numerical-example-of-covariance" class="level2">
+<h4>3. Numerical Example of Covariance</h4>
+<p>Consider two variables:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+X=[1,2,3,4,5]
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>8</mn><mo>,</mo><mn>10</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+Y=[2,4,6,8,10]
+</annotation></semantics></math></p>
+<section id="cov-step-1-calculate-the-means" class="level3">
+<h5>Step 1: Calculate the means</h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>X</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>5</mn></mrow><mn>5</mn></mfrac><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">
+\mu_X=\frac{1+2+3+4+5}{5}=3
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>Y</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>6</mn><mo>+</mo><mn>8</mn><mo>+</mo><mn>10</mn></mrow><mn>5</mn></mfrac><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">
+\mu_Y=\frac{2+4+6+8+10}{5}=6
+</annotation></semantics></math></p>
+</section>
+<section id="cov-step-2-calculate-the-deviations-and-their-products"
+class="level3">
+<h5>Step 2: Calculate the deviations and their products</h5>
+<table>
+<thead>
+<tr>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math></th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math></th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>X</mi></msub></mrow><annotation encoding="application/x-tex">x_i-\mu_X</annotation></semantics></math></th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>Y</mi></msub></mrow><annotation encoding="application/x-tex">y_i-\mu_Y</annotation></semantics></math></th>
+<th>Product</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>−2</td>
+<td>−4</td>
+<td>8</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4</td>
+<td>−1</td>
+<td>−2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>4</td>
+<td>8</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>5</td>
+<td>10</td>
+<td>2</td>
+<td>4</td>
+<td>8</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>0</strong></td>
+<td><strong>0</strong></td>
+<td><strong>20</strong></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cov-step-3-calculate-population-covariance" class="level3">
+<h5>Step 3: Calculate population covariance</h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mn>8</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>8</mn></mrow><mn>5</mn></mfrac></mrow><annotation encoding="application/x-tex">
+\operatorname{Cov}(X,Y)=
+\frac{8+2+0+2+8}{5}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>4</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\operatorname{Cov}(X,Y)=4}
+</annotation></semantics></math></p>
+<p>For sample covariance:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><mfrac><mn>20</mn><mrow><mn>5</mn><mo>−</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">
+s_{XY}=\frac{20}{5-1}=5
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>2</mn><mi>x</mi></mrow><annotation encoding="application/x-tex">y=2x</annotation></semantics></math></p>
+<p>Points:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1, 2)</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2, 4)</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(3, 6)</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(4, 8)</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo>,</mo><mn>10</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(5, 10)</annotation></semantics></math></p>
+<p>The positive covariance indicates that the two variables tend to
+increase together. In this example, their relationship is perfectly
+linear.</p>
+<div data-widget="linear"><noscript>Enable JavaScript to run this demonstration.</noscript></div>
+</section>
+</section>
+<section id="cov-relationship-between-covariance-and-variance"
+class="level2">
+<h4>4. Relationship Between Covariance and Variance</h4>
+<p>Variance is a special case of covariance in which a variable is
+compared with itself.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>−</mo><msub><mi>μ</mi><mi>X</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>−</mo><msub><mi>μ</mi><mi>X</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\operatorname{Cov}(X,X)=
+\mathbb{E}[(X-\mu_X)(X-\mu_X)]
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>−</mo><msub><mi>μ</mi><mi>X</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+=\mathbb{E}[(X-\mu_X)^2]
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\operatorname{Cov}(X,X)=\operatorname{Var}(X)}
+</annotation></semantics></math></p>
+<p>Similarly:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\operatorname{Cov}(Y,Y)=\operatorname{Var}(Y)}
+</annotation></semantics></math></p>
+<p>For our previous example:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(X)=2
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(Y)=8
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">
+\operatorname{Cov}(X,Y)=4
+</annotation></semantics></math></p>
+</section>
+<section id="cov-correlation" class="level2">
+<h4>5. Correlation</h4>
+<p><strong>Pearson correlation</strong> measures the direction and
+strength of the linear relationship between two variables.</p>
+<p>Unlike covariance, correlation is normalized, making it independent
+of the original measurement units.</p>
+<section id="cov-mathematical-definition-1" class="level3">
+<h5>Mathematical definition</h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>ρ</mi><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow></msub><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>σ</mi><mi>X</mi></msub><msub><mi>σ</mi><mi>Y</mi></msub></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\rho_{X,Y}=
+\frac{\operatorname{Cov}(X,Y)}
+{\sigma_X\sigma_Y}
+}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">\rho_{X,Y}</annotation></semantics></math>:
+population Pearson correlation coefficient.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(X,Y)</annotation></semantics></math>:
+covariance between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>X</mi></msub><annotation encoding="application/x-tex">\sigma_X</annotation></semantics></math>:
+standard deviation of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>Y</mi></msub><annotation encoding="application/x-tex">\sigma_Y</annotation></semantics></math>:
+standard deviation of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>.</li>
+</ul>
+<p>Correlation is defined only when both variables have nonzero standard
+deviations.</p>
+<p>The correlation coefficient always satisfies:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>−</mi><mn>1</mn><mo>≤</mo><msub><mi>ρ</mi><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow></msub><mo>≤</mo><mn>1</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{-1\leq\rho_{X,Y}\leq1}
+</annotation></semantics></math></p>
+</section>
+<section id="cov-sample-pearson-correlation" class="level3">
+<h5>Sample Pearson correlation</h5>
+<p>The sample correlation coefficient is usually represented by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>r</mi><mo>=</mo><mfrac><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+r=
+\frac{
+\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})
+}{
+\sqrt{\sum_{i=1}^{n}(x_i-\bar{x})^2}
+\sqrt{\sum_{i=1}^{n}(y_i-\bar{y})^2}
+}
+}
+</annotation></semantics></math></p>
+</section>
+</section>
+<section id="cov-understanding-correlation-values" class="level2">
+<h4>6. Understanding Correlation Values</h4>
+<p>Illustrative scatter patterns ranging from perfect negative to
+perfect positive linear correlation.</p>
+<table>
+<thead>
+<tr>
+<th>Correlation coefficient</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">+1</annotation></semantics></math></td>
+<td>Perfect positive linear correlation</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.7</mn></mrow><annotation encoding="application/x-tex">+0.7</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">+1</annotation></semantics></math></td>
+<td>Strong positive correlation</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.3</mn></mrow><annotation encoding="application/x-tex">+0.3</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.7</mn></mrow><annotation encoding="application/x-tex">+0.7</annotation></semantics></math></td>
+<td>Moderate positive correlation</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.3</mn></mrow><annotation encoding="application/x-tex">+0.3</annotation></semantics></math></td>
+<td>Weak positive correlation</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></td>
+<td>No linear correlation</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.3</mn></mrow><annotation encoding="application/x-tex">-0.3</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></td>
+<td>Weak negative correlation</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.7</mn></mrow><annotation encoding="application/x-tex">-0.7</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.3</mn></mrow><annotation encoding="application/x-tex">-0.3</annotation></semantics></math></td>
+<td>Moderate negative correlation</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.7</mn></mrow><annotation encoding="application/x-tex">-0.7</annotation></semantics></math></td>
+<td>Strong negative correlation</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></td>
+<td>Perfect negative linear correlation</td>
+</tr>
+</tbody>
+</table>
+<p>These strength thresholds are approximate guidelines, not universal
+statistical rules.</p>
+<section id="cov-interactive-correlation-visualization" class="level3">
+<h5>Interactive correlation visualization</h5>
+<p>Change the relationship between the variables or move individual
+observations to explore how Pearson correlation responds.</p>
+<p>Choose a preset and drag points to see how the least-squares line and Pearson correlation change.</p>
+<div data-widget="drag"><noscript>Enable JavaScript to run this demonstration.</noscript></div>
+</section>
+</section>
+<section id="cov-numerical-example-of-correlation" class="level2">
+<h4>7. Numerical Example of Correlation</h4>
+<p>Using the previous dataset:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+X=[1,2,3,4,5]
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>8</mn><mo>,</mo><mn>10</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+Y=[2,4,6,8,10]
+</annotation></semantics></math></p>
+<p>We already calculated:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">
+\operatorname{Cov}(X,Y)=4
+</annotation></semantics></math></p>
+<section id="cov-step-1-calculate-the-standard-deviation-of-x"
+class="level3">
+<h5>Step 1: Calculate the standard deviation of X</h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>X</mi></msub><mo>=</mo><msqrt><mfrac><mrow><mn>4</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>4</mn></mrow><mn>5</mn></mfrac></msqrt></mrow><annotation encoding="application/x-tex">
+\sigma_X=
+\sqrt{\frac{4+1+0+1+4}{5}}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>X</mi></msub><mo>=</mo><msqrt><mn>2</mn></msqrt><mo>≈</mo><mn>1.414</mn></mrow><annotation encoding="application/x-tex">
+\sigma_X=\sqrt{2}\approx1.414
+</annotation></semantics></math></p>
+</section>
+<section id="cov-step-2-calculate-the-standard-deviation-of-y"
+class="level3">
+<h5>Step 2: Calculate the standard deviation of Y</h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>Y</mi></msub><mo>=</mo><msqrt><mfrac><mrow><mn>16</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>16</mn></mrow><mn>5</mn></mfrac></msqrt></mrow><annotation encoding="application/x-tex">
+\sigma_Y=
+\sqrt{\frac{16+4+0+4+16}{5}}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>Y</mi></msub><mo>=</mo><msqrt><mn>8</mn></msqrt><mo>≈</mo><mn>2.828</mn></mrow><annotation encoding="application/x-tex">
+\sigma_Y=\sqrt{8}\approx2.828
+</annotation></semantics></math></p>
+</section>
+<section id="cov-step-3-calculate-pearson-correlation" class="level3">
+<h5>Step 3: Calculate Pearson correlation</h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow></msub><mo>=</mo><mfrac><mn>4</mn><mrow><msqrt><mn>2</mn></msqrt><msqrt><mn>8</mn></msqrt></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\rho_{X,Y}=
+\frac{4}{\sqrt{2}\sqrt{8}}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>ρ</mi><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\rho_{X,Y}=1}
+</annotation></semantics></math></p>
+<p>Population covariance = <strong>4</strong>, σₓ × σᵧ =
+<strong>4</strong>, Pearson correlation = <strong>+1.0</strong>.</p>
+<p>The correlation coefficient equals 1 because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mn>2</mn><mi>X</mi></mrow><annotation encoding="application/x-tex">Y=2X</annotation></semantics></math>,
+which is a perfect positive linear relationship.</p>
+</section>
+</section>
+<section id="cov-why-do-we-need-correlation-instead-of-covariance"
+class="level2">
+<h4>8. Why Do We Need Correlation Instead of Covariance?</h4>
+<p>The main limitation of covariance is that its magnitude depends on
+the scale and measurement units of the variables.</p>
+<p>Consider:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+X=[1,2,3,4,5]
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>8</mn><mo>,</mo><mn>10</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+Y=[2,4,6,8,10]
+</annotation></semantics></math></p>
+<p>Now multiply
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+by 100:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Y</mi><mo>′</mo></msup><mo>=</mo><mn>100</mn><mi>Y</mi></mrow><annotation encoding="application/x-tex">
+Y&#39;=100Y
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Y</mi><mo>′</mo></msup><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>200</mn><mo>,</mo><mn>400</mn><mo>,</mo><mn>600</mn><mo>,</mo><mn>800</mn><mo>,</mo><mn>1000</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+Y&#39;=[200,400,600,800,1000]
+</annotation></semantics></math></p>
+<p>The covariance changes:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><msup><mi>Y</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">
+\operatorname{Cov}(X,Y&#39;)=400
+</annotation></semantics></math></p>
+<p>However, the correlation remains unchanged:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mrow><mi>X</mi><mo>,</mo><msup><mi>Y</mi><mo>′</mo></msup></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+\rho_{X,Y&#39;}=1
+</annotation></semantics></math></p>
+<section id="cov-interactive-scaling-experiment" class="level3">
+<h5>Interactive scaling experiment</h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Y</mi><mo>′</mo></msup><mo>=</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">
+Y&#39;=Y
+</annotation></semantics></math></p>
+<div data-widget="scale"><noscript>Enable JavaScript to run this demonstration.</noscript></div>
+<p><strong>Key difference:</strong> Covariance is scale-dependent,
+whereas correlation is dimensionless and invariant to positive linear
+scaling and constant shifts.</p>
+</section>
+</section>
+<section id="cov-interactive-covariance-and-correlation-calculator"
+class="level2">
+<h4>9. Interactive Covariance and Correlation Calculator</h4>
+<p>Modify the paired observations below to calculate covariance,
+variance, standard deviation, and Pearson correlation automatically.</p>
+
+<div data-widget="calculator"><noscript>Enable JavaScript to run this demonstration.</noscript></div>
+</section>
+<section id="cov-zero-correlation-does-not-mean-independence"
+class="level2">
+<h4>10. Zero Correlation Does Not Mean Independence</h4>
+<p>Pearson correlation measures <strong>linear relationships</strong>,
+not every possible relationship between two variables.</p>
+<p>Consider:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><msup><mi>X</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+Y=X^2
+</annotation></semantics></math></p>
+<p>For a symmetric distribution of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+around zero, with the necessary finite moments, the correlation between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>X</mi><mn>2</mn></msup><annotation encoding="application/x-tex">X^2</annotation></semantics></math>
+is zero whenever both variances are positive.</p>
+<p>There is a perfect deterministic nonlinear relationship between X and
+Y, but the Pearson correlation of these symmetric observations is
+zero.</p>
+<p>If two random variables are independent and have finite second
+moments:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>⟂</mo><mi>Y</mi><mo>⟹</mo><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+X\perp Y
+\implies
+\operatorname{Cov}(X,Y)=0
+</annotation></semantics></math></p>
+<p>However, the reverse is not generally true:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn><mo>⟹̸</mo><mi>X</mi><mo>⟂</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Cov}(X,Y)=0
+\not\implies X\perp Y
+</annotation></semantics></math></p>
+<p>An important exception is jointly Gaussian random variables, for
+which zero covariance implies independence.</p>
+<p>Also, <strong>correlation does not imply causation</strong>. A strong
+correlation between two variables does not necessarily mean that one
+causes the other.</p>
+<div data-widget="nonlinear"><noscript>Enable JavaScript to run this demonstration.</noscript></div>
+</section>
+<section id="cov-covariance-matrix" class="level2">
+<h4>11. Covariance Matrix</h4>
+<p>When working with multidimensional data, we can calculate covariance
+between every pair of features and organize the results into a
+covariance matrix.</p>
+<p>For a random vector:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>X</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>X</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>X</mi><mi>d</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mathbf{x}=
+\begin{bmatrix}
+X_1\\X_2\\\vdots\\X_d
+\end{bmatrix}
+</annotation></semantics></math></p>
+<p>The covariance matrix is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="normal">Σ</mi><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>−</mo><mi mathvariant="bold-italic">𝝁</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>−</mo><mi mathvariant="bold-italic">𝝁</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mo stretchy="false" form="postfix">]</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\Sigma=
+\mathbb{E}
+[(\mathbf{x}-\boldsymbol{\mu})
+(\mathbf{x}-\boldsymbol{\mu})^\top]
+}
+</annotation></semantics></math></p>
+<p>For three variables:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Σ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><msub><mi>X</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><msub><mi>X</mi><mn>3</mn></msub><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mn>2</mn></msub><mo>,</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mn>2</mn></msub><mo>,</mo><msub><mi>X</mi><mn>3</mn></msub><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mn>3</mn></msub><mo>,</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mn>3</mn></msub><mo>,</mo><msub><mi>X</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mn>3</mn></msub><mo stretchy="false" form="postfix">)</mo></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\Sigma=
+\begin{bmatrix}
+\operatorname{Var}(X_1)&amp;\operatorname{Cov}(X_1,X_2)&amp;\operatorname{Cov}(X_1,X_3)\\
+\operatorname{Cov}(X_2,X_1)&amp;\operatorname{Var}(X_2)&amp;\operatorname{Cov}(X_2,X_3)\\
+\operatorname{Cov}(X_3,X_1)&amp;\operatorname{Cov}(X_3,X_2)&amp;\operatorname{Var}(X_3)
+\end{bmatrix}
+</annotation></semantics></math></p>
+<p>The diagonal elements represent individual feature variances, while
+the off-diagonal elements represent covariance between different
+features.</p>
+<section id="cov-covariance-matrix-using-matrix-multiplication"
+class="level3">
+<h5>Covariance matrix using matrix multiplication</h5>
+<p>Given a dataset:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>N</mi><mo>×</mo><mi>d</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+X\in\mathbb{R}^{N\times d}
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+is the number of observations and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+is the number of features.</p>
+<p>First, center the dataset:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>=</mo><mi>X</mi><mo>−</mo><mn mathvariant="bold">𝟏</mn><msup><mi mathvariant="bold-italic">𝝁</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">
+X_c=X-\mathbf{1}\boldsymbol{\mu}^\top
+</annotation></semantics></math></p>
+<p>The population covariance matrix is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="normal">Σ</mi><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><msubsup><mi>X</mi><mi>c</mi><mi>⊤</mi></msubsup><msub><mi>X</mi><mi>c</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\Sigma=\frac{1}{N}X_c^\top X_c}
+</annotation></semantics></math></p>
+<p>The sample covariance matrix is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>S</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac><msubsup><mi>X</mi><mi>c</mi><mi>⊤</mi></msubsup><msub><mi>X</mi><mi>c</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{S=\frac{1}{N-1}X_c^\top X_c}
+</annotation></semantics></math></p>
+</section>
+<section id="cov-properties-of-covariance-matrices" class="level3">
+<h5>Properties of covariance matrices</h5>
+<ul>
+<li>They are always square.</li>
+<li>They are symmetric:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="normal">Σ</mi><mi>⊤</mi></msup><mo>=</mo><mi mathvariant="normal">Σ</mi></mrow><annotation encoding="application/x-tex">\Sigma^\top=\Sigma</annotation></semantics></math>.</li>
+<li>Their diagonal elements are non-negative.</li>
+<li>They are positive semidefinite.</li>
+<li>Their eigenvalues are non-negative.</li>
+<li>They can be singular when features are linearly dependent.</li>
+</ul>
+</section>
+</section>
+<section id="cov-correlation-matrix" class="level2">
+<h4>12. Correlation Matrix</h4>
+<p>A correlation matrix contains the Pearson correlation coefficients
+between every pair of variables.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>ρ</mi><mn>12</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>ρ</mi><mn>13</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>ρ</mi><mn>21</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>ρ</mi><mn>23</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>ρ</mi><mn>31</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>ρ</mi><mn>32</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+R=
+\begin{bmatrix}
+1&amp;\rho_{12}&amp;\rho_{13}\\
+\rho_{21}&amp;1&amp;\rho_{23}\\
+\rho_{31}&amp;\rho_{32}&amp;1
+\end{bmatrix}
+</annotation></semantics></math></p>
+<p>For variables with positive variances, the correlation matrix can be
+obtained from the covariance matrix:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>R</mi><mo>=</mo><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mi mathvariant="normal">Σ</mi><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{R=D^{-1/2}\Sigma D^{-1/2}}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mrow><mi mathvariant="normal">diag</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Σ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+D=\operatorname{diag}(\Sigma)
+</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+denotes the diagonal matrix containing the individual feature
+variances.</p>
+<section id="cov-covariance-vs.-correlation-heatmaps" class="level3">
+<h5>Covariance vs. correlation heatmaps</h5>
+<div data-widget="matrices"><noscript>Enable JavaScript to run this demonstration.</noscript></div>
+<p>The correlation matrix is easier to interpret when features have
+different units or scales.</p>
+</section>
+</section>
+<section id="cov-mathematical-properties" class="level2">
+<h4>13. Mathematical Properties</h4>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>Covariance</th>
+<th>Correlation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Symmetry</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>,</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(X,Y)=\operatorname{Cov}(Y,X)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow></msub><mo>=</mo><msub><mi>ρ</mi><mrow><mi>Y</mi><mo>,</mo><mi>X</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\rho_{X,Y}=\rho_{Y,X}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Self-relationship</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mi>σ</mi><mi>X</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(X,X)=\sigma_X^2</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mrow><mi>X</mi><mo>,</mo><mi>X</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\rho_{X,X}=1</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Constant shift</td>
+<td>Unchanged</td>
+<td>Unchanged</td>
+</tr>
+<tr>
+<td>Positive scaling</td>
+<td>Magnitude changes</td>
+<td>Unchanged</td>
+</tr>
+<tr>
+<td>Negative scaling of one variable</td>
+<td>Sign reverses</td>
+<td>Sign reverses</td>
+</tr>
+<tr>
+<td>Range</td>
+<td>Not universally bounded</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1,1]</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Units</td>
+<td>Product of original units</td>
+<td>Dimensionless</td>
+</tr>
+</tbody>
+</table>
+<section id="cov-covariance-under-linear-transformations" class="level3">
+<h5>Covariance under linear transformations</h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi><mo>,</mo><mi>c</mi><mi>Y</mi><mo>+</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>a</mi><mi>c</mi><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\operatorname{Cov}(aX+b,cY+d)
+=ac\operatorname{Cov}(X,Y)
+}
+</annotation></semantics></math></p>
+</section>
+<section id="cov-correlation-under-linear-transformations" class="level3">
+<h5>Correlation under linear transformations</h5>
+<p>For nonzero
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>ρ</mi><mrow><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi><mo>,</mo><mi>c</mi><mi>Y</mi><mo>+</mo><mi>d</mi></mrow></msub><mo>=</mo><mrow><mi mathvariant="normal">sign</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>c</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>ρ</mi><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\rho_{aX+b,cY+d}
+=\operatorname{sign}(ac)\rho_{X,Y}
+}
+</annotation></semantics></math></p>
+</section>
+<section id="cov-variance-of-the-sum-of-two-variables" class="level3">
+<h5>Variance of the sum of two variables</h5>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>+</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>2</mn><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\operatorname{Var}(X+Y)=
+\operatorname{Var}(X)+
+\operatorname{Var}(Y)+
+2\operatorname{Cov}(X,Y)
+}
+</annotation></semantics></math></p>
+<p>Similarly:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>−</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>2</mn><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(X-Y)=
+\operatorname{Var}(X)+
+\operatorname{Var}(Y)-
+2\operatorname{Cov}(X,Y)
+</annotation></semantics></math></p>
+<p>These relationships are important when analyzing combined
+uncertainty.</p>
+</section>
+</section>
+<section id="cov-relationship-between-correlation-and-cosine-similarity"
+class="level2">
+<h4>14. Relationship Between Correlation and Cosine Similarity</h4>
+<p>Pearson correlation is equivalent to cosine similarity between two
+mean-centered observation vectors.</p>
+<p>Define:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒙</mi><mi>c</mi></msub><mo>=</mo><mi mathvariant="bold-italic">𝒙</mi><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn mathvariant="bold">𝟏</mn></mrow><annotation encoding="application/x-tex">
+\mathbf{x}_c=\mathbf{x}-\bar{x}\mathbf{1}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒚</mi><mi>c</mi></msub><mo>=</mo><mi mathvariant="bold-italic">𝒚</mi><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mn mathvariant="bold">𝟏</mn></mrow><annotation encoding="application/x-tex">
+\mathbf{y}_c=\mathbf{y}-\bar{y}\mathbf{1}
+</annotation></semantics></math></p>
+<p>Then:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>ρ</mi><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow></msub><mo>=</mo><mfrac><mrow><msubsup><mi mathvariant="bold-italic">𝒙</mi><mi>c</mi><mi>⊤</mi></msubsup><msub><mi mathvariant="bold-italic">𝒚</mi><mi>c</mi></msub></mrow><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>c</mi></msub><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝒚</mi><mi>c</mi></msub><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\rho_{X,Y}=
+\frac{\mathbf{x}_c^\top\mathbf{y}_c}
+{\|\mathbf{x}_c\|_2\|\mathbf{y}_c\|_2}
+}
+</annotation></semantics></math></p>
+<p>This is exactly the cosine similarity formula applied to centered
+vectors.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Mean-centered?</th>
+<th>Main interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dot product</td>
+<td>No</td>
+<td>Direction and magnitude</td>
+</tr>
+<tr>
+<td>Cosine similarity</td>
+<td>No</td>
+<td>Angular similarity</td>
+</tr>
+<tr>
+<td>Pearson correlation</td>
+<td>Yes</td>
+<td>Angular similarity after mean centering</td>
+</tr>
+</tbody>
+</table>
+<p>This relationship is particularly useful when studying embeddings,
+vector similarity, and representation learning.</p>
+<div data-widget="cosine"><noscript>Enable JavaScript to run this demonstration.</noscript></div>
+</section>
+<section id="cov-pearson-spearman-and-kendall-correlation" class="level2">
+<h4>15. Pearson, Spearman, and Kendall Correlation</h4>
+<p>Pearson correlation is not the only method for measuring
+relationships between variables.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Method</th>
+<th>Measures</th>
+<th>Suitable for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pearson</td>
+<td>Linear relationships</td>
+<td>Numerical data with approximately linear relationships</td>
+</tr>
+<tr>
+<td>Spearman</td>
+<td>Monotonic relationships using ranks</td>
+<td>Nonlinear monotonic relationships and ordinal data</td>
+</tr>
+<tr>
+<td>Kendall’s Tau</td>
+<td>Rank concordance</td>
+<td>Ordinal data and rank comparisons</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Linear relationship</strong></p>
+<p>Pearson = 1; Spearman = 1.</p>
+<p><strong>Nonlinear monotonic relationship</strong></p>
+<p>Pearson is below 1; Spearman = 1.</p>
+<p>Spearman correlation is calculated by replacing the original
+observations with their ranks and then applying Pearson correlation to
+those ranks.</p>
+<p>For observations without tied ranks:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>ρ</mi><mi>s</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mn>6</mn><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msubsup><mi>d</mi><mi>i</mi><mn>2</mn></msubsup></mrow><mrow><mi>n</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\rho_s=1-
+\frac{6\sum_{i=1}^{n}d_i^2}
+{n(n^2-1)}
+}
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math>
+is the difference between the ranks of the paired observations.</p>
+<div data-widget="rank"><noscript>Enable JavaScript to run this demonstration.</noscript></div>
+</section>
+<section id="cov-python-implementation" class="level2">
+<h4>16. Python Implementation</h4>
+<section id="cov-manual-calculation-using-numpy" class="level3">
+<h5>Manual calculation using NumPy</h5>
+<div class="sourceCode" id="cov-cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cov-cb1-1"><a href="#cov-cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cov-cb1-2"><a href="#cov-cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb1-3"><a href="#cov-cb1-3" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>])</span>
+<span id="cov-cb1-4"><a href="#cov-cb1-4" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.array([<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">10</span>])</span>
+<span id="cov-cb1-5"><a href="#cov-cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb1-6"><a href="#cov-cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate means</span></span>
+<span id="cov-cb1-7"><a href="#cov-cb1-7" aria-hidden="true" tabindex="-1"></a>mean_x <span class="op">=</span> np.mean(x)</span>
+<span id="cov-cb1-8"><a href="#cov-cb1-8" aria-hidden="true" tabindex="-1"></a>mean_y <span class="op">=</span> np.mean(y)</span>
+<span id="cov-cb1-9"><a href="#cov-cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb1-10"><a href="#cov-cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Population covariance</span></span>
+<span id="cov-cb1-11"><a href="#cov-cb1-11" aria-hidden="true" tabindex="-1"></a>cov <span class="op">=</span> np.mean(</span>
+<span id="cov-cb1-12"><a href="#cov-cb1-12" aria-hidden="true" tabindex="-1"></a>    (x <span class="op">-</span> mean_x) <span class="op">*</span> (y <span class="op">-</span> mean_y)</span>
+<span id="cov-cb1-13"><a href="#cov-cb1-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cov-cb1-14"><a href="#cov-cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb1-15"><a href="#cov-cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Population standard deviations</span></span>
+<span id="cov-cb1-16"><a href="#cov-cb1-16" aria-hidden="true" tabindex="-1"></a>std_x <span class="op">=</span> np.std(x, ddof<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cov-cb1-17"><a href="#cov-cb1-17" aria-hidden="true" tabindex="-1"></a>std_y <span class="op">=</span> np.std(y, ddof<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cov-cb1-18"><a href="#cov-cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb1-19"><a href="#cov-cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Pearson correlation</span></span>
+<span id="cov-cb1-20"><a href="#cov-cb1-20" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> std_x <span class="op">&gt;</span> <span class="dv">0</span> <span class="kw">and</span> std_y <span class="op">&gt;</span> <span class="dv">0</span>:</span>
+<span id="cov-cb1-21"><a href="#cov-cb1-21" aria-hidden="true" tabindex="-1"></a>    corr <span class="op">=</span> cov <span class="op">/</span> (std_x <span class="op">*</span> std_y)</span>
+<span id="cov-cb1-22"><a href="#cov-cb1-22" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cov-cb1-23"><a href="#cov-cb1-23" aria-hidden="true" tabindex="-1"></a>    corr <span class="op">=</span> np.nan</span>
+<span id="cov-cb1-24"><a href="#cov-cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb1-25"><a href="#cov-cb1-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Covariance:&quot;</span>, cov)</span>
+<span id="cov-cb1-26"><a href="#cov-cb1-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Standard deviation X:&quot;</span>, std_x)</span>
+<span id="cov-cb1-27"><a href="#cov-cb1-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Standard deviation Y:&quot;</span>, std_y)</span>
+<span id="cov-cb1-28"><a href="#cov-cb1-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Pearson correlation:&quot;</span>, corr)</span></code></pre></div>
+<p>Expected output:</p>
+<pre class="text"><code>Covariance: 4.0
+Standard deviation X: 1.41421356
+Standard deviation Y: 2.82842712
+Pearson correlation: 1.0</code></pre>
+</section>
+<section id="cov-using-built-in-numpy-functions" class="level3">
+<h5>Using built-in NumPy functions</h5>
+<div class="sourceCode" id="cov-cb3"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cov-cb3-1"><a href="#cov-cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Population covariance matrix</span></span>
+<span id="cov-cb3-2"><a href="#cov-cb3-2" aria-hidden="true" tabindex="-1"></a>cov_matrix <span class="op">=</span> np.cov(x, y, ddof<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cov-cb3-3"><a href="#cov-cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb3-4"><a href="#cov-cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Sample covariance matrix</span></span>
+<span id="cov-cb3-5"><a href="#cov-cb3-5" aria-hidden="true" tabindex="-1"></a>sample_cov_matrix <span class="op">=</span> np.cov(x, y, ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cov-cb3-6"><a href="#cov-cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb3-7"><a href="#cov-cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Pearson correlation matrix</span></span>
+<span id="cov-cb3-8"><a href="#cov-cb3-8" aria-hidden="true" tabindex="-1"></a>corr_matrix <span class="op">=</span> np.corrcoef(x, y)</span>
+<span id="cov-cb3-9"><a href="#cov-cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb3-10"><a href="#cov-cb3-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(cov_matrix)</span>
+<span id="cov-cb3-11"><a href="#cov-cb3-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sample_cov_matrix)</span>
+<span id="cov-cb3-12"><a href="#cov-cb3-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(corr_matrix)</span></code></pre></div>
+<p>Population covariance matrix:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>8</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\begin{bmatrix}
+2&amp;4\\
+4&amp;8
+\end{bmatrix}
+</annotation></semantics></math></p>
+<p>Sample covariance matrix:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2.5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>10</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\begin{bmatrix}
+2.5&amp;5\\
+5&amp;10
+\end{bmatrix}
+</annotation></semantics></math></p>
+<p>Correlation matrix:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\begin{bmatrix}
+1&amp;1\\
+1&amp;1
+\end{bmatrix}
+</annotation></semantics></math></p>
+<p>Note that <code>np.cov()</code> uses sample covariance by default,
+while <code>np.std()</code> uses population standard deviation by
+default.</p>
+</section>
+<section id="cov-using-scipy" class="level3">
+<h5>Using SciPy</h5>
+<div class="sourceCode" id="cov-cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cov-cb4-1"><a href="#cov-cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> pearsonr</span>
+<span id="cov-cb4-2"><a href="#cov-cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> spearmanr</span>
+<span id="cov-cb4-3"><a href="#cov-cb4-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> kendalltau</span>
+<span id="cov-cb4-4"><a href="#cov-cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb4-5"><a href="#cov-cb4-5" aria-hidden="true" tabindex="-1"></a>pearson, pearson_p <span class="op">=</span> pearsonr(x, y)</span>
+<span id="cov-cb4-6"><a href="#cov-cb4-6" aria-hidden="true" tabindex="-1"></a>spearman, spearman_p <span class="op">=</span> spearmanr(x, y)</span>
+<span id="cov-cb4-7"><a href="#cov-cb4-7" aria-hidden="true" tabindex="-1"></a>kendall, kendall_p <span class="op">=</span> kendalltau(x, y)</span>
+<span id="cov-cb4-8"><a href="#cov-cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb4-9"><a href="#cov-cb4-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Pearson:&quot;</span>, pearson)</span>
+<span id="cov-cb4-10"><a href="#cov-cb4-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Spearman:&quot;</span>, spearman)</span>
+<span id="cov-cb4-11"><a href="#cov-cb4-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Kendall:&quot;</span>, kendall)</span></code></pre></div>
+</section>
+<section id="cov-using-pytorch" class="level3">
+<h5>Using PyTorch</h5>
+<div class="sourceCode" id="cov-cb5"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cov-cb5-1"><a href="#cov-cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cov-cb5-2"><a href="#cov-cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb5-3"><a href="#cov-cb5-3" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> torch.tensor([<span class="fl">1.</span>, <span class="fl">2.</span>, <span class="fl">3.</span>, <span class="fl">4.</span>, <span class="fl">5.</span>])</span>
+<span id="cov-cb5-4"><a href="#cov-cb5-4" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> torch.tensor([<span class="fl">2.</span>, <span class="fl">4.</span>, <span class="fl">6.</span>, <span class="fl">8.</span>, <span class="fl">10.</span>])</span>
+<span id="cov-cb5-5"><a href="#cov-cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb5-6"><a href="#cov-cb5-6" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> torch.stack([x, y])</span>
+<span id="cov-cb5-7"><a href="#cov-cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb5-8"><a href="#cov-cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Population covariance matrix</span></span>
+<span id="cov-cb5-9"><a href="#cov-cb5-9" aria-hidden="true" tabindex="-1"></a>cov_matrix <span class="op">=</span> torch.cov(data, correction<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cov-cb5-10"><a href="#cov-cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb5-11"><a href="#cov-cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Pearson correlation matrix</span></span>
+<span id="cov-cb5-12"><a href="#cov-cb5-12" aria-hidden="true" tabindex="-1"></a>corr_matrix <span class="op">=</span> torch.corrcoef(data)</span>
+<span id="cov-cb5-13"><a href="#cov-cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb5-14"><a href="#cov-cb5-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(cov_matrix)</span>
+<span id="cov-cb5-15"><a href="#cov-cb5-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(corr_matrix)</span></code></pre></div>
+</section>
+<section id="cov-generating-a-correlation-heatmap" class="level3">
+<h5>Generating a correlation heatmap</h5>
+<div class="sourceCode" id="cov-cb6"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cov-cb6-1"><a href="#cov-cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cov-cb6-2"><a href="#cov-cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cov-cb6-3"><a href="#cov-cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb6-4"><a href="#cov-cb6-4" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame({</span>
+<span id="cov-cb6-5"><a href="#cov-cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;X&quot;</span>: [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>],</span>
+<span id="cov-cb6-6"><a href="#cov-cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Y&quot;</span>: [<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">10</span>],</span>
+<span id="cov-cb6-7"><a href="#cov-cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Z&quot;</span>: [<span class="dv">10</span>, <span class="dv">8</span>, <span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">2</span>]</span>
+<span id="cov-cb6-8"><a href="#cov-cb6-8" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cov-cb6-9"><a href="#cov-cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb6-10"><a href="#cov-cb6-10" aria-hidden="true" tabindex="-1"></a>corr <span class="op">=</span> df.corr(method<span class="op">=</span><span class="st">&quot;pearson&quot;</span>)</span>
+<span id="cov-cb6-11"><a href="#cov-cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb6-12"><a href="#cov-cb6-12" aria-hidden="true" tabindex="-1"></a>plt.imshow(corr, cmap<span class="op">=</span><span class="st">&quot;coolwarm&quot;</span>, vmin<span class="op">=-</span><span class="dv">1</span>, vmax<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cov-cb6-13"><a href="#cov-cb6-13" aria-hidden="true" tabindex="-1"></a>plt.colorbar()</span>
+<span id="cov-cb6-14"><a href="#cov-cb6-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb6-15"><a href="#cov-cb6-15" aria-hidden="true" tabindex="-1"></a>plt.xticks(<span class="bu">range</span>(<span class="bu">len</span>(corr)), corr.columns)</span>
+<span id="cov-cb6-16"><a href="#cov-cb6-16" aria-hidden="true" tabindex="-1"></a>plt.yticks(<span class="bu">range</span>(<span class="bu">len</span>(corr)), corr.columns)</span>
+<span id="cov-cb6-17"><a href="#cov-cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cov-cb6-18"><a href="#cov-cb6-18" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">&quot;Correlation Matrix&quot;</span>)</span>
+<span id="cov-cb6-19"><a href="#cov-cb6-19" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
+</section>
+</section>
+<section id="cov-applications-in-machine-learning-and-deep-learning"
+class="level2">
+<h4>17. Applications in Machine Learning and Deep Learning</h4>
+<section id="cov-principal-component-analysis-pca" class="level3">
+<h5>17.1. Principal Component Analysis (PCA)</h5>
+<p>PCA uses the covariance matrix to identify the directions in which
+the data has the greatest variance.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Σ</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac><msubsup><mi>X</mi><mi>c</mi><mi>⊤</mi></msubsup><msub><mi>X</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">
+\Sigma=\frac{1}{N-1}X_c^\top X_c
+</annotation></semantics></math></p>
+<p>The eigenvalue decomposition of the covariance matrix is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="normal">Σ</mi><mo>=</mo><mi>Q</mi><mi mathvariant="normal">Λ</mi><msup><mi>Q</mi><mi>⊤</mi></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\Sigma=Q\Lambda Q^\top}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>:
+eigenvectors representing principal component directions.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math>:
+eigenvalues representing the variance along each principal
+component.</li>
+</ul>
+<p>The covariance matrix describes the orientation and spread of the
+data. PCA identifies orthogonal directions of maximum variance.</p>
+<p>PCA can also be calculated directly using SVD:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>=</mo><mi>U</mi><msub><mi mathvariant="normal">Σ</mi><mtext mathvariant="normal">SVD</mtext></msub><msup><mi>V</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">
+X_c=U\Sigma_{\text{SVD}}V^\top
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mi>V</mi><msubsup><mi mathvariant="normal">Σ</mi><mtext mathvariant="normal">SVD</mtext><mi>⊤</mi></msubsup><msub><mi mathvariant="normal">Σ</mi><mtext mathvariant="normal">SVD</mtext></msub><msup><mi>V</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">
+\operatorname{Cov}(X)=
+\frac{1}{N-1}
+V\Sigma_{\text{SVD}}^\top
+\Sigma_{\text{SVD}}V^\top
+</annotation></semantics></math></p>
+<p>Therefore, the covariance eigenvalues are related to the singular
+values by:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>λ</mi><mi>i</mi></msub><mo>=</mo><mfrac><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\lambda_i=\frac{\sigma_i^2}{N-1}}
+</annotation></semantics></math></p>
+<div data-widget="pca"><noscript>Enable JavaScript to run this demonstration.</noscript></div>
+</section>
+<section id="cov-feature-selection-and-multicollinearity" class="level3">
+<h5>17.2. Feature selection and multicollinearity</h5>
+<p>Highly correlated features may contain redundant information.</p>
+<p>For example, consider the following features:</p>
+<p>Illustrative correlation matrix for LLM benchmarking metrics, not
+actual measured benchmark results.</p>
+<div data-widget="benchmark"><noscript>Enable JavaScript to run this demonstration.</noscript></div>
+<p>In this example, RAM and VRAM usage are strongly positively
+correlated, while latency and tokens per second are strongly negatively
+correlated.</p>
+<p>Correlation analysis can help identify redundant features, but a
+feature should not be removed solely because it is highly correlated
+with another feature. Its predictive value and domain-specific meaning
+should also be considered.</p>
+</section>
+<section id="cov-data-whitening" class="level3">
+<h5>17.3. Data whitening</h5>
+<p>Whitening transforms a centered dataset so that its covariance matrix
+becomes the identity matrix, assuming a full-rank covariance matrix and
+exact whitening.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Σ</mi><mo>=</mo><mi>Q</mi><mi mathvariant="normal">Λ</mi><msup><mi>Q</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">
+\Sigma=Q\Lambda Q^\top
+</annotation></semantics></math></p>
+<p>A PCA whitening transformation is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="bold-italic">𝒛</mi><mo>=</mo><msup><mi mathvariant="normal">Λ</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><msup><mi>Q</mi><mi>⊤</mi></msup><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>−</mo><mi mathvariant="bold-italic">𝝁</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathbf{z}=
+\Lambda^{-1/2}Q^\top
+(\mathbf{x}-\boldsymbol{\mu})
+}
+</annotation></semantics></math></p>
+<p>After whitening:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒛</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Cov}(\mathbf{z})=I
+</annotation></semantics></math></p>
+<p>Unlike ordinary feature standardization, whitening also removes
+linear correlations between features.</p>
+<div data-widget="whiten"><noscript>Enable JavaScript to run this demonstration.</noscript></div>
+</section>
+<section id="cov-covariance-based-representation-learning" class="level3">
+<h5>17.4. Covariance-based representation learning</h5>
+<p>Covariance matrices can capture relationships between channels or
+features in deep neural networks.</p>
+<p>Given a feature map:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>N</mi><mo>×</mo><mi>C</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+F\in\mathbb{R}^{N\times C}
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+represents spatial positions or tokens, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+represents feature channels.</p>
+<p>The feature covariance matrix is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>C</mi><mi>F</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac><msubsup><mi>F</mi><mi>c</mi><mi>⊤</mi></msubsup><msub><mi>F</mi><mi>c</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+C_F=\frac{1}{N-1}F_c^\top F_c
+}
+</annotation></semantics></math></p>
+<p>Covariance-based representations are useful in computer vision,
+texture recognition, image classification, domain adaptation, and robust
+image watermarking. Positive-definite covariance representations can
+also be analyzed using Riemannian geometry, including the
+Affine-Invariant Riemannian Metric (AIRM) and Stein divergence.</p>
+</section>
+<section id="cov-self-supervised-learning-and-redundancy-reduction"
+class="level3">
+<h5>17.5. Self-supervised learning and redundancy reduction</h5>
+<p>Some self-supervised learning methods use covariance or
+cross-correlation matrices to reduce redundancy between learned
+features.</p>
+<p><strong>Barlow Twins.</strong> Pass two augmented views through the
+same encoder and measure cross-correlation between corresponding
+batch-standardized feature dimensions. With batch size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>,
+standardized features
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>Z</mi><mo accent="true">̃</mo></mover><mi>A</mi></msup><mo>,</mo><msup><mover><mi>Z</mi><mo accent="true">̃</mo></mover><mi>B</mi></msup></mrow><annotation encoding="application/x-tex">\tilde Z^A,\tilde Z^B</annotation></semantics></math>,
+and weight
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda&gt;0</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mi>B</mi></mfrac><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><mi>B</mi></munderover><msubsup><mover><mi>Z</mi><mo accent="true">̃</mo></mover><mrow><mi>b</mi><mi>i</mi></mrow><mi>A</mi></msubsup><msubsup><mover><mi>Z</mi><mo accent="true">̃</mo></mover><mrow><mi>b</mi><mi>j</mi></mrow><mi>B</mi></msubsup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>C</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mi>λ</mi><munder><mo>∑</mo><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow></munder><msubsup><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+C_{ij}=\frac{1}{B}\sum_{b=1}^B\tilde Z^A_{bi}\tilde Z^B_{bj},
+\qquad \mathcal L_{\mathrm{BT}}=\sum_i(1-C_{ii})^2+
+\lambda\sum_{i\ne j}C_{ij}^2.
+</annotation></semantics></math></p>
+<p>The diagonal term aligns the two views. The off-diagonal term reduces
+redundancy across dimensions.</p>
+<p><strong>VICReg.</strong> For projected views
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>,</mo><msup><mi>Z</mi><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">Z,Z&#39;</annotation></semantics></math>,
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S(Z)</annotation></semantics></math>
+denote their sample feature covariance. With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+features, a standard-deviation floor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>,
+and numerical stabilizer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\epsilon&gt;0</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><munder><mo>∑</mo><mi>j</mi></munder><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>γ</mi><mo>−</mo><msqrt><mrow><msub><mi>S</mi><mrow><mi>j</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>ϵ</mi></mrow></msqrt><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow></munder><msub><mi>S</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>Z</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+v(Z)=\frac{1}{d}\sum_j\max(0,\gamma-\sqrt{S_{jj}(Z)+\epsilon}),
+\qquad c(Z)=\frac{1}{d}\sum_{i\ne j}S_{ij}(Z)^2.
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">g</mi></mrow></msub><mo>=</mo><mfrac><mi>λ</mi><mi>B</mi></mfrac><munder><mo>∑</mo><mi>b</mi></munder><mo stretchy="false" form="postfix">∥</mo><msub><mi>Z</mi><mi>b</mi></msub><mo>−</mo><msubsup><mi>Z</mi><mi>b</mi><mo>′</mo></msubsup><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>μ</mi><mo stretchy="false" form="prefix">[</mo><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>v</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>Z</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>+</mo><mi>ν</mi><mo stretchy="false" form="prefix">[</mo><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>c</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>Z</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathcal L_{\mathrm{VICReg}}=
+\frac{\lambda}{B}\sum_b\|Z_b-Z&#39;_b\|_2^2+
+\mu[v(Z)+v(Z&#39;)]+\nu[c(Z)+c(Z&#39;)].
+</annotation></semantics></math></p>
+<p>The terms encourage agreement between views, keep individual
+dimensions from collapsing, and penalize duplicated linear
+information.</p>
+<div data-widget="views"><noscript>Enable JavaScript to run this demonstration.</noscript></div>
+</section>
+<section id="cov-covariance-based-image-representations-and-watermarking"
+class="level3">
+<h5>17.6. Covariance-based image representations and watermarking</h5>
+<p>Treat local image descriptors as rows of a feature matrix. Columns
+can contain color channels, gradient magnitudes, or texture responses. A
+region covariance matrix combines the variation of each feature with
+their co-variation. A watermarking workflow can compare covariance
+descriptors from an enrolled region and a candidate region to help
+localize or verify the watermark. For example, two gradient channels
+might give the illustrative descriptors</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>B</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix},
+\qquad B=\begin{bmatrix}2&amp;0\\0&amp;2\end{bmatrix}.
+</annotation></semantics></math></p>
+<p>Both have the same marginal variances. The positive off-diagonal
+entry distinguishes the first region. For positive-definite
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>,</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A,B</annotation></semantics></math>,
+examples of comparison functions are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">R</mi><mi mathvariant="normal">M</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mi>B</mi><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mo stretchy="false" form="postfix">)</mo><msub><mo stretchy="false" form="postfix">∥</mo><mi>F</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+d_{\mathrm{AIRM}}(A,B)=\|\log(A^{-1/2}BA^{-1/2})\|_F,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mrow><mi mathvariant="normal">det</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>+</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mrow><mi mathvariant="normal">det</mi><mo>&#8289;</mo></mrow><mi>A</mi><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mrow><mi mathvariant="normal">det</mi><mo>&#8289;</mo></mrow><mi>B</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S_{\mathrm{Stein}}(A,B)=\log\det((A+B)/2)
+-\tfrac12\log\det A-\tfrac12\log\det B.
+</annotation></semantics></math></p>
+<p>Small or rank-deficient feature samples may require diagonal
+regularization
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>+</mo><mi>ϵ</mi><mi>I</mi></mrow><annotation encoding="application/x-tex">C+\epsilon I</annotation></semantics></math>.
+Watermark robustness depends on the embedding and detector and is
+evaluated under transformations such as compression or resizing.</p>
+</section>
+<section id="cov-retrieval-augmented-generation-and-llm-benchmarking"
+class="level3">
+<h5>17.7. Retrieval-augmented generation and LLM benchmarking</h5>
+<p>Pair metrics measured on the same query or run. The records below are
+synthetic. Compare retrieval recall with answer quality, then inspect
+how latency moves with energy and memory across the same runs. A
+correlation can reflect a common driver such as retrieval depth, model
+size, or prompt length. Comparisons across query types or hardware
+should use matched conditions.</p>
+<div data-widget="rag"><noscript>Enable JavaScript to run this demonstration.</noscript></div>
+</section>
+</section>
+<section id="cov-covariance-vs.-correlation" class="level2">
+<h4>18. Covariance vs. Correlation</h4>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Question</th>
+<th>Covariance</th>
+<th>Pearson correlation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What does it measure?</td>
+<td>Direction and scale of linear co-variation</td>
+<td>Direction and standardized strength of linear association</td>
+</tr>
+<tr>
+<td>What units does it have?</td>
+<td>Product of the original units</td>
+<td>Dimensionless</td>
+</tr>
+<tr>
+<td>What values are possible?</td>
+<td>No universal bounds</td>
+<td>Between −1 and +1 when defined</td>
+</tr>
+<tr>
+<td>What happens for a constant variable?</td>
+<td>Zero with any finite paired variable</td>
+<td>Undefined</td>
+</tr>
+<tr>
+<td>Where is it useful?</td>
+<td>PCA, uncertainty propagation, feature covariance</td>
+<td>Scale-independent feature comparisons and benchmark analysis</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cov-mathematical-summary" class="level2">
+<h4>19. Mathematical Summary</h4>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mi>Y</mi><mo stretchy="false" form="postfix">]</mo><mo>−</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>Y</mi><mo stretchy="false" form="postfix">]</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>s</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>ρ</mi><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>σ</mi><mi>X</mi></msub><msub><mi>σ</mi><mi>Y</mi></msub></mrow></mfrac><mo>=</mo><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>c</mi></msub><mo>,</mo><msub><mi mathvariant="bold-italic">𝒚</mi><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi mathvariant="normal">Σ</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><msubsup><mi>X</mi><mi>c</mi><mi>⊤</mi></msubsup><msub><mi>X</mi><mi>c</mi></msub></mrow><mi>N</mi></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>R</mi><mo>=</mo><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mi mathvariant="normal">Σ</mi><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\operatorname{Cov}(X,Y)&amp;=\mathbb E[XY]-\mathbb E[X]\mathbb E[Y],\\
+\operatorname{Var}(X)&amp;=\operatorname{Cov}(X,X),\\
+s_{XY}&amp;=\frac{\sum_i(x_i-\bar x)(y_i-\bar y)}{n-1},\\
+\rho_{X,Y}&amp;=\frac{\operatorname{Cov}(X,Y)}{\sigma_X\sigma_Y}
+=\cos(\mathbf x_c,\mathbf y_c),\\
+\Sigma&amp;=\frac{X_c^\top X_c}{N},\qquad R=D^{-1/2}\Sigma D^{-1/2}.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>The centered-vector cosine identity applies to paired measurements,
+and the normalization formulas require positive variances. In the worked
+example
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mn>2</mn><mi>X</mi></mrow><annotation encoding="application/x-tex">Y=2X</annotation></semantics></math>,
+the population covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>,
+the sample covariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5</mn><annotation encoding="application/x-tex">5</annotation></semantics></math>,
+and Pearson correlation is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">+1</annotation></semantics></math>.
+Always inspect a scatterplot when interpreting zero or near-zero
+correlation.</p>
+</section>
+</section>
+</div>
+</div>
+</article>
 
 <article id="maximum-likelihood-estimation-mle"><h3>Maximum Likelihood Estimation (MLE)</h3><p class="badge">Illustrated placeholder</p><figure><img src="assets/maximum-likelihood-estimation-mle.svg" width="520" height="205" alt="Topic preview · arg max L(θ)" loading="lazy"><figcaption>Topic preview · arg max L(θ)</figcaption></figure></article>
 
