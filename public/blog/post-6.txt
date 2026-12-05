@@ -1,0 +1,7 @@
+Calculus and Optimization: Generalization, Leakage and Robustness
+December 6, 2026
+Link: blog/calculus-and-optimization/
+
+A 20-topic study guide to how models learn and why they fail: learning paradigms, model families, training and evaluation, then generalization and reliability.
+
+Full interactive lessons so far on the bias–variance trade-off, data leakage, the curse of dimensionality and out-of-distribution generalization, with calculators and charts you can play with. More sections are coming one by one.

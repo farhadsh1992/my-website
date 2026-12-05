@@ -1,0 +1,40 @@
+.ood-widget { margin-block: 1.25rem; }
+.ood-widget fieldset {
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--bg);
+  padding: clamp(.65rem, 3vw, 1.25rem);
+}
+.ood-widget legend { font-weight: 700; padding-inline: .4rem; }
+.ood-widget label { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .75rem; margin-block: .75rem; }
+.ood-widget input { grid-column: 1 / -1; width: 100%; margin: 0; min-height: 1.5rem; accent-color: var(--accent); }
+.ood-widget button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: .4rem; padding: .35rem .65rem; cursor: pointer; }
+.ood-widget :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ood-status { display: block; font-weight: 650; margin-block: .75rem; }
+.ood-value, .ood-bar { font-variant-numeric: tabular-nums; }
+.ood-chart { margin-block: 1rem; }
+.ood-chart svg { display: block; width: min(100%, 34rem); height: auto; }
+.ood-chart svg text { fill: currentColor; font: 11px system-ui, sans-serif; }
+.ood-axis, .ood-series { fill: none; stroke: currentColor; }
+.ood-series { stroke: var(--accent); stroke-width: 2.5; }
+.ood-series-1 { stroke: currentColor; stroke-dasharray: 6 3; }
+.ood-overlap { fill: var(--accent); fill-opacity: .18; }
+.ood-marker, .ood-bar-fill { fill: var(--accent); background: var(--accent); }
+.ood-bar { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 2.4rem; align-items: center; gap: .4rem; }
+.ood-bar-fill { height: .65rem; border-radius: .15rem; }
+.ood-legend { font-size: .9rem; }
+.ood-lesson section { padding-block-start: 1.3rem; }
+.ood-lesson h2 { overflow-wrap: anywhere; }
+.ood-lesson table { display: block; overflow-x: auto; border-collapse: collapse; margin-block: .8rem; }
+.ood-lesson th, .ood-lesson td { border: 1px solid var(--line); padding: .35rem .65rem; text-align: start; }
+.ood-lesson math[display="block"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+.ood-toc { background: var(--bg); border: 1px solid var(--line); border-radius: .65rem; padding: .7rem 1rem; }
+.ood-toc ol { columns: 2 17rem; margin-block-end: 0; padding-inline-start: 1.7rem; }
+.ood-toc li { break-inside: avoid; margin-block: .22rem; }
+.ood-lesson summary { cursor: pointer; font-weight: 650; }
+.ood-static, .ood-example { margin: 1rem 0; }
+.ood-static svg, .ood-example svg { display: block; width: min(100%, 31rem); height: auto; }
+.ood-static svg text { fill: currentColor; font: 11px system-ui, sans-serif; }
+.ood-example svg { width: min(100%, 18rem); border-radius: .45rem; }
+.ood-lesson figcaption { margin-top: .35rem; font-size: .9rem; }

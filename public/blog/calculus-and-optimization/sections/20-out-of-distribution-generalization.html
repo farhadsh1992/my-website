@@ -1,0 +1,1506 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Out-of-distribution generalization | Calculus and Optimization</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../Out-of-Distribution-Generalization/style.css">
+  <script defer src="../Out-of-Distribution-Generalization/script.js"></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html">All topics</a> / <a href="../index.html#distribution-shift">Distribution shift and robustness</a></p><h1>Out-of-distribution generalization</h1></div></header>
+  <main class="wrap lesson">
+  <article class="ood-lesson">
+<p>Sections 1–15 follow the recovered lesson excerpt. Sections 16–50 are reconstructed. The image examples use original illustrations.</p>
+<noscript><p>Enable JavaScript to use the six interactive widgets.</p></noscript>
+<nav class="ood-toc" aria-label="Lesson contents"><details><summary>Lesson contents · 50 sections</summary><ol>
+<li><a href="#definition">Definition</a></li>
+<li><a href="#in-distribution-versus-out-of-distribution-generalization">In-distribution versus out-of-distribution generalization</a></li>
+<li><a href="#mathematical-formulation">Mathematical formulation</a></li>
+<li><a href="#generalization-gap-versus-ood-gap">Generalization gap versus OOD gap</a></li>
+<li><a href="#real-world-example-image-classification">Real-world example: image classification</a></li>
+<li><a href="#types-of-distribution-shift">Types of distribution shift</a></li>
+<li><a href="#covariate-shift">Covariate shift</a></li>
+<li><a href="#label-shift">Label shift</a></li>
+<li><a href="#concept-shift-and-concept-drift">Concept shift and concept drift</a></li>
+<li><a href="#domain-shift">Domain shift</a></li>
+<li><a href="#interactive-distribution-shift-simulator">Interactive distribution shift simulator</a></li>
+<li><a href="#measuring-distribution-shift">Measuring distribution shift</a></li>
+<li><a href="#distribution-shift-and-theoretical-risk-bounds">Distribution shift and theoretical risk bounds</a></li>
+<li><a href="#spurious-correlations-and-shortcut-learning">Spurious correlations and shortcut learning</a></li>
+<li><a href="#interactive-shortcut-learning-simulator">Interactive shortcut learning simulator</a></li>
+<li><a href="#causal-features">Causal features</a></li>
+<li><a href="#multiple-training-environments">Multiple training environments</a></li>
+<li><a href="#empirical-risk-minimization-erm">Empirical risk minimization (ERM)</a></li>
+<li><a href="#distributionally-robust-optimization-dro">Distributionally robust optimization (DRO)</a></li>
+<li><a href="#invariant-risk-minimization-irm">Invariant risk minimization (IRM)</a></li>
+<li><a href="#domain-adversarial-neural-networks-dann">Domain-adversarial neural networks (DANN)</a></li>
+<li><a href="#comparing-erm-dro-irm-and-dann">Comparing ERM, DRO, IRM, and DANN</a></li>
+<li><a href="#domain-adaptation-versus-domain-generalization">Domain adaptation versus domain generalization</a></li>
+<li><a href="#data-augmentation-and-domain-randomization">Data augmentation and domain randomization</a></li>
+<li><a href="#invariance-and-equivariance">Invariance and equivariance</a></li>
+<li><a href="#support-and-identifiability">Support and identifiability</a></li>
+<li><a href="#synthetic-python-example-a-shortcut-reverses">Synthetic Python example: a shortcut reverses</a></li>
+<li><a href="#ood-detection">OOD detection</a></li>
+<li><a href="#predictive-uncertainty-and-entropy">Predictive uncertainty and entropy</a></li>
+<li><a href="#calibration-and-selective-prediction">Calibration and selective prediction</a></li>
+<li><a href="#evaluate-by-environment">Evaluate by environment</a></li>
+<li><a href="#leave-one-domain-out">Leave-one-domain-out</a></li>
+<li><a href="#ood-performance-metrics">OOD performance metrics</a></li>
+<li><a href="#synthetic-worked-comparison">Synthetic worked comparison</a></li>
+<li><a href="#benchmarks-and-real-world-shifts">Benchmarks and real-world shifts</a></li>
+<li><a href="#ood-generalization-for-language-models">OOD generalization for language models</a></li>
+<li><a href="#retrieval-augmented-generation-rag">Retrieval-augmented generation (RAG)</a></li>
+<li><a href="#max-studio-worked-example">MAX Studio worked example</a></li>
+<li><a href="#digital-watermarking-under-distribution-shift">Digital watermarking under distribution shift</a></li>
+<li><a href="#distortion-channel-and-training-objective">Distortion channel and training objective</a></li>
+<li><a href="#watermark-robustness-metrics">Watermark robustness metrics</a></li>
+<li><a href="#print-camera-evaluation">Print-camera evaluation</a></li>
+<li><a href="#using-structure-in-watermark-models">Using structure in watermark models</a></li>
+<li><a href="#monitoring-deployment-drift">Monitoring deployment drift</a></li>
+<li><a href="#choosing-a-response-to-shift">Choosing a response to shift</a></li>
+<li><a href="#failure-modes-in-experiments">Failure modes in experiments</a></li>
+<li><a href="#practical-experimental-plan">Practical experimental plan</a></li>
+<li><a href="#practice-questions">Practice questions</a></li>
+<li><a href="#recap">Recap</a></li>
+<li><a href="#references">References</a></li>
+</ol></details></nav>
+<section id="definition" class="level2">
+<h2>1. Definition</h2>
+<p><strong>Out-of-Distribution Generalization (OOD
+Generalization)</strong> is the ability of a machine learning model to
+perform well on unseen data whose underlying distribution differs from
+the distribution of the data used during training.</p>
+<p>Traditional generalization assumes that training and test samples are
+drawn from the same underlying probability distribution. OOD
+generalization relaxes this assumption and considers situations where
+the environment, input characteristics, statistical relationships or
+data-generation process change.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>P</mi><mtext mathvariant="normal">train</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>≠</mo><msub><mi>P</mi><mtext mathvariant="normal">test</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{P_{\text{train}}(X,Y)\neq P_{\text{test}}(X,Y)}
+</annotation></semantics></math></p>
+<p>The objective is to develop models that learn transferable, stable
+and meaningful representations rather than relying exclusively on
+statistical patterns specific to the training environment.</p>
+<figure class="ood-static">
+<svg role="img" aria-label="Training and target densities shift along a feature axis" viewBox="0 0 350 220" width="100%" xmlns="http://www.w3.org/2000/svg">
+<path d="M25 180 H330 M25 180 V15" stroke="currentColor" stroke-opacity=".4" fill="none" /><path d="M25 180 C55 180 65 175 85 120 S120 10 150 65 S180 175 220 180 Z" fill="#3b82f6" fill-opacity=".15" /><path d="M25 180 C55 180 65 175 85 120 S120 10 150 65 S180 175 220 180" stroke="#3b82f6" stroke-width="2.5" fill="none" /><path d="M105 180 C150 180 160 160 185 100 S225 20 250 65 S285 175 330 180 Z" fill="#d97706" fill-opacity=".15" /><path d="M105 180 C150 180 160 160 185 100 S225 20 250 65 S285 175 330 180" stroke="#d97706" stroke-width="2.5" fill="none" /><text x="100" y="28" font-size="11" fill="#3b82f6" text-anchor="middle">Training
+distribution</text><text x="254" y="28" font-size="11" fill="#d97706" text-anchor="middle">OOD
+distribution</text><path d="M125 110 H228 m-7 -5 l7 5 -7 5" stroke="currentColor" stroke-opacity=".6" stroke-dasharray="4 3" fill="none" /><text x="177" y="101" font-size="10" text-anchor="middle" fill="currentColor">Distribution
+shift</text><text x="177" y="205" font-size="11" text-anchor="middle" fill="currentColor">Feature
+space</text><text x="12" y="100" font-size="10" transform="rotate(-90 12 100)" text-anchor="middle" fill="currentColor">Probability
+density</text>
+</svg>
+</figure>
+<p>The deployment distribution differs from the training distribution,
+potentially reducing model performance.</p>
+</section>
+<section id="in-distribution-versus-out-of-distribution-generalization"
+class="level2">
+<h2>2. In-distribution versus out-of-distribution generalization</h2>
+<section id="in-distribution-id-generalization" class="level3">
+<h3>In-distribution (ID) generalization</h3>
+<p>Training and test samples are drawn from the same underlying
+distribution:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mtext mathvariant="normal">train</mtext></msub><mo>,</mo><msub><mi>Y</mi><mtext mathvariant="normal">train</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>∼</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">
+(X_{\text{train}},Y_{\text{train}})\sim P
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mtext mathvariant="normal">test</mtext></msub><mo>,</mo><msub><mi>Y</mi><mtext mathvariant="normal">test</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>∼</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">
+(X_{\text{test}},Y_{\text{test}})\sim P
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">train</mtext></msub><mo>=</mo><msub><mi>P</mi><mtext mathvariant="normal">test</mtext></msub></mrow><annotation encoding="application/x-tex">
+P_{\text{train}}=P_{\text{test}}
+</annotation></semantics></math></p>
+</section>
+<section id="out-of-distribution-ood-generalization" class="level3">
+<h3>Out-of-distribution (OOD) generalization</h3>
+<p>Training and test samples are drawn from different distributions:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mtext mathvariant="normal">train</mtext></msub><mo>,</mo><msub><mi>Y</mi><mtext mathvariant="normal">train</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>∼</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">
+(X_{\text{train}},Y_{\text{train}})\sim P
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mtext mathvariant="normal">test</mtext></msub><mo>,</mo><msub><mi>Y</mi><mtext mathvariant="normal">test</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>∼</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">
+(X_{\text{test}},Y_{\text{test}})\sim Q
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo>≠</mo><mi>Q</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{P\neq Q}
+</annotation></semantics></math></p>
+<p><strong>In-distribution</strong></p>
+<p>Training and test samples occupy similar regions.</p>
+<p><strong>Out-of-distribution</strong></p>
+<p>Test samples occupy a different region.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>ID generalization</th>
+<th>OOD generalization</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training distribution</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Test distribution</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>≠</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">Q\neq P</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>Similar</td>
+<td>Potentially different</td>
+</tr>
+<tr>
+<td>Statistical assumptions</td>
+<td>More stable</td>
+<td>May change</td>
+</tr>
+<tr>
+<td>Evaluation</td>
+<td>Random held-out samples</td>
+<td>Unseen domains or environments</td>
+</tr>
+<tr>
+<td>Main challenge</td>
+<td>Overfitting</td>
+<td>Distribution shift</td>
+</tr>
+<tr>
+<td>Difficulty</td>
+<td>Generally lower</td>
+<td>Generally higher</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. Mathematical formulation</h2>
+<p>Let a model be represented by:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>θ</mi></msub><mo>:</mo><mi>X</mi><mo>→</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">
+f_\theta:X\rightarrow Y
+</annotation></semantics></math></p>
+<p>The empirical training risk is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mtext mathvariant="normal">emp</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+R_{\text{emp}}(\theta)=
+\frac{1}{N}\sum_{i=1}^{N}
+\mathcal L(f_\theta(x_i),y_i)
+</annotation></semantics></math></p>
+<p>The expected training-distribution risk is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>P</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>∼</mo><mi>P</mi></mrow></msub><mo stretchy="false" form="prefix">[</mo><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+R_P(\theta)=
+\mathbb E_{(x,y)\sim P}
+[\mathcal L(f_\theta(x),y)]
+</annotation></semantics></math></p>
+<p>The out-of-distribution risk is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>R</mi><mi>Q</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>∼</mo><mi>Q</mi></mrow></msub><mo stretchy="false" form="prefix">[</mo><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+R_Q(\theta)=
+\mathbb E_{(x,y)\sim Q}
+[\mathcal L(f_\theta(x),y)]
+}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>≠</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">
+P\neq Q
+</annotation></semantics></math></p>
+<p>A model can achieve very low training-distribution risk while
+experiencing high out-of-distribution risk.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>P</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>≪</mo><msub><mi>R</mi><mi>Q</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+R_P(\theta)\ll R_Q(\theta)
+</annotation></semantics></math></p>
+<p>The main objective of OOD generalization is to minimize risk across a
+relevant family of possible deployment distributions:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><munder><mi mathvariant="normal">min</mi><mi>θ</mi></munder><munder><mi mathvariant="normal">sup</mi><mrow><mi>Q</mi><mo>∈</mo><mi mathvariant="script">𝒬</mi></mrow></munder><msub><mi>R</mi><mi>Q</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\min_\theta\sup_{Q\in\mathcal Q}R_Q(\theta)
+}
+</annotation></semantics></math></p>
+<p>Here,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒬</mi><annotation encoding="application/x-tex">\mathcal Q</annotation></semantics></math>
+represents a specified family of plausible environments or
+distributions.</p>
+<p>Without assumptions restricting this family, reliable generalization
+to arbitrary unseen distributions is impossible.</p>
+</section>
+<section id="generalization-gap-versus-ood-gap" class="level2">
+<h2>4. Generalization gap versus OOD gap</h2>
+<p>The traditional generalization gap is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mtext mathvariant="normal">ID</mtext></msub><mo>=</mo><msub><mi>R</mi><mi>P</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>R</mi><mtext mathvariant="normal">emp</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+G_{\text{ID}}=
+R_P(\theta)-R_{\text{emp}}(\theta)
+</annotation></semantics></math></p>
+<p>The distribution-shift gap can be defined as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mtext mathvariant="normal">shift</mtext></msub><mo>=</mo><msub><mi>R</mi><mi>Q</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>R</mi><mi>P</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+G_{\text{shift}}=
+R_Q(\theta)-R_P(\theta)
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>R</mi><mi>Q</mi></msub><mo>−</mo><msub><mi>R</mi><mtext mathvariant="normal">emp</mtext></msub><mo>=</mo><msub><mi>G</mi><mtext mathvariant="normal">ID</mtext></msub><mo>+</mo><msub><mi>G</mi><mtext mathvariant="normal">shift</mtext></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+R_Q-R_{\text{emp}}
+=
+G_{\text{ID}}+G_{\text{shift}}
+}
+</annotation></semantics></math></p>
+<p>This decomposition separates ordinary generalization error from the
+additional performance difference associated with distribution
+shift.</p>
+<section id="interactive-generalization-gap-calculator" class="level3">
+<h3>Interactive generalization gap calculator</h3>
+<div data-ood-widget="gap">
+
+</div>
+<p>A small ID generalization gap does not necessarily indicate good OOD
+generalization.</p>
+</section>
+</section>
+<section id="real-world-example-image-classification" class="level2">
+<h2>5. Real-world example: image classification</h2>
+<p>Imagine training an animal classification model using photographs
+collected under normal daylight conditions.</p>
+<figure class="ood-example">
+<svg viewBox="0 0 240 130" role="img" aria-label="Dog · daylight">
+<rect width="240" height="130" fill="#a9dbeb"/><path d="M0 86Q60 57 118 77T240 76V130H0Z" fill="#679153"/><path d="M93 37Q64 27 69 73Q74 88 87 70 M150 36Q175 28 171 72Q161 86 149 64" fill="#d79d49" stroke="#42342e" stroke-width="3"/><ellipse cx="120" cy="65" rx="37" ry="33" fill="#d79d49" stroke="#42342e" stroke-width="2"/><ellipse cx="120" cy="79" rx="23" ry="14" fill="#eadaca"/><path d="M114 72h12l-6 7z" fill="#322922"/><circle cx="105" cy="58" r="3" fill="#322922"/><circle cx="135" cy="58" r="3" fill="#322922"/>
+</svg>
+<figcaption>
+Illustration · Dog · daylight
+</figcaption>
+</figure>
+<p><strong>Training environment</strong></p>
+<p>Normal daylight</p>
+<figure class="ood-example">
+<svg viewBox="0 0 240 130" role="img" aria-label="Dog · night">
+<rect width="240" height="130" fill="#192549"/><path d="M0 86Q60 57 118 77T240 76V130H0Z" fill="#263a37"/><path d="M93 37Q64 27 69 73Q74 88 87 70 M150 36Q175 28 171 72Q161 86 149 64" fill="#d79d49" stroke="#42342e" stroke-width="3"/><ellipse cx="120" cy="65" rx="37" ry="33" fill="#d79d49" stroke="#42342e" stroke-width="2"/><ellipse cx="120" cy="79" rx="23" ry="14" fill="#eadaca"/><path d="M114 72h12l-6 7z" fill="#322922"/><circle cx="105" cy="58" r="3" fill="#322922"/><circle cx="135" cy="58" r="3" fill="#322922"/>
+</svg>
+<figcaption>
+Illustration · Dog · night
+</figcaption>
+</figure>
+<p><strong>OOD environment 1</strong></p>
+<p>Low-light conditions</p>
+<figure class="ood-example">
+<svg viewBox="0 0 240 130" role="img" aria-label="Dog · snow">
+<rect width="240" height="130" fill="#a9dbeb"/><path d="M0 86Q60 57 118 77T240 76V130H0Z" fill="#e8f1f5"/><path d="M93 37Q64 27 69 73Q74 88 87 70 M150 36Q175 28 171 72Q161 86 149 64" fill="#d79d49" stroke="#42342e" stroke-width="3"/><ellipse cx="120" cy="65" rx="37" ry="33" fill="#d79d49" stroke="#42342e" stroke-width="2"/><ellipse cx="120" cy="79" rx="23" ry="14" fill="#eadaca"/><path d="M114 72h12l-6 7z" fill="#322922"/><circle cx="105" cy="58" r="3" fill="#322922"/><circle cx="135" cy="58" r="3" fill="#322922"/><g stroke="white" opacity=".65"><path d="M8 8l1 1"/><path d="M8 32l1 1"/><path d="M8 56l1 1"/><path d="M8 80l1 1"/><path d="M8 104l1 1"/><path d="M25 9l1 1"/><path d="M25 33l1 1"/><path d="M25 57l1 1"/><path d="M25 81l1 1"/><path d="M25 105l1 1"/><path d="M42 10l1 1"/><path d="M42 34l1 1"/><path d="M42 58l1 1"/><path d="M42 82l1 1"/><path d="M42 106l1 1"/><path d="M59 11l1 1"/><path d="M59 35l1 1"/><path d="M59 59l1 1"/><path d="M59 83l1 1"/><path d="M59 107l1 1"/><path d="M76 12l1 1"/><path d="M76 36l1 1"/><path d="M76 60l1 1"/><path d="M76 84l1 1"/><path d="M76 108l1 1"/><path d="M93 13l1 1"/><path d="M93 37l1 1"/><path d="M93 61l1 1"/><path d="M93 85l1 1"/><path d="M93 109l1 1"/><path d="M110 14l1 1"/><path d="M110 38l1 1"/><path d="M110 62l1 1"/><path d="M110 86l1 1"/><path d="M110 110l1 1"/><path d="M127 15l1 1"/><path d="M127 39l1 1"/><path d="M127 63l1 1"/><path d="M127 87l1 1"/><path d="M127 111l1 1"/><path d="M144 0l1 1"/><path d="M144 24l1 1"/><path d="M144 48l1 1"/><path d="M144 72l1 1"/><path d="M144 96l1 1"/><path d="M161 1l1 1"/><path d="M161 25l1 1"/><path d="M161 49l1 1"/><path d="M161 73l1 1"/><path d="M161 97l1 1"/><path d="M178 2l1 1"/><path d="M178 26l1 1"/><path d="M178 50l1 1"/><path d="M178 74l1 1"/><path d="M178 98l1 1"/><path d="M195 3l1 1"/><path d="M195 27l1 1"/><path d="M195 51l1 1"/><path d="M195 75l1 1"/><path d="M195 99l1 1"/><path d="M212 4l1 1"/><path d="M212 28l1 1"/><path d="M212 52l1 1"/><path d="M212 76l1 1"/><path d="M212 100l1 1"/><path d="M229 5l1 1"/><path d="M229 29l1 1"/><path d="M229 53l1 1"/><path d="M229 77l1 1"/><path d="M229 101l1 1"/></g>
+</svg>
+<figcaption>
+Illustration · Dog · snow
+</figcaption>
+</figure>
+<p><strong>OOD environment 2</strong></p>
+<p>Unseen weather conditions</p>
+<figure class="ood-example">
+<svg viewBox="0 0 240 130" role="img" aria-label="Dog · sketch">
+<rect width="240" height="130" fill="#faf5ec"/><path d="M0 86Q60 57 118 77T240 76V130H0Z" fill="#dcdfe2"/><path d="M93 37Q64 27 69 73Q74 88 87 70 M150 36Q175 28 171 72Q161 86 149 64" fill="#ece6da" stroke="#42342e" stroke-width="3"/><ellipse cx="120" cy="65" rx="37" ry="33" fill="#ece6da" stroke="#42342e" stroke-width="2"/><ellipse cx="120" cy="79" rx="23" ry="14" fill="#eadaca"/><path d="M114 72h12l-6 7z" fill="#322922"/><circle cx="105" cy="58" r="3" fill="#322922"/><circle cx="135" cy="58" r="3" fill="#322922"/>
+</svg>
+<figcaption>
+Illustration · Dog · sketch
+</figcaption>
+</figure>
+<p><strong>OOD environment 3</strong></p>
+<p>Different visual representation</p>
+<p>The semantic class remains the same, but the input distribution
+changes.</p>
+<p>A model with strong OOD generalization should recognize the dog using
+stable semantic features rather than relying excessively on lighting,
+texture, background or photographic style.</p>
+</section>
+<section id="types-of-distribution-shift" class="level2">
+<h2>6. Types of distribution shift</h2>
+<p>The joint probability distribution can be factorized as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="prefix">|</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+P(X,Y)=P(Y|X)P(X)
+}
+</annotation></semantics></math></p>
+<p>Alternatively:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="prefix">|</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P(X,Y)=P(X|Y)P(Y)
+</annotation></semantics></math></p>
+<p>Distribution shift can occur when one or more of these probability
+distributions change.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Distribution shift</th>
+<th>What changes</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Covariate shift</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(X)</annotation></semantics></math></td>
+<td>Different lighting</td>
+</tr>
+<tr>
+<td>Label shift</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(Y)</annotation></semantics></math></td>
+<td>Different class frequencies</td>
+</tr>
+<tr>
+<td>Concept shift</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>∣</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(Y\mid X)</annotation></semantics></math></td>
+<td>Changing decision relationships</td>
+</tr>
+<tr>
+<td>Conditional shift</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>∣</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(X\mid Y)</annotation></semantics></math></td>
+<td>Different appearance of a class</td>
+</tr>
+<tr>
+<td>Domain shift</td>
+<td>Multiple components may change</td>
+<td>Different cameras or hospitals</td>
+</tr>
+<tr>
+<td>Temporal shift</td>
+<td>Distribution changes over time</td>
+<td>Changing financial markets</td>
+</tr>
+<tr>
+<td>Semantic shift</td>
+<td>New classes or concepts</td>
+<td>Previously unknown objects</td>
+</tr>
+</tbody>
+</table>
+<p>These categories can overlap in real-world applications.</p>
+</section>
+<section id="covariate-shift" class="level2">
+<h2>7. Covariate shift</h2>
+<p>Covariate shift occurs when the input distribution changes but the
+conditional relationship between inputs and outputs remains
+unchanged.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>P</mi><mtext mathvariant="normal">train</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>≠</mo><msub><mi>P</mi><mtext mathvariant="normal">test</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+P_{\text{train}}(X)\neq P_{\text{test}}(X)
+}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">train</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="prefix">|</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>P</mi><mtext mathvariant="normal">test</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="prefix">|</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P_{\text{train}}(Y|X)=P_{\text{test}}(Y|X)
+</annotation></semantics></math></p>
+<figure class="ood-static">
+<svg role="img" aria-label="Covariate shift with an unchanged label rule" viewBox="0 0 340 220" width="100%" xmlns="http://www.w3.org/2000/svg">
+<path d="M30 180 H325 M30 180 V15" stroke="currentColor" stroke-opacity=".4" fill="none" /><path d="M30 180 C50 180 60 160 80 90 S115 25 135 90 S160 175 190 180" stroke="#3b82f6" stroke-width="2.5" fill="none" /><path d="M140 180 C165 180 180 160 200 90 S235 25 255 90 S285 175 325 180" stroke="#d97706" stroke-width="2.5" fill="none" /><path d="M30 160 L325 35" stroke="#0d9488" stroke-width="2" stroke-dasharray="5 4" /><text x="102" y="31" font-size="10" fill="#3b82f6" text-anchor="middle">Training
+inputs</text><text x="240" y="31" font-size="10" fill="#d97706" text-anchor="middle">Test
+inputs</text><text x="190" y="105" font-size="10" fill="#0d9488" transform="rotate(-23 190 105)">Unchanged
+relationship</text><text x="175" y="207" font-size="11" text-anchor="middle" fill="currentColor">Input
+X</text>
+</svg>
+</figure>
+<p>Conceptual overlay of changing input densities and an unchanged
+prediction relationship.</p>
+<p>For example, a house-price prediction model trained on smaller
+apartments may be deployed on a dataset containing larger apartments.
+The input distribution changes, but the underlying price relationship
+may remain stable.</p>
+<section id="importance-weighting" class="level3">
+<h3>Importance weighting</h3>
+<p>Under covariate shift:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>Q</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>∼</mo><mi>P</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+R_Q(f)=
+\mathbb E_{(x,y)\sim P}
+\left[
+\frac{q(x)}{p(x)}
+\mathcal L(f(x),y)
+\right]
+</annotation></semantics></math></p>
+<p>The importance weight is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>w</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+w(x)=\frac{q(x)}{p(x)}
+}
+</annotation></semantics></math></p>
+<p>This gives more importance to training samples that are
+representative of the target distribution.</p>
+<p>The method requires adequate support overlap between training and
+target distributions. It can become unstable when the density ratio is
+large.</p>
+</section>
+</section>
+<section id="label-shift" class="level2">
+<h2>8. Label shift</h2>
+<p>Label shift occurs when the frequency of classes changes, while the
+class-conditional input distributions remain unchanged.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>P</mi><mtext mathvariant="normal">train</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>≠</mo><msub><mi>P</mi><mtext mathvariant="normal">test</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+P_{\text{train}}(Y)\neq P_{\text{test}}(Y)
+}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">train</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="prefix">|</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>P</mi><mtext mathvariant="normal">test</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="prefix">|</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P_{\text{train}}(X|Y)=P_{\text{test}}(X|Y)
+</annotation></semantics></math></p>
+<figure class="ood-static">
+<svg viewBox="0 0 400 183" aria-hidden="true">
+<path d="M45 20V155H389" fill="none" stroke="currentColor"/><text x="103.83333333333334" y="173" text-anchor="middle">Class
+A</text><text x="215.5" y="173" text-anchor="middle">Class
+B</text><text x="327.1666666666667" y="173" text-anchor="middle">Class
+C</text><rect x="80.83333333333334" y="87.5" width="20" height="67.5" fill="#078577"/><rect x="192.5" y="114.5" width="20" height="40.5" fill="#078577"/><rect x="304.1666666666667" y="128.0" width="20" height="27.0" fill="#078577"/><rect x="103.83333333333334" y="134.75" width="20" height="20.25" fill="#a87020"/><rect x="215.5" y="121.25" width="20" height="33.75" fill="#a87020"/><rect x="327.1666666666667" y="74.0" width="20" height="81.0" fill="#a87020"/><text x="42" y="159" text-anchor="end">0%</text><text x="42" y="91.5" text-anchor="end">50%</text><text x="42" y="24" text-anchor="end">100%</text>
+</svg>
+<figcaption>
+Synthetic class proportions · <span
+style="color:#078577">Training</span> · <span
+style="color:#a87020">Deployment</span>
+</figcaption>
+<details>
+<summary>
+Chart data
+</summary>
+<table>
+<thead>
+<tr>
+<th scope="col">
+Class
+</th>
+<th scope="col">
+Training
+</th>
+<th scope="col">
+Deployment
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+Class A
+</th>
+<td>
+50%
+</td>
+<td>
+15%
+</td>
+</tr>
+<tr>
+<th scope="row">
+Class B
+</th>
+<td>
+30%
+</td>
+<td>
+25%
+</td>
+</tr>
+<tr>
+<th scope="row">
+Class C
+</th>
+<td>
+20%
+</td>
+<td>
+60%
+</td>
+</tr>
+</tbody>
+</table>
+</details>
+</figure>
+<p>For example, a medical classification model may be trained on a
+dataset containing 50% positive cases and deployed in a hospital where
+only 5% of patients have the disease.</p>
+<p>Even if the model’s sensitivity and specificity remain unchanged, its
+precision and probability calibration can change significantly.</p>
+<p>Under label-shift assumptions, posterior probabilities can be
+adjusted as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mfrac><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><mrow><munder><mo>∑</mo><msup><mi>y</mi><mo>′</mo></msup></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>y</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mfrac><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>y</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>y</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+q(y|x)=
+\frac{
+p(y|x)\frac{q(y)}{p(y)}
+}{
+\sum_{y&#39;}p(y&#39;|x)\frac{q(y&#39;)}{p(y&#39;)}
+}
+</annotation></semantics></math></p>
+<p>Prior correction assumes positive source prevalence for every
+target-supported class, stable class-conditional inputs, source
+posteriors appropriate for the source population, and reliable target
+class priors. A change in the prior can change both the input marginal
+and the posterior.</p>
+</section>
+<section id="concept-shift-and-concept-drift" class="level2">
+<h2>9. Concept shift and concept drift</h2>
+<p>Concept shift occurs when the conditional relationship between inputs
+and outputs changes.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>P</mi><mtext mathvariant="normal">train</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="prefix">|</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>≠</mo><msub><mi>P</mi><mtext mathvariant="normal">test</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="prefix">|</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+P_{\text{train}}(Y|X)\neq P_{\text{test}}(Y|X)
+}
+</annotation></semantics></math></p>
+<p>For example, the relationship between customer behavior and
+fraudulent transactions may change as fraud patterns evolve.</p>
+<p>The optimal classification boundary changes between environments.</p>
+<p>Concept drift describes changes in the predictive relationship over
+time. Possible temporal patterns include sudden, gradual, incremental
+and recurring drift.</p>
+<figure class="ood-static">
+<svg viewBox="0 0 400 183" aria-hidden="true">
+<path d="M45 20V155H389" fill="none" stroke="currentColor"/><text x="66.61111111111111" y="173" text-anchor="middle">0</text><text x="103.83333333333333" y="173" text-anchor="middle">1</text><text x="141.05555555555554" y="173" text-anchor="middle">2</text><text x="178.27777777777777" y="173" text-anchor="middle">3</text><text x="215.5" y="173" text-anchor="middle">4</text><text x="252.72222222222223" y="173" text-anchor="middle">5</text><text x="289.94444444444446" y="173" text-anchor="middle">6</text><text x="327.1666666666667" y="173" text-anchor="middle">7</text><text x="364.38888888888886" y="173" text-anchor="middle">8</text><polyline points="66.61111111111111,141.5 103.83333333333333,141.5 141.05555555555554,141.5 178.27777777777777,141.5 215.5,47.0 252.72222222222223,47.0 289.94444444444446,47.0 327.1666666666667,47.0 364.38888888888886,47.0" fill="none" stroke="#078577" stroke-width="3"/><polyline points="66.61111111111111,141.5 103.83333333333333,138.8 141.05555555555554,130.7 178.27777777777777,114.5 215.5,87.5 252.72222222222223,67.25 289.94444444444446,53.75 327.1666666666667,47.0 364.38888888888886,47.0" fill="none" stroke="#a87020" stroke-width="3" stroke-dasharray="7 3"/><polyline points="66.61111111111111,141.5 103.83333333333333,101.0 141.05555555555554,47.0 178.27777777777777,101.0 215.5,141.5 252.72222222222223,101.0 289.94444444444446,47.0 327.1666666666667,101.0 364.38888888888886,141.5" fill="none" stroke="#8055ba" stroke-width="3" stroke-dasharray="2 3"/><text x="42" y="159" text-anchor="end">0</text><text x="42" y="91.5" text-anchor="end">0.5</text><text x="42" y="24" text-anchor="end">1</text>
+</svg>
+<figcaption>
+Synthetic drift patterns · <span style="color:#078577">Sudden</span> ·
+<span style="color:#a87020">Gradual</span> · <span
+style="color:#8055ba">Recurring</span>
+</figcaption>
+<details>
+<summary>
+Chart data
+</summary>
+<table>
+<thead>
+<tr>
+<th scope="col">
+Time
+</th>
+<th scope="col">
+Sudden
+</th>
+<th scope="col">
+Gradual
+</th>
+<th scope="col">
+Recurring
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+0.1
+</td>
+<td>
+0.1
+</td>
+<td>
+0.1
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+0.1
+</td>
+<td>
+0.12
+</td>
+<td>
+0.4
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td>
+0.1
+</td>
+<td>
+0.18
+</td>
+<td>
+0.8
+</td>
+</tr>
+<tr>
+<th scope="row">
+3
+</th>
+<td>
+0.1
+</td>
+<td>
+0.3
+</td>
+<td>
+0.4
+</td>
+</tr>
+<tr>
+<th scope="row">
+4
+</th>
+<td>
+0.8
+</td>
+<td>
+0.5
+</td>
+<td>
+0.1
+</td>
+</tr>
+<tr>
+<th scope="row">
+5
+</th>
+<td>
+0.8
+</td>
+<td>
+0.65
+</td>
+<td>
+0.4
+</td>
+</tr>
+<tr>
+<th scope="row">
+6
+</th>
+<td>
+0.8
+</td>
+<td>
+0.75
+</td>
+<td>
+0.8
+</td>
+</tr>
+<tr>
+<th scope="row">
+7
+</th>
+<td>
+0.8
+</td>
+<td>
+0.8
+</td>
+<td>
+0.4
+</td>
+</tr>
+<tr>
+<th scope="row">
+8
+</th>
+<td>
+0.8
+</td>
+<td>
+0.8
+</td>
+<td>
+0.1
+</td>
+</tr>
+</tbody>
+</table>
+</details>
+</figure>
+<p>Illustrative changes in a statistical property over time.</p>
+<p>Unlike pure covariate shift, concept shift generally cannot be
+corrected using input importance weighting alone.</p>
+<figure class="ood-static">
+<svg viewBox="0 0 400 130" role="img" aria-label="The threshold moves from zero in training to one in deployment.">
+<text x="20" y="23">Training</text><text x="220" y="23">Deployment</text>
+<path d="M20 70H100 M220 70H340" stroke="#996420" stroke-width="8"/>
+<path d="M100 70H180 M340 70H380" stroke="#00806e" stroke-width="8"/>
+<path d="M100 45V87 M340 45V87" stroke="currentColor" stroke-dasharray="4 3"/>
+<text x="100" y="105" text-anchor="middle">x =
+0</text><text x="340" y="105" text-anchor="middle">x = 1</text>
+</svg>
+<figcaption>
+Synthetic concept shift. In both domains, x is uniform on [−2, 2]. The
+label is 1 at or above the marked threshold and 0 below it.
+</figcaption>
+</figure>
+</section>
+<section id="domain-shift" class="level2">
+<h2>10. Domain shift</h2>
+<p>A domain represents a particular data-generating environment.</p>
+<p>Examples include different cameras, hospitals, languages, geographic
+locations, document formats and physical acquisition systems.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒟</mi><mi>s</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="script">𝒳</mi><mi>s</mi></msub><mo>,</mo><msub><mi>P</mi><mi>s</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\mathcal D_s=(\mathcal X_s,P_s(X))
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒟</mi><mi>t</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="script">𝒳</mi><mi>t</mi></msub><mo>,</mo><msub><mi>P</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\mathcal D_t=(\mathcal X_t,P_t(X))
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+represents the source domain and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+represents the target domain.</p>
+<figure class="ood-example">
+<svg viewBox="0 0 240 130" role="img" aria-label="Street · daylight">
+<rect width="240" height="130" fill="#a9dbeb"/><path d="M0 86Q60 57 118 77T240 76V130H0Z" fill="#679153"/><path d="M98 62H142L218 130H22Z" fill="#43505c"/><path d="M120 73V124" stroke="#f8eabd" stroke-width="3" stroke-dasharray="8 8"/><path d="M103 93l5-12h24l5 12v13h-34z" fill="#935b49"/><path d="M106 102h6m16 0h6" stroke="#fff4b1" stroke-width="3"/>
+</svg>
+<figcaption>
+Illustration · Street · daylight
+</figcaption>
+</figure>
+<p>Source domain: sunny weather</p>
+<figure class="ood-example">
+<svg viewBox="0 0 240 130" role="img" aria-label="Street · rain">
+<rect width="240" height="130" fill="#bbc6cc"/><path d="M0 86Q60 57 118 77T240 76V130H0Z" fill="#dcdfe2"/><path d="M98 62H142L218 130H22Z" fill="#43505c"/><path d="M120 73V124" stroke="#f8eabd" stroke-width="3" stroke-dasharray="8 8"/><path d="M103 93l5-12h24l5 12v13h-34z" fill="#935b49"/><path d="M106 102h6m16 0h6" stroke="#fff4b1" stroke-width="3"/><g stroke="white" opacity=".65"><path d="M8 8l4 11"/><path d="M8 32l4 11"/><path d="M8 56l4 11"/><path d="M8 80l4 11"/><path d="M8 104l4 11"/><path d="M25 9l4 11"/><path d="M25 33l4 11"/><path d="M25 57l4 11"/><path d="M25 81l4 11"/><path d="M25 105l4 11"/><path d="M42 10l4 11"/><path d="M42 34l4 11"/><path d="M42 58l4 11"/><path d="M42 82l4 11"/><path d="M42 106l4 11"/><path d="M59 11l4 11"/><path d="M59 35l4 11"/><path d="M59 59l4 11"/><path d="M59 83l4 11"/><path d="M59 107l4 11"/><path d="M76 12l4 11"/><path d="M76 36l4 11"/><path d="M76 60l4 11"/><path d="M76 84l4 11"/><path d="M76 108l4 11"/><path d="M93 13l4 11"/><path d="M93 37l4 11"/><path d="M93 61l4 11"/><path d="M93 85l4 11"/><path d="M93 109l4 11"/><path d="M110 14l4 11"/><path d="M110 38l4 11"/><path d="M110 62l4 11"/><path d="M110 86l4 11"/><path d="M110 110l4 11"/><path d="M127 15l4 11"/><path d="M127 39l4 11"/><path d="M127 63l4 11"/><path d="M127 87l4 11"/><path d="M127 111l4 11"/><path d="M144 0l4 11"/><path d="M144 24l4 11"/><path d="M144 48l4 11"/><path d="M144 72l4 11"/><path d="M144 96l4 11"/><path d="M161 1l4 11"/><path d="M161 25l4 11"/><path d="M161 49l4 11"/><path d="M161 73l4 11"/><path d="M161 97l4 11"/><path d="M178 2l4 11"/><path d="M178 26l4 11"/><path d="M178 50l4 11"/><path d="M178 74l4 11"/><path d="M178 98l4 11"/><path d="M195 3l4 11"/><path d="M195 27l4 11"/><path d="M195 51l4 11"/><path d="M195 75l4 11"/><path d="M195 99l4 11"/><path d="M212 4l4 11"/><path d="M212 28l4 11"/><path d="M212 52l4 11"/><path d="M212 76l4 11"/><path d="M212 100l4 11"/><path d="M229 5l4 11"/><path d="M229 29l4 11"/><path d="M229 53l4 11"/><path d="M229 77l4 11"/><path d="M229 101l4 11"/></g>
+</svg>
+<figcaption>
+Illustration · Street · rain
+</figcaption>
+</figure>
+<p>Target domain: rainy weather</p>
+<figure class="ood-example">
+<svg viewBox="0 0 240 130" role="img" aria-label="Street · fog">
+<rect width="240" height="130" fill="#bbc6cc"/><path d="M0 86Q60 57 118 77T240 76V130H0Z" fill="#dcdfe2"/><path d="M98 62H142L218 130H22Z" fill="#43505c"/><path d="M120 73V124" stroke="#f8eabd" stroke-width="3" stroke-dasharray="8 8"/><path d="M103 93l5-12h24l5 12v13h-34z" fill="#935b49"/><path d="M106 102h6m16 0h6" stroke="#fff4b1" stroke-width="3"/><path d="M0 50H240M0 70H240M0 89H240" stroke="white" opacity=".55" stroke-width="10"/>
+</svg>
+<figcaption>
+Illustration · Street · fog
+</figcaption>
+</figure>
+<p>Target domain: fog</p>
+<figure class="ood-example">
+<svg viewBox="0 0 240 130" role="img" aria-label="Street · night">
+<rect width="240" height="130" fill="#192549"/><path d="M0 86Q60 57 118 77T240 76V130H0Z" fill="#263a37"/><path d="M98 62H142L218 130H22Z" fill="#43505c"/><path d="M120 73V124" stroke="#f8eabd" stroke-width="3" stroke-dasharray="8 8"/><path d="M103 93l5-12h24l5 12v13h-34z" fill="#935b49"/><path d="M106 102h6m16 0h6" stroke="#fff4b1" stroke-width="3"/>
+</svg>
+<figcaption>
+Illustration · Street · night
+</figcaption>
+</figure>
+<p>Target domain: nighttime</p>
+<p>A self-driving perception model trained only in sunny weather may
+experience a substantial performance reduction in rain, fog or
+darkness.</p>
+</section>
+<section id="interactive-distribution-shift-simulator" class="level2">
+<h2>11. Interactive distribution shift simulator</h2>
+<p>Consider two one-dimensional Gaussian distributions:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P=\mathcal N(0,1)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+Q=\mathcal N(\mu,\sigma^2)
+</annotation></semantics></math></p>
+<p>By changing the mean and standard deviation of the target
+distribution, we can simulate different degrees of distribution
+shift.</p>
+<div data-ood-widget="gaussian">
+
+</div>
+<p>Overlap is numerically approximated over the displayed interval.
+Distribution divergence does not directly determine model accuracy.</p>
+</section>
+<section id="measuring-distribution-shift" class="level2">
+<h2>12. Measuring distribution shift</h2>
+<p>Several mathematical techniques can quantify the difference between
+probability distributions.</p>
+<section id="kullbackleibler-divergence" class="level3">
+<h3>12.1 Kullback–Leibler divergence</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>D</mi><mtext mathvariant="normal">KL</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo>∫</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mi>d</mi><mi>x</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+D_{\text{KL}}(P\|Q)=
+\int p(x)\log\frac{p(x)}{q(x)}dx
+}
+</annotation></semantics></math></p>
+<p>KL divergence measures the discrepancy between two distributions. It
+is asymmetric and is not a mathematical distance metric.</p>
+<p>For Gaussian distributions:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>,</mo><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P=\mathcal N(\mu_1,\sigma_1^2)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mn>2</mn></msub><mo>,</mo><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+Q=\mathcal N(\mu_2,\sigma_2^2)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mtext mathvariant="normal">KL</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mfrac><msub><mi>σ</mi><mn>2</mn></msub><msub><mi>σ</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac><mrow><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mn>2</mn></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></mrow></mfrac><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">
+D_{\text{KL}}(P\|Q)=
+\log\frac{\sigma_2}{\sigma_1}
++
+\frac{\sigma_1^2+(\mu_1-\mu_2)^2}
+{2\sigma_2^2}
+-\frac12
+</annotation></semantics></math></p>
+</section>
+<section id="jensenshannon-divergence" class="level3">
+<h3>12.2 Jensen–Shannon divergence</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>+</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+M=\frac12(P+Q)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>D</mi><mtext mathvariant="normal">JS</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>D</mi><mtext mathvariant="normal">KL</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>M</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>D</mi><mtext mathvariant="normal">KL</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">∥</mo><mi>M</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+D_{\text{JS}}(P,Q)=
+\frac12D_{\text{KL}}(P\|M)+
+\frac12D_{\text{KL}}(Q\|M)
+}
+</annotation></semantics></math></p>
+<p>Unlike KL divergence, Jensen–Shannon divergence is symmetric and
+bounded.</p>
+</section>
+<section id="wasserstein-distance" class="level3">
+<h3>12.3 Wasserstein distance</h3>
+<p>Wasserstein distance measures the minimum transportation cost
+required to transform one distribution into another.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>W</mi><mi>p</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><munder><mi mathvariant="normal">inf</mi><mrow><mi>γ</mi><mo>∈</mo><mi mathvariant="normal">Π</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mrow></munder><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>∼</mo><mi>γ</mi></mrow></msub><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="postfix">∥</mo><mi>x</mi><mo>−</mo><mi>y</mi><msup><mo stretchy="false" form="postfix">∥</mo><mi>p</mi></msup><mo stretchy="false" form="postfix">]</mo><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>p</mi></mrow></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+W_p(P,Q)=
+\left(
+\inf_{\gamma\in\Pi(P,Q)}
+\mathbb E_{(x,y)\sim\gamma}
+[\|x-y\|^p]
+\right)^{1/p}
+}
+</annotation></semantics></math></p>
+</section>
+<section id="maximum-mean-discrepancy-mmd" class="level3">
+<h3>12.4 Maximum Mean Discrepancy (MMD)</h3>
+<p>MMD measures the difference between distributions in a reproducing
+kernel Hilbert space.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mrow><mi mathvariant="normal">MMD</mi><mo>&#8289;</mo></mrow><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mrow><mo stretchy="true" form="prefix">∥</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>P</mi></msub><mo stretchy="false" form="prefix">[</mo><mi>ϕ</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>−</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>Q</mi></msub><mo stretchy="false" form="prefix">[</mo><mi>ϕ</mi><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo stretchy="true" form="postfix">∥</mo></mrow><mi mathvariant="script">ℋ</mi><mn>2</mn></msubsup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\operatorname{MMD}^2(P,Q)=
+\left\|
+\mathbb E_P[\phi(X)]-
+\mathbb E_Q[\phi(Y)]
+\right\|_{\mathcal H}^2
+}
+</annotation></semantics></math></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Main characteristic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KL divergence</td>
+<td>Asymmetric distribution discrepancy</td>
+</tr>
+<tr>
+<td>Jensen–Shannon divergence</td>
+<td>Symmetric and bounded</td>
+</tr>
+<tr>
+<td>Wasserstein distance</td>
+<td>Geometry-aware transportation cost</td>
+</tr>
+<tr>
+<td>MMD</td>
+<td>Kernel-based distribution comparison</td>
+</tr>
+<tr>
+<td>Total variation</td>
+<td>Maximum probability discrepancy</td>
+</tr>
+<tr>
+<td>Population Stability Index</td>
+<td>Binned feature-distribution monitoring</td>
+</tr>
+<tr>
+<td>Fréchet distance</td>
+<td>Gaussian feature-distribution comparison</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="distribution-shift-and-theoretical-risk-bounds"
+class="level2">
+<h2>13. Distribution shift and theoretical risk bounds</h2>
+<p>For a fixed loss bounded between zero and one:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+0\leq\mathcal L(f(x),y)\leq1
+</annotation></semantics></math></p>
+<p>The difference between expected risks satisfies:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>R</mi><mi>Q</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>R</mi><mi>P</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo><mo>≤</mo><msub><mi>D</mi><mtext mathvariant="normal">TV</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+|R_Q(f)-R_P(f)|
+\leq
+D_{\text{TV}}(P,Q)
+}
+</annotation></semantics></math></p>
+<p>Using Pinsker’s inequality:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mtext mathvariant="normal">TV</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><msqrt><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>D</mi><mtext mathvariant="normal">KL</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mrow></msqrt></mrow><annotation encoding="application/x-tex">
+D_{\text{TV}}(P,Q)
+\leq
+\sqrt{\frac12D_{\text{KL}}(P\|Q)}
+</annotation></semantics></math></p>
+<p>Consequently:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>R</mi><mi>Q</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>R</mi><mi>P</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo><mo>≤</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><msqrt><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>D</mi><mtext mathvariant="normal">KL</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mrow></msqrt><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+|R_Q(f)-R_P(f)|
+\leq
+\min\left(
+1,\sqrt{\frac12D_{\text{KL}}(P\|Q)}
+\right)
+</annotation></semantics></math></p>
+<p>These bounds apply to the joint distributions and require the stated
+bounded-loss assumptions.</p>
+<p>They demonstrate why large distribution discrepancies can make
+reliable generalization more difficult.</p>
+</section>
+<section id="spurious-correlations-and-shortcut-learning"
+class="level2">
+<h2>14. Spurious correlations and shortcut learning</h2>
+<p>One of the main causes of poor OOD generalization is <strong>shortcut
+learning</strong>.</p>
+<p>A model learns an easily accessible statistical correlation instead
+of the fundamental relationship required to solve the task.</p>
+<p>For example, suppose most wolf images in the training dataset contain
+snow, while most dog images contain grass.</p>
+<figure class="ood-example">
+<svg viewBox="0 0 240 130" role="img" aria-label="Wolf · snow">
+<rect width="240" height="130" fill="#a9dbeb"/><path d="M0 86Q60 57 118 77T240 76V130H0Z" fill="#e8f1f5"/><path d="M83 47 69 20 101 35 M137 35 169 20 151 52" fill="#a8a6a2" stroke="#42342e" stroke-width="3"/><ellipse cx="120" cy="65" rx="37" ry="33" fill="#a8a6a2" stroke="#42342e" stroke-width="2"/><ellipse cx="120" cy="79" rx="23" ry="14" fill="#eadaca"/><path d="M114 72h12l-6 7z" fill="#322922"/><circle cx="105" cy="58" r="3" fill="#322922"/><circle cx="135" cy="58" r="3" fill="#322922"/><g stroke="white" opacity=".65"><path d="M8 8l1 1"/><path d="M8 32l1 1"/><path d="M8 56l1 1"/><path d="M8 80l1 1"/><path d="M8 104l1 1"/><path d="M25 9l1 1"/><path d="M25 33l1 1"/><path d="M25 57l1 1"/><path d="M25 81l1 1"/><path d="M25 105l1 1"/><path d="M42 10l1 1"/><path d="M42 34l1 1"/><path d="M42 58l1 1"/><path d="M42 82l1 1"/><path d="M42 106l1 1"/><path d="M59 11l1 1"/><path d="M59 35l1 1"/><path d="M59 59l1 1"/><path d="M59 83l1 1"/><path d="M59 107l1 1"/><path d="M76 12l1 1"/><path d="M76 36l1 1"/><path d="M76 60l1 1"/><path d="M76 84l1 1"/><path d="M76 108l1 1"/><path d="M93 13l1 1"/><path d="M93 37l1 1"/><path d="M93 61l1 1"/><path d="M93 85l1 1"/><path d="M93 109l1 1"/><path d="M110 14l1 1"/><path d="M110 38l1 1"/><path d="M110 62l1 1"/><path d="M110 86l1 1"/><path d="M110 110l1 1"/><path d="M127 15l1 1"/><path d="M127 39l1 1"/><path d="M127 63l1 1"/><path d="M127 87l1 1"/><path d="M127 111l1 1"/><path d="M144 0l1 1"/><path d="M144 24l1 1"/><path d="M144 48l1 1"/><path d="M144 72l1 1"/><path d="M144 96l1 1"/><path d="M161 1l1 1"/><path d="M161 25l1 1"/><path d="M161 49l1 1"/><path d="M161 73l1 1"/><path d="M161 97l1 1"/><path d="M178 2l1 1"/><path d="M178 26l1 1"/><path d="M178 50l1 1"/><path d="M178 74l1 1"/><path d="M178 98l1 1"/><path d="M195 3l1 1"/><path d="M195 27l1 1"/><path d="M195 51l1 1"/><path d="M195 75l1 1"/><path d="M195 99l1 1"/><path d="M212 4l1 1"/><path d="M212 28l1 1"/><path d="M212 52l1 1"/><path d="M212 76l1 1"/><path d="M212 100l1 1"/><path d="M229 5l1 1"/><path d="M229 29l1 1"/><path d="M229 53l1 1"/><path d="M229 77l1 1"/><path d="M229 101l1 1"/></g>
+</svg>
+<figcaption>
+Illustration · Wolf · snow
+</figcaption>
+</figure>
+<p>Training: wolf with snow</p>
+<figure class="ood-example">
+<svg viewBox="0 0 240 130" role="img" aria-label="Dog · daylight">
+<rect width="240" height="130" fill="#a9dbeb"/><path d="M0 86Q60 57 118 77T240 76V130H0Z" fill="#679153"/><path d="M93 37Q64 27 69 73Q74 88 87 70 M150 36Q175 28 171 72Q161 86 149 64" fill="#d79d49" stroke="#42342e" stroke-width="3"/><ellipse cx="120" cy="65" rx="37" ry="33" fill="#d79d49" stroke="#42342e" stroke-width="2"/><ellipse cx="120" cy="79" rx="23" ry="14" fill="#eadaca"/><path d="M114 72h12l-6 7z" fill="#322922"/><circle cx="105" cy="58" r="3" fill="#322922"/><circle cx="135" cy="58" r="3" fill="#322922"/>
+</svg>
+<figcaption>
+Illustration · Dog · daylight
+</figcaption>
+</figure>
+<p>Training: dog with grass</p>
+<figure class="ood-example">
+<svg viewBox="0 0 240 130" role="img" aria-label="Dog · snow">
+<rect width="240" height="130" fill="#a9dbeb"/><path d="M0 86Q60 57 118 77T240 76V130H0Z" fill="#e8f1f5"/><path d="M93 37Q64 27 69 73Q74 88 87 70 M150 36Q175 28 171 72Q161 86 149 64" fill="#d79d49" stroke="#42342e" stroke-width="3"/><ellipse cx="120" cy="65" rx="37" ry="33" fill="#d79d49" stroke="#42342e" stroke-width="2"/><ellipse cx="120" cy="79" rx="23" ry="14" fill="#eadaca"/><path d="M114 72h12l-6 7z" fill="#322922"/><circle cx="105" cy="58" r="3" fill="#322922"/><circle cx="135" cy="58" r="3" fill="#322922"/><g stroke="white" opacity=".65"><path d="M8 8l1 1"/><path d="M8 32l1 1"/><path d="M8 56l1 1"/><path d="M8 80l1 1"/><path d="M8 104l1 1"/><path d="M25 9l1 1"/><path d="M25 33l1 1"/><path d="M25 57l1 1"/><path d="M25 81l1 1"/><path d="M25 105l1 1"/><path d="M42 10l1 1"/><path d="M42 34l1 1"/><path d="M42 58l1 1"/><path d="M42 82l1 1"/><path d="M42 106l1 1"/><path d="M59 11l1 1"/><path d="M59 35l1 1"/><path d="M59 59l1 1"/><path d="M59 83l1 1"/><path d="M59 107l1 1"/><path d="M76 12l1 1"/><path d="M76 36l1 1"/><path d="M76 60l1 1"/><path d="M76 84l1 1"/><path d="M76 108l1 1"/><path d="M93 13l1 1"/><path d="M93 37l1 1"/><path d="M93 61l1 1"/><path d="M93 85l1 1"/><path d="M93 109l1 1"/><path d="M110 14l1 1"/><path d="M110 38l1 1"/><path d="M110 62l1 1"/><path d="M110 86l1 1"/><path d="M110 110l1 1"/><path d="M127 15l1 1"/><path d="M127 39l1 1"/><path d="M127 63l1 1"/><path d="M127 87l1 1"/><path d="M127 111l1 1"/><path d="M144 0l1 1"/><path d="M144 24l1 1"/><path d="M144 48l1 1"/><path d="M144 72l1 1"/><path d="M144 96l1 1"/><path d="M161 1l1 1"/><path d="M161 25l1 1"/><path d="M161 49l1 1"/><path d="M161 73l1 1"/><path d="M161 97l1 1"/><path d="M178 2l1 1"/><path d="M178 26l1 1"/><path d="M178 50l1 1"/><path d="M178 74l1 1"/><path d="M178 98l1 1"/><path d="M195 3l1 1"/><path d="M195 27l1 1"/><path d="M195 51l1 1"/><path d="M195 75l1 1"/><path d="M195 99l1 1"/><path d="M212 4l1 1"/><path d="M212 28l1 1"/><path d="M212 52l1 1"/><path d="M212 76l1 1"/><path d="M212 100l1 1"/><path d="M229 5l1 1"/><path d="M229 29l1 1"/><path d="M229 53l1 1"/><path d="M229 77l1 1"/><path d="M229 101l1 1"/></g>
+</svg>
+<figcaption>
+Illustration · Dog · snow
+</figcaption>
+</figure>
+<p>OOD: dog with snow</p>
+<figure class="ood-example">
+<svg viewBox="0 0 240 130" role="img" aria-label="Wolf · daylight">
+<rect width="240" height="130" fill="#a9dbeb"/><path d="M0 86Q60 57 118 77T240 76V130H0Z" fill="#679153"/><path d="M83 47 69 20 101 35 M137 35 169 20 151 52" fill="#a8a6a2" stroke="#42342e" stroke-width="3"/><ellipse cx="120" cy="65" rx="37" ry="33" fill="#a8a6a2" stroke="#42342e" stroke-width="2"/><ellipse cx="120" cy="79" rx="23" ry="14" fill="#eadaca"/><path d="M114 72h12l-6 7z" fill="#322922"/><circle cx="105" cy="58" r="3" fill="#322922"/><circle cx="135" cy="58" r="3" fill="#322922"/>
+</svg>
+<figcaption>
+Illustration · Wolf · daylight
+</figcaption>
+</figure>
+<p>OOD: wolf with grass</p>
+<p>The model may incorrectly learn:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Snow</mtext><mo>⇒</mo><mtext mathvariant="normal">Wolf</mtext></mrow><annotation encoding="application/x-tex">
+\text{Snow}\Rightarrow\text{Wolf}
+</annotation></semantics></math></p>
+<p>instead of learning the actual anatomical features distinguishing
+wolves from dogs.</p>
+<figure class="ood-static">
+<svg role="img" aria-label="Stable anatomy and background shortcuts can lead to different outcomes" viewBox="0 0 340 200" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect x="95" y="5" width="150" height="30" rx="5" stroke="#64748b" fill="#64748b" fill-opacity=".08" /><text x="170" y="24" font-size="11" text-anchor="middle" fill="currentColor">Input
+image</text><path d="M170 35 V48 H82 V60 M170 48 H258 V60" stroke="currentColor" stroke-opacity=".5" fill="none" /><rect x="5" y="60" width="155" height="45" rx="5" stroke="#0d9488" fill="#0d9488" fill-opacity=".08" /><text x="82" y="78" text-anchor="middle" font-size="11" font-weight="bold" fill="#0d9488">Stable
+features</text><text x="82" y="93" text-anchor="middle" font-size="10" fill="currentColor">Shape,
+anatomy</text><rect x="180" y="60" width="155" height="45" rx="5" stroke="#d97706" fill="#d97706" fill-opacity=".08" /><text x="257" y="78" text-anchor="middle" font-size="11" font-weight="bold" fill="#d97706">Spurious
+features</text><text x="257" y="93" text-anchor="middle" font-size="10" fill="currentColor">Snow,
+background</text><path d="M82 105 V128 M257 105 V128" stroke="currentColor" stroke-opacity=".5" /><rect x="5" y="128" width="155" height="40" rx="5" stroke="#0d9488" fill="#0d9488" fill-opacity=".1" /><rect x="180" y="128" width="155" height="40" rx="5" stroke="#d97706" fill="#d97706" fill-opacity=".1" /><text x="82" y="145" text-anchor="middle" font-size="10" fill="currentColor">Potentially
+robust</text><text x="82" y="158" text-anchor="middle" font-size="10" fill="currentColor">prediction</text><text x="257" y="145" text-anchor="middle" font-size="10" fill="currentColor">Potential
+OOD</text><text x="257" y="158" text-anchor="middle" font-size="10" fill="currentColor">failure</text>
+</svg>
+</figure>
+</section>
+<section id="interactive-shortcut-learning-simulator" class="level2">
+<h2>15. Interactive shortcut learning simulator</h2>
+<p>Suppose a model uses two features:</p>
+<ul>
+<li>A stable feature that predicts the correct label with 85%
+probability.</li>
+<li>A spurious feature whose correlation with the label changes across
+environments.</li>
+</ul>
+<div data-ood-widget="shortcut">
+
+</div>
+<p>This toy model assumes probabilistic selection between two
+predictors. It is not a general formula for neural network accuracy.</p>
+<p>The simulator demonstrates why a model with higher training accuracy
+can be less reliable in new environments.</p>
+</section>
+<section id="causal-features" class="level2">
+<h2>16. Causal features</h2>
+<p>A causal mechanism can stay stable when background variables or
+sampling procedures change. For example, anatomy remains useful when the
+background behind a dog changes. A feature that predicts well across
+several environments is a candidate for stability. Observational
+invariance alone does not establish causality, and an intervention can
+change the mechanism itself.</p>
+</section>
+<section id="multiple-training-environments" class="level2">
+<h2>17. Multiple training environments</h2>
+<p>Index environments by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
+and define
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>e</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><msub><mi>P</mi><mi>e</mi></msub></msub><mo stretchy="false" form="prefix">[</mo><mi>ℓ</mi><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">R_e(f)=\mathbb E_{P_e}[\ell(f(X),Y)]</annotation></semantics></math>.
+Differences across environments help distinguish stable relationships
+from correlations tied to one collection process. If each environment
+has the same shortcut, environment labels alone provide little evidence
+against it.</p>
+</section>
+<section id="empirical-risk-minimization-erm" class="level2">
+<h2>18. Empirical risk minimization (ERM)</h2>
+<p><span class="math display">$$
+\hat f_{\rm ERM}\in\arg\min_f\frac{1}{N}\sum_{i=1}^{N}\ell(f(x_i),y_i).
+$$</span></p>
+<p>Pooled ERM weights each observation equally. A domain with more
+observations can dominate pooled loss even while the model fails on a
+smaller domain. Report ERM with the same model selection budget and
+splits used for other methods.</p>
+</section>
+<section id="distributionally-robust-optimization-dro" class="level2">
+<h2>19. Distributionally robust optimization (DRO)</h2>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">min</mi><mi>f</mi></munder><mspace width="0.222em"></mspace><munder><mi mathvariant="normal">sup</mi><mrow><mi>Q</mi><mo>∈</mo><mi mathvariant="script">𝒰</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo></mrow></munder><msub><mi mathvariant="double-struck">𝔼</mi><mi>Q</mi></msub><mo stretchy="false" form="prefix">[</mo><mi>ℓ</mi><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\min_f\ \sup_{Q\in\mathcal U(P)}\mathbb E_Q[\ell(f(X),Y)].
+</annotation></semantics></math></p>
+<p>The uncertainty set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒰</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal U(P)</annotation></semantics></math>
+specifies the distributions covered by the robust objective. Group DRO
+over mixtures of observed groups reduces the inner supremum to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mi>e</mi></msub><msub><mi>R</mi><mi>e</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\max_e R_e(f)</annotation></semantics></math>.
+Its protection depends on how well those groups represent deployment
+shifts. Small groups also yield noisy empirical risks and can require
+stronger regularization.</p>
+</section>
+<section id="invariant-risk-minimization-irm" class="level2">
+<h2>20. Invariant risk minimization (IRM)</h2>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">min</mi><mrow><mi mathvariant="normal">Φ</mi><mo>,</mo><mi>w</mi></mrow></munder><munder><mo>∑</mo><mi>e</mi></munder><msub><mi>R</mi><mi>e</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>∘</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="postfix">)</mo><mspace width="1.0em"></mspace><mtext mathvariant="normal">subject to</mtext><mspace width="1.0em"></mspace><mi>w</mi><mo>∈</mo><munder><mo>⋂</mo><mi>e</mi></munder><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mover><mi>w</mi><mo accent="true">‾</mo></mover></munder><msub><mi>R</mi><mi>e</mi></msub><mo stretchy="false" form="prefix">(</mo><mover><mi>w</mi><mo accent="true">‾</mo></mover><mo>∘</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\min_{\Phi,w}\sum_e R_e(w\circ\Phi)
+\quad\text{subject to}\quad
+w\in\bigcap_e\arg\min_{\bar w}R_e(\bar w\circ\Phi).
+</annotation></semantics></math></p>
+<p>IRM seeks a representation with a shared optimal prediction rule
+across training environments. Practical implementations replace the
+constraint with a penalty. A finite collection of environments may admit
+several invariant predictors, and training invariance alone offers no
+general guarantee under a new mechanism.</p>
+</section>
+<section id="domain-adversarial-neural-networks-dann" class="level2">
+<h2>21. Domain-adversarial neural networks (DANN)</h2>
+<p>Use a feature encoder, task classifier, and domain classifier. The
+domain classifier minimizes its domain classification loss. A gradient
+reversal layer encourages the encoder to increase that loss while the
+encoder still minimizes the source task loss. In unsupervised domain
+adaptation, the domain classifier sees labeled source and unlabeled
+target inputs with their domain identifiers. Marginal alignment can harm
+prediction when it aligns different classes or label priors differ.</p>
+</section>
+<section id="comparing-erm-dro-irm-and-dann" class="level2">
+<h2>22. Comparing ERM, DRO, IRM, and DANN</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Method</th>
+<th>Training signal</th>
+<th>Objective</th>
+<th>Key limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ERM</td>
+<td>Labeled observations</td>
+<td>Mean observed loss</td>
+<td>Large domains may dominate</td>
+</tr>
+<tr>
+<td>Group DRO</td>
+<td>Labeled groups</td>
+<td>Largest observed group risk</td>
+<td>Group definitions and estimates matter</td>
+</tr>
+<tr>
+<td>IRM</td>
+<td>Several labeled environments</td>
+<td>Shared optimal classifier</td>
+<td>Environment variation must be informative</td>
+</tr>
+<tr>
+<td>DANN</td>
+<td>Source labels and domain identifiers, with target inputs in the
+adaptation setup</td>
+<td>Task prediction with adversarial alignment</td>
+<td>Domain alignment can hide class mismatch</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="domain-adaptation-versus-domain-generalization"
+class="level2">
+<h2>23. Domain adaptation versus domain generalization</h2>
+<p>Domain adaptation uses information from a specified target during
+training or adaptation. Domain generalization holds deployment domains
+out of development. State whether target inputs, labels, or aggregate
+statistics were available. Tuning on labels from the final test target
+turns it into a validation target.</p>
+</section>
+<section id="data-augmentation-and-domain-randomization" class="level2">
+<h2>24. Data augmentation and domain randomization</h2>
+<p>Simulate plausible variation in lighting, compression, blur,
+background, or sensor geometry. Use transformations compatible with the
+task and transform spatial annotations alongside images. Randomization
+helps when it broadens relevant support and preserves task evidence.</p>
+</section>
+<section id="invariance-and-equivariance" class="level2">
+<h2>25. Invariance and equivariance</h2>
+<p>For a transformation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>,
+invariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(gx)=f(x)</annotation></semantics></math>.
+Equivariance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>ρ</mi><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(gx)=\rho(g)f(x)</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\rho(g)</annotation></semantics></math>
+describes how to transform the output. A dog class can stay the same
+under translation. A bounding box should translate with the image.</p>
+</section>
+<section id="support-and-identifiability" class="level2">
+<h2>26. Support and identifiability</h2>
+<p>If a target region has positive probability but no source coverage,
+source samples cannot identify behavior there without extra assumptions.
+For importance weighting, require
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mi>X</mi></msub><mo>≪</mo><msub><mi>P</mi><mi>X</mi></msub></mrow><annotation encoding="application/x-tex">Q_X\ll P_X</annotation></semantics></math>.
+Exceptionally large density ratios signal weak support and high
+estimation variance even when absolute continuity holds.</p>
+</section>
+<section id="synthetic-python-example-a-shortcut-reverses"
+class="level2">
+<h2>27. Synthetic Python example: a shortcut reverses</h2>
+<p>This model selects a stable predictor or a shortcut at random. The
+expected accuracies are analytic.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mixture_accuracy(reliance, shortcut_accuracy, stable<span class="op">=</span><span class="fl">0.85</span>):</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (<span class="dv">1</span> <span class="op">-</span> reliance) <span class="op">*</span> stable <span class="op">+</span> reliance <span class="op">*</span> shortcut_accuracy</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> reliance <span class="kw">in</span> (<span class="fl">0.0</span>, <span class="fl">0.5</span>, <span class="fl">1.0</span>):</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    train <span class="op">=</span> mixture_accuracy(reliance, <span class="fl">0.98</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    target <span class="op">=</span> mixture_accuracy(reliance, <span class="fl">0.30</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>reliance<span class="sc">:.1f}</span><span class="ss">  train=</span><span class="sc">{</span>train<span class="sc">:.3f}</span><span class="ss">  target=</span><span class="sc">{</span>target<span class="sc">:.3f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+</section>
+<section id="ood-detection" class="level2">
+<h2>28. OOD detection</h2>
+<p>OOD detection estimates whether an input lies outside an operational
+reference distribution. OOD generalization concerns performance under
+shift. A detector can send flagged cases for review, while robustness
+measures how well predictions hold across specified targets. Evaluate
+detection with AUROC, AUPRC, or a threshold chosen for an explicit
+false-alarm budget.</p>
+</section>
+<section id="predictive-uncertainty-and-entropy" class="level2">
+<h2>29. Predictive uncertainty and entropy</h2>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false" form="prefix">[</mo><mi>p</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>−</mi><munder><mo>∑</mo><mrow><mi>k</mi><mo>:</mo><msub><mi>p</mi><mi>k</mi></msub><mo>&gt;</mo><mn>0</mn></mrow></munder><msub><mi>p</mi><mi>k</mi></msub><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><msub><mi>p</mi><mi>k</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+H[p]=-\sum_{k:p_k&gt;0}p_k\log_2 p_k.
+</annotation></semantics></math></p>
+<p>Entropy is zero for a point mass and reaches
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mi>K</mi></mrow><annotation encoding="application/x-tex">\log_2 K</annotation></semantics></math>
+bits at the uniform distribution over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+classes. It measures uncertainty in the model’s reported distribution. A
+model can assign low entropy to an incorrect prediction on shifted
+inputs.</p>
+<div data-ood-widget="entropy">
+
+</div>
+</section>
+<section id="calibration-and-selective-prediction" class="level2">
+<h2>30. Calibration and selective prediction</h2>
+<p>For top-label calibration, predictions with confidence near 0.8
+should be correct about 80% of the time on the evaluation population.
+Compare reliability curves by domain. A selective predictor can abstain
+below a threshold. Report coverage and risk together because risk alone
+can look better simply by declining more cases.</p>
+</section>
+<section id="evaluate-by-environment" class="level2">
+<h2>31. Evaluate by environment</h2>
+<p>Keep groups with shared observations together, such as frames from
+one video or records from one person. Reserve entire deployment-like
+environments where possible. Record whether the held-out axis is time,
+geography, device, acquisition workflow, or another factor. A random
+split within a single environment answers a different evaluation
+question.</p>
+</section>
+<section id="leave-one-domain-out" class="level2">
+<h2>32. Leave-one-domain-out</h2>
+<p>In each outer fold, hold one domain out as the test set. Tune on the
+remaining domains using only their data, ideally with a domain-aware
+inner validation split. Retrain on the outer training domains after
+choosing settings and evaluate once on the held-out domain. Report every
+fold as well as mean and worst-domain scores.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> domain_folds(rows, domain_of):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    domains <span class="op">=</span> <span class="bu">sorted</span>({domain_of(row) <span class="cf">for</span> row <span class="kw">in</span> rows})</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> held_out <span class="kw">in</span> domains:</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        train <span class="op">=</span> [row <span class="cf">for</span> row <span class="kw">in</span> rows <span class="cf">if</span> domain_of(row) <span class="op">!=</span> held_out]</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        test <span class="op">=</span> [row <span class="cf">for</span> row <span class="kw">in</span> rows <span class="cf">if</span> domain_of(row) <span class="op">==</span> held_out]</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">yield</span> held_out, train, test</span></code></pre></div>
+</section>
+<section id="ood-performance-metrics" class="level2">
+<h2>33. OOD performance metrics</h2>
+<p>Macro-averaging gives every target domain equal weight.
+Micro-averaging gives every observation equal weight. Worst-domain
+accuracy reveals failure hidden by an average and may be unstable for
+small domains. Show denominators or uncertainty intervals alongside
+domain estimates.</p>
+<div data-ood-widget="performance">
+
+</div>
+</section>
+<section id="synthetic-worked-comparison" class="level2">
+<h2>34. Synthetic worked comparison</h2>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align: right;">ID accuracy</th>
+<th style="text-align: right;">Target A</th>
+<th style="text-align: right;">Target B</th>
+<th style="text-align: right;">Target C</th>
+<th style="text-align: right;">Target mean</th>
+<th style="text-align: right;">Worst target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">96%</td>
+<td style="text-align: right;">89%</td>
+<td style="text-align: right;">56%</td>
+<td style="text-align: right;">73%</td>
+<td style="text-align: right;">72.7%</td>
+<td style="text-align: right;">56%</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">92%</td>
+<td style="text-align: right;">84%</td>
+<td style="text-align: right;">72%</td>
+<td style="text-align: right;">78%</td>
+<td style="text-align: right;">78.0%</td>
+<td style="text-align: right;">72%</td>
+</tr>
+</tbody>
+</table>
+<p>These invented scores illustrate the difference between selecting by
+in-distribution accuracy and selecting by the target metric. Compare
+both models using independent held-out domains.</p>
+</section>
+<section id="benchmarks-and-real-world-shifts" class="level2">
+<h2>35. Benchmarks and real-world shifts</h2>
+<p>WILDS provides datasets for evaluating shifts such as geography,
+camera traps, hospitals, and time. Record the dataset split, training
+access, and metric when reporting results. A separate set of
+environmental tests is needed for a new deployment with different
+failure costs. <a
+href="https://proceedings.mlr.press/v139/koh21a.html">Koh et al.,
+WILDS</a></p>
+</section>
+<section id="ood-generalization-for-language-models" class="level2">
+<h2>36. OOD generalization for language models</h2>
+<p>Domain shifts can change vocabulary, languages, instructions,
+document formats, and answer conventions. Build evaluation slices around
+the changes that matter, such as long tables or a terminology update.
+Measure format compliance and evidence quality alongside answer
+correctness. Protect test questions from fine-tuning and prompt
+selection.</p>
+</section>
+<section id="retrieval-augmented-generation-rag" class="level2">
+<h2>37. Retrieval-augmented generation (RAG)</h2>
+<p>Retrieval supplies evidence from an external corpus. A shift may
+affect the query distribution, the indexed documents, or the generator’s
+ability to use retrieved passages. Evaluate retrieval recall, citation
+support, answer accuracy, and abstention on questions for which the
+evidence is absent. <a
+href="https://proceedings.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html">Lewis
+et al., RAG</a></p>
+</section>
+<section id="max-studio-worked-example" class="level2">
+<h2>38. MAX Studio worked example</h2>
+<p>Consider a hypothetical MAX Studio workflow that answers questions
+about production documents. Train and tune on historical specifications,
+then hold out a supplier whose documents use different terminology and
+tables. Compare a prompt-only baseline and retrieval using the same
+generator and questions. Check retrieval recall, factual support, and
+correctness for answers grounded in structured fields. This example uses
+a hypothetical workflow and contains no measured MAX Studio results.</p>
+</section>
+<section id="digital-watermarking-under-distribution-shift"
+class="level2">
+<h2>39. Digital watermarking under distribution shift</h2>
+<p>A learned watermark encoder inserts a message into media, while a
+decoder recovers the bits after the channel transforms the media.
+Training distortions can approximate compression or resizing. Deployment
+may add printer halftoning, perspective, glare, blur, or combinations of
+these. Test the full encode–channel–decode path on held-out devices.</p>
+</section>
+<section id="distortion-channel-and-training-objective" class="level2">
+<h2>40. Distortion channel and training objective</h2>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>w</mi></msub><mo>=</mo><msub><mi>E</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>x</mi><mo accent="true">̃</mo></mover><mo>=</mo><mi>T</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>w</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><munder><mi mathvariant="normal">min</mi><mrow><mi>θ</mi><mo>,</mo><mi>ϕ</mi></mrow></munder><mi mathvariant="double-struck">𝔼</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><msub><mi>ℓ</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">s</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>D</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mover><mi>x</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>λ</mi><mspace width="0.167em"></mspace><mi>d</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>w</mi></msub><mo>,</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+x_w=E_\theta(x,b),\qquad \tilde x=T(x_w),\qquad
+\min_{\theta,\phi}\mathbb E\big[\ell_{\mathrm{bits}}(D_\phi(\tilde x),b)+
+\lambda\,d(x_w,x)\big].
+</annotation></semantics></math></p>
+<p>The first term encourages decoding, while the second controls visual
+distortion. Specify the distribution of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>,
+its ordering when transformations are composed, and whether acquisition
+is simulated or physical. Evaluate perceptual fidelity and detection
+performance separately.</p>
+<div data-ood-widget="watermark">
+
+</div>
+</section>
+<section id="watermark-robustness-metrics" class="level2">
+<h2>41. Watermark robustness metrics</h2>
+<p>Bit error rate counts incorrect bits divided by the number evaluated.
+Message recovery measures the fraction of complete payloads decoded
+correctly. A probability of exact recovery equal to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>m</mi></msup></mrow><annotation encoding="application/x-tex">(1-p)^m</annotation></semantics></math>
+follows only under independent equal-error bits without correction. For
+real deployments, measure message recovery and false-positive rates
+directly, including on clean unwatermarked examples.</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> bit_error_rate(expected, decoded):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> expected <span class="kw">or</span> <span class="bu">len</span>(expected) <span class="op">!=</span> <span class="bu">len</span>(decoded):</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;Provide equal-length nonempty bit sequences.&quot;</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sum</span>(a <span class="op">!=</span> b <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(expected, decoded)) <span class="op">/</span> <span class="bu">len</span>(expected)</span></code></pre></div>
+</section>
+<section id="print-camera-evaluation" class="level2">
+<h2>42. Print-camera evaluation</h2>
+<p>Vary printer, paper, scanner or camera, distance, pose, illumination,
+and capture pipeline. Hold whole devices or device combinations out of
+development. Control image or message reuse across splits so the decoder
+cannot benefit from repeated underlying content. Publish per-condition
+results and clearly distinguish digital simulations from physical
+captures.</p>
+</section>
+<section id="using-structure-in-watermark-models" class="level2">
+<h2>43. Using structure in watermark models</h2>
+<p>A spatial transformer can help align geometric changes before
+decoding. A frequency representation can expose which perturbations
+remove or preserve signal. Test structure-aware designs against a
+matched baseline under held-out channels, because a transform useful for
+one channel can perform poorly under another.</p>
+</section>
+<section id="monitoring-deployment-drift" class="level2">
+<h2>44. Monitoring deployment drift</h2>
+<p>Version the reference data, compare feature and output statistics
+over time, and retain representative labeled samples when possible. A
+shift alert can suggest investigation. Establish whether actual error,
+coverage, or subgroup performance changed before selecting a corrective
+intervention.</p>
+</section>
+<section id="choosing-a-response-to-shift" class="level2">
+<h2>45. Choosing a response to shift</h2>
+<p>Covariate shift with overlap may support density-ratio weighting.
+Label shift with a stable class-conditional distribution may support
+prior correction. Concept change can require recent labeled examples or
+a revised task definition. Domain adaptation is an option when target
+inputs can be used, while broader training environments and stress tests
+help when targets are unknown.</p>
+</section>
+<section id="failure-modes-in-experiments" class="level2">
+<h2>46. Failure modes in experiments</h2>
+<p>Examples include duplicate leakage across environments, computing
+normalization on a final test domain, choosing thresholds after seeing
+final results, and treating repeated images as independent evidence. Fit
+preprocessing within each training fold. Report all domains included in
+development and distinguish assumptions from what the data
+demonstrates.</p>
+</section>
+<section id="practical-experimental-plan" class="level2">
+<h2>47. Practical experimental plan</h2>
+<ol type="1">
+<li>Write down what can change at deployment and what should stay
+stable.</li>
+<li>Define target domains, metrics, and unacceptable failure rates.</li>
+<li>Establish pooled ERM and domain-stratified reporting.</li>
+<li>Choose augmentation or robust objectives tailored to the
+hypothesized shift.</li>
+<li>Freeze settings and evaluate on unseen domains with sample counts
+and uncertainty.</li>
+</ol>
+</section>
+<section id="practice-questions" class="level2">
+<h2>48. Practice questions</h2>
+<ol type="1">
+<li>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(Y)</annotation></semantics></math>
+changes while
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>∣</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(X\mid Y)</annotation></semantics></math>
+stays fixed, what else can change? The marginal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(X)</annotation></semantics></math>
+and posterior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>∣</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(Y\mid X)</annotation></semantics></math>
+can both change.</li>
+<li>Why can a small ID gap coexist with a large OOD gap? The first
+compares sample loss with source risk. The second compares source with
+target risk.</li>
+<li>A Gaussian target matches the source exactly. What should the
+simulator show? Zero KL divergence and overlap approximately 100%.</li>
+<li>A detector has low average BER but poor message recovery. How can
+both occur? A long payload can contain one or more errors even if errors
+are rare per bit.</li>
+</ol>
+</section>
+<section id="recap" class="level2">
+<h2>49. Recap</h2>
+<p>OOD generalization is measured by risk on specified distributions
+beyond the training environment. Assumptions about the shift determine
+which corrections are justified. Compare pooled and worst-domain
+results, protect the held-out split, and attach caveats to synthetic
+demonstrations and coverage-limited estimates.</p>
+</section>
+<section id="references" class="level2">
+<h2>50. References</h2>
+<ul>
+<li>Arjovsky et al. (2019), <a
+href="https://arxiv.org/abs/1907.02893">Invariant Risk
+Minimization</a>.</li>
+<li>Ganin et al. (2016), <a
+href="https://arxiv.org/abs/1505.07818">Domain-Adversarial Training of
+Neural Networks</a>.</li>
+<li>Koh et al. (2021), <a
+href="https://proceedings.mlr.press/v139/koh21a.html">WILDS: A Benchmark
+of in-the-Wild Distribution Shifts</a>.</li>
+<li>Lewis et al. (2020), <a
+href="https://proceedings.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html">Retrieval-Augmented
+Generation for Knowledge-Intensive NLP Tasks</a>.</li>
+</ul>
+</section>
+
+</article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="19-distribution-shift.html" rel="prev">← Distribution shift</a>
+    <a href="../index.html" rel="next">All topics →</a>
+  </nav></main>
+</body>
+</html>

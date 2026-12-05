@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data leakage | Calculus and Optimization</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../Data-Leakage/style.css">
+  <script src="../Data-Leakage/script.js" defer></script>
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html">All topics</a> / <a href="../index.html#generalization">Generalization and reliability</a></p><h1>Data leakage</h1></div></header>
+  <main class="wrap lesson dl-lesson">
+  <nav class="dl-panel dl-toc" aria-label="Lesson contents"><h2>Contents</h2><ol><li><a href="#understanding-data-leakage">Understanding data leakage</a></li><li><a href="#why-is-data-leakage-dangerous">Why is data leakage dangerous?</a></li><li><a href="#main-types-of-data-leakage">Main types of data leakage</a></li><li><a href="#target-leakage">Target leakage</a></li><li><a href="#traintest-data-leakage">Train–test data leakage</a></li><li><a href="#preprocessing-leakage">Preprocessing leakage</a></li><li><a href="#interactive-preprocessing-leakage-example">Interactive preprocessing leakage example</a></li><li><a href="#temporal-data-leakage">Temporal data leakage</a></li><li><a href="#group-leakage">Group leakage</a></li><li><a href="#data-leakage-in-computer-vision-and-digital-watermarking">Data leakage in computer vision and digital watermarking</a></li><li><a href="#duplicate-and-near-duplicate-leakage">Duplicate and near-duplicate leakage</a></li><li><a href="#evaluation-leakage-and-hyperparameter-tuning">Evaluation leakage and hyperparameter tuning</a></li><li><a href="#correct-preprocessing-using-scikit-learn-pipeline">Correct preprocessing using Scikit-learn Pipeline</a></li><li><a href="#interactive-demonstration-of-target-leakage">Interactive demonstration of target leakage</a></li><li><a href="#data-leakage-in-large-language-models">Data leakage in large language models</a></li><li><a href="#data-leakage-in-rag-and-graphrag">Data leakage in RAG and GraphRAG</a></li><li><a href="#oracle-rag">Oracle RAG</a></li><li><a href="#overfitting-versus-data-leakage">Overfitting versus data leakage</a></li><li><a href="#how-to-detect-data-leakage">How to detect data leakage</a></li><li><a href="#interactive-leakage-audit-checklist">Interactive leakage audit checklist</a></li><li><a href="#mathematical-perspective">Mathematical perspective</a></li><li><a href="#summary">Summary</a></li></ol></nav>
+  <noscript><p>Enable JavaScript to adjust the examples and track the audit.</p></noscript>
+  <article>
+<p><strong>Data leakage</strong> occurs when a machine learning model
+has access to information during training that would not legitimately be
+available when making predictions in real-world applications, or when
+information from the evaluation dataset improperly influences model
+development.</p>
+<p>The model appears to have learned the underlying problem, but it has
+actually learned information it should not have access to.</p>
+<p>As a result, the model may achieve exceptionally high performance
+during training and evaluation but perform poorly when deployed in
+real-world environments.</p>
+<section id="understanding-data-leakage" class="level2">
+<h2>1. Understanding data leakage</h2>
+<p>The objective of machine learning is to learn a generalizable
+relationship between input features and target values:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\hat y=f_\theta(X)
+</annotation></semantics></math></p>
+<p>However, when data leakage occurs, the model may exploit additional
+information:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><msub><mi>X</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\hat y=f_\theta(X,X_{\mathrm{leaked}})
+</annotation></semantics></math></p>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>:
+legitimate input features.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">X_{\mathrm{leaked}}</annotation></semantics></math>:
+information that should not be available.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>:
+trainable model parameters.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat y</annotation></semantics></math>:
+model prediction.</li>
+</ul>
+<p><strong>Correct learning</strong></p>
+<p>Uses information available during real-world inference.</p>
+<p><strong>Data leakage</strong></p>
+<figure class="dl-diagram">
+<svg role="img" aria-label="Available and leaked features feed a misleading prediction" viewBox="0 0 170 235" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect x="5" y="10" width="76" height="44" rx="5" stroke="#648cdb" fill="#648cdb" fill-opacity=".1" /><rect x="89" y="10" width="76" height="44" rx="5" stroke="#dc5252" fill="#dc5252" fill-opacity=".1" /><text x="43" y="28" font-size="10" text-anchor="middle" fill="currentColor">Available</text><text x="43" y="41" font-size="10" text-anchor="middle" fill="currentColor">features</text><text x="127" y="28" font-size="10" text-anchor="middle" fill="#dc5252">Leaked</text><text x="127" y="41" font-size="10" text-anchor="middle" fill="#dc5252">information</text><path d="M43 54 V70 H85 V90" stroke="#648cdb" stroke-width="2" fill="none" /><path d="M127 54 V70 H85 V90" stroke="#dc5252" stroke-width="2" fill="none" /><rect x="15" y="90" width="140" height="44" rx="6" stroke="#dc5252" fill="#dc5252" fill-opacity=".08" /><text x="85" y="116" font-size="12" text-anchor="middle" fill="currentColor">ML
+model</text><path d="M85 134 V170" stroke="#dc5252" stroke-width="2" /><rect x="15" y="170" width="140" height="44" rx="6" stroke="#dc5252" fill="#dc5252" fill-opacity=".08" /><text x="85" y="188" font-size="11" text-anchor="middle" fill="currentColor">Misleadingly</text><text x="85" y="202" font-size="11" text-anchor="middle" fill="currentColor">accurate
+prediction</text>
+</svg>
+</figure>
+<p>Exploits information that is unavailable or prohibited during
+inference.</p>
+</section>
+<section id="why-is-data-leakage-dangerous" class="level2">
+<h2>2. Why is data leakage dangerous?</h2>
+<p>Data leakage creates a false impression of model performance.
+Researchers may conclude that their model has excellent generalization
+capabilities when the evaluation procedure is actually compromised.</p>
+<section id="illustrative-classification-accuracy" class="level3">
+<h3>Illustrative classification accuracy</h3>
+<figure class="dl-panel">
+<figcaption>
+Illustrative classification accuracy
+</figcaption>
+<div class="dl-bar">
+<span>Clean
+holdout</span><meter min="0" max="100" value="75" aria-label="Clean holdout"></meter><span>75%</span>
+</div>
+<div class="dl-bar">
+<span>Contaminated
+holdout</span><meter min="0" max="100" value="98" aria-label="Contaminated holdout"></meter><span>98%</span>
+</div>
+<div class="dl-bar">
+<span>Deployment</span><meter min="0" max="100" value="73" aria-label="Deployment"></meter><span>73%</span>
+</div>
+</figure>
+<p>Potential consequences include unreliable research results, incorrect
+model selection, misleading benchmark comparisons, poor generalization
+and failure after deployment.</p>
+</section>
+</section>
+<section id="main-types-of-data-leakage" class="level2">
+<h2>3. Main types of data leakage</h2>
+<div class="dl-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target leakage</td>
+<td>Input features contain information derived from the target</td>
+</tr>
+<tr>
+<td>Train–test contamination</td>
+<td>Test observations influence model training</td>
+</tr>
+<tr>
+<td>Preprocessing leakage</td>
+<td>Preprocessing is fitted using the entire dataset</td>
+</tr>
+<tr>
+<td>Temporal leakage</td>
+<td>Future information is used to predict past events</td>
+</tr>
+<tr>
+<td>Group leakage</td>
+<td>Related observations appear in both training and testing sets</td>
+</tr>
+<tr>
+<td>Duplicate leakage</td>
+<td>Identical or nearly identical samples appear across splits</td>
+</tr>
+<tr>
+<td>Evaluation leakage</td>
+<td>Test results influence model selection or hyperparameter tuning</td>
+</tr>
+<tr>
+<td>Benchmark contamination</td>
+<td>Evaluation examples appear in a model’s training corpus</td>
+</tr>
+<tr>
+<td>Retrieval leakage</td>
+<td>A retrieval system accesses prohibited answers or evaluation
+information</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="target-leakage" class="level2">
+<h2>4. Target leakage</h2>
+<p>Target leakage occurs when an input feature directly or indirectly
+reveals the target value using information that would not be available
+at prediction time.</p>
+<section id="example-predicting-loan-approval" class="level3">
+<h3>Example: Predicting loan approval</h3>
+<p>Suppose we want to predict whether a customer’s loan application will
+be approved.</p>
+<div class="dl-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Customer</th>
+<th>Income</th>
+<th>Credit score</th>
+<th>Loan issued</th>
+<th>Approved (target)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>€35,000</td>
+<td>720</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>B</td>
+<td>€22,000</td>
+<td>510</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>C</td>
+<td>€50,000</td>
+<td>780</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>D</td>
+<td>€19,000</td>
+<td>480</td>
+<td>No</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>The feature <code>Loan issued</code> reveals information about the
+approval decision.</p>
+<p>A model may simply learn:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">Approved</mtext><mo>=</mo><mn>1</mn><mo>∣</mo><mtext mathvariant="normal">Loan issued</mtext><mo>=</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+P(\text{Approved}=1\mid\text{Loan issued}=1)=1
+</annotation></semantics></math></p>
+<p>In this illustrative dataset, the feature provides a perfect shortcut
+to the answer.</p>
+<p>However, when evaluating a new loan application, the loan has not yet
+been issued.</p>
+<figure class="dl-diagram">
+<svg role="img" aria-label="Loan issuance occurs after the approval decision" viewBox="0 0 340 155" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect x="5" y="35" width="95" height="50" rx="5" stroke="#648cdb" fill="#648cdb" fill-opacity=".1" /><text x="52" y="55" font-size="11" text-anchor="middle" fill="currentColor">Income
+and</text><text x="52" y="71" font-size="11" text-anchor="middle" fill="currentColor">credit
+score</text><rect x="122" y="35" width="95" height="50" rx="5" stroke="#16a34a" fill="#16a34a" fill-opacity=".1" /><text x="169" y="55" font-size="11" text-anchor="middle" fill="currentColor">Approval</text><text x="169" y="71" font-size="11" text-anchor="middle" fill="currentColor">decision</text><rect x="239" y="35" width="95" height="50" rx="5" stroke="#dc5252" fill="#dc5252" fill-opacity=".1" /><text x="286" y="63" font-size="11" text-anchor="middle" fill="currentColor">Loan
+issued</text><path d="M100 60 H122 M217 60 H239" stroke="currentColor" stroke-width="1.5" /><path d="M122 60 l-6 -4 v8 Z M239 60 l-6 -4 v8 Z" fill="currentColor" /><path d="M286 85 V115 H169 V85" stroke="#dc5252" stroke-width="2" stroke-dasharray="5 3" fill="none" /><path d="M169 85 l-4 8 h8 Z" fill="#dc5252" /><text x="227" y="136" font-size="11" text-anchor="middle" fill="#dc5252">Leaked
+future
+information</text><text x="170" y="17" font-size="11" text-anchor="middle" fill="currentColor">Order
+of real-world events</text>
+</svg>
+</figure>
+<p>The solution is to remove features that reveal the outcome through
+information unavailable at prediction time.</p>
+</section>
+</section>
+<section id="traintest-data-leakage" class="level2">
+<h2>5. Train–test data leakage</h2>
+<p>A machine learning dataset is commonly divided into three independent
+subsets.</p>
+<p>Example dataset split — 1,000 observations</p>
+<figure class="dl-panel">
+<figcaption>
+Example split of 1,000 observations
+</figcaption>
+<ol class="dl-flow">
+<li>
+Training · 700 (70%)
+</li>
+<li>
+Validation · 150 (15%)
+</li>
+<li>
+Test · 150 (15%)
+</li>
+</ol>
+</figure>
+<p>The test dataset should remain independent of model development.</p>
+<figure class="dl-panel">
+<figcaption>
+Train–test separation
+</figcaption>
+<ol class="dl-flow">
+<li>
+Clean · train and tune
+</li>
+<li>
+Freeze the model
+</li>
+<li>
+Test once
+</li>
+</ol>
+<ol class="dl-flow">
+<li>
+Contaminated · score on test
+</li>
+<li>
+Tune using test feedback
+</li>
+<li>
+Rescore on same test
+</li>
+</ol>
+</figure>
+<p>Examples include training on test samples, selecting hyperparameters
+based on test accuracy, and placing duplicate observations in different
+dataset splits.</p>
+</section>
+<section id="preprocessing-leakage" class="level2">
+<h2>6. Preprocessing leakage</h2>
+<p>Preprocessing leakage is one of the most common mistakes in machine
+learning.</p>
+<p>Consider standardization:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></mrow><annotation encoding="application/x-tex">
+z=\frac{x-\mu}{\sigma}
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+is the mean and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>
+is the standard deviation.</p>
+<p>If we calculate these statistics using the entire dataset before
+splitting it, information from the test dataset influences the training
+representation.</p>
+<section id="incorrect-approach" class="level3">
+<h3>Incorrect approach</h3>
+<div class="dl-code"><button type="button" class="dl-copy" hidden>Copy Python</button><span class="dl-copy-status" role="status"></span><pre class="python"><code>from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split
+
+scaler = StandardScaler()
+
+# Incorrect: fit using the entire dataset
+X_scaled = scaler.fit_transform(X)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X_scaled,
+    y,
+    test_size=0.2,
+    random_state=42
+)</code></pre></div>
+</section>
+<section id="correct-approach" class="level3">
+<h3>Correct approach</h3>
+<div class="dl-code"><button type="button" class="dl-copy" hidden>Copy Python</button><span class="dl-copy-status" role="status"></span><pre class="python"><code>from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split
+
+# Split before fitting preprocessing
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+scaler = StandardScaler()
+
+# Learn statistics from training data only
+X_train = scaler.fit_transform(X_train)
+
+# Apply the same transformation to test data
+X_test = scaler.transform(X_test)</code></pre></div>
+<figure class="dl-panel">
+<figcaption>
+When preprocessing learns its parameters
+</figcaption>
+<ol class="dl-flow">
+<li>
+Leaked · fit scaler on all data
+</li>
+<li>
+Split
+</li>
+<li>
+Train and evaluate
+</li>
+</ol>
+<ol class="dl-flow">
+<li>
+Clean · split first
+</li>
+<li>
+Fit scaler on training
+</li>
+<li>
+Transform both sets
+</li>
+</ol>
+</figure>
+<p>The same principle applies to PCA, feature selection, missing-value
+imputation, learned vocabulary construction, target encoding and other
+data-dependent transformations.</p>
+</section>
+</section>
+<section id="interactive-preprocessing-leakage-example" class="level2">
+<h2>7. Interactive preprocessing leakage example</h2>
+<p>Suppose the training dataset contains five observations:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>10</mn><mo>,</mo><mn>20</mn><mo>,</mo><mn>30</mn><mo>,</mo><mn>40</mn><mo>,</mo><mn>50</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+X_{\mathrm{train}}=[10,20,30,40,50]
+</annotation></semantics></math></p>
+<p>The test dataset contains two observations with potentially different
+values.</p>
+<p>Change the test observations to see how they affect the training mean
+and standard deviation when preprocessing is performed incorrectly.</p>
+<form class="dl-panel" id="dl-prep">
+<label for="test-a">Test observation 1
+<output id="test-a-value" for="test-a">
+80
+</output>
+</label><input id="test-a" type="range" min="0" max="150" step="5" value="80"><label for="test-b">Test
+observation 2
+<output id="test-b-value" for="test-b">
+100
+</output>
+</label><input id="test-b" type="range" min="0" max="150" step="5" value="100">
+<svg id="dl-points" viewBox="0 0 640 116" role="img" aria-label="Training and test observations with both means"></svg>
+<p>
+Circles show training values. Squares show test values. Solid and dashed
+lines mark the training-only and pooled means.
+</p>
+<div class="dl-scroll" tabindex="0" role="region" aria-label="Standardization results"><table>
+<thead>
+<tr>
+<th scope="col">
+Fit data
+</th>
+<th scope="col">
+Mean
+</th>
+<th scope="col">
+Population SD
+</th>
+<th scope="col">
+z for x = 50
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+Training only
+</th>
+<td id="train-mean">
+30.00
+</td>
+<td id="train-sd">
+14.14
+</td>
+<td id="train-z">
+1.41
+</td>
+</tr>
+<tr>
+<th scope="row">
+Training + test
+</th>
+<td id="pooled-mean">
+47.14
+</td>
+<td id="pooled-sd">
+30.10
+</td>
+<td id="pooled-z">
+0.09
+</td>
+</tr>
+</tbody>
+</table></div>
+<p class="dl-visually-hidden" id="dl-prep-status" role="status">
+</p>
+<button type="reset">
+Reset example
+</button>
+</form>
+<p>Notice that changing the test observations affects the incorrectly
+calculated training representation, even though the original training
+dataset remains unchanged.</p>
+</section>
+<section id="temporal-data-leakage" class="level2">
+<h2>8. Temporal data leakage</h2>
+<p>Temporal leakage occurs when information from the future is used to
+predict an event in the past.</p>
+<p>This is particularly important in financial forecasting, time-series
+analysis, medical prediction and fraud detection.</p>
+<p>Suppose we want to predict a stock price on day
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t+1</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>P</mi><mo accent="true">̂</mo></mover><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>P</mi><mi>t</mi></msub><mo>,</mo><msub><mi>P</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>P</mi><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow></msub><mo>,</mo><mi>…</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\hat P_{t+1}=f(P_t,P_{t-1},P_{t-2},\ldots)
+</annotation></semantics></math></p>
+<p>The model must only use information available at the prediction
+time.</p>
+<figure class="dl-panel">
+<figcaption>
+Chronological splitting
+</figcaption>
+<ol class="dl-flow">
+<li>
+Past · training
+</li>
+<li>
+Optional gap
+</li>
+<li>
+Future · testing
+</li>
+</ol>
+<ol class="dl-flow">
+<li>
+Leaked · fit with future data
+</li>
+<li>
+Evaluate on earlier events
+</li>
+</ol>
+</figure>
+<section id="correct-implementation-using-timeseriessplit"
+class="level3">
+<h3>Correct implementation using TimeSeriesSplit</h3>
+<div class="dl-code"><button type="button" class="dl-copy" hidden>Copy Python</button><span class="dl-copy-status" role="status"></span><pre class="python"><code>from sklearn.model_selection import TimeSeriesSplit
+
+tscv = TimeSeriesSplit(n_splits=5)
+
+for train_index, test_index in tscv.split(X):
+
+    X_train = X[train_index]
+    X_test = X[test_index]
+
+    y_train = y[train_index]
+    y_test = y[test_index]</code></pre></div>
+<p>The data must first be ordered chronologically. Depending on the
+prediction horizon and feature construction, a gap between training and
+testing periods may also be necessary.</p>
+</section>
+</section>
+<section id="group-leakage" class="level2">
+<h2>9. Group leakage</h2>
+<p>Group leakage occurs when related observations from the same entity
+appear in both training and testing datasets.</p>
+<p>For example, consider a medical image classification dataset
+containing multiple images from each patient.</p>
+<figure class="dl-panel">
+<figcaption>
+Patient-level separation
+</figcaption>
+<ol class="dl-flow">
+<li>
+Random · train on A₁ and B₁
+</li>
+<li>
+Test on A₂ and B₂
+</li>
+</ol>
+<ol class="dl-flow">
+<li>
+Grouped · train on A₁ and A₂
+</li>
+<li>
+Test on B₁ and B₂
+</li>
+</ol>
+</figure>
+<p>The model may memorize patient-specific characteristics rather than
+learning generalizable medical patterns.</p>
+<section id="correct-implementation" class="level3">
+<h3>Correct implementation</h3>
+<div class="dl-code"><button type="button" class="dl-copy" hidden>Copy Python</button><span class="dl-copy-status" role="status"></span><pre class="python"><code>from sklearn.model_selection import GroupShuffleSplit
+
+splitter = GroupShuffleSplit(
+    n_splits=1,
+    test_size=0.2,
+    random_state=42
+)
+
+train_idx, test_idx = next(
+    splitter.split(X, y, groups=patient_ids)
+)
+
+X_train = X[train_idx]
+X_test = X[test_idx]
+
+y_train = y[train_idx]
+y_test = y[test_idx]</code></pre></div>
+<p>Group-level separation is important for patient records, face
+recognition, speaker recognition, document classification and video
+analysis when the objective is generalization to previously unseen
+entities.</p>
+</section>
+</section>
+<section id="data-leakage-in-computer-vision-and-digital-watermarking"
+class="level2">
+<h2>10. Data leakage in computer vision and digital watermarking</h2>
+<p>In robust image watermarking, leakage can occur when different
+transformations of the same original image are distributed across
+training and testing datasets.</p>
+<figure class="dl-panel">
+<figcaption>
+One source image and its derivatives
+</figcaption>
+<ol class="dl-flow">
+<li>
+Source image
+</li>
+<li>
+Crop · compression · print and capture
+</li>
+<li>
+Assign all derivatives to a single split
+</li>
+</ol>
+</figure>
+<p>One image used to generate multiple transformed observations.</p>
+<p>All derivatives of the same source image should generally remain in
+the same split when evaluating generalization to unseen images.</p>
+<p>For print-and-capture watermarking experiments, possible leakage
+sources include:</p>
+<div class="dl-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Leakage source</th>
+<th>Potential solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Same original image across splits</td>
+<td>Split by source image</td>
+</tr>
+<tr>
+<td>Same facial identity across splits</td>
+<td>Identity-level separation</td>
+</tr>
+<tr>
+<td>Augmented copies of test images in training</td>
+<td>Split before augmentation</td>
+</tr>
+<tr>
+<td>Same document template</td>
+<td>Template-level separation when evaluating unseen templates</td>
+</tr>
+<tr>
+<td>Same capture session</td>
+<td>Session-level separation</td>
+</tr>
+<tr>
+<td>Same printer or smartphone</td>
+<td>Device-level holdout when evaluating unseen devices</td>
+</tr>
+<tr>
+<td>Test attacks used for hyperparameter tuning</td>
+<td>Separate validation and final test attacks</td>
+</tr>
+</tbody>
+</table></div>
+<p>For example, if the research objective is robustness to unseen
+printers, the final test printer should not influence training or model
+selection.</p>
+</section>
+<section id="duplicate-and-near-duplicate-leakage" class="level2">
+<h2>11. Duplicate and near-duplicate leakage</h2>
+<p>Duplicate leakage occurs when identical or highly similar
+observations appear in both training and testing datasets.</p>
+<p>This is especially problematic in large image collections, scraped
+text datasets and LLM training corpora.</p>
+<p>Common duplicate detection techniques include:</p>
+<div class="dl-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Application</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SHA-256 hashing</td>
+<td>Exact file duplicates</td>
+</tr>
+<tr>
+<td>Perceptual hashing</td>
+<td>Visually similar images</td>
+</tr>
+<tr>
+<td>MinHash</td>
+<td>Similar text documents</td>
+</tr>
+<tr>
+<td>SimHash</td>
+<td>Near-duplicate text</td>
+</tr>
+<tr>
+<td>Cosine similarity</td>
+<td>Semantic similarity between embeddings</td>
+</tr>
+<tr>
+<td>N-gram overlap</td>
+<td>Repeated textual sequences</td>
+</tr>
+<tr>
+<td>Clustering</td>
+<td>Groups of related observations</td>
+</tr>
+</tbody>
+</table></div>
+<p>For embedding-based duplicate detection:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">sim</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒂</mi><mo>,</mo><mi mathvariant="bold-italic">𝒃</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msup><mi mathvariant="bold-italic">𝒂</mi><mi>⊤</mi></msup><mi mathvariant="bold-italic">𝒃</mi></mrow><mrow><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒂</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒃</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\operatorname{sim}(\mathbf a,\mathbf b)
+=
+\frac{\mathbf a^\top\mathbf b}
+{\|\mathbf a\|_2\|\mathbf b\|_2}
+</annotation></semantics></math></p>
+<p>A high cosine similarity may indicate related or near-duplicate
+content, although similarity alone does not establish that leakage has
+occurred.</p>
+</section>
+<section id="evaluation-leakage-and-hyperparameter-tuning"
+class="level2">
+<h2>12. Evaluation leakage and hyperparameter tuning</h2>
+<p>The validation dataset is used to select the best model
+configuration:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>λ</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>λ</mi></munder><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">v</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\lambda^*
+=
+\arg\min_\lambda
+\mathcal L_{\mathrm{validation}}(\lambda)
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
+represents hyperparameters such as learning rate, model depth,
+regularization strength or batch size.</p>
+<p>The final test dataset should not be repeatedly used for this
+process.</p>
+<p>Repeatedly changing the model based on test results effectively turns
+the test dataset into another validation dataset.</p>
+<p>Nested cross-validation can help separate hyperparameter selection
+from performance estimation.</p>
+</section>
+<section id="correct-preprocessing-using-scikit-learn-pipeline"
+class="level2">
+<h2>13. Correct preprocessing using Scikit-learn Pipeline</h2>
+<p>A pipeline is a useful way to prevent preprocessing leakage during
+cross-validation.</p>
+<div class="dl-code"><button type="button" class="dl-copy" hidden>Copy Python</button><span class="dl-copy-status" role="status"></span><pre class="python"><code>from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+
+pipeline = Pipeline([
+    (&quot;scaler&quot;, StandardScaler()),
+    (&quot;pca&quot;, PCA(n_components=0.95)),
+    (&quot;classifier&quot;, LogisticRegression(max_iter=1000))
+])
+
+scores = cross_val_score(
+    pipeline,
+    X,
+    y,
+    cv=5,
+    scoring=&quot;accuracy&quot;
+)
+
+print(&quot;Mean accuracy:&quot;, scores.mean())
+print(&quot;Standard deviation:&quot;, scores.std())</code></pre></div>
+<p>For each cross-validation fold, Scikit-learn fits the scaler, PCA and
+classifier using that fold’s training observations only.</p>
+<form class="dl-panel" id="dl-cv">
+<label for="fold">Validation fold
+<output id="fold-value" for="fold">
+1
+</output>
+</label><input id="fold" type="range" min="1" max="5" step="1" value="1">
+<ol class="dl-folds">
+<li data-fold="1" data-validation="true">
+Fold 1<strong>Validate</strong>
+</li>
+<li data-fold="2" data-validation="false">
+Fold 2<strong>Train</strong>
+</li>
+<li data-fold="3" data-validation="false">
+Fold 3<strong>Train</strong>
+</li>
+<li data-fold="4" data-validation="false">
+Fold 4<strong>Train</strong>
+</li>
+<li data-fold="5" data-validation="false">
+Fold 5<strong>Train</strong>
+</li>
+</ol>
+<p id="dl-fold-result" role="status">
+Fit scaling, PCA and the classifier on folds 2, 3, 4 and 5. Score
+predictions for fold 1.
+</p>
+</form>
+<p>All learned preprocessing operations are refitted independently
+within each training fold.</p>
+<p>For grouped or time-dependent datasets, use an appropriate
+cross-validation splitter instead of ordinary random folds.</p>
+</section>
+<section id="interactive-demonstration-of-target-leakage"
+class="level2">
+<h2>14. Interactive demonstration of target leakage</h2>
+<p>Consider a synthetic binary classification problem.</p>
+<p>A legitimate model achieves 75% accuracy. A leaked feature reveals
+the correct answer for a selected proportion of evaluation samples. For
+the remaining samples, the model retains its original 75% accuracy.</p>
+<form class="dl-panel" id="dl-target">
+<label for="baseline">Legitimate model accuracy
+<output id="baseline-value" for="baseline">
+75
+</output>
+%</label><input id="baseline" type="range" min="50" max="95" step="1" value="75"><label for="coverage">Samples
+with leaked answers
+<output id="coverage-value" for="coverage">
+50
+</output>
+%</label><input id="coverage" type="range" min="0" max="100" step="1" value="50">
+<div class="dl-bar">
+<span>Legitimate
+model</span><meter id="baseline-meter" min="0" max="100" value="75" aria-label="Legitimate model accuracy"></meter>
+</div>
+<div class="dl-bar">
+<span>Leaked
+evaluation</span><meter id="leaked-meter" min="0" max="100" value="87.5" aria-label="Leaked evaluation accuracy"></meter>
+</div>
+<p id="dl-target-result" role="status">
+50% × 100% + 50% × 75% = 87.50%, a gain of 12.50 percentage points.
+</p>
+<button type="reset">
+Reset example
+</button>
+</form>
+<p>This simplified simulation assumes leaked answers are always correct
+and that baseline accuracy is unchanged on the remaining
+observations.</p>
+<p>The apparent improvement does not represent genuine learning. It is
+caused by access to information that the model should not have.</p>
+</section>
+<section id="data-leakage-in-large-language-models" class="level2">
+<h2>15. Data leakage in large language models</h2>
+<p>In LLMs, data leakage frequently appears as <strong>benchmark
+contamination</strong>.</p>
+<p>An LLM may have encountered benchmark questions, answers or
+near-duplicate examples during pretraining, supervised fine-tuning,
+reinforcement learning or knowledge distillation.</p>
+<figure class="dl-diagram">
+<svg role="img" aria-label="Overlap between the training corpus and evaluation benchmark" viewBox="0 0 340 240" width="100%" xmlns="http://www.w3.org/2000/svg">
+<circle cx="126" cy="103" r="85" fill="#648cdb" fill-opacity=".14" stroke="#648cdb" stroke-width="2" /><circle cx="230" cy="103" r="75" fill="#dc9236" fill-opacity=".14" stroke="#dc9236" stroke-width="2" /><path d="M176 34 A85 85 0 0 1 176 172 A75 75 0 0 1 176 34" fill="#dc5252" fill-opacity=".24" /><text x="96" y="85" font-size="12" text-anchor="middle" fill="currentColor">LLM
+training</text><text x="96" y="102" font-size="12" text-anchor="middle" fill="currentColor">corpus</text><text x="260" y="85" font-size="12" text-anchor="middle" fill="currentColor">Evaluation</text><text x="260" y="102" font-size="12" text-anchor="middle" fill="currentColor">benchmark</text><text x="183" y="111" font-size="10" font-weight="bold" text-anchor="middle" fill="#dc5252">Overlap</text><path d="M183 125 V201" stroke="#dc5252" stroke-dasharray="4 3" stroke-width="2" /><text x="183" y="218" font-size="12" font-weight="bold" text-anchor="middle" fill="#dc5252">Potential
+benchmark contamination</text>
+</svg>
+</figure>
+<p>For example, an LLM might achieve high accuracy on a mathematical
+reasoning benchmark because it has memorized some questions and
+solutions rather than learned general mathematical reasoning.</p>
+<section id="common-contamination-sources" class="level3">
+<h3>Common contamination sources</h3>
+<div class="dl-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Source</th>
+<th>Potential problem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pretraining corpus</td>
+<td>Public benchmark questions included in training</td>
+</tr>
+<tr>
+<td>Supervised fine-tuning</td>
+<td>Evaluation questions included in instruction datasets</td>
+</tr>
+<tr>
+<td>Knowledge distillation</td>
+<td>Teacher-generated training examples reproduce benchmark answers</td>
+</tr>
+<tr>
+<td>Synthetic data</td>
+<td>Generated questions duplicate evaluation examples</td>
+</tr>
+<tr>
+<td>Prompt engineering</td>
+<td>Prompts repeatedly optimized using the final test set</td>
+</tr>
+<tr>
+<td>LoRA fine-tuning</td>
+<td>Evaluation samples accidentally included in adaptation data</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="prevention-techniques" class="level3">
+<h3>Prevention techniques</h3>
+<p>Use independent evaluation datasets, private test sets, newly created
+questions, exact and near-duplicate detection, and documented dataset
+provenance.</p>
+<p>A high benchmark score alone is not evidence of contamination.
+Additional investigation is required.</p>
+</section>
+</section>
+<section id="data-leakage-in-rag-and-graphrag" class="level2">
+<h2>16. Data leakage in RAG and GraphRAG</h2>
+<p>Retrieval-augmented generation introduces additional leakage risks
+because the model can access external information during inference.</p>
+<p>A standard RAG pipeline is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>→</mo><mrow><mi mathvariant="normal">Retrieve</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mo>→</mo><mrow><mi mathvariant="normal">LLM</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>→</mo><mover><mi>y</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">
+q\rightarrow\operatorname{Retrieve}(q)
+\rightarrow\operatorname{LLM}(q,C)
+\rightarrow\hat y
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+is the query and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+is the retrieved context.</p>
+<figure class="dl-panel">
+<figcaption>
+Retrieval and evaluation boundaries
+</figcaption>
+<ol class="dl-flow">
+<li>
+Clean · query
+</li>
+<li>
+Authorized corpus
+</li>
+<li>
+Retrieved evidence
+</li>
+<li>
+Generated response
+</li>
+</ol>
+<ol class="dl-flow">
+<li>
+Contaminated · query
+</li>
+<li>
+Index includes answer key
+</li>
+<li>
+Reference answer in context
+</li>
+<li>
+Inflated evaluation
+</li>
+</ol>
+</figure>
+<p>Importantly, retrieving a legitimate source document containing the
+answer is not data leakage. That is the intended purpose of RAG.</p>
+<p>Leakage occurs when the system accesses prohibited information, such
+as benchmark answer keys, reference responses, relevance labels or
+evaluation annotations that are not part of the authorized retrieval
+corpus.</p>
+<section id="examples-relevant-to-max-studio" class="level3">
+<h3>Examples relevant to MAX Studio</h3>
+<div class="dl-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Component</th>
+<th>Potential leakage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dense RAG</td>
+<td>Reference answers accidentally indexed in Qdrant</td>
+</tr>
+<tr>
+<td>Sparse retrieval</td>
+<td>Benchmark answer files included in BM25 indexing</td>
+</tr>
+<tr>
+<td>GraphRAG</td>
+<td>Ground-truth answers used to construct the Neo4j knowledge
+graph</td>
+</tr>
+<tr>
+<td>TableRAG</td>
+<td>Evaluation labels included in database snapshots</td>
+</tr>
+<tr>
+<td>Hybrid retrieval and reranking</td>
+<td>Relevance judgments used as features on the final evaluation
+queries</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a clean evaluation, freeze the authorized corpus, record its
+version and provenance, and keep answer keys and relevance annotations
+outside indexes and graph construction. Audit query logs and retrieved
+document IDs to trace what the generator actually saw.</p>
+</section>
+</section>
+<section id="oracle-rag" class="level2">
+<h2>17. Oracle RAG</h2>
+<p>Oracle RAG gives the generator the gold supporting passages selected
+by the evaluator. It estimates generation performance under idealized
+evidence access and can help isolate retrieval failures. It does not
+measure end-to-end retrieval quality, and gold passages do not guarantee
+a correct response.</p>
+<div class="dl-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Evaluation setting</th>
+<th>Evidence given to the generator</th>
+<th>What the score measures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Standard RAG</td>
+<td>Documents retrieved from the authorized corpus</td>
+<td>End-to-end performance</td>
+</tr>
+<tr>
+<td>Oracle RAG</td>
+<td>Gold supporting passages chosen using evaluation annotations</td>
+<td>Generation ability with known relevant evidence</td>
+</tr>
+<tr>
+<td>Contaminated RAG</td>
+<td>Prohibited answer keys, labeled responses or reference answers</td>
+<td>A compromised estimate of end-to-end performance</td>
+</tr>
+</tbody>
+</table></div>
+<p>Report oracle and standard scores separately under the same query,
+generation and scoring settings. For example, if standard RAG scores 64%
+and oracle RAG scores 82%, the 18 percentage-point gap motivates
+inspection of retrieval and evidence coverage. An oracle passage can
+also be incomplete or hard to use.</p>
+</section>
+<section id="overfitting-versus-data-leakage" class="level2">
+<h2>18. Overfitting versus data leakage</h2>
+<div class="dl-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>Overfitting</th>
+<th>Data leakage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mechanism</td>
+<td>Fits noise or peculiarities in legitimate training data</td>
+<td>Uses information prohibited by the prediction or evaluation
+protocol</td>
+</tr>
+<tr>
+<td>Common signal</td>
+<td>Training performance is strong and clean validation performance is
+weak</td>
+<td>Contaminated evaluation performance is unusually strong and drops on
+a clean holdout</td>
+</tr>
+<tr>
+<td>Diagnostic</td>
+<td>Compare learning curves under a clean split</td>
+<td>Audit provenance, timestamps, group overlap and access to evaluation
+artifacts</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>Tune complexity, regularize or obtain more representative data</td>
+<td>Repair data and evaluation boundaries, then repeat development and
+evaluation</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="dl-panel">
+<figcaption>
+Overfitting example
+</figcaption>
+<div class="dl-bar">
+<span>Training</span><meter min="0" max="100" value="98" aria-label="Training"></meter><span>98%</span>
+</div>
+<div class="dl-bar">
+<span>Clean
+holdout</span><meter min="0" max="100" value="72" aria-label="Clean holdout"></meter><span>72%</span>
+</div>
+</figure>
+<figure class="dl-panel">
+<figcaption>
+Leakage example
+</figcaption>
+<div class="dl-bar">
+<span>Contaminated
+holdout</span><meter min="0" max="100" value="98" aria-label="Contaminated holdout"></meter><span>98%</span>
+</div>
+<div class="dl-bar">
+<span>Independent
+holdout</span><meter min="0" max="100" value="72" aria-label="Independent holdout"></meter><span>72%</span>
+</div>
+</figure>
+<p>Both can occur together. Diagnose a performance gap with controlled
+experiments and investigate distribution shift as another possible
+cause.</p>
+</section>
+<section id="how-to-detect-data-leakage" class="level2">
+<h2>19. How to detect data leakage</h2>
+<p>Review unusually high scores, sudden gains from one feature, and
+large gaps between internal benchmarks and independent evaluation.
+Remove suspicious features one at a time and repeat the experiment on a
+clean holdout. Trace each feature to the timestamp when it became known.
+Check groups, duplicates and augmentation ancestry across splits.
+Compare random, chronological and entity-level splits when they answer
+different deployment questions.</p>
+<p>A label permutation check can catch bugs when performance remains
+above chance with independently shuffled labels. Rebuild the pipeline
+inside each fold, including label-dependent transforms, and interpret
+the result alongside the feature audit. A score drop alone is evidence
+to investigate.</p>
+</section>
+<section id="interactive-leakage-audit-checklist" class="level2">
+<h2>20. Interactive leakage audit checklist</h2>
+<p>Use the checklist before reporting a model score. Mark an item after
+checking it against the actual data, code and evaluation artifacts.</p>
+<form class="dl-panel" id="dl-audit">
+<fieldset>
+<legend>Checks
+completed</legend><label><input type="checkbox" name="check-0"> Document
+which features are available at prediction
+time.</label><label><input type="checkbox" name="check-1"> Remove
+post-outcome fields and look for target
+proxies.</label><label><input type="checkbox" name="check-2"> Keep
+related entities, source images and derivatives
+together.</label><label><input type="checkbox" name="check-3"> Check
+exact and near duplicates across dataset
+splits.</label><label><input type="checkbox" name="check-4"> Respect
+time ordering and label availability, including any required
+gap.</label><label><input type="checkbox" name="check-5"> Fit
+preprocessing only on the training data in every
+fold.</label><label><input type="checkbox" name="check-6"> Use
+validation data for tuning and keep a final test set
+independent.</label><label><input type="checkbox" name="check-7"> Record
+LLM dataset provenance and check benchmark
+overlap.</label><label><input type="checkbox" name="check-8"> Exclude
+prohibited evaluation artifacts from retrieval and graph
+indexes.</label><label><input type="checkbox" name="check-9"> Report
+oracle evidence access and end-to-end results separately.</label>
+</fieldset>
+<p role="status" id="dl-audit-status">
+0 of 10 checks complete
+</p>
+<button type="reset">
+Clear checklist
+</button>
+</form>
+</section>
+<section id="mathematical-perspective" class="level2">
+<h2>21. Mathematical perspective</h2>
+<p>At prediction time
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+model inputs should be measurable with respect to the permitted
+information
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℱ</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\mathcal F_t</annotation></semantics></math>.
+A post-outcome feature can be predictive while violating this
+availability constraint.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><mo>=</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>X</mi><mi>t</mi></msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> is </mtext><mspace width="0.333em"></mspace></mrow><msub><mi mathvariant="script">ℱ</mi><mi>t</mi></msub><mtext mathvariant="normal">-measurable</mtext></mrow><annotation encoding="application/x-tex">
+\hat y_t=f_\theta(X_t),\qquad X_t\text{ is }\mathcal F_t\text{-measurable}
+</annotation></semantics></math></p>
+<p>For an independent test sample
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><msubsup><mo stretchy="false" form="postfix">}</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup></mrow><annotation encoding="application/x-tex">\{(x_i,y_i)\}_{i=1}^{n}</annotation></semantics></math>,
+estimated risk is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>R</mi><mo accent="true">̂</mo></mover><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>ℓ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat R_{\mathrm{test}}(f)=\frac{1}{n}\sum_{i=1}^{n}\ell(y_i,f(x_i)).
+</annotation></semantics></math></p>
+<p>When the fitted model or selected hyperparameters depend on the test
+data, the independence argument for interpreting this average as a fresh
+estimate of generalization performance breaks down. Repeated selection
+on test scores can yield optimistic estimates even when no test feature
+appears in training.</p>
+</section>
+<section id="summary" class="level2">
+<h2>22. Summary</h2>
+<p>Define the prediction time, permitted data and intended unit of
+generalization before splitting. Split by time, entity, source or device
+when the deployment question calls for it. Fit all learned preprocessing
+on training data inside each fold. Use validation or inner
+cross-validation for model selection and reserve an independent test set
+for the final estimate. For language models and retrieval, track corpus
+provenance and access to evaluation artifacts. Report Oracle RAG
+explicitly as a diagnostic evaluation with gold evidence.</p>
+</section>
+
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="12-bias-variance-trade-off.html" rel="prev">← Bias–variance trade-off</a>
+    <a href="14-regularization.html" rel="next">Regularization →</a>
+  </nav></main>
+</body>
+</html>

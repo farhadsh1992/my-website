@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curse of dimensionality | Calculus and Optimization</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../Curse-of-Dimensionality/style.css">
+  <script src="../Curse-of-Dimensionality/script.js" defer></script>
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+</head>
+<body class="cd-lesson">
+  <header><div class="wrap"><p><a href="../index.html">All topics</a> / <a href="../index.html#practical-challenges">Practical modeling challenges</a></p><h1>Curse of dimensionality</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="cd-toc" aria-label="Lesson contents"><h2>Contents</h2><ol><li><a href="#definition">Definition</a></li><li><a href="#geometric-intuition">Geometric intuition</a></li><li><a href="#mathematical-explanation">Mathematical explanation</a></li><li><a href="#interactive-dimensionality-calculator">Interactive dimensionality calculator</a></li><li><a href="#data-sparsity">Data sparsity</a></li><li><a href="#volume-concentration">Volume concentration</a></li><li><a href="#distance-concentration-problem">Distance concentration problem</a></li><li><a href="#relationship-with-overfitting">Relationship with overfitting</a></li><li><a href="#relationship-with-the-biasvariance-trade-off">Relationship with the Bias–Variance Trade-off</a></li><li><a href="#intrinsic-versus-ambient-dimensionality">Intrinsic versus ambient dimensionality</a></li><li><a href="#how-to-overcome-the-curse-of-dimensionality">How to overcome the Curse of Dimensionality</a></li><li><a href="#python-implementation-distance-concentration">Python implementation: distance concentration</a></li><li><a href="#python-implementation-pca-and-classification">Python implementation: PCA and classification</a></li><li><a href="#curse-of-dimensionality-in-llms-and-rag">Curse of Dimensionality in LLMs and RAG</a></li><li><a href="#curse-of-dimensionality-in-digital-watermarking">Curse of Dimensionality in digital watermarking</a></li><li><a href="#relationship-to-fundamental-machine-learning-concepts">Relationship to fundamental machine learning concepts</a></li><li><a href="#curse-versus-blessing-of-dimensionality">Curse versus blessing of dimensionality</a></li><li><a href="#practical-diagnostic-workflow">Practical diagnostic workflow</a></li><li><a href="#summary">Summary</a></li></ol></nav>
+  <noscript><p>Enable JavaScript to use the lesson controls.</p></noscript>
+  <article>
+<section id="definition" class="level2">
+<h2>1. Definition</h2>
+<p>The <strong>Curse of Dimensionality</strong> refers to a collection
+of mathematical, statistical and computational problems that arise when
+the number of dimensions (features) in a dataset increases.</p>
+<p>As dimensionality increases:</p>
+<ul>
+<li>At fixed resolution, the number of grid cells grows exponentially.</li>
+<li>Data points become increasingly sparse.</li>
+<li>Distance and similarity measurements can become less
+informative.</li>
+<li>More training samples may be required.</li>
+<li>Computational and memory requirements can increase.</li>
+<li>Models may become more susceptible to overfitting and poor
+generalization.</li>
+</ul>
+<p>The term was introduced by Richard Bellman in the context of dynamic
+programming.</p>
+</section>
+<section id="geometric-intuition" class="level2">
+<h2>2. Geometric intuition</h2>
+<p>Imagine that we distribute the same number of observations in spaces
+with different dimensions.</p>
+<form class="cd-widget" id="space"><fieldset disabled><label for="space-d">Feature space</label><select id="space-d"><option value="1">1D line</option><option value="2">2D square</option><option value="3">3D cube</option></select></fieldset><output id="space-result" aria-live="polite"></output><figure><svg id="space-plot" viewBox="0 0 480 210" role="img" aria-label="Ten synthetic observations projected into the selected feature space."></svg><figcaption>Ten synthetic observations projected into the selected feature space.</figcaption></figure></form>
+<p>The same 10 observations must represent increasingly complex spaces
+as dimensionality grows.</p>
+<p>In one dimension, a small number of samples may adequately represent
+the feature space. In higher dimensions, the same number of samples
+provides much less coverage.</p>
+<p>This makes it more difficult for a machine learning model to learn
+reliable relationships between inputs and outputs.</p>
+</section>
+<section id="mathematical-explanation" class="level2">
+<h2>3. Mathematical explanation</h2>
+<p>Consider a feature space with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+dimensions:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{x}=(x_1,x_2,\ldots,x_d)</annotation></semantics></math></p>
+<p>Suppose each dimension is divided into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+intervals. The total number of cells required to cover the feature space
+is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>N</mi><mo>=</mo><msup><mi>k</mi><mi>d</mi></msup></mrow></menclose><annotation encoding="application/x-tex">\boxed{N=k^d}</annotation></semantics></math></p>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>:
+number of cells in the feature space.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>:
+number of intervals per dimension.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>:
+number of dimensions.</li>
+</ul>
+<p>For example, if each dimension is divided into 10 intervals:</p>
+<div class="cd-table" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Dimensions</th>
+<th scope="col">Number of cells</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>10</td>
+</tr>
+<tr>
+<td>2</td>
+<td>100</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1,000</td>
+</tr>
+<tr>
+<td>4</td>
+<td>10,000</td>
+</tr>
+<tr>
+<td>5</td>
+<td>100,000</td>
+</tr>
+<tr>
+<td>10</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>10</mn></msup><annotation encoding="application/x-tex">10^{10}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>20</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>20</mn></msup><annotation encoding="application/x-tex">10^{20}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>100</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>100</mn></msup><annotation encoding="application/x-tex">10^{100}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<figure><svg viewBox="0 0 480 204" role="img" aria-label="Grid cell count for ten intervals per feature. The vertical scale shows the base-10 logarithm."><text x="46" y="16">log₁₀(cells)</text><path class="cd-grid" d="M46 170.00H460"/><text x="40" y="174.00" text-anchor="end">0</text><path class="cd-grid" d="M46 99.00H460"/><text x="40" y="103.00" text-anchor="end">4</text><path class="cd-grid" d="M46 28.00H460"/><text x="40" y="32.00" text-anchor="end">8</text><text x="46.0" y="190" text-anchor="middle">1</text><text x="105.1" y="190" text-anchor="middle">2</text><text x="164.3" y="190" text-anchor="middle">3</text><text x="223.4" y="190" text-anchor="middle">4</text><text x="282.6" y="190" text-anchor="middle">5</text><text x="341.7" y="190" text-anchor="middle">6</text><text x="400.9" y="190" text-anchor="middle">7</text><text x="460.0" y="190" text-anchor="middle">8</text><polyline class="cd-series s0" points="46.00,152.25 105.14,134.50 164.29,116.75 223.43,99.00 282.57,81.25 341.71,63.50 400.86,45.75 460.00,28.00"/></svg><figcaption>Grid cell count for ten intervals per feature. The vertical scale shows the base-10 logarithm.<br><span class="cd-key s0">log₁₀(cells)</span></figcaption><details><summary>Chart data</summary><div class="cd-table" role="region" aria-label="Data table" tabindex="0"><table><thead><tr><th scope="col">X</th><th scope="col">log₁₀(cells)</th></tr></thead><tbody><tr><th scope="row">1</th><td>1</td></tr><tr><th scope="row">2</th><td>2</td></tr><tr><th scope="row">3</th><td>3</td></tr><tr><th scope="row">4</th><td>4</td></tr><tr><th scope="row">5</th><td>5</td></tr><tr><th scope="row">6</th><td>6</td></tr><tr><th scope="row">7</th><td>7</td></tr><tr><th scope="row">8</th><td>8</td></tr></tbody></table></div></details></figure>
+<p>This demonstrates the exponential growth of the feature space.</p>
+<p>This does not mean every machine learning model requires
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>k</mi><mi>d</mi></msup><annotation encoding="application/x-tex">k^d</annotation></semantics></math>
+training samples. Models can exploit correlations, structure and
+lower-dimensional representations to learn more efficiently.</p>
+</section>
+<section id="interactive-dimensionality-calculator" class="level2">
+<h2>4. Interactive dimensionality calculator</h2>
+<form class="cd-widget" id="grid"><fieldset disabled><label for="grid-d">Dimensions <span data-value="grid-d">5</span></label><input id="grid-d" type="range" min="1" max="100" value="5" step="1"><label for="grid-k">Intervals per dimension <span data-value="grid-k">10</span></label><input id="grid-k" type="range" min="2" max="20" value="10" step="1"><label for="grid-n">Training samples <span data-value="grid-n">1000</span></label><input id="grid-n" type="range" min="1000" max="1000000" value="1000" step="1000"><button type="reset">Reset calculator</button></fieldset><output id="grid-result" aria-live="polite">100,000 cells · 0.01 samples per cell · 1% maximum coverage</output></form><p>Maximum coverage assumes observations occupy different cells where possible. Expected coverage assumes independent uniform draws, with each cell equally likely.</p><p>For <var>N</var> grid cells and <var>n</var> observations, the maximum covered fraction is min(1, <var>n</var>/<var>N</var>). The expected covered fraction is 1 − (1 − 1/<var>N</var>)<sup><var>n</var></sup>, since a given cell is missed on every draw with probability (1 − 1/<var>N</var>)<sup><var>n</var></sup>.</p>
+</section>
+<section id="data-sparsity" class="level2">
+<h2>5. Data sparsity</h2>
+<p>Data sparsity occurs when observations occupy only a small fraction
+of the available feature space.</p>
+<p>Suppose we have 1,000 training samples and divide each dimension into
+10 intervals.</p>
+<div class="cd-table" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Dimensions</th>
+<th scope="col">Cells</th>
+<th scope="col">Average samples per cell</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>10</td>
+<td>100</td>
+</tr>
+<tr>
+<td>2</td>
+<td>100</td>
+<td>10</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1,000</td>
+<td>1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>10,000</td>
+<td>0.1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>100,000</td>
+<td>0.01</td>
+</tr>
+<tr>
+<td>6</td>
+<td>1,000,000</td>
+<td>0.001</td>
+</tr>
+</tbody>
+</table></div>
+<p>In high-dimensional spaces, most regions may contain no training
+observations.</p>
+<p>Consequently, a model may learn the training samples accurately but
+struggle to make reliable predictions in unexplored regions.</p>
+</section>
+<section id="volume-concentration" class="level2">
+<h2>6. Volume concentration</h2>
+<p>Another interesting phenomenon is the relationship between the volume
+of a hypersphere and its surrounding hypercube.</p>
+<p>The volume of a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>-dimensional
+solid ball with radius
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mtext mathvariant="normal">sphere</mtext></msub><mo>=</mo><mfrac><msup><mi>π</mi><mrow><mi>d</mi><mi>/</mi><mn>2</mn></mrow></msup><mrow><mi mathvariant="normal">Γ</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mi>/</mi><mn>2</mn><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><msup><mi>r</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">V_{\text{sphere}}=
+\frac{\pi^{d/2}}{\Gamma(d/2+1)}r^d</annotation></semantics></math></p>
+<p>The volume of its surrounding hypercube is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mtext mathvariant="normal">cube</mtext></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>r</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">V_{\text{cube}}=(2r)^d</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><msub><mi>V</mi><mtext mathvariant="normal">sphere</mtext></msub><msub><mi>V</mi><mtext mathvariant="normal">cube</mtext></msub></mfrac><mo>=</mo><mfrac><msup><mi>π</mi><mrow><mi>d</mi><mi>/</mi><mn>2</mn></mrow></msup><mrow><msup><mn>2</mn><mi>d</mi></msup><mi mathvariant="normal">Γ</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mi>/</mi><mn>2</mn><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\frac{V_{\text{sphere}}}{V_{\text{cube}}}
+=
+\frac{\pi^{d/2}}{2^d\Gamma(d/2+1)}
+}</annotation></semantics></math></p>
+<figure><svg role="img" aria-label="Geometric sketches of an inscribed circle and sphere. Percentages give exact ratios rounded to one decimal place." viewBox="0 0 340 155" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect x="25" y="15" width="112" height="112" fill="#64748b" fill-opacity=".15" stroke="#64748b" /><circle cx="81" cy="71" r="56" fill="#0d9488" fill-opacity=".55" stroke="#0d9488" /><text x="81" y="75" text-anchor="middle" font-size="15" fill="currentColor" font-weight="bold">78.5%</text><text x="81" y="146" text-anchor="middle" font-size="11" fill="currentColor">2D
+circle /
+square</text><path d="M191 40 L219 15 H311 V103 L283 128 H191 Z" fill="#64748b" fill-opacity=".09" stroke="#64748b" /><circle cx="251" cy="71" r="45" fill="#0d9488" fill-opacity=".45" stroke="#0d9488" /><ellipse cx="251" cy="71" rx="45" ry="15" fill="none" stroke="#0d9488" stroke-dasharray="4 3" /><path d="M191 40 H283 L311 15 M283 40 V128 M219 15 V103 H311 M191 128 L219 103" fill="none" stroke="#64748b" /><text x="251" y="75" text-anchor="middle" font-size="15" fill="currentColor" font-weight="bold">52.4%</text><text x="251" y="146" text-anchor="middle" font-size="11" fill="currentColor">3D
+sphere / cube</text>
+</svg><figcaption>Geometric sketches of an inscribed circle and sphere. Percentages give exact ratios rounded to one decimal place.</figcaption></figure>
+<p>As dimensionality increases:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">lim</mi><mrow><mi>d</mi><mo>→</mo><mi>∞</mi></mrow></munder><mfrac><msub><mi>V</mi><mtext mathvariant="normal">sphere</mtext></msub><msub><mi>V</mi><mtext mathvariant="normal">cube</mtext></msub></mfrac><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lim_{d\rightarrow\infty}
+\frac{V_{\text{sphere}}}{V_{\text{cube}}}=0</annotation></semantics></math></p>
+<figure><svg viewBox="0 0 480 204" role="img" aria-label="Fraction of the surrounding cube occupied by the ball."><text x="46" y="16">Volume (%)</text><path class="cd-grid" d="M46 170.00H460"/><text x="40" y="174.00" text-anchor="end">0</text><path class="cd-grid" d="M46 99.00H460"/><text x="40" y="103.00" text-anchor="end">50</text><path class="cd-grid" d="M46 28.00H460"/><text x="40" y="32.00" text-anchor="end">100</text><text x="46.0" y="190" text-anchor="middle">1</text><text x="92.0" y="190" text-anchor="middle">2</text><text x="138.0" y="190" text-anchor="middle">3</text><text x="184.0" y="190" text-anchor="middle">4</text><text x="230.0" y="190" text-anchor="middle">5</text><text x="276.0" y="190" text-anchor="middle">6</text><text x="322.0" y="190" text-anchor="middle">7</text><text x="368.0" y="190" text-anchor="middle">8</text><text x="414.0" y="190" text-anchor="middle">9</text><text x="460.0" y="190" text-anchor="middle">10</text><polyline class="cd-series s0" points="46.00,28.00 92.00,58.47 138.00,95.65 184.00,126.20 230.00,146.64 276.00,158.53 322.00,164.76 368.00,167.75 414.00,169.09 460.00,169.65"/></svg><figcaption>Fraction of the surrounding cube occupied by the ball.<br><span class="cd-key s0">Volume ratio (%)</span></figcaption><details><summary>Chart data</summary><div class="cd-table" role="region" aria-label="Data table" tabindex="0"><table><thead><tr><th scope="col">X</th><th scope="col">Volume ratio (%)</th></tr></thead><tbody><tr><th scope="row">1</th><td>100</td></tr><tr><th scope="row">2</th><td>78.54</td></tr><tr><th scope="row">3</th><td>52.36</td></tr><tr><th scope="row">4</th><td>30.84</td></tr><tr><th scope="row">5</th><td>16.45</td></tr><tr><th scope="row">6</th><td>8.075</td></tr><tr><th scope="row">7</th><td>3.691</td></tr><tr><th scope="row">8</th><td>1.585</td></tr><tr><th scope="row">9</th><td>0.6442</td></tr><tr><th scope="row">10</th><td>0.249</td></tr></tbody></table></div></details></figure><form class="cd-widget" id="volume"><fieldset disabled><label for="volume-d">Dimensions <span data-value="volume-d">10</span></label><input id="volume-d" type="range" min="1" max="100" value="10" step="1"></fieldset><output id="volume-result" aria-live="polite">0.2490% of the cube lies inside the ball.</output></form>
+<p>At 10 dimensions, the ball occupies approximately 0.2490%
+of its surrounding hypercube.</p>
+<p>This illustrates how geometric intuition from low-dimensional spaces
+can become unreliable in high-dimensional spaces.</p>
+</section>
+<section id="distance-concentration-problem" class="level2">
+<h2>7. Distance concentration problem</h2>
+<p>Many machine learning algorithms depend on distances between
+observations.</p>
+<p>The Euclidean distance between two vectors is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>,</mo><mi mathvariant="bold-italic">𝒚</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+D(\mathbf{x},\mathbf{y})=
+\sqrt{\sum_{i=1}^{d}(x_i-y_i)^2}
+}</annotation></semantics></math></p>
+<p>In many high-dimensional distributions, particularly those with
+independent features of comparable scale, distances between observations
+become increasingly similar relative to their magnitude.</p>
+<p>The distinction between the nearest and farthest neighbors can become
+less meaningful.</p>
+<p>One measurement of this phenomenon is relative distance contrast:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mfrac><mrow><msub><mi>D</mi><mi mathvariant="normal">max</mi></msub><mo>−</mo><msub><mi>D</mi><mi mathvariant="normal">min</mi></msub></mrow><msub><mi>D</mi><mi mathvariant="normal">min</mi></msub></mfrac></mrow><annotation encoding="application/x-tex">C=
+\frac{D_{\max}-D_{\min}}{D_{\min}}</annotation></semantics></math></p>
+<p>Under suitable distributional assumptions, this contrast can approach
+zero as dimensionality increases.</p>
+<section id="distance-concentration-visualization" class="level3">
+<h3>Distance concentration visualization</h3>
+<form class="cd-widget" id="distance"><fieldset disabled><label for="distance-d">Dimensions</label><select id="distance-d"><option value="2">2D</option><option value="10">10D</option><option value="100">100D</option><option value="1000">1000D</option></select><button type="button" id="distance-redraw">Resample</button></fieldset><output id="distance-result" aria-live="polite"></output><figure><svg id="distance-plot" viewBox="0 0 480 210" role="img" aria-label="Simulated independent uniform pairs. Histogram of distances divided by their sample mean. Bar heights are scaled to the peak count."></svg><figcaption>Simulated independent uniform pairs. Histogram of distances divided by their sample mean. Bar heights are scaled to the peak count.</figcaption></figure></form>
+<p>This phenomenon particularly affects algorithms such as:</p>
+<div class="cd-table" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Algorithm</th>
+<th scope="col">Potential problem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K-Nearest Neighbors</td>
+<td>Less meaningful nearest neighbors</td>
+</tr>
+<tr>
+<td>K-Means</td>
+<td>Less informative cluster distances</td>
+</tr>
+<tr>
+<td>DBSCAN</td>
+<td>Difficult density estimation</td>
+</tr>
+<tr>
+<td>RBF SVM</td>
+<td>Difficulty selecting kernel bandwidth</td>
+</tr>
+<tr>
+<td>Anomaly detection</td>
+<td>Reduced distance contrast</td>
+</tr>
+<tr>
+<td>Vector retrieval</td>
+<td>Less discriminative similarity scores</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+</section>
+<section id="relationship-with-overfitting" class="level2">
+<h2>8. Relationship with overfitting</h2>
+<p>Increasing the number of features may improve a model’s ability to
+learn complex patterns. However, irrelevant or noisy features can also
+increase the risk of overfitting.</p>
+<figure><svg role="img" aria-label="Illustrative error curves for a fixed dataset and increasing effective complexity." viewBox="0 0 340 225" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect x="135" y="20" width="58" height="165" fill="#0d9488" fill-opacity=".08" /><path d="M40 20 V185 H325" stroke="currentColor" stroke-opacity=".6" fill="none" /><path d="M42 45 C90 85 120 130 170 150 S265 174 320 178" stroke="#3b82f6" stroke-width="2.5" fill="none" /><path d="M42 40 C90 100 115 147 162 150 S255 100 320 42" stroke="#ea580c" stroke-width="2.5" fill="none" /><path d="M162 150 V185" stroke="#0d9488" stroke-dasharray="4 3" /><g fill="currentColor" font-size="10"><text x="78" y="14" text-anchor="middle">Underfitting</text><text x="164" y="14" text-anchor="middle">Optimal</text><text x="265" y="14" text-anchor="middle">Overfitting</text><text x="182" y="207" text-anchor="middle">Number
+of features /
+complexity</text><text transform="translate(14 105) rotate(-90)" text-anchor="middle">Prediction
+error</text></g><text x="243" y="164" font-size="10" fill="#3b82f6">Training
+error</text><text x="241" y="73" font-size="10" fill="#ea580c">Test
+error</text>
+</svg><figcaption>Illustrative error curves for a fixed dataset and increasing effective complexity.</figcaption></figure>
+<p>Conceptual illustration for a fixed training dataset and increasing
+effective model complexity. Real learning curves may differ.</p>
+<p>When dimensionality increases without sufficient data or
+regularization, training error may decrease while test error
+increases.</p>
+<p>The generalization gap is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>G</mi><mo>=</mo><msub><mi>R</mi><mtext mathvariant="normal">test</mtext></msub><mo>−</mo><msub><mi>R</mi><mtext mathvariant="normal">train</mtext></msub></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+G=R_{\text{test}}-R_{\text{train}}
+}</annotation></semantics></math></p>
+<p>For example:</p>
+<div class="cd-table" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Number of features</th>
+<th scope="col">Training error</th>
+<th scope="col">Test error</th>
+<th scope="col">Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>0.20</td>
+<td>0.23</td>
+<td>0.03</td>
+</tr>
+<tr>
+<td>20</td>
+<td>0.10</td>
+<td>0.14</td>
+<td>0.04</td>
+</tr>
+<tr>
+<td>100</td>
+<td>0.04</td>
+<td>0.21</td>
+<td>0.17</td>
+</tr>
+<tr>
+<td>1,000</td>
+<td>0.01</td>
+<td>0.38</td>
+<td>0.37</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are illustrative results showing how additional features can
+negatively affect generalization.</p>
+</section>
+<section id="relationship-with-the-biasvariance-trade-off"
+class="level2">
+<h2>9. Relationship with the Bias–Variance Trade-off</h2>
+<p>For squared-error regression, the expected prediction error can be
+decomposed as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>−</mo><mover><mi>f</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msup><mrow><mi mathvariant="normal">Bias</mi><mo>&#8289;</mo></mrow><mn>2</mn></msup><mo>+</mo><mrow><mi mathvariant="normal">Variance</mi><mo>&#8289;</mo></mrow><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\mathbb E[(y-\hat f(x))^2]
+=
+\operatorname{Bias}^2+
+\operatorname{Variance}+\sigma^2
+}</annotation></semantics></math></p>
+<figure><svg viewBox="0 0 480 204" role="img" aria-label="Illustrative squared-error decomposition with constant noise variance 0.10."><text x="46" y="16">Expected squared error</text><path class="cd-grid" d="M46 170.00H460"/><text x="40" y="174.00" text-anchor="end">0</text><path class="cd-grid" d="M46 99.00H460"/><text x="40" y="103.00" text-anchor="end">0.5</text><path class="cd-grid" d="M46 28.00H460"/><text x="40" y="32.00" text-anchor="end">1</text><text x="46.0" y="190" text-anchor="middle">Very low</text><text x="149.5" y="190" text-anchor="middle">Low</text><text x="253.0" y="190" text-anchor="middle">Medium</text><text x="356.5" y="190" text-anchor="middle">High</text><text x="460.0" y="190" text-anchor="middle">Very high</text><polyline class="cd-series s0" points="46.00,56.40 149.50,110.36 253.00,144.44 356.50,160.06 460.00,167.16"/><polyline class="cd-series s1" points="46.00,167.16 149.50,162.90 253.00,152.96 356.50,116.04 460.00,56.40"/><polyline class="cd-series s2" points="46.00,39.36 149.50,89.06 253.00,113.20 356.50,91.90 460.00,39.36"/></svg><figcaption>Illustrative squared-error decomposition with constant noise variance 0.10.<br><span class="cd-key s0">Bias²</span> · <span class="cd-key s1">Variance</span> · <span class="cd-key s2">Total error</span></figcaption><details><summary>Chart data</summary><div class="cd-table" role="region" aria-label="Data table" tabindex="0"><table><thead><tr><th scope="col">X</th><th scope="col">Bias²</th><th scope="col">Variance</th><th scope="col">Total error</th></tr></thead><tbody><tr><th scope="row">Very low</th><td>0.8</td><td>0.02</td><td>0.92</td></tr><tr><th scope="row">Low</th><td>0.42</td><td>0.05</td><td>0.57</td></tr><tr><th scope="row">Medium</th><td>0.18</td><td>0.12</td><td>0.4</td></tr><tr><th scope="row">High</th><td>0.07</td><td>0.38</td><td>0.55</td></tr><tr><th scope="row">Very high</th><td>0.02</td><td>0.8</td><td>0.92</td></tr></tbody></table></div></details></figure>
+<p>At a fixed input, the expectation averages over training datasets and independent test noise. The noise term is the conditional variance of the response at that input. High dimensionality can increase model variance because the model has
+more opportunities to learn noise or accidental relationships.</p>
+<p>Increasing dimensionality does not necessarily increase variance if
+the model has appropriate inductive biases, sufficient training data or
+effective regularization.</p>
+</section>
+<section id="intrinsic-versus-ambient-dimensionality" class="level2">
+<h2>10. Intrinsic versus ambient dimensionality</h2>
+<p>An important distinction is between the number of observed features
+and the actual number of independent factors that describe the data.</p>
+<p><strong>Ambient dimensionality:</strong> the total number of
+dimensions in which the data is represented.</p>
+<p><strong>Intrinsic dimensionality:</strong> the number of underlying
+degrees of freedom required to describe the data.</p>
+<form class="cd-widget" id="manifold"><fieldset disabled><label for="manifold-angle">View angle (degrees) <span data-value="manifold-angle">35</span></label><input id="manifold-angle" type="range" min="0" max="360" value="35" step="1"></fieldset><output id="manifold-result" aria-live="polite"></output><figure><svg id="manifold-plot" viewBox="0 0 480 210" role="img" aria-label="Synthetic Swiss roll projected from three dimensions. Each point is determined by a roll position and a height."></svg><figcaption>Synthetic Swiss roll projected from three dimensions. Each point is determined by a roll position and a height.</figcaption></figure></form>
+<p>A Swiss-roll manifold: although observations are represented by three
+coordinates, the underlying surface has only two intrinsic
+dimensions.</p>
+<p>For example, a grayscale image of size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>256</mn><mo>×</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">256\times256</annotation></semantics></math>
+contains:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>256</mn><mo>×</mo><mn>256</mn><mo>=</mo><mn>65</mn><mo>,</mo><mn>536</mn></mrow><annotation encoding="application/x-tex">256\times256=65,536</annotation></semantics></math></p>
+<p>pixel dimensions. However, meaningful variations in natural images
+may be described using considerably fewer underlying factors, such as
+object shape, illumination, orientation and texture.</p>
+<p>This is related to the <strong>manifold hypothesis</strong> and helps
+explain why deep learning can successfully process high-dimensional
+data.</p>
+</section>
+<section id="how-to-overcome-the-curse-of-dimensionality"
+class="level2">
+<h2>11. How to overcome the Curse of Dimensionality</h2>
+<section id="feature-selection" class="level3">
+<h3>11.1 Feature selection</h3>
+<p>Remove irrelevant, redundant or noisy features while preserving the
+original meaning of selected features.</p>
+<p>Common methods include correlation analysis, mutual information,
+recursive feature elimination, Lasso and tree-based feature
+importance.</p>
+</section>
+<section id="dimensionality-reduction" class="level3">
+<h3>11.2 Dimensionality reduction</h3>
+<p>Transform high-dimensional data into a lower-dimensional
+representation.</p>
+<p>Principal Component Analysis (PCA) projects data onto directions of
+maximum variance:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="bold-italic">𝒛</mi><mo>=</mo><msubsup><mi>W</mi><mi>k</mi><mi>T</mi></msubsup><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>−</mo><mi mathvariant="bold-italic">𝝁</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">\boxed{\mathbf z=W_k^T(\mathbf x-\boldsymbol\mu)}</annotation></semantics></math></p>
+<p>Where:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>d</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="bold-italic">𝒛</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>k</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>k</mi><mo>&lt;</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">\mathbf x\in\mathbb R^d,\qquad
+\mathbf z\in\mathbb R^k,\qquad k&lt;d</annotation></semantics></math></p>
+<div class="cd-table" role="region" aria-label="Data table" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col">Method</th>
+<th scope="col">Type</th>
+<th scope="col">Main application</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PCA</td>
+<td>Linear</td>
+<td>Dimensionality reduction</td>
+</tr>
+<tr>
+<td>SVD</td>
+<td>Linear</td>
+<td>Matrix compression</td>
+</tr>
+<tr>
+<td>LDA</td>
+<td>Supervised linear</td>
+<td>Class separation</td>
+</tr>
+<tr>
+<td>t-SNE</td>
+<td>Nonlinear</td>
+<td>Visualization</td>
+</tr>
+<tr>
+<td>UMAP</td>
+<td>Nonlinear</td>
+<td>Manifold representation</td>
+</tr>
+<tr>
+<td>Autoencoder</td>
+<td>Deep learning</td>
+<td>Latent representation</td>
+</tr>
+<tr>
+<td>Variational autoencoder</td>
+<td>Generative</td>
+<td>Probabilistic latent representation</td>
+</tr>
+<tr>
+<td>Random projection</td>
+<td>Linear</td>
+<td>Efficient dimensionality reduction</td>
+</tr>
+</tbody>
+</table></div>
+<form class="cd-widget" id="pca"><fieldset disabled><label for="pca-angle">Projection angle (degrees) <span data-value="pca-angle">0</span></label><input id="pca-angle" type="range" min="0" max="180" value="0" step="1"><button type="button" id="pca-best">Align with PC1</button></fieldset><output id="pca-result" aria-live="polite"></output><figure><svg id="pca-plot" viewBox="0 0 480 210" role="img" aria-label="Synthetic centered points, their orthogonal projections, and the selected one-dimensional axis."></svg><figcaption>Synthetic centered points, their orthogonal projections, and the selected one-dimensional axis.</figcaption></figure></form>
+</section>
+<section id="regularization" class="level3">
+<h3>11.3 Regularization</h3>
+<p>Regularization constrains the model’s effective complexity without
+necessarily reducing the number of input features.</p>
+<p>L1 regularization:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">total</mtext></msub><mo>=</mo><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">task</mtext></msub><mo>+</mo><mi>λ</mi><mo stretchy="false" form="postfix">∥</mo><mi>θ</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\mathcal L_{\text{total}}=
+\mathcal L_{\text{task}}+\lambda\|\theta\|_1</annotation></semantics></math></p>
+<p>L2 regularization:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">total</mtext></msub><mo>=</mo><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">task</mtext></msub><mo>+</mo><mi>λ</mi><mo stretchy="false" form="postfix">∥</mo><mi>θ</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\mathcal L_{\text{total}}=
+\mathcal L_{\text{task}}+\lambda\|\theta\|_2^2</annotation></semantics></math></p>
+<p>Other methods include dropout, weight decay, early stopping and data
+augmentation.</p>
+</section>
+<section id="increase-training-data" class="level3">
+<h3>11.4 Increase training data</h3>
+<p>Increasing the number and diversity of training samples can improve
+feature-space coverage and reduce estimation uncertainty.</p>
+<p>However, collecting more data alone may not be sufficient when
+dimensionality is extremely high.</p>
+</section>
+<section id="use-appropriate-model-architectures" class="level3">
+<h3>11.5 Use appropriate model architectures</h3>
+<p>Deep learning architectures can exploit structural properties of
+data.</p>
+<div class="cd-table" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Architecture</th>
+<th scope="col">Mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CNN</td>
+<td>Local connectivity and weight sharing</td>
+</tr>
+<tr>
+<td>Autoencoder</td>
+<td>Compact latent representation</td>
+</tr>
+<tr>
+<td>Transformer</td>
+<td>Context-dependent feature interactions</td>
+</tr>
+<tr>
+<td>Graph Neural Network</td>
+<td>Graph structure and neighborhood aggregation</td>
+</tr>
+<tr>
+<td>Group Equivariant CNN</td>
+<td>Symmetry-aware weight sharing</td>
+</tr>
+</tbody>
+</table></div>
+<p>These architectures can reduce the effective learning complexity by
+introducing useful inductive biases.</p>
+</section>
+</section>
+<section id="python-implementation-distance-concentration"
+class="level2">
+<h2>12. Python implementation: distance concentration</h2>
+<p>The following experiment demonstrates how relative distance variation
+changes as the number of dimensions increases.</p>
+<pre class="python"><code>
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(42)
+
+dimensions = [2, 5, 10, 50, 100, 500, 1000]
+relative_variations = []
+
+for d in dimensions:
+    X = rng.random((5000, d))
+    query = rng.random(d)
+
+    distances = np.linalg.norm(X - query, axis=1)
+
+    relative_variation = (
+        np.std(distances) / np.mean(distances)
+    )
+
+    relative_variations.append(relative_variation)
+
+    print(
+        f&quot;Dimensions: {d:4d} | &quot;
+        f&quot;Mean: {np.mean(distances):.4f} | &quot;
+        f&quot;Relative variation: {relative_variation:.4f}&quot;
+    )
+
+plt.plot(dimensions, relative_variations, marker=&quot;o&quot;)
+plt.xscale(&quot;log&quot;)
+plt.xlabel(&quot;Number of dimensions&quot;)
+plt.ylabel(&quot;Standard deviation / Mean&quot;)
+plt.title(&quot;Distance Concentration&quot;)
+plt.grid(True)
+plt.show()</code></pre>
+<figure><svg viewBox="0 0 480 204" role="img" aria-label="Large-dimension approximations on a logarithmic dimension axis."><text x="46" y="16">Distance CV (%)</text><path class="cd-grid" d="M46 170.00H460"/><text x="40" y="174.00" text-anchor="end">0</text><path class="cd-grid" d="M46 99.00H460"/><text x="40" y="103.00" text-anchor="end">15</text><path class="cd-grid" d="M46 28.00H460"/><text x="40" y="32.00" text-anchor="end">30</text><text x="46.0" y="190" text-anchor="middle">5</text><text x="100.2" y="190" text-anchor="middle">10</text><text x="225.9" y="190" text-anchor="middle">50</text><text x="280.1" y="190" text-anchor="middle">100</text><text x="405.8" y="190" text-anchor="middle">500</text><text x="460.0" y="190" text-anchor="middle">1000</text><polyline class="cd-series s0" points="46.00,44.77 100.16,81.45 225.92,130.40 280.08,142.00 405.84,157.48 460.00,161.14"/><polyline class="cd-series s1" points="46.00,54.06 100.16,88.02 225.92,133.34 280.08,144.07 405.84,158.41 460.00,161.80"/></svg><figcaption>Large-dimension approximations on a logarithmic dimension axis.<br><span class="cd-key s0">Independent pairs (%)</span> · <span class="cd-key s1">Typical fixed query (%)</span></figcaption><details><summary>Chart data</summary><div class="cd-table" role="region" aria-label="Data table" tabindex="0"><table><thead><tr><th scope="col">X</th><th scope="col">Independent pairs (%)</th><th scope="col">Typical fixed query (%)</th></tr></thead><tbody><tr><th scope="row">5</th><td>26.46</td><td>24.49</td></tr><tr><th scope="row">10</th><td>18.71</td><td>17.32</td></tr><tr><th scope="row">50</th><td>8.367</td><td>7.746</td></tr><tr><th scope="row">100</th><td>5.916</td><td>5.477</td></tr><tr><th scope="row">500</th><td>2.646</td><td>2.449</td></tr><tr><th scope="row">1000</th><td>1.871</td><td>1.732</td></tr></tbody></table></div></details></figure>
+<p>For two independently sampled uniform vectors, each squared
+coordinate difference has mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">1/6</annotation></semantics></math>
+and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mi>/</mi><mn>180</mn></mrow><annotation encoding="application/x-tex">7/180</annotation></semantics></math>.
+Applying the delta method to the square root gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo><mo>∼</mo><msqrt><mrow><mn>7</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>20</mn><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow></msqrt></mrow><annotation encoding="application/x-tex">\mathrm{CV}(D)\sim\sqrt{7/(20d)}</annotation></semantics></math>.
+The Python loop instead holds one randomly drawn query fixed per
+dimension. For a typical query in large
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>,
+the corresponding conditional asymptotic coefficient is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mn>3</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{3/(10d)}</annotation></semantics></math>.
+Both approximations describe large dimensions. At small
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>,
+use simulation or exact moments.</p>
+</section>
+<section id="python-implementation-pca-and-classification"
+class="level2">
+<h2>13. Python implementation: PCA and classification</h2>
+<p>This experiment compares KNN classification before and after
+dimensionality reduction.</p>
+<pre class="python"><code>
+from sklearn.datasets import make_classification
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import accuracy_score
+
+X, y = make_classification(
+    n_samples=3000,
+    n_features=500,
+    n_informative=10,
+    n_redundant=10,
+    random_state=42
+)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,
+    stratify=y,
+    random_state=42
+)
+
+models = {
+    &quot;Original features&quot;: Pipeline([
+        (&quot;scaler&quot;, StandardScaler()),
+        (&quot;knn&quot;, KNeighborsClassifier(n_neighbors=5))
+    ]),
+    &quot;PCA features&quot;: Pipeline([
+        (&quot;scaler&quot;, StandardScaler()),
+        (&quot;pca&quot;, PCA(n_components=20)),
+        (&quot;knn&quot;, KNeighborsClassifier(n_neighbors=5))
+    ])
+}
+
+for name, model in models.items():
+    model.fit(X_train, y_train)
+    predictions = model.predict(X_test)
+
+    print(name, accuracy_score(y_test, predictions))</code></pre>
+<p>PCA may improve performance by removing noisy dimensions. However,
+improvement is not guaranteed because high-variance components are not
+necessarily the most discriminative components.</p>
+<p>The pipeline also prevents data leakage by fitting the scaler and PCA
+only on the training data.</p>
+</section>
+<section id="curse-of-dimensionality-in-llms-and-rag" class="level2">
+<h2>14. Curse of Dimensionality in LLMs and RAG</h2>
+<p>Modern embedding models represent text using high-dimensional
+vectors.</p>
+<p>For example:</p>
+<div class="cd-table" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Embedding model</th>
+<th scope="col">Default embedding dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>all-MiniLM-L6-v2</td>
+<td>384</td>
+</tr>
+<tr>
+<td>BGE-Small-EN-v1.5</td>
+<td>384</td>
+</tr>
+<tr>
+<td>all-MPNet-base-v2</td>
+<td>768</td>
+</tr>
+<tr>
+<td>BGE-M3</td>
+<td>1,024</td>
+</tr>
+<tr>
+<td>Qwen3-Embedding-0.6B</td>
+<td>1,024</td>
+</tr>
+<tr>
+<td>Qwen3-Embedding-4B</td>
+<td>2,560</td>
+</tr>
+<tr>
+<td>Qwen3-Embedding-8B</td>
+<td>4,096</td>
+</tr>
+</tbody>
+</table></div>
+<figure><svg viewBox="0 0 480 184" role="img" aria-label="Default embedding dimensions by model"><text x="130" y="24" text-anchor="end">MiniLM</text><rect class="cd-bar" x="142" y="13" width="25.78125" height="15"/><text x="174.78125" y="24">384</text><text x="130" y="48" text-anchor="end">BGE Small</text><rect class="cd-bar" x="142" y="37" width="25.78125" height="15"/><text x="174.78125" y="48">384</text><text x="130" y="72" text-anchor="end">MPNet</text><rect class="cd-bar" x="142" y="61" width="51.5625" height="15"/><text x="200.5625" y="72">768</text><text x="130" y="96" text-anchor="end">BGE-M3</text><rect class="cd-bar" x="142" y="85" width="68.75" height="15"/><text x="217.75" y="96">1,024</text><text x="130" y="120" text-anchor="end">Qwen 0.6B</text><rect class="cd-bar" x="142" y="109" width="68.75" height="15"/><text x="217.75" y="120">1,024</text><text x="130" y="144" text-anchor="end">Qwen 4B</text><rect class="cd-bar" x="142" y="133" width="171.875" height="15"/><text x="320.875" y="144">2,560</text><text x="130" y="168" text-anchor="end">Qwen 8B</text><rect class="cd-bar" x="142" y="157" width="275.0" height="15"/><text x="424.0" y="168">4,096</text></svg><figcaption>Default dense embedding dimensions. Exact values are listed in the table.</figcaption></figure><p>Publisher model cards and documentation. <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a>, <a href="https://huggingface.co/sentence-transformers/all-mpnet-base-v2">all-MPNet-base-v2</a>, <a href="https://huggingface.co/BAAI/bge-m3">BGE Small and BGE-M3</a>, <a href="https://qwenlm.github.io/blog/qwen3-embedding/">Qwen3 Embedding</a>.</p>
+<p>Higher-dimensional embeddings can capture richer semantic
+relationships, but they can also increase storage requirements,
+retrieval latency and computational costs.</p>
+<section id="interactive-vector-database-memory-calculator"
+class="level3">
+<h3>Interactive vector database memory calculator</h3>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>N</mi><mi>d</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">M=Ndb</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+is the vector count,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+the embedding dimension and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+the bytes per element.</p>
+<form class="cd-widget" id="rag"><fieldset disabled><label for="rag-n">Number of vectors</label><input id="rag-n" type="number" min="0" max="1000000000000" step="1" value="1000000"><label for="rag-d">Embedding dimensions</label><select id="rag-d"><option value="384">384</option><option value="768">768</option><option value="1024">1024</option><option value="2560">2560</option><option value="4096">4096</option></select><label for="rag-b">Vector precision</label><select id="rag-b"><option value="4">FP32 (4 bytes)</option><option value="2">FP16 (2 bytes)</option><option value="1">INT8 (1 byte)</option></select></fieldset><output id="rag-result" aria-live="polite">1,536,000,000 bytes · 1.536 GB · 1.431 GiB</output></form>
+<p>This counts the raw vector payload. Indexes, metadata, quantization
+parameters and database overhead add to the total.</p>
+<p>For MAX Studio benchmarking, compare embedding dimensions using
+matched datasets, retrieval settings and generation models.</p>
+<p>Relevant evaluation metrics include Recall@K, MRR, NDCG, answer exact
+match, retrieval latency, memory consumption and energy consumption.</p>
+<p>Possible mitigation strategies include hybrid retrieval, reranking,
+embedding dimensionality reduction, quantization and approximate
+nearest-neighbor indexing. Note that quantization reduces storage
+precision rather than dimensionality itself.</p>
+</section>
+</section>
+<section id="curse-of-dimensionality-in-digital-watermarking"
+class="level2">
+<h2>15. Curse of Dimensionality in digital watermarking</h2>
+<p>Consider a deep learning-based watermarking system that embeds a
+secret message into a cover image.</p>
+<p>The cover image has:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>256</mn><mo>×</mo><mn>256</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>196</mn><mo>,</mo><mn>608</mn></mrow><annotation encoding="application/x-tex">256\times256\times3=196,608</annotation></semantics></math></p>
+<p>input dimensions.</p>
+<p>In addition, a robust watermarking system must learn to handle
+variations in rotation, perspective, illumination, printer
+characteristics, camera characteristics, compression, blur, cropping and
+image content.</p>
+<p>For example, if we discretize eight distortion factors into 10 levels
+each:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>8</mn></msup><mo>=</mo><mn>100</mn><mo>,</mo><mn>000</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">10^8=100,000,000</annotation></semantics></math></p>
+<p>possible distortion configurations exist.</p>
+<figure><svg viewBox="0 0 480 228" role="img" aria-label="Conceptual image watermarking pipeline."><rect class="cd-box" x="25" y="3" width="430" height="33" rx="6"/><text x="240" y="24" text-anchor="middle">Cover image + message</text><path class="cd-axis" d="M240 37v17m-5-5 5 5 5-5"/><rect class="cd-box" x="25" y="60" width="430" height="33" rx="6"/><text x="240" y="81" text-anchor="middle">Encoder → watermarked image</text><path class="cd-axis" d="M240 94v17m-5-5 5 5 5-5"/><rect class="cd-box" x="25" y="117" width="430" height="33" rx="6"/><text x="240" y="138" text-anchor="middle">Distortion channel → observed image</text><path class="cd-axis" d="M240 151v17m-5-5 5 5 5-5"/><rect class="cd-box" x="25" y="174" width="430" height="33" rx="6"/><text x="240" y="195" text-anchor="middle">Decoder → recovered message</text></svg><figcaption>Conceptual image watermarking pipeline.</figcaption></figure><form class="cd-widget" id="distortion"><fieldset disabled><label for="distortion-f">Distortion factors <span data-value="distortion-f">8</span></label><input id="distortion-f" type="range" min="1" max="12" value="8" step="1"><label for="distortion-l">Levels per factor <span data-value="distortion-l">10</span></label><input id="distortion-l" type="range" min="2" max="20" value="10" step="1"></fieldset><output id="distortion-result" aria-live="polite">100,000,000 combinations</output><figure><svg id="distortion-plot" viewBox="0 0 480 210" role="img" aria-label="Combinations as more distortion factors are included. Height shows log₁₀(combinations)."></svg><figcaption>Combinations as more distortion factors are included. Height shows log₁₀(combinations).</figcaption></figure></form><p>This grid counts every joint setting. Real distortions may be correlated or physically constrained.</p>
+<p>Exhaustively training on every combination would be impractical.</p>
+<p>For robust printed and screened watermarking systems, such as those
+in your research, effective solutions include:</p>
+<ul>
+<li>Group equivariant architectures for rotational robustness.</li>
+<li>Frequency-domain representations such as DWT.</li>
+<li>Spatial Transformer Networks for geometric alignment.</li>
+<li>Realistic differentiable noise simulation.</li>
+<li>Compact latent representations.</li>
+<li>Domain randomization and diverse data augmentation.</li>
+<li>Evaluation on unseen printers, cameras and physical
+environments.</li>
+</ul>
+</section>
+<section id="relationship-to-fundamental-machine-learning-concepts"
+class="level2">
+<h2>16. Relationship to fundamental machine learning concepts</h2>
+<figure><svg viewBox="0 0 480 285" role="img" aria-label="One pathway from additional noisy features to poorer generalization."><rect class="cd-box" x="25" y="3" width="430" height="33" rx="6"/><text x="240" y="24" text-anchor="middle">More features at fixed sample size</text><path class="cd-axis" d="M240 37v17m-5-5 5 5 5-5"/><rect class="cd-box" x="25" y="60" width="430" height="33" rx="6"/><text x="240" y="81" text-anchor="middle">Sparse coverage and weaker neighborhoods</text><path class="cd-axis" d="M240 94v17m-5-5 5 5 5-5"/><rect class="cd-box" x="25" y="117" width="430" height="33" rx="6"/><text x="240" y="138" text-anchor="middle">Greater estimation uncertainty</text><path class="cd-axis" d="M240 151v17m-5-5 5 5 5-5"/><rect class="cd-box" x="25" y="174" width="430" height="33" rx="6"/><text x="240" y="195" text-anchor="middle">Higher variance and possible overfitting</text><path class="cd-axis" d="M240 208v17m-5-5 5 5 5-5"/><rect class="cd-box" x="25" y="231" width="430" height="33" rx="6"/><text x="240" y="252" text-anchor="middle">Potentially wider generalization gap</text></svg><figcaption>One pathway from additional noisy features to poorer generalization.</figcaption></figure>
+<p>At fixed sample size, a finer or higher-dimensional representation
+can reduce local coverage. Irrelevant features can obscure useful
+neighbors and make a flexible estimator more sensitive to the training
+set. Those changes can widen the generalization gap. Feature selection,
+structured representations and regularization act at different points in
+this chain.</p>
+<div class="cd-table" role="region" aria-label="Data table" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col">Concept</th>
+<th scope="col">Connection</th>
+<th scope="col">Diagnostic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data sparsity</td>
+<td>Fewer observations per neighborhood</td>
+<td>Occupancy and neighbor distances</td>
+</tr>
+<tr>
+<td>Overfitting</td>
+<td>A flexible model can fit weak patterns or noise</td>
+<td>Training and validation curves</td>
+</tr>
+<tr>
+<td>Bias and variance</td>
+<td>More flexibility can increase sensitivity to sampling</td>
+<td>Repeated splits or resampling</td>
+</tr>
+<tr>
+<td>Generalization</td>
+<td>Sparse or shifted regions can yield larger errors</td>
+<td>Held-out data from relevant conditions</td>
+</tr>
+<tr>
+<td>Regularization</td>
+<td>A penalty or architectural constraint limits effective
+complexity</td>
+<td>Validation across penalty strengths</td>
+</tr>
+<tr>
+<td>Data leakage</td>
+<td>Preprocessing can accidentally use test-set information</td>
+<td>Fit transforms inside the training pipeline</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="curse-versus-blessing-of-dimensionality" class="level2">
+<h2>17. Curse versus blessing of dimensionality</h2>
+<div class="cd-table" role="region" aria-label="Data table" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col">When dimensionality hurts</th>
+<th scope="col">When dimensionality helps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unstructured grids and local coverage can grow exponentially</td>
+<td>Useful extra coordinates can separate classes or capture additional
+signal</td>
+</tr>
+<tr>
+<td>Noise can dominate a distance metric</td>
+<td>Independent unit directions are typically nearly orthogonal</td>
+</tr>
+<tr>
+<td>Wide representations increase storage and compute</td>
+<td>A random projection can preserve distances of a finite set to a
+prescribed tolerance</td>
+</tr>
+</tbody>
+</table></div>
+<p>For independent uniform directions on the unit sphere, their dot
+product has mean zero and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">1/d</annotation></semantics></math>.
+Near-orthogonality is a distributional phenomenon. The usefulness of a
+representation still depends on what the directions encode and how the
+model uses them.</p>
+</section>
+<section id="practical-diagnostic-workflow" class="level2">
+<h2>18. Practical diagnostic workflow</h2>
+<ol type="1">
+<li>Establish a held-out baseline with the original features and an
+appropriate similarity metric.</li>
+<li>Check feature scales, redundancy and the distribution of near and
+far distances.</li>
+<li>Compare selected features, PCA or structured representations on the
+same splits. Fit each transform on training data.</li>
+<li>Tune model complexity and regularization against validation
+performance. For retrieval, record quality, latency and memory
+together.</li>
+<li>Check the final choice on independent data, including the conditions
+where coverage is weakest.</li>
+</ol>
+</section>
+<section id="summary" class="level2">
+<h2>19. Summary</h2>
+<p>High-dimensional problems become difficult when the useful structure
+is sparse relative to the ambient representation. Grid size grows
+exponentially at fixed resolution, while relative distance variation can
+shrink under independent-coordinate models. Intrinsic dimension, feature
+quality and effective model complexity determine how much these effects
+matter in practice.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="15-generalization.html" rel="prev">← Generalization</a>
+    <a href="17-class-imbalance.html" rel="next">Class imbalance →</a>
+  </nav></main>
+</body>
+</html>

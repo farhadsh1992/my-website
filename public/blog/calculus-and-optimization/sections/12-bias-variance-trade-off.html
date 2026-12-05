@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bias–Variance Trade-off | Calculus and Optimization</title>
+  <link rel="stylesheet" href="../Bias-Variance-Trade-off/style.css">
+  <script src="../Bias-Variance-Trade-off/script.js" defer></script>
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+</head>
+<body class="bv-lesson">
+  <header class="bv-header"><div class="bv-wrap">
+    <p><a href="../index.html">All topics</a> / <a href="../index.html#generalization">Generalization and reliability</a></p>
+    <h1>Bias–Variance Trade-off</h1>
+  </div></header>
+  <main class="bv-wrap">
+    <nav class="bv-toc" aria-label="Lesson contents"><h2>Contents</h2><ol><li><a href="#what-is-bias">What is bias?</a></li><li><a href="#what-is-variance">What is variance?</a></li><li><a href="#understanding-bias-and-variance-visually">Understanding bias and variance visually</a></li><li><a href="#underfitting-good-fitting-and-overfitting">Underfitting, good fitting, and overfitting</a></li><li><a href="#mathematical-decomposition-of-prediction-error">Mathematical decomposition of prediction error</a></li><li><a href="#derivation-of-the-bias-variance-decomposition">Derivation of the bias–variance decomposition</a></li><li><a href="#numerical-example">Numerical example</a></li><li><a href="#interactive-bias-and-variance-calculator">Interactive bias and variance calculator</a></li><li><a href="#bias-variance-trade-off-curve">Bias–variance trade-off curve</a></li><li><a href="#polynomial-regression-example">Polynomial regression example</a></li><li><a href="#training-error-vs-validation-error">Training error vs. validation error</a></li><li><a href="#how-to-reduce-high-bias">How to reduce high bias</a></li><li><a href="#how-to-reduce-high-variance">How to reduce high variance</a></li><li><a href="#bagging-and-boosting">Bagging and boosting</a></li><li><a href="#python-implementation">Python implementation</a></li><li><a href="#experimental-bias-variance-decomposition-with-scikit-learn">Experimental bias–variance decomposition with Scikit-learn</a></li><li><a href="#bias-and-variance-in-deep-learning">Bias and variance in deep learning</a></li><li><a href="#bias-and-variance-in-large-language-models">Bias and variance in large language models</a></li><li><a href="#bias-and-variance-in-retrieval-augmented-generation">Bias and variance in retrieval-augmented generation</a></li><li><a href="#benchmark-stability-and-repeated-evaluations">Benchmark stability and repeated evaluations</a></li><li><a href="#interactive-benchmark-stability-calculator">Interactive benchmark stability calculator</a></li><li><a href="#practical-diagnostic-workflow">Practical diagnostic workflow</a></li><li><a href="#common-misconceptions">Common misconceptions</a></li><li><a href="#summary">Summary</a></li></ol></nav>
+    <noscript><p>Enable JavaScript to use the calculators and view the charts.</p></noscript>
+    <article>
+<p>The <strong>bias–variance trade-off</strong> is a fundamental concept
+in machine learning that describes the balance between a model’s ability
+to learn underlying patterns from training data and its ability to
+generalize to unseen data.</p>
+<p>A model that is too simple may fail to capture important patterns,
+resulting in <strong>underfitting</strong>. Conversely, a model that is
+too complex may learn noise and random fluctuations in the training
+data, resulting in <strong>overfitting</strong>.</p>
+<p>The objective is to find an appropriate balance between bias and
+variance that minimizes the expected prediction error on unseen
+data.</p>
+<section id="what-is-bias" class="level2">
+<h2>1. What is bias?</h2>
+<p>Bias measures the systematic difference between the average
+prediction of a model, trained across different possible training
+datasets, and the true underlying function.</p>
+<p>A model with high bias makes overly restrictive assumptions about the
+data and may fail to capture complex relationships.</p>
+<p>For example, using a linear regression model to approximate a
+nonlinear relationship may result in high bias.</p>
+<figure class="bv-figure" data-plot="bias"><figcaption>High bias: a linear model misses the nonlinear pattern</figcaption><div class="bv-chart"></div></figure>
+<p>High bias: a linear model fails to capture the underlying nonlinear
+relationship.</p>
+<p>Characteristics of a high-bias model include poor training
+performance, poor testing performance, insufficient model flexibility,
+and underfitting.</p>
+<section id="mathematical-definition" class="level3">
+<h3>Mathematical definition</h3>
+<p>Let the true underlying function be
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math>,
+and let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\hat f_D(x)</annotation></semantics></math>
+be a model trained on dataset
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>.</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Bias</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>D</mi></msub><mo stretchy="false" form="prefix">[</mo><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\operatorname{Bias}(x)=
+\mathbb E_D[\hat f_D(x)]-f(x)
+}
+</annotation></semantics></math></p>
+<p>The squared bias is:</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mrow><mi mathvariant="normal">Bias</mi><mo>&#8289;</mo></mrow><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>D</mi></msub><mo stretchy="false" form="prefix">[</mo><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\operatorname{Bias}^2(x)=
+\left(\mathbb E_D[\hat f_D(x)]-f(x)\right)^2
+}
+</annotation></semantics></math></p>
+<p>The expectation is taken over possible training datasets.</p>
+</section>
+</section>
+<section id="what-is-variance" class="level2">
+<h2>2. What is variance?</h2>
+<p>Variance measures how sensitive a trained model’s predictions are to
+changes in the training dataset.</p>
+<p>A model with high variance may learn not only the underlying patterns
+but also the noise and random fluctuations in the training data.</p>
+<p>If we train the same learning algorithm on slightly different
+datasets, its predictions may change significantly.</p>
+<p>High variance is commonly associated with
+<strong>overfitting</strong>.</p>
+<figure class="bv-figure" data-plot="variance"><figcaption>High variance: fitted models disagree across datasets</figcaption><div class="bv-chart"></div></figure>
+<p>High variance: the same learning algorithm produces substantially
+different predictions when trained on different datasets.</p>
+<section id="mathematical-definition-1" class="level3">
+<h3>Mathematical definition</h3>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Variance</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>D</mi></msub><mrow><mo stretchy="true" form="prefix">[</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>D</mi></msub><mo stretchy="false" form="prefix">[</mo><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\operatorname{Variance}(x)=
+\mathbb E_D
+\left[
+\left(
+\hat f_D(x)-\mathbb E_D[\hat f_D(x)]
+\right)^2
+\right]
+}
+</annotation></semantics></math></p>
+<p>Variance measures the dispersion of model predictions around their
+average prediction.</p>
+<p>Importantly, model variance is not simply the variance of the
+training data. It measures the variability of the learned predictor
+across training datasets.</p>
+</section>
+</section>
+<section id="understanding-bias-and-variance-visually" class="level2">
+<h2>3. Understanding bias and variance visually</h2>
+<p>The following target diagrams represent predictions from models
+trained on different datasets. The center represents the true target
+value.</p>
+<div class="bv-grid"><figure class="bv-figure" data-plot="target0"><figcaption>Low bias · Low variance</figcaption><div class="bv-chart"></div></figure><figure class="bv-figure" data-plot="target1"><figcaption>High bias · Low variance</figcaption><div class="bv-chart"></div></figure><figure class="bv-figure" data-plot="target2"><figcaption>Low bias · High variance</figcaption><div class="bv-chart"></div></figure><figure class="bv-figure" data-plot="target3"><figcaption>High bias · High variance</figcaption><div class="bv-chart"></div></figure></div>
+<p>Ideally, a machine learning model should achieve both low bias and
+low variance. However, increasing model flexibility often reduces bias
+while increasing variance.</p>
+</section>
+<section id="underfitting-good-fitting-and-overfitting" class="level2">
+<h2>4. Underfitting, good fitting, and overfitting</h2>
+<div class="bv-grid"><figure class="bv-figure" data-plot="fit1"><figcaption>Underfitting · degree 1</figcaption><div class="bv-chart"></div></figure><figure class="bv-figure" data-plot="fit3"><figcaption>Good fit · degree 3</figcaption><div class="bv-chart"></div></figure><figure class="bv-figure" data-plot="fit12"><figcaption>Overfitting · degree 12</figcaption><div class="bv-chart"></div></figure></div>
+<div class="bv-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>Underfitting</th>
+<th>Good fitting</th>
+<th>Overfitting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bias</td>
+<td>High</td>
+<td>Relatively low</td>
+<td>Typically low</td>
+</tr>
+<tr>
+<td>Variance</td>
+<td>Typically low</td>
+<td>Controlled</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Training error</td>
+<td>High</td>
+<td>Low</td>
+<td>Very low</td>
+</tr>
+<tr>
+<td>Testing error</td>
+<td>High</td>
+<td>Low</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Model flexibility</td>
+<td>Insufficient</td>
+<td>Appropriate</td>
+<td>Excessive relative to data</td>
+</tr>
+<tr>
+<td>Generalization</td>
+<td>Poor</td>
+<td>Good</td>
+<td>Poor</td>
+</tr>
+<tr>
+<td>Learns noise</td>
+<td>Usually no</td>
+<td>Limited</td>
+<td>Often yes</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="mathematical-decomposition-of-prediction-error"
+class="level2">
+<h2>5. Mathematical decomposition of prediction error</h2>
+<p>Suppose the observed data is generated by:</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">
+Y=f(x)+\epsilon
+</annotation></semantics></math></p>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math>
+is the true underlying function.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>
+is random noise.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>ϵ</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbb E[\epsilon\mid x]=0</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>ϵ</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mi>σ</mi><mi>ϵ</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\epsilon\mid x)=\sigma_\epsilon^2</annotation></semantics></math>.</li>
+</ul>
+<p>Under the squared-error loss, assuming independent test noise and
+training data, the expected prediction error can be decomposed into
+three components:</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>−</mo><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mrow></mrow></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msup><mrow><mi mathvariant="normal">Bias</mi><mo>&#8289;</mo></mrow><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>+</mi><mrow><mi mathvariant="normal">Variance</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>+</mi><msubsup><mi>σ</mi><mi>ϵ</mi><mn>2</mn></msubsup></mtd></mtr></mtable></menclose><annotation encoding="application/x-tex">
+\boxed{
+\begin{aligned}
+\mathbb E[(Y-\hat f_D(x))^2]
+={}&amp;\operatorname{Bias}^2(x)\\
+&amp;+\operatorname{Variance}(x)\\
+&amp;+\sigma_\epsilon^2
+\end{aligned}
+}
+</annotation></semantics></math></p>
+<section id="irreducible-error" class="level3">
+<h3>Irreducible error</h3>
+<p>Irreducible error represents uncertainty caused by noise or
+randomness that cannot be predicted using the available input
+features.</p>
+<p>Even a perfect predictor of the conditional mean cannot eliminate
+this error.</p>
+<p>For example, two patients with identical measured features may
+experience different medical outcomes because of unobserved factors.</p>
+</section>
+</section>
+<section id="derivation-of-the-bias-variance-decomposition"
+class="level2">
+<h2>6. Derivation of the bias–variance decomposition</h2>
+<p>Define the average prediction across training datasets:</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>f</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>D</mi></msub><mo stretchy="false" form="prefix">[</mo><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\bar f(x)=\mathbb E_D[\hat f_D(x)]
+</annotation></semantics></math></p>
+<p>The expected squared prediction error is:</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>−</mo><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\mathbb E[(Y-\hat f_D(x))^2]
+</annotation></semantics></math></p>
+<p>Substitute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">Y=f(x)+\epsilon</annotation></semantics></math>:</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>ϵ</mi><mo>−</mo><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+=\mathbb E[(f(x)+\epsilon-\hat f_D(x))^2]
+</annotation></semantics></math></p>
+<p>Under the zero-mean and independence assumptions:</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>D</mi></msub><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>+</mo><msubsup><mi>σ</mi><mi>ϵ</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">
+=\mathbb E_D[(f(x)-\hat f_D(x))^2]
++\sigma_\epsilon^2
+</annotation></semantics></math></p>
+<p>Add and subtract the average prediction:</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>D</mi></msub><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mover><mi>f</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mover><mi>f</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>+</mo><msubsup><mi>σ</mi><mi>ϵ</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">
+=\mathbb E_D[
+(f(x)-\bar f(x)+\bar f(x)-\hat f_D(x))^2
+]+\sigma_\epsilon^2
+</annotation></semantics></math></p>
+<p>Expanding the square, the cross term vanishes because:</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mi>D</mi></msub><mo stretchy="false" form="prefix">[</mo><mover><mi>f</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+\mathbb E_D[\bar f(x)-\hat f_D(x)]=0
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>−</mo><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mrow></mrow></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mover><mi>f</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>+</mi><msub><mi mathvariant="double-struck">𝔼</mi><mi>D</mi></msub><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mover><mi>f</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>+</mi><msubsup><mi>σ</mi><mi>ϵ</mi><mn>2</mn></msubsup></mtd></mtr></mtable></menclose><annotation encoding="application/x-tex">
+\boxed{
+\begin{aligned}
+\mathbb E[(Y-\hat f_D(x))^2]
+={}&amp;(f(x)-\bar f(x))^2\\
+&amp;+\mathbb E_D[(\hat f_D(x)-\bar f(x))^2]\\
+&amp;+\sigma_\epsilon^2
+\end{aligned}
+}
+</annotation></semantics></math></p>
+<p>This gives us the squared bias, variance, and irreducible noise
+components.</p>
+</section>
+<section id="numerical-example" class="level2">
+<h2>7. Numerical example</h2>
+<p>Suppose the true target value at a particular input is:</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">
+f(x)=10
+</annotation></semantics></math></p>
+<p>We train the same model on five different training datasets and
+obtain the following predictions:</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>D</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>7</mn><mo>,</mo><mn>9</mn><mo>,</mo><mn>10</mn><mo>,</mo><mn>12</mn><mo>,</mo><mn>12</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\hat f_D(x)=[7,9,10,12,12]
+</annotation></semantics></math></p>
+<figure class="bv-figure" data-plot="example"><figcaption>Worked example: five predictions versus the true target</figcaption><div class="bv-chart"></div></figure>
+<section id="step-1-calculate-the-average-prediction" class="level3">
+<h3>Step 1: Calculate the average prediction</h3>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>f</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mn>7</mn><mo>+</mo><mn>9</mn><mo>+</mo><mn>10</mn><mo>+</mo><mn>12</mn><mo>+</mo><mn>12</mn></mrow><mn>5</mn></mfrac><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">
+\bar f(x)=\frac{7+9+10+12+12}{5}=10
+</annotation></semantics></math></p>
+</section>
+<section id="step-2-calculate-bias" class="level3">
+<h3>Step 2: Calculate bias</h3>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Bias</mi><mo>&#8289;</mo></mrow><mo>=</mo><mn>10</mn><mo>−</mo><mn>10</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+\operatorname{Bias}=10-10=0
+</annotation></semantics></math></p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mrow><mi mathvariant="normal">Bias</mi><mo>&#8289;</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>0</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\operatorname{Bias}^2=0}
+</annotation></semantics></math></p>
+</section>
+<section id="step-3-calculate-variance" class="level3">
+<h3>Step 3: Calculate variance</h3>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Variance</mi><mo>&#8289;</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>5</mn></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>5</mn></munderover><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>−</mo><mover><mi>f</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+\operatorname{Variance}=
+\frac{1}{5}\sum_{i=1}^{5}
+(\hat f_i-\bar f)^2
+</annotation></semantics></math></p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mfrac><mrow><mn>9</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>4</mn></mrow><mn>5</mn></mfrac></mrow><annotation encoding="application/x-tex">
+=\frac{9+1+0+4+4}{5}
+</annotation></semantics></math></p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Variance</mi><mo>&#8289;</mo></mrow><mo>=</mo><mn>3.6</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\operatorname{Variance}=3.6}
+</annotation></semantics></math></p>
+</section>
+<section id="step-4-calculate-expected-prediction-error" class="level3">
+<h3>Step 4: Calculate expected prediction error</h3>
+<p>Assume the irreducible noise variance is 2.</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Error</mi><mo>&#8289;</mo></mrow><mo>=</mo><mn>0</mn><mo>+</mo><mn>3.6</mn><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">
+\operatorname{Error}=0+3.6+2
+</annotation></semantics></math></p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Error</mi><mo>&#8289;</mo></mrow><mo>=</mo><mn>5.6</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\operatorname{Error}=5.6}
+</annotation></semantics></math></p>
+<p>Although the model is correct on average, its individual predictions
+vary. This is an example of zero estimated bias with nonzero
+variance.</p>
+</section>
+</section>
+<section id="interactive-bias-and-variance-calculator" class="level2">
+<h2>8. Interactive bias and variance calculator</h2>
+<p>Change the true target and the predictions produced by five
+independently trained models.</p>
+<div class="bv-lab"><div class="bv-controls"><label for="truth">True target value <output data-value="truth" for="truth">10</output><input type="range" id="truth" min="0" max="20" step="0.5" value="10"></label><label for="noise">Noise variance <output data-value="noise" for="noise">2</output><input type="range" id="noise" min="0" max="10" step="0.5" value="2"></label><label for="pred1">Model 1 prediction <output data-value="pred1" for="pred1">7</output><input type="range" id="pred1" min="0" max="20" step="0.5" value="7"></label><label for="pred2">Model 2 prediction <output data-value="pred2" for="pred2">9</output><input type="range" id="pred2" min="0" max="20" step="0.5" value="9"></label><label for="pred3">Model 3 prediction <output data-value="pred3" for="pred3">10</output><input type="range" id="pred3" min="0" max="20" step="0.5" value="10"></label><label for="pred4">Model 4 prediction <output data-value="pred4" for="pred4">12</output><input type="range" id="pred4" min="0" max="20" step="0.5" value="12"></label><label for="pred5">Model 5 prediction <output data-value="pred5" for="pred5">12</output><input type="range" id="pred5" min="0" max="20" step="0.5" value="12"></label></div><div class="bv-actions"><button type="button" data-preset="bias">High bias</button><button type="button" data-preset="variance">High variance</button><button type="button" data-preset="balance">Good balance</button><button type="button" data-preset="reset">Reset</button></div><figure class="bv-figure" data-plot="prediction"><figcaption>Five predictions, true target, and prediction mean</figcaption><div class="bv-chart"></div></figure><div class="bv-results" data-results="prediction" aria-live="polite" aria-atomic="true"></div></div>
+</section>
+<section id="bias-variance-trade-off-curve" class="level2">
+<h2>9. Bias–variance trade-off curve</h2>
+<p>In the classical bias–variance trade-off, increasing model complexity
+generally produces the following behavior:</p>
+<ul>
+<li>Squared bias decreases.</li>
+<li>Variance increases.</li>
+<li>Training error decreases.</li>
+<li>Testing error initially decreases and may eventually increase.</li>
+</ul>
+<p>The optimal model complexity minimizes the expected generalization
+error.</p>
+<div class="bv-lab"><label for="capacity">Model complexity <output data-value="capacity" for="capacity">4</output><input type="range" id="capacity" min="0" max="10" step="0.1" value="4"></label><button type="button" id="bv-minimum">Find minimum total error</button><figure class="bv-figure" data-plot="complexity"><figcaption>Expected squared error by model complexity</figcaption><div class="bv-chart"></div></figure><div class="bv-results" data-results="complexity" aria-live="polite" aria-atomic="true"></div></div>
+<p>Illustrative mathematical curves representing the classical
+bias–variance trade-off, not measured experimental results.</p>
+</section>
+<section id="polynomial-regression-example" class="level2">
+<h2>10. Polynomial regression example</h2>
+<p>Polynomial regression is a useful way to understand how model
+complexity affects bias and variance.</p>
+<p>A polynomial regression model of degree
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+is defined as:</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>w</mi><mn>0</mn></msub><mo>+</mo><msub><mi>w</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>w</mi><mi>d</mi></msub><msup><mi>x</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">
+\hat y=w_0+w_1x+w_2x^2+\cdots+w_dx^d
+</annotation></semantics></math></p>
+<p>Increasing the polynomial degree increases the flexibility of the
+model.</p>
+<div class="bv-lab"><label for="bv-degree">Polynomial degree</label> <select id="bv-degree"><option>1</option><option selected>3</option><option>5</option><option>9</option><option>12</option></select><figure class="bv-figure" data-plot="polynomial"><figcaption>Least-squares fit to 13 noisy training observations</figcaption><div class="bv-chart"></div></figure><div class="bv-results" data-results="polynomial" aria-live="polite" aria-atomic="true"></div></div>
+<p>The polynomial is fitted to synthetic noisy observations using least
+squares. The second error is evaluated against the known noise-free
+function on a dense grid, rather than a separate noisy test dataset.</p>
+<p>A high-degree polynomial can achieve nearly zero training error while
+performing poorly between training observations.</p>
+<p>This demonstrates why minimizing training error alone is not
+sufficient.</p>
+</section>
+<section id="training-error-vs-validation-error" class="level2">
+<h2>11. Training error vs. validation error</h2>
+<p>Training and validation curves can help diagnose bias and variance
+problems.</p>
+<figure class="bv-figure" data-plot="validation"><figcaption>Illustrative training and validation loss by epoch</figcaption><div class="bv-chart"></div></figure>
+<p>Lower loss is better. These curves are illustrative.</p>
+<p>The generalization gap can be defined as:</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>G</mi><mo>=</mo><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">v</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>−</mo><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi></mrow></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+G=\mathcal L_{\mathrm{validation}}
+-\mathcal L_{\mathrm{training}}
+}
+</annotation></semantics></math></p>
+<p>A large positive generalization gap may indicate overfitting.
+However, it can also result from distribution shift, inconsistent
+evaluation procedures, or differences in dataset difficulty.</p>
+<div class="bv-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Training loss</th>
+<th>Validation loss</th>
+<th>Possible diagnosis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>High</td>
+<td>High</td>
+<td>High bias or insufficient optimization</td>
+</tr>
+<tr>
+<td>Low</td>
+<td>High</td>
+<td>High variance or distribution shift</td>
+</tr>
+<tr>
+<td>Low</td>
+<td>Low</td>
+<td>Good generalization</td>
+</tr>
+<tr>
+<td>Decreasing</td>
+<td>Increasing</td>
+<td>Possible overfitting during training</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="how-to-reduce-high-bias" class="level2">
+<h2>12. How to reduce high bias</h2>
+<p>When a model has high bias, the objective is generally to improve its
+ability to learn the underlying relationship.</p>
+<div class="bv-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Increase model capacity</td>
+<td>Learn more complex patterns</td>
+</tr>
+<tr>
+<td>Add more layers or neurons</td>
+<td>Increase neural network expressiveness</td>
+</tr>
+<tr>
+<td>Improve feature engineering</td>
+<td>Provide more informative inputs</td>
+</tr>
+<tr>
+<td>Reduce excessive regularization</td>
+<td>Allow greater model flexibility</td>
+</tr>
+<tr>
+<td>Train for more epochs</td>
+<td>Address incomplete optimization</td>
+</tr>
+<tr>
+<td>Improve model architecture</td>
+<td>Introduce more suitable inductive biases</td>
+</tr>
+<tr>
+<td>Use pretrained models</td>
+<td>Benefit from previously learned representations</td>
+</tr>
+<tr>
+<td>Improve optimization</td>
+<td>Find better parameter configurations</td>
+</tr>
+</tbody>
+</table></div>
+<p>Training for more epochs can help when optimization is incomplete,
+but it does not necessarily eliminate bias caused by an unsuitable model
+architecture.</p>
+</section>
+<section id="how-to-reduce-high-variance" class="level2">
+<h2>13. How to reduce high variance</h2>
+<p>When a model has high variance, the objective is generally to improve
+stability and generalization.</p>
+<div class="bv-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Collect more training data</td>
+<td>Reduce sensitivity to individual observations</td>
+</tr>
+<tr>
+<td>Data augmentation</td>
+<td>Improve robustness to input variations</td>
+</tr>
+<tr>
+<td>L1 regularization</td>
+<td>Encourage sparse parameter representations</td>
+</tr>
+<tr>
+<td>L2 regularization</td>
+<td>Penalize large parameter magnitudes</td>
+</tr>
+<tr>
+<td>Dropout</td>
+<td>Reduce reliance on specific neural activations</td>
+</tr>
+<tr>
+<td>Early stopping</td>
+<td>Stop training before validation performance deteriorates</td>
+</tr>
+<tr>
+<td>Reduce model complexity</td>
+<td>Limit unnecessary flexibility</td>
+</tr>
+<tr>
+<td>Bagging</td>
+<td>Average predictions across multiple trained models</td>
+</tr>
+<tr>
+<td>Weight sharing</td>
+<td>Reduce the number of independent parameters</td>
+</tr>
+<tr>
+<td>Transfer learning</td>
+<td>Reduce the need to learn entirely from limited data</td>
+</tr>
+</tbody>
+</table></div>
+<section id="regularization-and-the-trade-off" class="level3">
+<h3>Regularization and the trade-off</h3>
+<p>Regularization modifies the training objective by adding a
+penalty:</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi></mrow></msub><mo>+</mo><mi>λ</mi><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathcal L_{\mathrm{total}}
+=
+\mathcal L_{\mathrm{data}}
++\lambda\Omega(\theta)
+}
+</annotation></semantics></math></p>
+<p>For L1 regularization:</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false" form="prefix">|</mo><msub><mi>θ</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">
+\Omega(\theta)=\sum_i|\theta_i|
+</annotation></semantics></math></p>
+<p>For L2 regularization:</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>θ</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">
+\Omega(\theta)=\sum_i\theta_i^2
+</annotation></semantics></math></p>
+<p>Increasing regularization strength often increases bias while
+reducing variance.</p>
+<figure class="bv-figure" data-plot="regularization"><figcaption>Illustrative error components by regularization strength</figcaption><div class="bv-chart"></div></figure>
+<p>Too little regularization may cause overfitting, while too much
+regularization may cause underfitting.</p>
+</section>
+</section>
+<section id="bagging-and-boosting" class="level2">
+<h2>14. Bagging and boosting</h2>
+<p>Ensemble learning combines multiple models to improve prediction
+performance.</p>
+<section id="bagging" class="level3">
+<h3>Bagging</h3>
+<p>Bagging (Bootstrap Aggregating) trains multiple models on different
+bootstrap samples and averages their predictions.</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\hat f_{\mathrm{ensemble}}(x)
+=
+\frac1M\sum_{i=1}^{M}\hat f_i(x)
+}
+</annotation></semantics></math></p>
+<p>Bagging primarily helps reduce variance, particularly when individual
+model errors are not strongly correlated. Random Forest is a common
+example.</p>
+</section>
+<section id="boosting" class="level3">
+<h3>Boosting</h3>
+<p>Boosting trains models sequentially, with later models focusing on
+correcting errors made by the existing ensemble.</p>
+<p>Boosting often helps reduce bias, although its effect on variance
+depends on the algorithm, data, and regularization.</p>
+<div class="bv-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Bagging</th>
+<th>Boosting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training strategy</td>
+<td>Independent or parallel</td>
+<td>Sequential</td>
+</tr>
+<tr>
+<td>Primary classical benefit</td>
+<td>Reduce variance</td>
+<td>Reduce bias</td>
+</tr>
+<tr>
+<td>Combination</td>
+<td>Averaging or voting</td>
+<td>Additive or weighted combination</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>Random Forest</td>
+<td>AdaBoost, XGBoost, LightGBM</td>
+</tr>
+<tr>
+<td>Overfitting risk</td>
+<td>Often reduced</td>
+<td>Depends on configuration</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+</section>
+<section id="python-implementation" class="level2">
+<h2>15. Python implementation</h2>
+<section id="calculating-bias-and-variance-manually" class="level3">
+<h3>Calculating bias and variance manually</h3>
+<pre class="python"><code>import numpy as np
+
+# True underlying value
+true_value = 10
+
+# Predictions from models trained on different datasets
+predictions = np.array([7, 9, 10, 12, 12])
+
+# Average prediction
+mean_prediction = np.mean(predictions)
+
+# Bias and squared bias
+bias = mean_prediction - true_value
+bias_squared = bias ** 2
+
+# Variance across trained models
+variance = np.mean(
+    (predictions - mean_prediction) ** 2
+)
+
+# Irreducible noise variance
+noise_variance = 2
+
+# Expected squared prediction error
+total_error = (
+    bias_squared
+    + variance
+    + noise_variance
+)
+
+print(&quot;Mean prediction:&quot;, mean_prediction)
+print(&quot;Bias:&quot;, bias)
+print(&quot;Squared bias:&quot;, bias_squared)
+print(&quot;Variance:&quot;, variance)
+print(&quot;Total error:&quot;, total_error)</code></pre>
+<p>Output:</p>
+<pre class="text"><code>Mean prediction: 10.0
+Bias: 0.0
+Squared bias: 0.0
+Variance: 3.6
+Total error: 5.6</code></pre>
+</section>
+</section>
+<section id="experimental-bias-variance-decomposition-with-scikit-learn"
+class="level2">
+<h2>16. Experimental bias–variance decomposition with Scikit-learn</h2>
+<p>The following example trains polynomial regression models on multiple
+independently generated training datasets.</p>
+<p>It estimates how bias and variance change with polynomial degree.</p>
+<pre class="python"><code>import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+from sklearn.pipeline import make_pipeline
+
+rng = np.random.default_rng(42)
+
+# Experiment configuration
+n_models = 200
+n_samples = 30
+noise_std = 0.2
+
+degrees = [1, 2, 3, 5, 7, 9, 12]
+
+# True underlying function
+def true_function(x):
+    return np.sin(np.pi * x)
+
+# Evaluation grid
+X_test = np.linspace(-1, 1, 300).reshape(-1, 1)
+y_true = true_function(X_test).ravel()
+
+# Generate identical training datasets for all degrees
+datasets = []
+
+for _ in range(n_models):
+
+    X_train = rng.uniform(
+        -1, 1, size=(n_samples, 1)
+    )
+
+    y_train = (
+        true_function(X_train).ravel()
+        + rng.normal(0, noise_std, n_samples)
+    )
+
+    datasets.append((X_train, y_train))
+
+bias_results = []
+variance_results = []
+error_results = []
+
+for degree in degrees:
+
+    predictions = []
+
+    for X_train, y_train in datasets:
+
+        model = make_pipeline(
+            PolynomialFeatures(
+                degree,
+                include_bias=False
+            ),
+            LinearRegression()
+        )
+
+        model.fit(X_train, y_train)
+
+        predictions.append(
+            model.predict(X_test)
+        )
+
+    predictions = np.array(predictions)
+
+    # Average prediction across models
+    mean_prediction = predictions.mean(axis=0)
+
+    # Squared bias averaged over evaluation inputs
+    bias_squared = np.mean(
+        (mean_prediction - y_true) ** 2
+    )
+
+    # Variance averaged over evaluation inputs
+    variance = np.mean(
+        np.var(predictions, axis=0)
+    )
+
+    # Expected squared prediction error
+    total_error = (
+        bias_squared
+        + variance
+        + noise_std ** 2
+    )
+
+    bias_results.append(bias_squared)
+    variance_results.append(variance)
+    error_results.append(total_error)
+
+# Plot results
+plt.figure(figsize=(10, 6))
+
+plt.plot(
+    degrees, bias_results,
+    marker=&quot;o&quot;, label=&quot;Bias squared&quot;
+)
+
+plt.plot(
+    degrees, variance_results,
+    marker=&quot;o&quot;, label=&quot;Variance&quot;
+)
+
+plt.plot(
+    degrees, error_results,
+    marker=&quot;o&quot;, label=&quot;Total error&quot;
+)
+
+plt.axhline(
+    noise_std ** 2,
+    linestyle=&quot;--&quot;,
+    label=&quot;Irreducible error&quot;
+)
+
+plt.yscale(&quot;log&quot;)
+plt.xlabel(&quot;Polynomial degree&quot;)
+plt.ylabel(&quot;Error&quot;)
+plt.title(&quot;Bias-Variance Trade-off&quot;)
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()</code></pre>
+<p>The true function is known in this synthetic experiment, allowing us
+to estimate squared bias directly. In real-world problems, the true
+underlying function is generally unknown, making exact bias–variance
+decomposition more difficult.</p>
+<p>High-degree polynomial fitting may also be numerically unstable,
+particularly near the boundaries of the training domain.</p>
+</section>
+<section id="bias-and-variance-in-deep-learning" class="level2">
+<h2>17. Bias and variance in deep learning</h2>
+<p>Deep neural networks contain many trainable parameters and can
+represent highly complex functions.</p>
+<p>However, increasing the number of parameters does not automatically
+guarantee better or worse generalization.</p>
+<div class="bv-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Possible effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>More parameters</td>
+<td>Reduce approximation bias but potentially increase variance</td>
+</tr>
+<tr>
+<td>More training data</td>
+<td>Reduce estimation variance</td>
+</tr>
+<tr>
+<td>Excessive training</td>
+<td>May increase overfitting</td>
+</tr>
+<tr>
+<td>Dropout</td>
+<td>Can improve generalization</td>
+</tr>
+<tr>
+<td>Weight decay</td>
+<td>Controls parameter magnitudes</td>
+</tr>
+<tr>
+<td>Data augmentation</td>
+<td>Improves robustness</td>
+</tr>
+<tr>
+<td>Early stopping</td>
+<td>Controls effective model complexity</td>
+</tr>
+<tr>
+<td>Pretraining</td>
+<td>Provides useful learned representations</td>
+</tr>
+<tr>
+<td>Architecture design</td>
+<td>Introduces useful inductive biases</td>
+</tr>
+</tbody>
+</table></div>
+<section id="classical-trade-off-vs.-double-descent" class="level3">
+<h3>Classical trade-off vs. double descent</h3>
+<p>Modern deep learning sometimes exhibits a phenomenon known as
+<strong>double descent</strong>.</p>
+<p>In the classical bias–variance trade-off, testing error follows a
+U-shaped curve. In double descent, testing error may increase near the
+interpolation threshold and decrease again as model capacity continues
+to increase.</p>
+<div class="bv-grid"><figure class="bv-figure" data-plot="classical"><figcaption>Classical trade-off</figcaption><div class="bv-chart"></div></figure><figure class="bv-figure" data-plot="double"><figcaption>Double descent · dashed line marks interpolation</figcaption><div class="bv-chart"></div></figure></div>
+<p>The interpolation threshold is where a model first becomes capable of
+fitting the training observations nearly exactly. Beyond it, some
+training procedures select solutions that generalize better. The curve
+depends on the data, model family and training procedure. <a
+href="https://doi.org/10.1073/pnas.1903070116">Belkin et al.,
+2019</a></p>
+</section>
+</section>
+<section id="bias-and-variance-in-large-language-models" class="level2">
+<h2>18. Bias and variance in large language models</h2>
+<p>A language model can systematically fail on underrepresented domains,
+specialized terminology, or a task poorly represented during training.
+These patterns can persist across training runs. Changing training
+samples, initialization, or fine-tuning seeds can also change the
+model’s outputs.</p>
+<div class="bv-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Source of variation</th>
+<th>How to investigate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training data and seeds</td>
+<td>Train multiple replicas and evaluate identical held-out items</td>
+</tr>
+<tr>
+<td>Prompts</td>
+<td>Compare equivalent prompt variants under a fixed model and decoding
+configuration</td>
+</tr>
+<tr>
+<td>Decoding</td>
+<td>Repeat generation with fixed prompts and a documented sampling
+policy</td>
+</tr>
+<tr>
+<td>Evaluators</td>
+<td>Repeat scoring and investigate judge disagreement</td>
+</tr>
+</tbody>
+</table></div>
+<p>The squared-error identity applies to numeric predictions under its
+stated assumptions. Prompt and sampling instability are separate sources
+of variation, and fairness bias describes a different property. Document
+the factor that varies and the metric used to measure it.</p>
+</section>
+<section id="bias-and-variance-in-retrieval-augmented-generation"
+class="level2">
+<h2>19. Bias and variance in retrieval-augmented generation</h2>
+<p>Retrieval-augmented generation (RAG) provides external evidence to a
+generator. Corpus coverage and retrieval ranking can create systematic
+errors, while small query changes or changes in retrieved context can
+make otherwise equivalent requests produce different answers. <a
+href="https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html">Lewis
+et al., 2020</a></p>
+<ol class="bv-flow" aria-label="Retrieval-augmented generation stages"><li>Question</li><li>Retrieve and rank evidence</li><li>Generate with evidence</li><li>Evaluate answer and citations</li></ol>
+<div class="bv-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Example failure</th>
+<th>Measurement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Index and corpus</td>
+<td>The needed source is absent or outdated</td>
+<td>Coverage and freshness by topic</td>
+</tr>
+<tr>
+<td>Retrieval and reranking</td>
+<td>Supporting passage changes across query paraphrases</td>
+<td>Recall@k and overlap on matched queries</td>
+</tr>
+<tr>
+<td>Generation</td>
+<td>Claims vary when the retrieved evidence changes</td>
+<td>Faithfulness and answer accuracy</td>
+</tr>
+<tr>
+<td>Evaluation</td>
+<td>Judge scores vary across repeated evaluations</td>
+<td>Agreement and score dispersion</td>
+</tr>
+</tbody>
+</table></div>
+<p>Test retrieval independently using labeled supporting passages, then
+test generation with fixed evidence. Vary one component at a time to
+locate the source of instability. Compare retrieval depth and reranking
+on held-out questions, including cases with no supporting evidence.</p>
+</section>
+<section id="benchmark-stability-and-repeated-evaluations"
+class="level2">
+<h2>20. Benchmark stability and repeated evaluations</h2>
+<p>A single benchmark score can conceal variation across runs. Compare
+means and dispersion using matched prompts, split definitions, metrics,
+and evaluation settings. When comparing two systems on the same seeds or
+examples, analyze paired score differences where possible.</p>
+<p>For repeated scores
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>s</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">s_1,\ldots,s_n</annotation></semantics></math>,
+the mean and sample standard deviation are</p>
+<p class="bv-equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>s</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>s</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>s</mi><mo>=</mo><msqrt><mfrac><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>−</mo><mover><mi>s</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\bar s=\frac{1}{n}\sum_{i=1}^{n}s_i,
+\qquad s=\sqrt{\frac{\sum_{i=1}^{n}(s_i-\bar s)^2}{n-1}}.
+</annotation></semantics></math></p>
+<p>The population standard deviation uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+in the denominator when describing the listed runs as the entire
+population. Standard deviation is in the units of the score. Scores
+entered as percentages yield standard deviation in percentage
+points.</p>
+</section>
+<section id="interactive-benchmark-stability-calculator" class="level2">
+<h2>21. Interactive benchmark stability calculator</h2>
+<p>Enter repeated run scores separated by commas or spaces. Compare mean
+performance with run-to-run spread. Sample standard deviation requires
+at least two observations.</p>
+<div class="bv-lab"><label for="bv-scores">Run scores</label>
+<input id="bv-scores" type="text" value="80, 82, 84, 86, 88" aria-describedby="bv-score-help">
+<p id="bv-score-help">Use finite numbers in the same units. Separate scores with commas or spaces.</p>
+<label for="bv-sd">Standard deviation</label>
+<select id="bv-sd"><option value="sample">Sample (n − 1)</option><option value="population">Population (n)</option></select><div class="bv-results" data-results="benchmark" aria-live="polite" aria-atomic="true"></div><figure class="bv-figure" data-plot="benchmark"><figcaption>Scores by run and benchmark mean</figcaption><div class="bv-chart"></div></figure></div>
+<p>A small standard deviation says the observed runs are clustered. The
+benchmark can still have limited coverage or systematic scoring
+errors.</p>
+<pre class="python"><code>from statistics import mean, stdev, pstdev
+
+scores = [80, 82, 84, 86, 88]
+print(mean(scores))     # 84
+print(stdev(scores))    # 3.1622776601683795
+print(pstdev(scores))   # 2.8284271247461903</code></pre>
+</section>
+<section id="practical-diagnostic-workflow" class="level2">
+<h2>22. Practical diagnostic workflow</h2>
+<ol type="1">
+<li>Establish a baseline with consistent preprocessing, loss, and
+evaluation splits.</li>
+<li>Compare training and validation performance and inspect performance
+by subgroup or domain.</li>
+<li>Check evaluation consistency, leakage, data quality, distribution
+shift, and optimization before choosing a remedy.</li>
+<li>Vary capacity, regularization, and training-set size. Repeat across
+runs while holding other settings fixed.</li>
+<li>Choose settings on validation data. Estimate final performance on a
+held-out test set.</li>
+</ol>
+</section>
+<section id="common-misconceptions" class="level2">
+<h2>23. Common misconceptions</h2>
+<div class="bv-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Claim</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Low training loss guarantees good predictions</td>
+<td>Evaluate on held-out data and inspect the generalization gap</td>
+</tr>
+<tr>
+<td>More capacity always hurts generalization</td>
+<td>Evaluate across capacity, training regimes, and data sizes</td>
+</tr>
+<tr>
+<td>Variation in training labels equals model variance</td>
+<td>Refit across datasets and measure how predictions change at fixed
+inputs</td>
+</tr>
+<tr>
+<td>The decomposition applies unchanged to every loss</td>
+<td>State the loss, target, conditioning, and assumptions before
+decomposing it</td>
+</tr>
+<tr>
+<td>Stable benchmark scores ensure reliable deployment</td>
+<td>Examine benchmark coverage, subgroup performance, and shift</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="summary" class="level2">
+<h2>24. Summary</h2>
+<ul>
+<li><strong>Bias</strong> measures the systematic difference between the
+average predictor and the true conditional mean.</li>
+<li><strong>Variance</strong> measures prediction dispersion across
+fitted models at the same input.</li>
+<li><strong>Irreducible noise</strong> is the conditional variability
+that remains when the conditional mean is known.</li>
+<li>For squared error under the stated assumptions, the three
+contributions are squared bias, variance, and noise variance.</li>
+<li>Use held-out evaluation and repeated runs to evaluate generalization
+and stability. In deep learning and RAG, specify what changes between
+runs before interpreting the observed variation.</li>
+</ul>
+</section>
+
+    </article>
+    <nav class="bv-chapter" aria-label="Lesson navigation">
+      <a href="11-overfitting-and-underfitting.html" rel="prev">← Overfitting and underfitting</a>
+      <a href="13-data-leakage.html" rel="next">Data leakage →</a>
+    </nav>
+  </main>
+</body>
+</html>

@@ -1,0 +1,82 @@
+.dl-lesson {
+  --dl-warning: #9c3c28;
+  --dl-train: color-mix(in srgb, var(--accent) 15%, var(--surface));
+}
+@media (prefers-color-scheme: dark) {
+  .dl-lesson { --dl-warning: #ffa78f; }
+}
+.dl-lesson article { padding-inline: clamp(.85rem, 3vw, 1.5rem); }
+.dl-lesson article > section + section {
+  border-top: 1px solid var(--line);
+  padding-top: 1.65rem;
+  margin-top: 2rem;
+}
+.dl-lesson section { scroll-margin-block: 1rem; }
+.dl-lesson .dl-panel {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  padding: clamp(.75rem, 2vw, 1.15rem);
+  margin: 1rem 0;
+  min-width: 0;
+}
+.dl-lesson .dl-toc { margin-top: 0; }
+.dl-lesson .dl-toc h2 { margin: 0 0 .65rem; }
+.dl-lesson .dl-toc ol { columns: 2 17rem; margin-block: 0; padding-inline-start: 1.5rem; }
+.dl-lesson .dl-toc li { break-inside: avoid; margin-block: .2rem; }
+.dl-lesson figure { margin-inline: 0; }
+.dl-lesson figcaption { font-weight: 650; margin-bottom: .65rem; }
+.dl-lesson .dl-diagram { max-width: 28rem; margin-inline: auto; }
+.dl-lesson svg { display: block; width: 100%; height: auto; }
+.dl-lesson .dl-scroll, .dl-lesson .math.display { overflow-x: auto; }
+.dl-lesson .math.display { display: block; padding-block: .3rem; }
+.dl-lesson table { width: 100%; border-collapse: collapse; margin-block: .6rem; }
+.dl-lesson th, .dl-lesson td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--line); }
+.dl-lesson thead { background: var(--dl-train); }
+.dl-lesson .dl-flow, .dl-lesson .dl-folds {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+.dl-lesson .dl-flow li, .dl-lesson .dl-folds li {
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  padding: .45rem .65rem;
+  flex: 1 1 7rem;
+  background: var(--dl-train);
+}
+.dl-lesson .dl-flow li + li::before { content: "→ "; color: var(--accent); }
+.dl-lesson .dl-folds strong { display: block; }
+.dl-lesson [data-validation="true"] { border-color: var(--dl-warning); background: var(--surface); }
+.dl-lesson form label { display: block; }
+.dl-lesson input { accent-color: var(--accent); }
+.dl-lesson input[type="range"] { width: 100%; margin: .35rem 0 .9rem; }
+.dl-lesson output { font-weight: 700; font-variant-numeric: tabular-nums; }
+.dl-lesson meter { width: 100%; block-size: 1.1rem; }
+.dl-lesson meter::-webkit-meter-optimum-value { background: var(--accent); }
+.dl-lesson meter::-moz-meter-bar { background: var(--accent); }
+.dl-lesson .dl-bar { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr auto; gap: .45rem; align-items: center; }
+.dl-lesson button {
+  font: inherit;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  padding: .32rem .7rem;
+  cursor: pointer;
+}
+.dl-lesson :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.dl-lesson pre { margin-top: .5rem; }
+.dl-lesson fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.dl-lesson legend { font-weight: 650; }
+.dl-lesson fieldset label { display: flex; gap: .5rem; align-items: baseline; margin-top: .4rem; }
+.dl-lesson .dl-copy-status { margin-inline-start: .5rem; }
+.dl-lesson .dl-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

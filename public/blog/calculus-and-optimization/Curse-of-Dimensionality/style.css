@@ -1,0 +1,56 @@
+.cd-lesson .lesson { max-width: 62rem; }
+.cd-toc, .cd-widget {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+  padding: clamp(.85rem, 3vw, 1.5rem);
+}
+.cd-toc { margin-bottom: 1.25rem; }
+.cd-toc h2 { margin: 0 0 .75rem; }
+.cd-toc ol { columns: 2 17rem; margin: 0; padding-left: 1.5rem; }
+.cd-toc li { break-inside: avoid; margin-bottom: .35rem; }
+.cd-lesson article { padding: clamp(.9rem, 3.4vw, 2rem); }
+.cd-lesson section.level2 + section.level2 {
+  border-top: 1px solid var(--line);
+  margin-top: 2.25rem;
+  padding-top: 1.65rem;
+}
+.cd-lesson section h2 { font-size: clamp(1.45rem, 3vw, 2rem); }
+.cd-lesson .math.display { display: block; overflow-x: auto; padding: .5rem 0; }
+.cd-lesson pre { border: 1px solid var(--line); border-radius: .4rem; }
+.cd-table { overflow-x: auto; margin-block: 1em; }
+.cd-lesson table { width: 100%; border-collapse: collapse; }
+.cd-lesson :is(th, td) { border-bottom: 1px solid var(--line); padding: .5rem .65rem; text-align: left; }
+.cd-lesson thead th { background: var(--bg); }
+.cd-lesson figure { margin: 1.1rem 0; }
+.cd-lesson svg { display: block; width: min(100%, 42rem); height: auto; margin-inline: auto; }
+.cd-lesson svg:not([viewBox^="0 0 340"]) text { fill: currentColor; font: 12px system-ui, sans-serif; }
+.cd-lesson figcaption { margin-top: .55rem; font-size: .92rem; }
+.cd-lesson details { margin-top: .5rem; }
+.cd-lesson summary { cursor: pointer; color: var(--accent); }
+.cd-widget { background: var(--bg); }
+.cd-widget fieldset { display: grid; gap: .45rem; border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.cd-widget label { font-weight: 600; }
+.cd-widget label span { float: right; font-variant-numeric: tabular-nums; }
+.cd-widget :is(input, select, button) { font: inherit; accent-color: var(--accent); min-width: 0; }
+.cd-widget input[type="range"] { margin: 0 0 .5rem; width: 100%; }
+.cd-widget :is(input[type="number"], select, button) {
+  padding: .36rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: .36rem;
+  color: var(--ink);
+  background: var(--surface);
+}
+.cd-widget button { cursor: pointer; justify-self: start; color: var(--accent); }
+.cd-widget output { display: block; font-weight: 650; margin-top: .8rem; overflow-wrap: anywhere; }
+.cd-grid { fill: none; stroke: var(--line); }
+.cd-axis { fill: none; stroke: currentColor; stroke-width: 1.35; }
+.cd-box { fill: var(--bg); stroke: var(--line); }
+.cd-bar, .cd-dot { fill: var(--accent); }
+.cd-projected { fill: #b86130; }
+.cd-series { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.cd-series.s1 { stroke: #b86130; stroke-dasharray: 6 3; }
+.cd-series.s2 { stroke: #577fc4; stroke-dasharray: 2 3; }
+.cd-key::before { content: "━ "; color: var(--accent); }
+.cd-key.s1::before { content: "┅ "; color: #b86130; }
+.cd-key.s2::before { content: "┈ "; color: #577fc4; }
