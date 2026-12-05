@@ -7,24 +7,30 @@
   /* ---------------- Contents highlighting ---------------- */
   function setupToc() {
     var links = Array.prototype.slice.call(document.querySelectorAll('aside nav a'));
-    var byId = {};
-    links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
-    if (!('IntersectionObserver' in window)) return;
-    var visible = {};
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting ? e.intersectionRatio : 0; });
-      var best = null, bestTop = Infinity;
-      document.querySelectorAll('main > section').forEach(function (s) {
-        if (visible[s.id] > 0) {
-          var top = Math.abs(s.getBoundingClientRect().top);
-          if (top < bestTop) { bestTop = top; best = s.id; }
-        }
-      });
-      if (!best) return;
-      links.forEach(function (a) { a.classList.remove('active'); });
-      if (byId[best]) byId[best].classList.add('active');
-    }, { threshold: [0, 0.15, 0.5] });
-    document.querySelectorAll('main > section').forEach(function (s) { io.observe(s); });
+    var box = document.querySelector('aside');
+    var sections = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+    var current = -1, queued = false;
+    function mark() {
+      queued = false;
+      var line = Math.min(window.innerHeight * 0.33, 260), active = -1;
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i] && sections[i].getBoundingClientRect().top <= line) active = i;
+      }
+      if (active === current) return;
+      current = active;
+      links.forEach(function (a) { a.classList.remove('active'); a.removeAttribute('aria-current'); });
+      if (active < 0) return;
+      var link = links[active];
+      link.classList.add('active');
+      link.setAttribute('aria-current', 'location');
+      if (box && box.scrollHeight > box.clientHeight) {
+        var b = box.getBoundingClientRect(), r = link.getBoundingClientRect();
+        if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+      }
+    }
+    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(mark); } }, { passive: true });
+    window.addEventListener('resize', mark);
+    mark();
   }
 
   /* ---------------- Copy buttons on code blocks ---------------- */

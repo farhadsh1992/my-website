@@ -136,16 +136,48 @@ function adjustContents(event) {
 compact.addEventListener("change", adjustContents);
 adjustContents(compact);
 
-function expandCurrentTopic() {
-  const active = [...contents.querySelectorAll("a")].find(link => link.hash === location.hash);
-  contents.querySelector('[aria-current]')?.removeAttribute("aria-current");
-  if (active) {
-    active.closest(".nav-group").open = true;
-    active.setAttribute("aria-current", "location");
+// Highlight the topic being read in the Contents menu (scroll spy).
+const menuLinks = [...contents.querySelectorAll("nav a")].filter(link => link.hash.length > 1);
+const topics = menuLinks.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean);
+const menuBox = document.querySelector("aside");
+let currentTopic = null;
+
+function revealInMenu(link) {
+  if (menuBox.scrollHeight <= menuBox.clientHeight) return;
+  const box = menuBox.getBoundingClientRect();
+  const item = link.getBoundingClientRect();
+  if (item.top < box.top + 40 || item.bottom > box.bottom - 40) {
+    menuBox.scrollTop += item.top - box.top - box.height / 3;
   }
 }
-window.addEventListener("hashchange", expandCurrentTopic);
-expandCurrentTopic();
+
+function markCurrentTopic() {
+  const line = Math.min(innerHeight * 0.33, 260);
+  let active = null;
+  for (const topic of topics) {
+    if (topic.getBoundingClientRect().top <= line) active = topic;
+    else break;
+  }
+  if (active === currentTopic) return;
+  currentTopic = active;
+  contents.querySelector("[aria-current]")?.removeAttribute("aria-current");
+  if (!active) return;
+  const link = menuLinks.find(item => item.hash === "#" + active.id);
+  link.setAttribute("aria-current", "location");
+  const group = link.closest(".nav-group");
+  if (group && !group.open) group.open = true;
+  revealInMenu(link);
+}
+
+let spyQueued = false;
+addEventListener("scroll", () => {
+  if (spyQueued) return;
+  spyQueued = true;
+  requestAnimationFrame(() => { spyQueued = false; markCurrentTopic(); });
+}, { passive: true });
+addEventListener("resize", markCurrentTopic);
+addEventListener("hashchange", () => requestAnimationFrame(markCurrentTopic));
+markCurrentTopic();
 
 function initConditionalProbability() {
   const get = id => document.getElementById(`conditional-${id}`);

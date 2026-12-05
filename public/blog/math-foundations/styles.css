@@ -61,7 +61,8 @@ footer { text-align: center; padding: 1.5rem; border-top: 1px solid var(--line);
 @media (max-width: 470px) {
   .articles { grid-template-columns: minmax(0, 1fr); }
 }
-nav a[aria-current="location"] { color: #17202b; font-weight: 750; }
+aside nav a { padding: .12rem .45rem; margin-left: -.45rem; border-left: 3px solid transparent; border-radius: 0 6px 6px 0; transition: background-color .15s, border-color .15s; }
+aside nav a[aria-current="location"] { color: #101b28; font-weight: 700; background: #dde7f3; border-left-color: #284e7c; text-decoration: none; }
 
 .back { margin: 0 0 1.2rem; font-size: .9rem; }
 .back a { color: #a4c8f3; text-decoration: none; }
