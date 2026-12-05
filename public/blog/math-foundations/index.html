@@ -22,9 +22,70 @@
 <article id="orthogonality-and-projections"><h3>Orthogonality and projections</h3><p class="badge">Illustrated placeholder</p><figure><img src="assets/orthogonality-and-projections.svg" width="520" height="205" alt="Topic preview · u · v = 0" loading="lazy"><figcaption>Topic preview · u · v = 0</figcaption></figure></article>
 
 <article id="covariance-matrices"><h3>Covariance matrices</h3><p class="badge">Illustrated placeholder</p><figure><img src="assets/covariance-matrices.svg" width="520" height="205" alt="Topic preview · Σᵢⱼ = Cov(Xᵢ, Xⱼ)" loading="lazy"><figcaption>Topic preview · Σᵢⱼ = Cov(Xᵢ, Xⱼ)</figcaption></figure></article></div></section><section class="chapter" aria-labelledby="probability-and-statistics"><h2 id="probability-and-statistics">Probability and statistics</h2><div class="articles">
-<article id="conditional-probability"><h3>Conditional probability</h3><p class="badge">Illustrated placeholder</p><figure><img src="assets/conditional-probability.svg" width="520" height="205" alt="Topic preview · P(A ∣ B)" loading="lazy"><figcaption>Topic preview · P(A ∣ B)</figcaption></figure></article>
+<article id="conditional-probability">
+  <h3>Conditional probability</h3>
+  <p>See how knowing that B happened changes which outcomes you count.</p>
+  <div class="formula">P(A | B) = <span class="probability-fraction"><span>P(A ∩ B)</span><span>P(B)</span></span></div>
+  <p>A ∩ B means A and B both happen. Among the outcomes in B, count how many also belong to A.</p>
+  <div class="demo probability-demo">
+    <form aria-label="Conditional probability controls">
+      <div class="control"><label for="conditional-size-b">Outcomes in B<span id="conditional-size-b-value"></span></label><input id="conditional-size-b" type="range" min="0" max="100" value="40"></div>
+      <div class="control"><label for="conditional-overlap">Outcomes in both A and B<span id="conditional-overlap-value"></span></label><input id="conditional-overlap" type="range" min="0" max="40" value="15"></div>
+      <div class="control"><label class="toggle"><input id="conditional-focus-b" type="checkbox" checked> Highlight outcomes in B</label></div>
+      <button type="reset">Reset example</button>
+    </form>
+    <div>
+      <h4>100 equally likely outcomes</h4>
+      <figure>
+        <div class="outcome-grid" id="conditional-grid" aria-hidden="true"></div>
+        <ul class="legend">
+          <li><span aria-hidden="true" class="swatch both"></span>Both A and B</li>
+          <li><span aria-hidden="true" class="swatch b-only"></span>B only</li>
+          <li><span aria-hidden="true" class="swatch a-only"></span>A only</li>
+          <li><span aria-hidden="true" class="swatch neither"></span>Neither</li>
+        </ul>
+        <figcaption id="conditional-counts"></figcaption>
+      </figure>
+      <p class="result" id="conditional-result" aria-live="polite"></p>
+    </div>
+    <noscript>Enable JavaScript to use this demonstration.</noscript>
+  </div>
+</article>
 
-<article id="bayes-theorem"><h3>Bayes&#x27; theorem</h3><p class="badge">Illustrated placeholder</p><figure><img src="assets/bayes-theorem.svg" width="520" height="205" alt="Topic preview · P(A ∣ B) ∝ P(B ∣ A)P(A)" loading="lazy"><figcaption>Topic preview · P(A ∣ B) ∝ P(B ∣ A)P(A)</figcaption></figure></article>
+<article id="bayes-theorem">
+  <h3>Bayes&#x27; theorem</h3>
+  <p>See how an observation changes the probability of two possible sources.</p>
+  <div class="formula">P(A | B) = <span class="probability-fraction"><span>P(B | A) P(A)</span><span>P(B)</span></span></div>
+  <p>Read P(A | B) as “the probability of A given B.” In the example below, A is the observation and b₁ and b₂ are the two possible sources.</p>
+  <div class="formula">P(b<sub>j</sub> | A) = <span class="probability-fraction"><span>P(A | b<sub>j</sub>) P(b<sub>j</sub>)</span><span>∑<sub>k</sub> P(A | b<sub>k</sub>) P(b<sub>k</sub>)</span></span></div>
+  <p>The denominator adds up the contributions from all mutually exclusive and exhaustive sources.</p>
+  <div class="demo probability-demo">
+    <form aria-label="Bayes&#x27; theorem controls">
+      <div class="control"><label for="bayes-prior">Prior probability of b₁<span id="bayes-prior-value"></span></label><input id="bayes-prior" type="range" min="0" max="100" value="20"></div>
+      <div class="control"><label for="bayes-likelihood-one">Probability of A given b₁<span id="bayes-likelihood-one-value"></span></label><input id="bayes-likelihood-one" type="range" min="0" max="100" value="75"></div>
+      <div class="control"><label for="bayes-likelihood-two">Probability of A given b₂<span id="bayes-likelihood-two-value"></span></label><input id="bayes-likelihood-two" type="range" min="0" max="100" value="25"></div>
+      <button type="reset">Reset example</button>
+    </form>
+    <div>
+      <h4>Before and after observing A</h4>
+      <figure>
+        <ul class="legend">
+          <li><span aria-hidden="true" class="swatch first"></span>Source b₁</li>
+          <li><span aria-hidden="true" class="swatch second"></span>Source b₂</li>
+        </ul>
+        <p class="track" id="bayes-prior-label"></p>
+        <div class="bar" id="bayes-prior-bar" aria-hidden="true"><span class="first"></span><span class="second"></span></div>
+        <p class="track" id="bayes-evidence-label"></p>
+        <div class="bar" id="bayes-evidence-bar" aria-hidden="true"><span class="first"></span><span class="second"></span></div>
+        <p class="track" id="bayes-posterior-label"></p>
+        <div class="bar" id="bayes-posterior-bar" aria-hidden="true"><span class="first"></span><span class="second"></span></div>
+        <figcaption>The gray part of the middle bar represents outcomes where A does not occur.</figcaption>
+      </figure>
+      <p class="result" id="bayes-result" aria-live="polite"></p>
+    </div>
+    <noscript>Enable JavaScript to use this demonstration.</noscript>
+  </div>
+</article>
 
 <article id="joint-and-marginal-probability"><h3>Joint and marginal probability</h3><p class="badge">Illustrated placeholder</p><figure><img src="assets/joint-and-marginal-probability.svg" width="520" height="205" alt="Topic preview · P(X=x) = Σᵧ P(X=x,Y=y)" loading="lazy"><figcaption>Topic preview · P(X=x) = Σᵧ P(X=x,Y=y)</figcaption></figure></article>
 

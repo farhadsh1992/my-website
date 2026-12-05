@@ -146,3 +146,92 @@ function expandCurrentTopic() {
 }
 window.addEventListener("hashchange", expandCurrentTopic);
 expandCurrentTopic();
+
+function initConditionalProbability() {
+  const get = id => document.getElementById(`conditional-${id}`);
+  const sizeB = get('size-b');
+  const overlap = get('overlap');
+  const focusB = get('focus-b');
+  const cells = Array.from({ length: 100 }, () => document.createElement('span'));
+  get('grid').append(...cells);
+
+  function render() {
+    const countB = Number(sizeB.value);
+    const aBeforeClamp = Number(overlap.value);
+    overlap.max = countB;
+    overlap.value = Math.min(aBeforeClamp, countB);
+    const both = Number(overlap.value);
+    const aOnly = Math.min(20, 100 - countB);
+    get('size-b-value').textContent = countB;
+    get('overlap-value').textContent = both;
+    cells.forEach((cell, index) => {
+      let category = 'neither';
+      if (index < both) category = 'both';
+      else if (index < countB) category = 'b-only';
+      else if (index < countB + aOnly) category = 'a-only';
+      const dim = focusB.checked && index >= countB ? ' dim' : '';
+      cell.className = 'cell ' + category + dim;
+    });
+    get('counts').textContent = `${both} in both, ${countB - both} in B only, ${aOnly} in A only, and ${100 - countB - aOnly} in neither.`;
+    get('result').textContent = countB === 0
+      ? 'P(A | B) is undefined because P(B) = 0.'
+      : `P(A | B) = ${both} / ${countB} ≈ ${(100 * both / countB).toLocaleString(undefined, { maximumFractionDigits: 2 })}%`;
+  }
+
+  const form = document.querySelector("#conditional-probability form");
+  form.addEventListener('input', render);
+  form.addEventListener('reset', () => {
+    overlap.max = sizeB.defaultValue;
+    requestAnimationFrame(render);
+  });
+  render();
+}
+
+initConditionalProbability();
+
+function initBayesTheorem() {
+  const get = id => document.getElementById(`bayes-${id}`);
+  const percent = value => value.toLocaleString(undefined, {
+    style: 'percent', maximumFractionDigits: 2
+  });
+
+  function readProbability(id) {
+    const probability = Number(get(id).value) / 100;
+    get(id + '-value').textContent = percent(probability);
+    return probability;
+  }
+
+  function drawBar(id, first, second) {
+    const [firstSegment, secondSegment] = get(id).children;
+    firstSegment.style.width = 100 * first + '%';
+    secondSegment.style.width = 100 * second + '%';
+  }
+
+  function render() {
+    const priorOne = readProbability('prior');
+    const priorTwo = 1 - priorOne;
+    const jointOne = priorOne * readProbability('likelihood-one');
+    const jointTwo = priorTwo * readProbability('likelihood-two');
+    const evidence = jointOne + jointTwo;
+    const posteriorOne = evidence ? jointOne / evidence : 0;
+    const posteriorTwo = evidence ? jointTwo / evidence : 0;
+    drawBar('prior-bar', priorOne, priorTwo);
+    drawBar('evidence-bar', jointOne, jointTwo);
+    drawBar('posterior-bar', posteriorOne, posteriorTwo);
+    get('prior-label').textContent = `Prior shares · b₁ ${percent(priorOne)} · b₂ ${percent(priorTwo)}`;
+    get('evidence-label').textContent = `Contributions to P(A) · b₁ ${percent(jointOne)} · b₂ ${percent(jointTwo)}`;
+    get('posterior-label').textContent = evidence
+      ? `Shares given A · b₁ ${percent(posteriorOne)} · b₂ ${percent(posteriorTwo)}`
+      : 'Shares given A are undefined.';
+    get('result').textContent = evidence
+      ? `P(b₁ | A) = ${percent(jointOne)} / ${percent(evidence)} ≈ ${percent(posteriorOne)}`
+      : 'P(b₁ | A) is undefined because P(A) = 0.';
+  }
+
+  const form = document.querySelector("#bayes-theorem form");
+  form.addEventListener('input', render);
+  form.addEventListener('reset', () => requestAnimationFrame(render));
+  render();
+}
+
+initBayesTheorem();
