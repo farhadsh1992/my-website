@@ -1,7 +1,7 @@
-Deep Learning for Audio: From Spectrograms to Neural Watermarks
-December 2026
-Link: blog/audio-deep-learning/
+Calculus and Optimization: Generalization, Leakage and Robustness
+December 6, 2026
+Link: blog/calculus-and-optimization/
 
-My notes on deep learning for sound: sampling and aliasing, Fourier transforms, Mel spectrograms and MFCCs, a CNN sound classifier and data augmentation, then neural audio watermarking with AudioSeal, WavMark, XAttnMark and WaveVerify, and why post-hoc watermarks are easy to wash out.
+A 20-topic study guide to how models learn and why they fail: learning paradigms, model families, training and evaluation, then generalization and reliability.
 
-Includes an audio lab and a watermark demo: synthesize sounds in your browser, add noise, filters and SpecAugment, hide two characters in music, attack it, and listen to every step.
+Full interactive lessons so far on the bias–variance trade-off, data leakage, the curse of dimensionality and out-of-distribution generalization, with calculators and charts you can play with. More sections are coming one by one.

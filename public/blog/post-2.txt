@@ -1,7 +1,7 @@
-Mathematical Foundations of Machine Learning
+GGUF, K-quants and I-quants Explained
 December 2026
-Link: blog/math-foundations/
+Link: blog/quantization/
 
-Interactive study notes on the math behind machine learning — linear algebra, probability and statistics, and calculus and optimization — with worked examples, Python snippets, and graphs you can play with.
+An illustrated guide to model compression for running LLMs locally — what quantization is, what the GGUF file format actually contains, and how K-quants and I-quants differ.
 
-Covers everything from eigenvalues and SVD to Bayes' theorem, KL divergence, gradient descent, Lagrange multipliers, and KKT conditions.
+Includes an interactive memory calculator to estimate how much RAM or VRAM a quantized model needs, plus practical recommendations for picking a quant level.
