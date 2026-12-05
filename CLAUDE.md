@@ -30,3 +30,5 @@ Full instructions: `public/blog/README.txt`.
 ```
 cd public && python3 -m http.server 8000
 ```
+- Other long-form post pages: `public/blog/quantization/` (GGUF / K-quants / I-quants guide, linked from `post-3.txt`).
+- Post pages share a look: dark navy header band (`#101b28`, bottom border `#709ed7`), blue accents, "← Back to blog" link, and a circular author photo (`assets/author.png`, a 400px copy of `public/assets/images/profile.png`) on the right of the header.

@@ -1,0 +1,7 @@
+GGUF, K-quants and I-quants Explained
+December 2026
+Link: blog/quantization/
+
+An illustrated guide to model compression for running LLMs locally — what quantization is, what the GGUF file format actually contains, and how K-quants and I-quants differ.
+
+Includes an interactive memory calculator to estimate how much RAM or VRAM a quantized model needs, plus practical recommendations for picking a quant level.
