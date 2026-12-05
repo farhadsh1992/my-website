@@ -1,0 +1,1307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Regressão logística | Algoritmos clássicos de aprendizagem automática" data-fa="رگرسیون لجستیک | الگوریتم‌های کلاسیک یادگیری ماشین">Logistic regression | Classical Machine Learning Algorithms</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+
+  <style>
+    .lr-panel, .lr-chart { background: var(--bg); border: 1px solid var(--line); border-radius: .65rem; margin: 1rem 0; padding: 1rem; }
+    .lr-panel label { display: block; font-weight: 600; margin-bottom: .65rem; }
+    .lr-panel label span { font-variant-numeric: tabular-nums; color: var(--accent); margin-left: .5rem; }
+    .lr-panel input[type="range"] { display: block; width: 100%; margin: .35rem 0; accent-color: var(--accent); }
+    .lr-panel button { font: inherit; margin: 0 .45rem .45rem 0; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); color: var(--ink); padding: .3rem .6rem; cursor: pointer; }
+    .lr-result { display: block; font-weight: 600; margin-block: .6rem; }
+    .lr-panel svg, .lr-chart svg, .lr-comparison svg { display: block; width: 100%; height: auto; }
+    .lr-panel svg text, .lr-chart svg text { fill: currentColor; font: 13px system-ui, sans-serif; }
+    .lr-objective { max-width: 22rem; margin: 1rem 0; }
+    .lr-table, .lr-chart details, .lr-panel { overflow-x: auto; }
+    article table { border-collapse: collapse; width: 100%; }
+    article table td, article table th { border-bottom: 1px solid var(--line); padding: .45rem .55rem; text-align: left; vertical-align: top; }
+    .lr-comparison, .lr-pipeline { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 1rem 0; }
+    .lr-comparison figure { flex: 1 1 10rem; margin: 0; text-align: center; }
+    .lr-pipeline div { border: 1px solid var(--line); border-radius: .4rem; padding: .45rem .65rem; background: var(--bg); }
+    math[display="block"] { display: block; max-width: 100%; overflow-x: auto; padding-block: .4rem; }
+  </style>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os algoritmos" data-fa="همهٔ الگوریتم‌ها">All algorithms</a> / <a href="../index.html#linear-models" data-pt="Modelos lineares" data-fa="مدل‌های خطی">Linear models</a></p><h1 data-pt="Regressão logística" data-fa="رگرسیون لجستیک">Logistic regression</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction">Introduction</a></li><li><a href="#linear-regression-vs.-logistic-regression">Linear Regression vs. Logistic Regression</a></li><li><a href="#mathematical-formulation">Mathematical formulation</a></li><li><a href="#logistic-regression-architecture">Logistic Regression architecture</a></li><li><a href="#sigmoid-function">Sigmoid function</a></li><li><a href="#numerical-example">Numerical example</a></li><li><a href="#odds-and-log-odds">Odds and log-odds</a></li><li><a href="#decision-threshold">Decision threshold</a></li><li><a href="#decision-boundary">Decision boundary</a></li><li><a href="#linear-and-nonlinear-classification">Linear and nonlinear classification</a></li><li><a href="#binary-cross-entropy-loss">Binary cross-entropy loss</a></li><li><a href="#why-not-mean-squared-error">Why not Mean Squared Error?</a></li><li><a href="#maximum-likelihood-estimation-mle">Maximum Likelihood Estimation (MLE)</a></li><li><a href="#gradient-calculation-and-backpropagation">Gradient calculation and backpropagation</a></li><li><a href="#gradient-descent-optimization">Gradient descent optimization</a></li><li><a href="#convexity-of-logistic-regression">Convexity of Logistic Regression</a></li><li><a href="#regularization-in-logistic-regression">Regularization in Logistic Regression</a></li><li><a href="#interpretation-of-model-coefficients">Interpretation of model coefficients</a></li><li><a href="#types-of-logistic-regression">Types of Logistic Regression</a></li><li><a href="#multinomial-logistic-regression-and-softmax">Multinomial Logistic Regression and Softmax</a></li><li><a href="#evaluation-metrics">Evaluation metrics</a></li><li><a href="#supplemental-implementation-examples">Supplemental implementation examples</a></li></ol></nav>
+  <article>
+<p class="lesson-intro">The available source contains sections 1–20 and the beginning of section 21. The confusion-matrix example and implementation examples below were written to accompany that excerpt.</p>
+<section id="introduction" class="level2">
+<h2>1. Introduction</h2>
+<p><strong>Logistic Regression</strong> is a supervised machine learning
+algorithm primarily used for classification problems. Despite having the
+word <em>regression</em> in its name, its primary purpose is to estimate
+the probability that an observation belongs to a particular class.</p>
+<p>Unlike Linear Regression, which predicts continuous numerical values,
+Logistic Regression predicts probabilities between 0 and 1.</p>
+<p>Common applications include:</p>
+<ul>
+<li>Binary classification: spam or not spam.</li>
+<li>Medical diagnosis: disease or no disease.</li>
+<li>Financial fraud detection: fraudulent or legitimate
+transaction.</li>
+<li>Digital watermarking: watermarked or non-watermarked image.</li>
+<li>Information retrieval: relevant or irrelevant document.</li>
+<li>Multiclass classification: categorizing observations into multiple
+classes.</li>
+</ul>
+</section>
+<section id="linear-regression-vs.-logistic-regression" class="level2">
+<h2>2. Linear Regression vs. Logistic Regression</h2>
+<p><strong>Linear Regression</strong></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>w</mi><mi>x</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\hat{y}=wx+b</annotation></semantics></math></p>
+<p>Predicts continuous numerical values.</p>
+<p><strong>Logistic Regression</strong></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mi>x</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\hat{y}=\sigma(wx+b)</annotation></semantics></math></p>
+<p>Predicts the probability of class membership.</p>
+<div class="lr-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>Linear Regression</th>
+<th>Logistic Regression</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Problem</td>
+<td>Regression</td>
+<td>Classification</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>Continuous value</td>
+<td>Probability</td>
+</tr>
+<tr>
+<td>Output range</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>∞</mi><mo>,</mo><mi>+</mi><mi>∞</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-\infty,+\infty)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,1)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Function</td>
+<td>Linear</td>
+<td>Sigmoid of linear score</td>
+</tr>
+<tr>
+<td>Common loss</td>
+<td>MSE</td>
+<td>Binary cross-entropy</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>Continuous</td>
+<td>Categorical</td>
+</tr>
+<tr>
+<td>Decision boundary</td>
+<td>Not applicable</td>
+<td>Linear in feature space</td>
+</tr>
+<tr>
+<td>Statistical distribution</td>
+<td>Often Gaussian errors</td>
+<td>Bernoulli for binary targets</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. Mathematical formulation</h2>
+<p>Suppose we have a dataset containing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+observations and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+features:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒟</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><msubsup><mo stretchy="false" form="postfix">}</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup></mrow><annotation encoding="application/x-tex">
+\mathcal D=\{(x_i,y_i)\}_{i=1}^{N}
+</annotation></semantics></math></p>
+<p>where:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>d</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>y</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+x_i\in\mathbb R^d,\qquad y_i\in\{0,1\}
+</annotation></semantics></math></p>
+<p>Logistic Regression first calculates a weighted linear combination of
+the input features:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>z</mi><mo>=</mo><msup><mi>w</mi><mi>T</mi></msup><mi>x</mi><mo>+</mo><mi>b</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{z=w^Tx+b}
+</annotation></semantics></math></p>
+<p>Expanded:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>w</mi><mi>d</mi></msub><msub><mi>x</mi><mi>d</mi></msub><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">
+z=w_1x_1+w_2x_2+\cdots+w_dx_d+b
+</annotation></semantics></math></p>
+<p>The linear output is then transformed into a probability using the
+sigmoid function:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>=</mo><mn>1</mn><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mi>T</mi></msup><mi>x</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+P(y=1\mid x)=\sigma(w^Tx+b)
+}
+</annotation></semantics></math></p>
+<p>Similarly:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>=</mo><mn>0</mn><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mi>T</mi></msup><mi>x</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P(y=0\mid x)=1-\sigma(w^Tx+b)
+</annotation></semantics></math></p>
+<p>Here,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+represents the learnable weights, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+represents the bias.</p>
+</section>
+<section id="logistic-regression-architecture" class="level2">
+<h2>4. Logistic Regression architecture</h2>
+<p>Logistic Regression has essentially the same computational structure
+as a single artificial neuron with sigmoid activation.</p>
+<figure class="lr-pipeline" aria-label="Logistic Regression architecture">
+<div>
+Input features x
+</div>
+<span aria-hidden="true">→</span>
+<div>
+Linear score z
+</div>
+<span aria-hidden="true">→</span>
+<div>
+Sigmoid probability p
+</div>
+<span aria-hidden="true">→</span>
+<div>
+Threshold and class
+</div>
+</figure>
+<p>The computational process consists of four steps:</p>
+<ol type="1">
+<li>Receive the input features.</li>
+<li>Calculate the weighted sum and add the bias.</li>
+<li>Apply the sigmoid activation function.</li>
+<li>Convert the probability into a predicted class using a decision
+threshold.</li>
+</ol>
+</section>
+<section id="sigmoid-function" class="level2">
+<h2>5. Sigmoid function</h2>
+<p>The sigmoid function, also known as the logistic function, transforms
+any real-valued number into a value between 0 and 1.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>z</mi></mrow></msup></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\sigma(z)=\frac{1}{1+e^{-z}}}
+</annotation></semantics></math></p>
+<p>Its important properties are:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">lim</mi><mrow><mi>z</mi><mo>→</mo><mi>−</mi><mi>∞</mi></mrow></munder><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+\lim_{z\rightarrow-\infty}\sigma(z)=0
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">lim</mi><mrow><mi>z</mi><mo>→</mo><mi>+</mi><mi>∞</mi></mrow></munder><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+\lim_{z\rightarrow+\infty}\sigma(z)=1
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">
+\sigma(0)=0.5
+</annotation></semantics></math></p>
+<section id="interactive-sigmoid-visualization" class="level3">
+<h3>Interactive sigmoid visualization</h3>
+<div id="demo-sigmoid">
+<p>
+Enable JavaScript to use this demonstration.
+</p>
+</div>
+<div class="lr-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Input
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></th>
+<th>Sigmoid output</th>
+<th>Probability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>−10</td>
+<td>0.000045</td>
+<td>0.0045%</td>
+</tr>
+<tr>
+<td>−5</td>
+<td>0.0067</td>
+<td>0.67%</td>
+</tr>
+<tr>
+<td>−2</td>
+<td>0.1192</td>
+<td>11.92%</td>
+</tr>
+<tr>
+<td>−1</td>
+<td>0.2689</td>
+<td>26.89%</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0.5000</td>
+<td>50%</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0.7311</td>
+<td>73.11%</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.8808</td>
+<td>88.08%</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.9933</td>
+<td>99.33%</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0.999955</td>
+<td>99.9955%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Large positive values produce probabilities close to 1, while large
+negative values produce probabilities close to 0.</p>
+</section>
+</section>
+<section id="numerical-example" class="level2">
+<h2>6. Numerical example</h2>
+<p>Suppose we want to predict whether a student will pass an examination
+based on the number of hours studied.</p>
+<p>Our trained model has the following parameters:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>0.8</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>b</mi><mo>=</mo><mi>−</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">
+w=0.8,\qquad b=-4
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>=</mo><mn>1</mn><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mn>0.8</mn><mi>x</mi><mo>−</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+P(y=1\mid x)=\frac{1}{1+e^{-(0.8x-4)}}
+</annotation></semantics></math></p>
+<p>For a student who studies for 7 hours:</p>
+<p><strong>Step 1: Calculate the linear output.</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0.8</mn><mo stretchy="false" form="prefix">(</mo><mn>7</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>4</mn><mo>=</mo><mn>1.6</mn></mrow><annotation encoding="application/x-tex">
+z=0.8(7)-4=1.6
+</annotation></semantics></math></p>
+<p><strong>Step 2: Apply the sigmoid function.</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mn>1.6</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mi>−</mi><mn>1.6</mn></mrow></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\sigma(1.6)=\frac{1}{1+e^{-1.6}}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>=</mo><mn>1</mn><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.832</mn></mrow><annotation encoding="application/x-tex">
+P(y=1\mid x)=0.832
+</annotation></semantics></math></p>
+<p><strong>Step 3: Make a prediction.</strong></p>
+<p>The model predicts an 83.2% probability of passing. With a threshold
+of 0.5, the predicted class is Pass.</p>
+<section id="interactive-student-classification" class="level3">
+<h3>Interactive student classification</h3>
+<div id="demo-student">
+<p>
+Enable JavaScript to use this demonstration.
+</p>
+</div>
+</section>
+</section>
+<section id="odds-and-log-odds" class="level2">
+<h2>7. Odds and log-odds</h2>
+<p>To understand why this algorithm is called Logistic Regression, we
+need to understand odds and log-odds.</p>
+<section id="odds" class="level3">
+<h3>Odds</h3>
+<p>If an event has probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
+its odds are:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Odds</mtext><mo>=</mo><mfrac><mi>p</mi><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\text{Odds}=\frac{p}{1-p}}
+</annotation></semantics></math></p>
+<p>For example, if the probability of passing an examination is 80%:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Odds</mtext><mo>=</mo><mfrac><mn>0.8</mn><mn>0.2</mn></mfrac><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">
+\text{Odds}=\frac{0.8}{0.2}=4
+</annotation></semantics></math></p>
+<p>Passing is four times as likely as failing.</p>
+</section>
+<section id="log-odds-logit" class="level3">
+<h3>Log-odds (logit)</h3>
+<p>The logarithm of the odds is called the logit:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">logit</mtext><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>p</mi><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\text{logit}(p)=\ln\left(\frac{p}{1-p}\right)}
+</annotation></semantics></math></p>
+<p>Logistic Regression assumes that the log-odds are a linear function
+of the input features:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>p</mi><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>w</mi><mi>T</mi></msup><mi>x</mi><mo>+</mo><mi>b</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\ln\left(\frac{p}{1-p}\right)=w^Tx+b
+}
+</annotation></semantics></math></p>
+<p>Solving this equation for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+gives:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mi>T</mi></msup><mi>x</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+p=\frac{1}{1+e^{-(w^Tx+b)}}
+</annotation></semantics></math></p>
+<p>Therefore, Logistic Regression performs regression on the
+<strong>log-odds</strong>, not directly on the class labels.</p>
+<script type="application/json" data-lr-chart>{"chartType": "line", "xKey": "p", "series": [{"dataKey": "logit", "label": "Log-odds"}], "data": [{"p": 0.01, "logit": -4.595}, {"p": 0.1, "logit": -2.197}, {"p": 0.2, "logit": -1.386}, {"p": 0.3, "logit": -0.847}, {"p": 0.4, "logit": -0.405}, {"p": 0.5, "logit": 0}, {"p": 0.6, "logit": 0.405}, {"p": 0.7, "logit": 0.847}, {"p": 0.8, "logit": 1.386}, {"p": 0.9, "logit": 2.197}, {"p": 0.99, "logit": 4.595}], "xAxisScale": "linear", "xAxisLabel": "Probability p"}</script>
+</section>
+</section>
+<section id="decision-threshold" class="level2">
+<h2>8. Decision threshold</h2>
+<p>Logistic Regression produces a probability, not directly a class
+label.</p>
+<p>To perform binary classification, we introduce a decision threshold
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>1</mn></mtd><mtd columnalign="left" style="text-align: left"><mi>p</mi><mo>≥</mo><mi>t</mi></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mi>p</mi><mo>&lt;</mo><mi>t</mi></mtd></mtr></mtable></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\hat y=
+\begin{cases}
+1 &amp; p\geq t\\
+0 &amp; p&lt;t
+\end{cases}
+}
+</annotation></semantics></math></p>
+<p>The default threshold is usually 0.5, but it can be adjusted
+depending on the application.</p>
+<section id="interactive-threshold-and-confusion-metrics"
+class="level3">
+<h3>Interactive threshold and confusion metrics</h3>
+<div id="demo-threshold">
+<p>
+Enable JavaScript to use this demonstration.
+</p>
+</div>
+<p>Increasing the threshold generally reduces false positives but
+increases false negatives. Decreasing the threshold generally increases
+recall but may introduce more false positives.</p>
+<p>For example, in digital watermark detection, a higher threshold may
+be desirable when false claims of watermark presence are particularly
+costly.</p>
+</section>
+</section>
+<section id="decision-boundary" class="level2">
+<h2>9. Decision boundary</h2>
+<p>The decision boundary separates the feature space into different
+predicted classes.</p>
+<p>For two input features:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">
+z=w_1x_1+w_2x_2+b
+</annotation></semantics></math></p>
+<p>With a threshold of 0.5:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.5</mn><mo>⇔</mo><mi>z</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+\sigma(z)=0.5\Longleftrightarrow z=0
+</annotation></semantics></math></p>
+<p>Therefore, the decision boundary is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mi>b</mi><mo>=</mo><mn>0</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{w_1x_1+w_2x_2+b=0}
+</annotation></semantics></math></p>
+<p>Rearranging:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mi>−</mi><mfrac><msub><mi>w</mi><mn>1</mn></msub><msub><mi>w</mi><mn>2</mn></msub></mfrac><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mfrac><mi>b</mi><msub><mi>w</mi><mn>2</mn></msub></mfrac></mrow><annotation encoding="application/x-tex">
+x_2=-\frac{w_1}{w_2}x_1-\frac{b}{w_2}
+</annotation></semantics></math></p>
+<section id="interactive-decision-boundary" class="level3">
+<h3>Interactive decision boundary</h3>
+<div id="demo-boundary">
+<p>
+Enable JavaScript to use this demonstration.
+</p>
+</div>
+<p>Orange outlines indicate misclassified observations. Adjust the
+boundary to see how classification accuracy changes.</p>
+<p>In two dimensions, the decision boundary is a line. In three
+dimensions, it is a plane. In higher-dimensional feature spaces, it is a
+hyperplane.</p>
+</section>
+</section>
+<section id="linear-and-nonlinear-classification" class="level2">
+<h2>10. Linear and nonlinear classification</h2>
+<p>Standard Logistic Regression has a linear decision boundary in its
+input feature space.</p>
+<p><strong>Linearly separable</strong></p>
+<p>A straight boundary is sufficient.</p>
+<p><strong>Nonlinearly separable</strong></p>
+<p>Requires nonlinear features or a nonlinear model.</p>
+<div class="lr-comparison">
+<figure>
+<svg viewBox="0 0 160 132" role="img" aria-label="Linearly separable">
+<path d="M15 10 V120 H150" fill="none" stroke="currentColor"/><path d="M92 12 L62 120" stroke="currentColor" stroke-dasharray="5 3"/><circle cx="32" cy="32" r="5" fill="#2563eb"/><circle cx="40" cy="78" r="5" fill="#2563eb"/><circle cx="55" cy="52" r="5" fill="#2563eb"/><circle cx="112" cy="35" r="5" fill="#a21caf"/><circle cx="108" cy="82" r="5" fill="#a21caf"/><circle cx="132" cy="65" r="5" fill="#a21caf"/>
+</svg>
+<figcaption>
+Linearly separable
+</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 160 132" role="img" aria-label="Nonlinearly separable">
+<path d="M15 10 V120 H150" fill="none" stroke="currentColor"/><circle cx="80" cy="68" r="37" fill="none" stroke="currentColor" stroke-dasharray="5 3"/><circle cx="25" cy="27" r="5" fill="#2563eb"/><circle cx="132" cy="30" r="5" fill="#2563eb"/><circle cx="30" cy="99" r="5" fill="#2563eb"/><circle cx="131" cy="103" r="5" fill="#2563eb"/><circle cx="70" cy="55" r="5" fill="#a21caf"/><circle cx="90" cy="65" r="5" fill="#a21caf"/><circle cx="79" cy="83" r="5" fill="#a21caf"/>
+</svg>
+<figcaption>
+Nonlinearly separable
+</figcaption>
+</figure>
+</div>
+<p>However, Logistic Regression can produce nonlinear boundaries in the
+original input space by using polynomial feature transformations:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup><mo>,</mo><msubsup><mi>x</mi><mn>2</mn><mn>2</mn></msubsup><mo>,</mo><msub><mi>x</mi><mn>1</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\phi(x)=[x_1,x_2,x_1^2,x_2^2,x_1x_2]
+</annotation></semantics></math></p>
+<p>The model becomes:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mi>T</mi></msup><mi>ϕ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+p=\sigma(w^T\phi(x)+b)
+</annotation></semantics></math></p>
+<p>It remains linear in the learned parameters, but its decision
+boundary can now be nonlinear in the original features.</p>
+</section>
+<section id="binary-cross-entropy-loss" class="level2">
+<h2>11. Binary cross-entropy loss</h2>
+<p>Logistic Regression commonly uses <strong>Binary Cross-Entropy
+(BCE)</strong>, also called log loss.</p>
+<p>For a single observation:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>,</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>y</mi><mi mathvariant="normal">ln</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mi mathvariant="normal">ln</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathcal L(y,p)=
+-\left[y\ln(p)+(1-y)\ln(1-p)\right]
+}
+</annotation></semantics></math></p>
+<p>For the entire dataset:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>y</mi><mi>i</mi></msub><mi mathvariant="normal">ln</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mi mathvariant="normal">ln</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+J(w,b)=-\frac{1}{N}\sum_{i=1}^{N}
+\left[
+y_i\ln(p_i)+(1-y_i)\ln(1-p_i)
+\right]
+}
+</annotation></semantics></math></p>
+<section id="case-1-actual-class-is-1" class="level3">
+<h3>Case 1: Actual class is 1</h3>
+<p>When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y=1</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mi>−</mi><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\mathcal L=-\ln(p)
+</annotation></semantics></math></p>
+</section>
+<section id="case-2-actual-class-is-0" class="level3">
+<h3>Case 2: Actual class is 0</h3>
+<p>When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y=0</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mi>−</mi><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\mathcal L=-\ln(1-p)
+</annotation></semantics></math></p>
+</section>
+<section id="interactive-binary-cross-entropy-loss" class="level3">
+<h3>Interactive binary cross-entropy loss</h3>
+<div id="demo-bce">
+<p>
+Enable JavaScript to use this demonstration.
+</p>
+</div>
+<p>The loss strongly penalizes confident but incorrect predictions.</p>
+<div class="lr-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Actual label</th>
+<th>Predicted probability</th>
+<th>BCE loss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.99</td>
+<td>0.0101</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0.90</td>
+<td>0.1054</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0.50</td>
+<td>0.6931</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0.10</td>
+<td>2.3026</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0.01</td>
+<td>4.6052</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0.01</td>
+<td>0.0101</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0.90</td>
+<td>2.3026</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+</section>
+<section id="why-not-mean-squared-error" class="level2">
+<h2>12. Why not Mean Squared Error?</h2>
+<p>Mean Squared Error is defined as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">MSE</mtext></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>p</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+\mathcal L_{\text{MSE}}=(y-p)^2
+</annotation></semantics></math></p>
+<p>Although MSE can be used with sigmoid outputs, it is generally less
+suitable for standard Logistic Regression.</p>
+<script type="application/json" data-lr-chart>{"chartType": "line", "xKey": "p", "series": [{"dataKey": "bce", "label": "Binary cross-entropy"}, {"dataKey": "mse", "label": "Mean squared error"}], "data": [{"p": 0.01, "bce": 4.605, "mse": 0.9801}, {"p": 0.1, "bce": 2.303, "mse": 0.81}, {"p": 0.2, "bce": 1.609, "mse": 0.64}, {"p": 0.3, "bce": 1.204, "mse": 0.49}, {"p": 0.4, "bce": 0.916, "mse": 0.36}, {"p": 0.5, "bce": 0.693, "mse": 0.25}, {"p": 0.6, "bce": 0.511, "mse": 0.16}, {"p": 0.7, "bce": 0.357, "mse": 0.09}, {"p": 0.8, "bce": 0.223, "mse": 0.04}, {"p": 0.9, "bce": 0.105, "mse": 0.01}, {"p": 0.99, "bce": 0.01, "mse": 0.0001}], "xAxisScale": "linear", "xAxisLabel": "Predicted probability when y = 1"}</script>
+<div class="lr-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>MSE with sigmoid</th>
+<th>Binary cross-entropy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Objective in model parameters</td>
+<td>Generally non-convex</td>
+<td>Convex</td>
+</tr>
+<tr>
+<td>Penalty for confident wrong predictions</td>
+<td>Bounded</td>
+<td>Unbounded</td>
+</tr>
+<tr>
+<td>Gradient saturation</td>
+<td>More problematic</td>
+<td>Reduced for incorrect predictions</td>
+</tr>
+<tr>
+<td>Probabilistic interpretation</td>
+<td>Brier score</td>
+<td>Bernoulli negative log-likelihood</td>
+</tr>
+<tr>
+<td>Standard Logistic Regression</td>
+<td>Less common</td>
+<td>Preferred</td>
+</tr>
+</tbody>
+</table></div>
+<p>The combination of sigmoid and BCE also produces a particularly
+simple gradient.</p>
+</section>
+<section id="maximum-likelihood-estimation-mle" class="level2">
+<h2>13. Maximum Likelihood Estimation (MLE)</h2>
+<p>Logistic Regression has a probabilistic foundation based on the
+Bernoulli distribution.</p>
+<p>For a binary target:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mi>p</mi><mi>i</mi><msub><mi>y</mi><mi>i</mi></msub></msubsup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mrow><mn>1</mn><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">
+P(y_i\mid x_i)=p_i^{y_i}(1-p_i)^{1-y_i}
+</annotation></semantics></math></p>
+<p>Assuming conditionally independent observations, the likelihood of
+the entire dataset is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msubsup><mi>p</mi><mi>i</mi><msub><mi>y</mi><mi>i</mi></msub></msubsup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mrow><mn>1</mn><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">
+L(w,b)=\prod_{i=1}^{N}
+p_i^{y_i}(1-p_i)^{1-y_i}
+</annotation></semantics></math></p>
+<p>Taking the logarithm:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>y</mi><mi>i</mi></msub><mi mathvariant="normal">ln</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mi mathvariant="normal">ln</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\log L(w,b)=
+\sum_{i=1}^{N}
+\left[
+y_i\ln(p_i)+(1-y_i)\ln(1-p_i)
+\right]
+</annotation></semantics></math></p>
+<p>Maximum Likelihood Estimation attempts to find:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>*</mo></msup><mo>,</mo><msup><mi>b</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">max</mi><mrow><mi>w</mi><mo>,</mo><mi>b</mi></mrow></munder><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+(w^*,b^*)=\arg\max_{w,b}\log L(w,b)
+</annotation></semantics></math></p>
+<p>Equivalently, we can minimize the negative log-likelihood:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>*</mo></msup><mo>,</mo><msup><mi>b</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mrow><mi>w</mi><mo>,</mo><mi>b</mi></mrow></munder><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+(w^*,b^*)=\arg\min_{w,b}-\log L(w,b)
+</annotation></semantics></math></p>
+<p>This is equivalent to minimizing binary cross-entropy, up to a
+constant scaling factor.</p>
+<p><strong>Therefore, minimizing BCE corresponds to maximizing the
+likelihood of the observed class labels.</strong></p>
+</section>
+<section id="gradient-calculation-and-backpropagation" class="level2">
+<h2>14. Gradient calculation and backpropagation</h2>
+<p>To train Logistic Regression, we need to calculate the derivatives of
+the loss with respect to the weights and bias.</p>
+<p>The forward pass is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><msup><mi>w</mi><mi>T</mi></msup><mi>x</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">
+z=w^Tx+b
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+p=\sigma(z)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mi>−</mi><mi>y</mi><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\mathcal L=-y\ln(p)-(1-y)\ln(1-p)
+</annotation></semantics></math></p>
+<p>The derivative of the sigmoid function is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>∂</mi><mi>p</mi></mrow><mrow><mi>∂</mi><mi>z</mi></mrow></mfrac><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\frac{\partial p}{\partial z}=p(1-p)}
+</annotation></semantics></math></p>
+<p>The derivative of the loss with respect to the probability is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><mi>p</mi></mrow></mfrac><mo>=</mo><mi>−</mi><mfrac><mi>y</mi><mi>p</mi></mfrac><mo>+</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>y</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\frac{\partial\mathcal L}{\partial p}
+=-\frac{y}{p}+\frac{1-y}{1-p}
+</annotation></semantics></math></p>
+<p>Using the chain rule:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><mi>z</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><mi>p</mi></mrow></mfrac><mfrac><mrow><mi>∂</mi><mi>p</mi></mrow><mrow><mi>∂</mi><mi>z</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\frac{\partial\mathcal L}{\partial z}
+=
+\frac{\partial\mathcal L}{\partial p}
+\frac{\partial p}{\partial z}
+</annotation></semantics></math></p>
+<p>After simplification:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><mi>z</mi></mrow></mfrac><mo>=</mo><mi>p</mi><mo>−</mo><mi>y</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\frac{\partial\mathcal L}{\partial z}=p-y}
+</annotation></semantics></math></p>
+<p>Since:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>z</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">
+\frac{\partial z}{\partial w}=x
+</annotation></semantics></math></p>
+<p>we obtain:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo>−</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mi>x</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\frac{\partial\mathcal L}{\partial w}=(p-y)x}
+</annotation></semantics></math></p>
+<p>Similarly:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><mi>b</mi></mrow></mfrac><mo>=</mo><mi>p</mi><mo>−</mo><mi>y</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\frac{\partial\mathcal L}{\partial b}=p-y}
+</annotation></semantics></math></p>
+<p>For the entire dataset, the gradients are:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>∇</mi><mi>w</mi></msub><mi>J</mi><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><msup><mi>X</mi><mi>T</mi></msup><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo>−</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\nabla_w J=\frac{1}{N}X^T(p-y)
+}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>∂</mi><mi>J</mi></mrow><mrow><mi>∂</mi><mi>b</mi></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\frac{\partial J}{\partial b}
+=\frac{1}{N}\sum_{i=1}^{N}(p_i-y_i)
+}
+</annotation></semantics></math></p>
+<p>These gradients are closely related to those used in deep neural
+networks for binary classification.</p>
+</section>
+<section id="gradient-descent-optimization" class="level2">
+<h2>15. Gradient descent optimization</h2>
+<p>Unlike ordinary least-squares Linear Regression, Logistic Regression
+generally does not have a closed-form solution for its optimal
+parameters.</p>
+<p>We can use iterative optimization algorithms such as Gradient
+Descent.</p>
+<p>The update rules are:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>w</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>w</mi><mi>t</mi></msub><mo>−</mo><mi>η</mi><msub><mi>∇</mi><mi>w</mi></msub><mi>J</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{w_{t+1}=w_t-\eta\nabla_wJ}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>b</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>b</mi><mi>t</mi></msub><mo>−</mo><mi>η</mi><mfrac><mrow><mi>∂</mi><mi>J</mi></mrow><mrow><mi>∂</mi><mi>b</mi></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{b_{t+1}=b_t-\eta\frac{\partial J}{\partial b}}
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
+is the learning rate.</p>
+<section id="interactive-training-simulation" class="level3">
+<h3>Interactive training simulation</h3>
+<div id="demo-training">
+<p>
+Enable JavaScript to use this demonstration.
+</p>
+</div>
+<p>Actual batch gradient descent calculations on a small, illustrative,
+linearly separable dataset.</p>
+<p>Other optimization algorithms include Newton–Raphson, L-BFGS,
+stochastic gradient descent, mini-batch gradient descent and coordinate
+descent.</p>
+</section>
+</section>
+<section id="convexity-of-logistic-regression" class="level2">
+<h2>16. Convexity of Logistic Regression</h2>
+<p>An important property of standard Logistic Regression is that its
+binary cross-entropy objective is convex with respect to the model
+parameters.</p>
+<p>The Hessian matrix is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>H</mi><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><msup><mi>X</mi><mi>T</mi></msup><mi>S</mi><mi>X</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+H=\frac{1}{N}X^TSX
+}
+</annotation></semantics></math></p>
+<p>where:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mrow><mi mathvariant="normal">diag</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+S=\operatorname{diag}
+\left(p_i(1-p_i)\right)
+</annotation></semantics></math></p>
+<p>Because:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+p_i(1-p_i)\geq0
+</annotation></semantics></math></p>
+<p>the Hessian is positive semidefinite:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>≽</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+H\succeq0
+</annotation></semantics></math></p>
+<p>Therefore, any local minimum is also a global minimum.</p>
+<p><strong>Convex objective</strong></p>
+<figure class="lr-objective">
+<svg viewBox="0 0 180 140" width="100%" xmlns="http://www.w3.org/2000/svg">
+<path d="M15 10 V120 H170" stroke="currentColor" fill="none" opacity=".5" /><path d="M23 18 Q90 190 162 18" fill="none" stroke="#16a34a" stroke-width="2.5" /><circle cx="92" cy="104" r="4.5" fill="#16a34a" /><text x="92" y="92" text-anchor="middle" font-size="10" fill="currentColor">Global
+minimum</text>
+</svg>
+</figure>
+<p>Standard Logistic Regression, when a finite minimum exists.</p>
+<p><strong>Non-convex objective</strong></p>
+<figure class="lr-objective">
+<svg viewBox="0 0 180 140" width="100%" xmlns="http://www.w3.org/2000/svg">
+<path d="M15 10 V120 H170" stroke="currentColor" fill="none" opacity=".5" /><path d="M20 30 C35 25 35 86 55 86 S76 30 95 39 S117 110 133 110 S150 45 165 20" fill="none" stroke="#8b5cf6" stroke-width="2.5" /><circle cx="55" cy="86" r="4" fill="#f59e0b" /><circle cx="133" cy="110" r="4" fill="#16a34a" /><text x="55" y="102" font-size="9" text-anchor="middle" fill="currentColor">Local</text><text x="133" y="100" font-size="9" text-anchor="middle" fill="currentColor">Global</text>
+</svg>
+</figure>
+<p>Typical conceptual example of a deep learning loss landscape.</p>
+<p>However, convexity does not guarantee a unique or finite solution.
+For example, on perfectly separable data, unregularized Logistic
+Regression can continue increasing its weight magnitudes without
+reaching a finite maximum-likelihood solution.</p>
+<p>Regularization helps address this problem.</p>
+</section>
+<section id="regularization-in-logistic-regression" class="level2">
+<h2>17. Regularization in Logistic Regression</h2>
+<p>Regularization prevents excessively large model parameters and can
+improve generalization.</p>
+<section id="l1-regularization-lasso" class="level3">
+<h3>L1 regularization (Lasso)</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>J</mi><mtext mathvariant="normal">L1</mtext></msub><mo>=</mo><mi>J</mi><mo>+</mo><mi>λ</mi><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">|</mo><msub><mi>w</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+J_{\text{L1}}=J+\lambda\sum_{j=1}^{d}|w_j|
+}
+</annotation></semantics></math></p>
+<p>L1 regularization encourages sparsity and can make some weights
+exactly zero. It is useful for feature selection.</p>
+</section>
+<section id="l2-regularization-ridge" class="level3">
+<h3>L2 regularization (Ridge)</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>J</mi><mtext mathvariant="normal">L2</mtext></msub><mo>=</mo><mi>J</mi><mo>+</mo><mi>λ</mi><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msubsup><mi>w</mi><mi>j</mi><mn>2</mn></msubsup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+J_{\text{L2}}=J+\lambda\sum_{j=1}^{d}w_j^2
+}
+</annotation></semantics></math></p>
+<p>L2 regularization reduces the magnitude of the weights without
+generally making them exactly zero.</p>
+</section>
+<section id="elastic-net" class="level3">
+<h3>Elastic Net</h3>
+<p>Elastic Net combines L1 and L2 regularization:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mtext mathvariant="normal">EN</mtext></msub><mo>=</mo><mi>J</mi><mo>+</mo><mi>λ</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>α</mi><mo stretchy="false" form="postfix">∥</mo><mi>w</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>1</mn></msub><mo>+</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>α</mi></mrow><mn>2</mn></mfrac><mo stretchy="false" form="postfix">∥</mo><mi>w</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+J_{\text{EN}}=
+J+\lambda\left[
+\alpha\|w\|_1+
+\frac{1-\alpha}{2}\|w\|_2^2
+\right]
+</annotation></semantics></math></p>
+</section>
+<section id="effect-of-regularization-on-model-weights" class="level3">
+<h3>Effect of regularization on model weights</h3>
+<p>Illustrative coefficient values for six input features.</p>
+<script type="application/json" data-lr-chart>{"chartType": "bar", "xKey": "feature", "series": [{"dataKey": "original", "label": "No regularization"}, {"dataKey": "l1", "label": "L1"}, {"dataKey": "l2", "label": "L2"}], "data": [{"feature": "w₁", "original": 5, "l1": 3.6, "l2": 3.4}, {"feature": "w₂", "original": 3.5, "l1": 2.1, "l2": 2.4}, {"feature": "w₃", "original": 1.2, "l1": 0, "l2": 0.7}, {"feature": "w₄", "original": -4, "l1": -2.7, "l2": -2.6}, {"feature": "w₅", "original": 0.7, "l1": 0, "l2": 0.4}, {"feature": "w₆", "original": -0.5, "l1": 0, "l2": -0.3}]}</script>
+<div class="lr-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>L1</th>
+<th>L2</th>
+<th>Elastic Net</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sparse weights</td>
+<td>Yes</td>
+<td>Generally no</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Feature selection</td>
+<td>Yes</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Reduces weight magnitude</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Correlated features</td>
+<td>May select one</td>
+<td>Often distributes weights</td>
+<td>Can retain groups</td>
+</tr>
+<tr>
+<td>Reduces overfitting</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>In Scikit-learn, the parameter <code>C</code> represents the inverse
+regularization strength. Smaller <code>C</code> generally means stronger
+regularization.</p>
+</section>
+</section>
+<section id="interpretation-of-model-coefficients" class="level2">
+<h2>18. Interpretation of model coefficients</h2>
+<p>One of the greatest advantages of Logistic Regression is its
+interpretability.</p>
+<p>Given:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>p</mi><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>w</mi><mi>d</mi></msub><msub><mi>x</mi><mi>d</mi></msub><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">
+\log\left(\frac{p}{1-p}\right)
+=w_1x_1+\cdots+w_dx_d+b
+</annotation></semantics></math></p>
+<p>Increasing feature
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>j</mi></msub><annotation encoding="application/x-tex">x_j</annotation></semantics></math>
+by one unit changes the log-odds by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>j</mi></msub><annotation encoding="application/x-tex">w_j</annotation></semantics></math>,
+holding the other features constant.</p>
+<p>The corresponding odds multiplier is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Odds ratio</mtext><mo>=</mo><msup><mi>e</mi><msub><mi>w</mi><mi>j</mi></msub></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\text{Odds ratio}=e^{w_j}}
+</annotation></semantics></math></p>
+<div class="lr-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Weight</th>
+<th>Odds multiplier</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>−2</td>
+<td>0.135</td>
+<td>Odds decrease by 86.5%</td>
+</tr>
+<tr>
+<td>−1</td>
+<td>0.368</td>
+<td>Odds decrease by 63.2%</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1.000</td>
+<td>No change</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>1.649</td>
+<td>Odds increase by 64.9%</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2.718</td>
+<td>Odds increase by 171.8%</td>
+</tr>
+<tr>
+<td>2</td>
+<td>7.389</td>
+<td>Odds become 7.389 times larger</td>
+</tr>
+</tbody>
+</table></div>
+<p>Note that a coefficient describes a change in
+<strong>log-odds</strong>, not a constant change in probability.</p>
+<p>The marginal change in probability is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>p</mi></mrow><mrow><mi>∂</mi><msub><mi>x</mi><mi>j</mi></msub></mrow></mfrac><mo>=</mo><msub><mi>w</mi><mi>j</mi></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\frac{\partial p}{\partial x_j}
+=w_jp(1-p)
+</annotation></semantics></math></p>
+<p>Therefore, the effect on probability depends on the current predicted
+probability.</p>
+</section>
+<section id="types-of-logistic-regression" class="level2">
+<h2>19. Types of Logistic Regression</h2>
+<p><strong>Binary Logistic Regression</strong></p>
+<p>Two possible classes, such as spam or not spam. Uses a sigmoid
+function.</p>
+<hr />
+<p><strong>Multinomial Logistic Regression</strong></p>
+<p>Three or more unordered classes. Typically uses the softmax
+function.</p>
+<hr />
+<p><strong>Ordinal Logistic Regression</strong></p>
+<p>Predicts ordered categories, such as low, medium and high risk.</p>
+</section>
+<section id="multinomial-logistic-regression-and-softmax"
+class="level2">
+<h2>20. Multinomial Logistic Regression and Softmax</h2>
+<p>For classification problems involving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+mutually exclusive classes, we calculate a separate linear score for
+each class:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>k</mi></msub><mo>=</mo><msubsup><mi>w</mi><mi>k</mi><mi>T</mi></msubsup><mi>x</mi><mo>+</mo><msub><mi>b</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">
+z_k=w_k^Tx+b_k
+</annotation></semantics></math></p>
+<p>The softmax function converts these scores into probabilities:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>=</mo><mi>k</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>k</mi></msub></msup><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+P(y=k\mid x)=
+\frac{e^{z_k}}{\sum_{j=1}^{K}e^{z_j}}
+}
+</annotation></semantics></math></p>
+<p>The sum of all class probabilities is equal to one:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>=</mo><mi>k</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+\sum_{k=1}^{K}P(y=k\mid x)=1
+</annotation></semantics></math></p>
+<section id="interactive-softmax-classifier" class="level3">
+<h3>Interactive softmax classifier</h3>
+<div id="demo-softmax">
+<p>
+Enable JavaScript to use this demonstration.
+</p>
+</div>
+<p>For multinomial classification, the categorical cross-entropy loss
+is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mi>−</mi><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>y</mi><mi>k</mi></msub><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathcal L=-\sum_{k=1}^{K}y_k\ln(p_k)
+}
+</annotation></semantics></math></p>
+<p>This combination of softmax and cross-entropy is widely used in deep
+learning, including the output layer of large language models.</p>
+</section>
+</section>
+<section id="evaluation-metrics" class="level2">
+<h2>21. Evaluation metrics</h2>
+<p>Logistic Regression is a classification algorithm, so it is evaluated
+using classification metrics rather than regression metrics such as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>.</p>
+<section id="confusion-matrix" class="level3">
+<h3>Confusion matrix</h3>
+<p>A confusion matrix counts predictions by actual and predicted class.
+At a threshold of 0.50, the illustrative cases in the decision-threshold
+demo yield this matrix.</p>
+<div class="lr-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Actual class</th>
+<th style="text-align: right;">Predicted 0</th>
+<th style="text-align: right;">Predicted 1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">4 true negatives</td>
+<td style="text-align: right;">2 false positives</td>
+</tr>
+<tr>
+<td>1</td>
+<td style="text-align: right;">2 false negatives</td>
+<td style="text-align: right;">4 true positives</td>
+</tr>
+</tbody>
+</table></div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Accuracy</mtext><mo>=</mo><mfrac><mrow><mi>T</mi><mi>P</mi><mo>+</mo><mi>T</mi><mi>N</mi></mrow><mrow><mi>T</mi><mi>P</mi><mo>+</mo><mi>T</mi><mi>N</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="normal">Precision</mtext><mo>=</mo><mfrac><mrow><mi>T</mi><mi>P</mi></mrow><mrow><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="normal">Recall</mtext><mo>=</mo><mfrac><mrow><mi>T</mi><mi>P</mi></mrow><mrow><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\text{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN},\qquad
+\text{Precision}=\frac{TP}{TP+FP},\qquad
+\text{Recall}=\frac{TP}{TP+FN}
+</annotation></semantics></math></p>
+<p>The F1 score is the harmonic mean of precision and recall. Here all
+four scores are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>/</mi><mn>12</mn><mo>≈</mo><mn>66.7</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">8/12\approx 66.7\%</annotation></semantics></math>.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>T</mi><mi>P</mi></mrow><mrow><mn>2</mn><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+F_1=\frac{2TP}{2TP+FP+FN}
+</annotation></semantics></math></p>
+</section>
+<section id="roc-and-precisionrecall" class="level3">
+<h3>ROC and precision–recall</h3>
+<p>A receiver operating characteristic (ROC) curve plots recall against
+the false positive rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>P</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>F</mi><mi>P</mi><mo>+</mo><mi>T</mi><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">FP/(FP+TN)</annotation></semantics></math>
+as the threshold varies. A precision–recall curve plots precision
+against recall and shows how many of the positive predictions are
+correct at different levels of coverage.</p>
+</section>
+</section>
+<section id="supplemental-implementation-examples" class="level2">
+<h2>Supplemental implementation examples</h2>
+<p>These examples use the same twelve observations and evaluate the
+probability for a student who studied seven hours. The NumPy and PyTorch
+examples optimize unregularized mean binary cross-entropy. The
+scikit-learn example uses the estimator’s default regularization, so its
+fitted probability can differ.</p>
+<section id="numpy" class="level3">
+<h3>NumPy</h3>
+<pre class="python"><code>import numpy as np
+
+hours = np.arange(1, 13, dtype=float)
+x = (hours - 6.5) / 3.5
+y = np.array([0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1])
+w = b = 0.0
+learning_rate = 0.2
+
+for _ in range(1000):
+    logits = w * x + b
+    probabilities = 1 / (1 + np.exp(-logits))
+    error = probabilities - y
+    w -= learning_rate * np.mean(error * x)
+    b -= learning_rate * np.mean(error)
+
+logits = w * x + b
+loss = np.mean(np.logaddexp(0, logits) - y * logits)
+student_logit = w * ((7 - 6.5) / 3.5) + b
+print(&quot;Loss:&quot;, loss)
+print(&quot;Probability of passing:&quot;, 1 / (1 + np.exp(-student_logit)))</code></pre>
+</section>
+<section id="scikit-learn" class="level3">
+<h3>scikit-learn</h3>
+<pre class="python"><code>import numpy as np
+from sklearn.linear_model import LogisticRegression
+
+hours = np.arange(1, 13, dtype=float).reshape(-1, 1)
+x = (hours - 6.5) / 3.5
+y = np.array([0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1])
+model = LogisticRegression().fit(x, y)
+
+student = np.array([[(7 - 6.5) / 3.5]])
+print(&quot;Probability of passing:&quot;, model.predict_proba(student)[0, 1])
+print(&quot;Predicted class:&quot;, model.predict(student)[0])</code></pre>
+</section>
+<section id="pytorch" class="level3">
+<h3>PyTorch</h3>
+<pre class="python"><code>import torch
+from torch import nn
+
+torch.manual_seed(0)
+hours = torch.arange(1, 13, dtype=torch.float32).reshape(-1, 1)
+x = (hours - 6.5) / 3.5
+y = torch.tensor([0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1],
+                 dtype=torch.float32).reshape(-1, 1)
+model = nn.Linear(1, 1)
+loss_fn = nn.BCEWithLogitsLoss()
+optimizer = torch.optim.SGD(model.parameters(), lr=0.2)
+
+for _ in range(1000):
+    optimizer.zero_grad()
+    loss = loss_fn(model(x), y)
+    loss.backward()
+    optimizer.step()
+
+with torch.no_grad():
+    student = torch.tensor([[(7 - 6.5) / 3.5]])
+    print(&quot;Probability of passing:&quot;, model(student).sigmoid().item())</code></pre>
+</section>
+</section>
+</article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="01-linear-regression.html" rel="prev" data-pt="← Regressão linear" data-fa="→ رگرسیون خطی">← Linear regression</a>
+    <a href="03-k-nearest-neighbors.html" rel="next" data-pt="k vizinhos mais próximos (KNN) →" data-fa="k-نزدیک‌ترین همسایه (KNN) ←">k-nearest neighbors (KNN) →</a>
+  </nav></main>
+<script>
+(() => {
+  const sigmoid = z => 1 / (1 + Math.exp(-z));
+  const pct = p => (100 * p).toFixed(1) + '%';
+  const ticks = (min, max, n = 5) => Array.from({length: n + 1}, (_, i) => min + (max - min) * i / n);
+  const colors = ['#2563eb', '#a21caf', '#047857'];
+  const bce = (y, p) => y ? -Math.log(p) : -Math.log1p(-p);
+  const curve = (min, max, fn) => ticks(min, max, 100).map(x => [x, fn(x)]);
+  const format = n => Number(n.toPrecision(3)).toString();
+
+  function plot(title, xLabel, yLabel, xDomain, yDomain, draw, xTicks = ticks(...xDomain), tickLabels = []) {
+    const x = value => 66 + 535 * (value - xDomain[0]) / (xDomain[1] - xDomain[0]);
+    const y = value => 236 - 214 * (value - yDomain[0]) / (yDomain[1] - yDomain[0]);
+    const line = (points, color, dash = '') => '<polyline points="' +
+      points.map(([a, b]) => x(a) + ',' + y(b)).join(' ') +
+      '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-dasharray="' + dash + '"/>';
+    const dot = (a, b, color, outline = '#fff', r = 5) =>
+      `<circle cx="${x(a)}" cy="${y(b)}" r="${r}" fill="${color}" stroke="${outline}" stroke-width="2"/>`;
+    return `<svg viewBox="0 0 640 290" role="img" aria-label="${title}">
+      <title>${title}</title>
+      ${ticks(...yDomain).map(v => `<path d="M66 ${y(v)} H601" stroke="#64748b" opacity=".3"/><text x="58" y="${y(v)+4}" text-anchor="end">${format(v)}</text>`).join('')}
+      ${xTicks.map((v, i) => `<text x="${x(v)}" y="255" text-anchor="middle">${tickLabels[i] ?? format(v)}</text>`).join('')}
+      <path d="M66 22 V236 H601" stroke="currentColor" fill="none"/>
+      <text x="334" y="279" text-anchor="middle">${xLabel}</text>
+      <text x="17" y="129" text-anchor="middle" transform="rotate(-90 17 129)">${yLabel}</text>
+      <svg x="66" y="22" width="535" height="214" viewBox="66 22 535 214">${draw({x, y, line, dot})}</svg>
+    </svg>`;
+  }
+
+  function widget(id, controls, render, buttons = {}) {
+    const root = document.getElementById(id);
+    const panel = document.createElement('div');
+    panel.className = 'lr-panel';
+    const inputs = controls.map(([label, min, max, step, initial]) => {
+      const row = document.createElement('label');
+      const value = document.createElement('span');
+      const input = document.createElement('input');
+      input.type = 'range';
+      Object.assign(input, {min, max, step, value: initial, defaultValue: initial});
+      row.append(label + ' ', value, input);
+      panel.append(row);
+      return {input, value};
+    });
+    const output = document.createElement('output');
+    output.className = 'lr-result';
+    const graphic = document.createElement('div');
+    const update = () => {
+      const values = inputs.map(({input, value}) => {
+        value.textContent = input.value;
+        return input.valueAsNumber;
+      });
+      const [result, figure = ''] = render(...values);
+      output.textContent = result;
+      graphic.innerHTML = figure;
+    };
+    for (const [label, action] of Object.entries(buttons)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.addEventListener('click', () => {
+        action(inputs.map(({input}) => input));
+        update();
+      });
+      panel.append(button);
+    }
+    panel.append(output, graphic);
+    panel.addEventListener('input', update);
+    root.replaceWith(panel);
+    update();
+  }
+
+  function reset(inputs) {
+    inputs.forEach(input => { input.value = input.defaultValue; });
+  }
+
+  widget('demo-sigmoid', [['Linear input z', -6, 6, .1, 0]], z => {
+    const p = sigmoid(z);
+    return [`σ(${z}) = ${p.toFixed(4)} · Probability ${pct(p)} · Class ${+(p >= .5)}`,
+      plot('Sigmoid probability by linear input', 'Linear input z', 'Probability', [-6, 6], [0, 1],
+        ({line, dot}) => line(curve(-6, 6, sigmoid), colors[0]) + dot(z, p, colors[1]), [-6, -3, 0, 3, 6])];
+  });
+
+  widget('demo-student', [['Study hours', 0, 12, .5, 7], ['Weight w', -2, 2, .1, .8], ['Bias b', -10, 5, .5, -4]],
+    (hours, w, b) => {
+      const z = w * hours + b;
+      const p = sigmoid(z);
+      return [`z = ${w} × ${hours} + (${b}) = ${format(z)} · σ(z) = ${p.toFixed(4)} · ${pct(p)} passing · ${p >= .5 ? 'Pass' : 'Fail'}`,
+        plot('Probability of passing by study hours', 'Study hours', 'Probability', [0, 12], [0, 1],
+          ({line, dot}) => line(curve(0, 12, h => sigmoid(w * h + b)), colors[0]) + dot(hours, p, colors[1]))];
+    }, {'Reset parameters': reset});
+
+  const cases = [[.07,0],[.15,0],[.24,0],[.33,1],[.40,0],[.44,1],[.51,0],[.57,1],[.63,0],[.71,1],[.83,1],[.94,1]];
+  widget('demo-threshold', [['Decision threshold', 0, 1, .01, .5]], threshold => {
+    const counts = {TP: 0, FP: 0, TN: 0, FN: 0};
+    const rows = cases.map(([p, actual]) => {
+      const predicted = +(p >= threshold);
+      const outcome = (predicted === actual ? 'T' : 'F') + (predicted ? 'P' : 'N');
+      counts[outcome]++;
+      return `<tr><td>${p.toFixed(2)}</td><td>${actual}</td><td>${predicted}</td><td>${outcome}</td></tr>`;
+    });
+    const {TP, FP, TN, FN} = counts;
+    const ratio = (a, b) => b ? pct(a / b) : 'undefined';
+    return [`TP ${TP} · FP ${FP} · TN ${TN} · FN ${FN} · Precision ${ratio(TP, TP + FP)} · Recall ${ratio(TP, TP + FN)} · Accuracy ${pct((TP + TN) / cases.length)}`,
+      `<table><thead><tr><th>Score</th><th>Actual</th><th>Predicted</th><th>Outcome</th></tr></thead><tbody>${rows.join('')}</tbody></table>`];
+  });
+
+  const boundaryPoints = [[1,1,0],[2,2,0],[3,1,0],[4,2,0],[6,2,0],[8,4,0],[2,5,1],[4,5,1],[5,7,1],[6,5,1],[7,8,1],[9,9,1]];
+  widget('demo-boundary', [['Boundary slope', -1, 2, .05, .6], ['Boundary intercept', -3, 8, .1, 1]], (m, b) => {
+    const correct = (x, y, c) => +(y >= m * x + b) === c;
+    const accuracy = boundaryPoints.filter(p => correct(...p)).length / boundaryPoints.length;
+    return [`x₂ = ${m}x₁ + (${b}) · Accuracy ${pct(accuracy)} · Blue class 0, purple class 1`,
+      plot('Classification boundary and labelled observations', 'Feature x₁', 'Feature x₂', [0,10], [0,10],
+        ({line, dot}) => line([[0,b],[10,10*m+b]], '#64748b', '6 4') +
+          boundaryPoints.map(([x,y,c]) => dot(x,y,colors[c],correct(x,y,c) ? '#fff' : '#c2410c', 7)).join(''))];
+  });
+
+  widget('demo-bce', [['Actual class', 0, 1, 1, 1], ['Predicted probability', .01, .99, .01, .5]], (actual, p) => {
+    const loss = bce(actual, p);
+    return [`Actual class ${actual} · Probability ${pct(p)} · BCE loss ${loss.toFixed(4)}`,
+      '<p>Purple represents class 1. Blue represents class 0.</p>' +
+      plot('Binary cross-entropy for each actual class', 'Predicted probability', 'BCE loss', [0,1], [0,5],
+        ({line,dot}) => [0,1].map(y => line(curve(.01,.99,q => bce(y,q)),colors[y])).join('') + dot(p,loss,colors[actual]))];
+  });
+
+  const training = [[-2,0],[-1.2,0],[-.6,0],[.5,1],[1.2,1],[2,1]];
+  widget('demo-training', [['Learning rate', .01, 2, .01, .5], ['Training epoch', 0, 100, 1, 0]],
+    (rate, epoch) => {
+      let w = 0, b = 0;
+      const history = [];
+      for (let i = 0; i <= epoch; i++) {
+        let loss = 0, dw = 0, db = 0;
+        for (const [x, y] of training) {
+          const z = w * x + b;
+          const error = sigmoid(z) - y;
+          loss += Math.max(z, 0) - y * z + Math.log1p(Math.exp(-Math.abs(z)));
+          dw += x * error;
+          db += error;
+        }
+        history.push([i, loss / training.length]);
+        if (i < epoch) {
+          w -= rate * dw / training.length;
+          b -= rate * db / training.length;
+        }
+      }
+      const last = history.at(-1);
+      return [`Epoch ${epoch} · Weight ${w.toFixed(4)} · Bias ${b.toFixed(4)} · BCE loss ${last[1].toFixed(4)}`,
+        plot('Batch gradient descent training loss', 'Epoch', 'Mean BCE', [0,100], [0,1],
+          ({line,dot}) => line(history,colors[0]) + dot(...last,colors[1]))];
+    }, {'Reset': reset, 'Next epoch': ([, epoch]) => {epoch.value = Math.min(100, epoch.valueAsNumber + 1);},
+      'Train 100 epochs': ([, epoch]) => {epoch.value = 100;}});
+
+  widget('demo-softmax', [['Class A logit', -8, 8, .1, 2], ['Class B logit', -8, 8, .1, 1], ['Class C logit', -8, 8, .1, 0]],
+    (...logits) => {
+      const maximum = Math.max(...logits);
+      const exp = logits.map(z => Math.exp(z - maximum));
+      const total = exp.reduce((sum, e) => sum + e, 0);
+      const labels = ['A','B','C'];
+      const probabilities = exp.map(e => e / total);
+      const winners = labels.filter((_, i) => logits[i] === maximum);
+      return [`Total probability 100% · ${winners.length > 1 ? 'Tied classes' : 'Predicted class'} ${winners.join(', ')}`,
+        probabilities.map((p, i) => `<p><label>Class ${labels[i]} <meter min="0" max="1" value="${p}">${pct(p)}</meter> ${pct(p)}</label></p>`).join('')];
+    });
+
+  for (const element of document.querySelectorAll('[data-lr-chart]')) {
+    const {chartType, xKey, xAxisLabel, series, data} = JSON.parse(element.textContent);
+    const isBar = chartType === 'bar';
+    const xValues = data.map(row => row[xKey]);
+    const values = data.flatMap(row => series.map(s => row[s.dataKey]));
+    const xDomain = isBar ? [-.5, data.length - .5] : [0, 1];
+    const yDomain = [Math.min(0, Math.floor(Math.min(...values))), Math.max(0, Math.ceil(Math.max(...values)))];
+    const title = series.map(s => s.label).join(' and ');
+    element.outerHTML = '<figure class="lr-chart">' + plot(title, xAxisLabel || 'Feature', isBar ? 'Coefficient' : 'Value',
+      xDomain, yDomain, ({x, y, line}) => series.map((s, i) => isBar
+        ? data.map((row, j) => {
+          const value = row[s.dataKey];
+          return `<rect x="${x(j) - 25 + i*17}" y="${Math.min(y(0),y(value))}" width="15" height="${Math.abs(y(value)-y(0))}" fill="${colors[i]}"><title>${row[xKey]}, ${s.label}, ${value}</title></rect><text x="${x(j) - 17 + i*17}" y="${Math.max(33, y(value) + (value < 0 ? 13 : -4))}" text-anchor="middle">${value}</text>`;
+        }).join('')
+        : line(data.map(row => [row[xKey], row[s.dataKey]]), colors[i], i ? '6 4' : '')).join(''),
+      isBar ? data.map((_, i) => i) : undefined, isBar ? xValues : []) +
+      '<figcaption>' + series.map((s,i) => `<span style="color:${colors[i]}">●</span> ${s.label}`).join(' · ') + '</figcaption>' +
+      '<details><summary>Chart data</summary><table><thead><tr><th>' + (xAxisLabel || 'Feature') + '</th>' +
+      series.map(s => '<th>' + s.label + '</th>').join('') + '</tr></thead><tbody>' +
+      data.map((row,i) => '<tr><th scope="row">' + xValues[i] + '</th>' + series.map(s => '<td>' + row[s.dataKey] + '</td>').join('') + '</tr>').join('') +
+      '</tbody></table></details></figure>';
+  }
+})();
+</script>
+</body>
+</html>

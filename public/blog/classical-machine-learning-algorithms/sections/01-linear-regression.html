@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Regressão linear | Algoritmos clássicos de aprendizagem automática" data-fa="رگرسیون خطی | الگوریتم‌های کلاسیک یادگیری ماشین">Linear regression | Classical Machine Learning Algorithms</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <style>
+.lin-demo, .lin-chart { margin: 1rem 0; padding: clamp(.55rem, 3vw, 1rem); border: 1px solid var(--line); border-radius: .65rem; background: var(--bg); }
+.lin-demo label { display: block; font-weight: 600; }
+.lin-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; }
+.lin-demo :is(input, select) { display: block; width: 100%; margin: .25rem 0; accent-color: var(--accent); font: inherit; }
+.lin-demo button { margin: .5rem .3rem .1rem 0; padding: .3rem .6rem; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: .4rem; cursor: pointer; }
+.lin-demo output { display: block; margin-block: .5rem; font-weight: 600; }
+.lin-chart svg, .lin-demo svg { display: block; width: 100%; height: auto; max-width: 42rem; margin-inline: auto; }
+.lin-axis { fill: currentColor; font: 14px system-ui, sans-serif; }
+.lin-chart figcaption, .lin-demo figcaption { margin-top: .5rem; }
+.lin-table, .lin-math { overflow-x: auto; }
+article table { border-collapse: collapse; width: 100%; }
+article :is(th, td) { border-bottom: 1px solid var(--line); padding: .4rem .55rem; text-align: left; vertical-align: top; }
+@media (max-width: 420px) { main.lesson { width: calc(100% - 1rem); } .lesson article { padding-inline: .75rem; } }
+  </style>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os algoritmos" data-fa="همهٔ الگوریتم‌ها">All algorithms</a> / <a href="../index.html#linear-models" data-pt="Modelos lineares" data-fa="مدل‌های خطی">Linear models</a></p><h1 data-pt="Regressão linear" data-fa="رگرسیون خطی">Linear regression</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction">Introduction</a></li><li><a href="#fundamental-intuition">Fundamental intuition</a></li><li><a href="#mathematical-formulation">Mathematical formulation</a></li><li><a href="#understanding-weight-and-bias">Understanding weight and bias</a></li><li><a href="#types-of-linear-regression">Types of Linear Regression</a></li><li><a href="#multiple-linear-regression">Multiple Linear Regression</a></li><li><a href="#matrix-formulation">Matrix formulation</a></li><li><a href="#linear-regression-architecture">Linear Regression architecture</a></li><li><a href="#residuals-and-prediction-errors">Residuals and prediction errors</a></li><li><a href="#loss-functions">Loss functions</a></li><li><a href="#ordinary-least-squares-ols">Ordinary Least Squares (OLS)</a></li><li><a href="#analytical-solution-for-simple-linear-regression">Analytical solution for Simple Linear Regression</a></li><li><a href="#normal-equation">Normal equation</a></li><li><a href="#geometric-interpretation-orthogonal-projection">Geometric interpretation: orthogonal projection</a></li><li><a href="#gradient-descent">Gradient descent</a></li><li><a href="#interactive-gradient-descent-training">Interactive gradient descent training</a></li><li><a href="#effect-of-learning-rate">Effect of learning rate</a></li><li><a href="#convexity-and-hessian-matrix">Convexity and Hessian matrix</a></li><li><a href="#maximum-likelihood-estimation-mle">Maximum Likelihood Estimation (MLE)</a></li><li><a href="#regularization">Regularization</a></li><li><a href="#interactive-regularization-visualization">Interactive regularization visualization</a></li><li><a href="#polynomial-regression">Polynomial Regression</a></li><li><a href="#underfitting-overfitting-and-generalization">Underfitting, overfitting and generalization</a></li><li><a href="#supplemental-examples-and-applications">Supplemental examples and applications</a></li></ol></nav>
+  <article>
+<section id="introduction" class="level2">
+<h2>1. Introduction</h2>
+<p><strong>Linear Regression</strong> is a supervised machine learning
+algorithm used to predict continuous numerical values by modeling the
+relationship between one or more independent variables (input features)
+and a dependent variable (target).</p>
+<p>The fundamental objective is to find a linear function that best
+represents the relationship between the input data and the expected
+output while minimizing prediction errors.</p>
+<p>Linear Regression is one of the most fundamental algorithms in
+statistics, machine learning and deep learning.</p>
+<p>Common applications include:</p>
+<ul>
+<li>Predicting house prices based on location, size and number of
+rooms.</li>
+<li>Predicting electricity consumption.</li>
+<li>Estimating financial revenue and business costs.</li>
+<li>Predicting GPU memory consumption and LLM inference latency.</li>
+<li>Estimating digital watermark robustness under different image
+distortions.</li>
+<li>Predicting continuous quality scores in information retrieval
+systems.</li>
+</ul>
+</section>
+<section id="fundamental-intuition" class="level2">
+<h2>2. Fundamental intuition</h2>
+<p>Suppose we want to predict the price of a house based on its
+size.</p>
+<div class="lin-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>House size (m²)</th>
+<th>Price (€)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>50</td>
+<td>100,000</td>
+</tr>
+<tr>
+<td>70</td>
+<td>145,000</td>
+</tr>
+<tr>
+<td>90</td>
+<td>170,000</td>
+</tr>
+<tr>
+<td>110</td>
+<td>225,000</td>
+</tr>
+<tr>
+<td>130</td>
+<td>250,000</td>
+</tr>
+<tr>
+<td>150</td>
+<td>310,000</td>
+</tr>
+</tbody>
+</table></div>
+<p>We can observe that larger houses generally have higher prices.</p>
+<p>Linear Regression attempts to find a straight line that best
+represents this relationship.</p>
+<figure class="lin-chart" data-chart="houses"><svg viewBox="0 0 480 285" role="img" aria-label="House price (€ thousands) by floor area (m²). Blue dots show observed prices, green shows the fitted line, and dashed orange segments show residuals."></svg><figcaption>House price (€ thousands) by floor area (m²). Blue dots show observed prices, green shows the fitted line, and dashed orange segments show residuals.</figcaption></figure>
+<p>The blue points represent actual observations. The green line
+represents the model’s predictions. The vertical differences between the
+observations and predictions are called residuals.</p>
+<p>The objective is to minimize these differences according to a chosen
+loss function.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. Mathematical formulation</h2>
+<p>For a single input feature, the Linear Regression model is:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>w</mi><mi>x</mi><mo>+</mo><mi>b</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\hat y=wx+b}
+</annotation></semantics></math></div>
+<p>where:</p>
+<div class="lin-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></td>
+<td>Input feature</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math></td>
+<td>Actual target value</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat y</annotation></semantics></math></td>
+<td>Predicted target value</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></td>
+<td>Weight or slope</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></td>
+<td>Bias or intercept</td>
+</tr>
+</tbody>
+</table></div>
+<p>The statistical model is often expressed as:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>w</mi><mi>x</mi><mo>+</mo><mi>b</mi><mo>+</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">
+y=wx+b+\epsilon
+</annotation></semantics></math></div>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>
+represents the random error term, including variability that the model
+cannot explain.</p>
+<section id="interactive-slope-and-intercept-visualization"
+class="level3">
+<h3>Interactive slope and intercept visualization</h3>
+<div class="lin-demo" data-demo="slope" role="group" aria-label="Slope, intercept and prediction"><div class="lin-controls"><label>Weight / slope (w) <span data-value="weight"></span><input type="range" name="weight" min="-3" max="3" step="0.1" value="1"></label><label>Bias / intercept (b) <span data-value="bias"></span><input type="range" name="bias" min="-4" max="4" step="0.1" value="0"></label><label>Input (x) <span data-value="x"></span><input type="range" name="x" min="-4" max="4" step="0.1" value="2"></label></div><button type="button" data-action="reset">Reset parameters</button><output aria-live="polite"></output><svg viewBox="0 0 480 285" role="img" aria-label="Slope, intercept and prediction"></svg><noscript>Enable JavaScript to use this example.</noscript></div>
+<p>The orange point is the intercept. The green point is the prediction
+when it lies within the displayed graph range.</p>
+</section>
+</section>
+<section id="understanding-weight-and-bias" class="level2">
+<h2>4. Understanding weight and bias</h2>
+<section id="weight-slope" class="level3">
+<h3>Weight (slope)</h3>
+<p>The weight determines how much the predicted output changes when the
+input increases by one unit.</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mfrac><mrow><mi mathvariant="normal">Δ</mi><mi>y</mi></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+w=\frac{\Delta y}{\Delta x}
+</annotation></semantics></math></div>
+</section>
+<section id="bias-intercept" class="level3">
+<h3>Bias (intercept)</h3>
+<p>The bias determines the predicted output when the input is zero.</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">
+\hat y(0)=b
+</annotation></semantics></math></div>
+<p>A positive weight indicates a positive relationship, a negative
+weight indicates a negative relationship, and a zero weight indicates
+that the feature has no linear influence on the prediction.</p>
+</section>
+</section>
+<section id="types-of-linear-regression" class="level2">
+<h2>5. Types of Linear Regression</h2>
+<p><strong>Simple Linear Regression</strong></p>
+<p>Uses one independent variable to predict the target.</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\hat y=w_1x_1+b</annotation></semantics></math></p>
+<hr />
+<p><strong>Multiple Linear Regression</strong></p>
+<p>Uses multiple independent variables to predict the target.</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>w</mi><mi>d</mi></msub><msub><mi>x</mi><mi>d</mi></msub><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\hat y=w_1x_1+w_2x_2+\cdots+w_dx_d+b</annotation></semantics></math></p>
+<hr />
+<p><strong>Polynomial Regression</strong></p>
+<p>Uses polynomial transformations of input features to represent
+nonlinear relationships while remaining linear in the learned
+parameters.</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msub><mi>w</mi><mn>3</mn></msub><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\hat y=w_1x+w_2x^2+w_3x^3+b</annotation></semantics></math></p>
+</section>
+<section id="multiple-linear-regression" class="level2">
+<h2>6. Multiple Linear Regression</h2>
+<p>For a dataset with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+input features:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>d</mi></msub><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">
+x=[x_1,x_2,\ldots,x_d]^T
+</annotation></semantics></math></div>
+<p>and a weight vector:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>w</mi><mn>1</mn></msub><mo>,</mo><msub><mi>w</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>w</mi><mi>d</mi></msub><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">
+w=[w_1,w_2,\ldots,w_d]^T
+</annotation></semantics></math></div>
+<p>the prediction is:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mi>w</mi><mi>T</mi></msup><mi>x</mi><mo>+</mo><mi>b</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\hat y=w^Tx+b}
+</annotation></semantics></math></div>
+<p>For example, a house price prediction model may use:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mtext mathvariant="normal">size</mtext></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mtext mathvariant="normal">rooms</mtext></msub><mo>+</mo><msub><mi>w</mi><mn>3</mn></msub><msub><mi>x</mi><mtext mathvariant="normal">age</mtext></msub><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">
+\hat y=w_1x_{\text{size}}+
+w_2x_{\text{rooms}}+
+w_3x_{\text{age}}+b
+</annotation></semantics></math></div>
+<p>Suppose the learned model is:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>2000</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>15000</mn><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mn>500</mn><msub><mi>x</mi><mn>3</mn></msub><mo>+</mo><mn>10000</mn></mrow><annotation encoding="application/x-tex">
+\hat y=2000x_1+15000x_2-500x_3+10000
+</annotation></semantics></math></div>
+<p>For a house with 100 m², three rooms and an age of 10 years:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>2000</mn><mo stretchy="false" form="prefix">(</mo><mn>100</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>15000</mn><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>500</mn><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>10000</mn></mrow><annotation encoding="application/x-tex">
+\hat y=2000(100)+15000(3)
+-500(10)+10000
+</annotation></semantics></math></div>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>€</mi><mn>250</mn><mo>,</mo><mn>000</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\hat y=€250,000}
+</annotation></semantics></math></div>
+<section id="interactive-multiple-regression-calculator" class="level3">
+<h3>Interactive multiple regression calculator</h3>
+<div class="lin-demo" data-demo="house" role="group" aria-label="Estimated house price"><div class="lin-controls"><label>House size (m²) <span data-value="size"></span><input type="range" name="size" min="40" max="250" step="5" value="100"></label><label>Number of rooms <span data-value="rooms"></span><input type="range" name="rooms" min="1" max="8" step="1" value="3"></label><label>Building age (years) <span data-value="age"></span><input type="range" name="age" min="0" max="100" step="1" value="10"></label></div><output aria-live="polite"></output><noscript>Enable JavaScript to use this example.</noscript></div>
+<p>The coefficients used here are hypothetical and are not estimates of
+actual property prices.</p>
+</section>
+</section>
+<section id="matrix-formulation" class="level2">
+<h2>7. Matrix formulation</h2>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+observations and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+features, we can represent the dataset as a design matrix:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>11</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>12</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>⋯</mi></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mrow><mn>1</mn><mi>d</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>21</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>22</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>⋯</mi></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mrow><mn>2</mn><mi>d</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd><mtd columnalign="center" style="text-align: center"><mo>⋱</mo></mtd><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mrow><mi>N</mi><mn>1</mn></mrow></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mrow><mi>N</mi><mn>2</mn></mrow></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>⋯</mi></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mrow><mi>N</mi><mi>d</mi></mrow></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+X=
+\begin{bmatrix}
+x_{11}&amp;x_{12}&amp;\cdots&amp;x_{1d}\\
+x_{21}&amp;x_{22}&amp;\cdots&amp;x_{2d}\\
+\vdots&amp;\vdots&amp;\ddots&amp;\vdots\\
+x_{N1}&amp;x_{N2}&amp;\cdots&amp;x_{Nd}
+\end{bmatrix}
+</annotation></semantics></math></div>
+<p>The target vector is:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>y</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>y</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>y</mi><mi>N</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+y=
+\begin{bmatrix}
+y_1\\y_2\\\vdots\\y_N
+\end{bmatrix}
+</annotation></semantics></math></div>
+<p>The vectorized prediction becomes:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>X</mi><mi>w</mi><mo>+</mo><mi>b</mi><mn mathvariant="bold">𝟏</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\hat y=Xw+b\mathbf 1}
+</annotation></semantics></math></div>
+<p>Vectorized matrix multiplication enables efficient predictions for an
+entire dataset.</p>
+<p>Alternatively, we can incorporate the bias into the weight vector by
+adding a column of ones to the design matrix.</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>X</mi><mo accent="true">̃</mo></mover><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn mathvariant="bold">𝟏</mn><mspace width="0.278em"></mspace><mspace width="0.278em"></mspace><mi>X</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\tilde X=[\mathbf 1\;\;X]
+</annotation></semantics></math></div>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mi>b</mi><mo>,</mo><msub><mi>w</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>w</mi><mi>d</mi></msub><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">
+\theta=[b,w_1,\ldots,w_d]^T
+</annotation></semantics></math></div>
+<p>Then:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mover><mi>X</mi><mo accent="true">̃</mo></mover><mi>θ</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\hat y=\tilde X\theta}
+</annotation></semantics></math></div>
+<p>This representation is particularly useful when deriving the
+analytical solution.</p>
+</section>
+<section id="linear-regression-architecture" class="level2">
+<h2>8. Linear Regression architecture</h2>
+<p>Linear Regression is mathematically equivalent to a single artificial
+neuron with an identity activation function.</p>
+<p>Unlike Logistic Regression, Linear Regression does not apply a
+sigmoid activation function.</p>
+<p>Its output is not restricted to a particular range.</p>
+<figure class="lin-chart"><svg viewBox="0 0 480 140" role="img" aria-label="Inputs are weighted and summed with the bias, then passed through the identity function"><g fill="none" stroke="currentColor"><path d="M75 26L177 69M75 70H177M75 114L177 71M303 70H390"/><rect x="177" y="46" width="126" height="48" rx="8"/></g><g class="lin-axis" text-anchor="middle"><text x="50" y="30">w₁x₁</text><text x="50" y="75">w₂x₂</text><text x="50" y="119">wₙxₙ</text><text x="240" y="75">Σwⱼxⱼ + b</text><text x="429" y="75">ŷ = z</text></g></svg><figcaption>A single neuron computes a weighted sum plus an intercept, then uses the identity activation.</figcaption></figure>
+</section>
+<section id="residuals-and-prediction-errors" class="level2">
+<h2>9. Residuals and prediction errors</h2>
+<p>A residual is the difference between an observed target and its
+predicted value.</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>e</mi><mi>i</mi></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{e_i=y_i-\hat y_i}
+</annotation></semantics></math></div>
+<p>Suppose we have the following predictions:</p>
+<div class="lin-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Actual
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math></th>
+<th>Predicted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat y</annotation></semantics></math></th>
+<th>Residual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5</td>
+<td>4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>5</td>
+<td>6</td>
+<td>−1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>9</td>
+<td>8</td>
+<td>1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>9</td>
+<td>10</td>
+<td>−1</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="lin-chart" data-chart="residuals"><svg viewBox="0 0 480 285" role="img" aria-label="Residuals for ŷ = 2x. Each vertical segment joins an actual value and its prediction at the same x."></svg><figcaption>Residuals for ŷ = 2x. Each vertical segment joins an actual value and its prediction at the same x.</figcaption></figure>
+<p>A positive residual means that the model underestimated the target. A
+negative residual means that the model overestimated it.</p>
+</section>
+<section id="loss-functions" class="level2">
+<h2>10. Loss functions</h2>
+<p>A loss function measures how inaccurate the model’s predictions
+are.</p>
+<section id="mean-squared-error-mse" class="level3">
+<h3>Mean Squared Error (MSE)</h3>
+<p>The most common loss function for ordinary Linear Regression is Mean
+Squared Error.</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+J(w,b)=\frac{1}{N}
+\sum_{i=1}^{N}(y_i-\hat y_i)^2
+}
+</annotation></semantics></math></div>
+<p>Substituting the model:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msup><mi>w</mi><mi>T</mi></msup><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>b</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+J(w,b)=\frac{1}{N}
+\sum_{i=1}^{N}(y_i-w^Tx_i-b)^2
+</annotation></semantics></math></div>
+<p>Squaring the residuals ensures that positive and negative errors do
+not cancel each other and gives larger errors greater influence.</p>
+</section>
+<section id="mean-absolute-error-mae" class="level3">
+<h3>Mean Absolute Error (MAE)</h3>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>M</mi><mi>A</mi><mi>E</mi><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">|</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+MAE=\frac{1}{N}\sum_{i=1}^{N}|y_i-\hat y_i|
+}
+</annotation></semantics></math></div>
+<p>MAE penalizes errors linearly and is less sensitive to large
+residuals.</p>
+</section>
+<section id="root-mean-squared-error-rmse" class="level3">
+<h3>Root Mean Squared Error (RMSE)</h3>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>R</mi><mi>M</mi><mi>S</mi><mi>E</mi><mo>=</mo><msqrt><mrow><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+RMSE=\sqrt{
+\frac{1}{N}\sum_{i=1}^{N}(y_i-\hat y_i)^2
+}
+}
+</annotation></semantics></math></div>
+<p>RMSE has the same measurement units as the target variable.</p>
+</section>
+<section id="huber-loss" class="level3">
+<h3>Huber loss</h3>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mi>δ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>e</mi><mn>2</mn></msup></mtd><mtd columnalign="left" style="text-align: left"><mo stretchy="false" form="prefix">|</mo><mi>e</mi><mo stretchy="false" form="prefix">|</mo><mo>≤</mo><mi>δ</mi></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mi>δ</mi><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">|</mo><mi>e</mi><mo stretchy="false" form="prefix">|</mo><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>δ</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left"><mo stretchy="false" form="prefix">|</mo><mi>e</mi><mo stretchy="false" form="prefix">|</mo><mo>&gt;</mo><mi>δ</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+\mathcal L_\delta(e)=
+\begin{cases}
+\frac12e^2 &amp; |e|\leq\delta\\
+\delta(|e|-\frac12\delta)&amp;|e|&gt;\delta
+\end{cases}
+</annotation></semantics></math></div>
+<p>Huber loss behaves quadratically for small errors and linearly for
+large errors, combining properties of squared and absolute error.</p>
+<figure class="lin-chart" data-chart="loss" data-series="[{&quot;error&quot;: -4, &quot;mse&quot;: 16, &quot;mae&quot;: 4, &quot;huber&quot;: 3.5}, {&quot;error&quot;: -3, &quot;mse&quot;: 9, &quot;mae&quot;: 3, &quot;huber&quot;: 2.5}, {&quot;error&quot;: -2, &quot;mse&quot;: 4, &quot;mae&quot;: 2, &quot;huber&quot;: 1.5}, {&quot;error&quot;: -1, &quot;mse&quot;: 1, &quot;mae&quot;: 1, &quot;huber&quot;: 0.5}, {&quot;error&quot;: -0.5, &quot;mse&quot;: 0.25, &quot;mae&quot;: 0.5, &quot;huber&quot;: 0.125}, {&quot;error&quot;: 0, &quot;mse&quot;: 0, &quot;mae&quot;: 0, &quot;huber&quot;: 0}, {&quot;error&quot;: 0.5, &quot;mse&quot;: 0.25, &quot;mae&quot;: 0.5, &quot;huber&quot;: 0.125}, {&quot;error&quot;: 1, &quot;mse&quot;: 1, &quot;mae&quot;: 1, &quot;huber&quot;: 0.5}, {&quot;error&quot;: 2, &quot;mse&quot;: 4, &quot;mae&quot;: 2, &quot;huber&quot;: 1.5}, {&quot;error&quot;: 3, &quot;mse&quot;: 9, &quot;mae&quot;: 3, &quot;huber&quot;: 2.5}, {&quot;error&quot;: 4, &quot;mse&quot;: 16, &quot;mae&quot;: 4, &quot;huber&quot;: 3.5}]"><svg viewBox="0 0 480 285" role="img" aria-label="Squared, absolute and Huber loss (δ = 1) by prediction error."></svg><figcaption>Squared, absolute and Huber loss (δ = 1) by prediction error.</figcaption></figure>
+<div class="lin-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Loss</th>
+<th>Sensitivity to outliers</th>
+<th>Differentiability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MSE</td>
+<td>High</td>
+<td>Smooth</td>
+</tr>
+<tr>
+<td>MAE</td>
+<td>Lower</td>
+<td>Not differentiable at zero</td>
+</tr>
+<tr>
+<td>RMSE</td>
+<td>High</td>
+<td>Differentiable away from zero RMSE</td>
+</tr>
+<tr>
+<td>Huber</td>
+<td>Moderate</td>
+<td>Continuously differentiable</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+</section>
+<section id="ordinary-least-squares-ols" class="level2">
+<h2>11. Ordinary Least Squares (OLS)</h2>
+<p>Ordinary Least Squares is a method for estimating the optimal Linear
+Regression parameters by minimizing the sum of squared residuals.</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mo>*</mo></msup><mo>,</mo><msup><mi>b</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mrow><mi>w</mi><mo>,</mo><mi>b</mi></mrow></munder><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>w</mi><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>b</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+(w^*,b^*)=
+\arg\min_{w,b}
+\sum_{i=1}^{N}(y_i-wx_i-b)^2
+}
+</annotation></semantics></math></div>
+<p>Minimizing the sum of squared errors is equivalent to minimizing MSE
+because the objectives differ only by a positive constant factor.</p>
+<section id="interactive-least-squares-fitting" class="level3">
+<h3>Interactive least-squares fitting</h3>
+<div class="lin-demo" data-demo="ols" role="group" aria-label="Ordinary least-squares fitting"><div class="lin-controls"><label>Weight <span data-value="weight"></span><input type="range" name="weight" min="0" max="3" step="0.01" value="1"></label><label>Bias <span data-value="bias"></span><input type="range" name="bias" min="-3" max="5" step="0.01" value="0"></label></div><button type="button" data-action="fit">Find optimal regression line</button><output aria-live="polite"></output><svg viewBox="0 0 480 285" role="img" aria-label="Ordinary least-squares fitting"></svg><noscript>Enable JavaScript to use this example.</noscript></div>
+<p>The orange squares represent squared residuals. Their total area is
+proportional to the sum of squared errors.</p>
+</section>
+</section>
+<section id="analytical-solution-for-simple-linear-regression"
+class="level2">
+<h2>12. Analytical solution for Simple Linear Regression</h2>
+<p>For Simple Linear Regression, the optimal slope can be calculated
+directly.</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>w</mi><mo>=</mo><mfrac><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+w=
+\frac{
+\sum_{i=1}^{N}(x_i-\bar x)(y_i-\bar y)
+}{
+\sum_{i=1}^{N}(x_i-\bar x)^2
+}
+}
+</annotation></semantics></math></div>
+<p>The optimal intercept is:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>b</mi><mo>=</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo>−</mo><mi>w</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{b=\bar y-w\bar x}
+</annotation></semantics></math></div>
+<p>The slope can also be expressed using covariance and variance:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>w</mi><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+w=\frac{\operatorname{Cov}(x,y)}
+{\operatorname{Var}(x)}
+}
+</annotation></semantics></math></div>
+<p>This demonstrates the close relationship between Linear Regression,
+covariance, variance and correlation.</p>
+<section id="numerical-example" class="level3">
+<h3>Numerical example</h3>
+<p>Consider the following dataset:</p>
+<div class="lin-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math></th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>5</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>First, calculate the means:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>3</mn><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">
+\bar x=3,\qquad \bar y=4
+</annotation></semantics></math></div>
+<div class="lin-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">x_i-\bar x</annotation></semantics></math></th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">y_i-\bar y</annotation></semantics></math></th>
+<th>Product</th>
+<th>Squared x deviation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>−2</td>
+<td>−2</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>−1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Total</td>
+<td></td>
+<td>6</td>
+<td>10</td>
+</tr>
+</tbody>
+</table></div>
+<p>Therefore:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mfrac><mn>6</mn><mn>10</mn></mfrac><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">
+w=\frac{6}{10}=0.6
+</annotation></semantics></math></div>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>4</mn><mo>−</mo><mn>0.6</mn><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2.2</mn></mrow><annotation encoding="application/x-tex">
+b=4-0.6(3)=2.2
+</annotation></semantics></math></div>
+<p>The optimal regression line is:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>0.6</mn><mi>x</mi><mo>+</mo><mn>2.2</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\hat y=0.6x+2.2}
+</annotation></semantics></math></div>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>0.6</mn><mi>x</mi><mo>+</mo><mn>2.2</mn></mrow><annotation encoding="application/x-tex">
+\hat y=0.6x+2.2
+</annotation></semantics></math></div>
+<figure class="lin-chart" data-chart="ols-example"><svg viewBox="0 0 480 285" role="img" aria-label="Numerical example with the fitted line and the sample mean (3, 4)."></svg><figcaption>Numerical example with the fitted line and the sample mean (3, 4).</figcaption></figure>
+<p>The OLS regression line with an intercept always passes through the
+point of the sample means.</p>
+</section>
+</section>
+<section id="normal-equation" class="level2">
+<h2>13. Normal equation</h2>
+<p>For Multiple Linear Regression, the objective can be written in
+matrix form:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><mo stretchy="false" form="postfix">∥</mo><mover><mi>X</mi><mo accent="true">̃</mo></mover><mi>θ</mi><mo>−</mo><mi>y</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">
+J(\theta)=\frac{1}{N}
+\|\tilde X\theta-y\|_2^2
+</annotation></semantics></math></div>
+<p>Expanding:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><mo stretchy="false" form="prefix">(</mo><mover><mi>X</mi><mo accent="true">̃</mo></mover><mi>θ</mi><mo>−</mo><mi>y</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup><mo stretchy="false" form="prefix">(</mo><mover><mi>X</mi><mo accent="true">̃</mo></mover><mi>θ</mi><mo>−</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+J(\theta)=\frac1N
+(\tilde X\theta-y)^T
+(\tilde X\theta-y)
+</annotation></semantics></math></div>
+<p>Taking the gradient:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∇</mi><mi>θ</mi></msub><mi>J</mi><mo>=</mo><mfrac><mn>2</mn><mi>N</mi></mfrac><msup><mover><mi>X</mi><mo accent="true">̃</mo></mover><mi>T</mi></msup><mo stretchy="false" form="prefix">(</mo><mover><mi>X</mi><mo accent="true">̃</mo></mover><mi>θ</mi><mo>−</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\nabla_\theta J=
+\frac{2}{N}\tilde X^T
+(\tilde X\theta-y)
+</annotation></semantics></math></div>
+<p>At the minimum:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∇</mi><mi>θ</mi></msub><mi>J</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+\nabla_\theta J=0
+</annotation></semantics></math></div>
+<p>Therefore:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>X</mi><mo accent="true">̃</mo></mover><mi>T</mi></msup><mover><mi>X</mi><mo accent="true">̃</mo></mover><mi>θ</mi><mo>=</mo><msup><mover><mi>X</mi><mo accent="true">̃</mo></mover><mi>T</mi></msup><mi>y</mi></mrow><annotation encoding="application/x-tex">
+\tilde X^T\tilde X\theta=\tilde X^Ty
+</annotation></semantics></math></div>
+<p>If the matrix is invertible:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>θ</mi><mo>*</mo></msup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msup><mover><mi>X</mi><mo accent="true">̃</mo></mover><mi>T</mi></msup><mover><mi>X</mi><mo accent="true">̃</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mover><mi>X</mi><mo accent="true">̃</mo></mover><mi>T</mi></msup><mi>y</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\theta^*=
+(\tilde X^T\tilde X)^{-1}
+\tilde X^Ty
+}
+</annotation></semantics></math></div>
+<p>This is known as the <strong>Normal Equation</strong>.</p>
+<p>If the matrix is singular, the Moore–Penrose pseudoinverse can be
+used:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>θ</mi><mo>*</mo></msup><mo>=</mo><msup><mover><mi>X</mi><mo accent="true">̃</mo></mover><mo>+</mo></msup><mi>y</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\theta^*=\tilde X^+y}
+</annotation></semantics></math></div>
+<p>In practice, QR decomposition and Singular Value Decomposition (SVD)
+are often preferred over explicitly calculating the matrix inverse
+because of their numerical stability.</p>
+</section>
+<section id="geometric-interpretation-orthogonal-projection"
+class="level2">
+<h2>14. Geometric interpretation: orthogonal projection</h2>
+<p>Linear Regression also has a geometric interpretation.</p>
+<p>The target vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+may not belong to the column space of the design matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>.</p>
+<p>In this section, the design matrix includes a column of ones if the
+model has an intercept. OLS finds the orthogonal projection of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+onto that column space.</p>
+<figure class="lin-chart"><svg role="img" aria-label="The residual is perpendicular to the column space in this perspective projection" viewBox="0 0 340 265" width="100%" xmlns="http://www.w3.org/2000/svg"><polygon points="15,180 185,105 325,170 150,250" fill="#3b82f6" fill-opacity=".09" stroke="#3b82f6" stroke-opacity=".5" /><path d="M70 208 L280 140 M70 208 L150 244" stroke="#94a3b8" stroke-width="1.5" /><path d="M70 208 L240 35" stroke="#e05252" stroke-width="3" /><path d="M232 39 L240 35 L236 44" fill="none" stroke="#e05252" stroke-width="2" /><path d="M70 208 L240 180" stroke="#16a34a" stroke-width="3" /><path d="M231 176 L240 180 L232 186" fill="none" stroke="#16a34a" stroke-width="2" /><path d="M240 180 V35" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5 4" /><path d="M240 165 L225 168 L225 183" stroke="currentColor" fill="none" stroke-width="1.5" /><text x="250" y="34" font-size="14" fill="#e05252">y</text><text x="250" y="185" font-size="14" fill="#16a34a">ŷ = Xw</text><text x="248" y="110" font-size="12" fill="#f59e0b">Residual e</text><text x="90" y="231" font-size="11" fill="currentColor">Column space of X</text><circle cx="70" cy="208" r="3" fill="currentColor" /></svg></figure>
+<p>The residual vector is orthogonal to the column space:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>X</mi><mi>T</mi></msup><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>−</mo><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{X^T(y-\hat y)=0}
+</annotation></semantics></math></div>
+<p>When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+has full column rank, the projection matrix is:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mi>X</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mi>T</mi></msup><mi>X</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">
+P=X(X^TX)^{-1}X^T
+</annotation></semantics></math></div>
+<p>Therefore:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>P</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">
+\hat y=Py
+</annotation></semantics></math></div>
+<p>This connects Linear Regression to linear algebra, orthogonality,
+vector spaces and projections.</p>
+</section>
+<section id="gradient-descent" class="level2">
+<h2>15. Gradient descent</h2><span id="training-and-inference"></span>
+<p>Although Linear Regression has an analytical solution, iterative
+optimization is often useful for large-scale datasets.</p>
+<p>Gradient Descent updates the model parameters in the direction that
+reduces the loss.</p>
+<p>The MSE objective is:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">(</mo><mi>w</mi><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+J(w,b)=\frac1N\sum_{i=1}^{N}
+(wx_i+b-y_i)^2
+</annotation></semantics></math></div>
+<p>The partial derivative with respect to the weight is:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>∂</mi><mi>J</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mfrac><mn>2</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><msub><mi>x</mi><mi>i</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\frac{\partial J}{\partial w}
+=
+\frac{2}{N}
+\sum_{i=1}^{N}
+(\hat y_i-y_i)x_i
+}
+</annotation></semantics></math></div>
+<p>The partial derivative with respect to the bias is:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>∂</mi><mi>J</mi></mrow><mrow><mi>∂</mi><mi>b</mi></mrow></mfrac><mo>=</mo><mfrac><mn>2</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\frac{\partial J}{\partial b}
+=
+\frac{2}{N}
+\sum_{i=1}^{N}
+(\hat y_i-y_i)
+}
+</annotation></semantics></math></div>
+<p>The parameter update rules are:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>w</mi><mi>t</mi></msub><mo>−</mo><mi>η</mi><mfrac><mrow><mi>∂</mi><mi>J</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+w_{t+1}=w_t-\eta\frac{\partial J}{\partial w}
+</annotation></semantics></math></div>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>b</mi><mi>t</mi></msub><mo>−</mo><mi>η</mi><mfrac><mrow><mi>∂</mi><mi>J</mi></mrow><mrow><mi>∂</mi><mi>b</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+b_{t+1}=b_t-\eta\frac{\partial J}{\partial b}
+</annotation></semantics></math></div>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
+is the learning rate.</p>
+</section>
+<section id="interactive-gradient-descent-training" class="level2">
+<h2>16. Interactive gradient descent training</h2>
+<div class="lin-demo" data-demo="gd" role="group" aria-label="Gradient descent training"><div class="lin-controls"><label>Learning rate <span data-value="rate"></span><input type="range" name="rate" min="0.01" max="0.49" step="0.01" value="0.15"></label><label>Training iteration <span data-value="iteration"></span><input type="range" name="iteration" min="0" max="60" step="1" value="0"></label></div><button type="button" data-action="reset">Reset</button><button type="button" data-action="next">Next iteration</button><button type="button" data-action="train">Train 60 iterations</button><output aria-live="polite"></output><svg viewBox="0 0 480 285" role="img" aria-label="Gradient descent training"></svg><noscript>Enable JavaScript to use this example.</noscript></div>
+<p>This simulation performs actual batch gradient descent calculations
+on a small synthetic dataset generated by y = 2x + 1.</p>
+<p>The model initially starts with zero weights and bias. As training
+progresses, the parameters approach the optimal solution.</p>
+</section>
+<section id="effect-of-learning-rate" class="level2">
+<h2>17. Effect of learning rate</h2>
+<p>The learning rate controls the size of each parameter update.</p>
+<p>A learning rate that is too small requires many iterations. An
+appropriate learning rate converges efficiently. An excessively large
+learning rate can cause oscillations or divergence.</p>
+<p>The appropriate value depends on the curvature of the loss function
+and the scale of the features. For a fixed step on a full-rank
+quadratic, gradient descent converges when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>η</mi><mo>&lt;</mo><mn>2</mn><mi>/</mi><msub><mi>λ</mi><mi mathvariant="normal">max</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>H</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">0&lt;\eta&lt;2/\lambda_{\max}(H)</annotation></semantics></math>.
+Each parameter update in the simulator uses the same pre-update
+predictions.</p>
+</section>
+<section id="convexity-and-hessian-matrix" class="level2">
+<h2>18. Convexity and Hessian matrix</h2>
+<p>The standard squared-error Linear Regression objective is convex.</p>
+<p>Using the matrix formulation:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><mo stretchy="false" form="postfix">∥</mo><mi>X</mi><mi>θ</mi><mo>−</mo><mi>y</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">
+J(\theta)=\frac1N
+\|X\theta-y\|_2^2
+</annotation></semantics></math></div>
+<p>The gradient is:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∇</mi><mi>θ</mi></msub><mi>J</mi><mo>=</mo><mfrac><mn>2</mn><mi>N</mi></mfrac><msup><mi>X</mi><mi>T</mi></msup><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mi>θ</mi><mo>−</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\nabla_\theta J=
+\frac2N X^T(X\theta-y)
+</annotation></semantics></math></div>
+<p>The Hessian is:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>H</mi><mo>=</mo><mfrac><mn>2</mn><mi>N</mi></mfrac><msup><mi>X</mi><mi>T</mi></msup><mi>X</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+H=\frac2N X^TX
+}
+</annotation></semantics></math></div>
+<p>For any vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>T</mi></msup><mi>H</mi><mi>v</mi><mo>=</mo><mfrac><mn>2</mn><mi>N</mi></mfrac><mo stretchy="false" form="postfix">∥</mo><mi>X</mi><mi>v</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+v^THv=
+\frac2N\|Xv\|_2^2\geq0
+</annotation></semantics></math></div>
+<p>Therefore:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>≽</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+H\succeq0
+</annotation></semantics></math></div>
+<p>The objective is convex, meaning that every local minimum is a global
+minimum.</p>
+<figure class="lin-chart" data-chart="contours"><svg viewBox="0 0 480 285" role="img" aria-label="Equal-loss contours of the MSE for the centered training data. The center is the global minimum."></svg><figcaption>Equal-loss contours of the MSE for the centered training data. The center is the global minimum.</figcaption></figure>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+has full column rank, the Hessian is positive definite and the
+least-squares solution is unique.</p>
+<p>If the features are linearly dependent, multiple parameter vectors
+may produce the same optimal predictions.</p>
+</section>
+<section id="maximum-likelihood-estimation-mle" class="level2">
+<h2>19. Maximum Likelihood Estimation (MLE)</h2>
+<p>Linear Regression can also be derived from probability theory.</p>
+<p>Assume that the errors are independent and normally distributed:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ϵ</mi><mi>i</mi></msub><mo>∼</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\epsilon_i\sim\mathcal N(0,\sigma^2)
+</annotation></semantics></math></div>
+<p>Then:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msup><mi>w</mi><mi>T</mi></msup><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo>+</mo><msub><mi>ϵ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+y_i=w^Tx_i+b+\epsilon_i
+</annotation></semantics></math></div>
+<p>Consequently:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mi>w</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><mn>2</mn><mi>π</mi><msup><mi>σ</mi><mn>2</mn></msup></mrow></msqrt></mfrac><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+p(y_i\mid x_i,w,b)=
+\frac1{\sqrt{2\pi\sigma^2}}
+\exp\left(
+-\frac{(y_i-\hat y_i)^2}{2\sigma^2}
+\right)
+</annotation></semantics></math></div>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+denotes a conditional probability density. The likelihood of the dataset
+is:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mi>w</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+L(w,b)=
+\prod_{i=1}^{N}p(y_i\mid x_i,w,b)
+</annotation></semantics></math></div>
+<p>Taking the logarithm:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>L</mi><mo>=</mo><mi>−</mi><mfrac><mi>N</mi><mn>2</mn></mfrac><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>π</mi><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mfrac><mn>1</mn><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+\log L=
+-\frac N2\log(2\pi\sigma^2)
+-\frac1{2\sigma^2}
+\sum_{i=1}^{N}(y_i-\hat y_i)^2
+</annotation></semantics></math></div>
+<p>Maximizing the log-likelihood with respect to the regression
+parameters is equivalent to minimizing the sum of squared errors.</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Gaussian MLE</mtext><mo>⇔</mo><mtext mathvariant="normal">Ordinary Least Squares</mtext></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\text{Gaussian MLE}
+\Longleftrightarrow
+\text{Ordinary Least Squares}
+}
+</annotation></semantics></math></div>
+<p>Gaussian errors are not necessary for calculating OLS estimates, but
+they provide this maximum-likelihood interpretation and support
+classical exact statistical inference under additional assumptions.</p>
+</section>
+<section id="regularization" class="level2">
+<h2>20. Regularization</h2><span id="important-hyperparameters"></span>
+<p>Linear Regression can overfit when the number of features is large,
+the features are noisy or the dataset is small.</p>
+<p>Regularization adds a penalty to the loss function to control model
+complexity.</p>
+<section id="ridge-regression-l2-regularization" class="level3">
+<h3>Ridge Regression — L2 regularization</h3>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>J</mi><mtext mathvariant="normal">Ridge</mtext></msub><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><mo stretchy="false" form="postfix">∥</mo><mi>y</mi><mo>−</mo><mi>X</mi><mi>w</mi><mo>−</mo><mi>b</mi><mn mathvariant="bold">𝟏</mn><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><mo stretchy="false" form="postfix">∥</mo><mi>w</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+J_{\text{Ridge}}=
+\frac1N\|y-Xw-b\mathbf1\|_2^2+
+\lambda\|w\|_2^2
+}
+</annotation></semantics></math></div>
+<p>Ridge Regression shrinks the weights toward zero.</p>
+<p>For centered data, the analytical solution is:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>w</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mi>T</mi></msup><mi>X</mi><mo>+</mo><mi>N</mi><mi>λ</mi><mi>I</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mi>T</mi></msup><mi>y</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+w=(X^TX+N\lambda I)^{-1}X^Ty
+}
+</annotation></semantics></math></div>
+<p>The factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+follows from the mean-loss convention used above.</p>
+</section>
+<section id="lasso-regression-l1-regularization" class="level3">
+<h3>Lasso Regression — L1 regularization</h3>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>J</mi><mtext mathvariant="normal">Lasso</mtext></msub><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><mo stretchy="false" form="postfix">∥</mo><mi>y</mi><mo>−</mo><mi>X</mi><mi>w</mi><mo>−</mo><mi>b</mi><mn mathvariant="bold">𝟏</mn><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><mo stretchy="false" form="postfix">∥</mo><mi>w</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>1</mn></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+J_{\text{Lasso}}=
+\frac1N\|y-Xw-b\mathbf1\|_2^2+
+\lambda\|w\|_1
+}
+</annotation></semantics></math></div>
+<p>Lasso can make some coefficients exactly zero, providing automatic
+feature selection.</p>
+</section>
+<section id="elastic-net" class="level3">
+<h3>Elastic Net</h3>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>J</mi><mtext mathvariant="normal">EN</mtext></msub><mo>=</mo><mi>J</mi><mo>+</mo><mi>λ</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>α</mi><mo stretchy="false" form="postfix">∥</mo><mi>w</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>1</mn></msub><mo>+</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>α</mi></mrow><mn>2</mn></mfrac><mo stretchy="false" form="postfix">∥</mo><mi>w</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+J_{\text{EN}}=
+J+\lambda\left[
+\alpha\|w\|_1+
+\frac{1-\alpha}{2}\|w\|_2^2
+\right]
+}
+</annotation></semantics></math></div>
+<p>Elastic Net combines L1 and L2 regularization.</p>
+</section>
+<section id="geometric-comparison" class="level3">
+<h3>Geometric comparison</h3>
+<figure class="lin-chart" data-chart="geometry"><svg viewBox="0 0 480 285" role="img" aria-label="Lasso uses a diamond-shaped constraint and Ridge uses a circular constraint. Elliptical loss contours illustrate contact with an axis corner and a smooth boundary."></svg><figcaption>Lasso uses a diamond-shaped constraint and Ridge uses a circular constraint. Elliptical loss contours illustrate contact with an axis corner and a smooth boundary.</figcaption></figure>
+<p><strong>L1 regularization</strong></p>
+<p>Solutions can occur at corners where a coefficient is zero.</p>
+<p><strong>L2 regularization</strong></p>
+<p>Solutions generally have smaller but nonzero coefficients.</p>
+<div class="lin-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>OLS</th>
+<th>Ridge</th>
+<th>Lasso</th>
+<th>Elastic Net</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Penalty</td>
+<td>None</td>
+<td>L2</td>
+<td>L1</td>
+<td>L1 + L2</td>
+</tr>
+<tr>
+<td>Weight shrinkage</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Sparse coefficients</td>
+<td>No</td>
+<td>Rarely</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Feature selection</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Handles multicollinearity</td>
+<td>Poorly</td>
+<td>Well</td>
+<td>Sometimes unstable</td>
+<td>Well</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+</section>
+<section id="interactive-regularization-visualization" class="level2">
+<h2>21. Interactive regularization visualization</h2>
+<p>The following example demonstrates the effect of regularization on
+coefficients in a simplified orthonormal-feature problem. Here the
+feature columns satisfy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi>T</mi></msup><mi>X</mi><mi>/</mi><mi>N</mi><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">X^TX/N=I</annotation></semantics></math>.
+With the MSE convention in section 20, Lasso soft-thresholds the OLS
+coefficients at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\lambda/2</annotation></semantics></math>,
+Ridge divides them by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>λ</mi></mrow><annotation encoding="application/x-tex">1+\lambda</annotation></semantics></math>,
+and Elastic Net soft-thresholds at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mi>α</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\lambda\alpha/2</annotation></semantics></math>
+and divides by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>λ</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1+\lambda(1-\alpha)/2</annotation></semantics></math>.
+The intercept is unpenalized.</p>
+<div class="lin-demo" data-demo="regularize" role="group" aria-label="Regularized coefficients"><div class="lin-controls"><label>Penalty<select name="kind"><option value="lasso">Lasso (L1)</option><option value="ridge">Ridge (L2)</option><option value="elastic">Elastic Net</option></select></label><label>Regularization strength λ <span data-value="strength"></span><input type="range" name="strength" min="0" max="5" step="0.05" value="1"></label><label>Elastic Net L1 ratio α <span data-value="mix"></span><input type="range" name="mix" min="0" max="1" step="0.05" value="0.5"></label></div><output aria-live="polite"></output><svg viewBox="0 0 480 285" role="img" aria-label="Regularized coefficients"></svg><noscript>Enable JavaScript to use this example.</noscript></div>
+<p>Increasing regularization reduces the magnitude of the learned
+weights. Excessive regularization, however, may cause underfitting.</p>
+</section>
+<section id="polynomial-regression" class="level2">
+<h2>22. Polynomial Regression</h2>
+<p>Although standard Linear Regression models linear relationships, we
+can transform the input features to represent nonlinear functions.</p>
+<p>For a polynomial of degree
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>b</mi><mo>+</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>w</mi><mi>j</mi></msub><msup><mi>x</mi><mi>j</mi></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\hat y=b+\sum_{j=1}^{k}w_jx^j
+}
+</annotation></semantics></math></div>
+<p>For example:</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>w</mi><mn>2</mn></msub><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msub><mi>w</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">
+\hat y=w_2x^2+w_1x+b
+</annotation></semantics></math></div>
+<p>This is nonlinear with respect to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+but linear with respect to the model parameters.</p>
+<figure class="lin-chart" data-chart="polynomial"><svg viewBox="0 0 480 285" role="img" aria-label="Linear, quadratic and cubic feature models over the same input range."></svg><figcaption>Linear, quadratic and cubic feature models over the same input range.</figcaption></figure>
+<p>Polynomial Regression is useful when the underlying relationship is
+curved rather than straight.</p>
+<p>However, increasing the polynomial degree also increases the risk of
+overfitting.</p>
+</section>
+<section id="underfitting-overfitting-and-generalization"
+class="level2">
+<h2>23. Underfitting, overfitting and generalization</h2>
+<p>Underfitting occurs when the model is too simple to represent the
+true relationship.</p>
+<p>Overfitting occurs when the model learns the training data too
+closely, including noise and random variations.</p>
+<p>Good generalization occurs when the model captures the underlying
+relationship and performs well on unseen observations.</p>
+<figure class="lin-chart" data-chart="complexity"><svg viewBox="0 0 480 285" role="img" aria-label="Illustrative training and validation error by model complexity. Validation error rises once the model begins fitting noise."></svg><figcaption>Illustrative training and validation error by model complexity. Validation error rises once the model begins fitting noise.</figcaption></figure>
+</section>
+<section id="supplemental-examples-and-applications" class="level2">
+<h2>Supplemental examples and applications</h2>
+<p>The original response available for this edition ends partway through
+section 23. The examples below extend the lesson.</p>
+<section id="outliers-and-residual-diagnostics" class="level3">
+<h3>Outliers and residual diagnostics</h3>
+<p>Least squares gives large residuals disproportionate influence. The
+largest input in this example also has high leverage, so changing its
+response can noticeably rotate the line. In a residual-versus-fitted
+plot, curvature suggests a missing nonlinear term and a funnel shape
+suggests changing error variance. Structured residuals over time suggest
+dependence. Inspect unusual points and data provenance before deciding
+how to model them.</p>
+<div class="lin-demo" data-demo="outlier" role="group" aria-label="Outlier influence"><div class="lin-controls"><label>Extra response at largest x <span data-value="outlier"></span><input type="range" name="outlier" min="-10" max="15" step="0.5" value="0"></label></div><output aria-live="polite"></output><svg viewBox="0 0 480 285" role="img" aria-label="Outlier influence"></svg><noscript>Enable JavaScript to use this example.</noscript></div>
+</section>
+<section id="prediction-metrics" class="level3">
+<h3>Prediction metrics</h3>
+<p>For residuals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>i</mi></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">e_i=y_i-\hat y_i</annotation></semantics></math>,
+MAE is the mean absolute deviation and RMSE is the square root of MSE.
+All except MSE and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
+have the target’s units. MSE has squared target units, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
+is dimensionless.</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+R^2=1-\frac{\sum_i (y_i-\hat y_i)^2}{\sum_i (y_i-\bar y)^2}
+</annotation></semantics></math></div>
+<p>The denominator is the error of the constant baseline
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar y</annotation></semantics></math>.
+A negative test
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
+means the baseline beats the model on the tested observations. When all
+actual values are equal, the expression is undefined.</p>
+<div class="lin-demo" data-demo="metrics" role="group" aria-label="Regression metrics calculator"><div class="lin-controls"><label>Actual values<input name="actual" value="3, 5, 5, 9, 9"></label><label>Predictions<input name="predicted" value="2, 4, 6, 8, 10"></label></div><output aria-live="polite"></output><noscript>Enable JavaScript to use this example.</noscript></div>
+</section>
+<section id="assumptions-and-inference" class="level3">
+<h3>Assumptions and inference</h3><span id="assumptions"></span>
+<p>For classical OLS inference, the conditional mean must be correctly
+specified, the design must have full rank for unique coefficients, and
+errors must have conditional mean zero. Independent, homoskedastic
+Gaussian errors give the usual exact finite-sample t intervals. With
+heteroskedasticity or dependent observations, use appropriate robust or
+clustered inference and a matching validation design.</p>
+<p>For simple linear regression let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">S_{xx}=\sum_i(x_i-\bar x)^2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mn>2</mn></msup><mo>=</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">s^2=\mathrm{SSE}/(N-2)</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn><mi>/</mi><mi>N</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><msub><mi>S</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub></mrow><annotation encoding="application/x-tex">h_0=1/N+(x_0-\bar x)^2/S_{xx}</annotation></semantics></math>.
+A two-sided interval for the expected response is</p>
+<div class="lin-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mn>0</mn></msub><mo>±</mo><msub><mi>t</mi><mrow><mn>1</mn><mo>−</mo><mi>α</mi><mi>/</mi><mn>2</mn><mo>,</mo><mi>N</mi><mo>−</mo><mn>2</mn></mrow></msub><mspace width="0.167em"></mspace><mi>s</mi><msqrt><msub><mi>h</mi><mn>0</mn></msub></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\hat y_0\pm t_{1-\alpha/2,N-2}\,s\sqrt{h_0}.
+</annotation></semantics></math></div>
+<p>For an independent new observation, replace
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><msub><mi>h</mi><mn>0</mn></msub></msqrt><annotation encoding="application/x-tex">\sqrt{h_0}</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mn>1</mn><mo>+</mo><msub><mi>h</mi><mn>0</mn></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{1+h_0}</annotation></semantics></math>.
+The new-observation interval is wider because it also accounts for the
+variation of individual outcomes. Both widen as the input moves away
+from the sample mean.</p>
+<div class="lin-demo" data-demo="intervals" role="group" aria-label="Confidence and prediction intervals"><div class="lin-controls"><label>Input x <span data-value="x"></span><input type="range" name="x" min="0" max="6" step="0.1" value="3"></label></div><output aria-live="polite"></output><svg viewBox="0 0 480 285" role="img" aria-label="Confidence and prediction intervals"></svg><noscript>Enable JavaScript to use this example.</noscript></div>
+</section>
+<section id="numpy-implementation" class="level3">
+<h3>NumPy implementation</h3>
+<pre class="python"><code>import numpy as np
+
+x = np.array([1., 2., 3., 4., 5.])
+y = np.array([2., 4., 5., 4., 5.])
+design = np.column_stack((np.ones(x.size), x))
+bias, weight = np.linalg.lstsq(design, y, rcond=None)[0]
+predictions = design @ np.array([bias, weight])
+print(weight, bias, np.mean((y - predictions) ** 2))</code></pre>
+<p><code>lstsq</code> solves the least-squares problem without
+explicitly inverting the normal-equation matrix. The expected slope,
+intercept and training MSE are 0.6, 2.2 and 0.48.</p>
+</section>
+<section id="scikit-learn-implementation" class="level3">
+<h3>scikit-learn implementation</h3>
+<pre class="python"><code>import numpy as np
+from sklearn.linear_model import ElasticNet, Lasso, LinearRegression, Ridge
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+rng = np.random.default_rng(42)
+X = rng.normal(size=(200, 3))
+y = X @ np.array([2., -1.5, 0.]) + 1 + rng.normal(0, .5, len(X))
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=.25, random_state=42
+)
+lam = .1
+models = {
+    &quot;OLS&quot;: LinearRegression(),
+    &quot;Ridge&quot;: Ridge(alpha=len(X_train) * lam),
+    &quot;Lasso&quot;: Lasso(alpha=lam / 2),
+    &quot;Elastic Net&quot;: ElasticNet(alpha=lam / 2, l1_ratio=.5),
+}
+for name, estimator in models.items():
+    pipeline = make_pipeline(StandardScaler(), estimator)
+    pipeline.fit(X_train, y_train)
+    predictions = pipeline.predict(X_test)
+    print(
+        name,
+        &quot;MAE&quot;, mean_absolute_error(y_test, predictions),
+        &quot;RMSE&quot;, np.sqrt(mean_squared_error(y_test, predictions)),
+        &quot;R²&quot;, r2_score(y_test, predictions),
+    )</code></pre>
+<p>Fitting the scaler inside the training pipeline keeps test data out
+of preprocessing. scikit-learn Ridge uses the residual
+<strong>sum</strong> of squares. Lasso and Elastic Net use half the
+<strong>mean</strong> squared error. Multiplying their objectives by two
+gives the page’s penalty convention when using the alpha values shown
+here.</p>
+</section>
+<section id="pytorch-implementation" class="level3">
+<h3>PyTorch implementation</h3>
+<pre class="python"><code>import torch
+from torch import nn
+
+torch.manual_seed(42)
+x = torch.tensor([1., 2., 3., 4., 5.]).reshape(-1, 1)
+y = torch.tensor([2., 4., 5., 4., 5.]).reshape(-1, 1)
+x_mean = x.mean()
+x_centered = x - x_mean
+
+model = nn.Linear(1, 1)
+optimizer = torch.optim.SGD(model.parameters(), lr=.1)
+loss_fn = nn.MSELoss()
+
+for _ in range(150):
+    optimizer.zero_grad()
+    loss = loss_fn(model(x_centered), y)
+    loss.backward()
+    optimizer.step()
+
+with torch.no_grad():
+    weight = model.weight.item()
+    bias = model.bias.item() - weight * x_mean.item()
+    print(weight, bias, loss_fn(model(x_centered), y).item())</code></pre>
+<p>Centering changes the intercept coordinate. The printed intercept is
+on the original input scale.</p>
+</section>
+<section id="applications-and-benchmark-calculator" class="level3">
+<h3>Applications and benchmark calculator</h3><span id="when-to-use-it"></span><span id="computational-complexity"></span>
+<ul>
+<li><strong>Digital watermarking.</strong> Predict a continuous detector
+score from controlled distortion settings. Split by original asset to
+prevent similar copies from appearing in both train and test data.</li>
+<li><strong>LLM inference.</strong> Fit a baseline for latency, GPU
+memory, or energy from token counts, batch size and hardware
+configuration. Validate across workload regimes and distinguish prefill
+from decoding.</li>
+<li><strong>RAG and GraphRAG.</strong> Predict a graded relevance or
+quality score using retrieval, context, or graph features. Split by
+query group or corpus where appropriate and inspect how predictions
+generalize across groups.</li>
+</ul>
+<p>At constant throughput, runtime equals requests divided by requests
+per second. Energy in kWh equals power in watts multiplied by runtime in
+seconds and divided by 3,600,000. Multiply by the electricity tariff for
+an estimate of electricity cost.</p>
+<div class="lin-demo" data-demo="benchmark" role="group" aria-label="Inference runtime and energy"><div class="lin-controls"><label>Requests<input type="number" name="requests" min="0" step="any" value="1000" required></label><label>Throughput (requests/s)<input type="number" name="rate" min="0.0001" step="any" value="50" required></label><label>Average power (W)<input type="number" name="power" min="0" step="any" value="250" required></label><label>Electricity (€/kWh)<input type="number" name="cost" min="0" step="any" value="0.25" required></label></div><output aria-live="polite"></output><noscript>Enable JavaScript to use this example.</noscript></div>
+</section>
+<section id="interview-review" class="level3">
+<h3>Interview review</h3><span id="summary"></span><span id="advantages-and-disadvantages"></span>
+<ol type="1">
+<li><strong>Why do OLS residuals sum to zero with an intercept?</strong>
+The derivative of squared loss with respect to the intercept vanishes at
+the optimum.</li>
+<li><strong>Can polynomial regression still be linear
+regression?</strong> Yes. Its predictions are linear in the learned
+coefficients even when the features are nonlinear functions of the
+input.</li>
+<li><strong>What does collinearity change?</strong> Strongly related
+features make individual coefficients unstable. Perfect dependence makes
+unregularized coefficients nonunique, even when fitted values are
+unique.</li>
+<li><strong>Why can Lasso set coefficients exactly to zero?</strong>
+Near zero, the L1 penalty’s subgradient can cancel a range of data-loss
+gradients. Ridge’s smooth penalty typically shrinks coefficients without
+setting them to zero.</li>
+<li><strong>How do a confidence interval and a prediction interval
+differ?</strong> A confidence interval estimates the conditional mean
+and a prediction interval covers an additional observation.</li>
+</ol>
+</section>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="../index.html" rel="prev" data-pt="← Todos os algoritmos" data-fa="→ همهٔ الگوریتم‌ها">← All algorithms</a>
+    <a href="02-logistic-regression.html" rel="next" data-pt="Regressão logística →" data-fa="رگرسیون لجستیک ←">Logistic regression →</a>
+  </nav></main>
+  <script>
+(() => {
+  'use strict';
+  const blue = '#4285d4';
+  const green = '#269a75';
+  const orange = '#dc8034';
+  const purple = '#9b74d0';
+  const sample = [[1, 2], [2, 4], [3, 5], [4, 4], [5, 5]];
+  const centered = [-1.4, -.7, 0, .7, 1.4].map(x => [x, 2 * x + 1]);
+  const houses = [[50, 100], [70, 145], [90, 170], [110, 225], [130, 250], [150, 310]];
+  const residualExample = [[1, 3], [2, 5], [3, 5], [4, 9], [5, 9]];
+  const average = a => a.reduce((sum, value) => sum + value, 0) / a.length;
+  const fmt = (n, digits = 3) => Number(n.toFixed(digits)).toString();
+  const money = new Intl.NumberFormat('en-IE', {style: 'currency', currency: 'EUR', maximumFractionDigits: 2});
+  const fit = points => {
+    const mx = average(points.map(([x]) => x));
+    const my = average(points.map(([,y]) => y));
+    const ssx = points.reduce((sum,[x]) => sum + (x-mx)**2, 0);
+    const w = points.reduce((sum,[x,y]) => sum + (x-mx)*(y-my), 0) / ssx;
+    return {w, b: my-w*mx, mx, my, ssx};
+  };
+  const errorStats = (actual, predicted) => {
+    const mean = average(actual);
+    const residuals = actual.map((y,i) => y-predicted[i]);
+    const mse = average(residuals.map(e => e*e));
+    const variance = average(actual.map(y => (y-mean)**2));
+    return {mse, mae: average(residuals.map(Math.abs)), rmse: Math.sqrt(mse), r2: variance ? 1-mse/variance : null};
+  };
+  const errors = (points,w,b) => errorStats(points.map(([,y]) => y),points.map(([x]) => w*x+b));
+  const statsText = ({mse,mae,rmse}) => `MSE ${fmt(mse)} · MAE ${fmt(mae)} · RMSE ${fmt(rmse)}`;
+  const lineName = (w,b) => `ŷ = ${fmt(w)}x ${b < 0 ? '−' : '+'} ${fmt(Math.abs(b))}`;
+  function svgNode(parent, tag, attributes, content) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for (const [key,value] of Object.entries(attributes)) element.setAttribute(key,value);
+    if (content !== undefined) element.textContent = content;
+    parent.append(element);
+    return element;
+  }
+  let plotID = 0;
+  function graph(svg, [xmin,xmax], [ymin,ymax], labels, draw, legend = []) {
+    svg.replaceChildren();
+    const [left,right,top,bottom] = [62,458,22,224];
+    const X = x => left + (x-xmin)/(xmax-xmin)*(right-left);
+    const Y = y => bottom - (y-ymin)/(ymax-ymin)*(bottom-top);
+    const line = (x1,y1,x2,y2,stroke,dash) => svgNode(svg,'line',{x1,y1,x2,y2,stroke,'stroke-dasharray':dash || ''});
+    const label = (x,y,value,anchor='middle',attrs={}) =>
+      svgNode(svg,'text',{x,y,class:'lin-axis','text-anchor':anchor,...attrs},value);
+    for(let i=0;i<=4;i++) {
+      const x=xmin+i*(xmax-xmin)/4, y=ymin+i*(ymax-ymin)/4;
+      line(X(x),top,X(x),bottom,'var(--line)');
+      line(left,Y(y),right,Y(y),'var(--line)');
+      label(X(x),bottom+18,fmt(x,2));
+      label(left-7,Y(y)+4,fmt(y,2),'end');
+    }
+    line(left,bottom,right,bottom,'currentColor');
+    line(left,top,left,bottom,'currentColor');
+    label((left+right)/2,263,labels[0]);
+    label(15,(top+bottom)/2,labels[1],'middle',{transform:`rotate(-90 15 ${(top+bottom)/2})`});
+    if (xmin < 0 && xmax > 0) line(X(0),top,X(0),bottom,'currentColor','2 4');
+    if (ymin < 0 && ymax > 0) line(left,Y(0),right,Y(0),'currentColor','2 4');
+    const id = svg.dataset.clip || (svg.dataset.clip = 'lin-clip-'+ ++plotID);
+    const clip = svgNode(svg,'clipPath',{id});
+    svgNode(clip,'rect',{x:left,y:top,width:right-left,height:bottom-top});
+    const plot = svgNode(svg,'g',{'clip-path':`url(#${id})`});
+    draw({
+      trace(points, color, dash = '') {
+        svgNode(plot,'polyline',{points:points.map(([x,y]) => `${X(x)},${Y(y)}`).join(' '),fill:'none',stroke:color,'stroke-width':2.7,'stroke-dasharray':dash});
+      },
+      dot(x,y,color) {
+        svgNode(plot,'circle',{cx:X(x),cy:Y(y),r:4.7,fill:color,stroke:'var(--surface)','stroke-width':1});
+      },
+      square(x,y,residual) {
+        const edge = Math.abs(Y(y+residual)-Y(y));
+        const start = X(x)+edge > right ? X(x)-edge : X(x);
+        svgNode(plot,'rect',{x:start,y:Math.min(Y(y),Y(y+residual)),width:edge,height:edge,fill:orange,'fill-opacity':.14,stroke:orange});
+      }
+    });
+    legend.forEach(([name,color],i) => {
+      const x=65+i*130;
+      line(x,278,x+14,278,color);
+      label(x+20,282,name,'start');
+    });
+  }
+  function model(svg, points, w, b, xBounds, yBounds, {squares=false, mean=null, labels=['Input x','Target y']}={}) {
+    graph(svg,xBounds,yBounds,labels,g => {
+      for(const [x,y] of points) {
+        const prediction=w*x+b;
+        if (squares) g.square(x,prediction,y-prediction);
+        g.trace([[x,y],[x,prediction]],orange,'4 3');
+      }
+      g.trace(xBounds.map(x => [x,w*x+b]),green);
+      points.forEach(([x,y]) => g.dot(x,y,blue));
+      if(mean) g.dot(...mean,orange);
+    },[['Observed',blue],['Fitted',green],['Residual',orange]]);
+  }
+  const curve = (min,max,f,n=80) => Array.from({length:n+1},(_,i) => {
+    const x=min+(max-min)*i/n;
+    return [x,f(x)];
+  });
+  const ellipse = (x,y,rx,ry) => curve(0,Math.PI*2,t=>t).map(([t])=>[x+rx*Math.cos(t),y+ry*Math.sin(t)]);
+  function regularization(svg,strength,mix,kind) {
+    const original=[3.6,-2.4,1.8,-1.2,.7,-.3];
+    const soft=(v,t)=>Math.sign(v)*Math.max(0,Math.abs(v)-t);
+    const weights=original.map(v=> {
+      if(kind==='lasso') return soft(v,strength/2);
+      if(kind==='ridge') return v/(1+strength);
+      return soft(v,strength*mix/2)/(1+strength*(1-mix)/2);
+    });
+    graph(svg,[.5,6.5],[-4,4],['Coefficient index','Weight'],g=>{
+      weights.forEach((v,i)=>{
+        const x=i+1;
+        g.trace([[x-.12,0],[x-.12,original[i]]],blue);
+        g.trace([[x+.12,0],[x+.12,v]],green);
+        g.dot(x-.12,original[i],blue);
+        g.dot(x+.12,v,green);
+      });
+    },[['OLS',blue],['Regularized',green]]);
+    return `${weights.filter(v=>v!==0).length} / 6 nonzero · L2 norm ${fmt(Math.hypot(...weights))} · Weights ${weights.map(v=>fmt(v)).join(', ')}`;
+  }
+  function gradient(rate, iterations) {
+    let w=0,b=0;
+    for(let k=0;k<iterations;k++) {
+      const residuals=centered.map(([x,y])=>w*x+b-y);
+      w -= 2*rate*average(residuals.map((e,j)=>e*centered[j][0]));
+      b -= 2*rate*average(residuals);
+    }
+    return {w,b};
+  }
+  function intervals(svg,x0) {
+    const {w,b,mx,ssx}=fit(sample);
+    const n=sample.length;
+    const s=Math.sqrt(n*errors(sample,w,b).mse/(n-2));
+    const t=3.182446305; // t(0.975, 3), fixed for this five-point sample.
+    const center=x=>w*x+b;
+    const width=(x,newPoint)=>t*s*Math.sqrt(Number(newPoint)+1/n+(x-mx)**2/ssx);
+    graph(svg,[0,6],[-3,11],['Input x','Target y'],g=>{
+      for(const sign of [-1,1]) {
+        g.trace(curve(0,6,x=>center(x)+sign*width(x,true)),orange,'5 4');
+        g.trace(curve(0,6,x=>center(x)+sign*width(x,false)),blue);
+      }
+      g.trace(curve(0,6,center),green);
+      sample.forEach(([x,y])=>g.dot(x,y,green));
+      g.dot(x0,center(x0),orange);
+    },[['Mean 95% CI',blue],['New 95% PI',orange],['Fitted mean',green]]);
+    return `Prediction ${fmt(center(x0))} · Mean CI [${fmt(center(x0)-width(x0,false))}, ${fmt(center(x0)+width(x0,false))}] · New PI [${fmt(center(x0)-width(x0,true))}, ${fmt(center(x0)+width(x0,true))}]`;
+  }
+  const demos = {
+    slope(svg,{weight,bias,x}) {
+      const y=weight*x+bias;
+      graph(svg,[-4,4],[-16,16],['Input x','Prediction ŷ'],g=>{
+        g.trace([[-4,-4*weight+bias],[4,4*weight+bias]],green);
+        g.dot(0,bias,orange);
+        g.dot(x,y,green);
+      },[['Intercept',orange],['Prediction',green]]);
+      return `${lineName(weight,bias)} · ŷ(${fmt(x)}) = ${fmt(weight)} × (${fmt(x)}) + (${fmt(bias)}) = ${fmt(y)}`;
+    },
+    house(_,{size,rooms,age}) {
+      const terms=[2000*size,15000*rooms,-500*age,10000];
+      return `${money.format(terms.reduce((a,b)=>a+b,0))} · Size ${money.format(terms[0])}, rooms ${money.format(terms[1])}, age ${money.format(terms[2])}, intercept ${money.format(terms[3])}`;
+    },
+    ols(svg,{weight,bias}) {
+      const end=6*weight+bias;
+      model(svg,sample,weight,bias,[0,6],[Math.min(-1,bias),Math.max(7,end)],{squares:true});
+      return `${lineName(weight,bias)} · ${statsText(errors(sample,weight,bias))}`;
+    },
+    gd(svg,{rate,iteration}) {
+      const {w,b}=gradient(rate,iteration);
+      model(svg,centered,w,b,[-2,2],[-4,6]);
+      return `Iteration ${iteration} · Weight ${fmt(w)} · Bias ${fmt(b)} · MSE ${fmt(errors(centered,w,b).mse,6)}`;
+    },
+    regularize(svg,{strength,mix,kind}) { return regularization(svg,strength,mix,kind); },
+    metrics(_,{actual,predicted}) {
+      const parse = input => input.split(',').map(piece=>piece.trim()).map(piece=>piece ? Number(piece) : NaN);
+      const y=parse(actual), yh=parse(predicted);
+      if(y.length!==yh.length || [...y,...yh].some(value=>!Number.isFinite(value))) return 'Enter two equally long comma-separated lists of finite numbers.';
+      const result=errorStats(y,yh);
+      if(!Number.isFinite(result.mse)) return 'Use smaller values to keep the squared errors in range.';
+      return `${statsText(result)} · R² ${result.r2===null ? 'undefined (constant targets)' : fmt(result.r2)}`;
+    },
+    outlier(svg,{outlier}) {
+      const points=sample.map(([x,y])=>[x,y+(x===5?outlier:0)]);
+      const {w,b}=fit(points);
+      model(svg,points,w,b,[0,6],[Math.min(-6,b,5+outlier),Math.max(10,w*6+b,5+outlier)]);
+      return `${lineName(w,b)} · ${statsText(errors(points,w,b))}`;
+    },
+    intervals(svg,{x}) { return intervals(svg,x); },
+    benchmark(_,{requests,rate,power,cost}) {
+      if(![requests,rate,power,cost].every(Number.isFinite) || requests<0 || rate<=0 || power<0 || cost<0) return 'Enter nonnegative values and a positive throughput.';
+      const seconds=requests/rate;
+      const energy=power*seconds/3600000;
+      if(!Number.isFinite(energy*cost)) return 'Use smaller values.';
+      return `${fmt(seconds,4)} seconds · ${fmt(energy,8)} kWh · €${fmt(energy*cost,8)} in electricity`;
+    }
+  };
+  document.querySelectorAll('[data-demo]').forEach(panel=>{
+    const inputs=[...panel.querySelectorAll('input,select')];
+    const svg=panel.querySelector('svg');
+    const result=panel.querySelector('output');
+    const read=()=>Object.fromEntries(inputs.map(input=>[input.name,['range','number'].includes(input.type)?input.valueAsNumber:input.value]));
+    const render=()=>{
+      const values=read();
+      panel.querySelectorAll('[data-value]').forEach(label=>{label.textContent=' '+fmt(values[label.dataset.value]);});
+      const mix=panel.querySelector('[name="mix"]');
+      if(mix) { mix.disabled=values.kind!=='elastic'; mix.closest('label').hidden=mix.disabled; }
+      result.textContent=demos[panel.dataset.demo](svg,values);
+    };
+    panel.addEventListener('input',render);
+    panel.addEventListener('change',render);
+    panel.addEventListener('click',event=>{
+      const action=event.target.dataset.action;
+      if(!action) return;
+      const input=name=>inputs.find(field=>field.name===name);
+      if(action==='reset') inputs.forEach(field=>{field.value=field.defaultValue;});
+      if(action==='fit') {
+        const {w,b}=fit(sample);
+        input('weight').value=w;
+        input('bias').value=b;
+      }
+      if(action==='next') input('iteration').stepUp();
+      if(action==='train') input('iteration').value=60;
+      render();
+    });
+    render();
+  });
+  document.querySelectorAll('[data-chart]').forEach(figure=>{
+    const svg=figure.querySelector('svg');
+    switch(figure.dataset.chart) {
+      case 'houses': {
+        const {w,b}=fit(houses);
+        model(svg,houses,w,b,[40,160],[75,350],{labels:['Floor area (m²)','Price (€ thousands)']});
+        break;
+      }
+      case 'residuals':
+        model(svg,residualExample,2,0,[0,6],[0,12]);
+        break;
+      case 'ols-example':
+        model(svg,sample,.6,2.2,[0,6],[0,8],{mean:[3,4]});
+        break;
+      case 'loss': {
+        const data=JSON.parse(figure.dataset.series);
+        graph(svg,[-4,4],[0,16],['Prediction error','Loss'],g=>{
+          [['mse',purple],['mae',blue],['huber',orange]].forEach(([key,color])=>g.trace(data.map(row=>[row.error,row[key]]),color));
+        },[['Squared',purple],['Absolute',blue],['Huber',orange]]);
+        break;
+      }
+      case 'contours': {
+        const variance=average(centered.map(([x])=>x*x));
+        graph(svg,[-1,5],[-2,4],['Weight w','Bias b'],g=>{
+          [0.25,1,2.25,4,6.25].forEach(loss=>g.trace(ellipse(2,1,Math.sqrt(loss/variance),Math.sqrt(loss)),purple));
+          g.dot(2,1,orange);
+        });
+        break;
+      }
+      case 'geometry': {
+        graph(svg,[-4,4],[-2,2],['Coefficient w₁','Coefficient w₂'],g=>{
+          const circle=ellipse(0,0,.8,.8);
+          g.trace(circle.map(([x,y])=>[x-2,y]),blue);
+          g.trace([[1.2,0],[2,.8],[2.8,0],[2,-.8],[1.2,0]],green);
+          const centerRidge=[-3.1,.55], contact=[1.2,0];
+          const distance=Math.hypot(centerRidge[0]+2,centerRidge[1]);
+          const ridgeRadius=distance-.8;
+          g.trace(ellipse(...centerRidge,ridgeRadius,ridgeRadius),purple);
+          g.dot(-2+(centerRidge[0]+2)*.8/distance,centerRidge[1]*.8/distance,orange);
+          const lassoDistance=Math.hypot(contact[0]-.55,contact[1]-.2);
+          g.trace(ellipse(.55,.2,lassoDistance,lassoDistance),purple);
+          g.dot(1.2,0,orange);
+        },[['Ridge',blue],['Lasso',green],['Loss contour',purple]]);
+        break;
+      }
+      case 'polynomial':
+        graph(svg,[-4,4],[-5,7],['Input x','Response y'],g=>{
+          g.trace(curve(-4,4,x=>.5*x+1),blue);
+          g.trace(curve(-4,4,x=>.5*x*x-2),green);
+          g.trace(curve(-4,4,x=>.1*x**3-x),orange);
+        },[['0.5x + 1',blue],['0.5x² − 2',green],['0.1x³ − x',orange]]);
+        break;
+      case 'complexity':
+        graph(svg,[1,9],[0,11],['Model complexity','Error'],g=>{
+          g.trace([9,6,4,2.8,2,1.4,1,.7,.5].map((e,i)=>[i+1,e]),blue);
+          g.trace([10,7,4.5,3.8,3.5,3.9,4.8,6,7.5].map((e,i)=>[i+1,e]),orange);
+        },[['Training',blue],['Validation',orange]]);
+        break;
+    }
+  });
+})();
+  </script>
+</body>
+</html>

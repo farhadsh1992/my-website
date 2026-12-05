@@ -1,0 +1,1437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Árvores de decisão | Algoritmos clássicos de aprendizagem automática" data-fa="درخت‌های تصمیم | الگوریتم‌های کلاسیک یادگیری ماشین">Decision trees | Classical Machine Learning Algorithms</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+<style>
+    .lesson .dt-panel { margin-block: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--bg); }
+    .lesson .dt-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; }
+    .lesson .dt-controls fieldset { min-width: 0; border: 1px solid var(--line); }
+    .lesson .dt-panel input { display: block; width: 100%; margin: .25rem 0 .75rem; accent-color: var(--accent); }
+    .lesson .dt-panel label { font-weight: 600; }
+    .lesson .dt-panel button, .lesson .dt-panel select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); padding: .3rem .6rem; border-radius: .3rem; }
+    .lesson .dt-panel button { cursor: pointer; }
+    .lesson .dt-result { display: block; font-weight: 600; margin-block: .65rem; }
+    .lesson .dt-chart { margin: 1rem 0; }
+    .lesson .dt-chart svg, .lesson .dt-panel svg { display: block; width: 100%; max-width: 42rem; height: auto; margin: auto; overflow: visible; }
+    .lesson .dt-chart figcaption { margin-top: .5rem; text-align: center; }
+    .lesson svg text { fill: currentColor; font-family: system-ui, sans-serif; font-size: 15px; }
+    .lesson svg[viewBox="0 0 160 115"] text { font-size: 10px; }
+    .lesson svg .dt-blue, .lesson svg .dt-hot { stroke: #2874cc; }
+    .lesson svg .dt-orange { stroke: #b85910; }
+    .lesson svg polyline { fill: none; stroke-width: 3; }
+    .lesson svg .dt-hot { stroke-width: 4; }
+    .lesson svg circle.dt-blue, .lesson svg .dt-fill-blue { fill: #2874cc; }
+    .lesson svg circle.dt-orange, .lesson svg .dt-fill-orange { fill: #b85910; }
+    .lesson svg .dt-open { fill: var(--bg); stroke: #2874cc; stroke-width: 2; }
+    .lesson svg .dt-grid, .lesson svg .dt-node { stroke: var(--line); }
+    .lesson svg .dt-grid { stroke-width: 1.5; }
+    .lesson svg .dt-node { fill: var(--surface); }
+    .lesson svg .dt-selected { stroke: #2874cc; stroke-width: 3; }
+    .lesson svg .dt-guide { stroke: currentColor; stroke-dasharray: 4 4; }
+    .lesson svg .dt-area-blue { fill: #2874cc; fill-opacity: .18; }
+    .lesson svg .dt-area-orange { fill: #b85910; fill-opacity: .22; }
+    .lesson svg .dt-boundary { fill: none; stroke: currentColor; stroke-width: 2; }
+    .lesson svg .dt-arrow { fill: none; stroke: #2874cc; stroke-width: 2; marker-end: url(#dt-arrow); }
+    .lesson .dt-key-blue { border-bottom: 3px solid #2874cc; }
+    .lesson .dt-key-orange { border-bottom: 3px solid #b85910; }
+</style>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os algoritmos" data-fa="همهٔ الگوریتم‌ها">All algorithms</a> / <a href="../index.html#tree-ensembles" data-pt="Árvores e ensembles" data-fa="درخت‌ها و روش‌های گروهی">Trees and ensembles</a></p><h1 data-pt="Árvores de decisão" data-fa="درخت‌های تصمیم">Decision trees</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+<li><a href="#introduction">1. Introduction</a></li>
+<li><a href="#types-of-decision-trees">2. Types of decision trees</a></li>
+<li><a href="#decision-tree-terminology">3. Decision tree terminology</a></li>
+<li><a href="#training-and-inference">4. How does a decision tree work?</a></li>
+<li><a href="#mathematical-formulation">5. Mathematical formulation</a></li>
+<li><a href="#gini-impurity">6. Gini impurity</a></li>
+<li><a href="#entropy">7. Entropy</a></li>
+<li><a href="#interactive-gini-and-entropy-visualization">8. Interactive Gini and entropy visualization</a></li>
+<li><a href="#information-gain">9. Information gain</a></li>
+<li><a href="#interactive-information-gain-calculator">10. Interactive information gain calculator</a></li>
+<li><a href="#gini-impurity-vs.-entropy">11. Gini impurity vs. entropy</a></li>
+<li><a href="#regression-trees">12. Regression trees</a></li>
+<li><a href="#decision-boundaries">13. Decision boundaries</a></li>
+<li><a href="#interactive-decision-tree-prediction">14. Interactive decision tree prediction</a></li>
+<li><a href="#tree-depth-and-model-complexity">15. Tree depth and model complexity</a></li>
+<li><a href="#biasvariance-trade-off">16. Bias–variance trade-off</a></li>
+<li><a href="#pruning-and-regularization">17. Pruning and regularization</a></li>
+<li><a href="#feature-importance">18. Feature importance</a></li>
+<li><a href="#major-decision-tree-algorithms">19. Major decision tree algorithms</a></li>
+<li><a href="#decision-trees-and-ensemble-learning">20. Decision trees and ensemble learning</a></li>
+<li><a href="#computational-complexity">21. Computational complexity</a></li>
+<li><a href="#python-implementation-classification">22. Python implementation — classification</a></li>
+<li><a href="#python-implementation-regression">23. Python implementation — regression</a></li>
+<li><a href="#implementing-gini-and-information-gain-from-scratch">24. Implementing Gini and information gain from scratch</a></li>
+<li><a href="#important-hyperparameters">25. Hyperparameters</a></li>
+<li><a href="#advantages-and-disadvantages">26. Advantages and disadvantages</a></li>
+<li><a href="#when-to-use-it">27. When to use a decision tree</a></li>
+<li><a href="#decision-trees-in-digital-watermarking">28. Decision trees in digital watermarking</a></li>
+<li><a href="#decision-trees-in-llm-rag-and-graphrag-systems">29. Decision trees in LLM, RAG and GraphRAG systems</a></li>
+<li><a href="#interview-questions">30. Interview questions</a></li>
+<li><a href="#summary">31. Summary</a></li>
+</ol></nav>
+  <article>
+<section id="introduction" class="level2">
+<h2>1. Introduction</h2>
+<p>A <strong>Decision Tree</strong> is a supervised machine learning algorithm used for both classification and regression. It makes predictions by recursively dividing data into smaller groups based on feature values.</p>
+<p>Unlike linear regression or logistic regression, decision trees can learn nonlinear relationships without explicitly defining a mathematical relationship between input and output.</p>
+<p>A decision tree works similarly to a human decision-making process: it asks a sequence of questions until it reaches a final decision.</p>
+<p>Illustrative decision tree for loan approval using income, age and savings.</p>
+<figure class="dt-chart"><svg id="dt-loan-intro" viewBox="0 0 600 310" role="img" aria-label="Loan decision tree with income, age and savings tests"></svg><figcaption>All three tests must pass to reach the approval leaf.</figcaption></figure>
+</section>
+<section id="types-of-decision-trees" class="level2">
+<h2>2. Types of decision trees</h2>
+<p><strong>Classification tree</strong></p>
+<figure class="dt-chart"><svg viewBox="0 0 160 115" width="100%" xmlns="http://www.w3.org/2000/svg"><path d="M80 28 L38 78 M80 28 L122 78" stroke="currentColor" stroke-opacity=".5" fill="none" /><text x="51" y="56" fill="currentColor">No</text><text x="101" y="56" fill="currentColor">Yes</text><rect x="32" y="5" width="96" height="25" rx="5" fill="#2563eb" fill-opacity=".15" stroke="#2563eb" /><text x="80" y="21" font-size="10" text-anchor="middle" fill="currentColor">Feature &gt; 5?</text><rect x="5" y="78" width="66" height="27" rx="5" fill="#16a34a" fill-opacity=".15" stroke="#16a34a" /><rect x="89" y="78" width="66" height="27" rx="5" fill="#dc2626" fill-opacity=".15" stroke="#dc2626" /><text x="38" y="95" font-size="11" fill="currentColor" text-anchor="middle">Class A</text><text x="122" y="95" font-size="11" fill="currentColor" text-anchor="middle">Class B</text></svg></figure>
+<p>Predicts discrete categories.</p>
+<p>Spam detection, fraud detection, image classification.</p>
+<p><strong>Regression tree</strong></p>
+<figure class="dt-chart"><svg viewBox="0 0 160 115" width="100%" xmlns="http://www.w3.org/2000/svg"><path d="M80 28 L38 78 M80 28 L122 78" stroke="currentColor" stroke-opacity=".5" fill="none" /><text x="51" y="56" fill="currentColor">No</text><text x="101" y="56" fill="currentColor">Yes</text><rect x="32" y="5" width="96" height="25" rx="5" fill="#2563eb" fill-opacity=".15" stroke="#2563eb" /><text x="80" y="21" font-size="10" text-anchor="middle" fill="currentColor">Feature &gt; 5?</text><rect x="5" y="78" width="66" height="27" rx="5" fill="#9333ea" fill-opacity=".15" stroke="#9333ea" /><rect x="89" y="78" width="66" height="27" rx="5" fill="#9333ea" fill-opacity=".15" stroke="#9333ea" /><text x="38" y="95" font-size="11" fill="currentColor" text-anchor="middle">125.5</text><text x="122" y="95" font-size="11" fill="currentColor" text-anchor="middle">230.8</text></svg></figure>
+<p>Predicts continuous numerical values.</p>
+<p>House prices, energy consumption, latency prediction.</p>
+</section>
+<section id="decision-tree-terminology" class="level2">
+<h2>3. Decision tree terminology</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Root node</td>
+<td>Starting point containing the entire training dataset</td>
+</tr>
+<tr>
+<td>Decision node</td>
+<td>Internal node that tests a feature</td>
+</tr>
+<tr>
+<td>Leaf node</td>
+<td>Terminal node that produces a prediction</td>
+</tr>
+<tr>
+<td>Branch</td>
+<td>Outcome of a decision</td>
+</tr>
+<tr>
+<td>Splitting</td>
+<td>Dividing a node into child nodes</td>
+</tr>
+<tr>
+<td>Depth</td>
+<td>Number of edges from the root to a node</td>
+</tr>
+<tr>
+<td>Impurity</td>
+<td>Degree of class mixture within a node</td>
+</tr>
+<tr>
+<td>Pruning</td>
+<td>Removing unnecessary branches</td>
+</tr>
+<tr>
+<td>Parent node</td>
+<td>Node before splitting</td>
+</tr>
+<tr>
+<td>Child node</td>
+<td>Node created by splitting</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="training-and-inference" class="level2">
+<h2>4. How does a decision tree work?</h2>
+<p>Suppose we have the following training dataset for predicting whether a customer purchases a product.</p>
+<table>
+<thead>
+<tr>
+<th>Age</th>
+<th>Income</th>
+<th>Purchase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>22</td>
+<td>Low</td>
+<td>No</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Low</td>
+<td>No</td>
+</tr>
+<tr>
+<td>28</td>
+<td>High</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>32</td>
+<td>High</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>35</td>
+<td>Low</td>
+<td>No</td>
+</tr>
+<tr>
+<td>40</td>
+<td>High</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>45</td>
+<td>High</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>50</td>
+<td>Low</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>The algorithm follows these steps:</p>
+<ol type="1">
+<li>Start with all training samples at the root.</li>
+<li>Examine possible features and splitting thresholds.</li>
+<li>Calculate the impurity reduction for each candidate split.</li>
+<li>Select the best split.</li>
+<li>Divide the dataset into child nodes.</li>
+<li>Recursively repeat the process.</li>
+<li>Stop when a stopping criterion is satisfied.</li>
+</ol>
+<p>The income feature produces two perfectly pure child nodes in this example.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>5. Mathematical formulation</h2>
+<p>Given a training dataset:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><msubsup><mo stretchy="false" form="postfix">}</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup></mrow><annotation encoding="application/x-tex">
+D=\{(x_i,y_i)\}_{i=1}^{N}
+</annotation></semantics></math></p>
+<p>where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>: number of training samples.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">x_i\in\mathbb R^d</annotation></semantics></math>: input feature vector.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>: number of features.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>: target label or numerical value.</li>
+</ul>
+<p>For a feature <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> and threshold <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, a binary decision tree partitions the dataset into:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>L</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>:</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><mi>t</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+D_L(j,t)=\{(x_i,y_i):x_{ij}\leq t\}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>R</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>:</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&gt;</mo><mi>t</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+D_R(j,t)=\{(x_i,y_i):x_{ij}&gt;t\}
+</annotation></semantics></math></p>
+<p>The optimal split minimizes the weighted impurity of the resulting child nodes:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>j</mi><mo>*</mo></msup><mo>,</mo><msup><mi>t</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mrow><mi>j</mi><mo>,</mo><mi>t</mi></mrow></munder><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><msub><mi>N</mi><mi>L</mi></msub><mi>N</mi></mfrac><mi>I</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>D</mi><mi>L</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><msub><mi>N</mi><mi>R</mi></msub><mi>N</mi></mfrac><mi>I</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>D</mi><mi>R</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+(j^*,t^*)=
+\arg\min_{j,t}
+\left[
+\frac{N_L}{N}I(D_L)+
+\frac{N_R}{N}I(D_R)
+\right]
+}
+</annotation></semantics></math></p>
+<p>Here, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">I(D)</annotation></semantics></math> represents the impurity function.</p>
+<p>Common splitting criteria include Gini impurity, entropy, information gain and variance reduction.</p>
+</section>
+<section id="gini-impurity" class="level2">
+<h2>6. Gini impurity</h2>
+<p>Gini impurity measures how mixed the classes are within a node.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msubsup><mi>p</mi><mi>k</mi><mn>2</mn></msubsup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{G(D)=1-\sum_{k=1}^{K}p_k^2}
+</annotation></semantics></math></p>
+<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>k</mi></msub><annotation encoding="application/x-tex">p_k</annotation></semantics></math> is the proportion of samples belonging to class <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math> is the number of classes.</p>
+<p>For binary classification:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>p</mi><mn>2</mn></msup><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>=</mo><mn>2</mn><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+G=1-p^2-(1-p)^2=2p(1-p)
+</annotation></semantics></math></p>
+<section id="numerical-example" class="level3">
+<h3>Numerical example</h3>
+<p>Suppose a node contains 10 samples:</p>
+<ul>
+<li>6 positive samples.</li>
+<li>4 negative samples.</li>
+</ul>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>0.6</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>0.4</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+G=1-(0.6)^2-(0.4)^2
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>G</mi><mo>=</mo><mn>0.48</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{G=0.48}
+</annotation></semantics></math></p>
+<table>
+<thead>
+<tr>
+<th>Class A</th>
+<th>Class B</th>
+<th>Gini impurity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100%</td>
+<td>0%</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>90%</td>
+<td>10%</td>
+<td>0.18</td>
+</tr>
+<tr>
+<td>80%</td>
+<td>20%</td>
+<td>0.32</td>
+</tr>
+<tr>
+<td>60%</td>
+<td>40%</td>
+<td>0.48</td>
+</tr>
+<tr>
+<td>50%</td>
+<td>50%</td>
+<td>0.50</td>
+</tr>
+</tbody>
+</table>
+<p>A Gini impurity of zero indicates a perfectly pure node.</p>
+</section>
+</section>
+<section id="entropy" class="level2">
+<h2>7. Entropy</h2>
+<p>Entropy originates from information theory and measures uncertainty within a node.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>p</mi><mi>k</mi></msub><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><msub><mi>p</mi><mi>k</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{H(D)=-\sum_{k=1}^{K}p_k\log_2p_k}
+</annotation></semantics></math></p>
+<p>For binary classification:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mi>−</mi><mi>p</mi><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mi>p</mi><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+H=-p\log_2p-(1-p)\log_2(1-p)
+</annotation></semantics></math></p>
+<p>Using the previous example:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mi>−</mi><mn>0.6</mn><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><mn>0.6</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>0.4</mn><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><mn>0.4</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+H=-0.6\log_2(0.6)-0.4\log_2(0.4)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>H</mi><mo>≈</mo><mn>0.971</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> bits</mtext></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{H\approx0.971\text{ bits}}
+</annotation></semantics></math></p>
+<p>For binary classification, entropy reaches its maximum of 1 bit when both classes have equal probabilities. For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math> equally probable classes, the maximum is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mi>K</mi></mrow><annotation encoding="application/x-tex">\log_2 K</annotation></semantics></math>.</p>
+</section>
+<section id="interactive-gini-and-entropy-visualization" class="level2">
+<h2>8. Interactive Gini and entropy visualization</h2>
+<section id="node-impurity-simulator" class="level3">
+<h3>Node impurity simulator</h3>
+<div class="dt-panel" role="group" aria-label="Node impurity simulator"><label for="dt-proportion">Class A proportion (%)</label><input id="dt-proportion" type="range" min="0" max="100" value="60" step="1"><output id="dt-impurity-result" class="dt-result" aria-live="polite">Class A 60% · Class B 40% · Gini 0.480 · Entropy 0.971 bits</output><figure class="dt-chart"><svg id="dt-impurity-chart" viewBox="0 0 600 270" role="img" aria-label="Gini and entropy curves for one binary node"></svg><figcaption><span class="dt-key-blue">Gini impurity</span> · <span class="dt-key-orange">Entropy (bits)</span></figcaption></figure></div>
+<p>Both measures encourage the tree to create pure child nodes.</p>
+</section>
+</section>
+<section id="information-gain" class="level2">
+<h2>9. Information gain</h2>
+<p>Information gain measures how much uncertainty is reduced after splitting a node.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>I</mi><mi>G</mi><mo>=</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><msub><mi>N</mi><mi>L</mi></msub><mi>N</mi></mfrac><mi>H</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>D</mi><mi>L</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><msub><mi>N</mi><mi>R</mi></msub><mi>N</mi></mfrac><mi>H</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>D</mi><mi>R</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+IG=H(D)-
+\left[
+\frac{N_L}{N}H(D_L)+
+\frac{N_R}{N}H(D_R)
+\right]
+}
+</annotation></semantics></math></p>
+<p>The algorithm selects the split with the highest information gain when using entropy as its splitting criterion.</p>
+<section id="numerical-example-1" class="level3">
+<h3>Numerical example</h3>
+<p>Consider a parent node containing 10 samples, with 6 positive and 4 negative samples.</p>
+<p>After splitting:</p>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Positive</th>
+<th>Negative</th>
+<th>Entropy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parent</td>
+<td>6</td>
+<td>4</td>
+<td>0.971</td>
+</tr>
+<tr>
+<td>Left child</td>
+<td>5</td>
+<td>0</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>Right child</td>
+<td>1</td>
+<td>4</td>
+<td>0.722</td>
+</tr>
+</tbody>
+</table>
+<p>The weighted child entropy is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mtext mathvariant="normal">children</mtext></msub><mo>=</mo><mfrac><mn>5</mn><mn>10</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><mn>5</mn><mn>10</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mn>0.722</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+H_{\text{children}}=
+\frac{5}{10}(0)+\frac{5}{10}(0.722)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mtext mathvariant="normal">children</mtext></msub><mo>=</mo><mn>0.361</mn></mrow><annotation encoding="application/x-tex">
+H_{\text{children}}=0.361
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>I</mi><mi>G</mi><mo>=</mo><mn>0.971</mn><mo>−</mo><mn>0.361</mn><mo>=</mo><mn>0.610</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{IG=0.971-0.361=0.610}
+</annotation></semantics></math></p>
+</section>
+<section id="entropy-reduction-after-splitting" class="level3">
+<h3>Entropy reduction after splitting</h3>
+
+<figure class="dt-chart"><svg viewBox="0 0 600 103" role="img" aria-label="Entropy falls from 0.971 to 0.361 bits">
+<text x="10" y="34">Parent</text><rect class="dt-fill-blue" x="125" y="16" width="388.38" height="23"/><text x="523" y="34">0.971</text>
+<text x="10" y="73">Children</text><rect class="dt-fill-orange" x="125" y="55" width="144.39" height="23"/><text x="280" y="73">0.361</text>
+<text x="125" y="99">Entropy (bits) · bars use a common zero baseline</text></svg></figure>
+<p>The split removes approximately 62.8% of the original entropy.</p>
+</section>
+</section>
+<section id="interactive-information-gain-calculator" class="level2">
+<h2>10. Interactive information gain calculator</h2>
+<div class="dt-panel" role="group" aria-label="Information gain calculator"><div class="dt-controls"><fieldset><legend>Left child</legend><label for="dt-left-positive">Positive samples <span id="dt-left-positive-value">5</span></label><input id="dt-left-positive" type="range" min="0" max="20" value="5" step="1"><label for="dt-left-negative">Negative samples <span id="dt-left-negative-value">0</span></label><input id="dt-left-negative" type="range" min="0" max="20" value="0" step="1"></fieldset><fieldset><legend>Right child</legend><label for="dt-right-positive">Positive samples <span id="dt-right-positive-value">1</span></label><input id="dt-right-positive" type="range" min="0" max="20" value="1" step="1"><label for="dt-right-negative">Negative samples <span id="dt-right-negative-value">4</span></label><input id="dt-right-negative" type="range" min="0" max="20" value="4" step="1"></fieldset></div><output id="dt-gain-result" class="dt-result" aria-live="polite">Parent entropy 0.971 bits · Weighted child entropy 0.361 bits · Information gain 0.610 bits</output><button id="dt-reset" type="button">Reset example</button></div>
+</section>
+<section id="gini-impurity-vs.-entropy" class="level2">
+<h2>11. Gini impurity vs. entropy</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Gini</th>
+<th>Entropy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mathematical expression</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo>∑</mo><msubsup><mi>p</mi><mi>k</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">1-\sum p_k^2</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo>∑</mo><msub><mi>p</mi><mi>k</mi></msub><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><msub><mi>p</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">-\sum p_k\log_2p_k</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Minimum</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Binary maximum</td>
+<td>0.5</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Multiclass maximum</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><mi>K</mi></mrow><annotation encoding="application/x-tex">1-1/K</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mi>K</mi></mrow><annotation encoding="application/x-tex">\log_2K</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Logarithm required</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Computational cost</td>
+<td>Generally lower</td>
+<td>Generally higher</td>
+</tr>
+<tr>
+<td>CART classification</td>
+<td>Common</td>
+<td>Also supported by implementations</td>
+</tr>
+<tr>
+<td>ID3</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>In practice, both criteria frequently produce similar classification performance.</p>
+</section>
+<section id="regression-trees" class="level2">
+<h2>12. Regression trees</h2>
+<p>Regression trees predict continuous values instead of discrete classes.</p>
+<p>For a leaf node containing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>m</mi></msub><annotation encoding="application/x-tex">N_m</annotation></semantics></math> samples, under squared-error loss the prediction is the mean target value:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>m</mi></msub><mo>=</mo><mfrac><mn>1</mn><msub><mi>N</mi><mi>m</mi></msub></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>N</mi><mi>m</mi></msub></munderover><msub><mi>y</mi><mi>i</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\hat y_m=\frac{1}{N_m}\sum_{i=1}^{N_m}y_i
+}
+</annotation></semantics></math></p>
+<p>The mean squared error within a node is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>S</mi><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+MSE(D)=\frac{1}{N}\sum_{i=1}^{N}(y_i-\bar y)^2
+</annotation></semantics></math></p>
+<p>The optimal split minimizes:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><msub><mi>N</mi><mi>L</mi></msub><mi>N</mi></mfrac><mi>M</mi><mi>S</mi><mi>E</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>D</mi><mi>L</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><msub><mi>N</mi><mi>R</mi></msub><mi>N</mi></mfrac><mi>M</mi><mi>S</mi><mi>E</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>D</mi><mi>R</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+J(j,t)=
+\frac{N_L}{N}MSE(D_L)+
+\frac{N_R}{N}MSE(D_R)
+}
+</annotation></semantics></math></p>
+<section id="numerical-example-2" class="level3">
+<h3>Numerical example</h3>
+<p>Suppose we want to predict house prices based on area.</p>
+<table>
+<thead>
+<tr>
+<th>Area (m²)</th>
+<th>Price (€1,000)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>50</td>
+<td>100</td>
+</tr>
+<tr>
+<td>60</td>
+<td>120</td>
+</tr>
+<tr>
+<td>70</td>
+<td>140</td>
+</tr>
+<tr>
+<td>100</td>
+<td>200</td>
+</tr>
+<tr>
+<td>110</td>
+<td>220</td>
+</tr>
+<tr>
+<td>120</td>
+<td>240</td>
+</tr>
+</tbody>
+</table>
+<p>Using a splitting threshold of 85 m²:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>L</mi></msub><mo>=</mo><mfrac><mrow><mn>100</mn><mo>+</mo><mn>120</mn><mo>+</mo><mn>140</mn></mrow><mn>3</mn></mfrac><mo>=</mo><mn>120</mn></mrow><annotation encoding="application/x-tex">
+\hat y_L=\frac{100+120+140}{3}=120
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>R</mi></msub><mo>=</mo><mfrac><mrow><mn>200</mn><mo>+</mo><mn>220</mn><mo>+</mo><mn>240</mn></mrow><mn>3</mn></mfrac><mo>=</mo><mn>220</mn></mrow><annotation encoding="application/x-tex">
+\hat y_R=\frac{200+220+240}{3}=220
+</annotation></semantics></math></p>
+<p>The resulting model is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>120</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>x</mi><mo>≤</mo><mn>85</mn></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>220</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>x</mi><mo>&gt;</mo><mn>85</mn></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+f(x)=
+\begin{cases}
+120,&amp;x\leq85\\
+220,&amp;x&gt;85
+\end{cases}
+</annotation></semantics></math></p>
+</section>
+<section id="regression-tree-prediction" class="level3">
+<h3>Regression tree prediction</h3>
+<figure class="dt-chart"><svg id="dt-regression-chart" viewBox="0 0 600 270" role="img" aria-label="Six house prices and two constant predictions with a split at 85 square meters"></svg><figcaption><span class="dt-key-orange">Training samples</span> · <span class="dt-key-blue">Prediction</span>. The filled endpoint at 85 m² belongs to the lower-price leaf.</figcaption></figure>
+<p>Unlike linear regression, standard regression trees produce piecewise constant predictions.</p>
+</section>
+</section>
+<section id="decision-boundaries" class="level2">
+<h2>13. Decision boundaries</h2>
+<p>Decision trees recursively partition the feature space into rectangular regions using axis-aligned splits.</p>
+<p>Two recursive splits create a nonlinear classification boundary.</p>
+
+<figure class="dt-chart"><svg viewBox="0 0 600 320" role="img" aria-label="Class A to the left of x1 equals five and below x2 equals four. Class B is in the upper right.">
+<rect x="65" y="20" width="480" height="240" class="dt-area-blue"/>
+<rect x="305" y="20" width="240" height="120" class="dt-area-orange"/>
+<path d="M65 20V260H545 M305 20V260 M305 140H545" class="dt-boundary"/>
+<text x="155" y="132">Class A</text><text x="404" y="210">Class A</text><text x="404" y="84">Class B</text>
+<text x="305" y="281" text-anchor="middle">5</text><text x="55" y="145" text-anchor="end">4</text>
+<text x="305" y="306" text-anchor="middle">Feature x₁</text><text x="5" y="13">Feature x₂</text>
+</svg></figure>
+<p>The first split uses feature <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math> at threshold 5. The second uses feature <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math> at threshold 4.</p>
+<p>The classification rule becomes:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mi>A</mi><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>x</mi><mn>1</mn></msub><mo>≤</mo><mn>5</mn></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mi>A</mi><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>x</mi><mn>1</mn></msub><mo>&gt;</mo><mn>5</mn><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>x</mi><mn>2</mn></msub><mo>≤</mo><mn>4</mn></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mi>B</mi><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>x</mi><mn>1</mn></msub><mo>&gt;</mo><mn>5</mn><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>x</mi><mn>2</mn></msub><mo>&gt;</mo><mn>4</mn></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+f(x)=
+\begin{cases}
+A,&amp;x_1\leq5\\
+A,&amp;x_1&gt;5,\ x_2\leq4\\
+B,&amp;x_1&gt;5,\ x_2&gt;4
+\end{cases}
+</annotation></semantics></math></p>
+<p>This ability to capture nonlinear relationships is one of the main advantages of decision trees.</p>
+</section>
+<section id="interactive-decision-tree-prediction" class="level2">
+<h2>14. Interactive decision tree prediction</h2>
+<section id="explore-a-decision-tree" class="level3">
+<h3>Explore a decision tree</h3>
+<div class="dt-panel" role="group" aria-label="Decision path explorer"><div class="dt-controls"><div><label for="dt-income">Monthly income <span id="dt-income-value">2600</span></label><input id="dt-income" type="range" min="500" max="5000" value="2600" step="100"></div><div><label for="dt-age">Age <span id="dt-age-value">32</span></label><input id="dt-age" type="range" min="18" max="70" value="32" step="1"></div><div><label for="dt-savings">Savings <span id="dt-savings-value">3500</span></label><input id="dt-savings" type="range" min="0" max="10000" value="3500" step="500"></div></div><output id="dt-loan-result" class="dt-result" aria-live="polite"></output><figure class="dt-chart"><svg id="dt-loan-chart" viewBox="0 0 600 310" role="img" aria-label="Loan decision tree with the current path highlighted"></svg><figcaption>The outlined nodes and colored branches show the selected path.</figcaption></figure></div>
+<p>This is a simplified educational example, not a validated or recommended lending model.</p>
+</section>
+</section>
+<section id="tree-depth-and-model-complexity" class="level2">
+<h2>15. Tree depth and model complexity</h2>
+<p>Tree depth determines how many successive decisions the model can make.</p>
+<p>A shallow tree may fail to capture important relationships, while a very deep tree may memorize training samples, including noise.</p>
+<div class="dt-panel" role="group" aria-label="Tree depth"><label for="dt-depth">Maximum depth</label> <select id="dt-depth"><option value="1">Depth 1</option><option value="3">Depth 3</option><option value="6">Depth 6</option></select><output id="dt-depth-result" class="dt-result" aria-live="polite"></output><svg id="dt-depth-chart" viewBox="0 0 620 235" role="img" aria-label="Complete binary tree of the selected depth"></svg></div>
+<p>Conceptual visualization, not the output of a fitted model.</p>
+</section>
+<section id="biasvariance-trade-off" class="level2">
+<h2>16. Bias–variance trade-off</h2>
+<p>Decision trees demonstrate the bias–variance trade-off particularly clearly.</p>
+<p>For squared-error regression:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>−</mo><mover><mi>f</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msup><mrow><mi mathvariant="normal">Bias</mi><mo>&#8289;</mo></mrow><mn>2</mn></msup><mo>+</mo><mrow><mi mathvariant="normal">Variance</mi><mo>&#8289;</mo></mrow><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+\mathbb E[(y-\hat f(x))^2]
+=
+\operatorname{Bias}^2+
+\operatorname{Variance}+\sigma^2
+</annotation></semantics></math></p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Shallow tree</th>
+<th>Deep tree</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bias</td>
+<td>High</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>Variance</td>
+<td>Low</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Training error</td>
+<td>Higher</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td>Model complexity</td>
+<td>Low</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Main risk</td>
+<td>Underfitting</td>
+<td>Overfitting</td>
+</tr>
+<tr>
+<td>Interpretability</td>
+<td>High</td>
+<td>Lower</td>
+</tr>
+</tbody>
+</table>
+<section id="tree-depth-vs.-prediction-error" class="level3">
+<h3>Tree depth vs. prediction error</h3>
+<figure class="dt-chart"><svg id="dt-error-chart" viewBox="0 0 600 270" role="img" aria-label="Training error decreases with depth while validation error is lowest at depth five"></svg><figcaption><span class="dt-key-blue">Training error</span> · <span class="dt-key-orange">Validation error</span>. Validation reaches 14% at depth 5.</figcaption></figure>
+<p>Illustrative values: validation error is minimized at depth 5, while training error continues decreasing.</p>
+<p>The optimal tree depth should be selected using validation data or cross-validation rather than training accuracy alone.</p>
+</section>
+</section>
+<section id="pruning-and-regularization" class="level2">
+<h2>17. Pruning and regularization</h2>
+<p>Pruning reduces tree complexity by removing unnecessary branches.</p>
+<p>There are two main approaches.</p>
+<p>A complex subtree is replaced by a single leaf, reducing model complexity.</p>
+<div class="dt-controls"><figure class="dt-chart"><svg id="dt-prune-before" viewBox="0 0 300 150" role="img" aria-label="Full binary tree with eight leaves"></svg><figcaption>Before pruning · 8 leaves</figcaption></figure><figure class="dt-chart"><svg id="dt-prune-after" viewBox="0 0 300 150" role="img" aria-label="The left branch is collapsed to a single leaf"></svg><figcaption>After pruning · 5 leaves</figcaption></figure></div>
+<section id="pre-pruning" class="level3">
+<h3>Pre-pruning</h3>
+<p>Pre-pruning restricts the growth of a tree during training.</p>
+<p>Common parameters include <code>max_depth</code>, <code>min_samples_split</code>, <code>min_samples_leaf</code>, <code>max_leaf_nodes</code> and <code>min_impurity_decrease</code>.</p>
+</section>
+<section id="post-pruning" class="level3">
+<h3>Post-pruning</h3>
+<p>Post-pruning removes branches from an already trained tree.</p>
+<p>Cost-complexity pruning minimizes:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>R</mi><mi>α</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>α</mi><mo stretchy="false" form="prefix">|</mo><mi>T</mi><mo stretchy="false" form="prefix">|</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{R_\alpha(T)=R(T)+\alpha|T|}
+</annotation></semantics></math></p>
+<p>where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">R(T)</annotation></semantics></math>: empirical tree loss or impurity.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>T</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|T|</annotation></semantics></math>: number of terminal leaf nodes.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>: regularization strength.</li>
+</ul>
+<p>When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\alpha=0</annotation></semantics></math>, there is no explicit complexity penalty. Increasing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> encourages smaller trees.</p>
+<p>This is conceptually similar to regularization in other machine learning algorithms.</p>
+</section>
+</section>
+<section id="feature-importance" class="level2">
+<h2>18. Feature importance</h2>
+<p>Decision trees can estimate feature importance based on the impurity reduction contributed by each feature.</p>
+<p>For node <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>I</mi><mi>m</mi></msub><mo>=</mo><msub><mi>I</mi><mi>m</mi></msub><mo>−</mo><mfrac><msub><mi>N</mi><mi>L</mi></msub><msub><mi>N</mi><mi>m</mi></msub></mfrac><msub><mi>I</mi><mi>L</mi></msub><mo>−</mo><mfrac><msub><mi>N</mi><mi>R</mi></msub><msub><mi>N</mi><mi>m</mi></msub></mfrac><msub><mi>I</mi><mi>R</mi></msub></mrow><annotation encoding="application/x-tex">
+\Delta I_m=
+I_m-\frac{N_L}{N_m}I_L-
+\frac{N_R}{N_m}I_R
+</annotation></semantics></math></p>
+<p>The unnormalized importance of feature <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><msub><mi>I</mi><mi>j</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>m</mi><mo>:</mo><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>j</mi></mrow></munder><mfrac><msub><mi>N</mi><mi>m</mi></msub><mi>N</mi></mfrac><mi mathvariant="normal">Δ</mi><msub><mi>I</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">
+FI_j=
+\sum_{m:v(m)=j}
+\frac{N_m}{N}\Delta I_m
+</annotation></semantics></math></p>
+<p>The normalized importance is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>F</mi><msubsup><mi>I</mi><mi>j</mi><mrow><mi>n</mi><mi>o</mi><mi>r</mi><mi>m</mi></mrow></msubsup><mo>=</mo><mfrac><mrow><mi>F</mi><msub><mi>I</mi><mi>j</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>k</mi></munder><mi>F</mi><msub><mi>I</mi><mi>k</mi></msub></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+FI_j^{norm}=\frac{FI_j}{\sum_k FI_k}
+}
+</annotation></semantics></math></p>
+<section id="example-feature-importance" class="level3">
+<h3>Example feature importance</h3>
+<figure class="dt-chart"><svg viewBox="0 0 600 120" role="img" aria-label="Illustrative relative importance of income, savings and age"><text x="15" y="27">Income</text><rect class="dt-fill-blue" x="130" y="10" width="198.00000000000003" height="22"/><text x="340.0" y="27">55%</text><text x="15" y="62">Savings</text><rect class="dt-fill-blue" x="130" y="45" width="108.0" height="22"/><text x="250.0" y="62">30%</text><text x="15" y="97">Age</text><rect class="dt-fill-blue" x="130" y="80" width="54.0" height="22"/><text x="196.0" y="97">15%</text></svg></figure>
+<p>Illustrative normalized impurity-based feature importance.</p>
+<p>Impurity-based importance can favor features with many possible splitting points. Permutation importance on held-out data is often a useful complementary technique. Feature importance also does not establish causality.</p>
+</section>
+</section>
+<section id="major-decision-tree-algorithms" class="level2">
+<h2>19. Major decision tree algorithms</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Splitting criterion</th>
+<th>Main characteristics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ID3</td>
+<td>Information gain</td>
+<td>Primarily categorical classification</td>
+</tr>
+<tr>
+<td>C4.5</td>
+<td>Gain ratio</td>
+<td>Continuous features and pruning</td>
+</tr>
+<tr>
+<td>C5.0</td>
+<td>Gain ratio-based</td>
+<td>Improvements over C4.5, including boosting support</td>
+</tr>
+<tr>
+<td>CART</td>
+<td>Gini or squared error, commonly</td>
+<td>Binary classification and regression trees</td>
+</tr>
+<tr>
+<td>CHAID</td>
+<td>Chi-square test</td>
+<td>Multiway statistical splits</td>
+</tr>
+</tbody>
+</table>
+<p><strong>CART</strong> stands for Classification and Regression Trees and is the basis of many modern tree-based machine learning implementations.</p>
+</section>
+<section id="decision-trees-and-ensemble-learning" class="level2">
+<h2>20. Decision trees and ensemble learning</h2>
+<p>Individual decision trees are also fundamental building blocks for more powerful ensemble algorithms.</p>
+<section id="decision-tree-algorithm-family" class="level3">
+<h3>Decision tree algorithm family</h3>
+
+<figure class="dt-chart"><svg viewBox="0 0 600 206" role="img" aria-label="Random Forest fits trees in parallel and aggregates. Gradient Boosting fits successive trees to improve the current prediction.">
+<defs><marker id="dt-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" class="dt-fill-blue"/></marker></defs>
+<text x="14" y="19">Random Forest</text>
+<path d="M101 70L216 41 M101 70H216 M101 70L216 101 M302 41L430 70 M302 70H430 M302 101L430 70" class="dt-arrow"/>
+<text x="14" y="75">Resample</text><text x="230" y="46">Tree 1</text><text x="230" y="75">Tree 2</text><text x="230" y="106">Tree 3</text><text x="445" y="75">Aggregate</text>
+<text x="14" y="151">Gradient Boosting</text>
+<path d="M114 180H144 M237 180H278 M370 180H411" class="dt-arrow"/>
+<text x="14" y="185">Initialize F₀</text><text x="157" y="185">Add tree 1</text><text x="291" y="185">Add tree 2</text><text x="424" y="185">Final prediction</text>
+</svg></figure>
+</section>
+<section id="random-forest" class="level3">
+<h3>Random Forest</h3>
+<p>Random Forest trains multiple randomized decision trees, typically using bootstrap samples and random feature subsets at each split.</p>
+<p>For regression:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mi>f</mi><mi>m</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\hat y=\frac{1}{M}\sum_{m=1}^{M}f_m(x)
+</annotation></semantics></math></p>
+<p>For classification, predictions can be combined using voting or averaged class probabilities.</p>
+<p>Random Forest primarily reduces variance.</p>
+</section>
+<section id="gradient-boosting" class="level3">
+<h3>Gradient Boosting</h3>
+<p>Gradient boosting builds trees sequentially, with each new tree attempting to improve the current model according to the loss function.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>m</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>F</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>η</mi><msub><mi>h</mi><mi>m</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+F_m(x)=F_{m-1}(x)+\eta h_m(x)
+</annotation></semantics></math></p>
+<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math> is the learning rate.</p>
+<p>Gradient boosting can reduce bias and produce highly accurate predictions on structured data.</p>
+</section>
+</section>
+<section id="computational-complexity" class="level2">
+<h2>21. Computational complexity</h2>
+<p>For a typical optimized implementation using sorted feature values:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Approximate complexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training a balanced tree</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mi>N</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(dN\log N)</annotation></semantics></math> under suitable implementation assumptions</td>
+</tr>
+<tr>
+<td>Single prediction</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(h)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Balanced tree prediction</td>
+<td>Approximately <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(\log N)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Worst-case prediction</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Model storage</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(M)</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>Where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> is the number of features, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> is the number of samples, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> is tree depth, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> is the number of nodes.</p>
+<p>Actual training complexity depends on the splitting implementation, tree balance, feature types and stopping criteria.</p>
+<p>Unlike KNN, a decision tree does not generally need to retain the entire training dataset during inference.</p>
+</section>
+<section id="python-implementation-classification" class="level2">
+<h2>22. Python implementation — classification</h2>
+<p>Using Scikit-learn:</p>
+<pre class="python"><code>from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
+from sklearn.metrics import classification_report
+
+# Load dataset
+X, y = load_iris(return_X_y=True)
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y
+)
+
+# Create decision tree
+model = DecisionTreeClassifier(
+    criterion=&quot;gini&quot;,
+    max_depth=3,
+    min_samples_leaf=2,
+    random_state=42
+)
+
+# Training
+model.fit(X_train, y_train)
+
+# Prediction
+y_pred = model.predict(X_test)
+
+# Evaluation
+print(&quot;Accuracy:&quot;, accuracy_score(y_test, y_pred))
+print(classification_report(y_test, y_pred))</code></pre>
+<section id="visualizing-the-trained-tree" class="level3">
+<h3>Visualizing the trained tree</h3>
+<pre class="python"><code>import matplotlib.pyplot as plt
+from sklearn.tree import plot_tree
+
+dataset = load_iris()
+
+plt.figure(figsize=(16, 8))
+
+plot_tree(
+    model,
+    feature_names=dataset.feature_names,
+    class_names=dataset.target_names,
+    filled=True,
+    rounded=True
+)
+
+plt.show()</code></pre>
+<p>Example of a trained Iris classification tree showing feature thresholds, impurity, sample counts and predicted classes.</p>
+
+<figure class="dt-chart"><svg viewBox="0 0 600 236" role="img" aria-label="Iris split schematic. Follow two petal measurement tests to classify a flower.">
+<path d="M300 37L125 108 M300 37L420 108 M420 108L335 194 M420 108L520 194" class="dt-boundary"/>
+<g class="dt-node"><rect x="210" y="20" width="180" height="35" rx="6"/><rect x="65" y="91" width="120" height="35" rx="6"/><rect x="330" y="91" width="180" height="35" rx="6"/><rect x="270" y="177" width="130" height="35" rx="6"/><rect x="455" y="177" width="130" height="35" rx="6"/></g>
+<g text-anchor="middle"><text x="300" y="43">Petal length ≤ 2.45 cm?</text><text x="125" y="113">Setosa</text><text x="420" y="113">Petal width ≤ 1.75 cm?</text><text x="335" y="200">Versicolor</text><text x="520" y="200">Virginica</text>
+<text x="195" y="69">Yes</text><text x="377" y="69">No</text><text x="357" y="156">Yes</text><text x="486" y="156">No</text></g>
+</svg><figcaption>Schematic of petal-based splits. Run the example above to see the fitted tree with its actual thresholds, impurity and sample counts.</figcaption></figure>
+</section>
+</section>
+<section id="python-implementation-regression" class="level2">
+<h2>23. Python implementation — regression</h2>
+<pre class="python"><code>import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.tree import DecisionTreeRegressor
+
+X = np.array([50, 60, 70, 100, 110, 120])
+X = X.reshape(-1, 1)
+
+y = np.array([100, 120, 140, 200, 220, 240])
+
+model = DecisionTreeRegressor(
+    max_depth=1,
+    criterion=&quot;squared_error&quot;,
+    random_state=42
+)
+
+model.fit(X, y)
+
+threshold = model.tree_.threshold[0]
+X_plot = np.array([[40], [130]])
+y_pred = model.predict(X_plot)
+
+plt.scatter(X, y, label=&quot;Training samples&quot;)
+plt.hlines(y_pred[0], 40, threshold, color=&quot;C1&quot;, label=&quot;Decision tree&quot;)
+plt.hlines(y_pred[-1], threshold, 130, color=&quot;C1&quot;)
+plt.scatter(threshold, y_pred[0], color=&quot;C1&quot;)
+plt.scatter(threshold, y_pred[-1], facecolors=&quot;none&quot;, edgecolors=&quot;C1&quot;)
+
+plt.xlabel(&quot;House area (m²)&quot;)
+plt.ylabel(&quot;Price (€1,000)&quot;)
+plt.legend()
+plt.show()</code></pre>
+</section>
+<section id="implementing-gini-and-information-gain-from-scratch" class="level2">
+<h2>24. Implementing Gini and information gain from scratch</h2>
+<pre class="python"><code>import numpy as np
+
+def gini(y):
+    if len(y) == 0:
+        return 0.0
+
+    _, counts = np.unique(y, return_counts=True)
+    probabilities = counts / len(y)
+
+    return 1 - np.sum(probabilities ** 2)
+
+def entropy(y):
+    if len(y) == 0:
+        return 0.0
+
+    _, counts = np.unique(y, return_counts=True)
+    probabilities = counts / len(y)
+
+    return -np.sum(
+        probabilities * np.log2(probabilities)
+    )
+
+def information_gain(parent, left, right):
+    n = len(parent)
+
+    if len(left) == 0 or len(right) == 0:
+        return 0.0
+
+    weighted_entropy = (
+        len(left) / n * entropy(left)
+        + len(right) / n * entropy(right)
+    )
+
+    return entropy(parent) - weighted_entropy
+
+parent = [1, 1, 1, 1, 1, 1, 0, 0, 0, 0]
+left = [1, 1, 1, 1, 1]
+right = [1, 0, 0, 0, 0]
+
+print(f&quot;Gini: {gini(parent):.2f}&quot;)
+print(f&quot;Entropy: {entropy(parent):.5f}&quot;)
+print(f&quot;Information gain: {information_gain(parent, left, right):.5f}&quot;)</code></pre>
+<p>Expected output:</p>
+<pre class="text"><code>Gini: 0.48
+Entropy: 0.97095
+Information gain: 0.60999</code></pre>
+</section>
+<section id="important-hyperparameters" class="level2">
+<h2>25. Hyperparameters</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Hyperparameter</th>
+<th>Description</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>criterion</code></td>
+<td>Splitting criterion</td>
+<td><code>gini</code>, <code>entropy</code></td>
+</tr>
+<tr>
+<td><code>max_depth</code></td>
+<td>Maximum tree depth</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>min_samples_split</code></td>
+<td>Minimum samples required to split a node</td>
+<td>10</td>
+</tr>
+<tr>
+<td><code>min_samples_leaf</code></td>
+<td>Minimum samples in each leaf</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>max_features</code></td>
+<td>Number of features considered per split</td>
+<td><code>sqrt</code></td>
+</tr>
+<tr>
+<td><code>max_leaf_nodes</code></td>
+<td>Maximum number of leaves</td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>min_impurity_decrease</code></td>
+<td>Minimum required impurity reduction</td>
+<td>0.001</td>
+</tr>
+<tr>
+<td><code>ccp_alpha</code></td>
+<td>Cost-complexity pruning strength</td>
+<td>0.01</td>
+</tr>
+<tr>
+<td><code>class_weight</code></td>
+<td>Class weighting for imbalanced classification</td>
+<td><code>balanced</code></td>
+</tr>
+<tr>
+<td><code>random_state</code></td>
+<td>Reproducibility control</td>
+<td>42</td>
+</tr>
+</tbody>
+</table>
+<p>These values are examples, not universally optimal settings.</p>
+<section id="hyperparameter-optimization" class="level3">
+<h3>Hyperparameter optimization</h3>
+<p>Use cross-validation on the training set to choose the tree size and minimum leaf size. Evaluate the selected model once on the held-out test set.</p>
+<pre class="python"><code>from sklearn.model_selection import GridSearchCV
+from sklearn.tree import DecisionTreeClassifier
+
+param_grid = {
+    &quot;criterion&quot;: [&quot;gini&quot;, &quot;entropy&quot;],
+    &quot;max_depth&quot;: [2, 3, 5, None],
+    &quot;min_samples_leaf&quot;: [1, 2, 5],
+    &quot;ccp_alpha&quot;: [0.0, 0.01],
+}
+search = GridSearchCV(
+    DecisionTreeClassifier(random_state=42),
+    param_grid,
+    cv=5,
+    scoring=&quot;accuracy&quot;,
+)
+search.fit(X_train, y_train)  # Iris training split from section 22
+print(search.best_params_)
+print(search.score(X_test, y_test))</code></pre>
+</section>
+</section>
+<section id="advantages-and-disadvantages" class="level2">
+<h2>26. Advantages and disadvantages</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Advantages</th>
+<th>Disadvantages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A short path can explain an individual prediction</td>
+<td>A small change to the training set can produce a different tree</td>
+</tr>
+<tr>
+<td>Captures nonlinear effects and feature interactions</td>
+<td>Deep trees can overfit</td>
+</tr>
+<tr>
+<td>Axis-aligned splits generally need no feature scaling</td>
+<td>Oblique or smooth boundaries may need many splits</td>
+</tr>
+<tr>
+<td>Handles classification and regression</td>
+<td>Standard regression leaves have constant predictions and do not extrapolate trends</td>
+</tr>
+<tr>
+<td>Fast inference when the tree is shallow</td>
+<td>Greedy splitting does not guarantee a globally optimal tree</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="when-to-use-it" class="level2">
+<h2>27. When to use a decision tree</h2>
+<span id="assumptions"></span>
+<p>Use a shallow tree as a baseline for structured data or when a sequence of feature tests is useful for explaining predictions. Compare it with a linear model when a smooth relationship or extrapolation matters. Compare with a random forest or boosting when validation performance matters more than having a single readable rule set. Keep preprocessing and model selection inside the training folds.</p>
+</section>
+<section id="decision-trees-in-digital-watermarking" class="level2">
+<h2>28. Decision trees in digital watermarking</h2>
+<p>A tree can combine measurements from a suspected watermark into a detection decision. For an image with a known watermark key, candidate features include normalized correlation with the reference pattern, agreement across image blocks and the estimated bit error rate. A tree can also route low-confidence results to human review.</p>
+<table>
+<thead>
+<tr>
+<th>Correlation</th>
+<th>Block agreement</th>
+<th>Example decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Below 0.55</td>
+<td>Any</td>
+<td>No watermark detected</td>
+</tr>
+<tr>
+<td>At least 0.55</td>
+<td>Below 0.70</td>
+<td>Review</td>
+</tr>
+<tr>
+<td>At least 0.55</td>
+<td>At least 0.70</td>
+<td>Watermark detected</td>
+</tr>
+</tbody>
+</table>
+<p>Validate thresholds on held-out originals and watermarked copies subjected to compression, resizing and cropping. Split by original image so transformed copies of the same original cannot appear on both sides of evaluation. Track false positives and false negatives separately. The thresholds above are illustrative.</p>
+<div class="dt-panel" role="group" aria-label="Watermark examples"><label for="dt-watermark">Test image</label> <select id="dt-watermark"><option value="weak">Weak match</option><option value="uncertain">Mixed evidence</option><option value="strong">Strong match</option></select><output id="dt-watermark-result" class="dt-result" aria-live="polite"></output></div>
+</section>
+<section id="decision-trees-in-llm-rag-and-graphrag-systems" class="level2">
+<h2>29. Decision trees in LLM, RAG and GraphRAG systems</h2>
+<p>Use a tree as a query router to decide what evidence to fetch before generation. Queries about one entity can go through document retrieval. Questions that ask for paths or relationships among entities can go through graph retrieval. If retrieved evidence does not meet a calibrated confidence threshold, ask for clarification or abstain.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Query</th>
+<th>Signals</th>
+<th>Route</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What is the refund policy for annual plans?</td>
+<td>One policy, high retrieval score</td>
+<td>Document RAG</td>
+</tr>
+<tr>
+<td>Which projects connect these two suppliers?</td>
+<td>Entity pair and relationship intent, high graph retrieval score</td>
+<td>GraphRAG</td>
+</tr>
+<tr>
+<td>What did they decide?</td>
+<td>Unresolved reference, low retrieval score</td>
+<td>Clarify</td>
+</tr>
+</tbody>
+</table>
+<p>For a MAX Studio workflow, use the tree output as a routing field such as <code>document_rag</code>, <code>graph_rag</code> or <code>clarify</code>. Feed each retrieval branch into the answer step with its source evidence. This illustrates the routing design independently of any particular product interface. Evaluate route accuracy and answer grounding separately.</p>
+<div class="dt-panel" role="group" aria-label="Query routing examples"><label for="dt-rag">Query</label> <select id="dt-rag"><option value="policy">Annual-plan refund policy</option><option value="suppliers">Projects linking two suppliers</option><option value="ambiguous">What did they decide?</option></select><output id="dt-rag-result" class="dt-result" aria-live="polite"></output></div>
+</section>
+<section id="interview-questions" class="level2">
+<h2>30. Interview questions</h2>
+<ol type="1">
+<li><strong>How does a tree select a split?</strong> It compares candidate feature tests by weighted child impurity and greedily chooses the best valid split.</li>
+<li><strong>How do Gini and entropy differ?</strong> Gini uses squared probabilities. Entropy uses logarithms and is measured in bits when the logarithm has base two.</li>
+<li><strong>Why do deep trees overfit?</strong> Small leaves can memorize noise. Depth limits, minimum leaf sizes and cost-complexity pruning can reduce variance.</li>
+<li><strong>How does a regression leaf predict?</strong> Under squared error it returns the mean training target in the leaf.</li>
+<li><strong>How do forests and boosting differ?</strong> Forests fit randomized trees independently and aggregate their predictions. Boosting adds trees sequentially to improve an existing prediction.</li>
+<li><strong>Does impurity-based importance identify a cause?</strong> It measures how much the fitted tree uses a feature to reduce impurity. Correlation and the number of available splits can affect it.</li>
+</ol>
+</section>
+<section id="summary" class="level2">
+<h2>31. Summary</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Concept</th>
+<th>What to remember</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Classification</td>
+<td>Estimate class proportions or predict the most frequent class in the leaf</td>
+</tr>
+<tr>
+<td>Regression</td>
+<td>Predict the leaf mean under squared-error loss</td>
+</tr>
+<tr>
+<td>Split selection</td>
+<td>Compare weighted child impurity and maximize its reduction</td>
+</tr>
+<tr>
+<td>Complexity control</td>
+<td>Validate depth and leaf size limits or tune the pruning penalty</td>
+</tr>
+<tr>
+<td>Interpretation</td>
+<td>Trace the feature tests from root to leaf</td>
+</tr>
+<tr>
+<td>Ensembles</td>
+<td>Random forests aggregate randomized trees and boosting adds trees sequentially</td>
+</tr>
+</tbody>
+</table>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="04-naive-bayes.html" rel="prev" data-pt="← Naive Bayes" data-fa="→ بیز ساده">← Naive Bayes</a>
+    <a href="06-random-forests.html" rel="next" data-pt="Florestas aleatórias →" data-fa="جنگل‌های تصادفی ←">Random forests →</a>
+  </nav></main>
+<script>
+(() => {
+  'use strict';
+  const get = id => document.getElementById('dt-' + id);
+  const write = (id, value) => { get(id).textContent = value; };
+  const n = id => get(id).valueAsNumber;
+  const fixed = number => number.toFixed(3);
+  const gini = p => 2 * p * (1 - p);
+  const entropy = p => p === 0 || p === 1 ? 0 : -p * Math.log2(p) - (1 - p) * Math.log2(1 - p);
+  const onInput = (ids, update) => {
+    ids.forEach(id => get(id).addEventListener('input', update));
+    update();
+  };
+  const svgText = (x, y, label, anchor = 'middle') =>
+    `<text x="${x}" y="${y}" text-anchor="${anchor}">${label}</text>`;
+  const line = (x1, y1, x2, y2, cls = 'dt-grid') =>
+    `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  const dot = (x, y, cls) => `<circle class="${cls}" cx="${x}" cy="${y}" r="5"/>`;
+  const poly = (points, cls) => `<polyline class="${cls}" points="${points.map(p => p.join(',')).join(' ')}"/>`;
+  function plot(id, { xTicks, yTicks, xLabel, yLabel, series }) {
+    const x = value => 70 + 480 * (value - xTicks[0]) / (xTicks.at(-1) - xTicks[0]);
+    const y = value => 210 - 180 * (value - yTicks[0]) / (yTicks.at(-1) - yTicks[0]);
+    const grid = yTicks.map(v => line(70, y(v), 550, y(v)) + svgText(61, y(v) + 4, v, 'end')).join('');
+    const ticks = xTicks.map(v => svgText(x(v), 230, v)).join('');
+    const curves = series.map(({ points, cls, dots, connect = true }) => {
+      const positions = points.map(([a, b]) => [x(a), y(b)]);
+      return (connect ? poly(positions, cls) : '') +
+        (dots ? positions.map(([a, b]) => dot(a, b, cls)).join('') : '');
+    }).join('');
+    get(id).innerHTML = grid + ticks + line(70, 30, 70, 210) +
+      svgText(310, 255, xLabel) + svgText(72, 17, yLabel, 'start') + curves +
+      '<g data-cursor=""></g>';
+    return { x, y };
+  }
+
+  const sampleCurve = fn => Array.from({ length: 101 }, (_, i) => [i, fn(i / 100)]);
+  const impurity = plot('impurity-chart', {
+    xTicks: [0, 25, 50, 75, 100], yTicks: [0, 0.25, 0.5, 0.75, 1],
+    xLabel: 'Class A (%)', yLabel: 'Impurity',
+    series: [{ points: sampleCurve(gini), cls: 'dt-blue' }, { points: sampleCurve(entropy), cls: 'dt-orange' }]
+  });
+  onInput(['proportion'], () => {
+    const percent = n('proportion');
+    const p = percent / 100;
+    write('impurity-result', `Class A ${percent}% · Class B ${100 - percent}% · Gini ${fixed(gini(p))} · Entropy ${fixed(entropy(p))} bits`);
+    get('impurity-chart').querySelector('[data-cursor]').innerHTML =
+      line(impurity.x(percent), 30, impurity.x(percent), 210, 'dt-guide') +
+      dot(impurity.x(percent), impurity.y(gini(p)), 'dt-blue') +
+      dot(impurity.x(percent), impurity.y(entropy(p)), 'dt-orange');
+  });
+
+  const countIds = ['left-positive', 'left-negative', 'right-positive', 'right-negative'];
+  function updateGain() {
+    const counts = countIds.map(n);
+    countIds.forEach((id, i) => write(id + '-value', counts[i]));
+    const [lp, ln, rp, rn] = counts;
+    const left = lp + ln;
+    const right = rp + rn;
+    const total = left + right;
+    if (!total) {
+      write('gain-result', 'Add samples to calculate parent entropy.');
+      return;
+    }
+    const parent = entropy((lp + rp) / total);
+    if (!left || !right) {
+      write('gain-result', `Parent entropy ${fixed(parent)} bits. Add samples to both children to form a valid split.`);
+      return;
+    }
+    const weighted = (left * entropy(lp / left) + right * entropy(rp / right)) / total;
+    write('gain-result', `Parent entropy ${fixed(parent)} bits · Weighted child entropy ${fixed(weighted)} bits · Information gain ${fixed(Math.max(0, parent - weighted))} bits`);
+  }
+  onInput(countIds, updateGain);
+  get('reset').addEventListener('click', () => {
+    countIds.forEach(id => { get(id).value = get(id).defaultValue; });
+    updateGain();
+  });
+
+  const loanNodes = [
+    [300, 30, 'Income ≥ €2,000?', 'income'],
+    [115, 115, 'Decline', 'income-no'],
+    [390, 115, 'Age ≥ 25?', 'age'],
+    [250, 200, 'Decline', 'age-no'],
+    [465, 200, 'Savings ≥ €3,000?', 'savings'],
+    [375, 285, 'Decline', 'savings-no'],
+    [530, 285, 'Approve', 'approve']
+  ];
+  const loanEdges = [[0, 1], [0, 2], [2, 3], [2, 4], [4, 5], [4, 6]];
+  function loanTree(id, path = []) {
+    const edges = loanEdges.map(([parent, child], index) => {
+      const [x1, y1] = loanNodes[parent];
+      const [x2, y2] = loanNodes[child];
+      return line(x1, y1, x2, y2, path.includes(parent) && path.includes(child) ? 'dt-hot' : 'dt-grid') +
+        svgText((x1 + x2) / 2, (y1 + y2) / 2 - 7, index % 2 ? 'Yes' : 'No');
+    }).join('');
+    get(id).innerHTML = edges + loanNodes.map(([x, y, label], index) => {
+      const active = path.includes(index) ? ' dt-selected' : '';
+      return `<rect class="dt-node${active}" x="${x - 65}" y="${y - 16}" width="130" height="32" rx="6"/>` +
+        svgText(x, y + 5, label);
+    }).join('');
+  }
+  loanTree('loan-intro');
+  onInput(['income', 'age', 'savings'], () => {
+    const income = n('income');
+    const age = n('age');
+    const savings = n('savings');
+    const euro = value => '€' + value.toLocaleString('en-IE');
+    write('income-value', euro(income));
+    write('age-value', age + ' years');
+    write('savings-value', euro(savings));
+    const path = [0];
+    const checks = [`Income ${income < 2000 ? '<' : '≥'} €2,000`];
+    if (income < 2000) {
+      path.push(1);
+    } else {
+      path.push(2);
+      checks.push(`Age ${age < 25 ? '<' : '≥'} 25`);
+      if (age < 25) {
+        path.push(3);
+      } else {
+        path.push(4, savings < 3000 ? 5 : 6);
+        checks.push(`Savings ${savings < 3000 ? '<' : '≥'} €3,000`);
+      }
+    }
+    const result = loanNodes[path.at(-1)][2];
+    loanTree('loan-chart', path);
+    write('loan-result', checks.concat(result).join(' → '));
+  });
+
+  function completeTree(id, depth, width = 620, top = 20, row = 33) {
+    const layers = Array.from({ length: depth + 1 }, (_, level) =>
+      Array.from({ length: 2 ** level }, (_, index) =>
+        [(index + 0.5) * width / (2 ** level), top + level * row]));
+    const edges = layers.slice(1).flatMap((layer, level) =>
+      layer.map(([x, y], i) => line(...layers[level][Math.floor(i / 2)], x, y)));
+    const nodes = layers.flatMap((layer, level) =>
+      layer.map(([x, y]) => dot(x, y, level === depth ? 'dt-orange' : 'dt-blue')));
+    get(id).innerHTML = edges.join('') + nodes.join('');
+  }
+  function updateDepth() {
+    const depth = Number(get('depth').value);
+    completeTree('depth-chart', depth);
+    write('depth-result', `Depth ${depth} · ${2 ** depth} leaves and ${2 ** (depth + 1) - 1} nodes in this complete binary tree.`);
+  }
+  get('depth').addEventListener('change', updateDepth);
+  updateDepth();
+  completeTree('prune-before', 3, 300, 20, 36);
+  // Collapse one complete subtree while preserving the other branch.
+  get('prune-after').innerHTML = [
+    line(150, 20, 75, 56), line(150, 20, 225, 56),
+    line(225, 56, 187.5, 92), line(225, 56, 262.5, 92),
+    line(187.5, 92, 169, 128), line(187.5, 92, 206, 128),
+    line(262.5, 92, 244, 128), line(262.5, 92, 281, 128),
+    ...[[150, 20], [225, 56], [187.5, 92], [262.5, 92]].map(p => dot(...p, 'dt-blue')),
+    ...[[75, 56], [169, 128], [206, 128], [244, 128], [281, 128]].map(p => dot(...p, 'dt-orange'))
+  ].join('');
+
+  const regression = plot('regression-chart', {
+    xTicks: [40, 55, 70, 85, 100, 115, 130], yTicks: [80, 120, 160, 200, 240],
+    xLabel: 'House area (m²)', yLabel: 'Price (€1,000)',
+    series: [
+      { points: [[40, 120], [85, 120]], cls: 'dt-blue' },
+      { points: [[85, 220], [130, 220]], cls: 'dt-blue' },
+      { points: [[50, 100], [60, 120], [70, 140], [100, 200], [110, 220], [120, 240]],
+        cls: 'dt-orange', dots: true, connect: false }
+    ]
+  });
+  get('regression-chart').querySelector('[data-cursor]').innerHTML =
+    dot(regression.x(85), regression.y(120), 'dt-blue') +
+    dot(regression.x(85), regression.y(220), 'dt-open');
+
+  const errors = [[35, 38], [26, 29], [18, 21], [12, 16], [8, 14], [5, 15], [3, 18], [1, 22], [0, 26]];
+  plot('error-chart', {
+    xTicks: [1, 2, 3, 4, 5, 6, 7, 8, 9], yTicks: [0, 10, 20, 30, 40],
+    xLabel: 'Maximum tree depth', yLabel: 'Error (%)',
+    series: [
+      { points: errors.map(([train], i) => [i + 1, train]), cls: 'dt-blue', dots: true },
+      { points: errors.map(([, validation], i) => [i + 1, validation]), cls: 'dt-orange', dots: true }
+    ]
+  });
+
+  function route(id, choose) {
+    const control = get(id);
+    const update = () => write(id + '-result', choose(control.value));
+    control.addEventListener('change', update);
+    update();
+  }
+  route('watermark', value => ({
+    weak: 'Correlation 0.42 → No watermark detected',
+    uncertain: 'Correlation 0.61 → Block agreement 0.60 → Review',
+    strong: 'Correlation 0.78 → Block agreement 0.82 → Watermark detected'
+  })[value]);
+  route('rag', value => ({
+    policy: 'Entity resolved → Single-topic query → High evidence score → Document RAG',
+    suppliers: 'Entities resolved → Relationship query → High evidence score → GraphRAG',
+    ambiguous: 'Unresolved reference → Clarify'
+  })[value]);
+})();
+</script>
+</body>
+</html>

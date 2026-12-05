@@ -1,0 +1,1433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Florestas aleatórias | Algoritmos clássicos de aprendizagem automática" data-fa="جنگل‌های تصادفی | الگوریتم‌های کلاسیک یادگیری ماشین">Random forests | Classical Machine Learning Algorithms</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+<style>
+    .lesson .rf-panel { margin-block: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--bg); }
+    .lesson .rf-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .75rem; }
+    .lesson .rf-panel input { display: block; width: 100%; margin-top: .35rem; accent-color: var(--accent); }
+    .lesson .rf-panel button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); padding: .35rem .65rem; border-radius: .3rem; cursor: pointer; }
+    .lesson .rf-panel button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+    .lesson .rf-buttons { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .lesson .rf-chart, .lesson .rf-panel figure { margin: 1rem 0; }
+    .lesson .rf-chart svg, .lesson .rf-panel svg { display: block; width: 100%; max-width: 42rem; height: auto; margin: auto; }
+    .lesson .rf-chart figcaption, .lesson .rf-panel figcaption { margin-top: .4rem; text-align: center; }
+    .lesson .rf-chart text, .lesson .rf-panel svg text { fill: currentColor; font: 16px system-ui, sans-serif; }
+    .lesson .rf-node, .lesson .rf-selected { fill: var(--surface); stroke: var(--line); }
+    .lesson .rf-selected { stroke: #2874cc; stroke-width: 2; }
+    .lesson .rf-blue, .lesson .rf-area-blue { fill: #2874cc; fill-opacity: .3; }
+    .lesson .rf-orange, .lesson .rf-area-orange { fill: #b85910; fill-opacity: .26; }
+    .lesson .rf-green { fill: #278767; fill-opacity: .32; }
+    .lesson .rf-line { fill: none; stroke: var(--line); stroke-width: 2; }
+    .lesson .rf-line.rf-train { stroke: #2874cc; stroke-width: 3; }
+    .lesson .rf-line.rf-oob { stroke: #b85910; stroke-width: 3; stroke-dasharray: 8 4; }
+    .lesson .rf-line.rf-test { stroke: #278767; stroke-width: 3; stroke-dasharray: 2 4; }
+    .lesson .rf-line.rf-boundary { stroke: currentColor; }
+    .lesson .rf-marker { fill: #2874cc; stroke: var(--surface); stroke-width: 2; }
+    .lesson .rf-table { overflow-x: auto; }
+    .lesson table { width: 100%; border-collapse: collapse; }
+    .lesson th, .lesson td { padding: .35rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .lesson th { text-align: left; }
+</style>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os algoritmos" data-fa="همهٔ الگوریتم‌ها">All algorithms</a> / <a href="../index.html#tree-ensembles" data-pt="Árvores e ensembles" data-fa="درخت‌ها و روش‌های گروهی">Trees and ensembles</a></p><h1 data-pt="Florestas aleatórias" data-fa="جنگل‌های تصادفی">Random forests</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+<li><a href="#introduction">1. Introduction</a></li>
+<li><a href="#random-forest-architecture">2. Random Forest architecture</a></li>
+<li><a href="#mathematical-formulation">3. Mathematical formulation</a></li>
+<li><a href="#how-random-forest-works">4. How Random Forest works</a></li>
+<li><a href="#random-forest-classification-example">5. Random Forest classification example</a></li>
+<li><a href="#random-forest-regression-example">6. Random Forest regression example</a></li>
+<li><a href="#decision-boundaries">7. Decision boundaries</a></li>
+<li><a href="#why-random-forest-reduces-variance">8. Why Random Forest reduces variance</a></li>
+<li><a href="#biasvariance-trade-off">9. Bias–variance trade-off</a></li>
+<li><a href="#out-of-bag-oob-error">10. Out-of-Bag (OOB) error</a></li>
+<li><a href="#number-of-trees-and-generalization">11. Number of trees and generalization</a></li>
+<li><a href="#feature-importance">12. Feature importance</a></li>
+<li><a href="#random-forest-hyperparameters">13. Random Forest hyperparameters</a></li>
+<li><a href="#random-forest-training-algorithm">14. Random Forest training algorithm</a></li>
+<li><a href="#computational-complexity">15. Computational complexity</a></li>
+<li><a href="#python-implementation-classification">16. Python implementation — classification</a></li>
+<li><a href="#python-implementation-regression">17. Python implementation — regression</a></li>
+<li><a href="#hyperparameter-optimization">18. Hyperparameter optimization</a></li>
+<li><a href="#advantages-and-disadvantages">19. Advantages and disadvantages</a></li>
+<li><a href="#random-forest-vs.-other-algorithms">20. Random Forest vs. other algorithms</a></li>
+<li><a href="#when-to-use-random-forest">21. When to use Random Forest</a></li>
+<li><a href="#practical-evaluation-and-common-pitfalls">22. Practical evaluation and common pitfalls</a></li>
+<li><a href="#digital-watermarking">23. Digital watermarking</a></li>
+<li><a href="#retrieval-augmented-generation-and-graphrag">24. Retrieval-augmented generation and GraphRAG</a></li>
+<li><a href="#interview-questions-and-answers">25. Interview questions and answers</a></li>
+<li><a href="#academic-references-and-documentation">26. Academic references and documentation</a></li>
+<li><a href="#youtube-lessons">27. YouTube lessons</a></li>
+<li><a href="#summary">28. Summary</a></li>
+</ol></nav>
+  <article>
+<noscript><p>Enable JavaScript to use the bootstrap, voting and variance simulators.</p></noscript>
+<section id="introduction" class="level2">
+<h2>1. Introduction</h2>
+<p><strong>Random Forest</strong> is a supervised machine learning
+algorithm that combines multiple decision trees to produce more
+accurate, stable and robust predictions than a single decision tree.</p>
+<p>It is an <strong>ensemble learning algorithm</strong> that can be
+used for both:</p>
+<ul>
+<li><strong>Classification:</strong> predicting discrete categories,
+such as spam detection, disease classification or image
+classification.</li>
+<li><strong>Regression:</strong> predicting continuous numerical values,
+such as house prices, temperature or financial measurements.</li>
+</ul>
+<p>Random Forest combines two important techniques: <strong>bootstrap
+aggregation (bagging)</strong> and <strong>random feature
+selection</strong>.</p>
+<p>The fundamental idea is that combining multiple diverse, imperfect
+models can produce a stronger model with better generalization.</p>
+</section>
+<section id="random-forest-architecture" class="level2">
+<h2>2. Random Forest architecture</h2>
+<figure class="rf-chart"><svg viewBox="0 0 640 224" role="img" aria-label="Random forest architecture"><rect x="220" y="4" width="200" height="35" rx="4" class="rf-node"/><text x="320.0" y="27" text-anchor="middle">Training data</text><polyline points="320.00,39.00 120.00,65.00" class="rf-line "/><rect x="34" y="65" width="172" height="35" rx="4" class="rf-node"/><text x="120.0" y="88" text-anchor="middle">Bootstrap sample 1</text><polyline points="120.00,100.00 120.00,119.00" class="rf-line "/><rect x="34" y="119" width="172" height="35" rx="4" class="rf-node"/><text x="120.0" y="142" text-anchor="middle">Randomized tree 1</text><polyline points="120.00,154.00 320.00,183.00" class="rf-line "/><polyline points="320.00,39.00 320.00,65.00" class="rf-line "/><rect x="234" y="65" width="172" height="35" rx="4" class="rf-node"/><text x="320.0" y="88" text-anchor="middle">Bootstrap sample 2</text><polyline points="320.00,100.00 320.00,119.00" class="rf-line "/><rect x="234" y="119" width="172" height="35" rx="4" class="rf-node"/><text x="320.0" y="142" text-anchor="middle">Randomized tree 2</text><polyline points="320.00,154.00 320.00,183.00" class="rf-line "/><polyline points="320.00,39.00 520.00,65.00" class="rf-line "/><rect x="434" y="65" width="172" height="35" rx="4" class="rf-node"/><text x="520.0" y="88" text-anchor="middle">Bootstrap sample B</text><polyline points="520.00,100.00 520.00,119.00" class="rf-line "/><rect x="434" y="119" width="172" height="35" rx="4" class="rf-node"/><text x="520.0" y="142" text-anchor="middle">Randomized tree B</text><polyline points="520.00,154.00 320.00,183.00" class="rf-line "/><rect x="180" y="183" width="280" height="35" rx="4" class="rf-node"/><text x="320.0" y="206" text-anchor="middle">Vote or average predictions</text></svg><figcaption>Each tree receives its own bootstrap sample and draws feature candidates at each split.</figcaption></figure>
+<p>Each decision tree is trained independently using randomized data and
+feature selection. Their predictions are aggregated into one final
+prediction.</p>
+<p>Unlike a single decision tree, a Random Forest does not depend on one
+particular sequence of decisions. It distributes the prediction process
+across many trees.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. Mathematical formulation</h2>
+<p>Consider a training dataset:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒟</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><msubsup><mo stretchy="false" form="postfix">}</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup></mrow><annotation encoding="application/x-tex">
+\mathcal D=\{(x_i,y_i)\}_{i=1}^{N}
+</annotation></semantics></math></p>
+<p>where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+is the number of training samples.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">x_i\in\mathbb R^d</annotation></semantics></math>
+is the input feature vector.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+is the number of features.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>
+is the target value.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+is the number of decision trees.</li>
+</ul>
+<p>The Random Forest consists of:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℱ</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>h</mi><mn>1</mn></msub><mo>,</mo><msub><mi>h</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>h</mi><mi>B</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+\mathcal F=\{h_1,h_2,\ldots,h_B\}
+</annotation></semantics></math></p>
+<p>Each decision tree
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mi>b</mi></msub><annotation encoding="application/x-tex">h_b</annotation></semantics></math>
+is trained using a randomized version of the training dataset and random
+feature selection.</p>
+<section id="classification" class="level3">
+<h3>Classification</h3>
+<p>For hard-voting classification, the final prediction is the class
+receiving the most votes:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">max</mi><mrow><mi>c</mi><mo>∈</mo><mi mathvariant="script">𝒞</mi></mrow></munder><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><mi>B</mi></munderover><mi mathvariant="double-struck">𝕀</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>h</mi><mi>b</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\hat y=\arg\max_{c\in\mathcal C}
+\sum_{b=1}^{B}\mathbb I(h_b(x)=c)
+}
+</annotation></semantics></math></p>
+<p>Here,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="double-struck">𝕀</mi><annotation encoding="application/x-tex">\mathbb I</annotation></semantics></math>
+is the indicator function and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒞</mi><annotation encoding="application/x-tex">\mathcal C</annotation></semantics></math>
+is the set of possible classes.</p>
+</section>
+<section id="regression" class="level3">
+<h3>Regression</h3>
+<p>For regression, the final prediction is the average prediction of all
+trees:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>B</mi></mfrac><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><mi>B</mi></munderover><msub><mi>h</mi><mi>b</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\hat y=\frac{1}{B}\sum_{b=1}^{B}h_b(x)
+}
+</annotation></semantics></math></p>
+<p>Averaging reduces the influence of individual trees that produce
+unusually high or low predictions.</p>
+</section>
+</section>
+<section id="how-random-forest-works" class="level2">
+<h2>4. How Random Forest works</h2>
+<section id="step-1-bootstrap-sampling" class="level3">
+<h3>Step 1: Bootstrap sampling</h3>
+<p>Bootstrapping means randomly selecting observations from the original
+training dataset <strong>with replacement</strong>.</p>
+<p>Consider the following dataset:</p>
+<div class="rf-table"><table>
+<thead>
+<tr>
+<th>Sample</th>
+<th>Age</th>
+<th>Income (€)</th>
+<th>Approved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>25</td>
+<td>25,000</td>
+<td>No</td>
+</tr>
+<tr>
+<td>B</td>
+<td>35</td>
+<td>45,000</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>C</td>
+<td>45</td>
+<td>60,000</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>D</td>
+<td>22</td>
+<td>20,000</td>
+<td>No</td>
+</tr>
+<tr>
+<td>E</td>
+<td>50</td>
+<td>80,000</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>F</td>
+<td>30</td>
+<td>35,000</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>Different trees receive different training samples. Some observations
+appear multiple times, while others are excluded.</p>
+</section>
+<section id="interactive-bootstrap-sampling" class="level3">
+<h3>Interactive bootstrap sampling</h3>
+<div id="rf-bootstrap" class="rf-panel">
+<p>
+Draw six rows with replacement for each tree. Repeated letters are
+duplicate draws.
+</p>
+<button type="button" id="rf-draw">
+Generate new bootstrap samples
+</button>
+<div class="rf-table"><table>
+<thead>
+<tr>
+<th>
+Tree
+</th>
+<th>
+Six draws
+</th>
+<th>
+Out-of-bag rows
+</th>
+</tr>
+</thead>
+<tbody id="rf-samples">
+</tbody>
+</table></div>
+<p id="rf-bootstrap-status" role="status">
+</p>
+</div>
+<p>For a dataset containing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+observations, the probability that a particular observation is not
+selected in one bootstrap dataset is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">not selected</mtext><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>N</mi></msup></mrow><annotation encoding="application/x-tex">
+P(\text{not selected})=
+\left(1-\frac{1}{N}\right)^N
+</annotation></semantics></math></p>
+<p>As
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+becomes large:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">lim</mi><mrow><mi>N</mi><mo>→</mo><mi>∞</mi></mrow></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>N</mi></msup><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>≈</mo><mn>0.368</mn></mrow><annotation encoding="application/x-tex">
+\lim_{N\to\infty}
+\left(1-\frac{1}{N}\right)^N
+=e^{-1}\approx0.368
+</annotation></semantics></math></p>
+<p>For large datasets, the expected proportions are <strong>63.2% unique
+in-bag</strong> and <strong>36.8% out-of-bag</strong>. With six rows,
+the expected out-of-bag fraction is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mi>/</mi><mn>6</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>6</mn></msup><mo>≈</mo><mn>33.5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">(5/6)^6\approx33.5\%</annotation></semantics></math>.</p>
+<p>The remaining observations can be used to evaluate the corresponding
+tree.</p>
+</section>
+<section id="step-2-random-feature-selection" class="level3">
+<h3>Step 2: Random feature selection</h3>
+<p>Suppose the dataset contains six features:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><msub><mi>x</mi><mn>3</mn></msub><mo>,</mo><msub><mi>x</mi><mn>4</mn></msub><mo>,</mo><msub><mi>x</mi><mn>5</mn></msub><mo>,</mo><msub><mi>x</mi><mn>6</mn></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+X=\{x_1,x_2,x_3,x_4,x_5,x_6\}
+</annotation></semantics></math></p>
+<p>A conventional decision tree generally considers all available
+features when determining the best split.</p>
+<p>A Random Forest typically considers only a randomly selected subset
+at each node.</p>
+</section>
+<section id="decision-tree-vs.-random-forest-feature-selection"
+class="level3">
+<h3>Decision Tree vs. Random Forest feature selection</h3>
+<figure class="rf-chart"><svg viewBox="0 0 640 123" role="img" aria-label="Feature subsets at two different nodes"><text x="132" y="28" text-anchor="end">Single tree</text><rect x="144" y="8" width="65" height="29" rx="4" class="rf-selected"/><text x="176" y="28" text-anchor="middle">x1</text><rect x="220" y="8" width="65" height="29" rx="4" class="rf-selected"/><text x="252" y="28" text-anchor="middle">x2</text><rect x="296" y="8" width="65" height="29" rx="4" class="rf-selected"/><text x="328" y="28" text-anchor="middle">x3</text><rect x="372" y="8" width="65" height="29" rx="4" class="rf-selected"/><text x="404" y="28" text-anchor="middle">x4</text><rect x="448" y="8" width="65" height="29" rx="4" class="rf-selected"/><text x="480" y="28" text-anchor="middle">x5</text><rect x="524" y="8" width="65" height="29" rx="4" class="rf-selected"/><text x="556" y="28" text-anchor="middle">x6</text><text x="132" y="66" text-anchor="end">Forest node A</text><rect x="144" y="46" width="65" height="29" rx="4" class="rf-node"/><text x="176" y="66" text-anchor="middle">x1</text><rect x="220" y="46" width="65" height="29" rx="4" class="rf-selected"/><text x="252" y="66" text-anchor="middle">x2</text><rect x="296" y="46" width="65" height="29" rx="4" class="rf-node"/><text x="328" y="66" text-anchor="middle">x3</text><rect x="372" y="46" width="65" height="29" rx="4" class="rf-node"/><text x="404" y="66" text-anchor="middle">x4</text><rect x="448" y="46" width="65" height="29" rx="4" class="rf-selected"/><text x="480" y="66" text-anchor="middle">x5</text><rect x="524" y="46" width="65" height="29" rx="4" class="rf-node"/><text x="556" y="66" text-anchor="middle">x6</text><text x="132" y="104" text-anchor="end">Forest node B</text><rect x="144" y="84" width="65" height="29" rx="4" class="rf-selected"/><text x="176" y="104" text-anchor="middle">x1</text><rect x="220" y="84" width="65" height="29" rx="4" class="rf-node"/><text x="252" y="104" text-anchor="middle">x2</text><rect x="296" y="84" width="65" height="29" rx="4" class="rf-node"/><text x="328" y="104" text-anchor="middle">x3</text><rect x="372" y="84" width="65" height="29" rx="4" class="rf-selected"/><text x="404" y="104" text-anchor="middle">x4</text><rect x="448" y="84" width="65" height="29" rx="4" class="rf-node"/><text x="480" y="104" text-anchor="middle">x5</text><rect x="524" y="84" width="65" height="29" rx="4" class="rf-node"/><text x="556" y="104" text-anchor="middle">x6</text></svg><figcaption>Blue outlines indicate candidate features. A new subset is sampled at each node.</figcaption></figure>
+<p>A fresh feature subset is sampled at each node.</p>
+<p>If the dataset contains
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+features, a common classification setting is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><msqrt><mi>d</mi></msqrt><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">
+m=\lfloor\sqrt d\rfloor
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+represents the number of candidate features.</p>
+<p>For example, if the dataset contains 100 features:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><msqrt><mn>100</mn></msqrt><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">
+m=\sqrt{100}=10
+</annotation></semantics></math></p>
+<p>Only 10 randomly selected features are considered at each split.</p>
+<p>This process reduces the correlation between trees, particularly when
+a few features dominate the prediction process.</p>
+</section>
+<section id="step-3-construct-decision-trees" class="level3">
+<h3>Step 3: Construct decision trees</h3>
+<p>Each tree recursively divides its bootstrap dataset into smaller
+regions using an impurity or error criterion.</p>
+<p>For classification, common criteria include Gini impurity and
+entropy.</p>
+<p><strong>Gini impurity:</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msubsup><mi>p</mi><mi>k</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">
+G(S)=1-\sum_{k=1}^{K}p_k^2
+</annotation></semantics></math></p>
+<p><strong>Entropy:</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>p</mi><mi>k</mi></msub><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><msub><mi>p</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">
+H(S)=-\sum_{k=1}^{K}p_k\log_2p_k
+</annotation></semantics></math></p>
+<p><strong>Information gain:</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>G</mi><mo>=</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>J</mi></munderover><mfrac><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>S</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><mrow><mo stretchy="false" form="prefix">|</mo><mi>S</mi><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><mi>H</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>S</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+IG=H(S)-
+\sum_{j=1}^{J}\frac{|S_j|}{|S|}H(S_j)
+</annotation></semantics></math></p>
+<p>For regression, a common criterion is squared error:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>S</mi><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false" form="prefix">|</mo><mi>S</mi><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>S</mi></mrow></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>S</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+MSE(S)=\frac{1}{|S|}
+\sum_{i\in S}(y_i-\bar y_S)^2
+</annotation></semantics></math></p>
+<p>The algorithm selects the feature and threshold that provide the
+greatest weighted impurity reduction among the candidate features.</p>
+</section>
+<section id="step-4-repeat-the-training-process" class="level3">
+<h3>Step 4: Repeat the training process</h3>
+<p>The algorithm repeats these operations until the required number of
+trees has been constructed.</p>
+<p>A forest may contain 100, 200, 500 or even thousands of decision
+trees.</p>
+<p>Because trees do not need to be trained sequentially, their training
+can be parallelized across multiple CPU cores.</p>
+</section>
+<section id="step-5-aggregate-predictions" class="level3">
+<h3>Step 5: Aggregate predictions</h3>
+<p>During inference, the same input is passed to every trained tree.
+Their predictions are combined through voting or averaging.</p>
+</section>
+</section>
+<section id="random-forest-classification-example" class="level2">
+<h2>5. Random Forest classification example</h2>
+<p>Imagine a Random Forest containing 10 trees for a binary
+classification problem.</p>
+<section id="interactive-majority-voting" class="level3">
+<h3>Interactive majority voting</h3>
+<div id="rf-voting" class="rf-panel">
+<p>
+Toggle any tree’s vote between Yes and No.
+</p>
+<div id="rf-votes" class="rf-buttons">
+
+</div>
+<p id="rf-vote-result" role="status">
+</p>
+<button type="button" id="rf-reset">
+Reset example
+</button>
+</div>
+<p>In the original example:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">vote</mtext></msub><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">Yes</mtext><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>7</mn><mn>10</mn></mfrac><mo>=</mo><mn>0.7</mn></mrow><annotation encoding="application/x-tex">
+P_{\text{vote}}(\text{Yes})=\frac{7}{10}=0.7
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">vote</mtext></msub><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">No</mtext><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>3</mn><mn>10</mn></mfrac><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">
+P_{\text{vote}}(\text{No})=\frac{3}{10}=0.3
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mtext mathvariant="normal">Yes</mtext></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\hat y=\text{Yes}}
+</annotation></semantics></math></p>
+</section>
+<section id="hard-voting-vs.-soft-voting" class="level3">
+<h3>Hard voting vs. soft voting</h3>
+<p>Hard voting uses the predicted class from each tree. Soft voting
+averages the class probabilities estimated by each tree.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>P</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>=</mo><mi>c</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>B</mi></mfrac><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><mi>B</mi></munderover><msub><mi>P</mi><mi>b</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>=</mo><mi>c</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\hat P(y=c\mid x)=
+\frac{1}{B}\sum_{b=1}^{B}P_b(y=c\mid x)
+</annotation></semantics></math></p>
+<p>Scikit-learn uses probability averaging for its Random Forest
+classifier rather than strictly counting class votes.</p>
+<p>Neither the vote share nor the averaged probability is necessarily a
+calibrated measure of confidence.</p>
+</section>
+</section>
+<section id="random-forest-regression-example" class="level2">
+<h2>6. Random Forest regression example</h2>
+<p>Suppose five decision trees predict the price of a house.</p>
+<section id="individual-tree-predictions" class="level3">
+<h3>Individual tree predictions</h3>
+<figure class="rf-chart"><svg viewBox="0 0 640 165" role="img" aria-label="Five house-price predictions"><text x="144" y="27" text-anchor="end">Tree 1</text><rect x="157" y="10" width="282.85714285714283" height="22" rx="4" class="rf-blue"/><text x="447.85714285714283" y="27" text-anchor="start">240,000 €</text><text x="144" y="58" text-anchor="end">Tree 2</text><rect x="157" y="41" width="306.42857142857144" height="22" rx="4" class="rf-blue"/><text x="471.42857142857144" y="58" text-anchor="start">260,000 €</text><text x="144" y="89" text-anchor="end">Tree 3</text><rect x="157" y="72" width="294.64285714285717" height="22" rx="4" class="rf-blue"/><text x="459.64285714285717" y="89" text-anchor="start">250,000 €</text><text x="144" y="120" text-anchor="end">Tree 4</text><rect x="157" y="103" width="318.2142857142857" height="22" rx="4" class="rf-blue"/><text x="483.2142857142857" y="120" text-anchor="start">270,000 €</text><text x="144" y="151" text-anchor="end">Tree 5</text><rect x="157" y="134" width="271.07142857142856" height="22" rx="4" class="rf-blue"/><text x="436.07142857142856" y="151" text-anchor="start">230,000 €</text></svg><figcaption>The five predictions average €250,000.</figcaption></figure>
+<p>The final prediction is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><mn>240000</mn><mo>+</mo><mn>260000</mn><mo>+</mo><mn>250000</mn><mo>+</mo><mn>270000</mn><mo>+</mo><mn>230000</mn></mrow><mn>5</mn></mfrac></mrow><annotation encoding="application/x-tex">
+\hat y=\frac{240000+260000+250000+
+270000+230000}{5}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>250000</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\hat y=250000}
+</annotation></semantics></math></p>
+<p>Unlike linear regression, Random Forest regression can naturally
+model nonlinear relationships and complex feature interactions.</p>
+<p>However, standard regression forests generally cannot extrapolate
+beyond the range of their training targets.</p>
+</section>
+</section>
+<section id="decision-boundaries" class="level2">
+<h2>7. Decision boundaries</h2>
+<p>A single decision tree may produce an excessively complex decision
+boundary that fits noise in the training dataset.</p>
+<p>A Random Forest averages the decisions of multiple trees, which can
+create more stable classification regions.</p>
+<figure class="rf-chart"><svg viewBox="0 0 640 193" role="img" aria-label="Two illustrative two-feature decision boundaries"><text x="161" y="20" text-anchor="middle">Single tree</text><rect x="22" y="32" width="278" height="153" rx="4" class="rf-area-orange"/><polygon points="22,145 54,145 54,95 91,95 91,131 127,131 127,52 180,52 180,101 224,101 224,66 300,66 300,185 22,185" class="rf-area-blue"/><polyline points="22.00,145.00 54.00,145.00 54.00,95.00 91.00,95.00 91.00,131.00 127.00,131.00 127.00,52.00 180.00,52.00 180.00,101.00 224.00,101.00 224.00,66.00 300.00,66.00" class="rf-line rf-boundary"/><text x="479" y="20" text-anchor="middle">Random forest</text><rect x="340" y="32" width="278" height="153" rx="4" class="rf-area-orange"/><polygon points="340,138 391,138 391,119 443,119 443,97 491,97 491,80 550,80 550,63 618,63 618,185 340,185" class="rf-area-blue"/><polyline points="340.00,138.00 391.00,138.00 391.00,119.00 443.00,119.00 443.00,97.00 491.00,97.00 491.00,80.00 550.00,80.00 550.00,63.00 618.00,63.00" class="rf-line rf-boundary"/></svg><figcaption>The two shaded regions represent the predicted classes. Both boundaries use axis-aligned splits.</figcaption></figure>
+<p>These are illustrative decision boundaries, not results from an
+actual training experiment. Random Forest boundaries remain nonlinear
+and can still be highly complex.</p>
+</section>
+<section id="why-random-forest-reduces-variance" class="level2">
+<h2>8. Why Random Forest reduces variance</h2>
+<p>Decision trees are typically high-variance estimators. A small change
+in the training dataset can significantly change the structure of a
+tree.</p>
+<p>Consider
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+tree predictions with equal variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math>
+and pairwise correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>.</p>
+<p>The variance of their average is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>h</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>ρ</mi><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow><mi>B</mi></mfrac><msup><mi>σ</mi><mn>2</mn></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\operatorname{Var}(\bar h)=
+\rho\sigma^2+
+\frac{1-\rho}{B}\sigma^2
+}
+</annotation></semantics></math></p>
+<section id="case-1-independent-trees" class="level3">
+<h3>Case 1: Independent trees</h3>
+<p>If the trees are uncorrelated:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+\rho=0
+</annotation></semantics></math></p>
+<p>then:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>h</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><msup><mi>σ</mi><mn>2</mn></msup><mi>B</mi></mfrac></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(\bar h)=\frac{\sigma^2}{B}
+</annotation></semantics></math></p>
+<p>Increasing the number of trees reduces variance.</p>
+</section>
+<section id="case-2-perfectly-correlated-trees" class="level3">
+<h3>Case 2: Perfectly correlated trees</h3>
+<p>If:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+\rho=1
+</annotation></semantics></math></p>
+<p>then:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>h</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(\bar h)=\sigma^2
+</annotation></semantics></math></p>
+<p>Adding more identical trees provides no variance reduction.</p>
+</section>
+<section id="interactive-variance-simulator" class="level3">
+<h3>Interactive variance simulator</h3>
+<div id="rf-variance" class="rf-panel">
+<div class="rf-controls">
+<label for="rf-trees">Number of trees
+<output id="rf-trees-value">
+100
+</output>
+<input id="rf-trees" type="range" min="1" max="500" step="1" value="100"></label>
+<label for="rf-correlation">Tree correlation
+<output id="rf-correlation-value">
+0.20
+</output>
+<input id="rf-correlation" type="range" min="0" max="1" step="0.01" value="0.2"></label>
+<label for="rf-single">Individual tree variance
+<output id="rf-single-value">
+1.0
+</output>
+<p><input id="rf-single" type="range" min="0.1" max="5" step="0.1" value="1"></label></p>
+</div>
+<figure>
+<svg id="rf-variance-plot" viewBox="0 0 620 240" role="img" aria-label="Forest variance and its limiting value as tree count increases">
+</svg>
+<figcaption>
+Solid line shows forest variance. Dashed line shows the correlation
+floor.
+</figcaption>
+</figure>
+<p id="rf-variance-result" role="status">
+</p>
+</div>
+<p>This demonstrates the two fundamental objectives of Random
+Forest:</p>
+<ol type="1">
+<li>Increase the number of trees.</li>
+<li>Reduce the correlation between trees while maintaining their
+predictive strength.</li>
+</ol>
+<p>Increasing the number of trees alone cannot eliminate correlated
+prediction errors.</p>
+</section>
+</section>
+<section id="biasvariance-trade-off" class="level2">
+<h2>9. Bias–variance trade-off</h2>
+<p>For regression with squared-error loss, the expected prediction error
+can be decomposed into:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>−</mo><mover><mi>f</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msup><mrow><mi mathvariant="normal">Bias</mi><mo>&#8289;</mo></mrow><mn>2</mn></msup><mo>+</mo><mrow><mi mathvariant="normal">Variance</mi><mo>&#8289;</mo></mrow><mo>+</mo><msubsup><mi>σ</mi><mi>ϵ</mi><mn>2</mn></msubsup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathbb E[(y-\hat f(x))^2]
+=
+\operatorname{Bias}^2+
+\operatorname{Variance}+
+\sigma_\epsilon^2
+}
+</annotation></semantics></math></p>
+<p>Random Forest primarily addresses the variance component.</p>
+<div class="rf-table"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Single decision tree</th>
+<th>Random Forest</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bias</td>
+<td>Usually low for deep trees</td>
+<td>Low to moderate</td>
+</tr>
+<tr>
+<td>Variance</td>
+<td>High</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td>Overfitting risk</td>
+<td>High</td>
+<td>Generally lower</td>
+</tr>
+<tr>
+<td>Stability</td>
+<td>Low</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Generalization</td>
+<td>Variable</td>
+<td>Often better</td>
+</tr>
+<tr>
+<td>Interpretability</td>
+<td>High</td>
+<td>Lower</td>
+</tr>
+</tbody>
+</table></div>
+<section id="illustrative-biasvariance-decomposition" class="level3">
+<h3>Illustrative bias–variance decomposition</h3>
+<figure class="rf-chart"><svg viewBox="0 0 640 83" role="img" aria-label="Illustrative squared prediction error components"><text x="120" y="28" text-anchor="end">Single tree</text><rect x="130" y="10" width="76" height="25" rx="4" class="rf-blue"/><text x="168.0" y="28" text-anchor="middle">Bias² 2</text><rect x="206" y="10" width="304" height="25" rx="4" class="rf-orange"/><text x="358.0" y="28" text-anchor="middle">Variance 8</text><rect x="510" y="10" width="114" height="25" rx="4" class="rf-green"/><text x="567.0" y="28" text-anchor="middle">Noise 3</text><text x="120" y="64" text-anchor="end">Random forest</text><rect x="130" y="46" width="114" height="25" rx="4" class="rf-blue"/><text x="187.0" y="64" text-anchor="middle">Bias² 3</text><rect x="244" y="46" width="114" height="25" rx="4" class="rf-orange"/><text x="301.0" y="64" text-anchor="middle">Variance 3</text><rect x="358" y="46" width="114" height="25" rx="4" class="rf-green"/><text x="415.0" y="64" text-anchor="middle">Noise 3</text></svg><figcaption>Same irreducible noise. The forest’s lower variance outweighs its higher squared bias.</figcaption></figure>
+<p>Illustrative values: a small increase in bias can be outweighed by a
+substantial reduction in variance.</p>
+</section>
+</section>
+<section id="out-of-bag-oob-error" class="level2">
+<h2>10. Out-of-Bag (OOB) error</h2>
+<p>Out-of-bag evaluation is one of the most useful properties of
+bootstrap-based Random Forests.</p>
+<p>For every training observation, we identify the trees that did not
+use that observation during training.</p>
+<section id="out-of-bag-prediction-for-sample-a" class="level3">
+<h3>Out-of-bag prediction for sample A</h3>
+<figure class="rf-chart"><svg viewBox="0 0 640 70" role="img" aria-label="Trees eligible to predict training sample A"><rect x="9" y="7" width="116" height="55" rx="4" class="rf-node"/><text x="67" y="28" text-anchor="middle">Tree 1</text><text x="67" y="49" text-anchor="middle">Trained on A</text><rect x="134" y="7" width="116" height="55" rx="4" class="rf-selected"/><text x="192" y="28" text-anchor="middle">Tree 2</text><text x="192" y="49" text-anchor="middle">OOB for A</text><rect x="259" y="7" width="116" height="55" rx="4" class="rf-node"/><text x="317" y="28" text-anchor="middle">Tree 3</text><text x="317" y="49" text-anchor="middle">Trained on A</text><rect x="384" y="7" width="116" height="55" rx="4" class="rf-selected"/><text x="442" y="28" text-anchor="middle">Tree 4</text><text x="442" y="49" text-anchor="middle">OOB for A</text><rect x="509" y="7" width="116" height="55" rx="4" class="rf-selected"/><text x="567" y="28" text-anchor="middle">Tree 5</text><text x="567" y="49" text-anchor="middle">OOB for A</text></svg><figcaption>Aggregate the three outlined trees for this row’s OOB prediction.</figcaption></figure>
+<p>Only trees 2, 4 and 5 contribute to the OOB prediction of sample
+A.</p>
+<p>Let the set of trees that did not train on observation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+be:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℬ</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>b</mi><mo>:</mo><mi>i</mi><mo>∉</mo><msub><mi mathvariant="script">𝒟</mi><mi>b</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+\mathcal B_i=\{b:i\notin\mathcal D_b\}
+</annotation></semantics></math></p>
+<p>For regression:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi><mrow><mi>O</mi><mi>O</mi><mi>B</mi></mrow></msubsup><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi mathvariant="script">ℬ</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>b</mi><mo>∈</mo><msub><mi mathvariant="script">ℬ</mi><mi>i</mi></msub></mrow></munder><msub><mi>h</mi><mi>b</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\hat y_i^{OOB}=
+\frac{1}{|\mathcal B_i|}
+\sum_{b\in\mathcal B_i}h_b(x_i)
+</annotation></semantics></math></p>
+<p>For classification, aggregate only the eligible trees. The following
+error rate assumes every row has at least one OOB prediction. With too
+few trees, some rows may have none.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>E</mi><mrow><mi>O</mi><mi>O</mi><mi>B</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi mathvariant="double-struck">𝕀</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>≠</mo><msubsup><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi><mrow><mi>O</mi><mi>O</mi><mi>B</mi></mrow></msubsup><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+E_{OOB}=\frac{1}{N}
+\sum_{i=1}^{N}
+\mathbb I(y_i\neq\hat y_i^{OOB})
+}
+</annotation></semantics></math></p>
+<p>For example, if 50 out of 1,000 observations are incorrectly
+classified:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi>O</mi><mi>O</mi><mi>B</mi></mrow></msub><mo>=</mo><mfrac><mn>50</mn><mn>1000</mn></mfrac><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">
+E_{OOB}=\frac{50}{1000}=0.05
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">OOB accuracy</mtext><mo>=</mo><mn>95</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">
+\text{OOB accuracy}=95\%
+</annotation></semantics></math></p>
+<p>OOB evaluation provides an internal estimate of generalization
+performance. However, an independent test dataset remains important,
+especially when repeatedly tuning hyperparameters or working with
+grouped or time-dependent data.</p>
+</section>
+</section>
+<section id="number-of-trees-and-generalization" class="level2">
+<h2>11. Number of trees and generalization</h2>
+<p>Increasing the number of trees usually improves prediction stability
+until performance reaches a plateau.</p>
+<figure class="rf-chart"><svg viewBox="0 0 640 259" role="img" aria-label="Training, out-of-bag and test error by number of trees"><text x="54" y="18" text-anchor="start">Error (%)</text><polyline points="52.00,178.00 583.00,178.00" class="rf-line "/><text x="42" y="183.0" text-anchor="end">0</text><polyline points="52.00,150.00 583.00,150.00" class="rf-line "/><text x="42" y="155.0" text-anchor="end">5</text><polyline points="52.00,122.00 583.00,122.00" class="rf-line "/><text x="42" y="127.0" text-anchor="end">10</text><polyline points="52.00,94.00 583.00,94.00" class="rf-line "/><text x="42" y="99.0" text-anchor="end">15</text><polyline points="52.00,66.00 583.00,66.00" class="rf-line "/><text x="42" y="71.0" text-anchor="end">20</text><polyline points="52.00,38.00 583.00,38.00" class="rf-line "/><text x="42" y="43.0" text-anchor="end">25</text><text x="52" y="202" text-anchor="middle">1</text><text x="118" y="202" text-anchor="middle">5</text><text x="184" y="202" text-anchor="middle">10</text><text x="250" y="202" text-anchor="middle">25</text><text x="316" y="202" text-anchor="middle">50</text><text x="382" y="202" text-anchor="middle">100</text><text x="448" y="202" text-anchor="middle">200</text><text x="514" y="202" text-anchor="middle">300</text><text x="580" y="202" text-anchor="middle">500</text><polyline points="52.00,133.20 118.00,155.60 184.00,164.00 250.00,169.60 316.00,172.40 382.00,173.52 448.00,174.08 514.00,174.08 580.00,174.08" class="rf-line rf-train"/><polyline points="150.00,244.00 175.00,244.00" class="rf-line rf-train"/><text x="183" y="249" text-anchor="start">Training</text><polyline points="118.00,54.80 184.00,82.80 250.00,110.80 316.00,122.00 382.00,127.60 448.00,129.28 514.00,129.84 580.00,129.84" class="rf-line rf-oob"/><polyline points="300.00,244.00 325.00,244.00" class="rf-line rf-oob"/><text x="333" y="249" text-anchor="start">OOB</text><polyline points="52.00,43.60 118.00,71.60 184.00,94.00 250.00,113.60 316.00,122.00 382.00,126.48 448.00,128.16 514.00,128.72 580.00,128.72" class="rf-line rf-test"/><polyline points="450.00,244.00 475.00,244.00" class="rf-line rf-test"/><text x="483" y="249" text-anchor="start">Test</text><text x="316" y="223" text-anchor="middle">Number of trees</text></svg><figcaption>Hypothetical error rates. Tree-count ticks show selected configurations at equal intervals.</figcaption></figure>
+<p>Hypothetical learning curves illustrating convergence as the number
+of trees increases.</p>
+<p>Leo Breiman’s original Random Forest paper establishes that the
+generalization error converges as the forest grows under its theoretical
+assumptions.</p>
+<p>This does not mean Random Forests are completely immune to
+overfitting. They can still suffer from noisy labels, data leakage,
+unsuitable features, excessive model complexity and distribution
+shifts.</p>
+</section>
+<section id="feature-importance" class="level2">
+<h2>12. Feature importance</h2>
+<p>Random Forests can estimate which input features contribute most to
+predictions.</p>
+<section id="mean-decrease-in-impurity-mdi" class="level3">
+<h3>12.1. Mean Decrease in Impurity (MDI)</h3>
+<p>Whenever a feature is used to split a node, the reduction in impurity
+can be measured.</p>
+<p>For node
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>I</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>I</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mfrac><msub><mi>N</mi><mi>L</mi></msub><msub><mi>N</mi><mi>t</mi></msub></mfrac><mi>I</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>L</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mfrac><msub><mi>N</mi><mi>R</mi></msub><msub><mi>N</mi><mi>t</mi></msub></mfrac><mi>I</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>R</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\Delta I(t)=I(t)-
+\frac{N_L}{N_t}I(t_L)-
+\frac{N_R}{N_t}I(t_R)
+</annotation></semantics></math></p>
+<p>The importance of feature
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+is obtained by aggregating its weighted impurity reductions across the
+forest:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><msub><mi>I</mi><mi>j</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>B</mi></mfrac><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><mi>B</mi></munderover><munder><mo>∑</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi>t</mi><mo>∈</mo><msub><mi>T</mi><mi>b</mi></msub></mrow></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>j</mi></mrow></mtd></mtr></mtable></munder><mfrac><msub><mi>N</mi><mi>t</mi></msub><msub><mi>N</mi><mi>b</mi></msub></mfrac><mi mathvariant="normal">Δ</mi><mi>I</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+FI_j=\frac{1}{B}
+\sum_{b=1}^{B}
+\sum_{\substack{t\in T_b\\v(t)=j}}
+\frac{N_t}{N_b}\Delta I(t)
+</annotation></semantics></math></p>
+<p>The resulting importance values are commonly normalized to sum to
+one.</p>
+<figure class="rf-chart"><svg viewBox="0 0 640 196" role="img" aria-label="Illustrative loan model feature importance"><text x="144" y="27" text-anchor="end">Income</text><rect x="157" y="10" width="288.75" height="22" rx="4" class="rf-blue"/><text x="453.75" y="27" text-anchor="start">35%</text><text x="144" y="58" text-anchor="end">Credit score</text><rect x="157" y="41" width="231.0" height="22" rx="4" class="rf-blue"/><text x="396.0" y="58" text-anchor="start">28%</text><text x="144" y="89" text-anchor="end">Debt ratio</text><rect x="157" y="72" width="140.25" height="22" rx="4" class="rf-blue"/><text x="305.25" y="89" text-anchor="start">17%</text><text x="144" y="120" text-anchor="end">Employment</text><rect x="157" y="103" width="82.5" height="22" rx="4" class="rf-blue"/><text x="247.5" y="120" text-anchor="start">10%</text><text x="144" y="151" text-anchor="end">Age</text><rect x="157" y="134" width="57.75" height="22" rx="4" class="rf-blue"/><text x="222.75" y="151" text-anchor="start">7%</text><text x="144" y="182" text-anchor="end">Location</text><rect x="157" y="165" width="24.75" height="22" rx="4" class="rf-blue"/><text x="189.75" y="182" text-anchor="start">3%</text></svg><figcaption>Normalized mean decrease in impurity.</figcaption></figure>
+<p>Hypothetical feature importance for a loan classification model.</p>
+<p>A limitation of impurity-based importance is that it can favor
+continuous or high-cardinality features.</p>
+</section>
+<section id="permutation-importance" class="level3">
+<h3>12.2. Permutation importance</h3>
+<p>Permutation importance measures how much model performance decreases
+when the values of one feature are randomly shuffled.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><msub><mi>I</mi><mi>j</mi></msub><mo>=</mo><msub><mi>S</mi><mtext mathvariant="normal">original</mtext></msub><mo>−</mo><msub><mi>S</mi><mrow><mtext mathvariant="normal">permuted</mtext><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+PI_j=S_{\text{original}}-
+S_{\text{permuted}(j)}
+}
+</annotation></semantics></math></p>
+<p>Here,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+is a performance score for which higher values are better.</p>
+</section>
+<section id="permutation-importance-process" class="level3">
+<h3>Permutation importance process</h3>
+<figure class="rf-chart"><svg viewBox="0 0 640 115" role="img" aria-label="Permutation importance workflow"><rect x="10" y="8" width="290" height="35" rx="4" class="rf-node"/><text x="155.0" y="31" text-anchor="middle">Original column → 95% accuracy</text><rect x="340" y="8" width="290" height="35" rx="4" class="rf-node"/><text x="485.0" y="31" text-anchor="middle">Shuffled column → 78% accuracy</text><polyline points="155.00,43.00 320.00,72.00" class="rf-line "/><polyline points="485.00,43.00 320.00,72.00" class="rf-line "/><rect x="165" y="72" width="310" height="35" rx="4" class="rf-node"/><text x="320.0" y="95" text-anchor="middle">Decrease: 17 percentage points</text></svg><figcaption>Keep other features fixed and recompute the score after shuffling the selected column.</figcaption></figure>
+<p>Permutation importance is preferably evaluated on held-out data.
+Correlated features can complicate its interpretation, and feature
+importance does not establish causality.</p>
+</section>
+</section>
+<section id="random-forest-hyperparameters" class="level2">
+<h2>13. Random Forest hyperparameters</h2>
+<div class="rf-table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Hyperparameter</th>
+<th>Description</th>
+<th>Suggested starting value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_estimators</code></td>
+<td>Number of trees</td>
+<td>100–300</td>
+</tr>
+<tr>
+<td><code>max_depth</code></td>
+<td>Maximum tree depth</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td><code>max_features</code></td>
+<td>Candidate features per split</td>
+<td><code>sqrt</code> for classification</td>
+</tr>
+<tr>
+<td><code>min_samples_split</code></td>
+<td>Minimum samples required to split a node</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>min_samples_leaf</code></td>
+<td>Minimum samples in a leaf</td>
+<td>1–5</td>
+</tr>
+<tr>
+<td><code>criterion</code></td>
+<td>Split evaluation criterion</td>
+<td>Gini / squared error</td>
+</tr>
+<tr>
+<td><code>bootstrap</code></td>
+<td>Enable sampling with replacement</td>
+<td><code>True</code></td>
+</tr>
+<tr>
+<td><code>max_samples</code></td>
+<td>Bootstrap sample size</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td><code>oob_score</code></td>
+<td>Enable OOB evaluation</td>
+<td><code>True</code></td>
+</tr>
+<tr>
+<td><code>class_weight</code></td>
+<td>Class imbalance adjustment</td>
+<td><code>None</code> or <code>balanced</code></td>
+</tr>
+<tr>
+<td><code>n_jobs</code></td>
+<td>Parallel CPU workers</td>
+<td>-1</td>
+</tr>
+<tr>
+<td><code>random_state</code></td>
+<td>Reproducibility seed</td>
+<td>42</td>
+</tr>
+<tr>
+<td><code>ccp_alpha</code></td>
+<td>Cost-complexity pruning strength</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are starting points, not universally optimal
+configurations.</p>
+<section id="effect-of-maximum-tree-depth" class="level3">
+<h3>Effect of maximum tree depth</h3>
+<p>Smaller trees may underfit, while very deep trees can fit noise.
+Random Forest aggregation reduces the instability of deep trees, but
+controlling depth and leaf size can still improve performance.</p>
+</section>
+</section>
+<section id="random-forest-training-algorithm" class="level2">
+<h2>14. Random Forest training algorithm</h2>
+<p>The complete training procedure can be expressed using
+pseudocode.</p>
+<pre class="text"><code>Input:
+    Training dataset D
+    Number of trees B
+    Number of candidate features m
+
+For b = 1 to B:
+
+    1. Generate bootstrap dataset D_b from D.
+
+    2. Grow a decision tree T_b:
+
+        For each splittable node:
+
+            a. Randomly select m candidate features.
+
+            b. Evaluate candidate split thresholds.
+
+            c. Select the split with the largest
+               impurity reduction.
+
+            d. Divide the node into child nodes.
+
+            e. Continue recursively until a
+               stopping condition is satisfied.
+
+    3. Store the trained tree T_b.
+
+Return:
+    Forest = {T_1, T_2, ..., T_B}</code></pre>
+<p>The trees are randomized independently, although their predictions
+can remain correlated because they learn from the same underlying
+dataset.</p>
+</section>
+<section id="computational-complexity" class="level2">
+<h2>15. Computational complexity</h2>
+<p>Let:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>:
+number of training observations.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>:
+total number of features.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>:
+candidate features per split.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>:
+number of trees.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>:
+average tree depth.</li>
+</ul>
+<div class="rf-table"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Approximate complexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training one balanced tree</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mi>N</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(mN\log N)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Training Random Forest</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mi>m</mi><mi>N</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(BmN\log N)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Prediction for one observation</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mi>D</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(BD)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Prediction for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+observations</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mi>B</mi><mi>D</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(QBD)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Model storage</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(BL)</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+is nodes per tree</td>
+</tr>
+</tbody>
+</table></div>
+<p>These training estimates assume reasonably balanced trees and
+efficient split implementations. Actual complexity depends on the
+implementation, sorting strategy, data characteristics and tree
+structure.</p>
+<p>Random Forest can become expensive when the number of trees, dataset
+size or tree depth is very large.</p>
+</section>
+<section id="python-implementation-classification" class="level2">
+<h2>16. Python implementation — classification</h2>
+<p>The following example uses Scikit-learn and the Breast Cancer
+Wisconsin dataset.</p>
+<pre class="python"><code>from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix
+)
+
+X, y = load_breast_cancer(return_X_y=True)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y
+)
+
+model = RandomForestClassifier(
+    n_estimators=200,
+    max_features=&quot;sqrt&quot;,
+    max_depth=None,
+    min_samples_leaf=2,
+    bootstrap=True,
+    oob_score=True,
+    random_state=42,
+    n_jobs=-1
+)
+
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+y_prob = model.predict_proba(X_test)
+
+print(&quot;Test accuracy:&quot;,
+      accuracy_score(y_test, y_pred))
+
+print(&quot;OOB accuracy:&quot;, model.oob_score_)
+
+print(classification_report(y_test, y_pred))
+
+print(confusion_matrix(y_test, y_pred))</code></pre>
+<section id="visualizing-feature-importance" class="level3">
+<h3>Visualizing feature importance</h3>
+<pre class="python"><code>import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_breast_cancer
+
+feature_names = load_breast_cancer().feature_names
+
+importance = pd.Series(
+    model.feature_importances_,
+    index=feature_names
+).sort_values(ascending=False)
+
+importance.head(10).sort_values().plot(
+    kind=&quot;barh&quot;,
+    figsize=(10, 6)
+)
+
+plt.title(&quot;Random Forest Feature Importance&quot;)
+plt.xlabel(&quot;Mean Decrease in Impurity&quot;)
+plt.tight_layout()
+plt.show()</code></pre>
+</section>
+</section>
+<section id="python-implementation-regression" class="level2">
+<h2>17. Python implementation — regression</h2>
+<pre class="python"><code>import numpy as np
+
+from sklearn.datasets import load_diabetes
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import (
+    mean_squared_error,
+    mean_absolute_error,
+    r2_score
+)
+
+X, y = load_diabetes(return_X_y=True)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+model = RandomForestRegressor(
+    n_estimators=200,
+    max_features=1.0,
+    min_samples_leaf=2,
+    random_state=42,
+    n_jobs=-1,
+    oob_score=True
+)
+
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print(&quot;MAE:&quot;, mean_absolute_error(y_test, y_pred))
+
+print(&quot;RMSE:&quot;,
+      np.sqrt(mean_squared_error(y_test, y_pred)))
+
+print(&quot;R2:&quot;, r2_score(y_test, y_pred))</code></pre>
+<p>Unlike KNN, SVM and many gradient-based models, Random Forest
+generally does not require feature standardization or normalization.</p>
+</section>
+<section id="hyperparameter-optimization" class="level2">
+<h2>18. Hyperparameter optimization</h2>
+<p>Randomized search samples configurations and compares them with
+cross-validation. Fit the search on a dedicated classification training
+split and evaluate the selected estimator once on the held-out
+classification test split. This block can run independently after the
+regression example.</p>
+<pre class="python"><code>from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import (
+    RandomizedSearchCV, StratifiedKFold, train_test_split
+)
+
+X_cls, y_cls = load_breast_cancer(return_X_y=True)
+X_cls_train, X_cls_test, y_cls_train, y_cls_test = train_test_split(
+    X_cls, y_cls, test_size=0.2, stratify=y_cls, random_state=42
+)
+
+parameters = {
+    &quot;n_estimators&quot;: [100, 200, 300, 500],
+    &quot;max_depth&quot;: [None, 5, 10, 20],
+    &quot;max_features&quot;: [&quot;sqrt&quot;, &quot;log2&quot;, 0.5],
+    &quot;min_samples_split&quot;: [2, 5, 10],
+    &quot;min_samples_leaf&quot;: [1, 2, 4],
+}
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+search = RandomizedSearchCV(
+    RandomForestClassifier(random_state=42, n_jobs=1),
+    parameters, n_iter=16, scoring=&quot;roc_auc&quot;, cv=cv,
+    n_jobs=-1, random_state=42
+)
+search.fit(X_cls_train, y_cls_train)
+test_scores = search.predict_proba(X_cls_test)[:, 1]
+print(&quot;Best parameters:&quot;, search.best_params_)
+print(&quot;Mean cross-validation ROC AUC:&quot;, search.best_score_)
+print(&quot;Test ROC AUC:&quot;, roc_auc_score(y_cls_test, test_scores))</code></pre>
+<p>For regression, use a regressor and a regression score such as
+negative mean absolute error. Use group-aware or temporal validation if
+the deployment split has those dependencies.</p>
+</section>
+<section id="advantages-and-disadvantages" class="level2">
+<h2>19. Advantages and disadvantages</h2>
+<div class="rf-table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Advantages</th>
+<th>Disadvantages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Learns nonlinear relations and feature interactions</td>
+<td>Large forests can use substantial memory and prediction time</td>
+</tr>
+<tr>
+<td>Reduces sensitivity to any one tree or training sample</td>
+<td>Harder to explain globally than a small decision tree</td>
+</tr>
+<tr>
+<td>Usually needs no feature scaling</td>
+<td>Usual leaf-mean regression does poorly at extrapolation</td>
+</tr>
+<tr>
+<td>Parallel tree building and optional OOB evaluation</td>
+<td>Importance can be unstable when predictors are correlated</td>
+</tr>
+<tr>
+<td>Handles many tabular classification and regression tasks</td>
+<td>Probability calibration and operating thresholds need
+validation</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="random-forest-vs.-other-algorithms" class="level2">
+<h2>20. Random Forest vs. other algorithms</h2>
+<div class="rf-table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Model</th>
+<th>Training pattern</th>
+<th>Typical trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single decision tree</td>
+<td>Recursive splits in one tree</td>
+<td>Traceable decisions, higher variance</td>
+</tr>
+<tr>
+<td>Bagged trees</td>
+<td>Independent resampled trees</td>
+<td>Feature candidates may include all features at each node</td>
+</tr>
+<tr>
+<td>Random Forest</td>
+<td>Independent resampled trees with randomized features</td>
+<td>Diversity and parallelism with more memory than one tree</td>
+</tr>
+<tr>
+<td>Gradient boosting</td>
+<td>Sequential trees fit to a loss gradient</td>
+<td>Can deliver strong tabular accuracy with careful tuning</td>
+</tr>
+<tr>
+<td>Logistic regression</td>
+<td>Fits a linear function of features in log-odds space</td>
+<td>Compact coefficients and a linear decision boundary in feature
+space</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="when-to-use-random-forest" class="level2">
+<h2>21. When to use Random Forest</h2>
+<p>Use a forest as a baseline for tabular data when interactions matter
+and the input may contain nonlinear thresholds. Compare with simple
+linear models and boosting using the same validation split and metric.
+Prefer a small tree when end users need the full decision path, or a
+model with a suitable functional form when prediction beyond the
+observed target range matters.</p>
+</section>
+<section id="practical-evaluation-and-common-pitfalls" class="level2">
+<h2>22. Practical evaluation and common pitfalls</h2>
+<ul>
+<li>Split before learning preprocessing, selecting features or tuning.
+Fit learned preprocessing within each cross-validation fold.</li>
+<li>Match the split to deployment. Keep records from the same person,
+document, or source together and respect chronological ordering where
+applicable.</li>
+<li>For imbalanced classification, examine precision and recall at a
+useful threshold. Evaluate calibration separately when scores drive
+decisions.</li>
+<li>For regression, report MAE or RMSE in target units and inspect
+residuals across the input range.</li>
+<li>Inspect held-out permutation importance with repeat variability.
+Correlated predictors can substitute for each other and obscure
+individual importance.</li>
+</ul>
+</section>
+<section id="digital-watermarking" class="level2">
+<h2>23. Digital watermarking</h2>
+<p>A forest can classify whether an image patch contains a watermark or
+estimate which regions are suitable for embedding. For a detector,
+collect watermarked and clean versions of images, extract patch-level
+features such as texture, transform-coefficient energy and local
+contrast, and train on labeled patches.</p>
+<p><strong>Example.</strong> A detector assigns probabilities of 0.85,
+0.70 and 0.25 to three candidate patches. Their mean is 0.60, which
+crosses an illustrative image-level threshold of 0.55. Choose the
+aggregation rule and threshold with held-out images, and report false
+positives as well as detection recall. Separate splits by source image
+before generating crops or compressed variants. Evaluate the intended
+operating conditions, such as resizing and JPEG recompression.</p>
+</section>
+<section id="retrieval-augmented-generation-and-graphrag"
+class="level2">
+<h2>24. Retrieval-augmented generation and GraphRAG</h2>
+<p>A forest can rerank retrieved passages by estimating relevance from
+lexical scores, embedding similarity, metadata match and, for graph
+retrieval, graph distance or entity overlap. Train on query–passage
+pairs with judged relevance and keep all candidates for a query in the
+same split.</p>
+<div class="rf-table"><table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+<col style="width: 16%" />
+<col style="width: 22%" />
+</colgroup>
+<thead>
+<tr>
+<th>Candidate</th>
+<th style="text-align: right;">Lexical score</th>
+<th style="text-align: right;">Cosine similarity</th>
+<th>Exact entity match</th>
+<th style="text-align: right;">Illustrative relevance score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.72</td>
+<td>Yes</td>
+<td style="text-align: right;">0.83</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.81</td>
+<td>No</td>
+<td style="text-align: right;">0.45</td>
+</tr>
+<tr>
+<td>C</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.67</td>
+<td>Yes</td>
+<td style="text-align: right;">0.64</td>
+</tr>
+</tbody>
+</table></div>
+<p>The reranker passes A, C and B to the context selection stage in that
+order. Evaluate rankings on held-out queries with nDCG@k or MRR and
+measure generation quality and grounding separately. A forest can also
+score routing or answer abstention from structured system features.</p>
+</section>
+<section id="interview-questions-and-answers" class="level2">
+<h2>25. Interview questions and answers</h2>
+<ol type="1">
+<li><strong>Why do forests randomize both rows and features?</strong>
+Row sampling changes the evidence seen by each tree, while feature
+sampling makes dominant features less likely to drive every split.</li>
+<li><strong>Does a bootstrap sample contain fewer draws than the
+training set?</strong> Standard bootstrapping makes the same number of
+draws, with repetitions and omissions.</li>
+<li><strong>How is OOB error computed?</strong> For each row, aggregate
+predictions from trees that did not train on that row and compare the
+resulting prediction with its label.</li>
+<li><strong>Will more trees remove all variance?</strong> Shared
+prediction errors leave a floor of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><msup><mi>σ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\rho\sigma^2</annotation></semantics></math>
+in the equal-correlation model.</li>
+<li><strong>How does scikit-learn combine class predictions?</strong> It
+averages tree class probabilities and chooses the class with the highest
+average.</li>
+<li><strong>Why can impurity importance be misleading?</strong>
+Predictors with many possible thresholds can receive inflated credit,
+and correlated predictors can share or redirect split credit.</li>
+<li><strong>Can a forest extrapolate in regression?</strong> Standard
+leaf-mean forests average observed targets, so predictions stay within
+the training target range.</li>
+</ol>
+</section>
+<section id="academic-references-and-documentation" class="level2">
+<h2>26. Academic references and documentation</h2>
+<ul>
+<li>Leo Breiman (2001). <a
+href="https://doi.org/10.1023/A:1010933404324">Random Forests</a>.
+<em>Machine Learning</em>, 45, 5–32.</li>
+<li>Leo Breiman (1996). <a
+href="https://doi.org/10.1007/BF00058655">Bagging Predictors</a>.
+<em>Machine Learning</em>, 24, 123–140.</li>
+<li>Trevor Hastie, Robert Tibshirani and Jerome Friedman (2009). <a
+href="https://doi.org/10.1007/978-0-387-84858-7">The Elements of
+Statistical Learning, second edition</a>, chapter 15.</li>
+<li>Gareth James, Daniela Witten, Trevor Hastie, Robert Tibshirani and
+Jonathan Taylor. <a href="https://www.statlearning.com/">An Introduction
+to Statistical Learning</a>, chapter 8.</li>
+<li>Scikit-learn API and guide. <a
+href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html">RandomForestClassifier</a>,
+<a
+href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestRegressor.html">RandomForestRegressor</a>
+and <a
+href="https://scikit-learn.org/stable/modules/permutation_importance.html">permutation
+feature importance</a>.</li>
+</ul>
+</section>
+<section id="youtube-lessons" class="level2">
+<h2>27. YouTube lessons</h2>
+<ul>
+<li>StatQuest, <a
+href="https://www.youtube.com/watch?v=J4Wdy0Wc_xQ">Random Forests Part
+1: Building, Using and Evaluating</a>.</li>
+<li>StatQuest, <a
+href="https://www.youtube.com/watch?v=mIlw5j3WyVk">Random Forests Part
+2: Missing Data and Clustering</a>.</li>
+<li>StatQuest, <a
+href="https://www.youtube.com/watch?v=6EXPYzbfLCE">Random Forests in
+R</a>.</li>
+</ul>
+<p>The video IDs match the links in the <a
+href="https://statquest.org/video_index.html">official StatQuest video
+index</a>.</p>
+</section>
+<section id="summary" class="level2">
+<h2>28. Summary</h2>
+<div class="rf-table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Concept</th>
+<th>What to remember</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bootstrap sampling</td>
+<td>Draw with replacement to vary the data across trees</td>
+</tr>
+<tr>
+<td>Feature sampling</td>
+<td>Choose candidates again at each split to diversify the forest</td>
+</tr>
+<tr>
+<td>Prediction</td>
+<td>Vote or average probabilities for classification and average
+predictions for regression</td>
+</tr>
+<tr>
+<td>Variance</td>
+<td>Tree count reduces the independent component, while correlation sets
+a floor</td>
+</tr>
+<tr>
+<td>OOB evaluation</td>
+<td>Use only trees that omitted each training row</td>
+</tr>
+<tr>
+<td>Importance</td>
+<td>MDI summarizes split use and held-out permutation measures score
+sensitivity</td>
+</tr>
+<tr>
+<td>Tuning</td>
+<td>Validate settings on task-appropriate folds and reserve the test
+split</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="05-decision-trees.html" rel="prev" data-pt="← Árvores de decisão" data-fa="→ درخت‌های تصمیم">← Decision trees</a>
+    <a href="07-gradient-boosting.html" rel="next" data-pt="Gradient boosting →" data-fa="تقویت گرادیان ←">Gradient boosting →</a>
+  </nav></main>
+<script>
+(() => {
+  'use strict';
+  const get = name => document.getElementById('rf-' + name);
+  const write = (name, value) => { get(name).textContent = value; };
+
+  const rows = ['A', 'B', 'C', 'D', 'E', 'F'];
+  function drawBootstrap() {
+    const samples = [];
+    let omitted = 0;
+    for (let tree = 1; tree <= 3; tree++) {
+      const draws = rows.map(() => rows[Math.floor(Math.random() * rows.length)]);
+      const outOfBag = rows.filter(row => !draws.includes(row));
+      const tr = document.createElement('tr');
+      for (const value of [tree, draws.join(', '), outOfBag.join(', ') || 'None']) {
+        const td = document.createElement('td');
+        td.textContent = value;
+        tr.append(td);
+      }
+      omitted += outOfBag.length;
+      samples.push(tr);
+    }
+    get('samples').replaceChildren(...samples);
+    write('bootstrap-status', `${omitted} of 18 tree–row pairs are out of bag in these draws.`);
+  }
+  get('draw').addEventListener('click', drawBootstrap);
+  drawBootstrap();
+
+  const initialVotes = Array.from({length: 10}, (_, index) => index < 7);
+  const votes = [...initialVotes];
+  const buttons = votes.map((_, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      votes[index] = !votes[index];
+      renderVotes();
+    });
+    get('votes').append(button);
+    return button;
+  });
+
+  function renderVotes() {
+    buttons.forEach((button, index) => {
+      button.textContent = `Tree ${index + 1}: ${votes[index] ? 'Yes' : 'No'}`;
+      button.setAttribute('aria-pressed', String(votes[index]));
+    });
+    const yes = votes.filter(Boolean).length;
+    const no = votes.length - yes;
+    const winner = yes === no ? 'Tie' : yes > no ? 'Yes' : 'No';
+    const share = Math.max(yes, no) / votes.length * 100;
+    write('vote-result', `Yes: ${yes} · No: ${no} · Prediction: ${winner} · Largest vote share: ${share}%`);
+  }
+  get('reset').addEventListener('click', () => {
+    votes.splice(0, votes.length, ...initialVotes);
+    renderVotes();
+  });
+  renderVotes();
+
+  function svgElement(tag, attributes, content) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    if (content !== undefined) node.textContent = content;
+    return node;
+  }
+
+  function renderVariance() {
+    const count = Number(get('trees').value);
+    const correlation = Number(get('correlation').value);
+    const single = Number(get('single').value);
+    const floor = correlation * single;
+    const varianceAt = trees => floor + (single - floor) / trees;
+    const variance = varianceAt(count);
+    write('trees-value', count);
+    write('correlation-value', correlation.toFixed(2));
+    write('single-value', single.toFixed(1));
+    write('variance-result', `Forest variance: ${variance.toFixed(4)} · Correlation floor: ${floor.toFixed(4)} · Reduction: ${(100 * (1 - variance / single)).toFixed(1)}%`);
+
+    const x = trees => 61 + 525 * Math.log(trees) / Math.log(500);
+    const y = value => 183 - 148 * value / single;
+    const nodes = [];
+    for (const fraction of [0, .25, .5, .75, 1]) {
+      const value = fraction * single;
+      nodes.push(svgElement('line', {x1: 61, x2: 586, y1: y(value), y2: y(value), class: 'rf-line'}));
+      nodes.push(svgElement('text', {x: 53, y: y(value) + 5, 'text-anchor': 'end'}, value.toFixed(2)));
+    }
+    for (const trees of [1, 5, 10, 50, 100, 500]) {
+      nodes.push(svgElement('text', {x: x(trees), y: 205, 'text-anchor': 'middle'}, trees));
+    }
+    const points = Array.from({length: 500}, (_, i) => `${x(i + 1)},${y(varianceAt(i + 1))}`);
+    nodes.push(svgElement('polyline', {points: points.join(' '), class: 'rf-line rf-train'}));
+    nodes.push(svgElement('line', {x1: 61, x2: 586, y1: y(floor), y2: y(floor), class: 'rf-line rf-oob'}));
+    nodes.push(svgElement('circle', {cx: x(count), cy: y(variance), r: 5, class: 'rf-marker'}));
+    nodes.push(svgElement('text', {x: 61, y: 20}, 'Variance'));
+    nodes.push(svgElement('text', {x: 324, y: 230, 'text-anchor': 'middle'}, 'Number of trees (log scale)'));
+    get('variance-plot').replaceChildren(...nodes);
+  }
+
+  for (const name of ['trees', 'correlation', 'single']) {
+    get(name).addEventListener('input', renderVariance);
+  }
+  renderVariance();
+})();
+</script>
+</body>
+</html>

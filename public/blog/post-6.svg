@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520">
+  <rect width="720" height="520" fill="#173c34"/>
+  <path d="M0 520L0 0H300C340 160 420 330 720 360V520Z" fill="#1d4a40"/>
+  <path d="M300 0C340 160 420 330 720 360" fill="none" stroke="#a7ebd8" stroke-width="6"/>
+  <path d="M250 0C290 175 380 375 720 410M350 0C390 145 460 285 720 310" fill="none" stroke="#a7ebd8" stroke-width="2" stroke-dasharray="12 10" opacity=".7"/>
+  <g fill="#8be1cb">
+    <circle cx="90" cy="380" r="15"/><circle cx="160" cy="300" r="15"/><circle cx="120" cy="200" r="15"/><circle cx="230" cy="420" r="15"/><circle cx="200" cy="240" r="15"/><circle cx="330" cy="430" r="15"/><circle cx="80" cy="110" r="15"/><circle cx="290" cy="330" r="15"/>
+  </g>
+  <g fill="#f3a286">
+    <rect x="455" y="80" width="28" height="28" rx="4"/><rect x="560" y="150" width="28" height="28" rx="4"/><rect x="630" y="60" width="28" height="28" rx="4"/><rect x="500" y="215" width="28" height="28" rx="4"/><rect x="620" y="250" width="28" height="28" rx="4"/><rect x="420" y="20" width="28" height="28" rx="4"/>
+  </g>
+  <circle cx="386" cy="203" r="20" fill="none" stroke="#fffefa" stroke-width="4"/>
+  <circle cx="514" cy="229" r="24" fill="none" stroke="#fffefa" stroke-width="4"/>
+</svg>

@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Naive Bayes | Algoritmos clássicos de aprendizagem automática" data-fa="بیز ساده | الگوریتم‌های کلاسیک یادگیری ماشین">Naive Bayes | Classical Machine Learning Algorithms</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+<style>
+    .nb-panel { margin: 1rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--bg); }
+    .nb-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem 1rem; }
+    .nb-controls label { display: block; font-weight: 600; }
+    .nb-controls input { display: block; width: 100%; }
+    .nb-panel input { accent-color: var(--accent); }
+    .nb-panel fieldset { margin: 1rem 0; border: 1px solid var(--line); }
+    .nb-panel fieldset label { display: block; }
+    .nb-panel fieldset p { margin: .4rem 0 0; }
+    .nb-panel button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); padding: .3rem .6rem; border-radius: .3rem; cursor: pointer; }
+    .nb-result { display: block; margin-block: .7rem; font-weight: 600; white-space: pre-line; }
+    .nb-figure { margin: 1rem 0; }
+    .nb-panel svg, .nb-figure svg { display: block; width: 100%; max-width: 42rem; height: auto; margin: auto; }
+    .nb-panel svg text, .nb-figure svg text { fill: currentColor; font: 15px system-ui, sans-serif; }
+    .nb-figure figcaption, .nb-legend { text-align: center; margin: .4rem 0; }
+    .nb-figure, .nb-panel { --nb-secondary: #9c4600; }
+    .nb-legend { --nb-secondary: #9c4600; }
+    @media (prefers-color-scheme: dark) { .nb-figure, .nb-panel, .nb-legend { --nb-secondary: #ffb574; } }
+    .nb-fill-0 { fill: var(--accent); }
+    .nb-fill-1 { fill: var(--nb-secondary); }
+    .nb-key-0 { color: var(--accent); }
+    .nb-key-1 { color: var(--nb-secondary); }
+    .nb-curve-0 { stroke: var(--accent); }
+    .nb-curve-1 { stroke: var(--nb-secondary); stroke-dasharray: 7 4; }
+    .nb-curve-0, .nb-curve-1 { fill: none; stroke-width: 3; }
+    .nb-marker { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .nb-axis { stroke: currentColor; fill: none; }
+    .nb-grid { stroke: var(--line); }
+    .nb-node { stroke: var(--line); fill: var(--surface); }
+    .nb-track { fill: var(--line); opacity: .35; }
+    .nb-table { overflow-x: auto; }
+    .nb-table table { width: 100%; border-collapse: collapse; }
+    .nb-table td, .nb-table th { padding: .45rem .55rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    math[display="block"] { display: block; max-width: 100%; overflow-x: auto; padding-block: .4rem; }
+    code.sourceCode .kw, code.sourceCode .im, code.sourceCode .cf { color: var(--accent); font-weight: 700; }
+    code.sourceCode .st, code.sourceCode .dv, code.sourceCode .fl { color: #9c4600; }
+    code.sourceCode .co { opacity: .8; font-style: italic; }
+    @media (prefers-color-scheme: dark) {
+      code.sourceCode .st, code.sourceCode .dv, code.sourceCode .fl { color: #ffb574; }
+    }
+</style>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os algoritmos" data-fa="همهٔ الگوریتم‌ها">All algorithms</a> / <a href="../index.html#instance-probabilistic" data-pt="Baseados em instâncias e probabilísticos" data-fa="مبتنی بر نمونه و احتمالاتی">Instance-based and probabilistic</a></p><h1 data-pt="Naive Bayes" data-fa="بیز ساده">Naive Bayes</h1></div></header>
+  <main class="wrap lesson">
+<nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+<li><a href="#introduction">Introduction</a></li>
+<li><a href="#how-naive-bayes-works">How Naive Bayes works</a></li>
+<li><a href="#mathematical-formulation">Mathematical foundation: Bayes’ theorem</a></li>
+<li><a href="#assumptions">Why is it called Naive?</a></li>
+<li><a href="#naive-bayes-classification-equation">Naive Bayes classification equation</a></li>
+<li><a href="#numerical-example-spam-classification">Numerical example: Spam classification</a></li>
+<li><a href="#interactive-naive-bayes-simulator">Interactive Naive Bayes simulator</a></li>
+<li><a href="#types-of-naive-bayes">Types of Naive Bayes</a></li>
+<li><a href="#the-zero-frequency-problem">The zero-frequency problem</a></li>
+<li><a href="#laplace-smoothing">Laplace smoothing</a></li>
+<li><a href="#log-probabilities-and-numerical-stability">Log probabilities and numerical stability</a></li>
+<li><a href="#training-and-inference">Training and inference</a></li>
+<li><a href="#decision-boundaries">Decision boundaries</a></li>
+<li><a href="#generative-versus-discriminative-models">Generative versus discriminative models</a></li>
+<li><a href="#naive-bayes-and-the-biasvariance-trade-off">Naive Bayes and the bias–variance trade-off</a></li>
+<li><a href="#computational-complexity">Computational complexity</a></li>
+<li><a href="#python-implementation">Python implementation</a></li>
+<li><a href="#important-hyperparameters">Hyperparameters</a></li>
+<li><a href="#advantages-and-disadvantages">Advantages and disadvantages</a></li>
+<li><a href="#when-to-use-it">When to use Naive Bayes</a></li>
+<li><a href="#naive-bayes-for-query-routing-in-rag-systems">Naive Bayes for query routing in RAG systems</a></li>
+<li><a href="#interview-questions">Interview questions</a></li>
+<li><a href="#summary">Summary</a></li>
+</ol></nav>
+<article>
+<section id="introduction" class="level2">
+<h2>1. Introduction</h2>
+<p><strong>Naive Bayes</strong> is a probabilistic supervised machine learning algorithm based on <strong>Bayes’ theorem</strong>. It is primarily used for classification problems and predicts the class of an observation by calculating the probability that it belongs to each possible class.</p>
+<p>Unlike Logistic Regression, which directly models the probability of a class given the input features, Naive Bayes models how the features are distributed within each class and uses Bayes’ theorem to calculate class probabilities.</p>
+<p>It is called <strong>Naive</strong> because it assumes that all input features are conditionally independent of each other given the class label.</p>
+<p>Common applications include spam detection, document classification, sentiment analysis, medical classification, fraud detection and language identification.</p>
+</section>
+<section id="how-naive-bayes-works" class="level2">
+<h2>2. How Naive Bayes works</h2>
+<p>Consider an email classification system that determines whether an email is spam or legitimate based on the words it contains.</p>
+<figure class="nb-figure"><svg viewBox="0 0 580 85" role="img" aria-label="Email classification pipeline" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="13" width="125" height="60" rx="8" class="nb-node"/><text x="67.5" y="39" text-anchor="middle">Email</text><text x="67.5" y="57" text-anchor="middle">“free money”</text><path d="M133 43h14m-5-5 5 5-5 5" class="nb-axis"/><rect x="150" y="13" width="125" height="60" rx="8" class="nb-node"/><text x="212.5" y="39" text-anchor="middle">Extract</text><text x="212.5" y="57" text-anchor="middle">word features</text><path d="M278 43h14m-5-5 5 5-5 5" class="nb-axis"/><rect x="295" y="13" width="125" height="60" rx="8" class="nb-node"/><text x="357.5" y="39" text-anchor="middle">Score both</text><text x="357.5" y="57" text-anchor="middle">classes</text><path d="M423 43h14m-5-5 5 5-5 5" class="nb-axis"/><rect x="440" y="13" width="125" height="60" rx="8" class="nb-node"/><text x="502.5" y="39" text-anchor="middle">Predict</text><text x="502.5" y="57" text-anchor="middle">spam</text></svg><figcaption>Email classification pipeline</figcaption></figure>
+<p>The algorithm extracts features, calculates their likelihood under each class, combines them with the prior class probabilities and selects the class with the highest posterior probability.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. Mathematical foundation: Bayes’ theorem</h2>
+<p>Bayes’ theorem describes how to update the probability of a hypothesis when new evidence becomes available.</p>
+<p>Visualizes Bayes theorem for updating probability with evidence.</p>
+<form id="nb-bayes" class="nb-panel" aria-label="Bayes theorem calculator">
+<div class="nb-controls"><label for="nb-prior">Prior P(A), % <output data-value="nb-prior">40</output><input id="nb-prior" type="range" min="0" max="100" value="40" step="1"></label><label for="nb-hit">Likelihood P(B | A), % <output data-value="nb-hit">80</output><input id="nb-hit" type="range" min="0" max="100" value="80" step="1"></label><label for="nb-other">Likelihood P(B | ¬A), % <output data-value="nb-other">10</output><input id="nb-other" type="range" min="0" max="100" value="10" step="1"></label></div>
+<p>Each row shows the full population. The bottom row separates the two groups that account for the observed evidence.</p>
+<svg viewBox="0 0 600 106" role="img" aria-label="Prior and evidence proportions" xmlns="http://www.w3.org/2000/svg">
+<text x="12" y="33">Prior</text><rect x="115" y="14" width="460" height="28" rx="3" class="nb-track"/>
+<rect id="nb-prior-bar" x="115" y="14" width="184" height="28" class="nb-fill-0"/>
+<text x="12" y="82">Evidence</text><rect x="115" y="63" width="460" height="28" rx="3" class="nb-track"/>
+<rect id="nb-hit-bar" x="115" y="63" width="147.2" height="28" class="nb-fill-0"/>
+<rect id="nb-other-bar" x="262.2" y="63" width="27.6" height="28" class="nb-fill-1"/>
+</svg>
+<output class="nb-result" aria-live="polite"></output>
+<button type="reset">Reset example</button>
+</form><p class="nb-legend"><span class="nb-key-0">Hypothesis A</span> · <span class="nb-key-1">Evidence under ¬A</span></p>
+<p>In machine learning, we express Bayes’ theorem as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="prefix">|</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="prefix">|</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{P(C|X)=\frac{P(X|C)P(C)}{P(X)}}
+</annotation></semantics></math></p>
+<div class="nb-table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Term</th>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(C)</annotation></semantics></math></td>
+<td>Prior</td>
+<td>Probability of the class before observing the features</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>∣</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(X\mid C)</annotation></semantics></math></td>
+<td>Likelihood</td>
+<td>Probability of observing the features given the class</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(X)</annotation></semantics></math></td>
+<td>Evidence</td>
+<td>Marginal probability of observing the features</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo>∣</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(C\mid X)</annotation></semantics></math></td>
+<td>Posterior</td>
+<td>Probability of the class after observing the features</td>
+</tr>
+</tbody>
+</table></div>
+<p>The objective is to calculate the posterior probability for every possible class.</p>
+</section>
+<section id="assumptions" class="level2">
+<h2>4. Why is it called Naive?</h2>
+<p>Suppose an input sample contains <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> features:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>n</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+X=(x_1,x_2,\ldots,x_n)
+</annotation></semantics></math></p>
+<p>Without any independence assumption, the likelihood is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="prefix">|</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>n</mi></msub><mo stretchy="false" form="prefix">|</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P(X|C)=P(x_1,x_2,\ldots,x_n|C)
+</annotation></semantics></math></p>
+<p>Estimating this joint probability becomes difficult when the number of features increases.</p>
+<p>Naive Bayes simplifies the problem by assuming conditional independence:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="prefix">|</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{P(X|C)=\prod_{i=1}^{n}P(x_i|C)}
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="prefix">|</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">|</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">|</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mi>⋯</mi><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo stretchy="false" form="prefix">|</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P(X|C)=P(x_1|C)P(x_2|C)\cdots P(x_n|C)
+</annotation></semantics></math></p>
+<p><strong>Naive Bayes</strong></p>
+<p>Features are independent given the class.</p>
+<p><strong>Dependent features</strong></p>
+<p>Additional dependencies exist between features.</p>
+<figure class="nb-figure"><svg viewBox="0 0 600 180" role="img" aria-label="Conditional independence and dependent features" xmlns="http://www.w3.org/2000/svg">
+<text x="150" y="19" text-anchor="middle">Independent given C</text><text x="450" y="19" text-anchor="middle">Dependent given C</text>
+<path class="nb-axis" d="M150 68 90 116m60-48 60 48m240-48-60 48m60-48 60 48m-98 17h76"/>
+<circle cx="150" cy="56" r="22" class="nb-node"/><text x="150" y="61" text-anchor="middle">C</text><circle cx="90" cy="133" r="22" class="nb-node"/><text x="90" y="138" text-anchor="middle">x₁</text><circle cx="210" cy="133" r="22" class="nb-node"/><text x="210" y="138" text-anchor="middle">x₂</text><circle cx="450" cy="56" r="22" class="nb-node"/><text x="450" y="61" text-anchor="middle">C</text><circle cx="390" cy="133" r="22" class="nb-node"/><text x="390" y="138" text-anchor="middle">x₁</text><circle cx="510" cy="133" r="22" class="nb-node"/><text x="510" y="138" text-anchor="middle">x₂</text></svg><figcaption>Conditional independence and dependent features</figcaption></figure>
+<p>For example, the words “free” and “money” may frequently appear together in spam emails. Naive Bayes treats their occurrences as independent once the class is known.</p>
+<p>Although this assumption is often unrealistic, the algorithm can still achieve good classification performance.</p>
+</section>
+<section id="naive-bayes-classification-equation" class="level2">
+<h2>5. Naive Bayes classification equation</h2>
+<p>By combining Bayes’ theorem with the conditional independence assumption:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">|</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+P(C_k|X)=
+\frac{P(C_k)\prod_{i=1}^{n}P(x_i|C_k)}
+{P(X)}
+}
+</annotation></semantics></math></p>
+<p>Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(X)</annotation></semantics></math> is identical for all candidate classes, we can ignore it when selecting the most probable class.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">max</mi><msub><mi>C</mi><mi>k</mi></msub></munder><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\hat y=\arg\max_{C_k}
+P(C_k)\prod_{i=1}^{n}P(x_i|C_k)
+}
+</annotation></semantics></math></p>
+<p>This decision rule is called <strong>Maximum A Posteriori (MAP) classification</strong>.</p>
+</section>
+<section id="numerical-example-spam-classification" class="level2">
+<h2>6. Numerical example: Spam classification</h2>
+<p>Suppose we have a training dataset containing 100 emails.</p>
+<p><strong>40 spam emails</strong> · <strong>60 legitimate emails</strong></p>
+<section id="step-1-calculate-prior-probabilities" class="level3">
+<h3>Step 1: Calculate prior probabilities</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mi>p</mi><mi>a</mi><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>40</mn><mn>100</mn></mfrac><mo>=</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">
+P(Spam)=\frac{40}{100}=0.4
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mi>e</mi><mi>g</mi><mi>i</mi><mi>t</mi><mi>i</mi><mi>m</mi><mi>a</mi><mi>t</mi><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>60</mn><mn>100</mn></mfrac><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">
+P(Legitimate)=\frac{60}{100}=0.6
+</annotation></semantics></math></p>
+</section>
+<section id="step-2-calculate-feature-likelihoods" class="level3">
+<h3>Step 2: Calculate feature likelihoods</h3>
+<p>Suppose the following probabilities are estimated from the training dataset:</p>
+<div class="nb-table"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Spam</th>
+<th>Legitimate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contains “free”</td>
+<td>0.80</td>
+<td>0.10</td>
+</tr>
+<tr>
+<td>Contains “money”</td>
+<td>0.70</td>
+<td>0.20</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="nb-figure"><svg viewBox="0 0 600 180" role="img" aria-label="Word likelihood by class" xmlns="http://www.w3.org/2000/svg"><path class="nb-axis" d="M45 15V145H575"/><text x="38" y="149" text-anchor="end">0</text><path class="nb-grid" d="M45 145H575"/><text x="38" y="119" text-anchor="end">0.25</text><path class="nb-grid" d="M45 115H575"/><text x="38" y="89" text-anchor="end">0.5</text><path class="nb-grid" d="M45 85H575"/><text x="38" y="59" text-anchor="end">0.75</text><path class="nb-grid" d="M45 55H575"/><text x="38" y="29" text-anchor="end">1</text><path class="nb-grid" d="M45 25H575"/><text x="177.5" y="169" text-anchor="middle">Free</text><rect x="139.5" y="49.0" width="34" height="96.0" class="nb-fill-0"><title>Spam, Free: 0.8</title></rect><rect x="177.5" y="133.0" width="34" height="12.0" class="nb-fill-1"><title>Legitimate, Free: 0.1</title></rect><text x="442.5" y="169" text-anchor="middle">Money</text><rect x="404.5" y="61.0" width="34" height="84.0" class="nb-fill-0"><title>Spam, Money: 0.7</title></rect><rect x="442.5" y="121.0" width="34" height="24.0" class="nb-fill-1"><title>Legitimate, Money: 0.2</title></rect></svg><figcaption>Word likelihood by class</figcaption></figure><p class="nb-legend"><span class="nb-key-0">Spam</span> · <span class="nb-key-1">Legitimate</span></p>
+</section>
+<section id="step-3-classify-a-new-email" class="level3">
+<h3>Step 3: Classify a new email</h3>
+<p>The new email contains both words:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">free</mtext><mo>,</mo><mtext mathvariant="normal">money</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+X=(\text{free},\text{money})
+</annotation></semantics></math></p>
+<p>For spam:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>s</mi><mi>p</mi><mi>a</mi><mi>m</mi></mrow></msub><mo>=</mo><mn>0.4</mn><mo>×</mo><mn>0.8</mn><mo>×</mo><mn>0.7</mn><mo>=</mo><mn>0.224</mn></mrow><annotation encoding="application/x-tex">
+S_{spam}=0.4\times0.8\times0.7=0.224
+</annotation></semantics></math></p>
+<p>For legitimate:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>l</mi><mi>e</mi><mi>g</mi><mi>i</mi><mi>t</mi><mi>i</mi><mi>m</mi><mi>a</mi><mi>t</mi><mi>e</mi></mrow></msub><mo>=</mo><mn>0.6</mn><mo>×</mo><mn>0.1</mn><mo>×</mo><mn>0.2</mn><mo>=</mo><mn>0.012</mn></mrow><annotation encoding="application/x-tex">
+S_{legitimate}=0.6\times0.1\times0.2=0.012
+</annotation></semantics></math></p>
+</section>
+<section id="step-4-normalize-the-probabilities" class="level3">
+<h3>Step 4: Normalize the probabilities</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mi>p</mi><mi>a</mi><mi>m</mi><mo stretchy="false" form="prefix">|</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>0.224</mn><mrow><mn>0.224</mn><mo>+</mo><mn>0.012</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+P(Spam|X)=\frac{0.224}{0.224+0.012}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mi>p</mi><mi>a</mi><mi>m</mi><mo stretchy="false" form="prefix">|</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>94.92</mn><mi>%</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{P(Spam|X)=94.92\%}
+</annotation></semantics></math></p>
+<p>Similarly:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mi>e</mi><mi>g</mi><mi>i</mi><mi>t</mi><mi>i</mi><mi>m</mi><mi>a</mi><mi>t</mi><mi>e</mi><mo stretchy="false" form="prefix">|</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>5.08</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">
+P(Legitimate|X)=5.08\%
+</annotation></semantics></math></p>
+</section>
+<section id="classification-result" class="level3">
+<h3>Classification result</h3>
+<p><strong>Spam: 94.92% · Legitimate: 5.08%</strong></p>
+<p><strong>Predicted class: Spam</strong></p>
+</section>
+</section>
+<section id="interactive-naive-bayes-simulator" class="level2">
+<h2>7. Interactive Naive Bayes simulator</h2>
+<p>Change the prior probability and feature likelihoods to understand how Naive Bayes makes predictions.</p>
+<form id="nb-spam" class="nb-panel" aria-label="Bernoulli spam classifier">
+<div class="nb-controls"><label for="nb-spam-prior">Prior P(spam), % <output data-value="nb-spam-prior">40</output><input id="nb-spam-prior" type="range" min="1" max="99" value="40" step="1"></label><label for="nb-s-free">P(free | spam), % <output data-value="nb-s-free">80</output><input id="nb-s-free" type="range" min="1" max="99" value="80" step="1"></label><label for="nb-s-money">P(money | spam), % <output data-value="nb-s-money">70</output><input id="nb-s-money" type="range" min="1" max="99" value="70" step="1"></label><label for="nb-l-free">P(free | legitimate), % <output data-value="nb-l-free">10</output><input id="nb-l-free" type="range" min="1" max="99" value="10" step="1"></label><label for="nb-l-money">P(money | legitimate), % <output data-value="nb-l-money">20</output><input id="nb-l-money" type="range" min="1" max="99" value="20" step="1"></label></div>
+<fieldset><legend>Input email features</legend>
+<label><input id="nb-free" type="checkbox" checked> Contains “free”</label>
+<label><input id="nb-money" type="checkbox" checked> Contains “money”</label>
+<p>Unchecked features are treated as absent.</p></fieldset>
+
+<output class="nb-result" aria-live="polite"></output>
+<button type="reset">Reset example</button>
+</form>
+</section>
+<section id="types-of-naive-bayes" class="level2">
+<h2>8. Types of Naive Bayes</h2>
+<p>Different versions of Naive Bayes use different probability distributions to model input features.</p>
+<div class="nb-table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Feature type</th>
+<th>Typical application</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gaussian NB</td>
+<td>Continuous numerical</td>
+<td>Medical and sensor data</td>
+</tr>
+<tr>
+<td>Multinomial NB</td>
+<td>Counts or nonnegative features</td>
+<td>Text classification</td>
+</tr>
+<tr>
+<td>Bernoulli NB</td>
+<td>Binary features</td>
+<td>Spam detection</td>
+</tr>
+<tr>
+<td>Categorical NB</td>
+<td>Discrete categories</td>
+<td>Customer classification</td>
+</tr>
+<tr>
+<td>Complement NB</td>
+<td>Nonnegative counts</td>
+<td>Imbalanced text classification</td>
+</tr>
+</tbody>
+</table></div>
+<section id="gaussian-naive-bayes" class="level3">
+<h3>8.1. Gaussian Naive Bayes</h3>
+<p>Gaussian Naive Bayes assumes that continuous features follow a Gaussian (normal) distribution within each class.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><mn>2</mn><mi>π</mi><msubsup><mi>σ</mi><mrow><mi>k</mi><mi>i</mi></mrow><mn>2</mn></msubsup></mrow></msqrt></mfrac><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mrow><mi>k</mi><mi>i</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><msubsup><mi>σ</mi><mrow><mi>k</mi><mi>i</mi></mrow><mn>2</mn></msubsup></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+p(x_i|C_k)=
+\frac{1}{\sqrt{2\pi\sigma_{ki}^{2}}}
+\exp\left(
+-\frac{(x_i-\mu_{ki})^2}{2\sigma_{ki}^{2}}
+\right)
+}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mrow><mi>k</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">\mu_{ki}</annotation></semantics></math>: mean of feature <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> in class <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mrow><mi>k</mi><mi>i</mi></mrow><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma_{ki}^{2}</annotation></semantics></math>: variance of feature <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> in class <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>: observed feature value.</li>
+</ul>
+<p>During training, the algorithm estimates the mean and variance of every feature for each class.</p>
+<section id="interactive-gaussian-naive-bayes" class="level4">
+<h4>Interactive Gaussian Naive Bayes</h4>
+<form id="nb-gaussian" class="nb-panel" aria-label="Gaussian likelihood calculator">
+<div class="nb-controls"><label for="nb-mean-a">Mean A <output data-value="nb-mean-a">3</output><input id="nb-mean-a" type="range" min="0" max="10" value="3" step="0.1"></label><label for="nb-sd-a">Standard deviation A <output data-value="nb-sd-a">1</output><input id="nb-sd-a" type="range" min="0.5" max="3" value="1" step="0.1"></label><label for="nb-mean-b">Mean B <output data-value="nb-mean-b">7</output><input id="nb-mean-b" type="range" min="0" max="10" value="7" step="0.1"></label><label for="nb-sd-b">Standard deviation B <output data-value="nb-sd-b">1.5</output><input id="nb-sd-b" type="range" min="0.5" max="3" value="1.5" step="0.1"></label><label for="nb-x">New observation x <output data-value="nb-x">4</output><input id="nb-x" type="range" min="0" max="10" value="4" step="0.1"></label></div>
+<p>Both classes have 50% prior probability.</p>
+<svg viewBox="0 0 600 228" role="img" aria-label="Class A and B Gaussian densities and the observation" xmlns="http://www.w3.org/2000/svg">
+<path class="nb-axis" d="M52 24V198H552"/>
+<text x="42" y="34" text-anchor="end">0.8</text><text x="42" y="198" text-anchor="end">0</text>
+<text x="9" y="16">Density</text>
+<path id="nb-curve-a" class="nb-curve-0"/>
+<path id="nb-curve-b" class="nb-curve-1"/>
+<path id="nb-marker" class="nb-marker"/>
+<text x="580" y="218">x</text>
+<text x="52" y="218" text-anchor="middle">0</text><text x="102" y="218" text-anchor="middle">1</text><text x="152" y="218" text-anchor="middle">2</text><text x="202" y="218" text-anchor="middle">3</text><text x="252" y="218" text-anchor="middle">4</text><text x="302" y="218" text-anchor="middle">5</text><text x="352" y="218" text-anchor="middle">6</text><text x="402" y="218" text-anchor="middle">7</text><text x="452" y="218" text-anchor="middle">8</text><text x="502" y="218" text-anchor="middle">9</text><text x="552" y="218" text-anchor="middle">10</text></svg><p class="nb-legend"><span class="nb-key-0">Class A</span> · <span class="nb-key-1">Class B (dashed)</span></p>
+<output class="nb-result" aria-live="polite"></output>
+<button type="reset">Reset example</button>
+</form>
+<p>Gaussian Naive Bayes is particularly useful when the input features are continuous, such as temperature, age, height, image statistics or sensor measurements.</p>
+</section>
+</section>
+<section id="multinomial-naive-bayes" class="level3">
+<h3>8.2. Multinomial Naive Bayes</h3>
+<p>Multinomial Naive Bayes is commonly used for natural language processing and document classification.</p>
+<p>It considers how many times each word appears in a document.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">|</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>∝</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msubsup><mi>θ</mi><mrow><mi>k</mi><mi>i</mi></mrow><msub><mi>x</mi><mi>i</mi></msub></msubsup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+P(C_k|X)\propto
+P(C_k)\prod_{i=1}^{n}\theta_{ki}^{x_i}
+}
+</annotation></semantics></math></p>
+<p>Where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math> is the occurrence count of word <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mrow><mi>k</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">\theta_{ki}</annotation></semantics></math> is its estimated probability within class <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>.</p>
+<p><strong>Input document:</strong> “free free money win free”</p>
+<figure class="nb-figure"><svg viewBox="0 0 600 180" role="img" aria-label="Word frequencies in the input document" xmlns="http://www.w3.org/2000/svg"><path class="nb-axis" d="M45 15V145H575"/><text x="38" y="149" text-anchor="end">0</text><path class="nb-grid" d="M45 145H575"/><text x="38" y="119" text-anchor="end">1</text><path class="nb-grid" d="M45 115H575"/><text x="38" y="89" text-anchor="end">2</text><path class="nb-grid" d="M45 85H575"/><text x="38" y="59" text-anchor="end">3</text><path class="nb-grid" d="M45 55H575"/><text x="38" y="29" text-anchor="end">4</text><path class="nb-grid" d="M45 25H575"/><text x="111.25" y="169" text-anchor="middle">free</text><rect x="92.25" y="55.0" width="34" height="90.0" class="nb-fill-0"><title>Count, free: 3</title></rect><text x="243.75" y="169" text-anchor="middle">money</text><rect x="224.75" y="115.0" width="34" height="30.0" class="nb-fill-0"><title>Count, money: 1</title></rect><text x="376.25" y="169" text-anchor="middle">win</text><rect x="357.25" y="115.0" width="34" height="30.0" class="nb-fill-0"><title>Count, win: 1</title></rect><text x="508.75" y="169" text-anchor="middle">meeting</text><rect x="489.75" y="145.0" width="34" height="0.0" class="nb-fill-0"><title>Count, meeting: 0</title></rect></svg><figcaption>Word frequencies in the input document</figcaption></figure><p class="nb-legend"><span class="nb-key-0">Count</span></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>3</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+X=[3,1,1,0]
+</annotation></semantics></math></p>
+<p>Bag-of-words feature representation</p>
+<p>Multinomial Naive Bayes considers repeated occurrences of words, making it suitable for count-based text representations. TF-IDF features are also commonly used in practice.</p>
+</section>
+<section id="bernoulli-naive-bayes" class="level3">
+<h3>8.3. Bernoulli Naive Bayes</h3>
+<p>Bernoulli Naive Bayes uses binary features:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+x_i\in\{0,1\}
+</annotation></semantics></math></p>
+<p>Its likelihood function is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="prefix">|</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msubsup><mi>p</mi><mrow><mi>k</mi><mi>i</mi></mrow><msub><mi>x</mi><mi>i</mi></msub></msubsup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mrow><mi>k</mi><mi>i</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mrow><mn>1</mn><mo>−</mo><msub><mi>x</mi><mi>i</mi></msub></mrow></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+P(X|C_k)=
+\prod_{i=1}^{n}
+p_{ki}^{x_i}(1-p_{ki})^{1-x_i}
+}
+</annotation></semantics></math></p>
+<p>Unlike Multinomial Naive Bayes, Bernoulli Naive Bayes explicitly models both the presence and absence of features.</p>
+<p><strong>Input document:</strong> “free free money win free”</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+X=[1,1,1,0]
+</annotation></semantics></math></p>
+</section>
+<section id="categorical-naive-bayes" class="level3">
+<h3>8.4. Categorical Naive Bayes</h3>
+<p>Categorical Naive Bayes is designed for discrete categorical features, such as weather, color, occupation or device type.</p>
+<p>For example:</p>
+<div class="nb-table"><table>
+<thead>
+<tr>
+<th>Weather</th>
+<th>Temperature</th>
+<th>Play outside</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sunny</td>
+<td>Hot</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Rainy</td>
+<td>Cold</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Cloudy</td>
+<td>Mild</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Sunny</td>
+<td>Mild</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>The model estimates the probability of each category value given the target class.</p>
+</section>
+<section id="complement-naive-bayes" class="level3">
+<h3>8.5. Complement Naive Bayes</h3>
+<p>Complement Naive Bayes is a variation of Multinomial Naive Bayes designed to improve classification performance, particularly for imbalanced text datasets.</p>
+<p>Instead of estimating feature weights exclusively from documents belonging to a class, it uses statistics from the complement of that class.</p>
+</section>
+</section>
+<section id="the-zero-frequency-problem" class="level2">
+<h2>9. The zero-frequency problem</h2>
+<p>Suppose the word “meeting” never appears in spam emails during training.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">meeting</mtext><mo stretchy="false" form="prefix">|</mo><mi>S</mi><mi>p</mi><mi>a</mi><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+P(\text{meeting}|Spam)=0
+</annotation></semantics></math></p>
+<p>If a new email contains this word:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mi>p</mi><mi>a</mi><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mn>0.8</mn><mo>×</mo><mn>0.7</mn><mo>×</mo><mn>0</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+P(Spam)\times0.8\times0.7\times0=0
+</annotation></semantics></math></p>
+<p>The entire class score becomes zero, regardless of the other features.</p>
+<p>This problem is addressed using smoothing.</p>
+</section>
+<section id="laplace-smoothing" class="level2">
+<h2>10. Laplace smoothing</h2>
+<p>Laplace smoothing adds a small positive count to every possible feature outcome.</p>
+<p>For Multinomial Naive Bayes:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msub><mi>N</mi><mrow><mi>k</mi><mi>i</mi></mrow></msub><mo>+</mo><mi>α</mi></mrow><mrow><msub><mi>N</mi><mi>k</mi></msub><mo>+</mo><mi>α</mi><mi>V</mi></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+P(w_i|C_k)=
+\frac{N_{ki}+\alpha}
+{N_k+\alpha V}
+}
+</annotation></semantics></math></p>
+<p>Where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mrow><mi>k</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">N_{ki}</annotation></semantics></math> is the count of word <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> in class <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>k</mi></msub><annotation encoding="application/x-tex">N_k</annotation></semantics></math> is the total word count in that class, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math> is the vocabulary size and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> is the smoothing parameter.</p>
+<p>When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha=1</annotation></semantics></math>, it is called Laplace smoothing. More generally, positive values of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> produce additive smoothing.</p>
+<section id="interactive-smoothing-calculator" class="level3">
+<h3>Interactive smoothing calculator</h3>
+<form id="nb-smoothing" class="nb-panel" aria-label="Laplace smoothing calculator">
+<div class="nb-controls"><label for="nb-count">Word occurrence count <output data-value="nb-count">0</output><input id="nb-count" type="range" min="0" max="30" value="0" step="1"></label><label for="nb-alpha">Smoothing parameter α <output data-value="nb-alpha">1</output><input id="nb-alpha" type="range" min="0" max="5" value="1" step="0.1"></label></div>
+<p>Total word count 100 · Vocabulary size 10</p>
+
+<output class="nb-result" aria-live="polite"></output>
+<button type="reset">Reset example</button>
+</form>
+</section>
+</section>
+<section id="log-probabilities-and-numerical-stability" class="level2">
+<h2>11. Log probabilities and numerical stability</h2>
+<p>When a dataset contains thousands of features, multiplying many small probabilities can produce extremely small numbers.</p>
+<p>For example:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.01</mn><mn>100</mn></msup><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>200</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+0.01^{100}=10^{-200}
+</annotation></semantics></math></p>
+<p>With sufficiently many features, floating-point arithmetic may round the result to zero. This is called <strong>numerical underflow</strong>.</p>
+<figure class="nb-figure"><svg viewBox="0 0 600 180" role="img" aria-label="Log₁₀ probability falls by 2 per feature when each likelihood is 0.01." xmlns="http://www.w3.org/2000/svg">
+<path class="nb-axis" d="M62 15V145H565"/><path class="nb-curve-0" d="M62 20L562 140"/>
+<text x="55" y="24" text-anchor="end">0</text><text x="62" y="166" text-anchor="middle">0</text><text x="55" y="48" text-anchor="end">-100</text><text x="162" y="166" text-anchor="middle">50</text><text x="55" y="72" text-anchor="end">-200</text><text x="262" y="166" text-anchor="middle">100</text><text x="55" y="96" text-anchor="end">-300</text><text x="362" y="166" text-anchor="middle">150</text><text x="55" y="120" text-anchor="end">-400</text><text x="462" y="166" text-anchor="middle">200</text><text x="55" y="144" text-anchor="end">-500</text><text x="562" y="166" text-anchor="middle">250</text></svg><figcaption>Log₁₀ probability falls by 2 per feature when each likelihood is 0.01.</figcaption></figure>
+<p>Multiplying probabilities of 0.01 causes the result to decrease exponentially.</p>
+<p>To avoid this problem, Naive Bayes is typically implemented using logarithms.</p>
+<p>Using the identity:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\log(ab)=\log(a)+\log(b)
+</annotation></semantics></math></p>
+<p>The classification equation becomes:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">max</mi><msub><mi>C</mi><mi>k</mi></msub></munder><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">log</mi><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi mathvariant="normal">log</mi><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\hat y=\arg\max_{C_k}
+\left[
+\log P(C_k)+
+\sum_{i=1}^{n}\log P(x_i|C_k)
+\right]
+}
+</annotation></semantics></math></p>
+<p>Multiplication is replaced by addition, improving numerical stability. Because logarithms are monotonically increasing, the predicted class remains unchanged.</p>
+<p>For normalized posterior probabilities, a numerically stable log-sum-exp operation can be used.</p>
+</section>
+<section id="training-and-inference" class="level2">
+<h2>12. Training and inference</h2>
+<p>During training, Naive Bayes estimates class priors and feature distribution parameters from labeled data.</p>
+<p>During inference, it uses the learned parameters to calculate class scores for unseen observations.</p>
+<figure class="nb-figure"><svg viewBox="0 0 580 85" role="img" aria-label="Training and inference workflow" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="13" width="125" height="60" rx="8" class="nb-node"/><text x="67.5" y="39" text-anchor="middle">Labeled data</text><text x="67.5" y="57" text-anchor="middle">and features</text><path d="M133 43h14m-5-5 5 5-5 5" class="nb-axis"/><rect x="150" y="13" width="125" height="60" rx="8" class="nb-node"/><text x="212.5" y="39" text-anchor="middle">Estimate priors</text><text x="212.5" y="57" text-anchor="middle">and likelihoods</text><path d="M278 43h14m-5-5 5 5-5 5" class="nb-axis"/><rect x="295" y="13" width="125" height="60" rx="8" class="nb-node"/><text x="357.5" y="39" text-anchor="middle">Score new</text><text x="357.5" y="57" text-anchor="middle">observations</text><path d="M423 43h14m-5-5 5 5-5 5" class="nb-axis"/><rect x="440" y="13" width="125" height="60" rx="8" class="nb-node"/><text x="502.5" y="39" text-anchor="middle">Choose class</text><text x="502.5" y="57" text-anchor="middle">with highest score</text></svg><figcaption>Training and inference workflow</figcaption></figure>
+<p>Unlike neural networks or Logistic Regression, standard Naive Bayes does not require iterative gradient descent, backpropagation, learning rates or training epochs.</p>
+</section>
+<section id="decision-boundaries" class="level2">
+<h2>13. Decision boundaries</h2>
+<p>Naive Bayes can produce linear or nonlinear decision boundaries depending on the probability distributions and parameters used.</p>
+<p>Gaussian Naive Bayes with shared class variances produces linear boundaries. When class-specific variances differ, the boundaries can become quadratic.</p>
+<figure class="nb-figure"><svg viewBox="0 0 600 180" role="img" aria-label="Schematic linear and quadratic decision boundaries" xmlns="http://www.w3.org/2000/svg"><g transform="translate(45 30)"><text x="106" y="-10" text-anchor="middle">Shared variances</text><path class="nb-axis" d="M0 2V130H213"/><path class="nb-curve-1" d="M0 125 213 12"/><circle class="nb-fill-0" cx="43" cy="32" r="4"/><circle class="nb-fill-0" cx="74" cy="45" r="4"/><circle class="nb-fill-0" cx="91" cy="25" r="4"/><circle class="nb-fill-0" cx="112" cy="51" r="4"/><circle class="nb-fill-0" cx="65" cy="60" r="4"/><circle class="nb-fill-1" cx="106" cy="113" r="4"/><circle class="nb-fill-1" cx="137" cy="90" r="4"/><circle class="nb-fill-1" cx="154" cy="104" r="4"/><circle class="nb-fill-1" cx="169" cy="73" r="4"/><circle class="nb-fill-1" cx="191" cy="91" r="4"/></g><g transform="translate(345 30)"><text x="106" y="-10" text-anchor="middle">Class-specific variances</text><path class="nb-axis" d="M0 2V130H213"/><path class="nb-curve-1" d="M0 105Q112 126 213 9"/><circle class="nb-fill-0" cx="43" cy="32" r="4"/><circle class="nb-fill-0" cx="74" cy="45" r="4"/><circle class="nb-fill-0" cx="91" cy="25" r="4"/><circle class="nb-fill-0" cx="112" cy="51" r="4"/><circle class="nb-fill-0" cx="65" cy="60" r="4"/><circle class="nb-fill-1" cx="106" cy="113" r="4"/><circle class="nb-fill-1" cx="137" cy="90" r="4"/><circle class="nb-fill-1" cx="154" cy="104" r="4"/><circle class="nb-fill-1" cx="169" cy="73" r="4"/><circle class="nb-fill-1" cx="191" cy="91" r="4"/></g></svg><figcaption>Schematic linear and quadratic decision boundaries</figcaption></figure>
+<p>These are schematic examples of possible decision boundaries, rather than boundaries fitted to the displayed sample points.</p>
+</section>
+<section id="generative-versus-discriminative-models" class="level2">
+<h2>14. Generative versus discriminative models</h2>
+<p>Naive Bayes is a <strong>generative classifier</strong>, whereas Logistic Regression is a <strong>discriminative classifier</strong>.</p>
+<p><strong>Generative model</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="prefix">|</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P(X,C)=P(X|C)P(C)
+</annotation></semantics></math></p>
+<p>Models the distribution of each class.</p>
+<p><strong>Discriminative model</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="prefix">|</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P(C|X)
+</annotation></semantics></math></p>
+<p>Directly models class probabilities given features.</p>
+<figure class="nb-figure"><svg viewBox="0 0 435 85" role="img" aria-label="Generative model workflow" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="13" width="125" height="60" rx="8" class="nb-node"/><text x="67.5" y="39" text-anchor="middle">Learn</text><text x="67.5" y="57" text-anchor="middle">P(X | C), P(C)</text><path d="M133 43h14m-5-5 5 5-5 5" class="nb-axis"/><rect x="150" y="13" width="125" height="60" rx="8" class="nb-node"/><text x="212.5" y="39" text-anchor="middle">Apply</text><text x="212.5" y="57" text-anchor="middle">Bayes’ theorem</text><path d="M278 43h14m-5-5 5 5-5 5" class="nb-axis"/><rect x="295" y="13" width="125" height="60" rx="8" class="nb-node"/><text x="357.5" y="39" text-anchor="middle">Estimate</text><text x="357.5" y="57" text-anchor="middle">P(C | X)</text></svg><figcaption>Generative model workflow</figcaption></figure><figure class="nb-figure"><svg viewBox="0 0 290 85" role="img" aria-label="Discriminative model workflow" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="13" width="125" height="60" rx="8" class="nb-node"/><text x="67.5" y="39" text-anchor="middle">Learn directly</text><text x="67.5" y="57" text-anchor="middle">from X and C</text><path d="M133 43h14m-5-5 5 5-5 5" class="nb-axis"/><rect x="150" y="13" width="125" height="60" rx="8" class="nb-node"/><text x="212.5" y="39" text-anchor="middle">Estimate</text><text x="212.5" y="57" text-anchor="middle">P(C | X)</text></svg><figcaption>Discriminative model workflow</figcaption></figure>
+<div class="nb-table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>Naive Bayes</th>
+<th>Logistic Regression</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model type</td>
+<td>Generative</td>
+<td>Discriminative</td>
+</tr>
+<tr>
+<td>Learns</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>∣</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(X\mid C),P(C)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo>∣</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(C\mid X)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Training</td>
+<td>Probability estimation</td>
+<td>Numerical optimization</td>
+</tr>
+<tr>
+<td>Independence assumption</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Small datasets</td>
+<td>Often effective</td>
+<td>May require more data</td>
+</tr>
+<tr>
+<td>Probability calibration</td>
+<td>Often overconfident</td>
+<td>Often better calibrated</td>
+</tr>
+<tr>
+<td>Decision boundary</td>
+<td>Distribution-dependent</td>
+<td>Linear in feature space</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="naive-bayes-and-the-biasvariance-trade-off" class="level2">
+<h2>15. Naive Bayes and the bias–variance trade-off</h2>
+<p>Naive Bayes is generally considered a <strong>high-bias, low-variance</strong> model because its conditional independence assumption strongly constrains the relationships it can learn.</p>
+<figure class="nb-figure"><svg viewBox="0 0 340 220" role="img" aria-label="Conceptual bias, variance, and total error curves" xmlns="http://www.w3.org/2000/svg"><rect x="35" y="15" width="65" height="163" fill="#8b5cf6" fill-opacity=".08" /><path d="M35 15 V178 H325" stroke="currentColor" opacity=".5" fill="none" /><path d="M35 27 C100 130 190 162 325 169" fill="none" stroke="#3b82f6" stroke-width="2.5" /><path d="M35 169 C140 166 225 110 325 25" fill="none" stroke="#f59e0b" stroke-width="2.5" /><path d="M35 25 C130 157 215 145 325 23" fill="none" stroke="#16a34a" stroke-width="2.5" /><line x1="67" x2="67" y1="25" y2="178" stroke="#8b5cf6" stroke-dasharray="4 3" /><text x="73" y="19" font-size="10" fill="#8b5cf6">Naive Bayes</text><text x="183" y="201" text-anchor="middle" font-size="11" fill="currentColor">Model complexity</text><text x="12" y="100" text-anchor="middle" font-size="11" transform="rotate(-90 12 100)" fill="currentColor">Error</text></svg></figure>
+<p class="nb-legend"><span style="color:#3b82f6">Bias²</span> · <span style="color:#ad6900">Variance</span> · <span style="color:#16803c">Total error</span></p>
+<p>Conceptual bias–variance illustration, not measured benchmark results.</p>
+<p>Its strong assumptions can reduce overfitting when training data is limited. However, if interactions between features are important, Naive Bayes may underfit.</p>
+</section>
+<section id="computational-complexity" class="level2">
+<h2>16. Computational complexity</h2>
+<p>Let:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>: number of training samples.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>: number of input features.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>: number of classes.</li>
+</ul>
+<p>For standard dense Gaussian, Multinomial or Bernoulli Naive Bayes:</p>
+<div class="nb-table"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Complexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>D</mi><mo>+</mo><mi>K</mi><mi>D</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(ND+KD)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Inference per sample</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mi>D</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(KD)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Model storage</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mi>D</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(KD)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Iterative optimization</td>
+<td>Not required</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sparse implementations can be more efficient when most input features are zero.</p>
+<p>This makes Naive Bayes particularly attractive for resource-constrained systems, real-time classification and Edge AI applications.</p>
+</section>
+<section id="python-implementation" class="level2">
+<h2>17. Python implementation</h2>
+<section id="gaussian-naive-bayes-using-scikit-learn" class="level3">
+<h3>17.1. Gaussian Naive Bayes using Scikit-learn</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> load_iris</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.naive_bayes <span class="im">import</span> GaussianNB</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> accuracy_score, classification_report</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Load dataset</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>X, y <span class="op">=</span> load_iris(return_X_y<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Split dataset</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    X,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    y,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    test_size<span class="op">=</span><span class="fl">0.2</span>,</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    random_state<span class="op">=</span><span class="dv">42</span>,</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    stratify<span class="op">=</span>y</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Create model</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> GaussianNB()</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Train model</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>model.fit(X_train, y_train)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Predict classes</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>y_pred <span class="op">=</span> model.predict(X_test)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Predict posterior probabilities</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>probabilities <span class="op">=</span> model.predict_proba(X_test)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="co"># Evaluation</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Accuracy:&quot;</span>, accuracy_score(y_test, y_pred))</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(classification_report(y_test, y_pred))</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Learned parameters</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Class priors:&quot;</span>, model.class_prior_)</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Feature means:&quot;</span>, model.theta_)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Feature variances:&quot;</span>, model.var_)</span></code></pre></div>
+</section>
+<section id="multinomial-naive-bayes-for-text-classification" class="level3">
+<h3>17.2. Multinomial Naive Bayes for text classification</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.feature_extraction.text <span class="im">import</span> CountVectorizer</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.naive_bayes <span class="im">import</span> MultinomialNB</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> Pipeline</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>texts <span class="op">=</span> [</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;win free money&quot;</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;claim your free prize&quot;</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;free money now&quot;</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;project meeting tomorrow&quot;</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;please review the report&quot;</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;schedule a team meeting&quot;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> [</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;spam&quot;</span>,</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;spam&quot;</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;spam&quot;</span>,</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;legitimate&quot;</span>,</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;legitimate&quot;</span>,</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;legitimate&quot;</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> Pipeline([</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;vectorizer&quot;</span>, CountVectorizer()),</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;classifier&quot;</span>, MultinomialNB(alpha<span class="op">=</span><span class="fl">1.0</span>))</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>model.fit(texts, labels)</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>new_email <span class="op">=</span> [<span class="st">&quot;win free money now&quot;</span>]</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(model.predict(new_email))</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(model.predict_proba(new_email))</span></code></pre></div>
+<p>The pipeline converts text into numerical word-count vectors and passes them to the classifier. This is a minimal demonstration, not a production-quality spam detector.</p>
+</section>
+<section id="gaussian-naive-bayes-from-scratch" class="level3">
+<h3>17.3. Gaussian Naive Bayes from scratch</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> GaussianNaiveBayes:</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> fit(<span class="va">self</span>, X, y):</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        X <span class="op">=</span> np.asarray(X)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        y <span class="op">=</span> np.asarray(y)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.classes <span class="op">=</span> np.unique(y)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.means <span class="op">=</span> []</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.variances <span class="op">=</span> []</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.priors <span class="op">=</span> []</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> c <span class="kw">in</span> <span class="va">self</span>.classes:</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>            X_c <span class="op">=</span> X[y <span class="op">==</span> c]</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.means.append(</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>                np.mean(X_c, axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.variances.append(</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>                np.var(X_c, axis<span class="op">=</span><span class="dv">0</span>) <span class="op">+</span> <span class="fl">1e-9</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.priors.append(</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>                <span class="bu">len</span>(X_c) <span class="op">/</span> <span class="bu">len</span>(X)</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.means <span class="op">=</span> np.array(<span class="va">self</span>.means)</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.variances <span class="op">=</span> np.array(<span class="va">self</span>.variances)</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.priors <span class="op">=</span> np.array(<span class="va">self</span>.priors)</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> predict(<span class="va">self</span>, X):</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>        X <span class="op">=</span> np.asarray(X)</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>        scores <span class="op">=</span> []</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(<span class="va">self</span>.classes)):</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>            mean <span class="op">=</span> <span class="va">self</span>.means[i]</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>            var <span class="op">=</span> <span class="va">self</span>.variances[i]</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>            log_prior <span class="op">=</span> np.log(<span class="va">self</span>.priors[i])</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>            log_likelihood <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span> <span class="op">*</span> np.<span class="bu">sum</span>(</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>                np.log(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> var)</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>                <span class="op">+</span> ((X <span class="op">-</span> mean) <span class="op">**</span> <span class="dv">2</span>) <span class="op">/</span> var,</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>                axis<span class="op">=</span><span class="dv">1</span></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>            scores.append(</span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>                log_prior <span class="op">+</span> log_likelihood</span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a>        scores <span class="op">=</span> np.array(scores).T</span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.classes[</span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>            np.argmax(scores, axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>        ]</span></code></pre></div>
+<p>The implementation estimates class-specific means, variances and priors. It then uses Gaussian log-likelihoods to classify new observations.</p>
+</section>
+</section>
+<section id="important-hyperparameters" class="level2">
+<h2>18. Hyperparameters</h2>
+<p>Naive Bayes has relatively few hyperparameters compared with other machine learning algorithms.</p>
+<div class="nb-table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Hyperparameter</th>
+<th>Algorithm</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>alpha</code></td>
+<td>Multinomial, Bernoulli, Categorical, Complement</td>
+<td>Additive smoothing</td>
+</tr>
+<tr>
+<td><code>fit_prior</code></td>
+<td>Discrete NB variants</td>
+<td>Learn class prior probabilities</td>
+</tr>
+<tr>
+<td><code>class_prior</code></td>
+<td>Discrete NB variants</td>
+<td>Specify class priors manually</td>
+</tr>
+<tr>
+<td><code>priors</code></td>
+<td>Gaussian NB</td>
+<td>Specify class priors manually</td>
+</tr>
+<tr>
+<td><code>var_smoothing</code></td>
+<td>Gaussian NB</td>
+<td>Improve numerical stability</td>
+</tr>
+<tr>
+<td><code>binarize</code></td>
+<td>Bernoulli NB</td>
+<td>Threshold numerical features into binary values</td>
+</tr>
+<tr>
+<td><code>norm</code></td>
+<td>Complement NB</td>
+<td>Additional weight normalization</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="advantages-and-disadvantages" class="level2">
+<h2>19. Advantages and disadvantages</h2>
+<div class="nb-table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Advantages</th>
+<th>Disadvantages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fast training and prediction</td>
+<td>Correlated features can effectively count the same evidence twice</td>
+</tr>
+<tr>
+<td>Works with small labeled datasets and high-dimensional sparse text</td>
+<td>Estimated posterior probabilities can be overconfident</td>
+</tr>
+<tr>
+<td>Supports multiclass prediction directly</td>
+<td>A poorly chosen feature distribution can cause underfitting</td>
+</tr>
+<tr>
+<td>Model parameters are easy to inspect</td>
+<td>Unseen outcomes need smoothing or an explicit unknown category</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="when-to-use-it" class="level2">
+<h2>20. When to use Naive Bayes</h2>
+<p>Use it as a fast baseline for text classification, when labeled data is limited, or when prediction must fit tight memory and latency budgets. Match the variant to the feature representation. Use Gaussian for continuous measurements, Multinomial for token counts, Bernoulli for presence indicators, and Categorical for discrete feature values. Compare with logistic regression when linear discrimination or calibration matters, and with trees or ensembles when feature interactions matter. Evaluate with held-out data and use metrics appropriate to class imbalance.</p>
+</section>
+<section id="naive-bayes-for-query-routing-in-rag-systems" class="level2">
+<h2>21. Naive Bayes for query routing in RAG systems</h2>
+<p>A retrieval-augmented generation (RAG) system can use a lightweight Multinomial Naive Bayes classifier to route a query to the best retrieval index. Train the router on labeled queries and transform each query into token counts using the training vocabulary.</p>
+<figure class="nb-figure"><svg viewBox="0 0 580 85" role="img" aria-label="Naive Bayes query routing for RAG" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="13" width="125" height="60" rx="8" class="nb-node"/><text x="67.5" y="39" text-anchor="middle">Query</text><text x="67.5" y="57" text-anchor="middle">token counts</text><path d="M133 43h14m-5-5 5 5-5 5" class="nb-axis"/><rect x="150" y="13" width="125" height="60" rx="8" class="nb-node"/><text x="212.5" y="39" text-anchor="middle">Score candidate</text><text x="212.5" y="57" text-anchor="middle">retrieval indexes</text><path d="M278 43h14m-5-5 5 5-5 5" class="nb-axis"/><rect x="295" y="13" width="125" height="60" rx="8" class="nb-node"/><text x="357.5" y="39" text-anchor="middle">Retrieve relevant</text><text x="357.5" y="57" text-anchor="middle">passages</text><path d="M423 43h14m-5-5 5 5-5 5" class="nb-axis"/><rect x="440" y="13" width="125" height="60" rx="8" class="nb-node"/><text x="502.5" y="39" text-anchor="middle">Generate answer</text><text x="502.5" y="57" text-anchor="middle">with context</text></svg><figcaption>Naive Bayes query routing for RAG</figcaption></figure>
+<p>For example, “How do I reset my password?” can route to support, while “Where is the API reference?” can route to technical documentation. Retrieve from more than one index when the top scores are close, or use a general index when the query carries little known evidence. Tune fallback thresholds on held-out data, since Naive Bayes posteriors can be overconfident. Pass retrieved passages to the generator as context.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>22. Interview questions</h2>
+<ol type="1">
+<li><strong>Why is Naive Bayes naive?</strong> It assumes that features are independent once the class is known.</li>
+<li><strong>Why can the evidence term be dropped in classification?</strong> It is the same for every candidate class, so it leaves their ranking unchanged.</li>
+<li><strong>What causes zero frequency?</strong> A feature outcome unseen in a class can make that class’s entire likelihood zero. Additive smoothing gives unseen modeled outcomes positive mass.</li>
+<li><strong>How do Bernoulli and Multinomial differ?</strong> Bernoulli models presence and absence. Multinomial models counts and gives repeated occurrences additional weight.</li>
+<li><strong>Why add log probabilities?</strong> Adding logs preserves the ranking and avoids underflow from multiplying many small probabilities.</li>
+<li><strong>When is Gaussian Naive Bayes linear?</strong> With the same variance per feature across classes, the quadratic terms cancel in the pairwise log-posterior ratio.</li>
+<li><strong>Does a high posterior imply high reliability?</strong> Calibration must be checked on held-out data, especially when features are correlated.</li>
+</ol>
+</section>
+<section id="summary" class="level2">
+<h2>23. Summary</h2>
+<p>Estimate class priors and feature distributions from labeled examples. Combine the log prior with the sum of feature log-likelihoods. Select the class with the highest score and use log-sum-exp when normalized probabilities are needed.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>k</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">max</mi><mi>k</mi></munder><msub><mi>s</mi><mi>k</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>k</mi></msub><mo>∣</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mi>k</mi></msub><mo>−</mo><msub><mrow><mi mathvariant="normal">logsumexp</mi><mo>&#8289;</mo></mrow><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+s_k=\log P(C_k)+\sum_i\log P(x_i\mid C_k),\qquad
+\hat y=\arg\max_k s_k,\qquad
+P(C_k\mid X)=\exp\left(s_k-\operatorname{logsumexp}_j(s_j)\right).
+</annotation></semantics></math></p>
+<p>Choose a likelihood that matches the feature representation, smooth discrete estimates where appropriate, and validate both classification performance and probability calibration.</p>
+</section>
+</article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="03-k-nearest-neighbors.html" rel="prev" data-pt="← k vizinhos mais próximos (KNN)" data-fa="→ k-نزدیک‌ترین همسایه (KNN)">← k-nearest neighbors (KNN)</a>
+    <a href="05-decision-trees.html" rel="next" data-pt="Árvores de decisão →" data-fa="درخت‌های تصمیم ←">Decision trees →</a>
+  </nav></main>
+<script>
+(() => {
+  const get = id => document.getElementById('nb-' + id);
+  const number = id => get(id).valueAsNumber;
+  const percent = value => (value * 100).toFixed(2) + '%';
+  const winner = (a, b, first, second) =>
+    Math.abs(a - b) < 1e-12 ? 'Tie' : a > b ? first : second;
+
+  function updateBayes() {
+    const prior = number('prior') / 100;
+    const hit = prior * number('hit') / 100;
+    const other = (1 - prior) * number('other') / 100;
+    const evidence = hit + other;
+    get('prior-bar').setAttribute('width', 460 * prior);
+    get('hit-bar').setAttribute('width', 460 * hit);
+    get('other-bar').setAttribute('x', 115 + 460 * hit);
+    get('other-bar').setAttribute('width', 460 * other);
+    const posterior = evidence > 0 ? percent(hit / evidence) : 'undefined because P(B) is zero';
+    return `P(A ∩ B) = ${percent(hit)} · P(B) = ${percent(evidence)} · P(A | B) = ${posterior}`;
+  }
+
+  function updateSpam() {
+    const prior = number('spam-prior') / 100;
+    function featureLikelihood(field, feature) {
+      const rate = number(field) / 100;
+      return get(feature).checked ? rate : 1 - rate;
+    }
+    const spam = prior * featureLikelihood('s-free', 'free') * featureLikelihood('s-money', 'money');
+    const legitimate = (1 - prior) * featureLikelihood('l-free', 'free') * featureLikelihood('l-money', 'money');
+    const total = spam + legitimate;
+    return `Spam score ${spam.toFixed(6)} · Legitimate score ${legitimate.toFixed(6)}
+Spam ${percent(spam / total)} · Legitimate ${percent(legitimate / total)}
+Prediction: ${winner(spam, legitimate, 'Spam', 'Legitimate')}`;
+  }
+
+  function updateGaussian() {
+    const x = number('x');
+    const logDensity = (value, mean, sd) =>
+      -0.5 * ((value - mean) / sd) ** 2 - Math.log(sd * Math.sqrt(2 * Math.PI));
+
+    function plot(group) {
+      const mean = number('mean-' + group);
+      const sd = number('sd-' + group);
+      const points = Array.from({length: 201}, (_, index) => {
+        const sample = index / 20;
+        const density = Math.exp(logDensity(sample, mean, sd));
+        return `${52 + 50 * sample} ${(198 - 210 * density).toFixed(2)}`;
+      });
+      get('curve-' + group).setAttribute('d', 'M' + points.join(' L'));
+      return logDensity(x, mean, sd);
+    }
+    const a = plot('a');
+    const b = plot('b');
+    const peak = Math.max(a, b);
+    const weightA = Math.exp(a - peak);
+    const weightB = Math.exp(b - peak);
+    const marker = 52 + 50 * x;
+    get('marker').setAttribute('d', `M${marker} 24V198`);
+    return `Density A ${Math.exp(a).toPrecision(4)} · Density B ${Math.exp(b).toPrecision(4)}
+Posterior A ${percent(weightA / (weightA + weightB))} · Posterior B ${percent(weightB / (weightA + weightB))}
+Prediction: ${winner(a, b, 'Class A', 'Class B')}`;
+  }
+
+  function updateSmoothing() {
+    const count = number('count');
+    const alpha = number('alpha');
+    return `P(word | class) = (${count} + ${alpha}) / (100 + ${alpha} × 10)
+Without smoothing ${percent(count / 100)} · With smoothing ${percent((count + alpha) / (100 + 10 * alpha))}`;
+  }
+
+  for (const [id, calculate] of Object.entries({
+    bayes: updateBayes, spam: updateSpam, gaussian: updateGaussian, smoothing: updateSmoothing
+  })) {
+    const form = get(id);
+    const values = form.querySelectorAll('output[data-value]');
+    const result = form.querySelector('.nb-result');
+    const render = () => {
+      for (const value of values) value.value = document.getElementById(value.dataset.value).value;
+      result.value = calculate();
+    };
+    form.addEventListener('input', render);
+    form.addEventListener('reset', () => requestAnimationFrame(render));
+    render();
+  }
+})();
+</script>
+</body>
+</html>

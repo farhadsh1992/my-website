@@ -1,0 +1,1461 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Gradient boosting | Algoritmos clássicos de aprendizagem automática" data-fa="تقویت گرادیان | الگوریتم‌های کلاسیک یادگیری ماشین">Gradient boosting | Classical Machine Learning Algorithms</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<style>
+    .lesson .gb-panel { margin-block: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--bg); }
+    .lesson .gb-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .75rem; }
+    .lesson .gb-panel input { display: block; width: 100%; margin-top: .35rem; accent-color: var(--accent); }
+    .lesson .gb-panel button, .lesson .gb-panel select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); padding: .35rem .65rem; border-radius: .3rem; }
+    .lesson .gb-panel button { cursor: pointer; }
+    .lesson .gb-chart, .lesson .gb-panel figure { margin: 1rem 0; }
+    .lesson .gb-chart svg, .lesson .gb-panel svg { display: block; width: 100%; max-width: 39rem; height: auto; margin: auto; }
+    .lesson .gb-chart figcaption, .lesson .gb-panel figcaption { margin-top: .4rem; text-align: center; }
+    .lesson .gb-chart svg text:not([fill]), .lesson .gb-panel svg text { fill: currentColor; font: 14px system-ui, sans-serif; }
+    .lesson .gb-node { fill: var(--surface); stroke: var(--line); }
+    .lesson .gb-axis { fill: none; stroke: var(--line); }
+    .lesson .gb-arrow { fill: none; stroke: currentColor; }
+    .lesson .gb-blue { fill: #2874cc; stroke: #2874cc; }
+    .lesson .gb-orange { fill: none; stroke: #b85910; stroke-dasharray: 8 4; }
+    .lesson .gb-green { fill: #278767; stroke: #278767; }
+    .lesson polyline.gb-blue, .lesson polyline.gb-green, .lesson polyline.gb-orange { fill: none; stroke-width: 2.5; }
+    .lesson .gb-table { overflow-x: auto; }
+    .lesson table { width: 100%; border-collapse: collapse; }
+    .lesson th, .lesson td { padding: .35rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .lesson th { text-align: left; }
+</style>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os algoritmos" data-fa="همهٔ الگوریتم‌ها">All algorithms</a> / <a href="../index.html#tree-ensembles" data-pt="Árvores e ensembles" data-fa="درخت‌ها و روش‌های گروهی">Trees and ensembles</a></p><h1 data-pt="Gradient boosting" data-fa="تقویت گرادیان">Gradient boosting</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2>Contents</h2><ol>
+<li><a href="#introduction">1. Introduction</a></li>
+<li><a href="#ensemble-learning-bagging-vs.-boosting">2. Ensemble learning: Bagging vs. Boosting</a></li>
+<li><a href="#mathematical-foundations">3. Mathematical foundations</a></li>
+<li><a href="#gradient-boosting-algorithm-step-by-step">4. Gradient Boosting algorithm: Step by step</a></li>
+<li><a href="#numerical-example">5. Numerical example</a></li>
+<li><a href="#interactive-gradient-boosting-simulator">6. Interactive Gradient Boosting simulator</a></li>
+<li><a href="#gradient-boosting-for-classification">7. Gradient Boosting for classification</a></li>
+<li><a href="#loss-functions">8. Loss functions</a></li>
+<li><a href="#important-hyperparameters">9. Important hyperparameters</a></li>
+<li><a href="#regularization-and-overfitting">10. Regularization and overfitting</a></li>
+<li><a href="#biasvariance-trade-off">11. Bias–variance trade-off</a></li>
+<li><a href="#types-of-gradient-boosting-algorithms">12. Types of Gradient Boosting algorithms</a></li>
+<li><a href="#gradient-boosting-vs.-adaboost">13. Gradient Boosting vs. AdaBoost</a></li>
+<li><a href="#second-order-gradient-boosting-xgboost">14. Second-order Gradient Boosting: XGBoost</a></li>
+<li><a href="#python-implementation-regression">15. Python implementation — Regression</a></li>
+<li><a href="#python-implementation-classification">16. Python implementation — Classification</a></li>
+<li><a href="#gradient-boosting-from-scratch">17. Gradient Boosting from scratch</a></li>
+<li><a href="#advantages-and-disadvantages">18. Advantages and disadvantages</a></li>
+<li><a href="#computational-complexity">19. Computational complexity</a></li>
+<li><a href="#when-to-use-gradient-boosting">20. When to use Gradient Boosting</a></li>
+<li><a href="#practical-workflow-and-common-pitfalls">21. Practical workflow and common pitfalls</a></li>
+<li><a href="#digital-watermarking">22. Digital watermarking</a></li>
+<li><a href="#retrieval-augmented-generation-and-graphrag">23. Retrieval-augmented generation and GraphRAG</a></li>
+<li><a href="#interview-questions-and-answers">24. Interview questions and answers</a></li>
+<li><a href="#academic-references-and-documentation">25. Academic references and documentation</a></li>
+<li><a href="#youtube-lessons">26. YouTube lessons</a></li>
+<li><a href="#summary">27. Summary</a></li>
+  </ol></nav>
+  <article>
+<noscript><p>Enable JavaScript to use the regression and classification simulators.</p></noscript>
+<section id="introduction" class="level2">
+<h2>1. Introduction</h2>
+<p><strong>Gradient Boosting</strong> is a supervised machine learning
+algorithm that combines multiple weak learners, usually small decision
+trees, to construct a powerful predictive model.</p>
+<p>Unlike Random Forests, where trees are trained independently,
+Gradient Boosting trains trees <strong>sequentially</strong>, with each
+new tree attempting to correct the errors of the existing ensemble.</p>
+<p>Gradient Boosting can be used for:</p>
+<ul>
+<li>Regression</li>
+<li>Binary and multiclass classification</li>
+<li>Learning to rank</li>
+<li>Financial forecasting</li>
+<li>Fraud detection</li>
+<li>Structured and tabular data prediction</li>
+</ul>
+<p>The fundamental idea is:</p>
+<p><strong>Strong learner = Initial prediction + Sequential error
+corrections</strong></p>
+<figure class="gb-chart">
+<svg role="img" aria-label="Each new tree is trained using the current ensemble predictions." viewBox="0 0 410 200">
+<rect class="gb-node" x="85" y="4" width="240" height="32" rx="5"/><text x="205" y="25" text-anchor="middle">Initial
+prediction</text><path class="gb-arrow" d="M205 36v16m-4 -5 4 5 4 -5"/><rect class="gb-node" x="85" y="54" width="240" height="32" rx="5"/><text x="205" y="75" text-anchor="middle">Tree
+1 updates the
+prediction</text><path class="gb-arrow" d="M205 86v16m-4 -5 4 5 4 -5"/><rect class="gb-node" x="85" y="104" width="240" height="32" rx="5"/><text x="205" y="125" text-anchor="middle">Tree
+2 updates the
+prediction</text><path class="gb-arrow" d="M205 136v16m-4 -5 4 5 4 -5"/><rect class="gb-node" x="85" y="154" width="240" height="32" rx="5"/><text x="205" y="175" text-anchor="middle">Final
+additive prediction</text>
+</svg>
+<figcaption>
+Each new tree is trained using the current ensemble predictions.
+</figcaption>
+</figure>
+</section>
+<section id="ensemble-learning-bagging-vs.-boosting" class="level2">
+<h2>2. Ensemble learning: Bagging vs. Boosting</h2>
+<p>Gradient Boosting belongs to a family of techniques known as
+<strong>ensemble learning</strong>, which combines multiple models to
+improve predictive performance.</p>
+<p><strong>Bagging</strong></p>
+<p>Independent training. Example: Random Forest.</p>
+<p><strong>Boosting</strong></p>
+<p>Sequential training. Example: Gradient Boosting.</p>
+<div class="gb-table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>Random Forest</th>
+<th>Gradient Boosting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ensemble method</td>
+<td>Bagging</td>
+<td>Boosting</td>
+</tr>
+<tr>
+<td>Training</td>
+<td>Independent</td>
+<td>Sequential</td>
+</tr>
+<tr>
+<td>Main objective</td>
+<td>Reduce variance</td>
+<td>Reduce bias through iterative optimization</td>
+</tr>
+<tr>
+<td>Tree depth</td>
+<td>Often deep</td>
+<td>Usually shallow</td>
+</tr>
+<tr>
+<td>Parallel tree training</td>
+<td>Yes</td>
+<td>Generally no</td>
+</tr>
+<tr>
+<td>Prediction</td>
+<td>Average or voting</td>
+<td>Additive weighted sum</td>
+</tr>
+<tr>
+<td>Noise sensitivity</td>
+<td>Generally lower</td>
+<td>Potentially higher</td>
+</tr>
+<tr>
+<td>Hyperparameter tuning</td>
+<td>Relatively easy</td>
+<td>More demanding</td>
+</tr>
+<tr>
+<td>Overfitting risk</td>
+<td>Generally lower</td>
+<td>Requires careful control</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="mathematical-foundations" class="level2">
+<h2>3. Mathematical foundations</h2>
+<p>Consider a supervised learning dataset:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒟</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><msubsup><mo stretchy="false" form="postfix">}</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup></mrow><annotation encoding="application/x-tex">
+\mathcal D=\{(x_i,y_i)\}_{i=1}^{N}
+</annotation></semantics></math></p>
+<p>The objective is to learn a function
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F(x)</annotation></semantics></math>
+that minimizes the empirical loss:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>F</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>F</mi></munder><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+F^*=\arg\min_F\sum_{i=1}^{N}
+\mathcal L(y_i,F(x_i))
+}
+</annotation></semantics></math></p>
+<p>Instead of learning a single complex model, Gradient Boosting
+constructs an additive model:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>F</mi><mi>M</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>F</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><mi>η</mi><msub><mi>γ</mi><mi>m</mi></msub><msub><mi>h</mi><mi>m</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+F_M(x)=F_0(x)+
+\sum_{m=1}^{M}\eta\gamma_m h_m(x)
+}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<div class="gb-table"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F_0(x)</annotation></semantics></math></td>
+<td>Initial prediction</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></td>
+<td>Number of boosting iterations</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>m</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">h_m(x)</annotation></semantics></math></td>
+<td>Weak learner at iteration
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math></td>
+<td>Learning rate</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>m</mi></msub><annotation encoding="application/x-tex">\gamma_m</annotation></semantics></math></td>
+<td>Step size</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>M</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F_M(x)</annotation></semantics></math></td>
+<td>Final ensemble prediction</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℒ</mi><annotation encoding="application/x-tex">\mathcal L</annotation></semantics></math></td>
+<td>Differentiable loss function</td>
+</tr>
+</tbody>
+</table></div>
+<section id="why-is-it-called-gradient-boosting" class="level3">
+<h3>3.1 Why is it called Gradient Boosting?</h3>
+<p>Gradient Boosting combines two concepts:</p>
+<p><strong>Gradient:</strong> Uses the negative gradient of the loss
+function to determine how predictions should change.</p>
+<p><strong>Boosting:</strong> Sequentially combines weak learners to
+create a stronger model.</p>
+<p>Traditional gradient descent updates model parameters:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>θ</mi><mi>t</mi></msub><mo>−</mo><mi>η</mi><msub><mi>∇</mi><mi>θ</mi></msub><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\theta_{t+1}=\theta_t-\eta
+\nabla_\theta\mathcal L(\theta_t)
+</annotation></semantics></math></p>
+<p>Gradient Boosting instead performs gradient descent in
+<strong>function space</strong>, adding a new model that approximates
+the negative gradient of the loss with respect to the current
+predictions.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>m</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>F</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>η</mi><msub><mi>γ</mi><mi>m</mi></msub><msub><mi>h</mi><mi>m</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+F_m(x)=F_{m-1}(x)+\eta\gamma_m h_m(x)
+</annotation></semantics></math></p>
+</section>
+</section>
+<section id="gradient-boosting-algorithm-step-by-step" class="level2">
+<h2>4. Gradient Boosting algorithm: Step by step</h2>
+<section id="step-1-initialize-the-model" class="level3">
+<h3>Step 1: Initialize the model</h3>
+<p>Find a constant prediction that minimizes the loss:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>c</mi></munder><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+F_0(x)=\arg\min_c
+\sum_{i=1}^{N}\mathcal L(y_i,c)
+</annotation></semantics></math></p>
+<p>For mean squared error, this is simply the mean of the target
+values:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+F_0(x)=\frac{1}{N}\sum_{i=1}^{N}y_i
+</annotation></semantics></math></p>
+</section>
+<section id="step-2-calculate-pseudo-residuals" class="level3">
+<h3>Step 2: Calculate pseudo-residuals</h3>
+<p>Calculate the negative gradient of the loss function:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>r</mi><mrow><mi>i</mi><mi>m</mi></mrow></msub><mo>=</mo><mi>−</mi><msub><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>∂</mi><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mi>F</mi><mo>=</mo><msub><mi>F</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+r_{im}=-\left[
+\frac{\partial\mathcal L(y_i,F(x_i))}
+{\partial F(x_i)}
+\right]_{F=F_{m-1}}
+}
+</annotation></semantics></math></p>
+<p>For the squared-error loss:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>,</mo><mi>F</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>F</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+\mathcal L(y,F)=\frac12(y-F)^2
+</annotation></semantics></math></p>
+<p>Its derivative is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><mi>F</mi></mrow></mfrac><mo>=</mo><mi>F</mi><mo>−</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">
+\frac{\partial\mathcal L}{\partial F}=F-y
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>r</mi><mrow><mi>i</mi><mi>m</mi></mrow></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>F</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{r_{im}=y_i-F_{m-1}(x_i)}
+</annotation></semantics></math></p>
+<p>For squared-error regression, the negative gradients are exactly the
+prediction residuals.</p>
+</section>
+<section id="step-3-train-a-weak-learner" class="level3">
+<h3>Step 3: Train a weak learner</h3>
+<p>Train a small regression tree to predict the pseudo-residuals:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>m</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><msub><mi>r</mi><mrow><mi>i</mi><mi>m</mi></mrow></msub></mrow><annotation encoding="application/x-tex">
+h_m(x_i)\approx r_{im}
+</annotation></semantics></math></p>
+<p>The new tree learns the direction in which the current predictions
+should be corrected.</p>
+</section>
+<section id="step-4-find-the-optimal-step-size" class="level3">
+<h3>Step 4: Find the optimal step size</h3>
+<p>A simplified formulation uses line search:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>m</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>γ</mi></munder><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi mathvariant="script">ℒ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><msub><mi>F</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>γ</mi><msub><mi>h</mi><mi>m</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\gamma_m=\arg\min_\gamma
+\sum_{i=1}^{N}
+\mathcal L\left(
+y_i,F_{m-1}(x_i)+\gamma h_m(x_i)
+\right)
+</annotation></semantics></math></p>
+<p>Tree-based implementations can optimize separate values for
+individual leaf regions.</p>
+</section>
+<section id="step-5-update-the-ensemble" class="level3">
+<h3>Step 5: Update the ensemble</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>F</mi><mi>m</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>F</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>η</mi><msub><mi>γ</mi><mi>m</mi></msub><msub><mi>h</mi><mi>m</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+F_m(x)=F_{m-1}(x)+
+\eta\gamma_m h_m(x)
+}
+</annotation></semantics></math></p>
+</section>
+<section id="step-6-repeat" class="level3">
+<h3>Step 6: Repeat</h3>
+<p>Repeat the process until the maximum number of trees is reached or an
+early-stopping criterion is satisfied.</p>
+<figure class="gb-chart">
+<svg role="img" aria-label="Boosting repeats from the pseudo-residual calculation until the stopping criterion is met." viewBox="0 0 410 300">
+<rect class="gb-node" x="85" y="4" width="240" height="32" rx="5"/><text x="205" y="25" text-anchor="middle">Initialize
+predictions</text><path class="gb-arrow" d="M205 36v16m-4 -5 4 5 4 -5"/><rect class="gb-node" x="85" y="54" width="240" height="32" rx="5"/><text x="205" y="75" text-anchor="middle">Compute
+pseudo-residuals</text><path class="gb-arrow" d="M205 86v16m-4 -5 4 5 4 -5"/><rect class="gb-node" x="85" y="104" width="240" height="32" rx="5"/><text x="205" y="125" text-anchor="middle">Fit
+tree to
+pseudo-residuals</text><path class="gb-arrow" d="M205 136v16m-4 -5 4 5 4 -5"/><rect class="gb-node" x="85" y="154" width="240" height="32" rx="5"/><text x="205" y="175" text-anchor="middle">Update
+ensemble</text><path class="gb-arrow" d="M205 186v16m-4 -5 4 5 4 -5"/><rect class="gb-node" x="85" y="204" width="240" height="32" rx="5"/><text x="205" y="225" text-anchor="middle">Stopping
+criterion
+reached?</text><path class="gb-arrow" d="M205 236v16m-4 -5 4 5 4 -5"/><rect class="gb-node" x="85" y="254" width="240" height="32" rx="5"/><text x="205" y="275" text-anchor="middle">Return
+trained
+ensemble</text><path class="gb-arrow" d="M325 220h55V70h-53m5 -4 -5 4 5 4"/><text x="362" y="214" text-anchor="middle">No</text><text x="221" y="249">Yes</text>
+</svg>
+<figcaption>
+Boosting repeats from the pseudo-residual calculation until the stopping
+criterion is met.
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="numerical-example" class="level2">
+<h2>5. Numerical example</h2>
+<p>Suppose we want to predict house prices using house size.</p>
+<div class="gb-table"><table>
+<thead>
+<tr>
+<th>House size (m²)</th>
+<th>Actual price (€1,000)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>50</td>
+<td>100</td>
+</tr>
+<tr>
+<td>75</td>
+<td>150</td>
+</tr>
+<tr>
+<td>100</td>
+<td>200</td>
+</tr>
+<tr>
+<td>125</td>
+<td>250</td>
+</tr>
+<tr>
+<td>150</td>
+<td>300</td>
+</tr>
+</tbody>
+</table></div>
+<section id="initial-prediction" class="level3">
+<h3>Initial prediction</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mn>100</mn><mo>+</mo><mn>150</mn><mo>+</mo><mn>200</mn><mo>+</mo><mn>250</mn><mo>+</mo><mn>300</mn></mrow><mn>5</mn></mfrac><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">
+F_0(x)=\frac{100+150+200+250+300}{5}
+=200
+</annotation></semantics></math></p>
+<p>Initially, every house receives the same predicted price of
+€200,000.</p>
+</section>
+<section id="calculate-residuals" class="level3">
+<h3>Calculate residuals</h3>
+<div class="gb-table"><table>
+<thead>
+<tr>
+<th>Actual price</th>
+<th>Initial prediction</th>
+<th>Residual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100</td>
+<td>200</td>
+<td>-100</td>
+</tr>
+<tr>
+<td>150</td>
+<td>200</td>
+<td>-50</td>
+</tr>
+<tr>
+<td>200</td>
+<td>200</td>
+<td>0</td>
+</tr>
+<tr>
+<td>250</td>
+<td>200</td>
+<td>+50</td>
+</tr>
+<tr>
+<td>300</td>
+<td>200</td>
+<td>+100</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="gb-chart">
+<svg role="img" aria-label="Initial residuals around the mean house price." viewBox="0 0 600 222">
+<path class="gb-axis" d="M65 170.00H575"/><text x="58" y="174.00" text-anchor="end">-100</text><text x="65.00" y="190" text-anchor="middle">50</text><path class="gb-axis" d="M65 133.75H575"/><text x="58" y="137.75" text-anchor="end">-50</text><text x="192.50" y="190" text-anchor="middle">75</text><path class="gb-axis" d="M65 97.50H575"/><text x="58" y="101.50" text-anchor="end">0</text><text x="320.00" y="190" text-anchor="middle">100</text><path class="gb-axis" d="M65 61.25H575"/><text x="58" y="65.25" text-anchor="end">50</text><text x="447.50" y="190" text-anchor="middle">125</text><path class="gb-axis" d="M65 25.00H575"/><text x="58" y="29.00" text-anchor="end">100</text><text x="575.00" y="190" text-anchor="middle">150</text><path class="gb-blue" d="M65.00 97.50V170.00" style="stroke-width:16"/><path class="gb-blue" d="M192.50 97.50V133.75" style="stroke-width:16"/><path class="gb-blue" d="M447.50 97.50V61.25" style="stroke-width:16"/><path class="gb-blue" d="M575.00 97.50V25.00" style="stroke-width:16"/><text x="65" y="16">Residual
+(€1,000)</text><text x="320" y="215" text-anchor="middle">House size
+(m²)</text>
+</svg>
+<figcaption>
+Initial residuals around the mean house price.
+</figcaption>
+</figure>
+</section>
+<section id="train-the-first-decision-tree" class="level3">
+<h3>Train the first decision tree</h3>
+<p>Suppose a decision stump splits the dataset at 87.5 m².</p>
+<figure class="gb-chart">
+<svg role="img" aria-label="The stump predicts the mean residual of each side of the 87.5 m² split." viewBox="0 0 340 175" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect x="92" y="8" width="156" height="40" rx="7" fill="#3b82f6" fill-opacity=".12" stroke="#3b82f6" /><text x="170" y="32" font-size="13" text-anchor="middle" fill="currentColor">Size
+≤ 87.5
+m²?</text><path d="M170 48 L80 101 M170 48 L260 101" stroke="#94a3b8" stroke-width="1.5" /><text x="104" y="67" font-size="11" fill="currentColor">Yes</text><text x="234" y="67" font-size="11" fill="currentColor">No</text><rect x="10" y="101" width="140" height="58" rx="7" fill="#dc2626" fill-opacity=".08" stroke="#dc2626" /><rect x="190" y="101" width="140" height="58" rx="7" fill="#16a34a" fill-opacity=".08" stroke="#16a34a" /><text x="80" y="122" font-size="11" text-anchor="middle" fill="currentColor">Mean
+residual</text><text x="80" y="143" font-size="15" font-weight="bold" text-anchor="middle" fill="#dc2626">−75</text><text x="260" y="122" font-size="11" text-anchor="middle" fill="currentColor">Mean
+residual</text><text x="260" y="143" font-size="15" font-weight="bold" text-anchor="middle" fill="#16a34a">+50</text>
+</svg>
+<figcaption>
+The stump predicts the mean residual of each side of the 87.5 m² split.
+</figcaption>
+</figure>
+<p>The tree predicts:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mi>−</mi><mn>75</mn></mtd><mtd columnalign="left" style="text-align: left"><mi>x</mi><mo>≤</mo><mn>87.5</mn></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>50</mn></mtd><mtd columnalign="left" style="text-align: left"><mi>x</mi><mo>&gt;</mo><mn>87.5</mn></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+h_1(x)=
+\begin{cases}
+-75 &amp; x\leq87.5\\
+50 &amp; x&gt;87.5
+\end{cases}
+</annotation></semantics></math></p>
+<p>Using a learning rate of 0.1 and step size of 1:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>200</mn><mo>+</mo><mn>0.1</mn><msub><mi>h</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+F_1(x)=200+0.1h_1(x)
+</annotation></semantics></math></p>
+<div class="gb-table"><table>
+<thead>
+<tr>
+<th>Actual price</th>
+<th>Old prediction</th>
+<th>Tree output</th>
+<th>New prediction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100</td>
+<td>200</td>
+<td>-75</td>
+<td>192.5</td>
+</tr>
+<tr>
+<td>150</td>
+<td>200</td>
+<td>-75</td>
+<td>192.5</td>
+</tr>
+<tr>
+<td>200</td>
+<td>200</td>
+<td>+50</td>
+<td>205</td>
+</tr>
+<tr>
+<td>250</td>
+<td>200</td>
+<td>+50</td>
+<td>205</td>
+</tr>
+<tr>
+<td>300</td>
+<td>200</td>
+<td>+50</td>
+<td>205</td>
+</tr>
+</tbody>
+</table></div>
+<p>The initial MSE is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>25</mn><mo>,</mo><mn>000</mn><mi>/</mi><mn>5</mn><mo>=</mo><mn>5</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">25{,}000/5=5{,}000</annotation></semantics></math>.
+For the predictions in the table, the errors
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>F</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y_i-F_1(x_i)</annotation></semantics></math>
+are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>92.5</mn><mo>,</mo><mi>−</mi><mn>42.5</mn><mo>,</mo><mi>−</mi><mn>5</mn><mo>,</mo><mn>45</mn><mo>,</mo><mn>95</mn></mrow><annotation encoding="application/x-tex">-92.5,-42.5,-5,45,95</annotation></semantics></math>.
+Squaring and averaging gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><mfrac><mrow><mn>8</mn><mo>,</mo><mn>556.25</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>806.25</mn><mo>+</mo><mn>25</mn><mo>+</mo><mn>2</mn><mo>,</mo><mn>025</mn><mo>+</mo><mn>9</mn><mo>,</mo><mn>025</mn></mrow><mn>5</mn></mfrac><mo>=</mo><mfrac><mrow><mn>21</mn><mo>,</mo><mn>437.50</mn></mrow><mn>5</mn></mfrac><mo>=</mo><mn>4</mn><mo>,</mo><mn>287.50</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathrm{MSE}=\frac{8{,}556.25+1{,}806.25+25+2{,}025+9{,}025}{5}
+=\frac{21{,}437.50}{5}=4{,}287.50.
+</annotation></semantics></math></p>
+<p>For the same stump with learning rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>,
+the within-leaf residual sum of squares is 6,250 and the sum of squares
+explained by the leaf means is 18,750. The deviations within each leaf
+sum to zero, so the cross term vanishes. Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>η</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>6</mn><mo>,</mo><mn>250</mn><mo>+</mo><mn>18</mn><mo>,</mo><mn>750</mn><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>η</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">\mathrm{MSE}(\eta)=(6{,}250+18{,}750(1-\eta)^2)/5</annotation></semantics></math>.
+To obtain <strong>4,286.25</strong>, use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mn>1</mn><mo>−</mo><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>286.25</mn><mo>−</mo><mn>1</mn><mo>,</mo><mn>250</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>3</mn><mo>,</mo><mn>750</mn></mrow></msqrt><mo>≈</mo><mn>0.1001852</mn></mrow><annotation encoding="application/x-tex">\eta=1-\sqrt{(4{,}286.25-1{,}250)/3{,}750}\approx 0.1001852</annotation></semantics></math>.
+Substituting that exact rate:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><mfrac><mrow><mn>6</mn><mo>,</mo><mn>250</mn><mo>+</mo><mn>5</mn><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>286.25</mn><mo>−</mo><mn>1</mn><mo>,</mo><mn>250</mn><mo stretchy="false" form="postfix">)</mo></mrow><mn>5</mn></mfrac><mo>=</mo><mfrac><mrow><mn>21</mn><mo>,</mo><mn>431.25</mn></mrow><mn>5</mn></mfrac><mo>=</mo><mn>4</mn><mo>,</mo><mn>286.25</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathrm{MSE}=\frac{6{,}250+5(4{,}286.25-1{,}250)}{5}
+=\frac{21{,}431.25}{5}=4{,}286.25.
+</annotation></semantics></math></p>
+<p>The next tree is trained on the remaining residuals, and the process
+continues.</p>
+</section>
+</section>
+<section id="interactive-gradient-boosting-simulator" class="level2">
+<h2>6. Interactive Gradient Boosting simulator</h2>
+<p>Change the learning rate, number of trees and maximum tree depth to
+see how the ensemble progressively approximates the target function.</p>
+<form id="gb-regression" class="gb-panel">
+  <h3>Gradient Boosting regression playground</h3>
+  <div class="gb-controls">
+    <div><label for="gb-rate">Learning rate (η)</label> <output id="gb-rate-value" for="gb-rate">0.10</output>
+      <input id="gb-rate" type="range" min="0.01" max="1" step="0.01" value="0.1"></div>
+    <div><label for="gb-trees">Number of trees</label> <output id="gb-trees-value" for="gb-trees">20</output>
+      <input id="gb-trees" type="range" min="0" max="100" step="1" value="20"></div>
+    <div><label for="gb-depth">Maximum tree depth</label>
+      <select id="gb-depth"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+  </div>
+  <figure><svg id="gb-fit" viewBox="0 0 600 227" role="img" aria-label="Synthetic targets and predictions by input feature"></svg>
+    <figcaption>Green dots show observed targets. The solid line shows the boosted prediction. The dashed line shows the initial mean.</figcaption></figure>
+  <p>Initial MSE <output id="gb-initial-mse"></output> · Current MSE <output id="gb-current-mse"></output> · Error reduction <output id="gb-reduction"></output></p>
+  <figure><svg id="gb-history" viewBox="0 0 600 227" role="img" aria-label="Training mean squared error across boosting rounds"></svg>
+    <figcaption>Training loss across iterations</figcaption></figure>
+  <button type="button" id="gb-reset">Reset experiment</button>
+</form>
+<p>Try setting the number of trees to zero, then gradually increasing
+it. Notice how the initial constant prediction becomes a nonlinear
+approximation of the target function.</p>
+<p>The simulator measures training error only; lower training error does
+not necessarily mean better generalization.</p>
+</section>
+<section id="gradient-boosting-for-classification" class="level2">
+<h2>7. Gradient Boosting for classification</h2>
+<p>For binary classification:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+y_i\in\{0,1\}
+</annotation></semantics></math></p>
+<p>The ensemble predicts a logit, which is converted into a probability
+using the sigmoid function.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{p(x)=\frac{1}{1+e^{-F(x)}}}
+</annotation></semantics></math></p>
+<p>The binary cross-entropy loss is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>,</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mo stretchy="false" form="prefix">[</mo><mi>y</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\mathcal L(y,p)=
+-[y\log p+(1-y)\log(1-p)]
+</annotation></semantics></math></p>
+<p>The initial prediction is the log-odds of the positive class:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>0</mn></msub><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mover><mi>y</mi><mo accent="true">‾</mo></mover><mrow><mn>1</mn><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+F_0=\log\left(\frac{\bar y}{1-\bar y}\right)
+</annotation></semantics></math></p>
+<p>Assuming both classes are present, the pseudo-residual is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>r</mi><mrow><mi>i</mi><mi>m</mi></mrow></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>p</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{r_{im}=y_i-p_{m-1}(x_i)}
+</annotation></semantics></math></p>
+<p>Each new regression tree approximates these pseudo-residuals, with
+leaf outputs optimized for the classification loss.</p>
+<div class="gb-panel">
+  <h3>From ensemble prediction to class probability</h3>
+  <label for="gb-logit">Ensemble logit</label> <output id="gb-logit-value" for="gb-logit">0.0</output>
+  <input id="gb-logit" type="range" min="-6" max="6" step="0.1" value="0">
+  <p>Positive class probability <output id="gb-probability" for="gb-logit">50.00%</output> · Predicted class at threshold 0.5 <output id="gb-class" for="gb-logit">1</output></p>
+  <figure><svg id="gb-sigmoid" viewBox="0 0 600 227" role="img" aria-label="Sigmoid probability, current value and 0.5 threshold"></svg>
+    <figcaption>The dot follows the selected logit. The dashed line marks the decision threshold.</figcaption></figure>
+</div>
+<p>For multiclass classification, the softmax function is used to
+convert class scores into probabilities.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>=</mo><mi>k</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><msup><mi>e</mi><mrow><msub><mi>F</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msup><mi>e</mi><mrow><msub><mi>F</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+P(y=k\mid x)=
+\frac{e^{F_k(x)}}{\sum_{j=1}^{K}e^{F_j(x)}}
+</annotation></semantics></math></p>
+</section>
+<section id="loss-functions" class="level2">
+<h2>8. Loss functions</h2>
+<p>One of the main advantages of Gradient Boosting is its flexibility in
+supporting different loss functions.</p>
+<div class="gb-table"><table>
+<thead>
+<tr>
+<th>Loss function</th>
+<th>Application</th>
+<th>Pseudo-residual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Squared error</td>
+<td>Regression</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>−</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">y-F</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Absolute error</td>
+<td>Robust regression</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">sign</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>F</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{sign}(y-F)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Huber loss</td>
+<td>Robust regression</td>
+<td>Clipped residual</td>
+</tr>
+<tr>
+<td>Quantile loss</td>
+<td>Quantile prediction</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>−</mo><msub><mn mathvariant="bold">𝟏</mn><mrow><mi>y</mi><mo>&lt;</mo><mi>F</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\tau-\mathbf1_{y&lt;F}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Binary cross-entropy</td>
+<td>Binary classification</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">y-p</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Multiclass cross-entropy</td>
+<td>Multiclass classification</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>k</mi></msub><mo>−</mo><msub><mi>p</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">y_k-p_k</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Poisson loss</td>
+<td>Count prediction</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>−</mo><msup><mi>e</mi><mi>F</mi></msup></mrow><annotation encoding="application/x-tex">y-e^F</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>For non-differentiable losses, suitable subgradients or equivalent
+optimization procedures can be used.</p>
+<section id="comparison-of-regression-loss-functions" class="level3">
+<h3>Comparison of regression loss functions</h3>
+<figure class="gb-chart">
+<svg role="img" aria-label="Half squared error (solid blue), absolute error (dashed orange) and Huber loss with δ = 1 (green)." viewBox="0 0 600 222">
+<path class="gb-axis" d="M65 170.00H575"/><text x="58" y="174.00" text-anchor="end">0</text><text x="65.00" y="190" text-anchor="middle">-3</text><path class="gb-axis" d="M65 133.75H575"/><text x="58" y="137.75" text-anchor="end">1.25</text><text x="192.50" y="190" text-anchor="middle">-1.5</text><path class="gb-axis" d="M65 97.50H575"/><text x="58" y="101.50" text-anchor="end">2.5</text><text x="320.00" y="190" text-anchor="middle">0</text><path class="gb-axis" d="M65 61.25H575"/><text x="58" y="65.25" text-anchor="end">3.75</text><text x="447.50" y="190" text-anchor="middle">1.5</text><path class="gb-axis" d="M65 25.00H575"/><text x="58" y="29.00" text-anchor="end">5</text><text x="575.00" y="190" text-anchor="middle">3</text><polyline class="gb-blue" points="65.00,39.50 69.25,43.81 73.50,48.05 77.75,52.22 82.00,56.32 86.25,60.34 90.50,64.29 94.75,68.17 99.00,71.98 103.25,75.71 107.50,79.38 111.75,82.96 116.00,86.48 120.25,89.92 124.50,93.30 128.75,96.59 133.00,99.82 137.25,102.97 141.50,106.05 145.75,109.06 150.00,112.00 154.25,114.86 158.50,117.66 162.75,120.37 167.00,123.02 171.25,125.59 175.50,128.09 179.75,130.52 184.00,132.88 188.25,135.16 192.50,137.38 196.75,139.51 201.00,141.58 205.25,143.57 209.50,145.50 213.75,147.34 218.00,149.12 222.25,150.82 226.50,152.45 230.75,154.01 235.00,155.50 239.25,156.91 243.50,158.25 247.75,159.52 252.00,160.72 256.25,161.84 260.50,162.90 264.75,163.87 269.00,164.78 273.25,165.61 277.50,166.38 281.75,167.06 286.00,167.68 290.25,168.22 294.50,168.69 298.75,169.09 303.00,169.42 307.25,169.67 311.50,169.85 315.75,169.96 320.00,170.00 324.25,169.96 328.50,169.85 332.75,169.67 337.00,169.42 341.25,169.09 345.50,168.69 349.75,168.22 354.00,167.68 358.25,167.06 362.50,166.38 366.75,165.61 371.00,164.78 375.25,163.87 379.50,162.90 383.75,161.84 388.00,160.72 392.25,159.52 396.50,158.25 400.75,156.91 405.00,155.50 409.25,154.01 413.50,152.45 417.75,150.82 422.00,149.12 426.25,147.34 430.50,145.50 434.75,143.57 439.00,141.58 443.25,139.51 447.50,137.38 451.75,135.16 456.00,132.88 460.25,130.52 464.50,128.09 468.75,125.59 473.00,123.02 477.25,120.37 481.50,117.66 485.75,114.86 490.00,112.00 494.25,109.06 498.50,106.05 502.75,102.97 507.00,99.82 511.25,96.59 515.50,93.30 519.75,89.92 524.00,86.48 528.25,82.96 532.50,79.38 536.75,75.71 541.00,71.98 545.25,68.17 549.50,64.29 553.75,60.34 558.00,56.32 562.25,52.22 566.50,48.05 570.75,43.81 575.00,39.50"/><polyline class="gb-orange" points="65.00,83.00 69.25,84.45 73.50,85.90 77.75,87.35 82.00,88.80 86.25,90.25 90.50,91.70 94.75,93.15 99.00,94.60 103.25,96.05 107.50,97.50 111.75,98.95 116.00,100.40 120.25,101.85 124.50,103.30 128.75,104.75 133.00,106.20 137.25,107.65 141.50,109.10 145.75,110.55 150.00,112.00 154.25,113.45 158.50,114.90 162.75,116.35 167.00,117.80 171.25,119.25 175.50,120.70 179.75,122.15 184.00,123.60 188.25,125.05 192.50,126.50 196.75,127.95 201.00,129.40 205.25,130.85 209.50,132.30 213.75,133.75 218.00,135.20 222.25,136.65 226.50,138.10 230.75,139.55 235.00,141.00 239.25,142.45 243.50,143.90 247.75,145.35 252.00,146.80 256.25,148.25 260.50,149.70 264.75,151.15 269.00,152.60 273.25,154.05 277.50,155.50 281.75,156.95 286.00,158.40 290.25,159.85 294.50,161.30 298.75,162.75 303.00,164.20 307.25,165.65 311.50,167.10 315.75,168.55 320.00,170.00 324.25,168.55 328.50,167.10 332.75,165.65 337.00,164.20 341.25,162.75 345.50,161.30 349.75,159.85 354.00,158.40 358.25,156.95 362.50,155.50 366.75,154.05 371.00,152.60 375.25,151.15 379.50,149.70 383.75,148.25 388.00,146.80 392.25,145.35 396.50,143.90 400.75,142.45 405.00,141.00 409.25,139.55 413.50,138.10 417.75,136.65 422.00,135.20 426.25,133.75 430.50,132.30 434.75,130.85 439.00,129.40 443.25,127.95 447.50,126.50 451.75,125.05 456.00,123.60 460.25,122.15 464.50,120.70 468.75,119.25 473.00,117.80 477.25,116.35 481.50,114.90 485.75,113.45 490.00,112.00 494.25,110.55 498.50,109.10 502.75,107.65 507.00,106.20 511.25,104.75 515.50,103.30 519.75,101.85 524.00,100.40 528.25,98.95 532.50,97.50 536.75,96.05 541.00,94.60 545.25,93.15 549.50,91.70 553.75,90.25 558.00,88.80 562.25,87.35 566.50,85.90 570.75,84.45 575.00,83.00"/><polyline class="gb-green" points="65.00,97.50 69.25,98.95 73.50,100.40 77.75,101.85 82.00,103.30 86.25,104.75 90.50,106.20 94.75,107.65 99.00,109.10 103.25,110.55 107.50,112.00 111.75,113.45 116.00,114.90 120.25,116.35 124.50,117.80 128.75,119.25 133.00,120.70 137.25,122.15 141.50,123.60 145.75,125.05 150.00,126.50 154.25,127.95 158.50,129.40 162.75,130.85 167.00,132.30 171.25,133.75 175.50,135.20 179.75,136.65 184.00,138.10 188.25,139.55 192.50,141.00 196.75,142.45 201.00,143.90 205.25,145.35 209.50,146.80 213.75,148.25 218.00,149.70 222.25,151.15 226.50,152.60 230.75,154.05 235.00,155.50 239.25,156.91 243.50,158.25 247.75,159.52 252.00,160.72 256.25,161.84 260.50,162.90 264.75,163.87 269.00,164.78 273.25,165.61 277.50,166.38 281.75,167.06 286.00,167.68 290.25,168.22 294.50,168.69 298.75,169.09 303.00,169.42 307.25,169.67 311.50,169.85 315.75,169.96 320.00,170.00 324.25,169.96 328.50,169.85 332.75,169.67 337.00,169.42 341.25,169.09 345.50,168.69 349.75,168.22 354.00,167.68 358.25,167.06 362.50,166.38 366.75,165.61 371.00,164.78 375.25,163.87 379.50,162.90 383.75,161.84 388.00,160.72 392.25,159.52 396.50,158.25 400.75,156.91 405.00,155.50 409.25,154.05 413.50,152.60 417.75,151.15 422.00,149.70 426.25,148.25 430.50,146.80 434.75,145.35 439.00,143.90 443.25,142.45 447.50,141.00 451.75,139.55 456.00,138.10 460.25,136.65 464.50,135.20 468.75,133.75 473.00,132.30 477.25,130.85 481.50,129.40 485.75,127.95 490.00,126.50 494.25,125.05 498.50,123.60 502.75,122.15 507.00,120.70 511.25,119.25 515.50,117.80 519.75,116.35 524.00,114.90 528.25,113.45 532.50,112.00 536.75,110.55 541.00,109.10 545.25,107.65 549.50,106.20 553.75,104.75 558.00,103.30 562.25,101.85 566.50,100.40 570.75,98.95 575.00,97.50"/><text x="65" y="16">Loss</text><text x="320" y="215" text-anchor="middle">Residual</text>
+</svg>
+<figcaption>
+Half squared error (solid blue), absolute error (dashed orange) and
+Huber loss with δ = 1 (green).
+</figcaption>
+</figure>
+<p>Squared error penalizes large residuals quadratically. Huber loss
+behaves quadratically for small errors and linearly for large errors,
+making it less sensitive to outliers.</p>
+</section>
+</section>
+<section id="important-hyperparameters" class="level2">
+<h2>9. Important hyperparameters</h2>
+<div class="gb-table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Hyperparameter</th>
+<th>Description</th>
+<th>Suggested starting value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_estimators</code></td>
+<td>Number of boosting trees</td>
+<td>100–500</td>
+</tr>
+<tr>
+<td><code>learning_rate</code></td>
+<td>Contribution of each tree</td>
+<td>0.05–0.1</td>
+</tr>
+<tr>
+<td><code>max_depth</code></td>
+<td>Maximum tree depth</td>
+<td>3–5</td>
+</tr>
+<tr>
+<td><code>min_samples_split</code></td>
+<td>Minimum samples required to split a node</td>
+<td>2–10</td>
+</tr>
+<tr>
+<td><code>min_samples_leaf</code></td>
+<td>Minimum samples per leaf</td>
+<td>5–20</td>
+</tr>
+<tr>
+<td><code>subsample</code></td>
+<td>Fraction of training samples per iteration</td>
+<td>0.8–1.0</td>
+</tr>
+<tr>
+<td><code>max_features</code></td>
+<td>Features considered for splitting</td>
+<td>Dataset dependent</td>
+</tr>
+<tr>
+<td><code>n_iter_no_change</code></td>
+<td>Early-stopping patience</td>
+<td>10–20</td>
+</tr>
+<tr>
+<td><code>validation_fraction</code></td>
+<td>Data reserved for early stopping</td>
+<td>0.1–0.2</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are starting points, not universally optimal settings.</p>
+<section id="learning-rate-and-number-of-trees" class="level3">
+<h3>Learning rate and number of trees</h3>
+<p>A small learning rate generally requires more trees. A large learning
+rate learns faster but can produce a less generalizable model.</p>
+<figure class="gb-chart">
+<svg role="img" aria-label="Illustrative training loss for η = 0.01 (blue), 0.1 (dashed orange) and 0.5 (green)." viewBox="0 0 600 222">
+<path class="gb-axis" d="M65 170.00H575"/><text x="58" y="174.00" text-anchor="end">0</text><text x="65.00" y="190" text-anchor="middle">0</text><path class="gb-axis" d="M65 133.75H575"/><text x="58" y="137.75" text-anchor="end">0.25</text><text x="192.50" y="190" text-anchor="middle">50</text><path class="gb-axis" d="M65 97.50H575"/><text x="58" y="101.50" text-anchor="end">0.5</text><text x="320.00" y="190" text-anchor="middle">100</text><path class="gb-axis" d="M65 61.25H575"/><text x="58" y="65.25" text-anchor="end">0.75</text><text x="447.50" y="190" text-anchor="middle">150</text><path class="gb-axis" d="M65 25.00H575"/><text x="58" y="29.00" text-anchor="end">1</text><text x="575.00" y="190" text-anchor="middle">200</text><polyline class="gb-blue" points="65.00,25.00 90.50,45.30 116.00,62.70 192.50,96.05 320.00,125.05 575.00,145.35"/><polyline class="gb-orange" points="65.00,25.00 90.50,103.30 116.00,127.95 192.50,149.70 320.00,158.40 575.00,164.20"/><polyline class="gb-green" points="65.00,25.00 90.50,127.95 116.00,148.25 192.50,161.30 320.00,167.10 575.00,169.28"/><text x="65" y="16">Relative
+training loss</text><text x="320" y="215" text-anchor="middle">Number of
+trees</text>
+</svg>
+<figcaption>
+Illustrative training loss for η = 0.01 (blue), 0.1 (dashed orange) and
+0.5 (green).
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="regularization-and-overfitting" class="level2">
+<h2>10. Regularization and overfitting</h2>
+<p>Gradient Boosting can overfit when too many complex trees are added
+to the ensemble.</p>
+<p>The principal regularization techniques are shrinkage through the
+learning rate, limiting tree depth, subsampling training observations,
+feature subsampling, minimum leaf sizes and early stopping.</p>
+<section id="early-stopping" class="level3">
+<h3>Early stopping</h3>
+<figure class="gb-chart">
+<svg role="img" aria-label="Training loss continues downward while validation loss rises after the best iteration." viewBox="0 0 340 215" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect x="194" y="12" width="132" height="168" fill="#dc2626" opacity=".05" /><path d="M35 12 V180 H326" stroke="currentColor" opacity=".5" fill="none" /><path d="M35 25 C65 87 105 125 150 145 S260 169 326 174" stroke="#2563eb" stroke-width="2.5" fill="none" /><path d="M35 20 C80 85 120 122 194 129 C240 129 285 103 326 76" stroke="#ea580c" stroke-width="2.5" fill="none" /><line x1="194" x2="194" y1="12" y2="180" stroke="#16a34a" stroke-dasharray="5 4" /><circle cx="194" cy="129" r="5" fill="#16a34a" /><text x="187" y="24" font-size="10" text-anchor="end" fill="#16a34a">Best
+iteration</text><text x="259" y="24" font-size="11" text-anchor="middle" fill="#dc2626">Overfitting</text><text x="180" y="202" font-size="11" text-anchor="middle" fill="currentColor">Number
+of boosting
+trees</text><text transform="translate(12 95) rotate(-90)" text-anchor="middle" font-size="11" fill="currentColor">Loss</text>
+</svg>
+<figcaption>
+Training loss continues downward while validation loss rises after the
+best iteration.
+</figcaption>
+</figure>
+<p>Blue shows training loss and orange shows validation loss. Retain the
+model near the minimum validation loss.</p>
+<p>Early stopping prevents the ensemble from continuing to learn
+patterns that improve training performance but degrade validation
+performance.</p>
+</section>
+</section>
+<section id="biasvariance-trade-off" class="level2">
+<h2>11. Bias–variance trade-off</h2>
+<p>Gradient Boosting progressively reduces approximation errors by
+adding weak learners. However, excessive model complexity can increase
+variance.</p>
+<figure class="gb-chart">
+<svg role="img" aria-label="Conceptual bias–variance trade-off for squared-error prediction." viewBox="0 0 340 210" width="100%" xmlns="http://www.w3.org/2000/svg">
+<path d="M30 10 V175 H330" stroke="currentColor" opacity=".5" fill="none" /><path d="M30 25 C80 110 160 150 330 163" stroke="#2563eb" stroke-width="2.5" fill="none" /><path d="M30 164 C150 162 230 123 330 25" stroke="#ea580c" stroke-width="2.5" fill="none" /><path d="M30 15 C90 85 135 118 175 119 S275 85 330 12" stroke="#16a34a" stroke-width="2.5" fill="none" /><line x1="175" x2="175" y1="119" y2="175" stroke="#94a3b8" stroke-dasharray="4 4" /><circle cx="175" cy="119" r="4" fill="#16a34a" /><text x="175" y="190" font-size="10" text-anchor="middle" fill="currentColor">Optimal
+complexity</text><text x="70" y="55" font-size="11" fill="#2563eb">Bias²</text><text x="265" y="70" font-size="11" fill="#ea580c">Variance</text><text x="180" y="105" font-size="11" text-anchor="middle" fill="#16a34a">Total
+error</text><text x="180" y="207" font-size="11" text-anchor="middle" fill="currentColor">Model
+complexity</text>
+</svg>
+<figcaption>
+Conceptual bias–variance trade-off for squared-error prediction.
+</figcaption>
+</figure>
+<p>For squared-error regression, the expected prediction error can be
+decomposed as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Error</mtext><mo>=</mo><msup><mtext mathvariant="normal">Bias</mtext><mn>2</mn></msup><mo>+</mo><mtext mathvariant="normal">Variance</mtext><mo>+</mo><mtext mathvariant="normal">Irreducible noise</mtext></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\text{Error}=\text{Bias}^2+\text{Variance}
++\text{Irreducible noise}
+}
+</annotation></semantics></math></p>
+<p>Gradient Boosting aims to find a balance between these
+components.</p>
+</section>
+<section id="types-of-gradient-boosting-algorithms" class="level2">
+<h2>12. Types of Gradient Boosting algorithms</h2>
+<p><strong>XGBoost — Extreme Gradient Boosting</strong></p>
+<p>Uses first- and second-order loss derivatives, explicit
+regularization and optimized tree construction.</p>
+<p><a href="https://xgboost.readthedocs.io/">XGBoost documentation</a></p>
+<hr />
+<p><strong>LightGBM — Light Gradient Boosting Machine</strong></p>
+<p>Uses histogram-based splitting and leaf-wise tree growth to achieve
+efficient training, particularly on large datasets.</p>
+<p><a href="https://lightgbm.readthedocs.io/">LightGBM documentation</a></p>
+<hr />
+<p><strong>CatBoost — Categorical Boosting</strong></p>
+<p>Provides specialized categorical feature processing and ordered
+boosting techniques designed to reduce prediction shift and target
+leakage.</p>
+<p><a href="https://catboost.ai/docs/">CatBoost documentation</a></p>
+<section id="comparison" class="level3">
+<h3>Comparison</h3>
+<div class="gb-table"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Classical GBM</th>
+<th>XGBoost</th>
+<th>LightGBM</th>
+<th>CatBoost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gradient optimization</td>
+<td>First-order</td>
+<td>Second-order</td>
+<td>Second-order</td>
+<td>Gradient/Newton options</td>
+</tr>
+<tr>
+<td>Tree growth</td>
+<td>Typically depth-wise</td>
+<td>Configurable</td>
+<td>Leaf-wise</td>
+<td>Symmetric by default</td>
+</tr>
+<tr>
+<td>Categorical features</td>
+<td>Usually encoded</td>
+<td>Native support available</td>
+<td>Native support</td>
+<td>Specialized native support</td>
+</tr>
+<tr>
+<td>GPU support</td>
+<td>Generally no</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Large datasets</td>
+<td>Moderate</td>
+<td>Good</td>
+<td>Very good</td>
+<td>Good</td>
+</tr>
+<tr>
+<td>Regularization</td>
+<td>Basic</td>
+<td>Advanced</td>
+<td>Advanced</td>
+<td>Advanced</td>
+</tr>
+<tr>
+<td>Implementation</td>
+<td>Scikit-learn</td>
+<td>XGBoost</td>
+<td>LightGBM</td>
+<td>CatBoost</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+</section>
+<section id="gradient-boosting-vs.-adaboost" class="level2">
+<h2>13. Gradient Boosting vs. AdaBoost</h2>
+<p>Both algorithms use sequential ensembles, but they differ in how new
+learners are constructed.</p>
+<div class="gb-table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>AdaBoost</th>
+<th>Gradient Boosting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Learning strategy</td>
+<td>Reweights observations</td>
+<td>Fits negative loss gradients</td>
+</tr>
+<tr>
+<td>Classical classification loss</td>
+<td>Exponential loss</td>
+<td>Configurable</td>
+</tr>
+<tr>
+<td>Weak learners</td>
+<td>Often decision stumps</td>
+<td>Usually regression trees</td>
+</tr>
+<tr>
+<td>Regression support</td>
+<td>Yes, through variants</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Flexibility</td>
+<td>Lower</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td>Optimization</td>
+<td>Stagewise boosting</td>
+<td>Functional gradient descent</td>
+</tr>
+</tbody>
+</table></div>
+<p>AdaBoost can itself be interpreted as a stagewise additive
+optimization method under an exponential loss.</p>
+</section>
+<section id="second-order-gradient-boosting-xgboost" class="level2">
+<h2>14. Second-order Gradient Boosting: XGBoost</h2>
+<p>Classical Gradient Boosting primarily uses first-order gradients.
+XGBoost uses a second-order Taylor approximation of the objective.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="script">ℒ</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>≈</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>g</mi><mi>i</mi></msub><msub><mi>f</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>h</mi><mi>i</mi></msub><msub><mi>f</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\mathcal L^{(t)}\approx
+\sum_{i=1}^{N}
+\left[
+g_i f_t(x_i)+
+\frac12 h_i f_t(x_i)^2
+\right]+\Omega(f_t)
+</annotation></semantics></math></p>
+<p>Where:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><msub><mi>F</mi><mi>i</mi></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+g_i=\frac{\partial\mathcal L}{\partial F_i}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msup><mi>∂</mi><mn>2</mn></msup><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><msubsup><mi>F</mi><mi>i</mi><mn>2</mn></msubsup></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+h_i=\frac{\partial^2\mathcal L}{\partial F_i^2}
+</annotation></semantics></math></p>
+<p>The regularization term is commonly expressed as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>γ</mi><mi>T</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>λ</mi><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msubsup><mi>w</mi><mi>j</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">
+\Omega(f)=\gamma T+
+\frac12\lambda\sum_{j=1}^{T}w_j^2
+</annotation></semantics></math></p>
+<p>Here,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+is the number of leaves and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>j</mi></msub><annotation encoding="application/x-tex">w_j</annotation></semantics></math>
+is the prediction weight of leaf
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>.</p>
+<p>The optimal leaf weight is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msubsup><mi>w</mi><mi>j</mi><mo>*</mo></msubsup><mo>=</mo><mi>−</mi><mfrac><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>I</mi><mi>j</mi></msub></mrow></munder><msub><mi>g</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>I</mi><mi>j</mi></msub></mrow></munder><msub><mi>h</mi><mi>i</mi></msub><mo>+</mo><mi>λ</mi></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+w_j^*=-\frac{\sum_{i\in I_j}g_i}
+{\sum_{i\in I_j}h_i+\lambda}
+}
+</annotation></semantics></math></p>
+<p>This allows XGBoost to account for both the gradient and the local
+curvature of the loss function.</p>
+</section>
+<section id="python-implementation-regression" class="level2">
+<h2>15. Python implementation — Regression</h2>
+<pre class="python"><code>import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error, r2_score
+
+# Generate nonlinear data
+rng = np.random.default_rng(42)
+
+X = rng.uniform(0, 10, (500, 1))
+y = np.sin(X[:, 0]) * 3 + rng.normal(0, 0.3, 500)
+
+# Split the dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Create the model
+model = GradientBoostingRegressor(
+    n_estimators=200,
+    learning_rate=0.05,
+    max_depth=3,
+    subsample=0.8,
+    random_state=42
+)
+
+# Training
+model.fit(X_train, y_train)
+
+# Evaluation
+y_pred = model.predict(X_test)
+
+print(&quot;MSE:&quot;, mean_squared_error(y_test, y_pred))
+print(&quot;R2:&quot;, r2_score(y_test, y_pred))
+
+# Visualization
+X_plot = np.linspace(0, 10, 500).reshape(-1, 1)
+
+plt.scatter(X_test, y_test, alpha=0.5, label=&quot;Actual&quot;)
+plt.plot(X_plot, model.predict(X_plot), label=&quot;Prediction&quot;)
+
+plt.xlabel(&quot;Input feature&quot;)
+plt.ylabel(&quot;Target&quot;)
+plt.legend()
+plt.show()</code></pre>
+</section>
+<section id="python-implementation-classification" class="level2">
+<h2>16. Python implementation — Classification</h2>
+<pre class="python"><code>from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    roc_auc_score
+)
+
+X, y = load_breast_cancer(return_X_y=True)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,
+    stratify=y,
+    random_state=42
+)
+
+model = GradientBoostingClassifier(
+    n_estimators=200,
+    learning_rate=0.05,
+    max_depth=3,
+    validation_fraction=0.1,
+    n_iter_no_change=15,
+    random_state=42,
+)
+model.fit(X_train, y_train)
+predictions = model.predict(X_test)
+probabilities = model.predict_proba(X_test)[:, 1]
+print(&quot;Trees:&quot;, model.n_estimators_)
+print(&quot;Accuracy:&quot;, accuracy_score(y_test, predictions))
+print(&quot;ROC AUC:&quot;, roc_auc_score(y_test, probabilities))
+print(classification_report(y_test, predictions))</code></pre>
+<p>Treat the held-out test data as a final evaluation set. Choose any
+operating threshold on validation data using the cost of false positives
+and false negatives.</p>
+</section>
+<section id="gradient-boosting-from-scratch" class="level2">
+<h2>17. Gradient Boosting from scratch</h2>
+<p>This implementation uses NumPy for the ensemble updates and a
+scikit-learn regression tree for each weak learner. For half squared
+error, the mean residual in each leaf minimizes the leaf loss. A tree
+trained on residuals already estimates these means, so this
+implementation uses a unit step before shrinkage.</p>
+<pre class="python"><code>import numpy as np
+from sklearn.tree import DecisionTreeRegressor
+
+class SquaredErrorBoosting:
+    def __init__(self, n_estimators=100, learning_rate=0.1, max_depth=2):
+        self.n_estimators = n_estimators
+        self.learning_rate = learning_rate
+        self.max_depth = max_depth
+
+    def fit(self, X, y):
+        y = np.asarray(y, dtype=float)
+        self.initial_prediction_ = y.mean()
+        self.trees_ = []
+        prediction = np.full(y.shape, self.initial_prediction_, dtype=float)
+        for _ in range(self.n_estimators):
+            tree = DecisionTreeRegressor(max_depth=self.max_depth, random_state=42)
+            tree.fit(X, y - prediction)
+            prediction += self.learning_rate * tree.predict(X)
+            self.trees_.append(tree)
+        return self
+
+    def predict(self, X):
+        prediction = np.full(len(X), self.initial_prediction_, dtype=float)
+        for tree in self.trees_:
+            prediction += self.learning_rate * tree.predict(X)
+        return prediction
+
+X = np.array([[50], [75], [100], [125], [150]])
+y = np.array([100, 150, 200, 250, 300])
+model = SquaredErrorBoosting(n_estimators=1, max_depth=1).fit(X, y)
+predictions = model.predict(X)
+print(predictions)
+print(&quot;Training MSE:&quot;, np.mean((y - predictions) ** 2))</code></pre>
+<p>Either midpoint 87.5 or 112.5 gives the same split objective for
+these symmetric residuals. A tie can change the predictions on
+individual houses while giving the same MSE.</p>
+</section>
+<section id="advantages-and-disadvantages" class="level2">
+<h2>18. Advantages and disadvantages</h2>
+<div class="gb-table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Advantages</th>
+<th>Disadvantages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Learns nonlinear effects and feature interactions on tabular
+data</td>
+<td>Sequential stages make training harder to parallelize across
+trees</td>
+</tr>
+<tr>
+<td>Offers losses for different objectives</td>
+<td>Tuning depth, shrinkage and the tree budget takes validation</td>
+</tr>
+<tr>
+<td>Tree splits generally require no feature scaling</td>
+<td>Deep trees can fit noise and increase inference cost</td>
+</tr>
+<tr>
+<td>Supports feature attribution and partial dependence analysis</td>
+<td>Attributions can be difficult to interpret with correlated
+features</td>
+</tr>
+<tr>
+<td>Trees handle interactions without explicitly specifying them</td>
+<td>Constant leaf predictions limit extrapolation beyond training
+ranges</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="computational-complexity" class="level2">
+<h2>19. Computational complexity</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+be the number of examples,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+the number of input features,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+the number of trees and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+their maximum depth. A sorted exact-split implementation with one sort
+per feature and linear scans per depth can take
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mi>d</mi><mi>N</mi><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>N</mi><mo>+</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(MdN(\log N+D))</annotation></semantics></math>
+training time when sorting is repeated for each tree. Implementation
+details, candidate features, histogram binning and subsampling affect
+the work. For a single example, inference follows one path per tree and
+costs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mi>D</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(MD)</annotation></semantics></math>.
+Model storage is proportional to the total number of nodes. Multiclass
+methods that fit one tree per class per round multiply the tree budget
+by the number of classes.</p>
+</section>
+<section id="when-to-use-gradient-boosting" class="level2">
+<h2>20. When to use Gradient Boosting</h2>
+<p>Use it as a candidate for structured data with nonlinearities and
+interactions. Compare to a linear model when extrapolation, coefficients
+or low inference latency matter. Compare to a random forest when an
+independently trained ensemble is useful. Compare candidates on the same
+split and task-specific metric. For time series, hold out later
+observations. For observations sharing a source, split by source.
+Preprocess categorical and missing values according to the particular
+estimator.</p>
+</section>
+<section id="practical-workflow-and-common-pitfalls" class="level2">
+<h2>21. Practical workflow and common pitfalls</h2>
+<ol type="1">
+<li>Set aside a test set that reflects deployment conditions.</li>
+<li>Fit a baseline and choose a loss that matches the cost of forecast
+errors.</li>
+<li>Tune depth, leaf size, learning rate and subsampling on validation
+data. Use early stopping to select the effective tree count.</li>
+<li>Evaluate on the untouched test set. Inspect errors across relevant
+subgroups and calibrate probabilities on independent data if decisions
+depend on probability estimates.</li>
+<li>Monitor input drift, latency and predictive performance after
+deployment.</li>
+</ol>
+<p>Keep any target-derived encoding inside each training fold. For
+imbalanced classification, report precision and recall at the operating
+threshold alongside a ranking metric. Quantile predictions can describe
+conditional uncertainty, but empirical coverage still needs to be
+checked.</p>
+</section>
+<section id="digital-watermarking" class="level2">
+<h2>22. Digital watermarking</h2>
+<p>A boosted classifier can learn to detect a watermark from features
+derived from a suspect image, such as a correlation score against a
+known pattern, block statistics and transform-band energy. A regressor
+can estimate detection robustness from candidate embedding strength,
+compression and image statistics.</p>
+<p>Split the data by original image before generating watermarked and
+transformed variants. Compare false positives and detection recall on
+unseen source images under resizing, cropping and compression. If
+training an embedding-strength predictor, score perceptual quality and
+detection performance independently.</p>
+</section>
+<section id="retrieval-augmented-generation-and-graphrag"
+class="level2">
+<h2>23. Retrieval-augmented generation and GraphRAG</h2>
+<p>A boosting ranker can rerank passages retrieved by a sparse search,
+an embedding index or a graph traversal. Candidate features include BM25
+and cosine scores, document freshness, source authority and graph
+distance to the query entity. Use query IDs as groups and train against
+judged relevance labels.</p>
+<p>Evaluate candidate recall before reranking and ranking quality after
+it with metrics such as NDCG@10 or MRR. Hold out entire queries or later
+query logs. Downstream checks can measure whether the assembled context
+supports the generated answer and its citations.</p>
+</section>
+<section id="interview-questions-and-answers" class="level2">
+<h2>24. Interview questions and answers</h2>
+<p><strong>Why train on pseudo-residuals?</strong> They represent the
+direction of steepest local improvement at the current training
+predictions. A regression tree approximates that direction with a
+function that can predict for new examples.</p>
+<p><strong>When are pseudo-residuals ordinary residuals?</strong> Under
+half squared-error loss, differentiation with respect to the prediction
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>−</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">F-y</annotation></semantics></math>,
+whose negative is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>−</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">y-F</annotation></semantics></math>.</p>
+<p><strong>Why use shrinkage?</strong> Scaling each update gives more
+gradual corrections. Tune learning rate and tree count together.</p>
+<p><strong>What changes for binary classification?</strong> The ensemble
+prediction is a logit, and the negative gradient is the observed label
+minus the current sigmoid probability.</p>
+<p><strong>How does early stopping choose model size?</strong> It
+monitors a validation metric and stops when the metric fails to improve
+by the specified tolerance for the specified patience.</p>
+<p><strong>How does XGBoost use the Hessian?</strong> It weights local
+curvature in a quadratic approximation and uses the resulting scores to
+choose splits and regularized leaf updates.</p>
+</section>
+<section id="academic-references-and-documentation" class="level2">
+<h2>25. Academic references and documentation</h2>
+<ul>
+<li>Jerome H. Friedman (2001), <a
+href="https://doi.org/10.1214/aos/1013203451">Greedy function
+approximation: A gradient boosting machine</a>.</li>
+<li>Jerome H. Friedman (2002), <a
+href="https://www.sciencedirect.com/science/article/pii/S0167947301000652">Stochastic
+gradient boosting</a>.</li>
+<li>Tianqi Chen and Carlos Guestrin (2016), <a
+href="https://arxiv.org/abs/1603.02754">XGBoost: A Scalable Tree
+Boosting System</a>.</li>
+<li>Guolin Ke et al. (2017), <a
+href="https://proceedings.neurips.cc/paper_files/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html">LightGBM:
+A Highly Efficient Gradient Boosting Decision Tree</a>.</li>
+<li>Liudmila Prokhorenkova et al. (2018), <a
+href="https://arxiv.org/abs/1706.09516">CatBoost: Unbiased Boosting with
+Categorical Features</a>.</li>
+<li><a
+href="https://scikit-learn.org/stable/modules/ensemble.html#gradient-boosted-trees">scikit-learn
+ensemble guide</a>.</li>
+<li>Patrick Lewis et al. (2020), <a
+href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation
+for Knowledge-Intensive NLP Tasks</a>.</li>
+</ul>
+</section>
+<section id="youtube-lessons" class="level2">
+<h2>26. YouTube lessons</h2>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=3CC4N4z3GJc">StatQuest
+Gradient Boost Part 1 — Regression main ideas</a></li>
+<li><a href="https://www.youtube.com/watch?v=2xudPOBz-vs">StatQuest
+Gradient Boost Part 2 — Regression details</a></li>
+<li><a href="https://www.youtube.com/watch?v=jxuNLH5dXCs">StatQuest
+Gradient Boost Part 3 — Classification main ideas</a></li>
+<li><a href="https://www.youtube.com/watch?v=StWY5QWMXCw">StatQuest
+Gradient Boost Part 4 — Classification details</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>27. Summary</h2>
+<p>Gradient Boosting builds an additive ensemble from a constant
+prediction and a sequence of fitted corrections. The loss determines the
+pseudo-residuals and the appropriate leaf updates. Squared-error
+regression fits ordinary residuals. Binary classification fits negative
+log-loss gradients in logit space. Tune the contribution, size and
+number of trees together, and use validation performance to decide where
+to stop.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="06-random-forests.html" rel="prev" data-pt="← Florestas aleatórias" data-fa="→ جنگل‌های تصادفی">← Random forests</a>
+    <a href="08-support-vector-machines.html" rel="next" data-pt="Máquinas de vetores de suporte (SVM) →" data-fa="ماشین‌های بردار پشتیبان (SVM) ←">Support vector machines (SVMs) →</a>
+  </nav></main>
+<script>
+(() => {
+  const get = id => document.getElementById('gb-' + id);
+  const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const x = Array.from({length: 80}, (_, i) => i / 8);
+  const target = x.map(value => 2 * Math.sin(value) + .22 * value + .22 * Math.sin(17 * value));
+  const initial = target.map(() => mean(target));
+
+  // With sorted one-dimensional inputs, a split partitions a contiguous span.
+  function fitTree(residuals, maximumDepth) {
+    const sums = [0];
+    const squares = [0];
+    for (const residual of residuals) {
+      sums.push(sums.at(-1) + residual);
+      squares.push(squares.at(-1) + residual ** 2);
+    }
+    const error = (start, end) => squares[end] - squares[start]
+      - (sums[end] - sums[start]) ** 2 / (end - start);
+    const fitted = [];
+    function grow(start, end, depth) {
+      let best = error(start, end);
+      let split = null;
+      if (depth < maximumDepth) {
+        for (let i = start + 2; i <= end - 2; i++) {
+          const candidate = error(start, i) + error(i, end);
+          if (candidate < best - 1e-10) {
+            best = candidate;
+            split = i;
+          }
+        }
+      }
+      if (split === null) {
+        const value = (sums[end] - sums[start]) / (end - start);
+        for (let i = start; i < end; i++) fitted[i] = value;
+        return;
+      }
+      grow(start, split, depth + 1);
+      grow(split, end, depth + 1);
+    }
+    grow(0, residuals.length, 0);
+    return fitted;
+  }
+
+  function svg(tag, attributes, label) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    if (label !== undefined) element.textContent = label;
+    return element;
+  }
+
+  function plot(id, series, bounds, xTitle, yTitle) {
+    const [left, right, bottom, top] = bounds;
+    const px = value => 58 + 520 * (value - left) / (right - left);
+    const py = value => 175 - 141 * (value - bottom) / (top - bottom);
+    const elements = [];
+    for (let tick = 0; tick <= 4; tick++) {
+      const y = bottom + tick * (top - bottom) / 4;
+      const x = left + tick * (right - left) / 4;
+      elements.push(svg('path', {d: 'M58 ' + py(y) + 'H578', class: 'gb-axis'}));
+      elements.push(svg('text', {x: 52, y: py(y) + 4, 'text-anchor': 'end'}, Number(y.toFixed(2))));
+      elements.push(svg('text', {x: px(x), y: 193, 'text-anchor': 'middle'}, Number(x.toFixed(1))));
+    }
+    elements.push(svg('text', {x: 58, y: 18}, yTitle));
+    elements.push(svg('text', {x: 318, y: 219, 'text-anchor': 'middle'}, xTitle));
+    for (const [kind, coordinates, color] of series) {
+      if (kind === 'points' || coordinates.length === 1) {
+        for (const [x, y] of coordinates) {
+          elements.push(svg('circle', {cx: px(x), cy: py(y), r: 3, class: color}));
+        }
+      } else {
+        const points = coordinates.map(([x, y]) => px(x) + ',' + py(y)).join(' ');
+        elements.push(svg('polyline', {points, class: color}));
+      }
+    }
+    get(id).replaceChildren(...elements);
+  }
+
+  const coordinates = (inputs, outputs) => inputs.map((value, i) => [value, outputs[i]]);
+  function renderRegression() {
+    const rate = Number(get('rate').value);
+    const count = Number(get('trees').value);
+    const depth = Number(get('depth').value);
+    const mse = prediction => mean(prediction.map((value, i) => (target[i] - value) ** 2));
+    let prediction = initial.slice();
+    const history = [mse(prediction)];
+    for (let i = 0; i < count; i++) {
+      const correction = fitTree(target.map((value, j) => value - prediction[j]), depth);
+      prediction = prediction.map((value, j) => value + rate * correction[j]);
+      history.push(mse(prediction));
+    }
+    const current = history.at(-1);
+    get('rate-value').textContent = rate.toFixed(2);
+    get('trees-value').textContent = count;
+    get('initial-mse').textContent = history[0].toFixed(4);
+    get('current-mse').textContent = current.toFixed(4);
+    get('reduction').textContent = (100 * (1 - current / history[0])).toFixed(1) + '%';
+    const steps = [[x[0], prediction[0]]];
+    for (let i = 1; i < x.length; i++) {
+      const midpoint = (x[i - 1] + x[i]) / 2;
+      steps.push([midpoint, prediction[i - 1]], [midpoint, prediction[i]]);
+    }
+    steps.push([10, prediction.at(-1)]);
+    plot('fit', [['line', [[0, initial[0]], [10, initial[0]]], 'gb-orange'],
+      ['line', steps, 'gb-blue'], ['points', coordinates(x, target), 'gb-green']],
+      [0, 10, -2, 5], 'Input feature', 'Target');
+    plot('history', [['line', history.map((value, i) => [i, value]), 'gb-blue']],
+      [0, Math.max(4, 4 * Math.ceil(count / 4)), 0, Math.ceil(history[0])], 'Boosting round', 'Training MSE');
+  }
+
+  const sigmoid = logit => 1 / (1 + Math.exp(-logit));
+  function renderProbability() {
+    const logit = Number(get('logit').value);
+    const probability = sigmoid(logit);
+    get('logit-value').textContent = logit.toFixed(1);
+    get('probability').textContent = (100 * probability).toFixed(2) + '%';
+    get('class').textContent = probability >= .5 ? '1' : '0';
+    const logits = Array.from({length: 121}, (_, i) => (i - 60) / 10);
+    plot('sigmoid', [['line', [[-6, .5], [6, .5]], 'gb-orange'],
+      ['line', coordinates(logits, logits.map(sigmoid)), 'gb-blue'],
+      ['points', [[logit, probability]], 'gb-green']], [-6, 6, 0, 1], 'Ensemble logit', 'Positive class probability');
+  }
+
+  for (const id of ['rate', 'trees', 'depth']) get(id).addEventListener('input', renderRegression);
+  get('reset').addEventListener('click', () => {
+    get('regression').reset();
+    renderRegression();
+  });
+  get('logit').addEventListener('input', renderProbability);
+  renderRegression();
+  renderProbability();
+})();
+</script>
+</body>
+</html>

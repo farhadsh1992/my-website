@@ -41,6 +41,11 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://farhadshad.com/blog/classical-machine-learning-algorithms/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://farhadshad.com/ai-twin</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>

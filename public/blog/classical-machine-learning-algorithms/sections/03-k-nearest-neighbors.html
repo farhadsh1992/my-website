@@ -1,0 +1,1570 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="k vizinhos mais próximos (KNN) | Algoritmos clássicos de aprendizagem automática" data-fa="k-نزدیک‌ترین همسایه (KNN) | الگوریتم‌های کلاسیک یادگیری ماشین">k-nearest neighbors (KNN) | Classical Machine Learning Algorithms</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+<style>
+    .knn-panel { margin: 1rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--bg); }
+    .knn-panel figure { margin: .75rem 0; }
+    .knn-panel svg { display: block; width: 100%; max-width: 42rem; height: auto; margin: auto; }
+    .knn-panel svg text { fill: currentColor; font: 14px system-ui, sans-serif; }
+    .knn-panel svg[data-drag] { touch-action: none; cursor: crosshair; }
+    .knn-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .55rem 1rem; }
+    .knn-controls label { display: block; font-weight: 600; }
+    .knn-controls input { display: block; width: 100%; accent-color: var(--accent); }
+    .knn-panel select { font: inherit; max-width: 100%; }
+    .knn-panel output { display: block; margin-block: .6rem; font-weight: 600; }
+    .knn-panel figcaption { margin-top: .55rem; }
+    .knn-table { overflow-x: auto; }
+    .knn-table table { width: 100%; border-collapse: collapse; }
+    .knn-table td, .knn-table th { padding: .45rem .55rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    math[display="block"] { display: block; max-width: 100%; overflow-x: auto; padding-block: .4rem; }
+    .knn-flow { display: grid; gap: .45rem; padding-left: 1.65rem; }
+    .knn-flow li { border: 1px solid var(--line); border-radius: .4rem; padding: .45rem; background: var(--surface); }
+</style>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os algoritmos" data-fa="همهٔ الگوریتم‌ها">All algorithms</a> / <a href="../index.html#instance-probabilistic" data-pt="Baseados em instâncias e probabilísticos" data-fa="مبتنی بر نمونه و احتمالاتی">Instance-based and probabilistic</a></p><h1 data-pt="k vizinhos mais próximos (KNN)" data-fa="k-نزدیک‌ترین همسایه (KNN)">k-nearest neighbors (KNN)</h1></div></header>
+  <main class="wrap lesson">
+<nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+<li><a href="#introduction">Introduction</a></li>
+<li><a href="#how-does-knn-work">How does KNN work?</a></li>
+<li><a href="#mathematical-formulation">Mathematical formulation</a></li>
+<li><a href="#distance-metrics">Distance metrics</a></li>
+<li><a href="#interactive-distance-calculator">Interactive distance calculator</a></li>
+<li><a href="#knn-for-classification">KNN for classification</a></li>
+<li><a href="#knn-for-regression">KNN for regression</a></li>
+<li><a href="#weighted-knn">Weighted KNN</a></li>
+<li><a href="#choosing-the-value-of-k">Choosing the value of K</a></li>
+<li><a href="#biasvariance-trade-off-in-knn">Bias–variance trade-off in KNN</a></li>
+<li><a href="#feature-scaling">Feature scaling</a></li>
+<li><a href="#curse-of-dimensionality">Curse of dimensionality</a></li>
+<li><a href="#training-and-inference-complexity">Training and inference complexity</a></li>
+<li><a href="#efficient-nearest-neighbor-search">Efficient nearest neighbor search</a></li>
+<li><a href="#knn-and-rag-systems">KNN and RAG systems</a></li>
+<li><a href="#python-implementation-from-scratch">Python implementation from scratch</a></li>
+<li><a href="#knn-classification-using-scikit-learn">KNN classification using Scikit-learn</a></li>
+<li><a href="#knn-regression-using-scikit-learn">KNN regression using Scikit-learn</a></li>
+<li><a href="#hyperparameter-optimization">Hyperparameter optimization</a></li>
+<li><a href="#advantages-and-disadvantages">Advantages and disadvantages</a></li>
+<li><a href="#practical-guidelines">Practical guidelines</a></li>
+<li><a href="#applications">Applications</a></li>
+<li><a href="#interview-questions">Interview questions</a></li>
+<li><a href="#mathematical-cheat-sheet">Mathematical cheat sheet</a></li>
+<li><a href="#summary">Summary</a></li>
+</ol></nav>
+<article>
+<section id="introduction" class="level2">
+<h2>1. Introduction</h2>
+<p><strong>K-Nearest Neighbors (KNN)</strong> is a supervised machine
+learning algorithm used for both classification and regression. It
+predicts the output of a new observation based on the similarity between
+that observation and its nearest neighbors in the training dataset.</p>
+<p>The fundamental assumption is that <strong>similar observations are
+likely to have similar outputs.</strong></p>
+<p>Unlike Linear Regression, Logistic Regression and neural networks,
+KNN does not learn a set of model parameters through an optimization
+process. Instead, it stores training observations and uses them directly
+during inference.</p>
+<p>KNN is characterized as:</p>
+<ul>
+<li><strong>Supervised learning:</strong> Uses labeled training
+data.</li>
+<li><strong>Non-parametric:</strong> Does not assume a fixed functional
+form for the underlying data.</li>
+<li><strong>Instance-based learning:</strong> Makes predictions using
+existing observations.</li>
+<li><strong>Lazy learning:</strong> Performs most of its computation
+during inference rather than training.</li>
+<li><strong>Distance-based learning:</strong> Measures similarity using
+distance functions.</li>
+</ul>
+</section>
+<section id="how-does-knn-work" class="level2">
+<h2>2. How does KNN work?</h2>
+<p>Suppose we have a dataset containing two classes, blue and orange. We
+want to predict the class of a new observation.</p>
+<div id="query-demo">
+
+</div>
+<p>Move the query point and change the value of K to observe how the
+nearest neighbors, decision boundaries and predicted class change.</p>
+<ol type="1">
+<li>Prepare the query using the same feature transformations as the
+training data.</li>
+<li>Compute its distance to each training example.</li>
+<li>Order the examples from nearest to farthest.</li>
+<li>Select the first K examples.</li>
+<li>Combine their labels or targets to make a prediction.</li>
+</ol>
+<p>For classification, the majority class among the neighbors becomes
+the prediction. For regression, the average or weighted average of their
+numerical outputs becomes the prediction.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. Mathematical formulation</h2>
+<p>Consider a training dataset:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒟</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><msubsup><mo stretchy="false" form="postfix">}</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup></mrow><annotation encoding="application/x-tex">
+\mathcal D=\{(x_i,y_i)\}_{i=1}^{N}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>:
+Number of training observations.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">x_i\in\mathbb R^d</annotation></semantics></math>:
+Input feature vector.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>:
+Number of features.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>:
+Corresponding class label or numerical target.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>:
+Number of nearest neighbors.</li>
+</ul>
+<p>Given a new observation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+calculate its distance from every training observation:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>=</mo><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+d_i=D(x,x_i)
+</annotation></semantics></math></p>
+<p>Sort the observations according to their distances:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>≤</mo><msub><mi>d</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>≤</mo><mi>⋯</mi><mo>≤</mo><msub><mi>d</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub></mrow><annotation encoding="application/x-tex">
+d_{(1)}\leq d_{(2)}\leq\cdots\leq d_{(N)}
+</annotation></semantics></math></p>
+<p>Select the indices of the first
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+observations:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒩</mi><mi>K</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>i</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>,</mo><msub><mi>i</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>i</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+\mathcal N_K(x)=
+\{i_{(1)},i_{(2)},\ldots,i_{(K)}\}
+</annotation></semantics></math></p>
+<p>The prediction is then calculated using the labels associated with
+these neighbors.</p>
+</section>
+<section id="distance-metrics" class="level2">
+<h2>4. Distance metrics</h2>
+<p>The distance metric determines how KNN measures similarity between
+observations.</p>
+<section id="euclidean-distance" class="level3">
+<h3>4.1. Euclidean distance</h3>
+<p>Euclidean distance is the straight-line distance between two
+points.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>j</mi></msub><mo>−</mo><msub><mi>z</mi><mi>j</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+D(x,z)=\sqrt{\sum_{j=1}^{d}(x_j-z_j)^2}
+}
+</annotation></semantics></math></p>
+<p>For two-dimensional observations:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>z</mi><mn>1</mn></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>z</mi><mn>2</mn></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">
+D(x,z)=\sqrt{(x_1-z_1)^2+(x_2-z_2)^2}
+</annotation></semantics></math></p>
+</section>
+<section id="manhattan-distance" class="level3">
+<h3>4.2. Manhattan distance</h3>
+<p>Manhattan distance measures the sum of absolute differences across
+all dimensions.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">|</mo><msub><mi>x</mi><mi>j</mi></msub><mo>−</mo><msub><mi>z</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+D(x,z)=\sum_{j=1}^{d}|x_j-z_j|
+}
+</annotation></semantics></math></p>
+<p>For points (1, 2) and (4, 6), Euclidean distance is 5 and Manhattan
+distance is 7.</p>
+</section>
+<section id="minkowski-distance" class="level3">
+<h3>4.3. Minkowski distance</h3>
+<p>Minkowski distance is a generalization of Euclidean and Manhattan
+distances.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">|</mo><msub><mi>x</mi><mi>j</mi></msub><mo>−</mo><msub><mi>z</mi><mi>j</mi></msub><msup><mo stretchy="false" form="prefix">|</mo><mi>p</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>p</mi></mrow></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+D(x,z)=
+\left(\sum_{j=1}^{d}|x_j-z_j|^p\right)^{1/p}
+}
+</annotation></semantics></math></p>
+<p>For a Minkowski metric,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p\ge 1</annotation></semantics></math>.
+When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p=1</annotation></semantics></math>,
+it becomes Manhattan distance. When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">p=2</annotation></semantics></math>,
+it becomes Euclidean distance.</p>
+</section>
+<section id="chebyshev-distance" class="level3">
+<h3>4.4. Chebyshev distance</h3>
+<p>Chebyshev distance considers the maximum absolute difference across
+all dimensions.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mi mathvariant="normal">max</mi><mi>j</mi></munder><mo stretchy="false" form="prefix">|</mo><msub><mi>x</mi><mi>j</mi></msub><mo>−</mo><msub><mi>z</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">
+D(x,z)=\max_j|x_j-z_j|
+</annotation></semantics></math></p>
+<p>It corresponds to the limiting case of Minkowski distance as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">p\rightarrow\infty</annotation></semantics></math>.</p>
+</section>
+<section id="cosine-distance" class="level3">
+<h3>4.5. Cosine distance</h3>
+<p>Cosine distance measures differences in vector orientation rather
+than magnitude.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>D</mi><mi mathvariant="normal">cos</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><msup><mi>x</mi><mi>⊤</mi></msup><mi>z</mi></mrow><mrow><mo stretchy="false" form="postfix">∥</mo><mi>x</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo stretchy="false" form="postfix">∥</mo><mi>z</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+D_{\cos}(x,z)=
+1-\frac{x^\top z}{\|x\|_2\|z\|_2}
+}
+</annotation></semantics></math></p>
+<p>The expression requires two nonzero vectors and generally fails the
+triangle inequality. It is particularly useful for text embeddings,
+semantic search and high-dimensional feature representations.</p>
+</section>
+<section id="comparison-of-distance-metrics" class="level3">
+<h3>4.6. Comparison of distance metrics</h3>
+<div class="knn-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Typical application</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Euclidean</td>
+<td>Continuous numerical features</td>
+</tr>
+<tr>
+<td>Manhattan</td>
+<td>Grid-like data and numerical features</td>
+</tr>
+<tr>
+<td>Minkowski</td>
+<td>Tunable distance measurement</td>
+</tr>
+<tr>
+<td>Chebyshev</td>
+<td>Maximum feature deviation</td>
+</tr>
+<tr>
+<td>Cosine</td>
+<td>Text and semantic embeddings</td>
+</tr>
+<tr>
+<td>Hamming</td>
+<td>Binary or categorical vectors</td>
+</tr>
+<tr>
+<td>Mahalanobis</td>
+<td>Correlated numerical features</td>
+</tr>
+<tr>
+<td>Jaccard</td>
+<td>Set similarity</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+</section>
+<section id="interactive-distance-calculator" class="level2">
+<h2>5. Interactive distance calculator</h2>
+<div id="distance-demo">
+
+</div>
+</section>
+<section id="knn-for-classification" class="level2">
+<h2>6. KNN for classification</h2>
+<p>For classification, KNN predicts the class that appears most
+frequently among the K nearest neighbors.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><munder><mrow><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><mi mathvariant="normal">max</mi></mrow><mrow><mi>c</mi><mo>∈</mo><mi mathvariant="script">𝒞</mi></mrow></munder><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi mathvariant="script">𝒩</mi><mi>K</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></munder><mn mathvariant="double-struck">𝟙</mn><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\hat y=
+\underset{c\in\mathcal C}{\arg\max}
+\sum_{i\in\mathcal N_K(x)}
+\mathbb 1(y_i=c)
+}
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn mathvariant="double-struck">𝟙</mn><annotation encoding="application/x-tex">\mathbb 1</annotation></semantics></math>
+is the indicator function.</p>
+<section id="numerical-example" class="level3">
+<h3>Numerical example</h3>
+<p>Suppose we want to classify a new observation:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+x=(3,3)
+</annotation></semantics></math></p>
+<p>Our training dataset is:</p>
+<div class="knn-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Features</th>
+<th>Class</th>
+<th>Euclidean distance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>(2, 2)</td>
+<td>Blue</td>
+<td>1.414</td>
+</tr>
+<tr>
+<td>B</td>
+<td>(3, 2)</td>
+<td>Blue</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>C</td>
+<td>(4, 3)</td>
+<td>Orange</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>D</td>
+<td>(5, 5)</td>
+<td>Orange</td>
+<td>2.828</td>
+</tr>
+<tr>
+<td>E</td>
+<td>(1, 1)</td>
+<td>Blue</td>
+<td>2.828</td>
+</tr>
+<tr>
+<td>F</td>
+<td>(6, 5)</td>
+<td>Orange</td>
+<td>3.606</td>
+</tr>
+</tbody>
+</table></div>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">K=3</annotation></semantics></math>,
+the nearest neighbors are B, C and A.</p>
+<p>Blue</p>
+<p><strong>2 votes</strong></p>
+<p>Orange</p>
+<p><strong>1 vote</strong></p>
+<hr />
+<p>Predicted class</p>
+<p><strong>Blue</strong></p>
+<p>The estimated local class probabilities are:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>P</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>=</mo><mtext mathvariant="normal">Blue</mtext><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac></mrow><annotation encoding="application/x-tex">
+\widehat P(y=\text{Blue}\mid x)=\frac{2}{3}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>P</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>=</mo><mtext mathvariant="normal">Orange</mtext><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac></mrow><annotation encoding="application/x-tex">
+\widehat P(y=\text{Orange}\mid x)=\frac{1}{3}
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mtext mathvariant="normal">Blue</mtext></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\hat y=\text{Blue}}
+</annotation></semantics></math></p>
+<p>These estimates represent local voting proportions and are not
+necessarily well-calibrated probabilities.</p>
+</section>
+</section>
+<section id="knn-for-regression" class="level2">
+<h2>7. KNN for regression</h2>
+<p>In regression, the algorithm predicts a continuous numerical value
+rather than a class.</p>
+<p>The prediction is calculated by averaging the target values of the K
+nearest neighbors.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>K</mi></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi mathvariant="script">𝒩</mi><mi>K</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></munder><msub><mi>y</mi><mi>i</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\hat y=\frac{1}{K}
+\sum_{i\in\mathcal N_K(x)}y_i
+}
+</annotation></semantics></math></p>
+<section id="numerical-example-1" class="level3">
+<h3>Numerical example</h3>
+<p>Suppose we want to predict the price of an apartment with an area of
+100 m².</p>
+<div class="knn-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Apartment area</th>
+<th>Price</th>
+<th>Distance from 100 m²</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>60 m²</td>
+<td>€120,000</td>
+<td>40</td>
+</tr>
+<tr>
+<td>80 m²</td>
+<td>€160,000</td>
+<td>20</td>
+</tr>
+<tr>
+<td>90 m²</td>
+<td>€180,000</td>
+<td>10</td>
+</tr>
+<tr>
+<td>110 m²</td>
+<td>€220,000</td>
+<td>10</td>
+</tr>
+<tr>
+<td>120 m²</td>
+<td>€250,000</td>
+<td>20</td>
+</tr>
+<tr>
+<td>150 m²</td>
+<td>€310,000</td>
+<td>50</td>
+</tr>
+</tbody>
+</table></div>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">K=4</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><mn>160000</mn><mo>+</mo><mn>180000</mn><mo>+</mo><mn>220000</mn><mo>+</mo><mn>250000</mn></mrow><mn>4</mn></mfrac></mrow><annotation encoding="application/x-tex">
+\hat y=\frac{160000+180000+220000+250000}{4}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mtext mathvariant="normal">€202,500</mtext></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\hat y=\text{€202,500}}
+</annotation></semantics></math></p>
+<div id="regression-demo">
+
+</div>
+<p>Unlike Linear Regression, KNN regression can model nonlinear
+relationships without specifying an explicit mathematical function.
+However, standard KNN regression cannot extrapolate beyond the range of
+its observed target values.</p>
+</section>
+</section>
+<section id="weighted-knn" class="level2">
+<h2>8. Weighted KNN</h2>
+<p>Standard KNN gives equal importance to every selected neighbor.
+However, a closer observation may be more informative than a distant
+observation.</p>
+<p>Weighted KNN assigns larger weights to closer neighbors.</p>
+<p>A common weighting function is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>ϵ</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>q</mi></msup></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+w_i=\frac{1}{(D(x,x_i)+\epsilon)^q}
+}
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>
+prevents division by zero and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+controls how quickly the influence decreases with distance.</p>
+<section id="weighted-classification" class="level3">
+<h3>Weighted classification</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><munder><mrow><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><mi mathvariant="normal">max</mi></mrow><mrow><mi>c</mi><mo>∈</mo><mi mathvariant="script">𝒞</mi></mrow></munder><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi mathvariant="script">𝒩</mi><mi>K</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></munder><msub><mi>w</mi><mi>i</mi></msub><mn mathvariant="double-struck">𝟙</mn><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\hat y=
+\underset{c\in\mathcal C}{\arg\max}
+\sum_{i\in\mathcal N_K(x)}
+w_i\mathbb 1(y_i=c)
+</annotation></semantics></math></p>
+</section>
+<section id="weighted-regression" class="level3">
+<h3>Weighted regression</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi mathvariant="script">𝒩</mi><mi>K</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi mathvariant="script">𝒩</mi><mi>K</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></munder><msub><mi>w</mi><mi>i</mi></msub></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\hat y=
+\frac{\sum_{i\in\mathcal N_K(x)}w_i y_i}
+{\sum_{i\in\mathcal N_K(x)}w_i}
+}
+</annotation></semantics></math></p>
+<div id="weight-demo">
+
+</div>
+<p>Weighted KNN can reduce the influence of distant observations,
+although it may also increase sensitivity to nearby noisy
+observations.</p>
+</section>
+</section>
+<section id="choosing-the-value-of-k" class="level2">
+<h2>9. Choosing the value of K</h2>
+<p>The number of neighbors is the most important hyperparameter in
+KNN.</p>
+<p>A small K creates a highly flexible model, while a large K produces a
+smoother and less flexible model.</p>
+<section id="interactive-decision-boundary" class="level3">
+<h3>Interactive decision boundary</h3>
+<div id="boundary-demo">
+
+</div>
+<p>Illustrative synthetic dataset with 48 observations.</p>
+<div class="knn-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Small K</th>
+<th>Large K</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model complexity</td>
+<td>High</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>Bias</td>
+<td>Low</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Variance</td>
+<td>High</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>Noise sensitivity</td>
+<td>High</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td>Decision boundary</td>
+<td>Irregular</td>
+<td>Smooth</td>
+</tr>
+<tr>
+<td>Overfitting risk</td>
+<td>High</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td>Underfitting risk</td>
+<td>Lower</td>
+<td>High</td>
+</tr>
+</tbody>
+</table></div>
+<p>A common starting heuristic is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≈</mo><msqrt><mi>N</mi></msqrt></mrow><annotation encoding="application/x-tex">
+K\approx\sqrt{N}
+</annotation></semantics></math></p>
+<p>However, this is not a universal rule. The optimal K should normally
+be selected using cross-validation.</p>
+<p>For binary classification, an odd value of K prevents ties between
+two classes with uniform votes, though distances may still tie at the K
+cutoff.</p>
+</section>
+</section>
+<section id="biasvariance-trade-off-in-knn" class="level2">
+<h2>10. Bias–variance trade-off in KNN</h2>
+<p>KNN provides a particularly clear example of the bias–variance
+trade-off.</p>
+<p>For squared-error regression, the expected prediction error can be
+decomposed as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi mathvariant="script">𝒟</mi><mo>,</mo><mi>Y</mi><mo>∣</mo><mi>x</mi></mrow></msub><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>−</mo><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi mathvariant="script">𝒟</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msup><mrow><mi mathvariant="normal">Bias</mi><mo>&#8289;</mo></mrow><mn>2</mn></msup><mo>+</mo><mrow><mi mathvariant="normal">Variance</mi><mo>&#8289;</mo></mrow><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathbb E_{\mathcal D,Y\mid x}[(Y-\hat f_{\mathcal D}(x))^2]
+=
+\operatorname{Bias}^2+
+\operatorname{Variance}+
+\sigma^2(x)
+}
+</annotation></semantics></math></p>
+<div id="bias-demo">
+
+</div>
+<p>Conceptual curves for squared-error regression.</p>
+<p>At a fixed query x, the expectation is over training sets and an
+independent test response, with irreducible noise variance conditional
+on x. When K increases, the model generally becomes less sensitive to
+individual training observations. Variance decreases, but bias
+increases.</p>
+<p>In this sense, <strong>K acts as a model complexity control</strong>,
+similar to the strength of regularization in other machine learning
+algorithms.</p>
+</section>
+<section id="feature-scaling" class="level2">
+<h2>11. Feature scaling</h2>
+<p>KNN is highly sensitive to the scale of input features because its
+predictions depend on distances.</p>
+<p>Suppose we have two features: age and annual salary.</p>
+<div class="knn-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Person</th>
+<th>Age</th>
+<th>Salary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>25</td>
+<td>€30,000</td>
+</tr>
+<tr>
+<td>B</td>
+<td>30</td>
+<td>€50,000</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Euclidean distance is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mrow><msup><mn>5</mn><mn>2</mn></msup><mo>+</mo><msup><mn>20000</mn><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">
+D(A,B)=\sqrt{5^2+20000^2}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>20000</mn></mrow><annotation encoding="application/x-tex">
+D(A,B)\approx20000
+</annotation></semantics></math></p>
+<p>The salary feature dominates the distance calculation, even if age is
+equally important.</p>
+<div id="scaling-demo">
+
+</div>
+<section id="standardization-z-score-normalization" class="level3">
+<h3>Standardization (Z-score normalization)</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>x</mi><mo>′</mo></msup><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{x&#39;=\frac{x-\mu}{\sigma}}
+</annotation></semantics></math></p>
+<p>The transformed training feature has approximately zero mean and unit
+variance, assuming nonzero variance.</p>
+</section>
+<section id="min-max-normalization" class="level3">
+<h3>Min-max normalization</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>x</mi><mo>′</mo></msup><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi mathvariant="normal">min</mi></msub></mrow><mrow><msub><mi>x</mi><mi mathvariant="normal">max</mi></msub><mo>−</mo><msub><mi>x</mi><mi mathvariant="normal">min</mi></msub></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+x&#39;=\frac{x-x_{\min}}{x_{\max}-x_{\min}}
+}
+</annotation></semantics></math></p>
+<p>With a nonzero training range, the training feature is transformed
+into the range
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,1]</annotation></semantics></math>.</p>
+</section>
+<section id="l2-normalization" class="level3">
+<h3>L2 normalization</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>′</mo></msup><mo>=</mo><mfrac><mi>x</mi><mrow><mo stretchy="false" form="postfix">∥</mo><mi>x</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+x&#39;=\frac{x}{\|x\|_2}
+</annotation></semantics></math></p>
+<p>For nonzero vectors, L2 normalization is particularly useful for
+embedding vectors.</p>
+<p><strong>Important:</strong> Scaling parameters must be fitted using
+only the training data to prevent data leakage.</p>
+</section>
+</section>
+<section id="curse-of-dimensionality" class="level2">
+<h2>12. Curse of dimensionality</h2>
+<p>One of the biggest limitations of KNN is the curse of
+dimensionality.</p>
+<p>As the number of features increases, the feature space grows rapidly,
+observations become sparse, and distances can become less
+informative.</p>
+<div id="dimension-demo">
+
+</div>
+<p>If we divide each feature dimension into 10 intervals, the number of
+cells becomes:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mtext mathvariant="normal">cells</mtext></msub><mo>=</mo><msup><mn>10</mn><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">
+N_{\text{cells}}=10^d
+</annotation></semantics></math></p>
+<div class="knn-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Dimensions</th>
+<th>Number of cells</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>10</td>
+</tr>
+<tr>
+<td>2</td>
+<td>100</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1,000</td>
+</tr>
+<tr>
+<td>5</td>
+<td>100,000</td>
+</tr>
+<tr>
+<td>10</td>
+<td>10,000,000,000</td>
+</tr>
+<tr>
+<td>100</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>100</mn></msup><annotation encoding="application/x-tex">10^{100}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>In many high-dimensional distributions, the relative difference
+between the nearest and farthest distances decreases.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><msub><mi>D</mi><mi mathvariant="normal">max</mi></msub><mo>−</mo><msub><mi>D</mi><mi mathvariant="normal">min</mi></msub></mrow><msub><mi>D</mi><mi mathvariant="normal">min</mi></msub></mfrac><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+\frac{D_{\max}-D_{\min}}{D_{\min}}
+\rightarrow 0
+</annotation></semantics></math></p>
+<p>This phenomenon is known as <strong>distance concentration</strong>,
+although it depends on the data distribution and distance metric.</p>
+<p>Possible solutions include dimensionality reduction using PCA,
+feature selection, learned embeddings, metric learning and removing
+irrelevant features.</p>
+</section>
+<section id="training-and-inference-complexity" class="level2">
+<h2>13. Training and inference complexity</h2>
+<p>KNN does not require iterative parameter optimization, gradient
+descent or backpropagation.</p>
+<p><strong>Training</strong></p>
+<p>Store training observations</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Nd)</annotation></semantics></math></p>
+<p><strong>Inference</strong></p>
+<p>Compute distances before selecting and aggregating neighbors</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Nd)</annotation></semantics></math></p>
+<p>Brute-force KNN, with training cost representing copying or storing
+the dataset.</p>
+<div class="knn-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Complexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Store training data</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Nd)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Memory consumption</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Nd)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Distance calculation per query</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Nd)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Full distance sorting</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N\log N)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Heap-based top-K selection</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N\log(K+1))</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Neighbor aggregation</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(K)</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+is the number of observations and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+is the feature dimension.</p>
+<p>KNN has relatively inexpensive training but potentially expensive
+inference. This is the opposite of many neural network models, which
+require expensive training but have inference costs largely independent
+of the training dataset size.</p>
+</section>
+<section id="efficient-nearest-neighbor-search" class="level2">
+<h2>14. Efficient nearest neighbor search</h2>
+<p>Several algorithms can improve the efficiency of nearest neighbor
+retrieval.</p>
+<p><strong>Brute-force search</strong></p>
+<p>Compares the query with every observation.</p>
+<p><strong>KD-tree</strong></p>
+<p>Recursively partitions the feature space.</p>
+<p><strong>Ball tree</strong></p>
+<p>Organizes observations into nested metric-space regions.</p>
+<p><strong>HNSW graph</strong></p>
+<p>Navigates a proximity graph for approximate retrieval.</p>
+<div id="search-demo">
+
+</div>
+<div class="knn-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Search type</th>
+<th>Suitable for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Brute force</td>
+<td>Exact</td>
+<td>Small datasets or batched vector search</td>
+</tr>
+<tr>
+<td>KD-tree</td>
+<td>Exact</td>
+<td>Low-dimensional numerical data</td>
+</tr>
+<tr>
+<td>Ball tree</td>
+<td>Exact</td>
+<td>Metric-space data</td>
+</tr>
+<tr>
+<td>HNSW</td>
+<td>Approximate</td>
+<td>Large embedding databases</td>
+</tr>
+<tr>
+<td>IVF</td>
+<td>Usually approximate</td>
+<td>Large-scale vector retrieval</td>
+</tr>
+<tr>
+<td>LSH</td>
+<td>Approximate</td>
+<td>Similarity search using hashing</td>
+</tr>
+<tr>
+<td>Product Quantization</td>
+<td>Compressed distance estimates</td>
+<td>Memory-efficient vector retrieval, often combined with IVF</td>
+</tr>
+</tbody>
+</table></div>
+<p>Approximate nearest neighbor (ANN) algorithms trade some retrieval
+accuracy for improved speed and scalability.</p>
+</section>
+<section id="knn-and-rag-systems" class="level2">
+<h2>15. KNN and RAG systems</h2>
+<p>KNN-style retrieval is a fundamental operation in modern
+Retrieval-Augmented Generation (RAG) systems.</p>
+<p>Instead of comparing traditional numerical features, the retrieval
+system compares high-dimensional embedding vectors.</p>
+<div id="rag-demo">
+
+</div>
+<p>Given a query embedding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+and document embeddings
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>i</mi></msub><annotation encoding="application/x-tex">v_i</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msup><mi>q</mi><mi>⊤</mi></msup><msub><mi>v</mi><mi>i</mi></msub></mrow><mrow><mo stretchy="false" form="postfix">∥</mo><mi>q</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo stretchy="false" form="postfix">∥</mo><msub><mi>v</mi><mi>i</mi></msub><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+s_i=\frac{q^\top v_i}{\|q\|_2\|v_i\|_2}
+</annotation></semantics></math></p>
+<p>The retrieval system selects the K documents with the highest
+similarity:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℛ</mi><mi>K</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mrow><mi mathvariant="normal">TopK</mi><mo>&#8289;</mo></mrow><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\mathcal R_K(q)=
+\operatorname{TopK}_{i}(s_i)
+</annotation></semantics></math></p>
+<p>For example, BGE-M3 produces dense embeddings with 1,024 dimensions.
+A vector database can use HNSW to efficiently retrieve similar document
+embeddings.</p>
+<p>For L2-normalized embeddings, Euclidean distance and cosine
+similarity produce equivalent neighbor rankings:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>q</mi><mo>−</mo><mi>v</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn><msup><mi>q</mi><mi>⊤</mi></msup><mi>v</mi></mrow><annotation encoding="application/x-tex">
+\|q-v\|_2^2=2-2q^\top v
+</annotation></semantics></math></p>
+<p>An important distinction is that RAG uses nearest neighbor search to
+retrieve relevant information, whereas traditional KNN uses the
+retrieved neighbors to directly predict a class or numerical value.</p>
+</section>
+<section id="python-implementation-from-scratch" class="level2">
+<h2>16. Python implementation from scratch</h2>
+<p>The following implementation uses NumPy and supports both
+classification and regression.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> KNN:</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, k<span class="op">=</span><span class="dv">5</span>, task<span class="op">=</span><span class="st">&quot;classification&quot;</span>):</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.k <span class="op">=</span> k</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.task <span class="op">=</span> task</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> fit(<span class="va">self</span>, X, y):</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.X_train <span class="op">=</span> np.asarray(X, dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.y_train <span class="op">=</span> np.asarray(y)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> <span class="dv">1</span> <span class="op">&lt;=</span> <span class="va">self</span>.k <span class="op">&lt;=</span> <span class="bu">len</span>(<span class="va">self</span>.X_train):</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;Invalid value of K&quot;</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> predict(<span class="va">self</span>, X):</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> np.array([</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>._predict_single(x)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> x <span class="kw">in</span> np.asarray(X)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>        ])</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _predict_single(<span class="va">self</span>, x):</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Calculate Euclidean distances</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        distances <span class="op">=</span> np.linalg.norm(</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.X_train <span class="op">-</span> x, axis<span class="op">=</span><span class="dv">1</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Identify K nearest neighbors</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>        indices <span class="op">=</span> np.argsort(distances, kind<span class="op">=</span><span class="st">&quot;stable&quot;</span>)[:<span class="va">self</span>.k]</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>        neighbors <span class="op">=</span> <span class="va">self</span>.y_train[indices]</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="va">self</span>.task <span class="op">==</span> <span class="st">&quot;regression&quot;</span>:</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> np.mean(neighbors)</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Majority voting</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>        labels, counts <span class="op">=</span> np.unique(</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>            neighbors, return_counts<span class="op">=</span><span class="va">True</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>        <span class="co"># np.unique sorts labels, so the first label wins a tied vote.</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> labels[np.argmax(counts)]</span></code></pre></div>
+<p>Example:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>X_train <span class="op">=</span> [</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">2</span>, <span class="dv">2</span>],</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">3</span>, <span class="dv">2</span>],</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">4</span>, <span class="dv">3</span>],</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">5</span>, <span class="dv">5</span>],</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">1</span>, <span class="dv">1</span>],</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">6</span>, <span class="dv">5</span>]</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>y_train <span class="op">=</span> [</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Blue&quot;</span>, <span class="st">&quot;Blue&quot;</span>, <span class="st">&quot;Orange&quot;</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Orange&quot;</span>, <span class="st">&quot;Blue&quot;</span>, <span class="st">&quot;Orange&quot;</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> KNN(k<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>model.fit(X_train, y_train)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>prediction <span class="op">=</span> model.predict([[<span class="dv">3</span>, <span class="dv">3</span>]])</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(prediction)</span></code></pre></div>
+<p>Expected output:</p>
+<pre class="text"><code>[&#39;Blue&#39;]</code></pre>
+</section>
+<section id="knn-classification-using-scikit-learn" class="level2">
+<h2>17. KNN classification using Scikit-learn</h2>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> load_iris</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsClassifier</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> Pipeline</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> accuracy_score</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>X, y <span class="op">=</span> load_iris(return_X_y<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    X,</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    y,</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    test_size<span class="op">=</span><span class="fl">0.2</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    random_state<span class="op">=</span><span class="dv">42</span>,</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    stratify<span class="op">=</span>y</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> Pipeline([</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;scaler&quot;</span>, StandardScaler()),</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;knn&quot;</span>, KNeighborsClassifier(</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>        n_neighbors<span class="op">=</span><span class="dv">5</span>,</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>        metric<span class="op">=</span><span class="st">&quot;euclidean&quot;</span>,</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>        weights<span class="op">=</span><span class="st">&quot;distance&quot;</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    ))</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>model.fit(X_train, y_train)</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>y_pred <span class="op">=</span> model.predict(X_test)</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Accuracy:&quot;</span>, accuracy_score(y_test, y_pred))</span></code></pre></div>
+<p>Using a pipeline ensures that the scaler is fitted only on the
+training dataset.</p>
+</section>
+<section id="knn-regression-using-scikit-learn" class="level2">
+<h2>18. KNN regression using Scikit-learn</h2>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsRegressor</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> mean_squared_error, r2_score</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> load_diabetes</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> Pipeline</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>X, y <span class="op">=</span> load_diabetes(return_X_y<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, random_state<span class="op">=</span><span class="dv">42</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> Pipeline([</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;scaler&quot;</span>, StandardScaler()),</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;knn&quot;</span>, KNeighborsRegressor(</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>        n_neighbors<span class="op">=</span><span class="dv">5</span>,</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>        weights<span class="op">=</span><span class="st">&quot;distance&quot;</span>,</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>        metric<span class="op">=</span><span class="st">&quot;euclidean&quot;</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    ))</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>model.fit(X_train, y_train)</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>y_pred <span class="op">=</span> model.predict(X_test)</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;MSE:&quot;</span>, mean_squared_error(y_test, y_pred))</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;R2:&quot;</span>, r2_score(y_test, y_pred))</span></code></pre></div>
+</section>
+<section id="hyperparameter-optimization" class="level2">
+<h2>19. Hyperparameter optimization</h2>
+<p>Select K, the metric and weighting by cross-validation. Fit
+preprocessing separately inside each fold. Keep a test set aside for the
+final estimate. Every candidate K must fit within the smallest training
+fold.</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> load_iris</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> GridSearchCV, StratifiedKFold, train_test_split</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsClassifier</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>X, y <span class="op">=</span> load_iris(return_X_y<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, random_state<span class="op">=</span><span class="dv">42</span>, stratify<span class="op">=</span>y</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>pipeline <span class="op">=</span> make_pipeline(StandardScaler(), KNeighborsClassifier())</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>search <span class="op">=</span> GridSearchCV(</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    pipeline,</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;kneighborsclassifier__n_neighbors&quot;</span>: [<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">9</span>, <span class="dv">15</span>],</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;kneighborsclassifier__weights&quot;</span>: [<span class="st">&quot;uniform&quot;</span>, <span class="st">&quot;distance&quot;</span>],</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;kneighborsclassifier__p&quot;</span>: [<span class="dv">1</span>, <span class="dv">2</span>],</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    cv<span class="op">=</span>StratifiedKFold(<span class="dv">5</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">42</span>),</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    scoring<span class="op">=</span><span class="st">&quot;accuracy&quot;</span>,</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>search.fit(X_train, y_train)</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(search.best_params_)</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Test accuracy:&quot;</span>, search.score(X_test, y_test))</span></code></pre></div>
+<p>For regression, use an appropriate cross-validation split and a score
+such as negative mean squared error. For imbalanced classification,
+compare per-class recall, macro F1 or balanced accuracy.</p>
+</section>
+<section id="advantages-and-disadvantages" class="level2">
+<h2>20. Advantages and disadvantages</h2>
+<div class="knn-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Advantages</th>
+<th>Disadvantages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simple, interpretable predictions based on examples</td>
+<td>Query cost and memory grow with the training set</td>
+</tr>
+<tr>
+<td>Flexible nonlinear decision regions</td>
+<td>Sensitive to feature scale, irrelevant features and local noise</td>
+</tr>
+<tr>
+<td>Supports multiclass classification and regression</td>
+<td>Sparse high-dimensional spaces can make neighbors less
+informative</td>
+</tr>
+<tr>
+<td>New labeled examples can be incorporated into an exhaustive search
+immediately</td>
+<td>Indexed variants may require index updates or rebuilding</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="practical-guidelines" class="level2">
+<h2>21. Practical guidelines</h2>
+<ol type="1">
+<li>Choose a distance that reflects similarity in your domain. Use
+suitable encodings or a mixed-data distance for categorical
+features.</li>
+<li>Fit imputation, scaling and feature selection inside the training
+pipeline.</li>
+<li>Compare multiple K values, weights and distances on validation
+folds. Use group-aware or temporal splits when records are
+dependent.</li>
+<li>Inspect neighbor distances and class composition on errors. Measure
+latency and memory as the dataset grows.</li>
+<li>Specify policies for duplicate points, equal distances at the K
+cutoff and tied votes.</li>
+</ol>
+</section>
+<section id="applications" class="level2">
+<h2>22. Applications</h2>
+<div class="knn-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Task</th>
+<th>Representation</th>
+<th>Neighbor-based result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Document classification</td>
+<td>Text embeddings</td>
+<td>Vote among labeled documents</td>
+</tr>
+<tr>
+<td>Similar-item recommendation</td>
+<td>Item or user embeddings</td>
+<td>Rank candidate items</td>
+</tr>
+<tr>
+<td>Price estimation</td>
+<td>Scaled property features</td>
+<td>Average comparable sales</td>
+</tr>
+<tr>
+<td>Image retrieval</td>
+<td>Image embeddings</td>
+<td>Return visually similar images</td>
+</tr>
+<tr>
+<td>Anomaly detection</td>
+<td>Domain-specific features</td>
+<td>Flag points with unusually large neighbor distances</td>
+</tr>
+<tr>
+<td>Retrieval-augmented generation</td>
+<td>Query and passage embeddings</td>
+<td>Return passages for answer generation</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="interview-questions" class="level2">
+<h2>23. Interview questions</h2>
+<p><strong>Why is KNN called lazy learning?</strong> It keeps labeled
+examples and performs most of the prediction work at query time,
+although an index may be built during fitting.</p>
+<p><strong>What happens at K = 1 or K = N?</strong> At K = 1 the closest
+example determines the output. At K = N, uniform classification predicts
+the global plurality and uniform regression predicts the global
+mean.</p>
+<p><strong>Why scale features?</strong> A change of measurement units
+can change neighbor rankings. Scaling learned from the training set can
+make feature contributions comparable.</p>
+<p><strong>Does odd K always prevent ties?</strong> It prevents a
+two-class split with an odd number of uniform votes. Multiclass ties and
+equal distances at the selection cutoff can still occur.</p>
+<p><strong>How can KNN search be accelerated?</strong> Benchmark
+vectorized exhaustive search, tree pruning and approximate indexes.
+Compare latency, memory and recall at K.</p>
+<p><strong>Can KNN regression extrapolate?</strong> A positive-weight
+mean stays between the smallest and largest selected targets.</p>
+</section>
+<section id="mathematical-cheat-sheet" class="level2">
+<h2>24. Mathematical cheat sheet</h2>
+<div class="knn-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Expression</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Minkowski distance</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>p</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo><msub><mi>x</mi><mi>j</mi></msub><mo>−</mo><msub><mi>z</mi><mi>j</mi></msub><msup><mo stretchy="false" form="prefix">|</mo><mi>p</mi></msup><msup><mo stretchy="false" form="postfix">)</mo><mrow><mn>1</mn><mi>/</mi><mi>p</mi></mrow></msup><mo>,</mo><mspace width="1.0em"></mspace><mi>p</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">D_p(x,z)=(\sum_j |x_j-z_j|^p)^{1/p},\quad p\ge1</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Chebyshev distance</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>∞</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo><msub><mi>x</mi><mi>j</mi></msub><mo>−</mo><msub><mi>z</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">D_\infty(x,z)=\max_j |x_j-z_j|</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Cosine dissimilarity</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mi>x</mi><mi>⊤</mi></msup><mi>z</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="postfix">∥</mo><mi>x</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo stretchy="false" form="postfix">∥</mo><mi>z</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1-x^\top z/(\|x\|_2\|z\|_2)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Uniform classification</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><msub><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mi>c</mi></msub><msub><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi mathvariant="script">𝒩</mi><mi>K</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mn mathvariant="double-struck">𝟙</mn><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\arg\max_c\sum_{i\in\mathcal N_K(x)}\mathbb 1(y_i=c)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Uniform regression</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><msub><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi mathvariant="script">𝒩</mi><mi>K</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">K^{-1}\sum_{i\in\mathcal N_K(x)} y_i</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Weighted regression</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mi>/</mi><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sum_i w_i y_i/\sum_i w_i</annotation></semantics></math>,
+over selected neighbors</td>
+</tr>
+<tr>
+<td>Standardization</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>σ</mi></mrow><annotation encoding="application/x-tex">(x-\mu)/\sigma</annotation></semantics></math>
+with training statistics</td>
+</tr>
+<tr>
+<td>Exhaustive query</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>d</mi><mo>+</mo><mi>N</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Nd+N\log N)</annotation></semantics></math>
+with a full sort, or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>d</mi><mo>+</mo><mi>N</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Nd+N\log(K+1))</annotation></semantics></math>
+with a bounded heap</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="summary" class="level2">
+<h2>25. Summary</h2>
+<p>KNN predicts using nearby labeled observations. The metric, feature
+representation, K and weighting jointly determine which patterns are
+captured. Validate them together. For large collections, benchmark the
+neighbor search separately from the downstream prediction or retrieval
+task.</p>
+</section>
+
+</article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="02-logistic-regression.html" rel="prev" data-pt="← Regressão logística" data-fa="→ رگرسیون لجستیک">← Logistic regression</a>
+    <a href="04-naive-bayes.html" rel="next" data-pt="Naive Bayes →" data-fa="بیز ساده ←">Naive Bayes →</a>
+  </nav></main>
+<noscript><p class="wrap">Enable JavaScript to use the interactive examples.</p></noscript>
+<script>
+    (() => {
+      const blue = '#2563eb';
+      const orange = '#c26716';
+      const green = '#16834b';
+      const names = ['Blue', 'Orange'];
+      const colors = [blue, orange];
+      const width = 500;
+      const height = 250;
+      const panel = (id, html) => {
+        const node = document.getElementById(id);
+        node.className = 'knn-panel';
+        node.innerHTML = html;
+        return node;
+      };
+      const range = (label, key, min, max, value, step = 1) =>
+        `<label>${label} <span data-value="${key}">${value}</span><input name="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
+      const select = (label, key, options) =>
+        `<label>${label} <select name="${key}">${options.map(([value, name]) =>
+          `<option value="${value}">${name}</option>`).join('')}</select></label>`;
+      const chart = (label, drag = false, aspectHeight = height) =>
+        `<svg viewBox="0 0 ${width} ${aspectHeight}" role="img" aria-label="${label}" ${drag ? 'data-drag' : ''}></svg>`;
+      const status = '<output aria-live="polite"></output>';
+      function controls(node, draw) {
+        const inputs = [...node.querySelectorAll('input, select')];
+        function update() {
+          const values = {};
+          inputs.forEach(input => {
+            values[input.name] = Number(input.value);
+            const label = node.querySelector(`[data-value="${input.name}"]`);
+            if (label) label.textContent = input.value;
+          });
+          draw(values, node.querySelector('svg'), node.querySelector('output'));
+        }
+        node.addEventListener('input', update);
+        update();
+        return update;
+      }
+      const line = (x1, y1, x2, y2, stroke = 'currentColor', extra = '') =>
+        `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" ${extra}/>`;
+      const dot = (x, y, color, size = 5, extra = '') =>
+        `<circle cx="${x}" cy="${y}" r="${size}" fill="${color}" ${extra}/>`;
+      const text = (x, y, label, anchor = 'start') =>
+        `<text x="${x}" y="${y}" text-anchor="${anchor}">${label}</text>`;
+      function axes(xLabel, yLabel) {
+        return line(44, 211, 474, 211) + line(44, 19, 44, 211) +
+          text(258, 246, xLabel, 'middle') + text(49, 16, yLabel);
+      }
+      const xPlot = x => 44 + 43 * x;
+      const yPlot = y => 211 - 19.2 * y;
+      const yFeature = y => 449 - 43 * y;
+      function featureAxes(xLabel, yLabel) {
+        return line(44, 449, 474, 449) + line(44, 19, 44, 449) +
+          text(258, 484, xLabel, 'middle') + text(49, 16, yLabel);
+      }
+      function grid() {
+        return [0, 2, 4, 6, 8, 10].map(tick =>
+          line(xPlot(tick), 19, xPlot(tick), 449, 'currentColor', 'opacity=".14"') +
+          line(44, yFeature(tick), 474, yFeature(tick), 'currentColor', 'opacity=".14"') +
+          text(xPlot(tick), 468, tick, 'middle') +
+          text(38, yFeature(tick) + 4, tick, 'end')).join('');
+      }
+      const points = [
+        [1.1, 1.6], [1.2, 3.2], [1.4, 5.2], [1.5, 7.3], [1.9, 8.6], [2, 2.4],
+        [2.4, 4.1], [2.5, 6.4], [2.7, 7.8], [2.9, 1.1], [3, 5.4], [3.4, 3.3],
+        [3.5, 8.9], [3.6, 6.9], [3.8, 1.9], [4.1, 4.6], [4.2, 7.8], [4.4, 5.8],
+        [4.5, 2.5], [4.6, 9.1], [5.1, 7.1], [5.4, 3.2], [6.3, 8.3], [7.6, 5.7],
+        [2.8, 2.9], [3.6, 5.8], [4.6, 4.2], [4.8, 1.8], [4.9, 6.5], [5.2, 5],
+        [5.5, 8.8], [5.8, 2.3], [5.8, 6.1], [6, 4], [6.2, 7.5], [6.4, 1.2],
+        [6.6, 5.2], [6.8, 6.5], [6.9, 9], [7.1, 2.5], [7.3, 4.4], [7.6, 7.7],
+        [8, 8.8], [8.2, 6.5], [8.3, 1.6], [8.6, 3.6], [8.9, 7.7], [9, 5.2]
+      ].map(([x, y], index) => ({x, y, label: Number(index >= 24), index}));
+      function nearest(data, x, y, k) {
+        return data.map(point => ({...point, distance: Math.hypot(point.x - x, point.y - y)}))
+          .sort((a, b) => a.distance - b.distance || a.index - b.index).slice(0, k);
+      }
+      function classify(x, y, k) {
+        const neighbors = nearest(points, x, y, k);
+        const votes = [0, 0];
+        neighbors.forEach(point => votes[point.label]++);
+        const tie = votes[0] === votes[1];
+        return {neighbors, votes, tie, winner: tie ? neighbors[0].label : Number(votes[1] > votes[0])};
+      }
+      const regions = new Map();
+      function decisionLayer(k) {
+        if (!regions.has(k)) {
+          const paths = ['', ''];
+          const cells = 44;
+          for (let row = 0; row < cells; row++) {
+            for (let col = 0; col < cells; col++) {
+              const x = col * 10 / cells;
+              const y = 10 - row * 10 / cells;
+              const {winner} = classify(x + 5 / cells, y - 5 / cells, k);
+              paths[winner] += `M${xPlot(x).toFixed(3)},${yFeature(y).toFixed(3)}h${(430 / cells + .01).toFixed(3)}v${(430 / cells + .01).toFixed(3)}h-${(430 / cells + .01).toFixed(3)}z`;
+            }
+          }
+          regions.set(k, paths.map((path, i) => `<path d="${path}" fill="${colors[i]}" opacity=".15"/>`).join(''));
+        }
+        return regions.get(k);
+      }
+      const trainingDots = points.map(p => p.label
+        ? `<rect x="${xPlot(p.x) - 3.5}" y="${yFeature(p.y) - 3.5}" width="7" height="7" fill="${orange}"/>`
+        : dot(xPlot(p.x), yFeature(p.y), blue, 4)).join('');
+      const legend = '<figcaption>Blue circles and orange squares are training examples. Shading shows predictions sampled on a grid.</figcaption>';
+      const query = panel('query-demo', `<div class="knn-controls">${range('K', 'k', 1, 48, 5)}
+        ${range('Query X', 'x', 0, 10, 5.2, .1)}${range('Query Y', 'y', 0, 10, 3.3, .1)}</div>
+        <figure>${chart('Labeled scatterplot with movable query and highlighted neighbors', true, 488)}${legend}</figure>
+        ${status}<p>Drag or click the plot, or use the query sliders. Equal distances are ordered by training row. Tied votes go to the closest neighbor.</p>`);
+      const drawQuery = controls(query, ({x, y, k}, svg, output) => {
+        const {neighbors, votes, tie, winner} = classify(x, y, k);
+        const queryX = xPlot(x);
+        const queryY = yFeature(y);
+        svg.innerHTML = decisionLayer(k) + grid() + featureAxes('Feature X', 'Feature Y') +
+          neighbors.map(p => line(queryX, queryY, xPlot(p.x), yFeature(p.y), 'currentColor', 'opacity=".55"')).join('') +
+          trainingDots + neighbors.map(p => dot(xPlot(p.x), yFeature(p.y), 'none', 8, 'stroke="currentColor"')).join('') +
+          line(queryX - 7, queryY, queryX + 7, queryY, 'currentColor', 'stroke-width="3"') +
+          line(queryX, queryY - 7, queryX, queryY + 7, 'currentColor', 'stroke-width="3"');
+        output.textContent = `Blue ${votes[0]} · Orange ${votes[1]} · ${tie ? 'Tie, closest neighbor decides. ' : ''}Prediction ${names[winner]}`;
+      });
+      const queryPlot = query.querySelector('svg');
+      function moveQuery(event) {
+        const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(queryPlot.getScreenCTM().inverse());
+        query.querySelector('[name=x]').value = Math.max(0, Math.min(10, (pt.x - 44) / 43)).toFixed(1);
+        query.querySelector('[name=y]').value = Math.max(0, Math.min(10, (449 - pt.y) / 43)).toFixed(1);
+        drawQuery();
+      }
+      queryPlot.addEventListener('pointerdown', event => {
+        queryPlot.setPointerCapture(event.pointerId);
+        moveQuery(event);
+      });
+      queryPlot.addEventListener('pointermove', event => {
+        if (queryPlot.hasPointerCapture(event.pointerId)) moveQuery(event);
+      });
+
+      controls(panel('distance-demo', `<div class="knn-controls">${range('Point A X', 'ax', 0, 10, 1)}
+        ${range('Point A Y', 'ay', 0, 10, 2)}${range('Point B X', 'bx', 0, 10, 4)}
+        ${range('Point B Y', 'by', 0, 10, 6)}${range('Minkowski p', 'p', 1, 10, 2)}</div>
+        <figure>${chart('Euclidean segment and Manhattan route between points A and B', false, 488)}
+        <figcaption>The solid segment gives the Euclidean route. The dashed path follows the axes.</figcaption></figure>${status}`),
+      ({ax, ay, bx, by, p}, svg, output) => {
+        const dx = Math.abs(ax - bx);
+        const dy = Math.abs(ay - by);
+        const a = xPlot(ax), b = xPlot(bx), c = yFeature(ay), d = yFeature(by);
+        svg.innerHTML = grid() + featureAxes('X coordinate', 'Y coordinate') +
+          line(a, c, b, d, blue, 'stroke-width="2"') +
+          line(a, c, b, c, orange, 'stroke-dasharray="6 4" stroke-width="2"') +
+          line(b, c, b, d, orange, 'stroke-dasharray="6 4" stroke-width="2"') +
+          dot(a, c, blue) + dot(b, d, orange) + text(a - 7, c - 9, 'A', 'end') + text(b + 7, d - 9, 'B');
+        const minkowski = (dx ** p + dy ** p) ** (1 / p);
+        output.textContent = `Euclidean ${Math.hypot(dx, dy).toFixed(3)} · Manhattan ${dx + dy} · Minkowski (p = ${p}) ${minkowski.toFixed(3)} · Chebyshev ${Math.max(dx, dy)}`;
+      });
+
+      const apartments = [[60, 120], [80, 160], [90, 180], [110, 220], [120, 250], [150, 310]]
+        .map(([x, target], index) => ({x, target, y: 0, index}));
+      const euro = new Intl.NumberFormat('en-IE', {style: 'currency', currency: 'EUR', maximumFractionDigits: 0});
+      controls(panel('regression-demo', `<div class="knn-controls">${range('Area (m²)', 'area', 50, 160, 100)}
+        ${range('Regression K', 'k', 1, 6, 4)}${select('Weighting', 'q', [[0, 'Uniform'], [1, 'Inverse distance'], [2, 'Inverse squared distance']])}</div>
+        <figure>${chart('Apartment area and price with selected neighbors and predicted price')}
+        <figcaption>Rings mark selected apartments. The green dot marks the prediction. Exact matches alone contribute when distance weighting is selected and a match exists.</figcaption></figure>${status}`),
+      ({area, k, q}, svg, output) => {
+        const neighbors = nearest(apartments, area, 0, k);
+        const exact = neighbors.some(p => p.distance === 0);
+        const weights = neighbors.map(p => q === 0 ? 1 : exact ? Number(p.distance === 0) : p.distance ** -q);
+        const prediction = neighbors.reduce((sum, p, i) => sum + weights[i] * p.target, 0) /
+          weights.reduce((sum, weight) => sum + weight, 0);
+        const x = area => xPlot((area - 50) / 11);
+        const y = price => yPlot(price / 35);
+        svg.innerHTML = axes('Apartment area (m²)', 'Price (€ thousands)') +
+          [50, 70, 90, 110, 130, 150].map(t => text(x(t), 229, t, 'middle')).join('') +
+          [0, 100, 200, 300].map(t => line(44, y(t), 474, y(t), 'currentColor', 'opacity=".15"') + text(39, y(t) + 4, t, 'end')).join('') +
+          line(x(area), 211, x(area), y(prediction), green, 'stroke-dasharray="4 4"') +
+          apartments.map(p => dot(x(p.x), y(p.target), blue)).join('') +
+          neighbors.map(p => dot(x(p.x), y(p.target), 'none', 8, 'stroke="currentColor"')).join('') +
+          dot(x(area), y(prediction), green, 6);
+        output.textContent = `Selected areas ${neighbors.map(p => p.x).join(', ')} m² · Prediction ${euro.format(prediction * 1000)}`;
+      });
+
+      function curve(samples, position, color) {
+        return `<polyline points="${samples.map(position).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5"/>`;
+      }
+      controls(panel('weight-demo', `<div class="knn-controls">${range('Neighbor distance', 'd', 1, 8, 2, .1)}</div>
+        <figure>${chart('Uniform, inverse distance and inverse squared distance weighting')}
+        <figcaption>Uniform (blue), inverse distance (orange) and inverse squared distance (green), evaluated for positive distances with ε = 0.</figcaption></figure>${status}`),
+      ({d}, svg, output) => {
+        const samples = Array.from({length: 71}, (_, i) => 1 + i / 10);
+        const x = n => xPlot((n - 1) * 10 / 7);
+        const y = w => yPlot(10 * w);
+        svg.innerHTML = axes('Distance from query', 'Weight') +
+          Array.from({length: 8}, (_, i) => text(x(i + 1), 230, i + 1, 'middle')).join('') +
+          [0, .5, 1].map(t => text(38, y(t) + 4, t, 'end')).join('') +
+          [blue, orange, green].map((color, q) => curve(samples, n => [x(n), y(n ** -q)], color) +
+            dot(x(d), y(d ** -q), color)).join('') + line(x(d), 19, x(d), 211, 'currentColor', 'stroke-dasharray="4 4"');
+        output.textContent = `Uniform 1.000 · Inverse distance ${(1 / d).toFixed(3)} · Inverse squared distance ${(1 / d ** 2).toFixed(3)}`;
+      });
+
+      controls(panel('boundary-demo', `<div class="knn-controls">${select('Decision boundary K', 'k',
+        [1, 5, 15, 35].map(k => [k, k]))}</div><figure>${chart('KNN decision regions for 48 synthetic observations', false, 488)}${legend}</figure>${status}`),
+      ({k}, svg, output) => {
+        svg.innerHTML = decisionLayer(k) + grid() + featureAxes('Feature X', 'Feature Y') + trainingDots;
+        output.textContent = `Decision regions for K = ${k}`;
+      });
+
+      const biasValues = Array.from({length: 35}, (_, i) => {
+        const k = i + 1;
+        const bias = .04 + .52 * (i / 34) ** 2;
+        const variance = .62 / Math.sqrt(k);
+        return {k, bias, variance, total: bias + variance + .15};
+      });
+      const best = biasValues.reduce((a, b) => a.total < b.total ? a : b);
+      controls(panel('bias-demo', `<div class="knn-controls">${range('Bias–variance K', 'k', 1, 35, best.k)}</div>
+        <figure>${chart('Conceptual curves for bias squared, variance, noise and total error')}
+        <figcaption>Bias² (blue), variance (orange), total (green) and noise (dotted). The marked minimum belongs to this illustrative example.</figcaption></figure>${status}`),
+      ({k}, svg, output) => {
+        const x = k => xPlot((k - 1) * 10 / 34);
+        const y = error => yPlot(error * 10);
+        const selected = biasValues[k - 1];
+        svg.innerHTML = axes('Number of neighbors (K)', 'Squared error') +
+          [1, 10, 20, 30, 35].map(t => text(x(t), 230, t, 'middle')).join('') +
+          [0, .5, 1].map(t => text(38, y(t) + 4, t, 'end')).join('') +
+          line(44, y(.15), 474, y(.15), 'currentColor', 'stroke-dasharray="2 5"') +
+          line(x(k), 19, x(k), 211, 'currentColor', 'stroke-dasharray="4 4"') +
+          [['bias', blue], ['variance', orange], ['total', green]].map(([key, color]) =>
+            curve(biasValues, v => [x(v.k), y(v[key])], color) + dot(x(k), y(selected[key]), color)).join('') +
+          dot(x(best.k), y(best.total), 'none', 8, 'stroke="currentColor"');
+        output.textContent = `Bias² ${selected.bias.toFixed(3)} · Variance ${selected.variance.toFixed(3)} · Noise 0.150 · Total ${selected.total.toFixed(3)} · Minimum at K = ${best.k}`;
+      });
+
+      controls(panel('scaling-demo', `<div class="knn-controls">${select('Feature representation', 'scaled', [[0, 'Raw units'], [1, 'Min–max scaled']])}</div>
+        <figure>${chart('Age and salary contributions to squared Euclidean distance')}
+        <figcaption>Min–max scaling uses A and B as the training set for this two-person illustration. The bars show each feature’s share of squared distance.</figcaption></figure>${status}`),
+      ({scaled}, svg, output) => {
+        const differences = scaled ? [1, 1] : [5, 20000];
+        const sum = differences.reduce((total, d) => total + d ** 2, 0);
+        svg.innerHTML = differences.map((d, index) => {
+          const y = 55 + index * 75;
+          const percentage = 100 * d ** 2 / sum;
+          return text(35, y, `${['Age', 'Salary'][index]} · ${percentage.toFixed(scaled ? 1 : 6)}%`) +
+            `<rect x="35" y="${y + 10}" width="430" height="22" fill="currentColor" opacity=".12"/>` +
+            `<rect x="35" y="${y + 10}" width="${430 * percentage / 100}" height="22" fill="${colors[index]}"/>`;
+        }).join('');
+        output.textContent = `Euclidean distance ${Math.sqrt(sum).toFixed(scaled ? 3 : 6)}`;
+      });
+
+      controls(panel('dimension-demo', `<div class="knn-controls">${range('Dimensions', 'd', 1, 100, 1)}</div>
+        <figure>${chart('Ten occupied cells in a ten-bin grid as dimensionality grows')}
+        <figcaption>One-dimensional strip, two-dimensional grid and one of the ten slices of a three-dimensional grid. Each diagram uses the same ten occupied positions in the visible strip, grid or slice.</figcaption></figure>${status}`),
+      ({d}, svg, output) => {
+        const panels = [1, 2, 3].map(dims => {
+          const left = 30 + (dims - 1) * 157;
+          const rows = dims === 1 ? 1 : 10;
+          const cells = Array.from({length: 10 * rows}, (_, i) => {
+            const col = i % 10, row = Math.floor(i / 10);
+            const occupied = rows === 1 || col === row;
+            return `<rect x="${left + col * 11}" y="${60 + row * 11}" width="11" height="11" stroke="currentColor" stroke-opacity=".3" fill="${occupied ? blue : 'none'}"/>`;
+          }).join('');
+          const active = dims === Math.min(d, 3);
+          const frame = active
+            ? `<rect x="${left - 8}" y="20" width="145" height="190" rx="8" fill="none" stroke="${blue}" stroke-width="2"/>`
+            : '';
+          return frame + text(left, 40, ['1 dimension', '2 dimensions', '3D · one slice'][dims - 1]) + cells +
+            text(left, 198, `10 of ${10 ** dims} cells`);
+        }).join('');
+        svg.innerHTML = panels;
+        output.textContent = `With ${d} ${d === 1 ? 'dimension' : 'dimensions'}, the grid has 10^${d} cells. Ten points can occupy at most 10 cells, a fraction of 10^${1 - d}.`;
+      });
+
+      const searchPoints = [[87, 67], [107, 108], [134, 82], [148, 129], [232, 72], [260, 100], [286, 75], [299, 112], [366, 135], [390, 164], [413, 125], [426, 150]];
+      const searchQuery = [274, 134];
+      const searchOptions = [[0, 'Brute force'], [1, 'KD-tree'], [2, 'Ball tree'], [3, 'HNSW']];
+      const searchDescriptions = [
+        'Compare the query with all 12 points. The shortest segment ends at the exact nearest neighbor.',
+        'Axis-aligned splits partition the points. The dashed query radius intersects the central partition, so the outside partitions can be pruned for this query.',
+        'A parent ball encloses its child balls. After finding a candidate, a child can be pruned when distance to its center minus its radius exceeds the candidate distance.',
+        'A sparse upper layer makes long hops. The dense base layer refines the search. This example path reaches the nearest point, though approximate search can miss it.'
+      ];
+      controls(panel('search-demo', `<div class="knn-controls">${select('Search structure', 'method', searchOptions)}</div>
+        <figure>${chart('Illustration of the selected nearest-neighbor search structure')}
+        <figcaption>Green marks the query. A ring marks the nearest point. Tree regions and graph links are illustrative.</figcaption></figure>${status}`),
+      ({method}, svg, output) => {
+        svg.setAttribute('viewBox', method === 2 ? '0 0 500 414' : '0 0 500 250');
+        const [qx, qy] = searchQuery;
+        const distances = searchPoints.map(([x, y]) => Math.hypot(x - qx, y - qy));
+        const radius = Math.min(...distances);
+        const [nx, ny] = searchPoints[distances.indexOf(radius)];
+        const layers = [
+          searchPoints.map(([x, y]) => line(qx, qy, x, y, 'currentColor', 'opacity=".32"')).join('') +
+            line(qx, qy, nx, ny, green, 'stroke-width="3"'),
+          line(182, 38, 182, 187, orange) + line(330, 38, 330, 187, orange) +
+            line(182, 85, 330, 85, orange) + line(330, 145, 452, 145, orange) +
+            dot(qx, qy, 'none', radius, 'stroke="currentColor" stroke-dasharray="4 4"'),
+          dot(255, 116, 'none', 195, 'stroke="currentColor"') +
+            [[117, 98, 46], [265, 91, 48], [396, 145, 43]].map(([x, y, r]) =>
+              dot(x, y, 'none', r, 'stroke="' + orange + '"')).join('') +
+            dot(qx, qy, 'none', radius, 'stroke="currentColor" stroke-dasharray="4 4"'),
+          [[0,1],[0,2],[1,3],[2,4],[3,5],[4,5],[4,6],[5,7],[6,7],[7,8],[6,10],[8,9],[8,10],[9,11],[10,11]]
+            .map(([a,b]) => line(...searchPoints[a], ...searchPoints[b], 'currentColor', 'opacity=".42"')).join('') +
+            line(...searchPoints[0], ...searchPoints[4], orange, 'stroke-dasharray="5 4" stroke-width="2"') +
+            line(...searchPoints[4], ...searchPoints[10], orange, 'stroke-dasharray="5 4" stroke-width="2"') +
+            line(...searchPoints[4], ...searchPoints[5], green, 'stroke-width="3"') +
+            line(...searchPoints[5], ...searchPoints[7], green, 'stroke-width="3"')
+        ];
+        svg.innerHTML = `<g transform="translate(0 ${method === 2 ? 88 : 0})">` +
+          layers[method] + searchPoints.map(([x, y]) => dot(x, y, blue)).join('') +
+          dot(qx, qy, green) + dot(nx, ny, 'none', 9, 'stroke="currentColor"') + '</g>' +
+          text(250, method === 2 ? 407 : 231, searchOptions[method][1], 'middle');
+        output.textContent = searchDescriptions[method];
+      });
+
+      const documents = [
+        ['Annual report', .94, 'Annual revenue was €84 million.'],
+        ['Investor presentation', .89, 'Annual revenue reached €84 million.'],
+        ['Quarterly update', .77, 'Fourth-quarter revenue was €23 million.'],
+        ['Hiring guide', .21, 'The recruiting team publishes open roles.']
+      ];
+      controls(panel('rag-demo', `<div class="knn-controls">${range('Retrieve top K', 'k', 1, 4, 3)}
+        ${select('Reranking', 'rerank', [[0, 'Off'], [1, 'On']])}</div>
+        <ol class="knn-flow">
+          <li><strong>User query</strong><br>What was the company’s annual revenue?</li>
+          <li><strong>Embedding model</strong><br>BGE-M3 or Qwen3-Embedding maps the query to a vector.</li>
+          <li><strong>Vector database (for example Qdrant)</strong><br>Rank document vectors by similarity. Scores are illustrative.</li>
+          <li><strong>Optional reranker</strong><br>Reorder the retrieved documents using query–passage relevance.</li>
+          <li><strong>Answer generation</strong><br>Use retrieved evidence to answer and cite a source.</li>
+        </ol>${status}`), ({k, rerank}, svg, output) => {
+        const matches = documents.slice(0, k);
+        const ranked = rerank && k > 1 ? [matches[1], matches[0], ...matches.slice(2)] : matches;
+        output.innerHTML = '<strong>Retrieved by similarity</strong><ol>' + matches.map(([title, score]) =>
+          `<li>${title} (${score.toFixed(2)})</li>`).join('') + '</ol>' +
+          (rerank ? '<p>Illustrative reranker order · ' + ranked.map(([title]) => title).join(' → ') + '</p>' : '') +
+          `<p>Example grounded answer · ${ranked[0][2]} [${ranked[0][0]}]</p>`;
+      });
+    })();
+</script>
+</body>
+</html>
