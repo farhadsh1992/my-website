@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Zero-dependency local preview server for the website (serves ./public).
 // Usage:  node scripts/serve-blog.mjs [port]
-// Then open http://localhost:8080/blog.html or http://localhost:8080/blog/qr-hiding/
+// Then open http://localhost:8080/blog.html or http://localhost:8080/blog/watermark/
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';

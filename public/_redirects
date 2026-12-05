@@ -1,0 +1,2 @@
+/blog/qr-hiding /blog/watermark/ 301
+/blog/qr-hiding/* /blog/watermark/:splat 301
