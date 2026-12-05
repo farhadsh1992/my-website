@@ -3,17 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Data leakage | Calculus and Optimization</title>
+  <title data-pt="Fuga de dados | Cálculo e otimização" data-fa="نشت داده | حسابان و بهینه‌سازی">Data leakage | Calculus and Optimization</title>
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../Data-Leakage/style.css">
   <script src="../Data-Leakage/script.js" defer></script>
   <link rel="stylesheet" href="../side-menu.css">
   <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
 </head>
 <body>
-  <header><div class="wrap"><p><a href="../index.html">All topics</a> / <a href="../index.html#generalization">Generalization and reliability</a></p><h1>Data leakage</h1></div></header>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#generalization" data-pt="Generalização e fiabilidade" data-fa="تعمیم‌پذیری و قابلیت اطمینان">Generalization and reliability</a></p><h1 data-pt="Fuga de dados" data-fa="نشت داده">Data leakage</h1></div></header>
   <main class="wrap lesson dl-lesson">
-  <nav class="dl-panel dl-toc" aria-label="Lesson contents"><h2>Contents</h2><ol><li><a href="#understanding-data-leakage">Understanding data leakage</a></li><li><a href="#why-is-data-leakage-dangerous">Why is data leakage dangerous?</a></li><li><a href="#main-types-of-data-leakage">Main types of data leakage</a></li><li><a href="#target-leakage">Target leakage</a></li><li><a href="#traintest-data-leakage">Train–test data leakage</a></li><li><a href="#preprocessing-leakage">Preprocessing leakage</a></li><li><a href="#interactive-preprocessing-leakage-example">Interactive preprocessing leakage example</a></li><li><a href="#temporal-data-leakage">Temporal data leakage</a></li><li><a href="#group-leakage">Group leakage</a></li><li><a href="#data-leakage-in-computer-vision-and-digital-watermarking">Data leakage in computer vision and digital watermarking</a></li><li><a href="#duplicate-and-near-duplicate-leakage">Duplicate and near-duplicate leakage</a></li><li><a href="#evaluation-leakage-and-hyperparameter-tuning">Evaluation leakage and hyperparameter tuning</a></li><li><a href="#correct-preprocessing-using-scikit-learn-pipeline">Correct preprocessing using Scikit-learn Pipeline</a></li><li><a href="#interactive-demonstration-of-target-leakage">Interactive demonstration of target leakage</a></li><li><a href="#data-leakage-in-large-language-models">Data leakage in large language models</a></li><li><a href="#data-leakage-in-rag-and-graphrag">Data leakage in RAG and GraphRAG</a></li><li><a href="#oracle-rag">Oracle RAG</a></li><li><a href="#overfitting-versus-data-leakage">Overfitting versus data leakage</a></li><li><a href="#how-to-detect-data-leakage">How to detect data leakage</a></li><li><a href="#interactive-leakage-audit-checklist">Interactive leakage audit checklist</a></li><li><a href="#mathematical-perspective">Mathematical perspective</a></li><li><a href="#summary">Summary</a></li></ol></nav>
+  <nav class="dl-panel dl-toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#understanding-data-leakage">Understanding data leakage</a></li><li><a href="#why-is-data-leakage-dangerous">Why is data leakage dangerous?</a></li><li><a href="#main-types-of-data-leakage">Main types of data leakage</a></li><li><a href="#target-leakage">Target leakage</a></li><li><a href="#traintest-data-leakage">Train–test data leakage</a></li><li><a href="#preprocessing-leakage">Preprocessing leakage</a></li><li><a href="#interactive-preprocessing-leakage-example">Interactive preprocessing leakage example</a></li><li><a href="#temporal-data-leakage">Temporal data leakage</a></li><li><a href="#group-leakage">Group leakage</a></li><li><a href="#data-leakage-in-computer-vision-and-digital-watermarking">Data leakage in computer vision and digital watermarking</a></li><li><a href="#duplicate-and-near-duplicate-leakage">Duplicate and near-duplicate leakage</a></li><li><a href="#evaluation-leakage-and-hyperparameter-tuning">Evaluation leakage and hyperparameter tuning</a></li><li><a href="#correct-preprocessing-using-scikit-learn-pipeline">Correct preprocessing using Scikit-learn Pipeline</a></li><li><a href="#interactive-demonstration-of-target-leakage">Interactive demonstration of target leakage</a></li><li><a href="#data-leakage-in-large-language-models">Data leakage in large language models</a></li><li><a href="#data-leakage-in-rag-and-graphrag">Data leakage in RAG and GraphRAG</a></li><li><a href="#oracle-rag">Oracle RAG</a></li><li><a href="#overfitting-versus-data-leakage">Overfitting versus data leakage</a></li><li><a href="#how-to-detect-data-leakage">How to detect data leakage</a></li><li><a href="#interactive-leakage-audit-checklist">Interactive leakage audit checklist</a></li><li><a href="#mathematical-perspective">Mathematical perspective</a></li><li><a href="#summary">Summary</a></li></ol></nav>
   <noscript><p>Enable JavaScript to adjust the examples and track the audit.</p></noscript>
   <article>
 <p><strong>Data leakage</strong> occurs when a machine learning model
@@ -1173,8 +1175,8 @@ explicitly as a diagnostic evaluation with gold evidence.</p>
 
   </article>
   <nav class="chapter-nav" aria-label="Lesson navigation">
-    <a href="12-bias-variance-trade-off.html" rel="prev">← Bias–variance trade-off</a>
-    <a href="14-regularization.html" rel="next">Regularization →</a>
+    <a href="12-bias-variance-trade-off.html" rel="prev" data-pt="← Compromisso viés–variância" data-fa="→ مصالحهٔ بایاس–واریانس">← Bias–variance trade-off</a>
+    <a href="14-regularization.html" rel="next" data-pt="Regularização →" data-fa="منظم‌سازی ←">Regularization →</a>
   </nav></main>
 </body>
 </html>

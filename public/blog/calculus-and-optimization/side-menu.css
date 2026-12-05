@@ -29,7 +29,7 @@ main section[id] { scroll-margin-top: 1rem; }
   position: fixed;
   z-index: 40;
   top: 1rem;
-  left: 1rem;
+  inset-inline-start: 1rem;
   bottom: 1rem;
   width: 248px;
   overflow-y: auto;
@@ -44,6 +44,7 @@ main section[id] { scroll-margin-top: 1rem; }
   opacity: 0;
   visibility: hidden;
   transform: translateX(-12px);
+
   transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s;
 }
 body.sm-docked.sm-visible .sm-menu,
@@ -83,8 +84,9 @@ body.sm-open .sm-menu {
   display: flex;
   gap: .45rem;
   padding: .3rem .55rem;
-  border-left: 3px solid transparent;
-  border-radius: 0 .4rem .4rem 0;
+  border-inline-start: 3px solid transparent;
+  border-start-end-radius: .4rem;
+  border-end-end-radius: .4rem;
   color: var(--sm-ink);
   text-decoration: none;
 }
@@ -97,26 +99,26 @@ body.sm-open .sm-menu {
 }
 
 /* Subsections: shown only for the current section. */
-.sm-sublist { display: none; margin: .1rem 0 .35rem 1.55rem; border-left: 1px solid var(--sm-line); }
+.sm-sublist { display: none; margin-block: .1rem .35rem; margin-inline-start: 1.55rem; border-inline-start: 1px solid var(--sm-line); }
 .sm-expanded > .sm-sublist { display: block; }
 .sm-sublist a { padding: .22rem .55rem; font-size: .8rem; color: var(--sm-muted); }
 
 /* Highlight: current section and current subsection. */
 .sm-menu a[aria-current="location"] {
   background: var(--sm-active-bg);
-  border-left-color: var(--sm-accent);
+  border-inline-start-color: var(--sm-accent);
   color: var(--sm-ink);
   font-weight: 700;
 }
 .sm-menu a[aria-current="location"] .sm-num { color: var(--sm-accent); }
-.sm-menu a.sm-parent-active { color: var(--sm-accent); font-weight: 700; border-left-color: var(--sm-line); }
+.sm-menu a.sm-parent-active { color: var(--sm-accent); font-weight: 700; border-inline-start-color: var(--sm-line); }
 .sm-menu a.sm-parent-active .sm-num { color: var(--sm-accent); }
 
 /* Narrow screens: floating button opens the menu as a drawer. */
 .sm-toggle {
   position: fixed;
   z-index: 41;
-  left: 1rem;
+  inset-inline-start: 1rem;
   bottom: 1rem;
   display: none;
   align-items: center;
@@ -141,6 +143,9 @@ body.sm-open:not(.sm-docked) .sm-backdrop {
   background: rgb(15 41 36 / .35);
 }
 body:not(.sm-docked) .sm-menu { width: min(300px, calc(100vw - 2rem)); bottom: 4.6rem; }
+
+html[dir="rtl"] .sm-menu { transform: translateX(12px); }
+html[dir="rtl"] body.sm-docked.sm-visible .sm-menu, html[dir="rtl"] body.sm-open .sm-menu { transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

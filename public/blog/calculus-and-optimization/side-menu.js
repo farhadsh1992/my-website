@@ -15,6 +15,13 @@
   const sections = [...article.querySelectorAll('section.level2[id]')];
   if (!sections.length) return;
 
+  const LANGS = ['pt', 'fa'];
+  const copyText = (from, to) => {
+    // Copy translations (data-pt / data-fa) so ui.js can switch the menu language.
+    const source = from && (from.matches('[data-pt],[data-fa]') ? from : from.querySelector('[data-pt],[data-fa]'));
+    if (!source) return;
+    for (const code of LANGS) if (source.dataset[code]) to.dataset[code] = source.dataset[code];
+  };
   const label = heading => {
     const text = heading.textContent.replace(/\s+/g, ' ').trim();
     return text.replace(/^\d+(\.\d+)*\.?\s+/, '');
@@ -33,7 +40,7 @@
   const top = document.createElement('a');
   top.className = 'sm-top';
   top.href = '#';
-  top.innerHTML = '<span aria-hidden="true">↑</span> Back to top';
+  top.innerHTML = '<span aria-hidden="true">↑</span> <span data-pt="Voltar ao topo" data-fa="بازگشت به بالا">Back to top</span>';
   top.addEventListener('click', event => {
     event.preventDefault();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -43,7 +50,9 @@
 
   const title = document.createElement('p');
   title.className = 'sm-title';
-  title.textContent = document.querySelector('h1')?.textContent.trim() || 'Contents';
+  const pageTitle = document.querySelector('h1');
+  title.textContent = pageTitle?.dataset.en ?? pageTitle?.textContent.trim() ?? 'Contents';
+  copyText(pageTitle, title);
 
   const list = document.createElement('ol');
   list.className = 'sm-list';
@@ -59,6 +68,7 @@
     link.innerHTML = (num ? '<span class="sm-num">' + num + '</span>' : '') +
       '<span class="sm-text"></span>';
     link.querySelector('.sm-text').textContent = label(heading);
+    copyText(heading, link.querySelector('.sm-text'));
     item.append(link);
     const entry = { id: section.id, link, level: 2, item, target: section };
     entries.push(entry);
@@ -75,6 +85,7 @@
         const subLink = document.createElement('a');
         subLink.href = '#' + sub.id;
         subLink.textContent = label(subHeading);
+        copyText(subHeading, subLink);
         subItem.append(subLink);
         subList.append(subItem);
         entries.push({ id: sub.id, link: subLink, level: 3, parent: entry, target: sub });
@@ -93,7 +104,7 @@
   toggle.className = 'sm-toggle';
   toggle.setAttribute('aria-controls', 'sm-menu');
   toggle.setAttribute('aria-expanded', 'false');
-  toggle.innerHTML = '<span aria-hidden="true">☰</span> Contents';
+  toggle.innerHTML = '<span aria-hidden="true">☰</span> <span data-pt="Conteúdo" data-fa="فهرست">Contents</span>';
   const backdrop = document.createElement('div');
   backdrop.className = 'sm-backdrop';
   document.body.append(backdrop, toggle);
@@ -116,17 +127,22 @@
   /* ---- Layout: docked in the left margin when there is room ---- */
   const main = document.querySelector('main');
   const MENU_WIDTH = 248, GAP = 28;
+  // The menu sits on the left (right in right-to-left languages).
+  const rtl = () => document.documentElement.dir === 'rtl';
+  const roomFor = box => rtl() ? document.documentElement.clientWidth - box.right : box.left;
   function layout() {
     main.style.marginLeft = main.style.marginRight = main.style.width = '';
-    let room = main.getBoundingClientRect().left;
+    let room = roomFor(main.getBoundingClientRect());
     const needed = MENU_WIDTH + GAP + 12;
-    // Wide screen but a wide lesson column: move the column right to make room.
-    if (room < needed && window.innerWidth >= 1100) {
-      const width = Math.min(main.getBoundingClientRect().width, window.innerWidth - needed - 24);
+    const viewport = document.documentElement.clientWidth;
+    // Wide screen but a wide lesson column: move the column over to make room.
+    if (room < needed && viewport >= 1100) {
+      const width = Math.min(main.getBoundingClientRect().width, viewport - needed - 24);
+      const side = Math.max(needed, (viewport - width) / 2) + 'px';
       main.style.width = width + 'px';
-      main.style.marginLeft = Math.max(needed, (window.innerWidth - width) / 2) + 'px';
-      main.style.marginRight = 'auto';
-      room = main.getBoundingClientRect().left;
+      main.style.marginLeft = rtl() ? 'auto' : side;
+      main.style.marginRight = rtl() ? side : 'auto';
+      room = roomFor(main.getBoundingClientRect());
     }
     document.body.classList.toggle('sm-docked', room >= needed);
     if (document.body.classList.contains('sm-docked')) {
@@ -183,6 +199,7 @@
   }, { passive: true });
   window.addEventListener('resize', () => { layout(); update(); });
   window.addEventListener('hashchange', update);
+  window.addEventListener('ui:change', () => { layout(); current = null; update(); });
   layout();
   update();
 })();

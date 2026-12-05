@@ -3,19 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bias–Variance Trade-off | Calculus and Optimization</title>
+  <title data-pt="Compromisso viés–variância | Cálculo e otimização" data-fa="مصالحهٔ بایاس–واریانس | حسابان و بهینه‌سازی">Bias–variance trade-off | Calculus and Optimization</title>
   <link rel="stylesheet" href="../Bias-Variance-Trade-off/style.css">
   <script src="../Bias-Variance-Trade-off/script.js" defer></script>
   <link rel="stylesheet" href="../side-menu.css">
   <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
 </head>
 <body class="bv-lesson">
   <header class="bv-header"><div class="bv-wrap">
-    <p><a href="../index.html">All topics</a> / <a href="../index.html#generalization">Generalization and reliability</a></p>
-    <h1>Bias–Variance Trade-off</h1>
+    <p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#generalization" data-pt="Generalização e fiabilidade" data-fa="تعمیم‌پذیری و قابلیت اطمینان">Generalization and reliability</a></p>
+    <h1 data-pt="Compromisso viés–variância" data-fa="مصالحهٔ بایاس–واریانس">Bias–variance trade-off</h1>
   </div></header>
   <main class="bv-wrap">
-    <nav class="bv-toc" aria-label="Lesson contents"><h2>Contents</h2><ol><li><a href="#what-is-bias">What is bias?</a></li><li><a href="#what-is-variance">What is variance?</a></li><li><a href="#understanding-bias-and-variance-visually">Understanding bias and variance visually</a></li><li><a href="#underfitting-good-fitting-and-overfitting">Underfitting, good fitting, and overfitting</a></li><li><a href="#mathematical-decomposition-of-prediction-error">Mathematical decomposition of prediction error</a></li><li><a href="#derivation-of-the-bias-variance-decomposition">Derivation of the bias–variance decomposition</a></li><li><a href="#numerical-example">Numerical example</a></li><li><a href="#interactive-bias-and-variance-calculator">Interactive bias and variance calculator</a></li><li><a href="#bias-variance-trade-off-curve">Bias–variance trade-off curve</a></li><li><a href="#polynomial-regression-example">Polynomial regression example</a></li><li><a href="#training-error-vs-validation-error">Training error vs. validation error</a></li><li><a href="#how-to-reduce-high-bias">How to reduce high bias</a></li><li><a href="#how-to-reduce-high-variance">How to reduce high variance</a></li><li><a href="#bagging-and-boosting">Bagging and boosting</a></li><li><a href="#python-implementation">Python implementation</a></li><li><a href="#experimental-bias-variance-decomposition-with-scikit-learn">Experimental bias–variance decomposition with Scikit-learn</a></li><li><a href="#bias-and-variance-in-deep-learning">Bias and variance in deep learning</a></li><li><a href="#bias-and-variance-in-large-language-models">Bias and variance in large language models</a></li><li><a href="#bias-and-variance-in-retrieval-augmented-generation">Bias and variance in retrieval-augmented generation</a></li><li><a href="#benchmark-stability-and-repeated-evaluations">Benchmark stability and repeated evaluations</a></li><li><a href="#interactive-benchmark-stability-calculator">Interactive benchmark stability calculator</a></li><li><a href="#practical-diagnostic-workflow">Practical diagnostic workflow</a></li><li><a href="#common-misconceptions">Common misconceptions</a></li><li><a href="#summary">Summary</a></li></ol></nav>
+    <nav class="bv-toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#what-is-bias">What is bias?</a></li><li><a href="#what-is-variance">What is variance?</a></li><li><a href="#understanding-bias-and-variance-visually">Understanding bias and variance visually</a></li><li><a href="#underfitting-good-fitting-and-overfitting">Underfitting, good fitting, and overfitting</a></li><li><a href="#mathematical-decomposition-of-prediction-error">Mathematical decomposition of prediction error</a></li><li><a href="#derivation-of-the-bias-variance-decomposition">Derivation of the bias–variance decomposition</a></li><li><a href="#numerical-example">Numerical example</a></li><li><a href="#interactive-bias-and-variance-calculator">Interactive bias and variance calculator</a></li><li><a href="#bias-variance-trade-off-curve">Bias–variance trade-off curve</a></li><li><a href="#polynomial-regression-example">Polynomial regression example</a></li><li><a href="#training-error-vs-validation-error">Training error vs. validation error</a></li><li><a href="#how-to-reduce-high-bias">How to reduce high bias</a></li><li><a href="#how-to-reduce-high-variance">How to reduce high variance</a></li><li><a href="#bagging-and-boosting">Bagging and boosting</a></li><li><a href="#python-implementation">Python implementation</a></li><li><a href="#experimental-bias-variance-decomposition-with-scikit-learn">Experimental bias–variance decomposition with Scikit-learn</a></li><li><a href="#bias-and-variance-in-deep-learning">Bias and variance in deep learning</a></li><li><a href="#bias-and-variance-in-large-language-models">Bias and variance in large language models</a></li><li><a href="#bias-and-variance-in-retrieval-augmented-generation">Bias and variance in retrieval-augmented generation</a></li><li><a href="#benchmark-stability-and-repeated-evaluations">Benchmark stability and repeated evaluations</a></li><li><a href="#interactive-benchmark-stability-calculator">Interactive benchmark stability calculator</a></li><li><a href="#practical-diagnostic-workflow">Practical diagnostic workflow</a></li><li><a href="#common-misconceptions">Common misconceptions</a></li><li><a href="#summary">Summary</a></li></ol></nav>
     <noscript><p>Enable JavaScript to use the calculators and view the charts.</p></noscript>
     <article>
 <p>The <strong>bias–variance trade-off</strong> is a fundamental concept
@@ -1071,8 +1073,8 @@ runs before interpreting the observed variation.</li>
 
     </article>
     <nav class="bv-chapter" aria-label="Lesson navigation">
-      <a href="11-overfitting-and-underfitting.html" rel="prev">← Overfitting and underfitting</a>
-      <a href="13-data-leakage.html" rel="next">Data leakage →</a>
+      <a href="11-overfitting-and-underfitting.html" rel="prev" data-pt="← Sobreajuste e subajuste" data-fa="→ بیش‌برازش و کم‌برازش">← Overfitting and underfitting</a>
+      <a href="13-data-leakage.html" rel="next" data-pt="Fuga de dados →" data-fa="نشت داده ←">Data leakage →</a>
     </nav>
   </main>
 </body>

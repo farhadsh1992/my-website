@@ -1,3 +1,5 @@
+/* Shared by Classical-Machine-Learning-Algorithms and Calculus-and-Optimization.
+   Colours come from variables; ui.css swaps them for the blue theme. */
 :root {
   color-scheme: light dark;
   --bg: #f7f6f1;
@@ -14,8 +16,8 @@
 body { margin: 0; background: var(--bg); color: var(--ink); }
 a { color: var(--accent); text-underline-offset: .2em; }
 a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-header { background: #173c34; color: #fffefa; }
-header a { color: #a7ebd8; }
+header { background: var(--head, #173c34); color: #fffefa; }
+header a { color: var(--head-link, #a7ebd8); }
 .wrap { width: min(68rem, 100% - 2.5rem); margin-inline: auto; }
 header .wrap { padding-block: clamp(1.7rem, 7vw, 4.5rem); }
 header p { margin: 0 0 .65rem; }
@@ -25,14 +27,44 @@ main { padding-block: 2rem 4rem; }
 .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
 .group, article { background: var(--surface); border: 1px solid var(--line); border-radius: .7rem; padding: 1.25rem 1.5rem; }
 .group h2 { margin: 0 0 .85rem; font-size: 1.5rem; }
-.group ol { margin: 0; padding-left: 1.5rem; }
-.group li + li { margin-top: .35rem; }
+.group ol { margin: 0; padding-inline-start: 1.5rem; }
+.group li + li { margin-top: .6rem; }
+.group li small { display: block; color: color-mix(in srgb, var(--ink) 70%, transparent); font-size: .84rem; line-height: 1.4; }
 .lesson { max-width: 52rem; }
 article h2:first-of-type { margin-top: 0; }
 .chapter-nav { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .75rem 2rem; margin-top: 1.3rem; }
-.chapter-nav a:last-child { margin-left: auto; }
+.chapter-nav a:last-child { margin-inline-start: auto; }
 pre { overflow-x: auto; background: var(--bg); padding: 1rem; }
 math[display="block"] { overflow-x: auto; }
+
+/* Header with photo */
 .header-row { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
-.author-photo { flex: none; width: clamp(84px, 13vw, 150px); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: 3px solid #a7ebd8; box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
-.back-link { color: #a7ebd8; font-weight: 600; text-decoration: none; } .back-link:hover { text-decoration: underline; }
+.author-photo { flex: none; width: clamp(84px, 13vw, 150px); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: 3px solid var(--head-link, #a7ebd8); box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
+header .lede { max-width: 56ch; margin: 1rem 0 0; color: var(--head-soft, #d3ebe3); }
+.back-link { color: var(--head-link, #a7ebd8); font-weight: 600; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+
+/* Badges: priority (Classical ML) and status (Calculus) */
+.badge { display: inline-block; margin-inline-start: .45rem; padding: .05rem .5rem; border-radius: 999px; font-size: .72rem; font-weight: 700; letter-spacing: .03em; vertical-align: .1em; white-space: nowrap; }
+.badge-strong { background: var(--accent); color: var(--surface); }
+.badge-soft { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); color: var(--ink); border: 1px solid var(--line); }
+.badge-muted { background: transparent; color: color-mix(in srgb, var(--ink) 60%, transparent); border: 1px dashed var(--line); }
+
+/* Topics that are not written yet */
+.topic-off { color: color-mix(in srgb, var(--ink) 55%, transparent); cursor: not-allowed; }
+
+/* Overview table */
+.overview { margin-top: 1rem; overflow-x: auto; }
+.overview table { width: 100%; border-collapse: collapse; }
+.overview th, .overview td { text-align: start; padding: .55rem .7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.overview th { font-size: .85rem; }
+
+/* Lesson pages */
+.toc { background: var(--surface); border: 1px solid var(--line); border-radius: .7rem; padding: 1.1rem 1.5rem; margin-bottom: 1rem; }
+.toc h2 { margin: 0 0 .6rem; font-size: 1.5rem; }
+.toc ol { columns: 2 15rem; margin: 0; padding-inline-start: 1.5rem; }
+.toc li { break-inside: avoid; margin-bottom: .3rem; }
+.lesson-intro { margin-top: 0; }
+article > section { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+article h2 { margin: 0 0 .8rem; font-size: 1.7rem; }
+.draft { color: color-mix(in srgb, var(--ink) 60%, transparent); font-style: italic; }
