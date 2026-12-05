@@ -4,4 +4,4 @@ Link: blog/classical-machine-learning-algorithms/
 
 Eight algorithms every ML engineer should be able to explain from scratch: linear and logistic regression, k-nearest neighbors, naive Bayes, decision trees, random forests, gradient boosting and support vector machines.
 
-Each lesson covers the intuition, the maths, the assumptions, the strengths and weaknesses, and when to use it, with worked examples, code and references. The pages switch between a green and a blue theme, and between English, Portuguese and Farsi.
+Each lesson covers the intuition, the maths, the assumptions, the strengths and weaknesses, and when to use it, with worked examples, code and references.
