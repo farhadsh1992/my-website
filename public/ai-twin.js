@@ -274,7 +274,36 @@
       if (MODELS.indexOf(savedModel) !== -1) modelSelect.value = savedModel;
       modelSelect.addEventListener('change', function () {
         localStorage.setItem(MODEL_KEY, modelSelect.value);
+        showModelStatus();
       });
+    }
+
+    // Light in front of the model list: green = the selected model can write answers now,
+    // red = it cannot (answer writer not set up, asleep or failed), grey = still checking.
+    var statusDot = document.getElementById('model-status');
+    var modelState = null;
+    function showModelStatus() {
+      if (!statusDot || !modelSelect) return;
+      var label = modelSelect.options[modelSelect.selectedIndex].text;
+      var ok = modelState && modelState.models ? modelState.models[modelSelect.value] === true : null;
+      statusDot.className = 'model-status' + (ok === true ? ' is-on' : ok === false ? ' is-off' : '');
+      var text = ok === true ? label + ' is available'
+        : ok === false ? label + ' is unavailable: the passages are shown instead'
+        : 'Checking ' + label + '…';
+      statusDot.title = text;
+      statusDot.setAttribute('aria-label', text);
+    }
+    function checkModels() {
+      fetch(API_BASE + '/llm/status')
+        .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+        .then(function (data) { modelState = data; })
+        .catch(function () { modelState = { models: {} }; })
+        .then(showModelStatus);
+    }
+    if (statusDot) {
+      showModelStatus();
+      checkModels();
+      setInterval(checkModels, 60000);
     }
 
     updatePlaceholder(input, storedLang());

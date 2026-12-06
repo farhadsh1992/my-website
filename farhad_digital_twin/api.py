@@ -17,6 +17,7 @@ BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR))
 os.chdir(BASE_DIR)  # profile.md / docs/ are opened with relative paths in context.py
 
+import requests
 from dotenv import load_dotenv
 
 load_dotenv(override=True)
@@ -104,6 +105,35 @@ def health():
             "rag_index": rag_config.DB_PATH.exists(), "use_llm": rag_config.USE_LLM,
             "embeddings": "local" if rag_config.LOCAL_EMBED else "space" if rag_config.REMOTE_EMBED else "off",
             "llm_url_set": bool(rag_config.LLM_URL)}
+
+
+_llm_status_cache = {"at": 0.0, "value": None}
+
+
+@app.get("/llm/status")
+def llm_status():
+    """Which answer-writing models can be used right now (the green/red light on the AI Twin page).
+    Asks the answer-writer Space's /health; cached for 30 s so page visits do not hammer it."""
+    now = time.time()
+    if _llm_status_cache["value"] is not None and now - _llm_status_cache["at"] < 30:
+        return _llm_status_cache["value"]
+    models = {name: False for name in rag_config.LLM_MODELS}
+    if not rag_config.LLM_URL:
+        value = {"available": False, "models": models, "reason": "not configured"}
+    else:
+        try:
+            res = requests.get(rag_config.LLM_URL.rstrip("/") + "/health", timeout=6)
+            res.raise_for_status()
+            served = res.json().get("models", {})
+            for name in models:
+                info = served.get(name) or {}
+                models[name] = bool(info.get("loaded")) and not info.get("error")
+            value = {"available": any(models.values()), "models": models,
+                     "reason": "ok" if any(models.values()) else "models not loaded"}
+        except Exception:   # asleep, starting or down
+            value = {"available": False, "models": models, "reason": "unreachable"}
+    _llm_status_cache.update(at=now, value=value)
+    return value
 
 
 @app.get("/greeting")

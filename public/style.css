@@ -1030,6 +1030,19 @@ body {
   border: 2px solid var(--hairline);
 }
 
+.model-status {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-left: 0.75rem;
+  border-radius: 50%;
+  vertical-align: middle;
+  background: #8a8f98;               /* checking */
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.08);
+}
+.model-status.is-on { background: #22c55e; box-shadow: 0 0 0 2px rgb(34 197 94 / 0.25), 0 0 8px rgb(34 197 94 / 0.7); }
+.model-status.is-off { background: #ef4444; box-shadow: 0 0 0 2px rgb(239 68 68 / 0.25), 0 0 8px rgb(239 68 68 / 0.6); }
+.model-status + .model-select { margin-left: 0.4rem; }
 .model-select {
   vertical-align: middle;
   margin-left: 0.75rem;
