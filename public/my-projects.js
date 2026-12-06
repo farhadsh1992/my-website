@@ -98,6 +98,23 @@
       image: 'assets/images/projects/facing/thumb.webp'
     },
     {
+      id: 't801',
+      title: 'T-801',
+      category: 'personal',
+      shortDescription: 'The hybrid RAG assistant on this website, answering questions from the CV, projects and blog.',
+      affiliation: 'Personal Project',
+      descriptionHtml: '<p><strong>T-801</strong> is the AI assistant that lives on this website: the round button in the bottom-right corner of every page, and the full chat on the AI Twin page. It answers questions about my CV, projects and blog <strong>only from the website\'s own content</strong>, and every answer links back to the exact page section it came from.</p>' +
+        '<p>It is a <strong>hybrid RAG</strong> (retrieval-augmented generation) system. An indexing step reads the site\'s pages, cleans them and splits them into overlapping chunks, then stores them in one SQLite file twice: in an <strong>FTS5</strong> full-text index for keyword search with BM25, and as multilingual sentence embeddings in <strong>sqlite-vec</strong> for semantic search. For each question both searches run, their rankings are merged with <strong>Reciprocal Rank Fusion</strong>, and a relevance check drops weak matches, so off-topic questions get a polite \"not found\" instead of a guess. Questions about me search the CV and projects first.</p>' +
+        '<p>The best passages then go to a small open language model, <strong>Qwen3 1.7B</strong> (or the experimental 1.58-bit <strong>BitNet 2B</strong>), which writes a short answer in the visitor\'s language. The models run on CPU with llama.cpp on a free Hugging Face Space, so the whole assistant costs nothing to host; if the model is unavailable, T-801 simply shows the passages it found. The AI Twin page also shows each step live: the searches, the fusion scores and the answer.</p>',
+      tech: ['RAG', 'SQLite FTS5', 'sqlite-vec', 'Embeddings', 'llama.cpp', 'Qwen3', 'FastAPI'],
+      links: [
+        { label: 'Try it: AI Twin page', url: 'ai-twin.html' },
+        { label: 'Related blog post: GGUF, K-quants and I-quants', url: 'blog/quantization/' }
+      ],
+      image: 'assets/images/projects/t801/workflow.jpg',
+      cardImage: 'assets/images/projects/t801/card.jpg'
+    },
+    {
       id: 'maziar',
       title: 'Maziar',
       category: 'personal',
@@ -340,11 +357,29 @@
     modal.querySelector('.project-modal-close').focus();
   }
 
+  function findProject(id) {
+    id = decodeURIComponent(id || '');
+    for (var i = 0; i < PROJECTS.length; i++) {
+      if (PROJECTS[i].id === id) return PROJECTS[i];
+    }
+    return null;
+  }
+
+  // Links like my-projects.html#codeface (e.g. from the T801 chat) open that project.
+  function openFromHash() {
+    var project = location.hash && findProject(location.hash.slice(1));
+    if (project) openModal(project);
+  }
+
   function closeModal() {
     if (!modal) return;
     modal.classList.remove('is-open');
     modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    // Opened from a link like my-projects.html#codeface: drop the hash so the same link works again.
+    if (location.hash && findProject(location.hash.slice(1))) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
     if (lastFocusedCard && typeof lastFocusedCard.focus === 'function') {
       lastFocusedCard.focus();
     }
@@ -362,6 +397,8 @@
     if (!modal) return;
 
     renderGrid();
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
 
     modal.querySelectorAll('[data-close-modal]').forEach(function (el) {
       el.addEventListener('click', closeModal);

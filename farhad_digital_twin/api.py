@@ -8,6 +8,7 @@ from this folder (or use .venv/bin/python -m uvicorn api:app --port 8799).
 """
 
 import os
+import time
 import sys
 from pathlib import Path
 from typing import List, Optional
@@ -27,6 +28,9 @@ from openai import OpenAI
 
 from context import TWIN_SYSTEM_PROMPT, TWIN_NAME, TWIN_GREETING
 from tools import tools, handle_tool_calls, log_qa
+from rag import config as rag_config
+from rag.retrieve import search as rag_search, chunks_by_id as rag_chunks_by_id
+from rag.answer import answer as rag_answer
 
 MODEL_NAME = "llama-3.3-70b-versatile"
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
@@ -51,15 +55,49 @@ class Message(BaseModel):
     content: str
 
 
+class SearchRequest(BaseModel):
+    query: str
+    top_k: int = rag_config.DEFAULT_TOP_K
+    collection: Optional[str] = None  # "profile", "blog" or None for both
+    trace: bool = False               # /search only: include a step-by-step record of the search
+    llm: Optional[bool] = None        # /ask only: write an answer with an LLM (None: follow USE_LLM)
+    model: Optional[str] = None       # /ask only: "qwen3-1.7b" or "bitnet-2b"
+
+
+class AnswerRequest(BaseModel):
+    query: str
+    ids: List[int]                    # chunk ids returned by /search (best first)
+    top_k: int = rag_config.DEFAULT_TOP_K
+    model: Optional[str] = None
+
+
 class ChatRequest(BaseModel):
     message: str
     history: Optional[List[Message]] = None
     model: Optional[str] = None
 
 
+@app.on_event("startup")
+def warm_up_search():
+    """Load the embedding model in the background so the first T801 question is not slow."""
+    import threading
+
+    def load():
+        try:
+            if rag_config.SEMANTIC and rag_config.DB_PATH.exists():
+                from rag.embed import embed_query
+                embed_query("warm up")
+        except Exception as err:  # retrieval falls back to keyword search
+            print("T801: embedding model not loaded:", err)
+
+    threading.Thread(target=load, daemon=True).start()
+
+
 @app.get("/health")
 def health():
-    return {"status": "ok", "groq_configured": bool(GROQ_API_KEY), "twin_name": TWIN_NAME}
+    return {"status": "ok", "groq_configured": bool(GROQ_API_KEY), "twin_name": TWIN_NAME,
+            "rag_index": rag_config.DB_PATH.exists(), "use_llm": rag_config.USE_LLM,
+            "llm_url_set": bool(rag_config.LLM_URL)}
 
 
 @app.get("/greeting")
@@ -97,3 +135,44 @@ def chat_endpoint(req: ChatRequest):
     answer = response.choices[0].message.content
     log_qa(req.message, answer)
     return {"answer": answer}
+
+
+# ---------------------------------------------------------------------------
+# T801 site search (website chat widget, ../public/t801.js). See rag/ and README.
+#   POST /search  retrieval only: hybrid keyword + semantic search over the site
+#   POST /ask     retrieval, then answer generation (chunks today; an LLM when USE_LLM=true)
+# ---------------------------------------------------------------------------
+@app.post("/search")
+def search_endpoint(req: SearchRequest):
+    try:
+        if not req.trace:
+            return {"results": rag_search(req.query[:500], req.top_k, req.collection)}
+        trace: list = []
+        start = time.perf_counter()
+        results = rag_search(req.query[:500], req.top_k, req.collection, trace=trace)
+        return {"results": results, "trace": trace, "ms": round((time.perf_counter() - start) * 1000, 1)}
+    except FileNotFoundError as err:
+        return {"error": str(err), "results": []}
+
+
+@app.post("/ask")
+def ask_endpoint(req: SearchRequest):
+    # With an LLM, retrieve a few extra passages for it to read; only top_k are shown as sources.
+    use_llm = rag_config.USE_LLM if req.llm is None else req.llm
+    k = max(req.top_k, rag_config.LLM_CONTEXT_CHUNKS) if use_llm else req.top_k
+    try:
+        chunks = rag_search(req.query[:500], k, req.collection)
+    except FileNotFoundError as err:
+        return {"error": str(err), "found": False, "sources": []}
+    return rag_answer(req.query[:500], chunks, req.top_k, use_llm, req.model)
+
+
+@app.post("/answer")
+def answer_endpoint(req: AnswerRequest):
+    """Second half of /ask, used by the AI Twin page to show retrieval and generation live:
+    the page calls /search (with trace), shows those steps, then sends the chunk ids here."""
+    try:
+        chunks = rag_chunks_by_id(req.ids)
+    except FileNotFoundError as err:
+        return {"error": str(err), "found": False, "sources": []}
+    return rag_answer(req.query[:500], chunks, req.top_k, True, req.model)

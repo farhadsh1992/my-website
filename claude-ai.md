@@ -1,0 +1,96 @@
+# claude-ai.md — AI Twin page and T-801 RAG assistant
+
+Reference for Claude when working on the AI Twin page, the T801 chat widget or the RAG backend.
+(General site notes live in `CLAUDE.md`.)
+
+## What it is
+
+T-801 answers visitors' questions about Farhad (CV, projects, blog) **only from the website's own
+content**, using hybrid RAG, then a small open LLM writes the answer.
+
+```
+question ─▶ /ask (Render, farhad_digital_twin/api.py)
+            ├─ rag/retrieve.py  hybrid search over rag/site_index.db
+            │    keyword: SQLite FTS5 (BM25)  +  semantic: sqlite-vec embeddings
+            │    merged with Reciprocal Rank Fusion, weak matches dropped
+            └─ rag/answer.py    chunks ─▶ llm_space (Hugging Face Space) ─▶ written answer
+                                (falls back to showing the chunks if the Space fails)
+```
+
+## Two front ends
+
+| Where | Files | Behaviour |
+| --- | --- | --- |
+| AI Twin page | `public/ai-twin.html`, `public/ai-twin.js`, styles in `public/style.css` (`.twin-*`) | Full chat. Always sends `llm: true` and the chosen `model`. Shows the answer, then "Sources · model · seconds" with links. One-line summary + **Info** button (a `<dialog>`) explaining RAG, the two models and the free Hugging Face hosting. Model picker (`#model-select`) and top_k slider (`#t801-topk`). Right side: live **Trajectory** panel (`aside.twin-trace`, hidden ≤1000px) — the page calls `/search` with `trace: true`, replays the steps (embed → route → keyword → semantic → RRF → relevance check), then `/answer` with the result ids while a running "Generate answer" step counts the seconds; badge RETRIEVAL → GENERATION → DONE. |
+| Every other page | `public/t801.js`, `public/t801.css` | Floating round button (bottom-right, avatar `public/assets/images/AI_agent.png`) opening a small chat popup. Sends `top_k` and the saved model; uses the LLM only if the backend has `USE_LLM=true`. Hidden on the AI Twin page (`body.twin-page`). |
+
+- Shared settings in localStorage: `t801-top-k` (1–10, default 1), `t801-model` (`qwen3-1.7b` | `bitnet-2b`).
+- Every HTML page loads `<link rel="stylesheet" href="/t801.css">` and `<script src="/t801.js" defer></script>`
+  (root paths). **Add both to any new page**, including blog posts (the `add_to_blogs/` sources have them too).
+- UI text uses the site's 7 languages (`data-en/pt/nl/de/fr/it/es`); the widget keeps its own strings table.
+- API base: `http://127.0.0.1:8799` on localhost, otherwise `https://my-website-1pap.onrender.com`.
+
+## Backend (`farhad_digital_twin/`)
+
+- `api.py` — FastAPI. `POST /search` (retrieval only) and `POST /ask` (retrieval + answer).
+  Body: `{"query", "top_k": 1, "collection": null|"profile"|"blog", "llm": null|bool, "model": null|"qwen3-1.7b"|"bitnet-2b"}`.
+  `/ask` returns `{found, mode: "llm"|"retrieval", model, answer, seconds, sources[]}`; with an LLM it retrieves
+  at least 3 chunks for the model but returns only top_k as sources. `/search` with `"trace": true` also returns `trace` (steps `{step, label, ms, detail, items}`) and `ms`. `POST /answer {query, ids, top_k, model}` writes an answer from already-retrieved chunk ids. The old Groq `/chat` endpoint still
+  exists but the page no longer uses it. On startup the embedding model is warmed up in a thread.
+- `rag/config.py` — all settings, overridable by env vars: `USE_LLM`, `LLM_URL`, `T801_SECRET`,
+  `LLM_TIMEOUT` (75 s), `LLM_DEFAULT_MODEL`, `RAG_SEMANTIC`, `RAG_MIN_COSINE` (0.33), `RAG_MIN_COSINE_KEYWORD` (0.25).
+- `rag/ingest.py` — builds the index from `public/`:
+  - `profile`: `cv.html`, `my-projects.html`, each project card in `my-projects.js` (read with Node).
+  - `blog`: every `public/blog/post-N.txt` and every HTML page under `public/blog/<post>/`.
+  - 1500-char chunks, 150 overlap; stores collection, title, path/url (+ section anchor), chunk_index,
+    anchors inside the chunk; one embedding per ~450-char window (`chunk_vectors`, `chunks_vec`).
+  - Skips nav/footer/buttons/scripts/MathML, the CV's mobile sidebar copy, etc.; joins short lines with " · ".
+- `rag/retrieve.py` — hybrid search; relevance gates (cosine + keyword coverage); questions about Farhad
+  ("he/his/Farhad/ele/seu…", no blog words) search `profile` first; links point to the section where the
+  question's words appear.
+- `rag/embed.py` — `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` via fastembed (ONNX, CPU),
+  cached in `rag/.model_cache/` (gitignored). `python -m rag.embed` pre-downloads it.
+- `rag/answer.py` — `generate()` posts to `LLM_URL + /generate`; `answer()` builds the reply / fallback.
+- `rag/site_index.db` — the index, **committed** (Render serves it). ~7 MB.
+
+**Rebuild the index whenever the CV, projects or blog change** (before committing):
+```bash
+cd farhad_digital_twin && .venv/bin/python -m rag.ingest      # ~30 s
+```
+
+## LLM answer writer (`farhad_digital_twin/llm_space/`)
+
+- A free Hugging Face Space (Gradio SDK, CPU basic: 2 vCPU, 16 GB). `app.py` runs FastAPI + a small Gradio
+  test page on port 7860: `POST /generate {question, chunks, model}`, `GET /health`.
+- llama.cpp via `llama-cpp-python==0.3.19` (prebuilt CPU wheels, see `requirements.txt`).
+- Models (both loaded at startup): `qwen3-1.7b` = `unsloth/Qwen3-1.7B-GGUF` Q4_K_M (default, `/no_think`);
+  `bitnet-2b` = BitNet b1.58 2B4T, TQ2_0 GGUF `Synapticode/bitnet-b1.58-2B-4T-tq2_0-gguf` (`BITNET_REPO`/`BITNET_FILE`); experimental — weak, so it gets 1 passage of 800 chars, 110 tokens, repeat penalty 1.3 and hard stops.
+  **Caveat:** the TQ2_0 conversion `Tractorman/bitnet-b1.58-2B-4T-TQ2_0-GGUF` produced gibberish with
+  llama.cpp (both llama-cpp-python 0.3.38 and llama.cpp build 12774) — verify any BitNet file before using it.
+- Prompt: answer only from the passages, in the question's language, ≤ ~100 words, no invented facts,
+  don't attribute opinions to Farhad on blog topics. Temperature 0.2.
+- Speed: ~3–14 s locally with 2 threads; expect ~10–40 s on the free Space. Free Spaces sleep after 48 h idle.
+- Optional `T801_SECRET` (Space secret) must match Render's `T801_SECRET` (sent as `X-T801-Secret`).
+
+## Deployment status / checklist
+
+1. Space: `hf auth login` (user's write token), then create `<user>/t801-llm` and upload `llm_space/`
+   (snippet in `farhad_digital_twin/README.md` §6). Not done yet as of 2026-12-06.
+2. Render env vars: `USE_LLM=true`, `LLM_URL=https://<user>-t801-llm.hf.space`, `T801_SECRET`.
+   Render Build Command: `pip install -r requirements.txt && python -m rag.embed`.
+3. Push the site to `main` (Cloudflare deploys `public/`).
+
+## Local testing
+
+```bash
+cd farhad_digital_twin && USE_LLM=true LLM_URL=http://localhost:7860 .venv/bin/python -m uvicorn api:app --port 8799
+python farhad_digital_twin/llm_space/app.py          # needs llama-cpp-python + gradio (port 7860)
+node scripts/serve-blog.mjs 8090                     # then open http://localhost:8090/ai-twin.html
+```
+Use `localhost` URLs (not file://): the widget uses root paths and only calls the local API on localhost.
+
+## Rules
+
+- Never commit `farhad_digital_twin/.env`, tokens or secrets; never put the user's email in requests to outside services.
+- Answers must come from site content only; keep the "nothing found" path for off-topic questions.
+- When adding UI text, add all 7 language attributes.

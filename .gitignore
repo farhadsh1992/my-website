@@ -7,3 +7,7 @@ __pycache__/
 # Local-only test page, never pushed
 public/cv2.html
 public/style-cv2.css
+
+# T801 search: downloaded embedding model and half-written index files
+farhad_digital_twin/rag/.model_cache/
+farhad_digital_twin/rag/*.tmp

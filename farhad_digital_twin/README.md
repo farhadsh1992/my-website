@@ -97,6 +97,103 @@ HTTP wrapper around the same chat logic, with no Gradio/GPU dependency at all:
    visitor not on localhost. Render's free tier sleeps after 15 minutes of inactivity, so the
    first message after a quiet period can take up to a minute to respond.
 
+## 6. T801 site search (chat widget on every page)
+
+The round T801 button in the bottom-right corner of every page of farhadshad.com
+(`../public/t801.js` + `t801.css`) answers questions by searching the site itself. Today it
+replies with the best matching passages (text, page title, link); no LLM is involved yet.
+
+```
+public/*.html, blog/  --rag/ingest.py-->  rag/site_index.db  --rag/retrieve.py-->  rag/answer.py  -->  POST /ask
+```
+
+- **Collections**: `profile` (CV page, Projects page and each project card from `my-projects.js`)
+  and `blog` (every `blog/post-N.txt` and every long-form post page under `public/blog/<post>/`).
+- **Chunks**: 1500 characters with 150 characters of overlap. Each chunk stores its collection,
+  page title, source URL (with the section anchor) and chunk index.
+- **Hybrid retrieval**: keyword search with SQLite FTS5 (BM25) + semantic search with
+  `paraphrase-multilingual-MiniLM-L12-v2` embeddings (local ONNX model via fastembed; English,
+  Portuguese, Farsi and more) stored in SQLite with sqlite-vec. Each chunk is embedded as several
+  ~450-character windows. The two result lists are merged with Reciprocal Rank Fusion, and weak
+  matches are dropped so off-topic questions get a polite "nothing found". Questions about Farhad
+  ("his email", "where did he work") look in `profile` first.
+- **top_k**: default 1, set with the slider on the AI Twin page (saved in the browser's
+  localStorage as `t801-top-k`).
+
+### Endpoints (in `api.py`)
+
+| Endpoint | Body | Returns |
+| --- | --- | --- |
+| `POST /search` | `{"query": "...", "top_k": 1, "collection": null}` | `{"results": [chunk, ...]}` (retrieval only) |
+| `POST /ask` | same | `{"found", "mode", "answer", "sources": [chunk, ...]}` |
+
+`collection` can be `"profile"`, `"blog"` or `null` (both). Each chunk has `title`, `text`, `path`,
+`url`, `collection`, `chunk_index`, `score`, `cosine` and the keyword/semantic ranks.
+
+### Rebuild the index (after changing the CV, projects or blog)
+
+```bash
+cd farhad_digital_twin
+.venv/bin/pip install -r requirements.txt     # once (or: uv pip install -r requirements.txt)
+.venv/bin/python -m rag.ingest                # ~30 s; writes rag/site_index.db
+.venv/bin/python -m rag.ingest --no-embed     # keyword-only index, no model needed
+```
+
+The script reads `../public` (Node.js is needed to read the project cards), writes to a temporary
+file and swaps it in, so it is safe to re-run at any time. Commit `rag/site_index.db`: the Render
+service serves the committed index. Run the API locally with
+`.venv/bin/python -m uvicorn api:app --port 8799`; on localhost the widget calls it automatically.
+
+**Render**: set the Build Command to `pip install -r requirements.txt && python -m rag.embed`, so the
+model (~220 MB) is downloaded at build time instead of on the first question. Set
+`RAG_SEMANTIC=false` to run keyword-only if the instance runs out of memory.
+
+Settings live in `rag/config.py` (each can be overridden with an environment variable):
+`RAG_MIN_COSINE` / `RAG_MIN_COSINE_KEYWORD` (how strict "relevant" is), `RAG_EMBED_MODEL`,
+`RAG_SEMANTIC`, `USE_LLM`.
+
+### Written answers with a free LLM (Hugging Face Space)
+
+Retrieval (`rag/retrieve.py`, `/search`) and answer generation (`rag/answer.py`, `/ask`) are
+separate. With `USE_LLM=true`, `/ask` retrieves at least 3 passages, sends them with the question
+to the **answer writer** in [`llm_space/`](llm_space/) and returns its answer (`mode: "llm"`) plus
+the top_k passages as sources. The widget shows the answer with the sources underneath. If the
+Space is asleep, down or slower than `LLM_TIMEOUT` (75 s), T801 shows the passages alone.
+
+The answer writer is a free Hugging Face Space (Gradio SDK, **CPU basic**: 2 vCPU, 16 GB RAM)
+serving two models with llama.cpp: **Qwen3 1.7B** (`qwen3-1.7b`, 4-bit GGUF, default) and
+**BitNet b1.58 2B** (`bitnet-2b`, Microsoft's ternary-weight model). `/ask` accepts
+`"model": "qwen3-1.7b" | "bitnet-2b"` and `"llm": true|false` (overrides `USE_LLM` for that
+request). The AI Twin page (`public/ai-twin.html`) always asks for a written answer and has a
+model picker; the choice is saved in localStorage (`t801-model`) and the T801 button on the other
+pages sends it too. An answer takes
+roughly 10-40 s on the free CPU. Free Spaces sleep after 48 hours without visits; the first
+question after that waits for the Space to start (T801 shows the passages if it takes too long).
+
+**Set up the Space (once)**
+
+1. `hf auth login` (a Hugging Face account and a write token from https://huggingface.co/settings/tokens).
+2. Create the Space and upload `llm_space/`:
+   ```bash
+   cd farhad_digital_twin
+   .venv/bin/python - <<'PY'
+   from huggingface_hub import HfApi
+   api = HfApi(); user = api.whoami()["name"]; repo = f"{user}/t801-llm"
+   api.create_repo(repo, repo_type="space", space_sdk="gradio", exist_ok=True)
+   api.upload_folder(folder_path="llm_space", repo_id=repo, repo_type="space")
+   print(f"https://{user}-t801-llm.hf.space")
+   PY
+   ```
+3. Optional but recommended: in the Space's **Settings → Variables and secrets**, add a secret
+   `T801_SECRET` with any long random string, so only your backend can use it.
+4. On Render (the `api.py` service) add the environment variables `USE_LLM=true`,
+   `LLM_URL=https://<user>-t801-llm.hf.space` and, if set in step 3, the same `T801_SECRET`.
+
+To try another model, set `MODEL_REPO` / `MODEL_FILE` in the Space settings (any chat GGUF that
+llama.cpp supports, e.g. `Qwen/Qwen2.5-1.5B-Instruct-GGUF` / `qwen2.5-1.5b-instruct-q4_k_m.gguf`).
+Run it locally with `pip install -r llm_space/requirements.txt gradio` and `python llm_space/app.py`
+(port 7860), then start the API with `USE_LLM=true LLM_URL=http://localhost:7860`.
+
 ## Notes
 
 - Every single question and answer is logged automatically in code (see `log_qa` in

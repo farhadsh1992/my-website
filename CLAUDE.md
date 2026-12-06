@@ -9,9 +9,11 @@ Personal website for Farhad Shadmand (farhadshad.com). Plain static HTML/CSS/JS,
   - `site.js` — dark/light theme toggle and the language switcher (en, pt, nl, de, fr, it, es). Translatable text uses `data-en`, `data-pt`, … attributes on the element; add all seven when adding UI text.
   - `blog/`, `blog.js` — the blog (see below).
   - `my-projects.js` — project cards on the My Projects page.
-  - `ai-twin.js` — chat UI; calls the Python backend on Render (`https://my-website-1pap.onrender.com/chat`, or `127.0.0.1:8799` locally).
+  - `ai-twin.js` — T-801 chat on the RAG system: calls `/ask` on the Render backend (`https://my-website-1pap.onrender.com`, or `127.0.0.1:8799` locally) with `llm: true` and the chosen model (Qwen3 1.7B / BitNet 2B); the page also explains the RAG pipeline above the chat.
   - `sitemap.xml`, `robots.txt` — update the sitemap when adding a page.
 - `farhad_digital_twin/` — Python backend for the AI Twin (`api.py`, `app.py`, `tools.py`, `profile.md`). Secrets live in its `.env` (gitignored, never commit).
+  - `farhad_digital_twin/rag/` — T801 site search (hybrid FTS5/BM25 + sqlite-vec embeddings, RRF) behind `POST /search` and `POST /ask`; the index `rag/site_index.db` is committed. **Rebuild it after changing the CV, projects or blog**: `cd farhad_digital_twin && .venv/bin/python -m rag.ingest`. With `USE_LLM=true` + `LLM_URL`, `/ask` also gets a written answer from `farhad_digital_twin/llm_space/` (Qwen3 1.7B or BitNet 2B, llama.cpp, on a free Hugging Face CPU Space; falls back to passages if it fails). Details in `farhad_digital_twin/README.md` §6.
+- `public/t801.js`, `public/t801.css` — T801 chat widget (bottom-right button), loaded on every page with root paths (`/t801.css`, `/t801.js`); add both tags to the `<head>` of any new page. top_k comes from the slider on the AI Twin page (`localStorage['t801-top-k']`, default 1).
 - `scripts/build_resume.py`, `scripts/build_resume_docx.py` — generate the résumé PDF/DOCX from `resume_source/`.
 - `public/cv2.html` and `public/style-cv2.css` are a local-only test page (gitignored).
 - `add_to_blogs/` — local staging area for content to turn into blog posts; not deployed.
@@ -26,6 +28,13 @@ Full instructions: `public/blog/README.txt`.
 - With a `Link:` line the tile opens that page. Long-form posts live as self-contained pages in their own folder, e.g. `public/blog/math-foundations/` (interactive ML math notes, linked from `post-1.txt`; full lessons embedded in topic articles keep scoped CSS/JS in its `lessons/` folder — probability distributions, norms, SVD, expectation/variance, covariance/correlation, chain rule, KL/entropy/cross-entropy (the old entropy article was merged into the KL one; `#entropy-and-cross-entropy` now points at its Part II) — recoloured to the page palette, light only). Such pages keep their own CSS/JS and link back to `../../blog.html`.
 - Other long-form post pages: `public/blog/quantization/` (GGUF / K-quants / I-quants guide, linked from `post-2.txt`) and `public/blog/watermark/` (deep learning notes on hiding messages in images, linked from `post-3.txt`; its `qr.js` is a self-written QR encoder, byte mode, versions 1–6, used by the interactive demo in `script.js`), and `public/blog/audio-deep-learning/` (deep learning for audio notes, linked from `post-4.txt`; its `dsp.js` is a self-written 16 kHz DSP toolkit — STFT, Mel filter bank, synthetic signals, spread-spectrum watermark and attacks — used by the in-browser demos; all audio is synthesized, no real recordings), and `public/blog/calculus-and-optimization/` (20-topic ML generalization guide, linked from `post-5.txt`; green palette and header photo kept on purpose; `ui.js/.css` add a Green/Blue theme switch and EN/PT/FA language switch (data-pt/data-fa attributes, Farsi is RTL, choice saved in localStorage); unwritten topics are disabled `topic-off` spans on the index; `sections/NN-*.html` pages, finished lessons load CSS/JS from sibling folders like `Data-Leakage/`; shared `side-menu.js/.css` give the left menu with back-to-top and section/subsection highlighting; source drafts live in `add_to_blogs/Calculus-and-Optimization/`), and `public/blog/classical-machine-learning-algorithms/` (8 classical ML algorithm lessons, linked from `post-6.txt`; same shared files, themes and languages as calculus-and-optimization; source drafts in `add_to_blogs/Classical-Machine-Learning-Algorithms/`).
 - Post pages share a look: dark navy header band (`#101b28`, bottom border `#709ed7`), blue accents, "← Back to blog" link, and a circular author photo (`assets/author.png`, a 400px copy of `public/assets/images/profile.png`) on the right of the header.
+
+## AI Twin and T-801 RAG assistant
+
+Full notes in **`claude-ai.md`** (read it before touching `ai-twin.*`, `t801.*` or `farhad_digital_twin/rag|llm_space`).
+In short: T-801 answers from the site's own content (hybrid RAG: FTS5/BM25 + sqlite-vec embeddings, RRF) and a
+small open LLM (Qwen3 1.7B or BitNet 2B) on a free Hugging Face CPU Space writes the answer. Rebuild the index
+after changing the CV, projects or blog: `cd farhad_digital_twin && .venv/bin/python -m rag.ingest`.
 
 ## Local preview
 

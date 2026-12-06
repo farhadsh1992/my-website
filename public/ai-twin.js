@@ -1,45 +1,75 @@
+/* AI Twin page: T-801 chat on top of the site's RAG system.
+   Questions go to the backend's /ask endpoint (farhad_digital_twin/api.py): it searches the
+   CV, projects and blog (hybrid keyword + semantic search) and has the chosen small LLM
+   (Qwen3 1.7B or BitNet 2B, on a free Hugging Face CPU Space) write the answer from the
+   passages it found. The model and top_k chosen here are saved in localStorage
+   ("t801-model", "t801-top-k") and also used by the T801 button on every other page. */
 (function () {
   var LANGS = ['en', 'pt', 'nl', 'de', 'fr', 'it', 'es'];
+  var MODELS = ['qwen3-1.7b', 'bitnet-2b'];
+  var MODEL_KEY = 't801-model';
+  var TOPK_KEY = 't801-top-k';
 
-  var COMING_SOON = {
-    en: "🚧 Hi, I'm T-801, Farhad's AI twin. I'm coming soon! I'm not connected to a live AI just yet, but check back soon!",
-    pt: '🚧 Olá, sou o T-801, o gémeo de IA do Farhad. Estou a chegar em breve! Ainda não estou ligado a uma IA em tempo real, mas volte em breve!',
-    nl: '🚧 Hoi, ik ben T-801, de AI-tweeling van Farhad. Ik kom binnenkort! Ik ben nog niet verbonden met een live AI, maar kom snel terug!',
-    de: '🚧 Hallo, ich bin T-801, Farhads KI-Zwilling. Ich komme bald! Ich bin noch nicht mit einer echten KI verbunden, aber schau bald wieder vorbei!',
-    fr: "🚧 Bonjour, je suis T-801, le jumeau IA de Farhad. J'arrive bientôt ! Je ne suis pas encore connecté à une IA en direct, mais revenez bientôt !",
-    it: "🚧 Ciao, sono T-801, il gemello IA di Farhad. Arrivo presto! Non sono ancora collegato a un'IA dal vivo, ma ricontrolla presto!",
-    es: '🚧 Hola, soy T-801, el gemelo de IA de Farhad. ¡Llegaré pronto! Todavía no estoy conectado a una IA en vivo, pero vuelve pronto.',
+  var API_BASE = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
+    ? 'http://127.0.0.1:8799'
+    : 'https://my-website-1pap.onrender.com';
+
+  var TEXT = {
+    greeting: {
+      en: "Hi, I'm T-801. I answer from what Farhad's website says: his CV, projects and blog. Ask me anything about them!",
+      pt: 'Olá, sou o T-801. Respondo com o que está no site do Farhad: o CV, os projetos e o blog. Pergunte-me o que quiser sobre eles!',
+      nl: 'Hoi, ik ben T-801. Ik antwoord op basis van Farhads website: zijn cv, projecten en blog. Vraag me er alles over!',
+      de: 'Hallo, ich bin T-801. Ich antworte mit dem, was auf Farhads Website steht: Lebenslauf, Projekte und Blog. Frag mich alles dazu!',
+      fr: 'Bonjour, je suis T-801. Je réponds à partir du site de Farhad : son CV, ses projets et son blog. Posez-moi vos questions !',
+      it: 'Ciao, sono T-801. Rispondo con ciò che dice il sito di Farhad: CV, progetti e blog. Chiedimi quello che vuoi!',
+      es: 'Hola, soy T-801. Respondo con lo que dice el sitio de Farhad: su CV, sus proyectos y su blog. ¡Pregúntame lo que quieras!'
+    },
+    thinking: { en: 'Searching the website…', pt: 'A pesquisar no site…', nl: 'De website doorzoeken…', de: 'Durchsuche die Website…', fr: 'Recherche dans le site…', it: 'Cerco nel sito…', es: 'Buscando en el sitio…' },
+    writing: {
+      en: 'Writing the answer… this can take up to a minute.', pt: 'A escrever a resposta… pode demorar até um minuto.',
+      nl: 'Antwoord wordt geschreven… dit kan tot een minuut duren.', de: 'Die Antwort wird geschrieben… das kann bis zu einer Minute dauern.',
+      fr: "Rédaction de la réponse… cela peut prendre jusqu'à une minute.", it: 'Sto scrivendo la risposta… può richiedere fino a un minuto.',
+      es: 'Escribiendo la respuesta… puede tardar hasta un minuto.'
+    },
+    none: {
+      en: "Sorry, I couldn't find anything about that on this website. Try asking about Farhad's experience, skills, projects or one of his blog topics.",
+      pt: 'Desculpe, não encontrei nada sobre isso neste site. Experimente perguntar sobre a experiência, as competências, os projetos ou um tema do blog do Farhad.',
+      nl: 'Sorry, daar heb ik niets over gevonden op deze website. Vraag eens naar Farhads ervaring, vaardigheden, projecten of een van zijn blogonderwerpen.',
+      de: 'Leider habe ich dazu auf dieser Website nichts gefunden. Frag nach Farhads Erfahrung, Fähigkeiten, Projekten oder einem seiner Blogthemen.',
+      fr: "Désolé, je n'ai rien trouvé à ce sujet sur ce site. Essayez une question sur l'expérience, les compétences, les projets ou un sujet du blog de Farhad.",
+      it: "Mi dispiace, non ho trovato nulla al riguardo su questo sito. Prova a chiedere dell'esperienza, delle competenze, dei progetti o di un tema del blog di Farhad.",
+      es: 'Lo siento, no encontré nada sobre eso en este sitio. Prueba a preguntar por la experiencia, las habilidades, los proyectos o algún tema del blog de Farhad.'
+    },
+    noModel: {
+      en: "The language model isn't available right now, so here are the most relevant passages from the website:",
+      pt: 'O modelo de linguagem não está disponível neste momento; eis os excertos mais relevantes do site:',
+      nl: 'Het taalmodel is nu niet beschikbaar; dit zijn de meest relevante passages van de website:',
+      de: 'Das Sprachmodell ist gerade nicht verfügbar, hier sind die passendsten Textstellen der Website:',
+      fr: "Le modèle de langage n'est pas disponible pour l'instant ; voici les passages les plus pertinents du site :",
+      it: 'Il modello linguistico non è disponibile al momento; ecco i passaggi più pertinenti del sito:',
+      es: 'El modelo de lenguaje no está disponible ahora; estos son los pasajes más relevantes del sitio:'
+    },
+    error: {
+      en: "Sorry, I can't reach the server right now. Please try again in a moment.",
+      pt: 'Desculpe, não consigo contactar o servidor agora. Tente novamente daqui a pouco.',
+      nl: 'Sorry, de server is nu niet bereikbaar. Probeer het zo opnieuw.',
+      de: 'Der Server ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.',
+      fr: "Désolé, le serveur est injoignable pour l'instant. Réessayez dans un moment.",
+      it: 'Mi dispiace, al momento non riesco a raggiungere il server. Riprova tra poco.',
+      es: 'Lo siento, ahora no puedo contactar con el servidor. Inténtalo de nuevo en un momento.'
+    },
+    sources: { en: 'Sources', pt: 'Fontes', nl: 'Bronnen', de: 'Quellen', fr: 'Sources', it: 'Fonti', es: 'Fuentes' }
   };
-
-  var LIVE_GREETING = {
-    en: "Hi, I'm T-801, Farhad's AI twin. Ask me anything about Farhad!",
-    pt: 'Olá, sou o T-801, o gémeo de IA do Farhad. Pergunte-me o que quiser sobre o Farhad!',
-    nl: 'Hoi, ik ben T-801, de AI-tweeling van Farhad. Vraag me alles over Farhad!',
-    de: 'Hallo, ich bin T-801, Farhads KI-Zwilling. Frag mich alles über Farhad!',
-    fr: 'Bonjour, je suis T-801, le jumeau IA de Farhad. Demandez-moi tout sur Farhad !',
-    it: 'Ciao, sono T-801, il gemello IA di Farhad. Chiedimi qualsiasi cosa su Farhad!',
-    es: 'Hola, soy T-801, el gemelo de IA de Farhad. ¡Pregúntame lo que quieras sobre Farhad!',
-  };
-
-  var THINKING = {
-    en: 'Thinking…',
-    pt: 'A pensar…',
-    nl: 'Aan het denken…',
-    de: 'Denke nach…',
-    fr: 'Je réfléchis…',
-    it: 'Sto pensando…',
-    es: 'Pensando…',
-  };
-
-  var RENDER_API_URL = 'https://my-website-1pap.onrender.com/chat';
-
-  var API_URL = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
-    ? 'http://127.0.0.1:8799/chat'
-    : RENDER_API_URL;
 
   function storedLang() {
     var stored = localStorage.getItem('lang');
     return LANGS.indexOf(stored) !== -1 ? stored : 'en';
+  }
+  function t(key) { return TEXT[key][storedLang()] || TEXT[key].en; }
+
+  function topK() {
+    var n = parseInt(localStorage.getItem(TOPK_KEY), 10);
+    return n >= 1 && n <= 10 ? n : 1;
   }
 
   function addMessage(log, text, who) {
@@ -61,6 +91,157 @@
     return bubble;
   }
 
+  // Answer text, then the source pages (with a short excerpt when no written answer came back).
+  function fillAnswer(bubble, data, modelLabel) {
+    bubble.textContent = '';
+    var written = data.mode === 'llm' && data.answer;
+    var main = document.createElement('div');
+    main.textContent = written ? data.answer : t('noModel');
+    bubble.appendChild(main);
+
+    var list = document.createElement('div');
+    list.className = 'twin-sources';
+    var label = document.createElement('div');
+    label.className = 'twin-sources-label';
+    label.textContent = t('sources') + (written ? ' · ' + modelLabel + (data.seconds ? ' · ' + data.seconds + ' s' : '') : '');
+    list.appendChild(label);
+    (data.sources || []).forEach(function (src) {
+      var item = document.createElement('div');
+      item.className = 'twin-source';
+      var link = document.createElement('a');
+      link.href = src.path || src.url;
+      // Same page twice (e.g. the CV): add the section name from the link's #anchor.
+      var anchor = (src.path || '').split('#')[1];
+      var section = anchor && !/^s?\d+$/.test(anchor)
+        ? ' · ' + decodeURIComponent(anchor).replace(/-/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); })
+        : '';
+      link.textContent = src.title + section + ' →';
+      item.appendChild(link);
+      if (!written) {
+        var excerpt = document.createElement('p');
+        var text = src.text || '';
+        excerpt.textContent = text.length > 420 ? text.slice(0, 420) + '…' : text;
+        item.appendChild(excerpt);
+      }
+      list.appendChild(item);
+    });
+    bubble.appendChild(list);
+  }
+
+  function post(path, body, signal) {
+    return fetch(API_BASE + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: signal
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (data.error) throw new Error(data.error);
+      return data;
+    });
+  }
+
+  // ---- Live trajectory panel (right side): each step of retrieval and generation ----
+  var trace = (function () {
+    var list, badgeEl;
+    function els() {
+      list = list || document.getElementById('twin-trace-steps');
+      badgeEl = badgeEl || document.getElementById('twin-trace-badge');
+      return !!list;
+    }
+    function fmtMs(ms) {
+      if (ms == null) return '';
+      return ms >= 1000 ? (ms / 1000).toFixed(1) + ' s' : (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + ' ms';
+    }
+    function make(step, state) {
+      var li = document.createElement('li');
+      li.className = 'twin-step' + (state ? ' is-' + state : '');
+      var dot = document.createElement('span');
+      dot.className = 'twin-step-dot';
+      var top = document.createElement('div');
+      top.className = 'twin-step-top';
+      var label = document.createElement('span');
+      label.textContent = step.label;
+      var ms = document.createElement('span');
+      ms.className = 'twin-step-ms';
+      ms.textContent = fmtMs(step.ms);
+      top.appendChild(label);
+      top.appendChild(ms);
+      li.appendChild(dot);
+      li.appendChild(top);
+      var detail = document.createElement('div');
+      detail.className = 'twin-step-detail';
+      detail.textContent = step.detail || '';
+      li.appendChild(detail);
+      if (step.items && step.items.length) {
+        var ul = document.createElement('ul');
+        ul.className = 'twin-step-items';
+        step.items.forEach(function (it) {
+          var row = document.createElement('li');
+          if (it.kept) row.className = 'kept';
+          var n = document.createElement('span'); n.className = 'n'; n.textContent = it.rank;
+          var tt = document.createElement('span'); tt.className = 't'; tt.textContent = it.title; tt.title = it.title;
+          var sc = document.createElement('span'); sc.className = 's';
+          sc.textContent = it.rrf != null ? 'rrf ' + it.rrf.toFixed(4) + (it.cosine != null ? ' · cos ' + it.cosine.toFixed(2) : '')
+            : it.cosine != null ? 'cos ' + it.cosine.toFixed(2) : '';
+          row.appendChild(n); row.appendChild(tt); row.appendChild(sc);
+          ul.appendChild(row);
+        });
+        li.appendChild(ul);
+      }
+      list.appendChild(li);
+      list.scrollTop = list.scrollHeight;
+      return { li: li, ms: ms, detail: detail };
+    }
+    return {
+      reset: function (question, k, modelLabel) {
+        if (!els()) return;
+        list.textContent = '';
+        this.badge('RETRIEVAL', '');
+        make({ label: 'Question received', detail: '“' + question + '” · top_k ' + k + ' · ' + modelLabel });
+      },
+      badge: function (text, cls) {
+        if (!els() || !badgeEl) return;
+        badgeEl.textContent = text;
+        badgeEl.className = 'twin-trace-badge' + (cls ? ' ' + cls : '');
+      },
+      add: function (step, state) { if (els()) make(step, state); },
+      // Show the backend's retrieval steps one after another, so the process can be followed.
+      play: function (steps, totalMs) {
+        if (!els()) return Promise.resolve();
+        var i = 0;
+        return new Promise(function (resolve) {
+          (function next() {
+            if (i >= steps.length) {
+              make({ label: 'Retrieval finished', ms: totalMs, detail: 'Total time for search and ranking on the server.' });
+              resolve();
+              return;
+            }
+            make(steps[i++]);
+            setTimeout(next, 260);
+          })();
+        });
+      },
+      // A step that is still running: dot pulses and the timer counts up until finish().
+      running: function (step) {
+        if (!els()) return { finish: function () {} };
+        var node = make(step, 'running');
+        var start = Date.now();
+        var timer = setInterval(function () { node.ms.textContent = fmtMs(Date.now() - start); }, 100);
+        return {
+          finish: function (detail, state, seconds) {
+            clearInterval(timer);
+            node.li.className = 'twin-step' + (state ? ' is-' + state : '');
+            node.ms.textContent = seconds != null ? seconds + ' s (model)' : fmtMs(Date.now() - start);
+            if (detail) node.detail.textContent = detail;
+          }
+        };
+      }
+    };
+  })();
+
   var MOBILE_BREAKPOINT = '(max-width: 640px)';
 
   function updatePlaceholder(input, lang) {
@@ -77,60 +258,85 @@
     var form = document.getElementById('chat-form');
     var input = document.getElementById('chat-input');
     var modelSelect = document.getElementById('model-select');
+    var sendBtn = form && form.querySelector('button[type="submit"]');
     if (!log || !form || !input) return;
 
-    var history = [];
-    var lang = storedLang();
-    updatePlaceholder(input, lang);
-
-    if (API_URL) {
-      addMessage(log, LIVE_GREETING[lang] || LIVE_GREETING.en, 'assistant');
-    } else {
-      addMessage(log, COMING_SOON[lang] || COMING_SOON.en, 'assistant');
+    // Model choice, shared with the T801 button on other pages.
+    if (modelSelect) {
+      var savedModel = localStorage.getItem(MODEL_KEY);
+      if (MODELS.indexOf(savedModel) !== -1) modelSelect.value = savedModel;
+      modelSelect.addEventListener('change', function () {
+        localStorage.setItem(MODEL_KEY, modelSelect.value);
+      });
     }
 
+    updatePlaceholder(input, storedLang());
+    addMessage(log, t('greeting'), 'assistant');
+
+    var busy = false;
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var text = input.value.trim();
-      if (!text) return;
+      if (!text || busy) return;
+      busy = true;
+      if (sendBtn) sendBtn.disabled = true;
       addMessage(log, text, 'user');
       input.value = '';
 
-      var currentLang = storedLang();
+      var model = modelSelect ? modelSelect.value : MODELS[0];
+      var modelLabel = modelSelect ? modelSelect.options[modelSelect.selectedIndex].text : 'Qwen3 1.7B';
+      var k = topK();
+      var bubble = addMessage(log, t('thinking'), 'assistant');
+      bubble.classList.add('chat-bubble--pending');
+      var controller = window.AbortController ? new AbortController() : null;
+      var timeout = setTimeout(function () { if (controller) controller.abort(); }, 120000);
+      var signal = controller ? controller.signal : undefined;
 
-      if (!API_URL) {
-        setTimeout(function () {
-          addMessage(log, COMING_SOON[currentLang] || COMING_SOON.en, 'assistant');
-        }, 400);
-        return;
-      }
+      trace.reset(text, k, modelLabel);
+      var sources = [];
 
-      var thinkingBubble = addMessage(log, THINKING[currentLang] || THINKING.en, 'assistant');
-
-      fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: text,
-          history: history,
-          model: modelSelect ? modelSelect.value : undefined,
-        }),
-      })
-        .then(function (res) {
-          return res.json();
+      // Step 1: retrieval (fast), shown step by step in the trajectory panel.
+      post('/search', { query: text, top_k: Math.max(k, 3), trace: true }, signal)
+        .then(function (data) {
+          return trace.play(data.trace || [], data.ms).then(function () { return data; });
         })
         .then(function (data) {
-          if (data.error) {
-            thinkingBubble.textContent = data.error;
-            return;
+          var results = data.results || [];
+          if (!results.length) {
+            trace.add({ label: 'Nothing relevant found', detail: 'No passage passed the relevance check, so nothing is sent to the model.' }, 'warn');
+            trace.badge('DONE', 'is-done');
+            bubble.textContent = t('none');
+            return null;
           }
-          thinkingBubble.textContent = data.answer;
-          log.scrollTop = log.scrollHeight;
-          history.push({ role: 'user', content: text });
-          history.push({ role: 'assistant', content: data.answer });
+          sources = results.slice(0, k);
+          // Step 2: answer generation by the chosen model (slow on the free CPU), with a live timer.
+          bubble.textContent = t('writing');
+          trace.badge('GENERATION', 'is-generation');
+          var gen = trace.running({
+            label: 'Generate answer · ' + modelLabel,
+            detail: 'Sending ' + Math.min(results.length, 3) + ' passage(s) to the model on Hugging Face (free CPU)…'
+          });
+          return post('/answer', { query: text, ids: results.map(function (r) { return r.id; }), top_k: k, model: model }, signal)
+            .then(function (ans) {
+              var written = ans.mode === 'llm' && ans.answer;
+              gen.finish(written
+                ? 'Answer written by ' + modelLabel + ' from ' + Math.min(results.length, 3) + ' passage(s).'
+                : 'Model unavailable, so the passages are shown instead.', written ? null : 'warn', ans.seconds);
+              trace.add({ label: 'Reply', detail: 'Answer shown with ' + sources.length + ' source link(s).' });
+              trace.badge('DONE', 'is-done');
+              fillAnswer(bubble, { mode: ans.mode, answer: ans.answer, seconds: ans.seconds, sources: sources }, modelLabel);
+            }, function (err) { gen.finish('Failed: ' + err.message, 'warn'); throw err; });
         })
         .catch(function () {
-          thinkingBubble.textContent = COMING_SOON[currentLang] || COMING_SOON.en;
+          trace.badge('ERROR', 'is-idle');
+          bubble.textContent = t('error');
+        })
+        .then(function () {
+          clearTimeout(timeout);
+          bubble.classList.remove('chat-bubble--pending');
+          busy = false;
+          if (sendBtn) sendBtn.disabled = false;
+          log.scrollTop = Math.max(0, bubble.parentNode.offsetTop - log.offsetTop - 8);
         });
     });
 
@@ -144,6 +350,35 @@
 
     window.addEventListener('resize', function () {
       updatePlaceholder(input, storedLang());
+    });
+  });
+
+  // "Info" button: small window explaining the RAG pipeline and the models.
+  document.addEventListener('DOMContentLoaded', function () {
+    var dialog = document.getElementById('twin-info');
+    var openBtn = document.getElementById('twin-info-open');
+    var closeBtn = document.getElementById('twin-info-close');
+    if (!dialog || !openBtn || typeof dialog.showModal !== 'function') return;
+    openBtn.addEventListener('click', function () { dialog.showModal(); });
+    if (closeBtn) closeBtn.addEventListener('click', function () { dialog.close(); });
+    // Click outside the window (on the backdrop) closes it; Escape works natively.
+    dialog.addEventListener('click', function (e) {
+      if (e.target !== dialog) return;
+      var r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+    });
+  });
+
+  // top_k slider: how many passages T-801 shows as sources (also used by the T801 button).
+  document.addEventListener('DOMContentLoaded', function () {
+    var slider = document.getElementById('t801-topk');
+    var value = document.getElementById('t801-topk-value');
+    if (!slider) return;
+    slider.value = topK();
+    value.textContent = slider.value;
+    slider.addEventListener('input', function () {
+      value.textContent = slider.value;
+      localStorage.setItem(TOPK_KEY, slider.value);
     });
   });
 })();

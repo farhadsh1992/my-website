@@ -1,0 +1,511 @@
+/* T801: site-search chat widget shown on every page.
+   A round avatar button (bottom-right) opens a small chat window. Questions go
+   to the backend's /ask endpoint (farhad_digital_twin/api.py), which searches
+   the CV, Projects and blog pages (hybrid keyword + semantic search) and returns
+   the best passages. Each answer shows the passage, its page title and a link.
+   The number of passages (top_k) is set on the AI Twin page and saved in
+   localStorage under "t801-top-k" (default 1).
+   The launcher and the header avatar are animated covers: AI_agent.png stays
+   underneath as the static portrait, and an animated WebP from /animation/styles/
+   is laid over it for each state (ready, thinking, answer, not found, error and
+   explicit reactions via window.T801.react('happy'|'laughing'|'angry') or a
+   "t801:react" event on document). */
+(function () {
+  'use strict';
+  if (window.__t801) return;
+  window.__t801 = true;
+
+  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var API_BASE = LOCAL ? 'http://127.0.0.1:8799' : 'https://my-website-1pap.onrender.com';
+  var AVATAR = '/assets/images/AI_agent.png';
+  var TOPK_KEY = 't801-top-k';
+  var LANGS = ['en', 'pt', 'nl', 'de', 'fr', 'it', 'es'];
+
+  // Cover animations. ms = length of one cycle (from the WebP frame timings); the files
+  // loop forever, so one-shot states switch away after one cycle.
+  var ANIM_DIR = '/animation/styles/';
+  var ANIMS = {
+    'ask-me': { ms: 2840, loop: true },        // chat open, ready for a question
+    'think': { ms: 1840, loop: true },         // search pending
+    'after-answering': { ms: 760 },            // answer with sources shown
+    'not-found': { ms: 1240 },                 // search finished with no results
+    'sad': { ms: 1240 },                       // request failed
+    'happy': { ms: 920 },                      // explicit reactions only
+    'laughing': { ms: 1080 },
+    'angry': { ms: 920 }
+  };
+  var REACTIONS = ['happy', 'laughing', 'angry'];
+  var reducedMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+  var T = {
+    open: { en: 'Chat with T801', pt: 'Conversar com o T801', nl: 'Chat met T801', de: 'Mit T801 chatten', fr: 'Discuter avec T801', it: 'Chatta con T801', es: 'Chatear con T801' },
+    close: { en: 'Close', pt: 'Fechar', nl: 'Sluiten', de: 'Schließen', fr: 'Fermer', it: 'Chiudi', es: 'Cerrar' },
+    subtitle: { en: 'Searches this website', pt: 'Pesquisa neste site', nl: 'Zoekt op deze website', de: 'Durchsucht diese Website', fr: 'Cherche dans ce site', it: 'Cerca in questo sito', es: 'Busca en este sitio' },
+    greeting: {
+      en: "Hi, I'm T801. Ask me about Farhad, his CV, his projects or his blog, and I'll find the most relevant passage on this site.",
+      pt: 'Olá, sou o T801. Pergunte-me sobre o Farhad, o CV, os projetos ou o blog dele, e encontro o excerto mais relevante neste site.',
+      nl: 'Hoi, ik ben T801. Vraag me naar Farhad, zijn cv, projecten of blog, en ik zoek de meest relevante passage op deze site.',
+      de: 'Hallo, ich bin T801. Frag mich nach Farhad, seinem Lebenslauf, seinen Projekten oder seinem Blog, und ich finde die passendste Stelle auf dieser Website.',
+      fr: "Bonjour, je suis T801. Posez-moi une question sur Farhad, son CV, ses projets ou son blog, et je trouve le passage le plus pertinent du site.",
+      it: 'Ciao, sono T801. Chiedimi di Farhad, del suo CV, dei suoi progetti o del suo blog e troverò il passaggio più pertinente del sito.',
+      es: 'Hola, soy T801. Pregúntame sobre Farhad, su CV, sus proyectos o su blog, y encontraré el pasaje más relevante del sitio.'
+    },
+    placeholder: { en: 'Ask about Farhad…', pt: 'Pergunte sobre o Farhad…', nl: 'Vraag over Farhad…', de: 'Frag nach Farhad…', fr: 'Une question sur Farhad…', it: 'Chiedi di Farhad…', es: 'Pregunta sobre Farhad…' },
+    send: { en: 'Send', pt: 'Enviar', nl: 'Verzenden', de: 'Senden', fr: 'Envoyer', it: 'Invia', es: 'Enviar' },
+    searching: { en: 'Searching…', pt: 'A pesquisar…', nl: 'Zoeken…', de: 'Suche…', fr: 'Recherche…', it: 'Cerco…', es: 'Buscando…' },
+    waking: {
+      en: 'Writing the answer… this can take up to a minute.', pt: 'A escrever a resposta… pode demorar até um minuto.',
+      nl: 'Antwoord wordt geschreven… dit kan tot een minuut duren.', de: 'Die Antwort wird geschrieben… das kann bis zu einer Minute dauern.',
+      fr: "Rédaction de la réponse… cela peut prendre jusqu'à une minute.", it: 'Sto scrivendo la risposta… può richiedere fino a un minuto.',
+      es: 'Escribiendo la respuesta… puede tardar hasta un minuto.'
+    },
+    sources: { en: 'Sources', pt: 'Fontes', nl: 'Bronnen', de: 'Quellen', fr: 'Sources', it: 'Fonti', es: 'Fuentes' },
+    found: { en: 'Here is what I found:', pt: 'Eis o que encontrei:', nl: 'Dit heb ik gevonden:', de: 'Das habe ich gefunden:', fr: "Voici ce que j'ai trouvé :", it: 'Ecco cosa ho trovato:', es: 'Esto es lo que encontré:' },
+    none: {
+      en: "Sorry, I couldn't find anything about that on this site. Try asking about Farhad's experience, skills, projects or one of his blog topics.",
+      pt: 'Desculpe, não encontrei nada sobre isso neste site. Experimente perguntar sobre a experiência, as competências, os projetos ou um tema do blog do Farhad.',
+      nl: 'Sorry, daar heb ik niets over gevonden op deze site. Vraag eens naar Farhads ervaring, vaardigheden, projecten of een van zijn blogonderwerpen.',
+      de: 'Leider habe ich dazu auf dieser Website nichts gefunden. Frag doch nach Farhads Erfahrung, Fähigkeiten, Projekten oder einem seiner Blogthemen.',
+      fr: "Désolé, je n'ai rien trouvé à ce sujet sur ce site. Essayez une question sur l'expérience, les compétences, les projets ou un sujet du blog de Farhad.",
+      it: "Mi dispiace, non ho trovato nulla al riguardo su questo sito. Prova a chiedere dell'esperienza, delle competenze, dei progetti o di un tema del blog di Farhad.",
+      es: 'Lo siento, no encontré nada sobre eso en este sitio. Prueba a preguntar por la experiencia, las habilidades, los proyectos o algún tema del blog de Farhad.'
+    },
+    error: {
+      en: "Sorry, I can't reach the search service right now. Please try again in a moment.",
+      pt: 'Desculpe, não consigo aceder ao serviço de pesquisa agora. Tente novamente daqui a pouco.',
+      nl: 'Sorry, de zoekdienst is nu niet bereikbaar. Probeer het zo opnieuw.',
+      de: 'Der Suchdienst ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.',
+      fr: "Désolé, le service de recherche est injoignable pour l'instant. Réessayez dans un moment.",
+      it: 'Mi dispiace, al momento non riesco a raggiungere il servizio di ricerca. Riprova tra poco.',
+      es: 'Lo siento, ahora no puedo acceder al servicio de búsqueda. Inténtalo de nuevo en un momento.'
+    },
+    openPage: { en: 'Open page', pt: 'Abrir página', nl: 'Pagina openen', de: 'Seite öffnen', fr: 'Ouvrir la page', it: 'Apri pagina', es: 'Abrir página' },
+    more: { en: 'Show more', pt: 'Mostrar mais', nl: 'Meer tonen', de: 'Mehr anzeigen', fr: 'Afficher plus', it: 'Mostra di più', es: 'Mostrar más' },
+    less: { en: 'Show less', pt: 'Mostrar menos', nl: 'Minder tonen', de: 'Weniger anzeigen', fr: 'Afficher moins', it: 'Mostra meno', es: 'Mostrar menos' },
+    blog: { en: 'Blog', pt: 'Blog', nl: 'Blog', de: 'Blog', fr: 'Blog', it: 'Blog', es: 'Blog' },
+    profile: { en: 'CV & projects', pt: 'CV e projetos', nl: 'Cv & projecten', de: 'Lebenslauf & Projekte', fr: 'CV et projets', it: 'CV e progetti', es: 'CV y proyectos' }
+  };
+
+  function lang() {
+    var stored = null;
+    try { stored = localStorage.getItem('lang'); } catch (e) {}
+    return LANGS.indexOf(stored) !== -1 ? stored : 'en';
+  }
+  function t(key) { return T[key][lang()] || T[key].en; }
+
+  function topK() {
+    var n = 1;
+    try { n = parseInt(localStorage.getItem(TOPK_KEY), 10); } catch (e) {}
+    return n >= 1 && n <= 10 ? n : 1;
+  }
+
+  // Language model chosen on the AI Twin page (used when the backend writes answers with an LLM).
+  function savedModel() {
+    var m = null;
+    try { m = localStorage.getItem('t801-model'); } catch (e) {}
+    return m === 'qwen3-1.7b' || m === 'bitnet-2b' ? m : undefined;
+  }
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  var root, launcher, panel, log, form, input, sendBtn, titleSub, closeBtn, greeted = false, busy = false;
+
+  // ---- Animated covers ----
+  var covers = [];          // animated <img> laid over each static portrait
+  var animBlobs = {}, animLoading = {};
+  var coverState = 'portrait', coverToken = 0, coverTimer = null, coverUrl = null;
+
+  function addCover(container) {
+    var anim = el('img', 't801-cover-anim');
+    anim.alt = '';
+    anim.setAttribute('aria-hidden', 'true');
+    anim.decoding = 'async';
+    container.appendChild(anim);
+    covers.push(anim);
+  }
+
+  // Each file is downloaded once; every play gets its own object URL so it starts at frame 0.
+  function loadAnim(name) {
+    if (animBlobs[name]) return Promise.resolve(animBlobs[name]);
+    if (!animLoading[name]) {
+      animLoading[name] = fetch(ANIM_DIR + name + '.webp').then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.blob();
+      }).then(function (blob) {
+        animBlobs[name] = blob;
+        return blob;
+      }, function (err) {
+        delete animLoading[name];   // try again next time
+        throw err;
+      });
+    }
+    return animLoading[name];
+  }
+
+  function hideAnim() {
+    covers.forEach(function (img) {
+      img.onload = img.onerror = null;
+      img.classList.remove('is-on');
+      img.removeAttribute('src');
+    });
+    if (coverUrl) { URL.revokeObjectURL(coverUrl); coverUrl = null; }
+  }
+
+  // What the cover shows when nothing else is playing.
+  function baseState() {
+    if (!panel || panel.hidden) return 'portrait';
+    return busy ? 'think' : 'ask-me';
+  }
+
+  function setCover(name) {
+    if (name === coverState && ANIMS[name] && ANIMS[name].loop) return;   // already looping
+    var token = ++coverToken;
+    clearTimeout(coverTimer);
+    coverTimer = null;
+    coverState = name;
+    if (name === 'portrait' || !ANIMS[name] || reducedMotion.matches || !window.URL || !URL.createObjectURL) {
+      hideAnim();
+      return;
+    }
+    var spec = ANIMS[name];
+    var finish = function () { if (token === coverToken) setCover(baseState()); };
+    loadAnim(name).then(function (blob) {
+      if (token !== coverToken) return;
+      var url = URL.createObjectURL(blob), old = coverUrl, started = false;
+      coverUrl = url;
+      covers.forEach(function (img) {
+        img.onload = function () {
+          if (token !== coverToken) return;
+          img.classList.add('is-on');
+          if (!started) {
+            started = true;
+            if (old) URL.revokeObjectURL(old);
+            if (!spec.loop) coverTimer = setTimeout(finish, spec.ms);
+          }
+        };
+        img.onerror = function () {
+          if (token !== coverToken) return;
+          hideAnim();                       // the static portrait stays visible
+          if (!spec.loop) coverTimer = setTimeout(finish, spec.ms);
+        };
+        img.src = url;
+      });
+    }, function () {
+      if (token !== coverToken) return;
+      hideAnim();                           // keep the portrait for this state's time, then move on
+      if (!spec.loop) coverTimer = setTimeout(finish, spec.ms);
+    });
+  }
+
+  function preloadAnims() {
+    ['think', 'after-answering', 'not-found', 'sad'].forEach(function (name) {
+      loadAnim(name).catch(function () {});
+    });
+  }
+
+  // Explicit reactions; ignored while a search is pending so the thinking animation keeps running.
+  function react(name) {
+    if (!launcher || REACTIONS.indexOf(name) === -1 || busy) return false;
+    setCover(name);
+    return true;
+  }
+
+  function build() {
+    root = el('div', 't801');
+    root.setAttribute('dir', 'ltr');
+
+    launcher = el('button', 't801-launcher');
+    launcher.type = 'button';
+    launcher.setAttribute('aria-expanded', 'false');
+    launcher.setAttribute('aria-controls', 't801-panel');
+    var img = el('img');
+    img.src = AVATAR;
+    img.alt = '';
+    img.className = 't801-cover-static';
+    launcher.appendChild(img);
+    addCover(launcher);
+
+    panel = el('section', 't801-panel');
+    panel.id = 't801-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'T801');
+    panel.hidden = true;
+
+    var head = el('header', 't801-head');
+    var headImg = el('span', 't801-head-avatar');
+    var headStatic = el('img', 't801-cover-static');
+    headStatic.src = AVATAR;
+    headStatic.alt = '';
+    headImg.appendChild(headStatic);
+    addCover(headImg);
+    var headText = el('div', 't801-head-text');
+    headText.appendChild(el('strong', 't801-title', 'T801'));
+    titleSub = el('span', 't801-sub');
+    headText.appendChild(titleSub);
+    closeBtn = el('button', 't801-close', '×');
+    closeBtn.type = 'button';
+    head.appendChild(headImg);
+    head.appendChild(headText);
+    head.appendChild(closeBtn);
+
+    log = el('div', 't801-log');
+    log.setAttribute('role', 'log');
+    log.setAttribute('aria-live', 'polite');
+
+    form = el('form', 't801-form');
+    input = el('input', 't801-input');
+    input.type = 'text';
+    input.autocomplete = 'off';
+    input.maxLength = 500;
+    input.setAttribute('enterkeyhint', 'send');
+    sendBtn = el('button', 't801-send');
+    sendBtn.type = 'submit';
+    form.appendChild(input);
+    form.appendChild(sendBtn);
+
+    panel.appendChild(head);
+    panel.appendChild(log);
+    panel.appendChild(form);
+    root.appendChild(panel);
+    root.appendChild(launcher);
+    document.body.appendChild(root);
+
+    launcher.addEventListener('click', function () { panel.hidden ? open() : close(); });
+    closeBtn.addEventListener('click', close);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !panel.hidden) close();
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      ask(input.value);
+    });
+    applyText();
+
+    var onMotion = function () { if (reducedMotion.matches) setCover('portrait'); else { coverState = ''; setCover(baseState()); } };
+    if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', onMotion);
+    else if (reducedMotion.addListener) reducedMotion.addListener(onMotion);
+  }
+
+  function applyText() {
+    launcher.setAttribute('aria-label', t('open'));
+    launcher.title = t('open');
+    closeBtn.setAttribute('aria-label', t('close'));
+    titleSub.textContent = t('subtitle');
+    input.placeholder = t('placeholder');
+    input.setAttribute('aria-label', t('placeholder'));
+    sendBtn.textContent = t('send');
+  }
+
+  function open() {
+    applyText();
+    panel.hidden = false;
+    root.classList.add('t801--open');
+    launcher.setAttribute('aria-expanded', 'true');
+    if (!greeted) {
+      greeted = true;
+      botText(t('greeting'));
+    }
+    setCover(baseState());          // ready (ask-me), or thinking again if a search is still pending
+    if (!reducedMotion.matches) preloadAnims();
+    setTimeout(function () { input.focus(); }, 50);
+  }
+
+  function close() {
+    panel.hidden = true;
+    root.classList.remove('t801--open');
+    launcher.setAttribute('aria-expanded', 'false');
+    setCover('portrait');           // also clears any reaction timer
+    launcher.focus();
+  }
+
+  function scrollDown() { log.scrollTop = log.scrollHeight; }
+
+  function userText(text) {
+    var row = el('div', 't801-row t801-row--user');
+    row.appendChild(el('div', 't801-bubble', text));
+    log.appendChild(row);
+    scrollDown();
+  }
+
+  function botRow() {
+    var row = el('div', 't801-row t801-row--bot');
+    var img = el('img', 't801-avatar');
+    img.src = AVATAR;
+    img.alt = '';
+    var body = el('div', 't801-bot-body');
+    row.appendChild(img);
+    row.appendChild(body);
+    log.appendChild(row);
+    return body;
+  }
+
+  function botText(text) {
+    var body = botRow();
+    var bubble = el('div', 't801-bubble', text);
+    body.appendChild(bubble);
+    scrollDown();
+    return bubble;
+  }
+
+  var SKIP_WORDS = ('the and are was were what when where which who whom why how does did have has with from that this ' +
+    'about tell know his him her she you your farhad shadmand que qual quais como onde quando sobre dele dela ele ela seu sua para com').split(' ');
+
+  function questionTerms(question) {
+    var seen = {};
+    return (question.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}+#]*/gu) || []).filter(function (w) {
+      if (w.length < 3 || SKIP_WORDS.indexOf(w) !== -1 || seen[w]) return false;
+      seen[w] = true;
+      return true;
+    });
+  }
+
+  // Put text into node, wrapping the question's words in <mark>.
+  function fillHighlighted(node, text, terms) {
+    node.textContent = '';
+    if (!terms.length) { node.textContent = text; return; }
+    var escaped = terms.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+    var re = new RegExp('(?<![\\p{L}\\p{N}])(' + escaped.join('|') + ')', 'giu');
+    var last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) node.appendChild(document.createTextNode(text.slice(last, m.index)));
+      node.appendChild(el('mark', null, m[0]));
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) node.appendChild(document.createTextNode(text.slice(last)));
+  }
+
+  // Where the shortened view starts: near the first matching word when it is far down the passage.
+  function excerptStart(text, terms) {
+    var lower = text.toLowerCase(), first = -1;
+    terms.forEach(function (w) {
+      var i = lower.indexOf(w);
+      if (i !== -1 && (first === -1 || i < first)) first = i;
+    });
+    if (first < 260) return 0;
+    var lineStart = text.lastIndexOf('\n', first) + 1;
+    if (first - lineStart <= 160) return lineStart;
+    var space = text.indexOf(' ', first - 120);
+    return space !== -1 && space < first ? space + 1 : first;
+  }
+
+  function sourceCard(src, question) {
+    var card = el('article', 't801-card');
+    var meta = el('div', 't801-card-meta', src.collection === 'blog' ? t('blog') : t('profile'));
+    var title = el('a', 't801-card-title', src.title);
+    title.href = src.path || src.url;
+    var full = src.text || '';
+    var terms = questionTerms(question || '');
+    var text = el('p', 't801-card-text');
+    fillHighlighted(text, full, terms);
+    card.appendChild(meta);
+    card.appendChild(title);
+    card.appendChild(text);
+
+    var actions = el('div', 't801-card-actions');
+    if (full.length > 420) {
+      var start = excerptStart(full, terms);
+      var showShort = function () {
+        fillHighlighted(text, (start ? '… ' : '') + full.slice(start), terms);
+        text.classList.add('is-clamped');
+      };
+      showShort();
+      var toggle = el('button', 't801-more', t('more'));
+      toggle.type = 'button';
+      toggle.addEventListener('click', function () {
+        if (text.classList.contains('is-clamped')) {
+          fillHighlighted(text, full, terms);
+          text.classList.remove('is-clamped');
+          toggle.textContent = t('less');
+        } else {
+          showShort();
+          toggle.textContent = t('more');
+        }
+      });
+      actions.appendChild(toggle);
+    }
+    var link = el('a', 't801-open', t('openPage') + ' →');
+    link.href = src.path || src.url;
+    actions.appendChild(link);
+    card.appendChild(actions);
+    return card;
+  }
+
+  // Returns the cover state for the reply: after-answering, not-found or sad.
+  function showAnswer(data, question) {
+    if (data && data.error) {
+      botText(t('error'));
+      return 'sad';
+    }
+    if (!data || !data.found || !data.sources || !data.sources.length) {
+      botText(t('none'));
+      return 'not-found';
+    }
+    var body = botRow();
+    // With USE_LLM=true the backend also returns a written answer; show it above the sources.
+    body.appendChild(el('div', 't801-bubble', data.answer || t('found')));
+    if (data.answer) body.appendChild(el('div', 't801-sources-label', t('sources')));
+    data.sources.forEach(function (src) { body.appendChild(sourceCard(src, question)); });
+    log.scrollTop = Math.max(0, body.parentNode.offsetTop - 8);   // show the start of the answer
+    return 'after-answering';
+  }
+
+  function removeRow(node) {
+    var row = node.closest('.t801-row');
+    if (row && row.parentNode) row.parentNode.removeChild(row);
+  }
+
+  function ask(question) {
+    question = (question || '').trim();
+    if (!question || busy) return;
+    busy = true;
+    setCover(panel.hidden ? 'portrait' : 'think');   // a new search clears any reaction
+    sendBtn.disabled = true;
+    input.value = '';
+    userText(question);
+    var status = botText(t('searching'));
+    status.classList.add('t801-status');
+    var slow = setTimeout(function () { status.textContent = t('waking'); }, 5000);
+    var controller = window.AbortController ? new AbortController() : null;
+    var timeout = setTimeout(function () { if (controller) controller.abort(); }, 120000);
+
+    fetch(API_BASE + '/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: question, top_k: topK(), model: savedModel() }),
+      signal: controller ? controller.signal : undefined
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) { removeRow(status); return showAnswer(data, question); })
+      .catch(function () { removeRow(status); botText(t('error')); return 'sad'; })
+      .then(function (mood) {
+        clearTimeout(slow);
+        clearTimeout(timeout);
+        busy = false;
+        sendBtn.disabled = false;
+        setCover(mood);              // plays once, then back to ready (open) or the portrait (closed)
+        if (!panel.hidden) input.focus();
+      });
+  }
+
+  // The AI Twin page has the full T-801 chat, so the floating button is not needed there.
+  window.T801 = { react: react };
+  document.addEventListener('t801:react', function (e) {
+    var d = e.detail;
+    react(typeof d === 'string' ? d : d && d.reaction);
+  });
+
+  function start() {
+    if (document.body.classList.contains('twin-page')) return;
+    build();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();

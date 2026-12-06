@@ -1,0 +1,219 @@
+/* T801 chat widget (see t801.js). Self-contained: every rule is scoped to .t801 so it
+   looks the same on the main pages and on the blog's own post pages. */
+.t801 {
+  --t8-bg: #141416;
+  --t8-panel: #0b0b0c;
+  --t8-fg: #f5f5f5;
+  --t8-muted: #b3b3b3;
+  --t8-line: rgba(255, 255, 255, 0.15);
+  --t8-chip: rgba(255, 255, 255, 0.07);
+  --t8-accent: #e63946;
+  position: fixed;
+  z-index: 2147483000;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  color: var(--t8-fg);
+  text-align: left;
+  letter-spacing: normal;
+}
+:root[data-theme="light"] .t801 {
+  --t8-bg: #ffffff;
+  --t8-panel: #f7f7f8;
+  --t8-fg: #16181d;
+  --t8-muted: #5b5f6a;
+  --t8-line: rgba(0, 0, 0, 0.12);
+  --t8-chip: rgba(0, 0, 0, 0.05);
+}
+.t801 *, .t801 *::before, .t801 *::after { box-sizing: border-box; }
+
+/* Floating button */
+.t801-launcher {
+  position: relative;
+  display: block;
+  width: 60px;
+  height: 60px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 2px solid var(--t8-accent);
+  border-radius: 50%;
+  background: var(--t8-bg);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.t801-launcher:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4); }
+.t801-launcher:focus-visible, .t801 button:focus-visible, .t801 a:focus-visible {
+  outline: 2px solid var(--t8-accent);
+  outline-offset: 3px;
+}
+.t801-launcher img, .t801-head-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Animated cover: the WebP for the current state sits over the static portrait and only
+   becomes visible once it has loaded, so a failed load leaves the portrait in place. */
+.t801 .t801-cover-anim {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.t801 .t801-cover-anim.is-on { opacity: 1; }
+
+/* Popup */
+.t801-panel {
+  position: absolute;
+  right: 0;
+  bottom: 74px;
+  width: min(380px, calc(100vw - 32px));
+  height: min(560px, calc(100vh - 110px));
+  display: flex;
+  flex-direction: column;
+  background: var(--t8-panel);
+  border: 1px solid var(--t8-line);
+  border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  animation: t801-in 0.18s ease;
+}
+.t801-panel[hidden] { display: none; }
+@keyframes t801-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.t801-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+  background: var(--t8-bg);
+  border-bottom: 1px solid var(--t8-line);
+}
+.t801-head-avatar {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid var(--t8-accent);
+}
+.t801-head-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.t801-title { font-size: 16px; font-weight: 700; letter-spacing: 0.04em; }
+.t801-sub { font-size: 12px; color: var(--t8-muted); }
+.t801-close {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--t8-muted);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.t801-close:hover { background: var(--t8-chip); color: var(--t8-fg); }
+
+.t801-log {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.t801-row { display: flex; gap: 8px; align-items: flex-start; }
+.t801-row--user { justify-content: flex-end; }
+.t801-avatar { flex: none; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; margin-top: 2px; }
+.t801-bot-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; max-width: calc(100% - 36px); }
+.t801-bubble {
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.t801-row--bot .t801-bubble {
+  max-width: 100%;
+  align-self: flex-start;
+  background: var(--t8-bg);
+  border: 1px solid var(--t8-line);
+  border-bottom-left-radius: 4px;
+}
+.t801-row--user .t801-bubble { background: var(--t8-accent); color: #fff; border-bottom-right-radius: 4px; }
+.t801-status { color: var(--t8-muted); font-style: italic; }
+
+.t801-sources-label { margin: 2px 0 -2px 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--t8-muted); }
+
+/* A retrieved passage */
+.t801-card {
+  padding: 10px 12px;
+  background: var(--t8-bg);
+  border: 1px solid var(--t8-line);
+  border-left: 3px solid var(--t8-accent);
+  border-radius: 10px;
+}
+.t801-card-meta { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--t8-muted); }
+.t801 .t801-card-title { display: block; margin: 2px 0 6px; font-weight: 700; font-size: 14px; color: var(--t8-fg); text-decoration: none; }
+.t801 .t801-card-title:hover { color: var(--t8-accent); text-decoration: underline; }
+.t801-card-text { margin: 0; font-size: 13px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; color: var(--t8-fg); }
+.t801-card-text mark { background: rgba(230, 57, 70, 0.28); color: inherit; border-radius: 3px; padding: 0 1px; }
+.t801-card-text.is-clamped { display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+.t801-card-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.t801-more { padding: 0; border: 0; background: none; color: var(--t8-muted); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; }
+.t801 .t801-open { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--t8-accent); text-decoration: none; }
+.t801 .t801-open:hover { text-decoration: underline; }
+
+/* Input */
+.t801-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--t8-line); background: var(--t8-bg); }
+.t801-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--t8-line);
+  border-radius: 999px;
+  background: var(--t8-panel);
+  color: var(--t8-fg);
+  font: inherit;
+  font-size: 16px; /* 16px stops iOS from zooming in */
+}
+.t801-input:focus { outline: none; border-color: var(--t8-accent); }
+.t801-send {
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--t8-accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.t801-send:hover { filter: brightness(1.1); }
+.t801-send:disabled { opacity: 0.6; cursor: wait; }
+
+/* Phones: the chat fills most of the screen and the button hides while it is open. */
+@media (max-width: 520px) {
+  .t801 { right: 12px; bottom: 12px; }
+  .t801-launcher { width: 54px; height: 54px; }
+  .t801-panel {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: auto;
+    height: min(82vh, calc(100dvh - 16px));
+  }
+  .t801--open .t801-launcher { display: none; }
+}
+
+/* On blog lesson pages in right-to-left languages, the side menu's "Contents" button
+   sits bottom-right too: lift it above T801's button. */
+html[dir="rtl"] .sm-toggle { bottom: 88px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .t801-panel { animation: none; }
+  .t801-launcher { transition: none; }
+  .t801 .t801-cover-anim { display: none; }
+}
+@media print { .t801 { display: none !important; } }

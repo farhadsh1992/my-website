@@ -1,0 +1,60 @@
+"""Text embeddings with a small local multilingual model (fastembed, ONNX on CPU).
+
+The model's input is short (128 word pieces), so each chunk is stored as several
+vectors, one per ~450-character window; a chunk's similarity to a question is its
+best window's. Vectors are unit length, so cosine similarity = dot product."""
+
+from functools import lru_cache
+
+import numpy as np
+
+from . import config
+
+WINDOW = 450
+STEP = 400
+
+
+@lru_cache(maxsize=1)
+def _model():
+    from fastembed import TextEmbedding  # imported lazily: only needed when semantic search is on
+
+    config.MODEL_CACHE.mkdir(parents=True, exist_ok=True)
+    return TextEmbedding(config.EMBED_MODEL, cache_dir=str(config.MODEL_CACHE))
+
+
+def _normalize(v: np.ndarray) -> np.ndarray:
+    norm = np.linalg.norm(v, axis=-1, keepdims=True)
+    return (v / np.maximum(norm, 1e-12)).astype(np.float32)
+
+
+def _windows(text: str) -> list[str]:
+    if len(text) <= WINDOW:
+        return [text]
+    out, start = [], 0
+    while start < len(text):
+        out.append(text[start:start + WINDOW])
+        if start + WINDOW >= len(text):
+            break
+        start += STEP
+    return out
+
+
+def embed_query(text: str) -> np.ndarray:
+    return _normalize(next(iter(_model().embed([text]))))
+
+
+def embed_windows(texts: list[str], batch_size: int = 64):
+    """Embed every ~450-character window of every text. Returns (vectors, owner index per vector)."""
+    pieces, owner = [], []
+    for i, text in enumerate(texts):
+        for w in _windows(text):
+            pieces.append(w)
+            owner.append(i)
+    vectors = np.array(list(_model().embed(pieces, batch_size=batch_size)), dtype=np.float32)
+    return _normalize(vectors), owner
+
+
+if __name__ == "__main__":
+    # Download the model ahead of time (e.g. in the Render build step):  python -m rag.embed
+    _model()
+    print(f"{config.EMBED_MODEL} ready in {config.MODEL_CACHE}")

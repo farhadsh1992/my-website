@@ -6,3 +6,6 @@ pypdf
 fastapi
 uvicorn
 spaces
+fastembed
+sqlite-vec
+numpy
