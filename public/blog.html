@@ -49,18 +49,20 @@
   </header>
 
   <div class="cover-photo cover-photo--lg">
-    <img
-      class="cover-img cover-img--dark"
-      src="assets/images/blog-cover.jpg"
-      alt=""
-      onerror="this.style.display='none'"
-    >
-    <img
-      class="cover-img cover-img--light"
-      src="assets/images/blog-cover-light.jpg"
-      alt=""
-      onerror="this.style.display='none'"
-    >
+    <video
+      class="cover-img cover-video"
+      src="assets/images/blog-cover-flags.mp4"
+      poster="assets/images/blog-cover-flags.jpg"
+      autoplay muted loop playsinline
+      aria-label="Rows of world flags scrolling past, with the flags of Iran and Portugal side by side in the middle"
+    ></video>
+    <script>
+      /* Respect "reduce motion": show the still poster instead of the animation. */
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var v = document.currentScript.previousElementSibling;
+        v.removeAttribute('autoplay'); v.pause();
+      }
+    </script>
   </div>
 
   <main class="cv">

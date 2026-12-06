@@ -255,6 +255,15 @@ body {
   display: none;
 }
 
+/* Blog banner: looping silent video of world flags (one file for both themes).
+   Fills the cover box so it never leaves a strip of gradient on phones. */
+.cover-video {
+  height: 100%;
+  min-height: 140px;
+  object-fit: cover;
+  background: #141a24;
+}
+
 :root[data-theme="light"] .cover-img--dark {
   display: none;
 }
