@@ -172,6 +172,14 @@ pages sends it too. An answer takes
 roughly 10-40 s on the free CPU. Free Spaces sleep after 48 hours without visits; the first
 question after that waits for the Space to start (T801 shows the passages if it takes too long).
 
+> **Status (December 2026):** Hugging Face now requires PRO for Gradio Spaces on CPU basic, and free
+> accounts get ZeroGPU only. The app is deployed on the existing Space **`farhadsh1992/website`**
+> (`https://farhadsh1992-website.hf.space`, ZeroGPU). `app.py` handles ZeroGPU: Gradio SSR is off
+> (its Node server took port 7860), there is a placeholder `@spaces.GPU` function, and llama.cpp
+> threads follow the real CPU limit. ZeroGPU gives the CPU the lowest priority (`cpu.weight` 1), so
+> `/embed` is fast (~0.4 s) but `/generate` takes ~100 s. Use it via `EMBED_URL` (with
+> `T801_SECRET`), not `LLM_URL`, until the Space runs on CPU basic (PRO).
+
 **Set up the Space (once)**
 
 1. `hf auth login` (a Hugging Face account and a write token from https://huggingface.co/settings/tokens).

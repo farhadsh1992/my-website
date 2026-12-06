@@ -22,6 +22,18 @@ import re
 import threading
 import time
 
+# Free accounts can only run Gradio Spaces on ZeroGPU hardware, which stops any app that declares
+# no @spaces.GPU function. The models run on the CPU (llama.cpp); this placeholder is never called.
+if os.getenv("SPACES_ZERO_GPU"):
+    import spaces
+
+    @spaces.GPU(duration=1)
+    def _zero_gpu_placeholder():
+        return None
+
+# Gradio 6 starts a Node server-side-rendering process on port 7860 by default in Spaces, which
+# collides with our own uvicorn server. The demo page does not need SSR.
+os.environ.setdefault("GRADIO_SSR_MODE", "false")
 import gradio as gr
 import uvicorn
 from fastapi import FastAPI, Header, HTTPException
@@ -59,7 +71,20 @@ MODELS = {
 }
 DEFAULT_MODEL = "qwen3-1.7b"
 SECRET = os.getenv("T801_SECRET", "")
-THREADS = int(os.getenv("THREADS", str(os.cpu_count() or 2)))
+def _cpu_threads() -> int:
+    """CPUs this container may really use: os.cpu_count() reports the whole host (192 on ZeroGPU),
+    and running llama.cpp with that many threads on a few allowed cores makes it crawl."""
+    n = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 2)
+    try:
+        quota, period = open("/sys/fs/cgroup/cpu.max").read().split()[:2]
+        if quota != "max":
+            n = min(n, max(1, int(int(quota) / int(period))))
+    except (OSError, ValueError):
+        pass
+    return max(1, min(n, 8))
+
+
+THREADS = int(os.getenv("THREADS") or _cpu_threads())
 MAX_CHUNK_CHARS = 1300   # per passage sent to the model
 MAX_CHUNKS = 3
 
@@ -135,6 +160,9 @@ def clean(text: str) -> str:
     return "\n".join(lines).strip()
 
 
+LAST_USAGE: dict = {}   # token counts of the last answer, reported by /generate
+
+
 def write_answer(question: str, chunks: list[dict], model: str = DEFAULT_MODEL, max_tokens: int = 260) -> str:
     spec = MODELS[model]
     llm = get_llm(model)
@@ -149,6 +177,7 @@ def write_answer(question: str, chunks: list[dict], model: str = DEFAULT_MODEL, 
             repeat_penalty=spec["repeat_penalty"],
             stop=spec["stop"],
         )
+    LAST_USAGE.clear(); LAST_USAGE.update(out.get("usage") or {})
     return clean(out["choices"][0]["message"]["content"] or "")
 
 
@@ -185,11 +214,19 @@ class GenerateRequest(BaseModel):
 app = FastAPI(title="T801 answer writer")
 
 
+def _read(path: str) -> str | None:
+    try:
+        return open(path).read().strip()
+    except OSError:
+        return None
+
+
 @app.get("/health")
 def health():
     return {"models": {name: {"label": spec["label"], "file": spec["file"], "loaded": name in _models,
                               "error": _errors.get(name)} for name, spec in MODELS.items()},
-            "default": DEFAULT_MODEL, "threads": THREADS, "embedder_loaded": _embedder is not None}
+            "default": DEFAULT_MODEL, "threads": THREADS, "cpu_count": os.cpu_count(),
+            "affinity": len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None, "embedder_loaded": _embedder is not None, "cpu_max": _read("/sys/fs/cgroup/cpu.max"), "cpu_weight": _read("/sys/fs/cgroup/cpu.weight")}
 
 
 @app.post("/embed")
@@ -213,7 +250,7 @@ def generate(req: GenerateRequest, x_t801_secret: str | None = Header(default=No
     start = time.time()
     answer = write_answer(req.question[:500], [c.model_dump() for c in req.chunks], model,
                           max(32, min(req.max_tokens, 600)))
-    return {"answer": answer, "seconds": round(time.time() - start, 2), "model": model}
+    return {"answer": answer, "seconds": round(time.time() - start, 2), "model": model, "usage": dict(LAST_USAGE)}
 
 
 # Small test page at "/" (paste a passage, ask a question).
@@ -231,7 +268,7 @@ demo = gr.Interface(
     description="Qwen3 1.7B and BitNet b1.58 2B on CPU. Used by farhadshad.com's T801 chat via POST /generate.",
     flagging_mode="never",
 )
-app = gr.mount_gradio_app(app, demo, path="/")
+app = gr.mount_gradio_app(app, demo, path="/", ssr_mode=False)
 
 
 def _preload():
@@ -250,4 +287,5 @@ def _preload():
 threading.Thread(target=_preload, daemon=True).start()
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "7860")))
+    port = int(os.getenv("GRADIO_SERVER_PORT") or os.getenv("PORT") or "7860")
+    uvicorn.run(app, host=os.getenv("GRADIO_SERVER_NAME", "0.0.0.0"), port=port)

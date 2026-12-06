@@ -1,6 +1,6 @@
 # Prebuilt CPU wheels for llama-cpp-python (no 10-minute compile on the Space).
 --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
-llama-cpp-python==0.3.19
+llama-cpp-python==0.3.38   # manylinux (glibc) wheel; 0.3.19 linux wheel is musl-only
 huggingface_hub
 fastapi
 uvicorn
