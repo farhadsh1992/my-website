@@ -3,12 +3,13 @@
    CV, projects and blog (hybrid keyword + semantic search) and has the chosen small LLM
    (Qwen3 1.7B or BitNet 2B, on a free Hugging Face CPU Space) write the answer from the
    passages it found. The model and top_k chosen here are saved in localStorage
-   ("t801-model", "t801-top-k") and also used by the T801 button on every other page. */
+   ("t801-model", "t801-top-k", "t801-temperature") and also used by the T801 button on every other page. */
 (function () {
   var LANGS = ['en', 'pt', 'nl', 'de', 'fr', 'it', 'es'];
   var MODELS = ['qwen3-1.7b', 'bitnet-2b'];
   var MODEL_KEY = 't801-model';
   var TOPK_KEY = 't801-top-k';
+  var TEMP_KEY = 't801-temperature';
 
   var API_BASE = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
     ? 'http://127.0.0.1:8799'
@@ -70,6 +71,12 @@
   function topK() {
     var n = parseInt(localStorage.getItem(TOPK_KEY), 10);
     return n >= 1 && n <= 10 ? n : 1;
+  }
+
+  // Sampling temperature for the written answer (0-1.5, default 0.2).
+  function temperature() {
+    var v = parseFloat(localStorage.getItem(TEMP_KEY));
+    return v >= 0 && v <= 1.5 ? Math.round(v * 10) / 10 : 0.2;
   }
 
   function addMessage(log, text, who) {
@@ -200,7 +207,7 @@
         if (!els()) return;
         list.textContent = '';
         this.badge('RETRIEVAL', '');
-        make({ label: 'Question received', detail: '“' + question + '” · top_k ' + k + ' · ' + modelLabel });
+        make({ label: 'Question received', detail: '“' + question + '” · top_k ' + k + ' · ' + modelLabel + ' · temperature ' + temperature() });
       },
       badge: function (text, cls) {
         if (!els() || !badgeEl) return;
@@ -316,7 +323,7 @@
             label: 'Generate answer · ' + modelLabel,
             detail: 'Sending ' + Math.min(results.length, 3) + ' passage(s) to the model on Hugging Face (free CPU)…'
           });
-          return post('/answer', { query: text, ids: results.map(function (r) { return r.id; }), top_k: k, model: model }, signal)
+          return post('/answer', { query: text, ids: results.map(function (r) { return r.id; }), top_k: k, model: model, temperature: temperature() }, signal)
             .then(function (ans) {
               var written = ans.mode === 'llm' && ans.answer;
               gen.finish(written
@@ -379,6 +386,16 @@
     slider.addEventListener('input', function () {
       value.textContent = slider.value;
       localStorage.setItem(TOPK_KEY, slider.value);
+    });
+
+    var temp = document.getElementById('t801-temp');
+    var tempValue = document.getElementById('t801-temp-value');
+    if (!temp) return;
+    temp.value = temperature();
+    tempValue.textContent = Number(temp.value).toFixed(1);
+    temp.addEventListener('input', function () {
+      tempValue.textContent = Number(temp.value).toFixed(1);
+      localStorage.setItem(TEMP_KEY, temp.value);
     });
   });
 })();

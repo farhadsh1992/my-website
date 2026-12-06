@@ -76,3 +76,6 @@ LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "75"))  # seconds (free CPU: ~10-40
 LLM_CONTEXT_CHUNKS = 3                               # passages given to the LLM (at least top_k)
 LLM_MODELS = ("qwen3-1.7b", "bitnet-2b")             # models served by llm_space/app.py
 LLM_DEFAULT_MODEL = os.getenv("LLM_DEFAULT_MODEL", "qwen3-1.7b")
+# Sampling temperature for written answers; the AI Twin page has a slider (0 to LLM_MAX_TEMPERATURE).
+LLM_DEFAULT_TEMPERATURE = float(os.getenv("LLM_DEFAULT_TEMPERATURE", "0.2"))
+LLM_MAX_TEMPERATURE = 1.5

@@ -21,14 +21,15 @@ from . import config
 log = logging.getLogger("rag")
 
 
-def generate(question: str, chunks: list[dict], model: str = config.LLM_DEFAULT_MODEL) -> str:
+def generate(question: str, chunks: list[dict], model: str = config.LLM_DEFAULT_MODEL,
+             temperature: float = config.LLM_DEFAULT_TEMPERATURE) -> str:
     """LLM step: turn the retrieved chunks into a written answer (raises on failure)."""
     if not config.LLM_URL:
         raise RuntimeError("USE_LLM is on but LLM_URL is not set.")
     headers = {"X-T801-Secret": config.LLM_SECRET} if config.LLM_SECRET else {}
     res = requests.post(
         config.LLM_URL.rstrip("/") + "/generate",
-        json={"question": question, "model": model,
+        json={"question": question, "model": model, "temperature": temperature,
               "chunks": [{"title": c["title"], "text": c["text"]} for c in chunks]},
         headers=headers,
         timeout=config.LLM_TIMEOUT,
@@ -41,18 +42,20 @@ def generate(question: str, chunks: list[dict], model: str = config.LLM_DEFAULT_
 
 
 def answer(question: str, chunks: list[dict], top_k: int = config.DEFAULT_TOP_K,
-           use_llm: bool | None = None, model: str | None = None) -> dict:
+           use_llm: bool | None = None, model: str | None = None, temperature: float | None = None) -> dict:
     """chunks: best first. The LLM may read more chunks than the top_k shown as sources.
     use_llm=None follows USE_LLM; model is one of config.LLM_MODELS (default LLM_DEFAULT_MODEL)."""
     sources = chunks[:max(1, top_k)]
     if not chunks:
         return {"found": False, "mode": "retrieval", "answer": None, "sources": []}
     model = model if model in config.LLM_MODELS else config.LLM_DEFAULT_MODEL
+    temperature = config.LLM_DEFAULT_TEMPERATURE if temperature is None else \
+        round(max(0.0, min(float(temperature), config.LLM_MAX_TEMPERATURE)), 2)
     if config.USE_LLM if use_llm is None else use_llm:
         try:
             start = time.time()
-            text = generate(question, chunks, model)
-            return {"found": True, "mode": "llm", "model": model, "answer": text,
+            text = generate(question, chunks, model, temperature)
+            return {"found": True, "mode": "llm", "model": model, "temperature": temperature, "answer": text,
                     "seconds": round(time.time() - start, 1), "sources": sources}
         except Exception as err:  # Space asleep / down / timeout: show the passages instead
             log.warning("LLM answer failed, falling back to retrieval: %s", err)

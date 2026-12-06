@@ -59,9 +59,16 @@
         </select>
       </h1>
       <div class="t801-settings">
-        <label for="t801-topk" data-en="T801 site search: passages per answer (top_k)" data-pt="Pesquisa do T801: excertos por resposta (top_k)" data-nl="T801-zoekfunctie: passages per antwoord (top_k)" data-de="T801-Suche: Textstellen pro Antwort (top_k)" data-fr="Recherche T801 : passages par réponse (top_k)" data-it="Ricerca T801: passaggi per risposta (top_k)" data-es="Búsqueda de T801: pasajes por respuesta (top_k)">T801 site search: passages per answer (top_k)</label>
-        <input type="range" id="t801-topk" min="1" max="10" step="1" value="1">
-        <output id="t801-topk-value" for="t801-topk">1</output>
+        <span class="t801-setting">
+          <label for="t801-topk" data-en="T801 site search: passages per answer (top_k)" data-pt="Pesquisa do T801: excertos por resposta (top_k)" data-nl="T801-zoekfunctie: passages per antwoord (top_k)" data-de="T801-Suche: Textstellen pro Antwort (top_k)" data-fr="Recherche T801 : passages par réponse (top_k)" data-it="Ricerca T801: passaggi per risposta (top_k)" data-es="Búsqueda de T801: pasajes por respuesta (top_k)">T801 site search: passages per answer (top_k)</label>
+          <input type="range" id="t801-topk" min="1" max="10" step="1" value="1">
+          <output id="t801-topk-value" for="t801-topk">1</output>
+        </span>
+        <span class="t801-setting">
+          <label for="t801-temp" data-en="Answer temperature (low = precise, high = creative)" data-pt="Temperatura da resposta (baixa = precisa, alta = criativa)" data-nl="Antwoordtemperatuur (laag = precies, hoog = creatief)" data-de="Antworttemperatur (niedrig = präzise, hoch = kreativ)" data-fr="Température de la réponse (basse = précise, haute = créative)" data-it="Temperatura della risposta (bassa = precisa, alta = creativa)" data-es="Temperatura de la respuesta (baja = precisa, alta = creativa)">Answer temperature (low = precise, high = creative)</label>
+          <input type="range" id="t801-temp" min="0" max="1.5" step="0.1" value="0.2">
+          <output id="t801-temp-value" for="t801-temp">0.2</output>
+        </span>
       </div>
     </header>
 

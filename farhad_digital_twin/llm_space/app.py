@@ -160,10 +160,13 @@ def clean(text: str) -> str:
     return "\n".join(lines).strip()
 
 
+DEFAULT_TEMPERATURE = 0.2
+MAX_TEMPERATURE = 1.5
 LAST_USAGE: dict = {}   # token counts of the last answer, reported by /generate
 
 
-def write_answer(question: str, chunks: list[dict], model: str = DEFAULT_MODEL, max_tokens: int = 260) -> str:
+def write_answer(question: str, chunks: list[dict], model: str = DEFAULT_MODEL, max_tokens: int = 260,
+                 temperature: float = DEFAULT_TEMPERATURE) -> str:
     spec = MODELS[model]
     llm = get_llm(model)
     with _run_lock:
@@ -171,7 +174,7 @@ def write_answer(question: str, chunks: list[dict], model: str = DEFAULT_MODEL, 
             messages=build_messages(question, chunks, spec["suffix"], spec["short_prompt"],
                                     spec["max_chunks"], spec["chunk_chars"]),
             max_tokens=min(max_tokens, spec["max_tokens"]),
-            temperature=0.2,
+            temperature=temperature,
             top_p=0.8,
             top_k=20,
             repeat_penalty=spec["repeat_penalty"],
@@ -209,6 +212,7 @@ class GenerateRequest(BaseModel):
     chunks: list[Chunk] = []
     model: str = DEFAULT_MODEL
     max_tokens: int = 260
+    temperature: float = DEFAULT_TEMPERATURE   # 0 = most predictable; clamped to 0..MAX_TEMPERATURE
 
 
 app = FastAPI(title="T801 answer writer")
@@ -249,8 +253,9 @@ def generate(req: GenerateRequest, x_t801_secret: str | None = Header(default=No
     model = req.model if req.model in MODELS else DEFAULT_MODEL
     start = time.time()
     answer = write_answer(req.question[:500], [c.model_dump() for c in req.chunks], model,
-                          max(32, min(req.max_tokens, 600)))
-    return {"answer": answer, "seconds": round(time.time() - start, 2), "model": model, "usage": dict(LAST_USAGE)}
+                          max(32, min(req.max_tokens, 600)), max(0.0, min(req.temperature, MAX_TEMPERATURE)))
+    return {"answer": answer, "seconds": round(time.time() - start, 2), "model": model, "usage": dict(LAST_USAGE),
+            "temperature": max(0.0, min(req.temperature, MAX_TEMPERATURE))}
 
 
 # Small test page at "/" (paste a passage, ask a question).

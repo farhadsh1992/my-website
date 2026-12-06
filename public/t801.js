@@ -19,6 +19,7 @@
   var API_BASE = LOCAL ? 'http://127.0.0.1:8799' : 'https://my-website-1pap.onrender.com';
   var AVATAR = '/assets/images/AI_agent.png';
   var TOPK_KEY = 't801-top-k';
+  var TEMP_KEY = 't801-temperature';
   var LANGS = ['en', 'pt', 'nl', 'de', 'fr', 'it', 'es'];
 
   // Cover animations. ms = length of one cycle (from the WebP frame timings); the files
@@ -97,6 +98,13 @@
     var n = 1;
     try { n = parseInt(localStorage.getItem(TOPK_KEY), 10); } catch (e) {}
     return n >= 1 && n <= 10 ? n : 1;
+  }
+
+  // Answer temperature, also set on the AI Twin page ("t801-temperature", default 0.2).
+  function savedTemperature() {
+    var v = NaN;
+    try { v = parseFloat(localStorage.getItem(TEMP_KEY)); } catch (e) {}
+    return v >= 0 && v <= 1.5 ? v : 0.2;
   }
 
   // Language model chosen on the AI Twin page (used when the backend writes answers with an LLM).
@@ -476,7 +484,7 @@
     fetch(API_BASE + '/ask', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: question, top_k: topK(), model: savedModel() }),
+      body: JSON.stringify({ query: question, top_k: topK(), model: savedModel(), temperature: savedTemperature() }),
       signal: controller ? controller.signal : undefined
     })
       .then(function (res) {

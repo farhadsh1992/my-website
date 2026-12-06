@@ -2069,6 +2069,15 @@ body {
   width: 160px;
   accent-color: var(--accent);
 }
+.t801-setting {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.t801-setting label { min-width: 0; max-width: 100%; text-align: center; }
+.t801-setting { max-width: 100%; }
 .t801-settings output {
   min-width: 2ch;
   font-weight: 700;

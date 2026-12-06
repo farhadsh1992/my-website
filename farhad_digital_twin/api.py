@@ -64,6 +64,7 @@ class SearchRequest(BaseModel):
     trace: bool = False               # /search only: include a step-by-step record of the search
     llm: Optional[bool] = None        # /ask only: write an answer with an LLM (None: follow USE_LLM)
     model: Optional[str] = None       # /ask only: "qwen3-1.7b" or "bitnet-2b"
+    temperature: Optional[float] = None  # /ask only: sampling temperature for the written answer (0-1.5)
 
 
 class AnswerRequest(BaseModel):
@@ -71,6 +72,7 @@ class AnswerRequest(BaseModel):
     ids: List[int]                    # chunk ids returned by /search (best first)
     top_k: int = rag_config.DEFAULT_TOP_K
     model: Optional[str] = None
+    temperature: Optional[float] = None
 
 
 class ChatRequest(BaseModel):
@@ -168,7 +170,7 @@ def ask_endpoint(req: SearchRequest):
         chunks = rag_search(req.query[:500], k, req.collection)
     except FileNotFoundError as err:
         return {"error": str(err), "found": False, "sources": []}
-    return rag_answer(req.query[:500], chunks, req.top_k, use_llm, req.model)
+    return rag_answer(req.query[:500], chunks, req.top_k, use_llm, req.model, req.temperature)
 
 
 @app.post("/answer")
@@ -179,4 +181,4 @@ def answer_endpoint(req: AnswerRequest):
         chunks = rag_chunks_by_id(req.ids)
     except FileNotFoundError as err:
         return {"error": str(err), "found": False, "sources": []}
-    return rag_answer(req.query[:500], chunks, req.top_k, True, req.model)
+    return rag_answer(req.query[:500], chunks, req.top_k, True, req.model, req.temperature)
