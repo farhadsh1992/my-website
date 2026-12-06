@@ -39,7 +39,23 @@ def _windows(text: str) -> list[str]:
     return out
 
 
+def _remote(texts: list[str]) -> np.ndarray:
+    """Embed on the Hugging Face Space (llm_space/app.py, POST /embed), same model as the index."""
+    import requests
+
+    headers = {"X-T801-Secret": config.LLM_SECRET} if config.LLM_SECRET else {}
+    res = requests.post(config.EMBED_URL + "/embed", json={"texts": texts}, headers=headers,
+                        timeout=config.EMBED_TIMEOUT)
+    res.raise_for_status()
+    vectors = np.array(res.json()["vectors"], dtype=np.float32)
+    if vectors.shape != (len(texts), config.EMBED_DIM):
+        raise ValueError(f"unexpected embedding shape {vectors.shape}")
+    return vectors
+
+
 def embed_query(text: str) -> np.ndarray:
+    if config.REMOTE_EMBED:
+        return _normalize(_remote([text])[0])
     return _normalize(next(iter(_model().embed([text]))))
 
 

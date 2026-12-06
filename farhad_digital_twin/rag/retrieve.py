@@ -30,6 +30,7 @@ como onde quando porque e ou se ao aos é foi são sobre me fale diga mostre seu
 """.split())
 
 _semantic_failed = False
+_remote_retry_at = 0.0
 
 
 def _connect() -> sqlite3.Connection:
@@ -102,8 +103,8 @@ def _all_vectors(db_mtime: float):
 
 def query_vector(conn, query: str):
     """Embedding of the question, or None if semantic search is off or unavailable."""
-    global _semantic_failed
-    if not config.SEMANTIC or _semantic_failed:
+    global _semantic_failed, _remote_retry_at
+    if not config.SEMANTIC or _semantic_failed or time.time() < _remote_retry_at:
         return None
     if conn.execute("SELECT 1 FROM chunk_vectors LIMIT 1").fetchone() is None:
         return None
@@ -111,8 +112,13 @@ def query_vector(conn, query: str):
         from .embed import embed_query
         return embed_query(query)
     except Exception as err:
-        _semantic_failed = True
-        log.warning("Semantic search disabled, embedding model failed to load: %s", err)
+        if config.REMOTE_EMBED:
+            # Space asleep or unreachable: keyword search for a minute, then try again.
+            _remote_retry_at = time.time() + 60
+            log.warning("Remote embedding failed, keyword search for 60 s: %s", err)
+        else:
+            _semantic_failed = True
+            log.warning("Semantic search disabled, embedding model failed to load: %s", err)
         return None
 
 
@@ -214,8 +220,11 @@ def _hybrid(conn, query: str, q, collection: str | None, top_k: int, trust_top_k
     coverage = _coverage(conn, query, keyword)
 
     def relevant(cid: int) -> bool:
-        if q is None:                       # keyword-only mode
-            return cid in keyword_rank
+        if q is None:                       # keyword-only mode: most of the question's words must match
+            if cid not in keyword_rank:
+                return False
+            cov = coverage.get(cid, 0)
+            return cov > 0.5 or (trust_top_keyword and keyword_rank[cid] == 1 and cov >= 0.5)
         sim = cosine.get(cid, -1.0)
         if trust_top_keyword and keyword_rank.get(cid) == 1:
             # e.g. "his email" -> the CV's contact block, whose embedding is a mix of many things
@@ -244,8 +253,9 @@ def _hybrid(conn, query: str, q, collection: str | None, top_k: int, trust_top_k
                                  "cosine": round(cosine[c], 3) if c in cosine else None, "kept": c in ranked}
                                 for i, c in enumerate(order[:5], 1)]})
         trace.append({"step": "gate", "label": "Relevance check", "ms": None,
-                      "detail": f"kept {len(ranked)} of {len(fused)} (cosine ≥ {config.MIN_COSINE}, "
-                                f"or keyword match with cosine ≥ {config.MIN_COSINE_KEYWORD})"})
+                      "detail": f"kept {len(ranked)} of {len(fused)} " + (
+                          f"(cosine ≥ {config.MIN_COSINE}, or keyword match with cosine ≥ {config.MIN_COSINE_KEYWORD})"
+                          if q is not None else "(keyword match with most of the question's words)")})
     if not ranked:
         return []
     rows = {r["id"]: r for r in conn.execute(
@@ -284,8 +294,9 @@ def search(query: str, top_k: int = config.DEFAULT_TOP_K, collection: str | None
         q = query_vector(conn, query)
         if trace is not None:
             trace.append({"step": "embed", "label": "Embed question", "ms": round((time.perf_counter() - t) * 1000, 1),
-                          "detail": f"{config.EMBED_MODEL.split('/')[-1]} · {config.EMBED_DIM} dims" if q is not None
-                          else "embeddings off, keyword search only"})
+                          "detail": (f"{config.EMBED_MODEL.split('/')[-1]} · {config.EMBED_DIM} dims"
+                                     + (" · on Hugging Face" if config.REMOTE_EMBED else "")) if q is not None
+                          else "embeddings unavailable, keyword search only"})
         if collection is None and ABOUT_HIM.search(query) and not BLOG_WORDS.search(query):
             if trace is not None:
                 trace.append({"step": "route", "label": "Route", "ms": None,

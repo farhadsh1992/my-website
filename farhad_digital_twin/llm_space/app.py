@@ -5,6 +5,9 @@ The website backend (farhad_digital_twin/api.py on Render) finds the relevant pa
 
     POST /generate   {"question": "...", "chunks": [{"title": "...", "text": "..."}], "model": "qwen3-1.7b"}
                      -> {"answer": "...", "seconds": 4.2, "model": "qwen3-1.7b"}
+    POST /embed      {"texts": ["..."]} -> {"vectors": [[384 floats], ...]}
+                     (question embeddings for the site search, so the small Render host does not
+                     have to load the ~800 MB multilingual embedding model itself)
     GET  /health     -> which models are loaded
     /                -> small test page (Gradio)
 
@@ -149,6 +152,24 @@ def write_answer(question: str, chunks: list[dict], model: str = DEFAULT_MODEL, 
     return clean(out["choices"][0]["message"]["content"] or "")
 
 
+EMBED_MODEL = os.getenv("EMBED_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+_embedder = None
+_embed_lock = threading.Lock()
+
+
+def get_embedder():
+    global _embedder
+    with _embed_lock:
+        if _embedder is None:
+            from fastembed import TextEmbedding   # same model and library as farhad_digital_twin/rag
+            _embedder = TextEmbedding(EMBED_MODEL)
+    return _embedder
+
+
+class EmbedRequest(BaseModel):
+    texts: list[str]
+
+
 class Chunk(BaseModel):
     title: str = ""
     text: str = ""
@@ -168,7 +189,18 @@ app = FastAPI(title="T801 answer writer")
 def health():
     return {"models": {name: {"label": spec["label"], "file": spec["file"], "loaded": name in _models,
                               "error": _errors.get(name)} for name, spec in MODELS.items()},
-            "default": DEFAULT_MODEL, "threads": THREADS}
+            "default": DEFAULT_MODEL, "threads": THREADS, "embedder_loaded": _embedder is not None}
+
+
+@app.post("/embed")
+def embed(req: EmbedRequest, x_t801_secret: str | None = Header(default=None)):
+    if SECRET and x_t801_secret != SECRET:
+        raise HTTPException(status_code=401, detail="Wrong or missing X-T801-Secret header.")
+    texts = [t[:2000] for t in req.texts[:16]]
+    if not texts:
+        raise HTTPException(status_code=400, detail="No texts.")
+    vectors = [v.tolist() for v in get_embedder().embed(texts)]
+    return {"vectors": vectors, "model": EMBED_MODEL}
 
 
 @app.post("/generate")
@@ -203,7 +235,11 @@ app = gr.mount_gradio_app(app, demo, path="/")
 
 
 def _preload():
-    # Download and load both models in the background so the first questions do not wait.
+    # Download and load the embedder and both models in the background so the first questions do not wait.
+    try:
+        get_embedder()
+    except Exception as err:
+        print(f"Could not load the embedding model: {err}")
     for name in MODELS:
         try:
             get_llm(name)

@@ -50,6 +50,12 @@ question ─▶ /ask (Render, farhad_digital_twin/api.py)
   question's words appear.
 - `rag/embed.py` — `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` via fastembed (ONNX, CPU),
   cached in `rag/.model_cache/` (gitignored). `python -m rag.embed` pre-downloads it.
+  **Memory:** the model needs ~800 MB RAM once loaded (250k-word vocabulary) — more than Render's free 512 MB,
+  where loading it crashed the server (502/503, "can't reach the server"). So `RAG_SEMANTIC=auto` (default) loads
+  it only on hosts with ≥ 1.5 GB (cgroup limit) or off Render. Otherwise questions are embedded by the Space
+  (`POST /embed`, `EMBED_URL`, defaults to `LLM_URL`, 8 s timeout, 60 s back-off on failure), or, with no Space,
+  search is keyword-only (a hit must contain more than half of the question's words). `/health` shows
+  `"embeddings": "local" | "space" | "off"`. API RSS: ~90 MB keyword/Space mode vs ~800 MB local.
 - `rag/answer.py` — `generate()` posts to `LLM_URL + /generate`; `answer()` builds the reply / fallback.
 - `rag/site_index.db` — the index, **committed** (Render serves it). ~7 MB.
 
@@ -63,6 +69,7 @@ cd farhad_digital_twin && .venv/bin/python -m rag.ingest      # ~30 s
 - A free Hugging Face Space (Gradio SDK, CPU basic: 2 vCPU, 16 GB). `app.py` runs FastAPI + a small Gradio
   test page on port 7860: `POST /generate {question, chunks, model}`, `GET /health`.
 - llama.cpp via `llama-cpp-python==0.3.19` (prebuilt CPU wheels, see `requirements.txt`).
+- `POST /embed {texts}` → 384-d vectors with the same fastembed model as the index (for the Render backend).
 - Models (both loaded at startup): `qwen3-1.7b` = `unsloth/Qwen3-1.7B-GGUF` Q4_K_M (default, `/no_think`);
   `bitnet-2b` = BitNet b1.58 2B4T, TQ2_0 GGUF `Synapticode/bitnet-b1.58-2B-4T-tq2_0-gguf` (`BITNET_REPO`/`BITNET_FILE`); experimental — weak, so it gets 1 passage of 800 chars, 110 tokens, repeat penalty 1.3 and hard stops.
   **Caveat:** the TQ2_0 conversion `Tractorman/bitnet-b1.58-2B-4T-TQ2_0-GGUF` produced gibberish with
@@ -77,7 +84,7 @@ cd farhad_digital_twin && .venv/bin/python -m rag.ingest      # ~30 s
 1. Space: `hf auth login` (user's write token), then create `<user>/t801-llm` and upload `llm_space/`
    (snippet in `farhad_digital_twin/README.md` §6). Not done yet as of 2026-12-06.
 2. Render env vars: `USE_LLM=true`, `LLM_URL=https://<user>-t801-llm.hf.space`, `T801_SECRET`.
-   Render Build Command: `pip install -r requirements.txt && python -m rag.embed`.
+   Render Build Command: `pip install -r requirements.txt` (the embedding model is not loaded on Render).
 3. Push the site to `main` (Cloudflare deploys `public/`).
 
 ## Local testing

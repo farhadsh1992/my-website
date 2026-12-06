@@ -84,7 +84,8 @@ def warm_up_search():
 
     def load():
         try:
-            if rag_config.SEMANTIC and rag_config.DB_PATH.exists():
+            # Only when the model runs here (not on a small host; see rag/config.py LOCAL_EMBED).
+            if rag_config.LOCAL_EMBED and rag_config.DB_PATH.exists():
                 from rag.embed import embed_query
                 embed_query("warm up")
         except Exception as err:  # retrieval falls back to keyword search
@@ -97,6 +98,7 @@ def warm_up_search():
 def health():
     return {"status": "ok", "groq_configured": bool(GROQ_API_KEY), "twin_name": TWIN_NAME,
             "rag_index": rag_config.DB_PATH.exists(), "use_llm": rag_config.USE_LLM,
+            "embeddings": "local" if rag_config.LOCAL_EMBED else "space" if rag_config.REMOTE_EMBED else "off",
             "llm_url_set": bool(rag_config.LLM_URL)}
 
 

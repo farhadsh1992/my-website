@@ -144,13 +144,15 @@ file and swaps it in, so it is safe to re-run at any time. Commit `rag/site_inde
 service serves the committed index. Run the API locally with
 `.venv/bin/python -m uvicorn api:app --port 8799`; on localhost the widget calls it automatically.
 
-**Render**: set the Build Command to `pip install -r requirements.txt && python -m rag.embed`, so the
-model (~220 MB) is downloaded at build time instead of on the first question. Set
-`RAG_SEMANTIC=false` to run keyword-only if the instance runs out of memory.
+**Render (free, 512 MB)**: the embedding model needs ~800 MB of RAM once loaded, so it is **not** loaded
+there (`RAG_SEMANTIC=auto`, the default, loads it only with ≥ 1.5 GB or off Render). Instead the question is
+embedded by the Hugging Face Space (`POST /embed`, same model; `EMBED_URL`, which defaults to `LLM_URL`).
+Until the Space is set up, or while it is asleep, search runs keyword-only. The Build Command stays
+`pip install -r requirements.txt` (no `python -m rag.embed` needed). `/health` reports `"embeddings"`.
 
 Settings live in `rag/config.py` (each can be overridden with an environment variable):
 `RAG_MIN_COSINE` / `RAG_MIN_COSINE_KEYWORD` (how strict "relevant" is), `RAG_EMBED_MODEL`,
-`RAG_SEMANTIC`, `USE_LLM`.
+`RAG_SEMANTIC` (`auto` / `true` / `false`), `EMBED_URL`, `USE_LLM`.
 
 ### Written answers with a free LLM (Hugging Face Space)
 

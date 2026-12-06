@@ -17,8 +17,38 @@ CHUNK_OVERLAP = 150
 # Small multilingual embedding model (English, Portuguese, Farsi, ...), run locally via fastembed/ONNX.
 EMBED_MODEL = os.getenv("RAG_EMBED_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
 EMBED_DIM = 384
-# Set RAG_SEMANTIC=false to use keyword search only (e.g. on a host with very little memory).
-SEMANTIC = os.getenv("RAG_SEMANTIC", "true").lower() not in ("0", "false", "no")
+
+
+def _memory_limit_mb():
+    """The container's memory limit (Linux cgroups), or None when there is none / it is unknown."""
+    for path in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
+        try:
+            value = open(path).read().strip()
+        except OSError:
+            continue
+        if value.isdigit() and int(value) < 1 << 50:
+            return int(value) / 1048576
+        return None
+    return None
+
+
+# The model needs ~800 MB of RAM once loaded (its 250k-word vocabulary), more than Render's free
+# 512 MB instance. RAG_SEMANTIC: "true" = always load it here, "false" = never, "auto" (default) =
+# only when the host has room (>= 1.5 GB, or no known limit and not on Render).
+_semantic = os.getenv("RAG_SEMANTIC", "auto").lower()
+_limit = _memory_limit_mb()
+if _semantic in ("1", "true", "yes"):
+    LOCAL_EMBED = True
+elif _semantic in ("0", "false", "no"):
+    LOCAL_EMBED = False
+else:
+    LOCAL_EMBED = _limit >= 1500 if _limit is not None else not os.getenv("RENDER")
+# Without the local model, questions can be embedded by the Hugging Face Space (POST /embed,
+# same model, 16 GB RAM). Defaults to LLM_URL; set EMBED_URL="" with RAG_SEMANTIC=false to turn off.
+EMBED_URL = os.getenv("EMBED_URL", os.getenv("LLM_URL", "")).rstrip("/")
+EMBED_TIMEOUT = float(os.getenv("EMBED_TIMEOUT", "8"))   # seconds; a sleeping Space falls back to keywords
+REMOTE_EMBED = not LOCAL_EMBED and bool(EMBED_URL)
+SEMANTIC = LOCAL_EMBED or REMOTE_EMBED
 
 COLLECTIONS = ("profile", "blog")
 DEFAULT_TOP_K = 1
@@ -40,7 +70,7 @@ MIN_COSINE_KEYWORD = float(os.getenv("RAG_MIN_COSINE_KEYWORD", "0.25"))
 # too slow, T801 falls back to the chunks.
 # ---------------------------------------------------------------------------
 USE_LLM = os.getenv("USE_LLM", "false").lower() in ("1", "true", "yes")
-LLM_URL = os.getenv("LLM_URL", "")                   # e.g. https://<user>-t801-llm.hf.space
+LLM_URL = os.getenv("LLM_URL", "").rstrip("/")      # e.g. https://<user>-t801-llm.hf.space
 LLM_SECRET = os.getenv("T801_SECRET", "")            # must match the Space's T801_SECRET
 LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "75"))  # seconds (free CPU: ~10-40 s per answer)
 LLM_CONTEXT_CHUNKS = 3                               # passages given to the LLM (at least top_k)

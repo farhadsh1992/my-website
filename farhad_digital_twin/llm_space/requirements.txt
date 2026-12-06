@@ -4,3 +4,4 @@ llama-cpp-python==0.3.19
 huggingface_hub
 fastapi
 uvicorn
+fastembed
