@@ -109,7 +109,7 @@ public/*.html, blog/  --rag/ingest.py-->  rag/site_index.db  --rag/retrieve.py--
 
 - **Collections**: `profile` (CV page, Projects page and each project card from `my-projects.js`)
   and `blog` (every `blog/post-N.txt` and every long-form post page under `public/blog/<post>/`).
-- **Chunks**: 1500 characters with 150 characters of overlap. Each chunk stores its collection,
+- **Chunks**: blog 1500 characters with 150 overlap; profile (CV and projects) 500 characters with 50 overlap. Each chunk stores its collection,
   page title, source URL (with the section anchor) and chunk index.
 - **Hybrid retrieval**: keyword search with SQLite FTS5 (BM25) + semantic search with
   `paraphrase-multilingual-MiniLM-L12-v2` embeddings (local ONNX model via fastembed; English,

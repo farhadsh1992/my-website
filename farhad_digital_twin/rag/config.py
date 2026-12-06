@@ -11,8 +11,13 @@ MODEL_CACHE = Path(os.getenv("RAG_MODEL_CACHE", RAG_DIR / ".model_cache"))
 SITE_URL = os.getenv("RAG_SITE_URL", "https://farhadshad.com")
 
 # Chunking (characters).
-CHUNK_SIZE = 1500
+# Chunking (characters), per collection. The blog keeps long passages; the CV and projects
+# (profile) use short ones so each passage is about one role, skill block or project.
+CHUNK_SIZE = 1500            # blog
 CHUNK_OVERLAP = 150
+PROFILE_CHUNK_SIZE = 500     # profile: cv.html, my-projects.html + my-projects.js
+PROFILE_CHUNK_OVERLAP = 50
+CHUNKING = {"blog": (CHUNK_SIZE, CHUNK_OVERLAP), "profile": (PROFILE_CHUNK_SIZE, PROFILE_CHUNK_OVERLAP)}
 
 # Small multilingual embedding model (English, Portuguese, Farsi, ...), run locally via fastembed/ONNX.
 EMBED_MODEL = os.getenv("RAG_EMBED_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")

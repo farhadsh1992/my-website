@@ -13,7 +13,8 @@ Collections
   profile  CV page (cv.html) and Projects page (my-projects.html + the project cards in my-projects.js)
   blog     blog posts (public/blog/post-N.txt) and every long-form post page under public/blog/<post>/
 
-Each page's text is cut into 1500-character chunks with 150 characters of overlap.
+Each page's text is cut into chunks: blog 1500 characters with 150 overlap, profile (CV and
+projects) 500 characters with 50 overlap (config.CHUNKING).
 The index is written to a temporary file and swapped in at the end, so it can be
 re-run at any time (even while the API is serving the old one).
 """
@@ -305,7 +306,8 @@ def chunk_text(text: str, size: int = config.CHUNK_SIZE, overlap: int = config.C
 
 
 def chunk_page(page: Page):
-    for index, (offset, piece) in enumerate(chunk_text(page.text)):
+    size, overlap = config.CHUNKING.get(page.collection, (config.CHUNK_SIZE, config.CHUNK_OVERLAP))
+    for index, (offset, piece) in enumerate(chunk_text(page.text, size, overlap)):
         anchor = None
         for pos, name in page.anchors:
             if pos <= offset + 40:
@@ -337,7 +339,7 @@ def load_vec(conn: sqlite3.Connection) -> bool:
 def fingerprint(chunks: list[dict], embed: bool) -> str:
     """Hash of everything that ends up in the index, so an unchanged site is not rebuilt."""
     h = hashlib.sha256()
-    h.update(f"{config.EMBED_MODEL if embed else ''}|{config.CHUNK_SIZE}|{config.CHUNK_OVERLAP}|{INDEX_VERSION}".encode())
+    h.update(f"{config.EMBED_MODEL if embed else ''}|{sorted(config.CHUNKING.items())}|{INDEX_VERSION}".encode())
     for c in chunks:
         for key in ("collection", "title", "path", "chunk_index", "text", "anchors"):
             h.update(b"\x1f" + str(c[key]).encode("utf-8"))
@@ -399,7 +401,7 @@ def build(site: Path, db_path: Path, embed: bool = True, force: bool = False, ch
                          (vid, blob, chunks[i]["collection"], i + 1))
     conn.execute("INSERT INTO chunks_fts(chunks_fts) VALUES ('rebuild')")
     meta = {"built_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "embed_model": config.EMBED_MODEL if embed else "",
-            "chunk_size": config.CHUNK_SIZE, "chunk_overlap": config.CHUNK_OVERLAP, "chunks": len(chunks),
+            "chunking": {k: {"size": s, "overlap": o} for k, (s, o) in config.CHUNKING.items()}, "chunks": len(chunks),
             "fingerprint": digest}
     conn.executemany("INSERT INTO meta VALUES (?,?)", [(k, str(v)) for k, v in meta.items()])
     conn.commit()

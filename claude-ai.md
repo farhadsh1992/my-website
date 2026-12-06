@@ -42,7 +42,7 @@ question ─▶ /ask (Render, farhad_digital_twin/api.py)
 - `rag/ingest.py` — builds the index from `public/`:
   - `profile`: `cv.html`, `my-projects.html`, each project card in `my-projects.js` (read with Node).
   - `blog`: every `public/blog/post-N.txt` and every HTML page under `public/blog/<post>/`.
-  - 1500-char chunks, 150 overlap; stores collection, title, path/url (+ section anchor), chunk_index,
+  - Chunks per collection (`config.CHUNKING`): blog 1500 chars / 150 overlap, profile (CV + projects) 500 / 50; stores collection, title, path/url (+ section anchor), chunk_index,
     anchors inside the chunk; one embedding per ~450-char window (`chunk_vectors`, `chunks_vec`).
   - Skips nav/footer/buttons/scripts/MathML, the CV's mobile sidebar copy, etc.; joins short lines with " · ".
 - `rag/retrieve.py` — hybrid search; relevance gates (cosine + keyword coverage); questions about Farhad
