@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Perguntas 46–70: menos ciclos, Python mais rápido | Entrevista de programação em Python: perguntas com respostas" data-fa="سؤال‌های ۴۶ تا ۷۰: حلقه‌های کمتر، پایتون سریع‌تر | مصاحبهٔ برنامه‌نویسی پایتون: سؤال با پاسخ">Questions 46–70: Fewer loops, faster Python | Python Coding Interview: Questions with Answers</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../Interview/pq.css">
+  <script src="../Interview/pq.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body id="top" class="pq-page" data-pq-key="python-interview-part3-v1">
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todas as perguntas" data-fa="همهٔ سؤال‌ها">All questions</a> / <a href="../index.html#part-3" data-pt="Parte 3 · Menos ciclos, Python mais rápido" data-fa="بخش ۳ · حلقه‌های کمتر، پایتون سریع‌تر">Part 3 · Fewer loops, faster Python</a></p><h1 data-pt="Perguntas 46–70: menos ciclos, Python mais rápido" data-fa="سؤال‌های ۴۶ تا ۷۰: حلقه‌های کمتر، پایتون سریع‌تر">Questions 46–70: Fewer loops, faster Python</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#how-to-use">How to use this part</a></li><li><a href="#easy">Easy</a></li><li><a href="#medium">Medium</a></li><li><a href="#advanced">Advanced</a></li><li><a href="#summary">Summary</a></li></ol></nav>
+  <article>
+<section id="how-to-use" class="level2 pq-panel">
+<h2>1. How to use this part</h2>
+<p>This is <strong>Part 3</strong> of the post: <strong>25 refactoring questions</strong>. Each one gives you <strong>working code full of <code>for</code> loops</strong>. Your job, as in a live CoderPad interview, is to change it so it uses fewer loops, reads more simply and runs faster, without changing what it returns. Read the code, write your own version, then open the answer to compare it with one or two modifications.</p>
+<dl class="pq-statbox"><div><dt>Questions</dt><dd>25</dd></div><div><dt>Loops in the originals</dt><dd>59</dd></div><div><dt>Loops after</dt><dd>12</dd></div><div><dt>Median speed-up</dt><dd>468×</dd></div></dl>
+<p>Every version passes the same tests, and every time was measured with <code>timeit</code> (best of 3 runs, Python 3.12.7, 2026-12-06). Your machine will give different numbers; the ratios are what matter. The loop count includes the <code>for</code> in comprehensions.</p>
+<div class="pq-toolbar" role="group" aria-label="Practice tracker">
+<div class="pq-progress"><label for="pq-progress" id="pq-count" aria-live="polite">0 of 25 practised</label><progress id="pq-progress" value="0" max="25"></progress></div>
+<div class="pq-buttons"><button type="button" id="pq-open-all">Open all answers</button><button type="button" id="pq-close-all">Close all answers</button><button type="button" id="pq-reset">Clear ticks</button></div>
+</div>
+<p class="pq-note" id="pq-storage" hidden>This browser cannot save progress. Ticks last until the page is closed.</p><div class="pq-table" tabindex="0" role="region" aria-label="Question levels"><table><thead><tr><th>Questions</th><th>Level</th><th>Examples</th></tr></thead><tbody><tr><td>46–53</td><td><a href="#easy">Easy</a></td><td>Sum 1…n, even/odd, min/max, duplicates, pair sum, common elements, dedupe, word count.</td></tr><tr><td>54–63</td><td><a href="#medium">Medium</a></td><td>Anagrams, flatten, transpose, matrix multiply, running total, range sums, max subarray, moving average.</td></tr><tr><td>64–70</td><td><a href="#advanced">Advanced</a></td><td>Count primes, missing number, group by, index lookup, character categories, pairwise distances, z-scores.</td></tr></tbody></table></div>
+<section id="ten-ways" class="level3">
+<h3>Ten ways to remove a loop</h3>
+<div class="pq-cheats"><div><h4>1 · Set / dict lookup</h4><p>Replace an inner “search” loop with <code>x in some_set</code>: O(1) instead of O(n).</p></div><div><h4>2 · Counter</h4><p>Any “count how many times” loop becomes <code>collections.Counter</code>.</p></div><div><h4>3 · Built-ins</h4><p><code>sum</code>, <code>min</code>, <code>max</code>, <code>any</code>, <code>all</code> and <code>sorted</code> loop in C.</p></div><div><h4>4 · Merge passes</h4><p>Several loops over the same data become one loop that does all the work.</p></div><div><h4>5 · Carry the answer forward</h4><p>Running totals, sliding windows, Kadane: reuse the previous step instead of recomputing.</p></div><div><h4>6 · Prefix sums</h4><p>Pay O(n) once, then every range query is one subtraction.</p></div><div><h4>7 · zip / itertools</h4><p><code>zip(*m)</code>, <code>chain</code>, <code>accumulate</code> and <code>groupby</code> replace index juggling.</p></div><div><h4>8 · Slicing</h4><p><code>s[::-1]</code>, <code>sum(a[l:r])</code> and <code>sieve[i*i::i] = …</code> run in C.</p></div><div><h4>9 · Math</h4><p>A formula such as n(n + 1)/2 removes the loop completely.</p></div><div><h4>10 · NumPy</h4><p>For numbers, vectorise: whole-array operations instead of element loops.</p></div></div>
+<p class="pq-note"><strong>Measure, don’t assume.</strong> Moving a loop into C is usually faster, but not always: a few questions below show a “fewer loops” version that is <em>not</em> faster, and say so.</p>
+</section>
+</section>
+<section id="easy" class="level2 pq-group">
+<h2>2. Easy</h2>
+<p class="pq-lead">One loop too many, or a loop that a built-in already does for you.</p>
+<section id="q46" class="level3 pq-q" data-level="easy">
+<div class="pq-q-head"><span class="pq-level">Easy</span><span class="pq-chip">Math formula</span><label class="pq-done"><input type="checkbox" data-question="46"> Practised</label></div>
+<h3><span class="pq-num">46</span> Sum of 1 … n</h3>
+<p>Return 1 + 2 + … + n.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>sum_to_n(10)
+→ 55</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">sum_to_n</span>(n):
+    total = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-num">1</span>, n + <span class="tk-num">1</span>):
+        total += i
+    <span class="tk-kw">return</span> total</code></pre></div>
+<p class="pq-meta">1 loop, nested 1 deep · O(n) · 3.06 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">1</td><td>O(n)</td><td class="pq-n">3.06 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">0</td><td>O(n), loop runs in C</td><td class="pq-n">1.40 ms</td><td><span class="pq-speed">2.2× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:45.7%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">0</td><td>O(1)</td><td class="pq-n">0.08 µs</td><td><span class="pq-speed">37,609× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q46-m1" data-tab="Modification 1"><h4>Modification 1 · Use the built-in sum()</h4><div class="pq-stats"><span class="pq-chip">loops <strong>0</strong></span><span class="pq-chip">nesting <strong>0</strong></span><span class="pq-chip">Big-O <strong>O(n), loop runs in C</strong></span><span class="pq-chip">time <strong>1.40 ms</strong></span><span class="pq-chip">vs original <strong>2.2× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">sum_to_n</span>(n):
+    <span class="tk-kw">return</span> <span class="tk-bi">sum</span>(<span class="tk-bi">range</span>(<span class="tk-num">1</span>, n + <span class="tk-num">1</span>))</code></pre></div><p><strong>What changed:</strong> No explicit loop: sum() walks the range in C, which is several times faster.</p></div>
+<div class="pq-step" id="q46-m2" data-tab="Modification 2"><h4>Modification 2 · Remove the loop entirely: Gauss formula</h4><div class="pq-stats"><span class="pq-chip">loops <strong>0</strong></span><span class="pq-chip">nesting <strong>0</strong></span><span class="pq-chip">Big-O <strong>O(1)</strong></span><span class="pq-chip">time <strong>0.08 µs</strong></span><span class="pq-chip">vs original <strong>37,609× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">sum_to_n</span>(n):
+    <span class="tk-kw">return</span> n * (n + <span class="tk-num">1</span>) // <span class="tk-num">2</span></code></pre></div><p><strong>What changed:</strong> The best loop is no loop. Pairs (1 + n), (2 + n−1), … each sum to n + 1.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> Correct, but a Python-level loop runs n times.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> sum_to_n(<span class="tk-num">10</span>) == <span class="tk-num">55</span>
+<span class="tk-kw">assert</span> sum_to_n(<span class="tk-num">0</span>) == <span class="tk-num">0</span>
+<span class="tk-kw">assert</span> sum_to_n(<span class="tk-num">1</span>) == <span class="tk-num">1</span>
+<span class="tk-kw">assert</span> sum_to_n(<span class="tk-num">1000</span>) == <span class="tk-num">500500</span></code></pre></div></details>
+</div></details>
+</section>
+<section id="q47" class="level3 pq-q" data-level="easy">
+<div class="pq-q-head"><span class="pq-level">Easy</span><span class="pq-chip">Merge loops</span><label class="pq-done"><input type="checkbox" data-question="47"> Practised</label></div>
+<h3><span class="pq-num">47</span> Count even and odd numbers</h3>
+<p>Return a tuple (number_of_evens, number_of_odds).</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>count_even_odd([1, 2, 3, 4, 5])
+→ (2, 3)</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">count_even_odd</span>(nums):
+    evens = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums:
+        <span class="tk-kw">if</span> x % <span class="tk-num">2</span> == <span class="tk-num">0</span>:
+            evens += <span class="tk-num">1</span>
+    odds = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums:
+        <span class="tk-kw">if</span> x % <span class="tk-num">2</span> != <span class="tk-num">0</span>:
+            odds += <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> evens, odds</code></pre></div>
+<p class="pq-meta">2 loops, nested 1 deep · O(n), two passes · 12.85 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">2</td><td>O(n), two passes</td><td class="pq-n">12.85 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">1</td><td>O(n), one pass</td><td class="pq-n">6.44 ms</td><td><span class="pq-speed">2.0× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:50.1%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">1</td><td>O(n), one pass</td><td class="pq-n">7.14 ms</td><td><span class="pq-speed">1.8× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:55.6%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q47-m1" data-tab="Modification 1"><h4>Modification 1 · One loop: odds = total − evens</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n), one pass</strong></span><span class="pq-chip">time <strong>6.44 ms</strong></span><span class="pq-chip">vs original <strong>2.0× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">count_even_odd</span>(nums):
+    evens = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums:
+        <span class="tk-kw">if</span> x % <span class="tk-num">2</span> == <span class="tk-num">0</span>:
+            evens += <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> evens, <span class="tk-bi">len</span>(nums) - evens</code></pre></div><p><strong>What changed:</strong> Every number is either even or odd, so the second loop is unnecessary.</p></div>
+<div class="pq-step" id="q47-m2" data-tab="Modification 2"><h4>Modification 2 · Count with sum() over a generator</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n), one pass</strong></span><span class="pq-chip">time <strong>7.14 ms</strong></span><span class="pq-chip">vs original <strong>1.8× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">count_even_odd</span>(nums):
+    odds = <span class="tk-bi">sum</span>(x &amp; <span class="tk-num">1</span> <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums)      <span class="tk-com"># 1 for odd, 0 for even</span>
+    <span class="tk-kw">return</span> <span class="tk-bi">len</span>(nums) - odds, odds</code></pre></div><p><strong>What changed:</strong> No if-statement and no counter variable: sum() adds the 0/1 values. Shorter, about the same speed as iteration 1.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> The list is scanned twice to answer two halves of the same question.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> count_even_odd([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>, <span class="tk-num">5</span>]) == (<span class="tk-num">2</span>, <span class="tk-num">3</span>)
+<span class="tk-kw">assert</span> count_even_odd([]) == (<span class="tk-num">0</span>, <span class="tk-num">0</span>)
+<span class="tk-kw">assert</span> count_even_odd([-<span class="tk-num">3</span>, -<span class="tk-num">2</span>]) == (<span class="tk-num">1</span>, <span class="tk-num">1</span>)</code></pre></div></details>
+</div></details>
+</section>
+<section id="q48" class="level3 pq-q" data-level="easy">
+<div class="pq-q-head"><span class="pq-level">Easy</span><span class="pq-chip">Built-ins</span><label class="pq-done"><input type="checkbox" data-question="48"> Practised</label></div>
+<h3><span class="pq-num">48</span> Smallest and largest value</h3>
+<p>Return (min, max) of a non-empty list.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>min_max([3, 1, 4, 1, 5, 9, 2])
+→ (1, 9)</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">min_max</span>(nums):
+    smallest = nums[<span class="tk-num">0</span>]
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(nums)):
+        <span class="tk-kw">if</span> nums[i] &lt; smallest:
+            smallest = nums[i]
+    largest = nums[<span class="tk-num">0</span>]
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(nums)):
+        <span class="tk-kw">if</span> nums[i] &gt; largest:
+            largest = nums[i]
+    <span class="tk-kw">return</span> smallest, largest</code></pre></div>
+<p class="pq-meta">2 loops, nested 1 deep · O(n), two passes · 10.19 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">2</td><td>O(n), two passes</td><td class="pq-n">10.19 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">1</td><td>O(n), one pass</td><td class="pq-n">3.65 ms</td><td><span class="pq-speed">2.8× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:35.8%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">0</td><td>O(n), two passes in C</td><td class="pq-n">3.35 ms</td><td><span class="pq-speed">3.0× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:32.9%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q48-m1" data-tab="Modification 1"><h4>Modification 1 · One loop over the values</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n), one pass</strong></span><span class="pq-chip">time <strong>3.65 ms</strong></span><span class="pq-chip">vs original <strong>2.8× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">min_max</span>(nums):
+    smallest = largest = nums[<span class="tk-num">0</span>]
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums:
+        <span class="tk-kw">if</span> x &lt; smallest:
+            smallest = x
+        <span class="tk-kw">elif</span> x &gt; largest:
+            largest = x
+    <span class="tk-kw">return</span> smallest, largest</code></pre></div><p><strong>What changed:</strong> Iterate values directly and update both answers in the same pass.</p></div>
+<div class="pq-step" id="q48-m2" data-tab="Modification 2"><h4>Modification 2 · Use min() and max()</h4><div class="pq-stats"><span class="pq-chip">loops <strong>0</strong></span><span class="pq-chip">nesting <strong>0</strong></span><span class="pq-chip">Big-O <strong>O(n), two passes in C</strong></span><span class="pq-chip">time <strong>3.35 ms</strong></span><span class="pq-chip">vs original <strong>3.0× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">min_max</span>(nums):
+    <span class="tk-kw">return</span> <span class="tk-bi">min</span>(nums), <span class="tk-bi">max</span>(nums)</code></pre></div><p><strong>What changed:</strong> Two C-level passes beat one Python-level pass — and the code says exactly what it means.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> range(len(...)) plus indexing is the slowest way to walk a list in Python.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> min_max([<span class="tk-num">3</span>, <span class="tk-num">1</span>, <span class="tk-num">4</span>, <span class="tk-num">1</span>, <span class="tk-num">5</span>, <span class="tk-num">9</span>, <span class="tk-num">2</span>]) == (<span class="tk-num">1</span>, <span class="tk-num">9</span>)
+<span class="tk-kw">assert</span> min_max([<span class="tk-num">7</span>]) == (<span class="tk-num">7</span>, <span class="tk-num">7</span>)
+<span class="tk-kw">assert</span> min_max([-<span class="tk-num">1</span>, -<span class="tk-num">5</span>]) == (-<span class="tk-num">5</span>, -<span class="tk-num">1</span>)</code></pre></div></details>
+</div></details>
+</section>
+<section id="q49" class="level3 pq-q" data-level="easy">
+<div class="pq-q-head"><span class="pq-level">Easy</span><span class="pq-chip">Set / Counter</span><label class="pq-done"><input type="checkbox" data-question="49"> Practised</label></div>
+<h3><span class="pq-num">49</span> Find the duplicated values</h3>
+<p>Return a sorted list of the values that appear more than once.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>find_duplicates([1, 2, 3, 2, 4, 1, 1])
+→ [1, 2]</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">find_duplicates</span>(nums):
+    result = []
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(nums)):
+        <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-bi">range</span>(i + <span class="tk-num">1</span>, <span class="tk-bi">len</span>(nums)):
+            <span class="tk-kw">if</span> nums[i] == nums[j] <span class="tk-kw">and</span> nums[i] <span class="tk-kw">not</span> <span class="tk-kw">in</span> result:
+                result.append(nums[i])
+    <span class="tk-kw">return</span> <span class="tk-bi">sorted</span>(result)</code></pre></div>
+<p class="pq-meta">2 loops, nested 2 deep · O(n²) · 68.76 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">2</td><td>O(n²)</td><td class="pq-n">68.76 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">1</td><td>O(n + d log d)</td><td class="pq-n">126.0 µs</td><td><span class="pq-speed">546× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">1</td><td>O(n + d log d)</td><td class="pq-n">132.9 µs</td><td><span class="pq-speed">517× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q49-m1" data-tab="Modification 1"><h4>Modification 1 · One loop with two sets</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n + d log d)</strong></span><span class="pq-chip">time <strong>126.0 µs</strong></span><span class="pq-chip">vs original <strong>546× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">find_duplicates</span>(nums):
+    seen, dups = <span class="tk-bi">set</span>(), <span class="tk-bi">set</span>()
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums:
+        <span class="tk-kw">if</span> x <span class="tk-kw">in</span> seen:
+            dups.add(x)
+        seen.add(x)
+    <span class="tk-kw">return</span> <span class="tk-bi">sorted</span>(dups)</code></pre></div><p><strong>What changed:</strong> A set answers "have I seen this?" in O(1), so the inner loop disappears.</p></div>
+<div class="pq-step" id="q49-m2" data-tab="Modification 2"><h4>Modification 2 · Let Counter do the counting</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n + d log d)</strong></span><span class="pq-chip">time <strong>132.9 µs</strong></span><span class="pq-chip">vs original <strong>517× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> Counter
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">find_duplicates</span>(nums):
+    <span class="tk-kw">return</span> <span class="tk-bi">sorted</span>(x <span class="tk-kw">for</span> x, c <span class="tk-kw">in</span> Counter(nums).items() <span class="tk-kw">if</span> c &gt; <span class="tk-num">1</span>)</code></pre></div><p><strong>What changed:</strong> Counter counts in C; we only loop over the distinct values.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> Two nested loops, plus a hidden third one: "not in result" scans a list.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> find_duplicates([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>, <span class="tk-num">2</span>, <span class="tk-num">4</span>, <span class="tk-num">1</span>, <span class="tk-num">1</span>]) == [<span class="tk-num">1</span>, <span class="tk-num">2</span>]
+<span class="tk-kw">assert</span> find_duplicates([]) == []
+<span class="tk-kw">assert</span> find_duplicates([<span class="tk-num">5</span>, <span class="tk-num">6</span>]) == []</code></pre></div></details>
+</div></details>
+</section>
+<section id="q50" class="level3 pq-q" data-level="easy">
+<div class="pq-q-head"><span class="pq-level">Easy</span><span class="pq-chip">Set lookup</span><label class="pq-done"><input type="checkbox" data-question="50"> Practised</label></div>
+<h3><span class="pq-num">50</span> Does any pair add up to the target?</h3>
+<p>Return True if two different elements sum to target.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>has_pair_with_sum([1, 4, 6, 9], 10)
+→ True</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">has_pair_with_sum</span>(nums, target):
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(nums)):
+        <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-bi">range</span>(i + <span class="tk-num">1</span>, <span class="tk-bi">len</span>(nums)):
+            <span class="tk-kw">if</span> nums[i] + nums[j] == target:
+                <span class="tk-kw">return</span> <span class="tk-kw">True</span>
+    <span class="tk-kw">return</span> <span class="tk-kw">False</span></code></pre></div>
+<p class="pq-meta">2 loops, nested 2 deep · O(n²) · 184.65 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 1 modification</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">2</td><td>O(n²)</td><td class="pq-n">184.65 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">1</td><td>O(n)</td><td class="pq-n">140.2 µs</td><td><span class="pq-speed">1,317× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q50-m1" data-tab="Modification 1"><h4>Modification 1 · One loop: remember what you have seen</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n)</strong></span><span class="pq-chip">time <strong>140.2 µs</strong></span><span class="pq-chip">vs original <strong>1,317× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">has_pair_with_sum</span>(nums, target):
+    seen = <span class="tk-bi">set</span>()
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums:
+        <span class="tk-kw">if</span> target - x <span class="tk-kw">in</span> seen:
+            <span class="tk-kw">return</span> <span class="tk-kw">True</span>
+        seen.add(x)
+    <span class="tk-kw">return</span> <span class="tk-kw">False</span></code></pre></div><p><strong>What changed:</strong> Instead of searching for a partner, look up "target − x" in a set. Adding x after the check stops x pairing with itself.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> For each number we scan the whole rest of the list.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> has_pair_with_sum([<span class="tk-num">1</span>, <span class="tk-num">4</span>, <span class="tk-num">6</span>, <span class="tk-num">9</span>], <span class="tk-num">10</span>) <span class="tk-kw">is</span> <span class="tk-kw">True</span>
+<span class="tk-kw">assert</span> has_pair_with_sum([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>], <span class="tk-num">7</span>) <span class="tk-kw">is</span> <span class="tk-kw">False</span>
+<span class="tk-kw">assert</span> has_pair_with_sum([<span class="tk-num">5</span>], <span class="tk-num">10</span>) <span class="tk-kw">is</span> <span class="tk-kw">False</span>
+<span class="tk-kw">assert</span> has_pair_with_sum([<span class="tk-num">5</span>, <span class="tk-num">5</span>], <span class="tk-num">10</span>) <span class="tk-kw">is</span> <span class="tk-kw">True</span></code></pre></div></details>
+</div></details>
+</section>
+<section id="q51" class="level3 pq-q" data-level="easy">
+<div class="pq-q-head"><span class="pq-level">Easy</span><span class="pq-chip">Set operations</span><label class="pq-done"><input type="checkbox" data-question="51"> Practised</label></div>
+<h3><span class="pq-num">51</span> Common elements of two lists</h3>
+<p>Return the sorted unique values that appear in both lists.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>common_elements([1, 2, 3, 4, 2], [2, 4, 6, 4])
+→ [2, 4]</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">common_elements</span>(a, b):
+    result = []
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> a:
+        <span class="tk-kw">for</span> y <span class="tk-kw">in</span> b:
+            <span class="tk-kw">if</span> x == y <span class="tk-kw">and</span> x <span class="tk-kw">not</span> <span class="tk-kw">in</span> result:
+                result.append(x)
+    <span class="tk-kw">return</span> <span class="tk-bi">sorted</span>(result)</code></pre></div>
+<p class="pq-meta">2 loops, nested 2 deep · O(n · m) · 49.91 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">2</td><td>O(n · m)</td><td class="pq-n">49.91 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">1</td><td>O(n + m)</td><td class="pq-n">78.9 µs</td><td><span class="pq-speed">633× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">0</td><td>O(n + m)</td><td class="pq-n">65.7 µs</td><td><span class="pq-speed">760× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q51-m1" data-tab="Modification 1"><h4>Modification 1 · One loop with a set of b</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n + m)</strong></span><span class="pq-chip">time <strong>78.9 µs</strong></span><span class="pq-chip">vs original <strong>633× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">common_elements</span>(a, b):
+    b_set = <span class="tk-bi">set</span>(b)
+    result = <span class="tk-bi">set</span>()
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> a:
+        <span class="tk-kw">if</span> x <span class="tk-kw">in</span> b_set:
+            result.add(x)
+    <span class="tk-kw">return</span> <span class="tk-bi">sorted</span>(result)</code></pre></div><p><strong>What changed:</strong> Build the set once; every membership test is then O(1).</p></div>
+<div class="pq-step" id="q51-m2" data-tab="Modification 2"><h4>Modification 2 · Zero loops: set intersection</h4><div class="pq-stats"><span class="pq-chip">loops <strong>0</strong></span><span class="pq-chip">nesting <strong>0</strong></span><span class="pq-chip">Big-O <strong>O(n + m)</strong></span><span class="pq-chip">time <strong>65.7 µs</strong></span><span class="pq-chip">vs original <strong>760× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">common_elements</span>(a, b):
+    <span class="tk-kw">return</span> <span class="tk-bi">sorted</span>(<span class="tk-bi">set</span>(a) &amp; <span class="tk-bi">set</span>(b))</code></pre></div><p><strong>What changed:</strong> The &amp; operator is exactly "values in both". One line, no loop.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> len(a) × len(b) comparisons.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> common_elements([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>, <span class="tk-num">2</span>], [<span class="tk-num">2</span>, <span class="tk-num">4</span>, <span class="tk-num">6</span>, <span class="tk-num">4</span>]) == [<span class="tk-num">2</span>, <span class="tk-num">4</span>]
+<span class="tk-kw">assert</span> common_elements([], [<span class="tk-num">1</span>]) == []
+<span class="tk-kw">assert</span> common_elements([<span class="tk-num">1</span>], [<span class="tk-num">2</span>]) == []</code></pre></div></details>
+</div></details>
+</section>
+<section id="q52" class="level3 pq-q" data-level="easy">
+<div class="pq-q-head"><span class="pq-level">Easy</span><span class="pq-chip">dict.fromkeys</span><label class="pq-done"><input type="checkbox" data-question="52"> Practised</label></div>
+<h3><span class="pq-num">52</span> Remove duplicates, keep the order</h3>
+<p>Return the list without repeated values, keeping the first occurrence order.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>dedupe([3, 1, 3, 2, 1])
+→ [3, 1, 2]</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">dedupe</span>(items):
+    result = []
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> items:
+        found = <span class="tk-kw">False</span>
+        <span class="tk-kw">for</span> y <span class="tk-kw">in</span> result:
+            <span class="tk-kw">if</span> x == y:
+                found = <span class="tk-kw">True</span>
+                <span class="tk-kw">break</span>
+        <span class="tk-kw">if</span> <span class="tk-kw">not</span> found:
+            result.append(x)
+    <span class="tk-kw">return</span> result</code></pre></div>
+<p class="pq-meta">2 loops, nested 2 deep · O(n · u) · 8.97 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">2</td><td>O(n · u)</td><td class="pq-n">8.97 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">1</td><td>O(n)</td><td class="pq-n">94.3 µs</td><td><span class="pq-speed">95× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.1%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">0</td><td>O(n)</td><td class="pq-n">72.7 µs</td><td><span class="pq-speed">123× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q52-m1" data-tab="Modification 1"><h4>Modification 1 · One loop with a "seen" set</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n)</strong></span><span class="pq-chip">time <strong>94.3 µs</strong></span><span class="pq-chip">vs original <strong>95× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">dedupe</span>(items):
+    seen = <span class="tk-bi">set</span>()
+    result = []
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> items:
+        <span class="tk-kw">if</span> x <span class="tk-kw">not</span> <span class="tk-kw">in</span> seen:
+            seen.add(x)
+            result.append(x)
+    <span class="tk-kw">return</span> result</code></pre></div><p><strong>What changed:</strong> The list keeps the order, the set answers "already there?" in O(1).</p></div>
+<div class="pq-step" id="q52-m2" data-tab="Modification 2"><h4>Modification 2 · Zero loops: dict.fromkeys</h4><div class="pq-stats"><span class="pq-chip">loops <strong>0</strong></span><span class="pq-chip">nesting <strong>0</strong></span><span class="pq-chip">Big-O <strong>O(n)</strong></span><span class="pq-chip">time <strong>72.7 µs</strong></span><span class="pq-chip">vs original <strong>123× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">dedupe</span>(items):
+    <span class="tk-kw">return</span> <span class="tk-bi">list</span>(<span class="tk-bi">dict</span>.fromkeys(items))</code></pre></div><p><strong>What changed:</strong> Dicts keep insertion order and ignore repeated keys — that is exactly deduplication.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> The inner loop re-scans the result for every item.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> dedupe([<span class="tk-num">3</span>, <span class="tk-num">1</span>, <span class="tk-num">3</span>, <span class="tk-num">2</span>, <span class="tk-num">1</span>]) == [<span class="tk-num">3</span>, <span class="tk-num">1</span>, <span class="tk-num">2</span>]
+<span class="tk-kw">assert</span> dedupe([<span class="tk-str">"b"</span>, <span class="tk-str">"a"</span>, <span class="tk-str">"b"</span>]) == [<span class="tk-str">"b"</span>, <span class="tk-str">"a"</span>]
+<span class="tk-kw">assert</span> dedupe([]) == []</code></pre></div></details>
+</div></details>
+</section>
+<section id="q53" class="level3 pq-q" data-level="easy">
+<div class="pq-q-head"><span class="pq-level">Easy</span><span class="pq-chip">Counter</span><label class="pq-done"><input type="checkbox" data-question="53"> Practised</label></div>
+<h3><span class="pq-num">53</span> Word frequency</h3>
+<p>Count how many times each word appears (case-insensitive). Return a dict.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>word_frequency("The cat the hat")
+→ {"the": 2, "cat": 1, "hat": 1}</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">word_frequency</span>(text):
+    words = text.lower().split()
+    unique = []
+    <span class="tk-kw">for</span> w <span class="tk-kw">in</span> words:
+        <span class="tk-kw">if</span> w <span class="tk-kw">not</span> <span class="tk-kw">in</span> unique:
+            unique.append(w)
+    freq = {}
+    <span class="tk-kw">for</span> u <span class="tk-kw">in</span> unique:
+        count = <span class="tk-num">0</span>
+        <span class="tk-kw">for</span> w <span class="tk-kw">in</span> words:
+            <span class="tk-kw">if</span> w == u:
+                count += <span class="tk-num">1</span>
+        freq[u] = count
+    <span class="tk-kw">return</span> freq</code></pre></div>
+<p class="pq-meta">3 loops, nested 2 deep · O(n · u) · 24.74 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">3</td><td>O(n · u)</td><td class="pq-n">24.74 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">1</td><td>O(n)</td><td class="pq-n">1.77 ms</td><td><span class="pq-speed">14× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:7.1%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">0</td><td>O(n)</td><td class="pq-n">1.53 ms</td><td><span class="pq-speed">16× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:6.2%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q53-m1" data-tab="Modification 1"><h4>Modification 1 · One loop with dict.get</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n)</strong></span><span class="pq-chip">time <strong>1.77 ms</strong></span><span class="pq-chip">vs original <strong>14× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">word_frequency</span>(text):
+    freq = {}
+    <span class="tk-kw">for</span> w <span class="tk-kw">in</span> text.lower().split():
+        freq[w] = freq.get(w, <span class="tk-num">0</span>) + <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> freq</code></pre></div><p><strong>What changed:</strong> Count while reading: each word is touched once.</p></div>
+<div class="pq-step" id="q53-m2" data-tab="Modification 2"><h4>Modification 2 · Zero loops: Counter</h4><div class="pq-stats"><span class="pq-chip">loops <strong>0</strong></span><span class="pq-chip">nesting <strong>0</strong></span><span class="pq-chip">Big-O <strong>O(n)</strong></span><span class="pq-chip">time <strong>1.53 ms</strong></span><span class="pq-chip">vs original <strong>16× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> Counter
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">word_frequency</span>(text):
+    <span class="tk-kw">return</span> <span class="tk-bi">dict</span>(Counter(text.lower().split()))</code></pre></div><p><strong>What changed:</strong> Counter is a dict subclass built for exactly this, with its counting loop in C.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> Three loops; the text is scanned once per distinct word.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> word_frequency(<span class="tk-str">"The cat the hat"</span>) == {<span class="tk-str">"the"</span>: <span class="tk-num">2</span>, <span class="tk-str">"cat"</span>: <span class="tk-num">1</span>, <span class="tk-str">"hat"</span>: <span class="tk-num">1</span>}
+<span class="tk-kw">assert</span> word_frequency(<span class="tk-str">""</span>) == {}
+<span class="tk-kw">assert</span> word_frequency(<span class="tk-str">"a A a"</span>) == {<span class="tk-str">"a"</span>: <span class="tk-num">3</span>}</code></pre></div></details>
+</div></details>
+</section>
+</section>
+<section id="medium" class="level2 pq-group">
+<h2>3. Medium</h2>
+<p class="pq-lead">Nested loops, repeated work and index juggling: carry results forward, use prefix sums, zip and Counter.</p>
+<section id="q54" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">Counter</span><label class="pq-done"><input type="checkbox" data-question="54"> Practised</label></div>
+<h3><span class="pq-num">54</span> Are two words anagrams?</h3>
+<p>Return True if b is a rearrangement of the letters of a.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>is_anagram("listen", "silent")
+→ True</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">is_anagram</span>(a, b):
+    <span class="tk-kw">if</span> <span class="tk-bi">len</span>(a) != <span class="tk-bi">len</span>(b):
+        <span class="tk-kw">return</span> <span class="tk-kw">False</span>
+    <span class="tk-kw">for</span> ch <span class="tk-kw">in</span> a:
+        count_a = <span class="tk-num">0</span>
+        <span class="tk-kw">for</span> c <span class="tk-kw">in</span> a:
+            <span class="tk-kw">if</span> c == ch:
+                count_a += <span class="tk-num">1</span>
+        count_b = <span class="tk-num">0</span>
+        <span class="tk-kw">for</span> c <span class="tk-kw">in</span> b:
+            <span class="tk-kw">if</span> c == ch:
+                count_b += <span class="tk-num">1</span>
+        <span class="tk-kw">if</span> count_a != count_b:
+            <span class="tk-kw">return</span> <span class="tk-kw">False</span>
+    <span class="tk-kw">return</span> <span class="tk-kw">True</span></code></pre></div>
+<p class="pq-meta">3 loops, nested 2 deep · O(n²) · 68.19 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">3</td><td>O(n²)</td><td class="pq-n">68.19 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">2</td><td>O(n)</td><td class="pq-n">168.0 µs</td><td><span class="pq-speed">406× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">0</td><td>O(n)</td><td class="pq-n">85.3 µs</td><td><span class="pq-speed">800× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q54-m1" data-tab="Modification 1"><h4>Modification 1 · Two flat loops with one dict</h4><div class="pq-stats"><span class="pq-chip">loops <strong>2</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n)</strong></span><span class="pq-chip">time <strong>168.0 µs</strong></span><span class="pq-chip">vs original <strong>406× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">is_anagram</span>(a, b):
+    <span class="tk-kw">if</span> <span class="tk-bi">len</span>(a) != <span class="tk-bi">len</span>(b):
+        <span class="tk-kw">return</span> <span class="tk-kw">False</span>
+    counts = {}
+    <span class="tk-kw">for</span> ch <span class="tk-kw">in</span> a:
+        counts[ch] = counts.get(ch, <span class="tk-num">0</span>) + <span class="tk-num">1</span>
+    <span class="tk-kw">for</span> ch <span class="tk-kw">in</span> b:
+        <span class="tk-kw">if</span> counts.get(ch, <span class="tk-num">0</span>) == <span class="tk-num">0</span>:
+            <span class="tk-kw">return</span> <span class="tk-kw">False</span>
+        counts[ch] -= <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> <span class="tk-kw">True</span></code></pre></div><p><strong>What changed:</strong> Count a once, then "spend" those counts with b. Loops are no longer nested.</p></div>
+<div class="pq-step" id="q54-m2" data-tab="Modification 2"><h4>Modification 2 · Zero loops: compare two Counters</h4><div class="pq-stats"><span class="pq-chip">loops <strong>0</strong></span><span class="pq-chip">nesting <strong>0</strong></span><span class="pq-chip">Big-O <strong>O(n)</strong></span><span class="pq-chip">time <strong>85.3 µs</strong></span><span class="pq-chip">vs original <strong>800× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> Counter
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">is_anagram</span>(a, b):
+    <span class="tk-kw">return</span> Counter(a) == Counter(b)</code></pre></div><p><strong>What changed:</strong> Two multisets are equal exactly when the words are anagrams. (sorted(a) == sorted(b) also works, in O(n log n).)</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> Three loops; the same letters are counted over and over.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> is_anagram(<span class="tk-str">"listen"</span>, <span class="tk-str">"silent"</span>) <span class="tk-kw">is</span> <span class="tk-kw">True</span>
+<span class="tk-kw">assert</span> is_anagram(<span class="tk-str">"rat"</span>, <span class="tk-str">"car"</span>) <span class="tk-kw">is</span> <span class="tk-kw">False</span>
+<span class="tk-kw">assert</span> is_anagram(<span class="tk-str">""</span>, <span class="tk-str">""</span>) <span class="tk-kw">is</span> <span class="tk-kw">True</span>
+<span class="tk-kw">assert</span> is_anagram(<span class="tk-str">"aab"</span>, <span class="tk-str">"abb"</span>) <span class="tk-kw">is</span> <span class="tk-kw">False</span></code></pre></div></details>
+</div></details>
+</section>
+<section id="q55" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">itertools.chain</span><label class="pq-done"><input type="checkbox" data-question="55"> Practised</label></div>
+<h3><span class="pq-num">55</span> Flatten a list of lists</h3>
+<p>Turn [[1, 2], [3], [4, 5]] into [1, 2, 3, 4, 5].</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>flatten([[1, 2], [3], [], [4, 5]])
+→ [1, 2, 3, 4, 5]</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">flatten</span>(rows):
+    result = []
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(rows)):
+        <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(rows[i])):
+            result.append(rows[i][j])
+    <span class="tk-kw">return</span> result</code></pre></div>
+<p class="pq-meta">2 loops, nested 2 deep · O(N) · 2.33 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">2</td><td>O(N)</td><td class="pq-n">2.33 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">1</td><td>O(N)</td><td class="pq-n">173.3 µs</td><td><span class="pq-speed">13× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:7.4%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">0</td><td>O(N)</td><td class="pq-n">486.5 µs</td><td><span class="pq-speed">4.8× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:20.8%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q55-m1" data-tab="Modification 1"><h4>Modification 1 · One loop with extend()</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(N)</strong></span><span class="pq-chip">time <strong>173.3 µs</strong></span><span class="pq-chip">vs original <strong>13× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">flatten</span>(rows):
+    result = []
+    <span class="tk-kw">for</span> row <span class="tk-kw">in</span> rows:
+        result.extend(row)
+    <span class="tk-kw">return</span> result</code></pre></div><p><strong>What changed:</strong> extend() copies a whole row in C, so the inner loop disappears.</p></div>
+<div class="pq-step" id="q55-m2" data-tab="Modification 2"><h4>Modification 2 · Zero loops: chain.from_iterable</h4><div class="pq-stats"><span class="pq-chip">loops <strong>0</strong></span><span class="pq-chip">nesting <strong>0</strong></span><span class="pq-chip">Big-O <strong>O(N)</strong></span><span class="pq-chip">time <strong>486.5 µs</strong></span><span class="pq-chip">vs original <strong>4.8× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> itertools <span class="tk-kw">import</span> chain
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">flatten</span>(rows):
+    <span class="tk-kw">return</span> <span class="tk-bi">list</span>(chain.from_iterable(rows))</code></pre></div><p><strong>What changed:</strong> Shortest code, but measure: here extend() is still faster. chain.from_iterable shines when rows are generators or too big to copy — fewer loops is not automatically faster.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> One append and two index lookups per element.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> flatten([[<span class="tk-num">1</span>, <span class="tk-num">2</span>], [<span class="tk-num">3</span>], [], [<span class="tk-num">4</span>, <span class="tk-num">5</span>]]) == [<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>, <span class="tk-num">5</span>]
+<span class="tk-kw">assert</span> flatten([]) == []
+<span class="tk-kw">assert</span> flatten([[<span class="tk-str">"a"</span>]]) == [<span class="tk-str">"a"</span>]</code></pre></div></details>
+</div></details>
+</section>
+<section id="q56" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">zip(*m)</span><label class="pq-done"><input type="checkbox" data-question="56"> Practised</label></div>
+<h3><span class="pq-num">56</span> Transpose a matrix</h3>
+<p>Swap rows and columns.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>transpose([[1, 2, 3], [4, 5, 6]])
+→ [[1, 4], [2, 5], [3, 6]]</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">transpose</span>(matrix):
+    rows = <span class="tk-bi">len</span>(matrix)
+    cols = <span class="tk-bi">len</span>(matrix[<span class="tk-num">0</span>]) <span class="tk-kw">if</span> matrix <span class="tk-kw">else</span> <span class="tk-num">0</span>
+    result = []
+    <span class="tk-kw">for</span> c <span class="tk-kw">in</span> <span class="tk-bi">range</span>(cols):
+        new_row = []
+        <span class="tk-kw">for</span> r <span class="tk-kw">in</span> <span class="tk-bi">range</span>(rows):
+            new_row.append(matrix[r][c])
+        result.append(new_row)
+    <span class="tk-kw">return</span> result</code></pre></div>
+<p class="pq-meta">2 loops, nested 2 deep · O(R · C) · 2.60 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">2</td><td>O(R · C)</td><td class="pq-n">2.60 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">1</td><td>O(R · C)</td><td class="pq-n">513.4 µs</td><td><span class="pq-speed">5.1× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:19.7%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">0</td><td>O(R · C)</td><td class="pq-n">471.1 µs</td><td><span class="pq-speed">5.5× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:18.1%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q56-m1" data-tab="Modification 1"><h4>Modification 1 · One comprehension over zip(*matrix)</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(R · C)</strong></span><span class="pq-chip">time <strong>513.4 µs</strong></span><span class="pq-chip">vs original <strong>5.1× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">transpose</span>(matrix):
+    <span class="tk-kw">return</span> [<span class="tk-bi">list</span>(col) <span class="tk-kw">for</span> col <span class="tk-kw">in</span> <span class="tk-bi">zip</span>(*matrix)]</code></pre></div><p><strong>What changed:</strong> zip(*matrix) yields the columns as tuples — the inner loop is gone.</p></div>
+<div class="pq-step" id="q56-m2" data-tab="Modification 2"><h4>Modification 2 · Zero loops: map(list, …)</h4><div class="pq-stats"><span class="pq-chip">loops <strong>0</strong></span><span class="pq-chip">nesting <strong>0</strong></span><span class="pq-chip">Big-O <strong>O(R · C)</strong></span><span class="pq-chip">time <strong>471.1 µs</strong></span><span class="pq-chip">vs original <strong>5.5× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">transpose</span>(matrix):
+    <span class="tk-kw">return</span> <span class="tk-bi">list</span>(<span class="tk-bi">map</span>(<span class="tk-bi">list</span>, <span class="tk-bi">zip</span>(*matrix)))</code></pre></div><p><strong>What changed:</strong> map() applies list to every column in C. Same result, no Python-level loop.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> Index arithmetic in two nested Python loops.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> transpose([[<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>], [<span class="tk-num">4</span>, <span class="tk-num">5</span>, <span class="tk-num">6</span>]]) == [[<span class="tk-num">1</span>, <span class="tk-num">4</span>], [<span class="tk-num">2</span>, <span class="tk-num">5</span>], [<span class="tk-num">3</span>, <span class="tk-num">6</span>]]
+<span class="tk-kw">assert</span> transpose([]) == []
+<span class="tk-kw">assert</span> transpose([[<span class="tk-num">1</span>]]) == [[<span class="tk-num">1</span>]]</code></pre></div></details>
+</div></details>
+</section>
+<section id="q57" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">NumPy vectorisation</span><label class="pq-done"><input type="checkbox" data-question="57"> Practised</label></div>
+<h3><span class="pq-num">57</span> Matrix multiplication</h3>
+<p>Multiply two matrices given as lists of lists.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>matmul([[1, 2], [3, 4]], [[5, 6], [7, 8]])
+→ [[19, 22], [43, 50]]</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">matmul</span>(A, B):
+    n, m, p = <span class="tk-bi">len</span>(A), <span class="tk-bi">len</span>(B), <span class="tk-bi">len</span>(B[<span class="tk-num">0</span>])
+    C = [[<span class="tk-num">0</span>] * p <span class="tk-kw">for</span> _ <span class="tk-kw">in</span> <span class="tk-bi">range</span>(n)]
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(n):
+        <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-bi">range</span>(p):
+            <span class="tk-kw">for</span> k <span class="tk-kw">in</span> <span class="tk-bi">range</span>(m):
+                C[i][j] += A[i][k] * B[k][j]
+    <span class="tk-kw">return</span> C</code></pre></div>
+<p class="pq-meta">4 loops, nested 3 deep · O(n · m · p) · 29.82 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">4</td><td>O(n · m · p)</td><td class="pq-n">29.82 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">3</td><td>O(n · m · p)</td><td class="pq-n">25.48 ms</td><td><span class="pq-speed">1.2× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:85.5%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">0</td><td>O(n · m · p) in optimised BLAS</td><td class="pq-n">447.2 µs</td><td><span class="pq-speed">67× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.5%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q57-m1" data-tab="Modification 1"><h4>Modification 1 · zip the columns once, then sum()</h4><div class="pq-stats"><span class="pq-chip">loops <strong>3</strong></span><span class="pq-chip">nesting <strong>3</strong></span><span class="pq-chip">Big-O <strong>O(n · m · p)</strong></span><span class="pq-chip">time <strong>25.48 ms</strong></span><span class="pq-chip">vs original <strong>1.2× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">matmul</span>(A, B):
+    columns = <span class="tk-bi">list</span>(<span class="tk-bi">zip</span>(*B))
+    <span class="tk-kw">return</span> [[<span class="tk-bi">sum</span>(a * b <span class="tk-kw">for</span> a, b <span class="tk-kw">in</span> <span class="tk-bi">zip</span>(row, col)) <span class="tk-kw">for</span> col <span class="tk-kw">in</span> columns] <span class="tk-kw">for</span> row <span class="tk-kw">in</span> A]</code></pre></div><p><strong>What changed:</strong> No index arithmetic: zip pairs row and column values directly. Much shorter, only slightly faster — still pure Python.</p></div>
+<div class="pq-step" id="q57-m2" data-tab="Modification 2"><h4>Modification 2 · Zero loops: NumPy @</h4><div class="pq-stats"><span class="pq-chip">loops <strong>0</strong></span><span class="pq-chip">nesting <strong>0</strong></span><span class="pq-chip">Big-O <strong>O(n · m · p) in optimised BLAS</strong></span><span class="pq-chip">time <strong>447.2 µs</strong></span><span class="pq-chip">vs original <strong>67× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">import</span> numpy <span class="tk-kw">as</span> np
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">matmul</span>(A, B):
+    <span class="tk-kw">return</span> (np.array(A) @ np.array(B)).tolist()</code></pre></div><p><strong>What changed:</strong> For numeric work, vectorise. The @ operator runs compiled, cache-friendly code.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> Three nested Python loops and repeated C[i][j] indexing.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> matmul([[<span class="tk-num">1</span>, <span class="tk-num">2</span>], [<span class="tk-num">3</span>, <span class="tk-num">4</span>]], [[<span class="tk-num">5</span>, <span class="tk-num">6</span>], [<span class="tk-num">7</span>, <span class="tk-num">8</span>]]) == [[<span class="tk-num">19</span>, <span class="tk-num">22</span>], [<span class="tk-num">43</span>, <span class="tk-num">50</span>]]
+<span class="tk-kw">assert</span> matmul([[<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>]], [[<span class="tk-num">1</span>], [<span class="tk-num">2</span>], [<span class="tk-num">3</span>]]) == [[<span class="tk-num">14</span>]]</code></pre></div></details>
+</div></details>
+</section>
+<section id="q58" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">Running accumulator</span><label class="pq-done"><input type="checkbox" data-question="58"> Practised</label></div>
+<h3><span class="pq-num">58</span> Running total</h3>
+<p>Return a list whose i-th item is nums[0] + … + nums[i].</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>running_total([1, 2, 3, 4])
+→ [1, 3, 6, 10]</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">running_total</span>(nums):
+    result = []
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(nums)):
+        total = <span class="tk-num">0</span>
+        <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-bi">range</span>(i + <span class="tk-num">1</span>):
+            total += nums[j]
+        result.append(total)
+    <span class="tk-kw">return</span> result</code></pre></div>
+<p class="pq-meta">2 loops, nested 2 deep · O(n²) · 143.63 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">2</td><td>O(n²)</td><td class="pq-n">143.63 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">1</td><td>O(n)</td><td class="pq-n">94.1 µs</td><td><span class="pq-speed">1,526× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">0</td><td>O(n)</td><td class="pq-n">62.5 µs</td><td><span class="pq-speed">2,299× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q58-m1" data-tab="Modification 1"><h4>Modification 1 · One loop: keep the total</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n)</strong></span><span class="pq-chip">time <strong>94.1 µs</strong></span><span class="pq-chip">vs original <strong>1,526× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">running_total</span>(nums):
+    result = []
+    total = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums:
+        total += x
+        result.append(total)
+    <span class="tk-kw">return</span> result</code></pre></div><p><strong>What changed:</strong> Carry the previous answer forward instead of recomputing it.</p></div>
+<div class="pq-step" id="q58-m2" data-tab="Modification 2"><h4>Modification 2 · Zero loops: itertools.accumulate</h4><div class="pq-stats"><span class="pq-chip">loops <strong>0</strong></span><span class="pq-chip">nesting <strong>0</strong></span><span class="pq-chip">Big-O <strong>O(n)</strong></span><span class="pq-chip">time <strong>62.5 µs</strong></span><span class="pq-chip">vs original <strong>2,299× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> itertools <span class="tk-kw">import</span> accumulate
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">running_total</span>(nums):
+    <span class="tk-kw">return</span> <span class="tk-bi">list</span>(accumulate(nums))</code></pre></div><p><strong>What changed:</strong> accumulate is the built-in running total (and takes any function, e.g. max or operator.mul).</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> Position i re-adds i+1 numbers it already added for position i−1.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> running_total([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>]) == [<span class="tk-num">1</span>, <span class="tk-num">3</span>, <span class="tk-num">6</span>, <span class="tk-num">10</span>]
+<span class="tk-kw">assert</span> running_total([]) == []
+<span class="tk-kw">assert</span> running_total([-<span class="tk-num">1</span>, <span class="tk-num">1</span>]) == [-<span class="tk-num">1</span>, <span class="tk-num">0</span>]</code></pre></div></details>
+</div></details>
+</section>
+<section id="q59" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">Prefix sums</span><label class="pq-done"><input type="checkbox" data-question="59"> Practised</label></div>
+<h3><span class="pq-num">59</span> Many range-sum queries</h3>
+<p>For each query (l, r) return nums[l] + … + nums[r] (inclusive).</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>range_sums([2, 4, 1, 3, 5], [(0, 2), (1, 3)])
+→ [7, 8]</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">range_sums</span>(nums, queries):
+    answers = []
+    <span class="tk-kw">for</span> l, r <span class="tk-kw">in</span> queries:
+        total = <span class="tk-num">0</span>
+        <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(l, r + <span class="tk-num">1</span>):
+            total += nums[i]
+        answers.append(total)
+    <span class="tk-kw">return</span> answers</code></pre></div>
+<p class="pq-meta">2 loops, nested 2 deep · O(q · n) · 88.31 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">2</td><td>O(q · n)</td><td class="pq-n">88.31 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">1</td><td>O(q · n), inner work in C</td><td class="pq-n">13.28 ms</td><td><span class="pq-speed">6.6× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:15.0%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">1</td><td>O(n + q)</td><td class="pq-n">154.6 µs</td><td><span class="pq-speed">571× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q59-m1" data-tab="Modification 1"><h4>Modification 1 · One loop: sum() a slice</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(q · n), inner work in C</strong></span><span class="pq-chip">time <strong>13.28 ms</strong></span><span class="pq-chip">vs original <strong>6.6× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">range_sums</span>(nums, queries):
+    <span class="tk-kw">return</span> [<span class="tk-bi">sum</span>(nums[l:r + <span class="tk-num">1</span>]) <span class="tk-kw">for</span> l, r <span class="tk-kw">in</span> queries]</code></pre></div><p><strong>What changed:</strong> Same complexity, but the inner loop now runs in C — much faster and one line.</p></div>
+<div class="pq-step" id="q59-m2" data-tab="Modification 2"><h4>Modification 2 · Prefix sums: each query becomes O(1)</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n + q)</strong></span><span class="pq-chip">time <strong>154.6 µs</strong></span><span class="pq-chip">vs original <strong>571× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> itertools <span class="tk-kw">import</span> accumulate
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">range_sums</span>(nums, queries):
+    prefix = [<span class="tk-num">0</span>, *accumulate(nums)]          <span class="tk-com"># prefix[i] = sum(nums[:i])</span>
+    <span class="tk-kw">return</span> [prefix[r + <span class="tk-num">1</span>] - prefix[l] <span class="tk-kw">for</span> l, r <span class="tk-kw">in</span> queries]</code></pre></div><p><strong>What changed:</strong> Pay O(n) once, then every query is a subtraction. This is the real algorithmic win.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> Overlapping ranges are added again for every query.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code>nums = [<span class="tk-num">2</span>, <span class="tk-num">4</span>, <span class="tk-num">1</span>, <span class="tk-num">3</span>, <span class="tk-num">5</span>]
+<span class="tk-kw">assert</span> range_sums(nums, [(<span class="tk-num">0</span>, <span class="tk-num">2</span>), (<span class="tk-num">1</span>, <span class="tk-num">3</span>), (<span class="tk-num">4</span>, <span class="tk-num">4</span>), (<span class="tk-num">0</span>, <span class="tk-num">4</span>)]) == [<span class="tk-num">7</span>, <span class="tk-num">8</span>, <span class="tk-num">5</span>, <span class="tk-num">15</span>]
+<span class="tk-kw">assert</span> range_sums(nums, []) == []</code></pre></div></details>
+</div></details>
+</section>
+<section id="q60" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">Kadane's algorithm</span><label class="pq-done"><input type="checkbox" data-question="60"> Practised</label></div>
+<h3><span class="pq-num">60</span> Maximum subarray sum</h3>
+<p>Return the largest sum of any non-empty contiguous slice.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>max_subarray([-2, 1, -3, 4, -1, 2, 1, -5, 4])
+→ 6 ([4, -1, 2, 1])</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">max_subarray</span>(nums):
+    best = nums[<span class="tk-num">0</span>]
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(nums)):
+        <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-bi">range</span>(i, <span class="tk-bi">len</span>(nums)):
+            total = <span class="tk-num">0</span>
+            <span class="tk-kw">for</span> k <span class="tk-kw">in</span> <span class="tk-bi">range</span>(i, j + <span class="tk-num">1</span>):
+                total += nums[k]
+            best = <span class="tk-bi">max</span>(best, total)
+    <span class="tk-kw">return</span> best</code></pre></div>
+<p class="pq-meta">3 loops, nested 3 deep · O(n³) · 15.14 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">3</td><td>O(n³)</td><td class="pq-n">15.14 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">2</td><td>O(n²)</td><td class="pq-n">1.23 ms</td><td><span class="pq-speed">12× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:8.1%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">1</td><td>O(n)</td><td class="pq-n">27.6 µs</td><td><span class="pq-speed">548× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q60-m1" data-tab="Modification 1"><h4>Modification 1 · Two loops: extend the slice’s sum</h4><div class="pq-stats"><span class="pq-chip">loops <strong>2</strong></span><span class="pq-chip">nesting <strong>2</strong></span><span class="pq-chip">Big-O <strong>O(n²)</strong></span><span class="pq-chip">time <strong>1.23 ms</strong></span><span class="pq-chip">vs original <strong>12× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">max_subarray</span>(nums):
+    best = nums[<span class="tk-num">0</span>]
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(nums)):
+        total = <span class="tk-num">0</span>
+        <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-bi">range</span>(i, <span class="tk-bi">len</span>(nums)):
+            total += nums[j]
+            best = <span class="tk-bi">max</span>(best, total)
+    <span class="tk-kw">return</span> best</code></pre></div><p><strong>What changed:</strong> sum(i..j) = sum(i..j−1) + nums[j], so the innermost loop is redundant.</p></div>
+<div class="pq-step" id="q60-m2" data-tab="Modification 2"><h4>Modification 2 · One loop: Kadane's algorithm</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n)</strong></span><span class="pq-chip">time <strong>27.6 µs</strong></span><span class="pq-chip">vs original <strong>548× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">max_subarray</span>(nums):
+    best = current = nums[<span class="tk-num">0</span>]
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums[<span class="tk-num">1</span>:]:
+        current = <span class="tk-bi">max</span>(x, current + x)    <span class="tk-com"># extend the slice, or start fresh at x</span>
+        best = <span class="tk-bi">max</span>(best, current)
+    <span class="tk-kw">return</span> best</code></pre></div><p><strong>What changed:</strong> A slice ending here is either x alone or the best slice ending one step earlier plus x.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> Three nested loops.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> max_subarray([-<span class="tk-num">2</span>, <span class="tk-num">1</span>, -<span class="tk-num">3</span>, <span class="tk-num">4</span>, -<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">1</span>, -<span class="tk-num">5</span>, <span class="tk-num">4</span>]) == <span class="tk-num">6</span>
+<span class="tk-kw">assert</span> max_subarray([-<span class="tk-num">3</span>, -<span class="tk-num">1</span>, -<span class="tk-num">2</span>]) == -<span class="tk-num">1</span>
+<span class="tk-kw">assert</span> max_subarray([<span class="tk-num">5</span>]) == <span class="tk-num">5</span></code></pre></div></details>
+</div></details>
+</section>
+<section id="q61" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">Sliding window</span><label class="pq-done"><input type="checkbox" data-question="61"> Practised</label></div>
+<h3><span class="pq-num">61</span> Moving average</h3>
+<p>Return the average of every window of k consecutive numbers.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>moving_average([1, 2, 3, 4, 5], 2)
+→ [1.5, 2.5, 3.5, 4.5]</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">moving_average</span>(nums, k):
+    <span class="tk-kw">if</span> k &lt;= <span class="tk-num">0</span> <span class="tk-kw">or</span> k &gt; <span class="tk-bi">len</span>(nums):
+        <span class="tk-kw">return</span> []
+    result = []
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(nums) - k + <span class="tk-num">1</span>):
+        total = <span class="tk-num">0</span>
+        <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-bi">range</span>(i, i + k):
+            total += nums[j]
+        result.append(total / k)
+    <span class="tk-kw">return</span> result</code></pre></div>
+<p class="pq-meta">2 loops, nested 2 deep · O(n · k) · 132.84 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">2</td><td>O(n · k)</td><td class="pq-n">132.84 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">1</td><td>O(n)</td><td class="pq-n">1.85 ms</td><td><span class="pq-speed">72× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.4%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">0</td><td>O(n), vectorised</td><td class="pq-n">982.9 µs</td><td><span class="pq-speed">135× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q61-m1" data-tab="Modification 1"><h4>Modification 1 · One loop: slide the window</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n)</strong></span><span class="pq-chip">time <strong>1.85 ms</strong></span><span class="pq-chip">vs original <strong>72× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">moving_average</span>(nums, k):
+    <span class="tk-kw">if</span> k &lt;= <span class="tk-num">0</span> <span class="tk-kw">or</span> k &gt; <span class="tk-bi">len</span>(nums):
+        <span class="tk-kw">return</span> []
+    window = <span class="tk-bi">sum</span>(nums[:k])
+    result = [window / k]
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(k, <span class="tk-bi">len</span>(nums)):
+        window += nums[i] - nums[i - k]      <span class="tk-com"># add the new number, drop the old one</span>
+        result.append(window / k)
+    <span class="tk-kw">return</span> result</code></pre></div><p><strong>What changed:</strong> Moving one step changes the sum by one addition and one subtraction.</p></div>
+<div class="pq-step" id="q61-m2" data-tab="Modification 2"><h4>Modification 2 · Zero loops: NumPy cumulative sum</h4><div class="pq-stats"><span class="pq-chip">loops <strong>0</strong></span><span class="pq-chip">nesting <strong>0</strong></span><span class="pq-chip">Big-O <strong>O(n), vectorised</strong></span><span class="pq-chip">time <strong>982.9 µs</strong></span><span class="pq-chip">vs original <strong>135× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">import</span> numpy <span class="tk-kw">as</span> np
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">moving_average</span>(nums, k):
+    <span class="tk-kw">if</span> k &lt;= <span class="tk-num">0</span> <span class="tk-kw">or</span> k &gt; <span class="tk-bi">len</span>(nums):
+        <span class="tk-kw">return</span> []
+    c = np.cumsum(np.concatenate(([<span class="tk-num">0.0</span>], np.asarray(nums, dtype=<span class="tk-bi">float</span>))))
+    <span class="tk-kw">return</span> ((c[k:] - c[:-k]) / k).tolist()</code></pre></div><p><strong>What changed:</strong> Window sum = difference of two prefix sums, computed for all windows at once.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> Neighbouring windows share k−1 numbers, but they are added again each time.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> moving_average([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>, <span class="tk-num">5</span>], <span class="tk-num">2</span>) == [<span class="tk-num">1.5</span>, <span class="tk-num">2.5</span>, <span class="tk-num">3.5</span>, <span class="tk-num">4.5</span>]
+<span class="tk-kw">assert</span> moving_average([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>, <span class="tk-num">5</span>], <span class="tk-num">5</span>) == [<span class="tk-num">3.0</span>]
+<span class="tk-kw">assert</span> moving_average([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>], <span class="tk-num">4</span>) == []
+<span class="tk-kw">assert</span> moving_average([<span class="tk-num">4</span>, <span class="tk-num">8</span>], <span class="tk-num">1</span>) == [<span class="tk-num">4.0</span>, <span class="tk-num">8.0</span>]</code></pre></div></details>
+</div></details>
+</section>
+<section id="q62" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">Counter lookup</span><label class="pq-done"><input type="checkbox" data-question="62"> Practised</label></div>
+<h3><span class="pq-num">62</span> Count pairs with difference k</h3>
+<p>Count index pairs i &lt; j with |nums[i] − nums[j]| == k.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>count_pairs_with_diff([1, 5, 3, 4, 2], 2)
+→ 3</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">count_pairs_with_diff</span>(nums, k):
+    count = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(nums)):
+        <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-bi">range</span>(i + <span class="tk-num">1</span>, <span class="tk-bi">len</span>(nums)):
+            <span class="tk-kw">if</span> <span class="tk-bi">abs</span>(nums[i] - nums[j]) == k:
+                count += <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> count</code></pre></div>
+<p class="pq-meta">2 loops, nested 2 deep · O(n²) · 270.20 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 1 modification</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">2</td><td>O(n²)</td><td class="pq-n">270.20 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">2</td><td>O(n)</td><td class="pq-n">188.0 µs</td><td><span class="pq-speed">1,437× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q62-m1" data-tab="Modification 1"><h4>Modification 1 · Loop over distinct values only</h4><div class="pq-stats"><span class="pq-chip">loops <strong>2</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n)</strong></span><span class="pq-chip">time <strong>188.0 µs</strong></span><span class="pq-chip">vs original <strong>1,437× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> Counter
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">count_pairs_with_diff</span>(nums, k):
+    counts = Counter(nums)
+    <span class="tk-kw">if</span> k == <span class="tk-num">0</span>:
+        <span class="tk-kw">return</span> <span class="tk-bi">sum</span>(c * (c - <span class="tk-num">1</span>) // <span class="tk-num">2</span> <span class="tk-kw">for</span> c <span class="tk-kw">in</span> counts.values())
+    <span class="tk-kw">return</span> <span class="tk-bi">sum</span>(c * counts[x + k] <span class="tk-kw">for</span> x, c <span class="tk-kw">in</span> counts.items())</code></pre></div><p><strong>What changed:</strong> Every x pairs with each copy of x + k. Counting copies replaces the inner loop with one multiplication.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> Every pair is examined, even though most can never match.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> count_pairs_with_diff([<span class="tk-num">1</span>, <span class="tk-num">5</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>, <span class="tk-num">2</span>], <span class="tk-num">2</span>) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> count_pairs_with_diff([<span class="tk-num">1</span>, <span class="tk-num">1</span>, <span class="tk-num">1</span>], <span class="tk-num">0</span>) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> count_pairs_with_diff([<span class="tk-num">1</span>, <span class="tk-num">2</span>], <span class="tk-num">5</span>) == <span class="tk-num">0</span>
+<span class="tk-kw">assert</span> count_pairs_with_diff([<span class="tk-num">1</span>, <span class="tk-num">3</span>, <span class="tk-num">1</span>, <span class="tk-num">3</span>], <span class="tk-num">2</span>) == <span class="tk-num">4</span></code></pre></div></details>
+</div></details>
+</section>
+<section id="q63" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">Prefix / suffix products</span><label class="pq-done"><input type="checkbox" data-question="63"> Practised</label></div>
+<h3><span class="pq-num">63</span> Product of everything except self</h3>
+<p>result[i] = product of all numbers except nums[i]. No division (zeros are allowed).</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>product_except_self([1, 2, 3, 4])
+→ [24, 12, 8, 6]</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">product_except_self</span>(nums):
+    result = []
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(nums)):
+        product = <span class="tk-num">1</span>
+        <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(nums)):
+            <span class="tk-kw">if</span> j != i:
+                product *= nums[j]
+        result.append(product)
+    <span class="tk-kw">return</span> result</code></pre></div>
+<p class="pq-meta">2 loops, nested 2 deep · O(n²) · 66.97 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">2</td><td>O(n²)</td><td class="pq-n">66.97 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">2</td><td>O(n)</td><td class="pq-n">110.3 µs</td><td><span class="pq-speed">607× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">1</td><td>O(n)</td><td class="pq-n">104.1 µs</td><td><span class="pq-speed">643× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q63-m1" data-tab="Modification 1"><h4>Modification 1 · Two flat passes: left products × right products</h4><div class="pq-stats"><span class="pq-chip">loops <strong>2</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n)</strong></span><span class="pq-chip">time <strong>110.3 µs</strong></span><span class="pq-chip">vs original <strong>607× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">product_except_self</span>(nums):
+    n = <span class="tk-bi">len</span>(nums)
+    result = [<span class="tk-num">1</span>] * n
+    left = <span class="tk-num">1</span>
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(n):
+        result[i] = left
+        left *= nums[i]
+    right = <span class="tk-num">1</span>
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(n - <span class="tk-num">1</span>, -<span class="tk-num">1</span>, -<span class="tk-num">1</span>):
+        result[i] *= right
+        right *= nums[i]
+    <span class="tk-kw">return</span> result</code></pre></div><p><strong>What changed:</strong> Still two loops — but side by side, not nested. That is what matters for speed.</p></div>
+<div class="pq-step" id="q63-m2" data-tab="Modification 2"><h4>Modification 2 · accumulate both directions, one zip</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n)</strong></span><span class="pq-chip">time <strong>104.1 µs</strong></span><span class="pq-chip">vs original <strong>643× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> itertools <span class="tk-kw">import</span> accumulate
+<span class="tk-kw">from</span> operator <span class="tk-kw">import</span> mul
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">product_except_self</span>(nums):
+    <span class="tk-kw">if</span> <span class="tk-kw">not</span> nums:
+        <span class="tk-kw">return</span> []
+    left = accumulate([<span class="tk-num">1</span>] + nums[:-<span class="tk-num">1</span>], mul)            <span class="tk-com"># product of everything before i</span>
+    right = <span class="tk-bi">list</span>(accumulate([<span class="tk-num">1</span>] + nums[:<span class="tk-num">0</span>:-<span class="tk-num">1</span>], mul))[::-<span class="tk-num">1</span>]   <span class="tk-com"># product of everything after i</span>
+    <span class="tk-kw">return</span> [a * b <span class="tk-kw">for</span> a, b <span class="tk-kw">in</span> <span class="tk-bi">zip</span>(left, right)]</code></pre></div><p><strong>What changed:</strong> Both running products come from accumulate(); only one short loop is left.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> Nested loops: almost the same product is rebuilt n times.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> product_except_self([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>]) == [<span class="tk-num">24</span>, <span class="tk-num">12</span>, <span class="tk-num">8</span>, <span class="tk-num">6</span>]
+<span class="tk-kw">assert</span> product_except_self([<span class="tk-num">0</span>, <span class="tk-num">1</span>, <span class="tk-num">2</span>]) == [<span class="tk-num">2</span>, <span class="tk-num">0</span>, <span class="tk-num">0</span>]
+<span class="tk-kw">assert</span> product_except_self([<span class="tk-num">5</span>]) == [<span class="tk-num">1</span>]
+<span class="tk-kw">assert</span> product_except_self([]) == []</code></pre></div></details>
+</div></details>
+</section>
+</section>
+<section id="advanced" class="level2 pq-group">
+<h2>4. Advanced</h2>
+<p class="pq-lead">Bigger rewrites: sieves, grouping, lookups and NumPy vectorisation.</p>
+<section id="q64" class="level3 pq-q" data-level="hard">
+<div class="pq-q-head"><span class="pq-level">Advanced</span><span class="pq-chip">Sieve + slice assignment</span><label class="pq-done"><input type="checkbox" data-question="64"> Practised</label></div>
+<h3><span class="pq-num">64</span> Count primes below n</h3>
+<p>Return how many prime numbers are smaller than n.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>count_primes(10)
+→ 4 (2, 3, 5, 7)</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">count_primes</span>(n):
+    count = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-num">2</span>, n):
+        <span class="tk-kw">for</span> d <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-num">2</span>, x):
+            <span class="tk-kw">if</span> x % d == <span class="tk-num">0</span>:
+                <span class="tk-kw">break</span>
+        <span class="tk-kw">else</span>:                     <span class="tk-com"># no divisor found</span>
+            count += <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> count</code></pre></div>
+<p class="pq-meta">2 loops, nested 2 deep · O(n²) · 20.15 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">2</td><td>O(n²)</td><td class="pq-n">20.15 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">2</td><td>O(n√n)</td><td class="pq-n">1.03 ms</td><td><span class="pq-speed">20× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:5.1%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">1</td><td>O(n log log n)</td><td class="pq-n">18.1 µs</td><td><span class="pq-speed">1,113× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q64-m1" data-tab="Modification 1"><h4>Modification 1 · Only test divisors up to √x</h4><div class="pq-stats"><span class="pq-chip">loops <strong>2</strong></span><span class="pq-chip">nesting <strong>2</strong></span><span class="pq-chip">Big-O <strong>O(n√n)</strong></span><span class="pq-chip">time <strong>1.03 ms</strong></span><span class="pq-chip">vs original <strong>20× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">count_primes</span>(n):
+    count = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-num">2</span>, n):
+        d = <span class="tk-num">2</span>
+        <span class="tk-kw">while</span> d * d &lt;= x:
+            <span class="tk-kw">if</span> x % d == <span class="tk-num">0</span>:
+                <span class="tk-kw">break</span>
+            d += <span class="tk-num">1</span>
+        <span class="tk-kw">else</span>:
+            count += <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> count</code></pre></div><p><strong>What changed:</strong> If x = a · b, one of a, b is ≤ √x — so the inner loop gets much shorter.</p></div>
+<div class="pq-step" id="q64-m2" data-tab="Modification 2"><h4>Modification 2 · Sieve of Eratosthenes with slice assignment</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n log log n)</strong></span><span class="pq-chip">time <strong>18.1 µs</strong></span><span class="pq-chip">vs original <strong>1,113× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">count_primes</span>(n):
+    <span class="tk-kw">if</span> n &lt; <span class="tk-num">3</span>:
+        <span class="tk-kw">return</span> <span class="tk-num">0</span>
+    sieve = bytearray([<span class="tk-num">1</span>]) * n
+    sieve[<span class="tk-num">0</span>] = sieve[<span class="tk-num">1</span>] = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-num">2</span>, <span class="tk-bi">int</span>(n ** <span class="tk-num">0.5</span>) + <span class="tk-num">1</span>):
+        <span class="tk-kw">if</span> sieve[i]:
+            sieve[i * i::i] = bytes(<span class="tk-bi">len</span>(<span class="tk-bi">range</span>(i * i, n, i)))   <span class="tk-com"># cross out all multiples at once</span>
+    <span class="tk-kw">return</span> <span class="tk-bi">sum</span>(sieve)</code></pre></div><p><strong>What changed:</strong> One short loop up to √n. The "cross out multiples" loop became a single slice assignment in C.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> Primes test every smaller number as a divisor.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> count_primes(<span class="tk-num">10</span>) == <span class="tk-num">4</span>
+<span class="tk-kw">assert</span> count_primes(<span class="tk-num">0</span>) == <span class="tk-num">0</span>
+<span class="tk-kw">assert</span> count_primes(<span class="tk-num">2</span>) == <span class="tk-num">0</span>
+<span class="tk-kw">assert</span> count_primes(<span class="tk-num">3</span>) == <span class="tk-num">1</span>
+<span class="tk-kw">assert</span> count_primes(<span class="tk-num">100</span>) == <span class="tk-num">25</span></code></pre></div></details>
+</div></details>
+</section>
+<section id="q65" class="level3 pq-q" data-level="hard">
+<div class="pq-q-head"><span class="pq-level">Advanced</span><span class="pq-chip">Math formula</span><label class="pq-done"><input type="checkbox" data-question="65"> Practised</label></div>
+<h3><span class="pq-num">65</span> Find the missing number</h3>
+<p>nums holds every number from 0 to n except one. Return the missing one.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>missing_number([3, 0, 1])
+→ 2</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">missing_number</span>(nums):
+    <span class="tk-kw">for</span> candidate <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(nums) + <span class="tk-num">1</span>):
+        found = <span class="tk-kw">False</span>
+        <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums:
+            <span class="tk-kw">if</span> x == candidate:
+                found = <span class="tk-kw">True</span>
+                <span class="tk-kw">break</span>
+        <span class="tk-kw">if</span> <span class="tk-kw">not</span> found:
+            <span class="tk-kw">return</span> candidate</code></pre></div>
+<p class="pq-meta">2 loops, nested 2 deep · O(n²) · 33.84 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">2</td><td>O(n²)</td><td class="pq-n">33.84 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">1</td><td>O(n)</td><td class="pq-n">76.8 µs</td><td><span class="pq-speed">441× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">0</td><td>O(n), no extra memory</td><td class="pq-n">12.4 µs</td><td><span class="pq-speed">2,729× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q65-m1" data-tab="Modification 1"><h4>Modification 1 · One loop with a set</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n)</strong></span><span class="pq-chip">time <strong>76.8 µs</strong></span><span class="pq-chip">vs original <strong>441× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">missing_number</span>(nums):
+    present = <span class="tk-bi">set</span>(nums)
+    <span class="tk-kw">for</span> candidate <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(nums) + <span class="tk-num">1</span>):
+        <span class="tk-kw">if</span> candidate <span class="tk-kw">not</span> <span class="tk-kw">in</span> present:
+            <span class="tk-kw">return</span> candidate</code></pre></div><p><strong>What changed:</strong> Membership in a set is O(1), so the inner loop disappears.</p></div>
+<div class="pq-step" id="q65-m2" data-tab="Modification 2"><h4>Modification 2 · Zero loops: expected sum − actual sum</h4><div class="pq-stats"><span class="pq-chip">loops <strong>0</strong></span><span class="pq-chip">nesting <strong>0</strong></span><span class="pq-chip">Big-O <strong>O(n), no extra memory</strong></span><span class="pq-chip">time <strong>12.4 µs</strong></span><span class="pq-chip">vs original <strong>2,729× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">missing_number</span>(nums):
+    n = <span class="tk-bi">len</span>(nums)
+    <span class="tk-kw">return</span> n * (n + <span class="tk-num">1</span>) // <span class="tk-num">2</span> - <span class="tk-bi">sum</span>(nums)</code></pre></div><p><strong>What changed:</strong> The numbers 0..n add up to n(n+1)/2; whatever is short is the missing number.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> Every candidate triggers a full scan.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> missing_number([<span class="tk-num">3</span>, <span class="tk-num">0</span>, <span class="tk-num">1</span>]) == <span class="tk-num">2</span>
+<span class="tk-kw">assert</span> missing_number([<span class="tk-num">0</span>, <span class="tk-num">1</span>]) == <span class="tk-num">2</span>
+<span class="tk-kw">assert</span> missing_number([<span class="tk-num">1</span>]) == <span class="tk-num">0</span>
+<span class="tk-kw">assert</span> missing_number([]) == <span class="tk-num">0</span></code></pre></div></details>
+</div></details>
+</section>
+<section id="q66" class="level3 pq-q" data-level="hard">
+<div class="pq-q-head"><span class="pq-level">Advanced</span><span class="pq-chip">defaultdict</span><label class="pq-done"><input type="checkbox" data-question="66"> Practised</label></div>
+<h3><span class="pq-num">66</span> Group words by first letter</h3>
+<p>Return a dict: first letter → list of words (in input order).</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>group_by_first_letter(["apple", "bob", "avocado"])
+→ {"a": ["apple", "avocado"], "b": ["bob"]}</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">group_by_first_letter</span>(words):
+    letters = []
+    <span class="tk-kw">for</span> w <span class="tk-kw">in</span> words:
+        <span class="tk-kw">if</span> w[<span class="tk-num">0</span>] <span class="tk-kw">not</span> <span class="tk-kw">in</span> letters:
+            letters.append(w[<span class="tk-num">0</span>])
+    groups = {}
+    <span class="tk-kw">for</span> letter <span class="tk-kw">in</span> letters:
+        groups[letter] = []
+        <span class="tk-kw">for</span> w <span class="tk-kw">in</span> words:
+            <span class="tk-kw">if</span> w[<span class="tk-num">0</span>] == letter:
+                groups[letter].append(w)
+    <span class="tk-kw">return</span> groups</code></pre></div>
+<p class="pq-meta">3 loops, nested 2 deep · O(n · L) · 15.80 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 1 modification</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">3</td><td>O(n · L)</td><td class="pq-n">15.80 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">1</td><td>O(n)</td><td class="pq-n">913.0 µs</td><td><span class="pq-speed">17× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:5.8%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q66-m1" data-tab="Modification 1"><h4>Modification 1 · One loop with defaultdict(list)</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n)</strong></span><span class="pq-chip">time <strong>913.0 µs</strong></span><span class="pq-chip">vs original <strong>17× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> defaultdict
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">group_by_first_letter</span>(words):
+    groups = defaultdict(<span class="tk-bi">list</span>)
+    <span class="tk-kw">for</span> w <span class="tk-kw">in</span> words:
+        groups[w[<span class="tk-num">0</span>]].append(w)
+    <span class="tk-kw">return</span> <span class="tk-bi">dict</span>(groups)</code></pre></div><p><strong>What changed:</strong> Drop each word straight into its bucket. defaultdict creates the empty list the first time.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> All words are re-scanned once for every distinct first letter.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> group_by_first_letter([<span class="tk-str">"apple"</span>, <span class="tk-str">"bob"</span>, <span class="tk-str">"avocado"</span>, <span class="tk-str">"cat"</span>, <span class="tk-str">"banana"</span>]) == {
+    <span class="tk-str">"a"</span>: [<span class="tk-str">"apple"</span>, <span class="tk-str">"avocado"</span>], <span class="tk-str">"b"</span>: [<span class="tk-str">"bob"</span>, <span class="tk-str">"banana"</span>], <span class="tk-str">"c"</span>: [<span class="tk-str">"cat"</span>]}
+<span class="tk-kw">assert</span> group_by_first_letter([]) == {}</code></pre></div></details>
+</div></details>
+</section>
+<section id="q67" class="level3 pq-q" data-level="hard">
+<div class="pq-q-head"><span class="pq-level">Advanced</span><span class="pq-chip">Index dictionary</span><label class="pq-done"><input type="checkbox" data-question="67"> Practised</label></div>
+<h3><span class="pq-num">67</span> Position of each item in another list</h3>
+<p>For each x in a, return the first index of x in b, or -1 if it is not there.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>positions_in(["c", "a", "z"], ["a", "b", "c", "a"])
+→ [2, 0, -1]</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">positions_in</span>(a, b):
+    result = []
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> a:
+        position = -<span class="tk-num">1</span>
+        <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(b)):
+            <span class="tk-kw">if</span> b[i] == x:
+                position = i
+                <span class="tk-kw">break</span>
+        result.append(position)
+    <span class="tk-kw">return</span> result</code></pre></div>
+<p class="pq-meta">2 loops, nested 2 deep · O(|a| · |b|) · 113.69 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">2</td><td>O(|a| · |b|)</td><td class="pq-n">113.69 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">2</td><td>O(|a| + |b|)</td><td class="pq-n">242.9 µs</td><td><span class="pq-speed">468× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">2</td><td>O(|a| + |b|)</td><td class="pq-n">273.7 µs</td><td><span class="pq-speed">415× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:1.0%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q67-m1" data-tab="Modification 1"><h4>Modification 1 · Build an index once, then look up</h4><div class="pq-stats"><span class="pq-chip">loops <strong>2</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(|a| + |b|)</strong></span><span class="pq-chip">time <strong>242.9 µs</strong></span><span class="pq-chip">vs original <strong>468× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">positions_in</span>(a, b):
+    index = {}
+    <span class="tk-kw">for</span> i, x <span class="tk-kw">in</span> <span class="tk-bi">enumerate</span>(b):
+        index.setdefault(x, i)            <span class="tk-com"># keep the FIRST position</span>
+    result = []
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> a:
+        result.append(index.get(x, -<span class="tk-num">1</span>))
+    <span class="tk-kw">return</span> result</code></pre></div><p><strong>What changed:</strong> Two loops side by side instead of nested: one to build the dict, one to read it.</p></div>
+<div class="pq-step" id="q67-m2" data-tab="Modification 2"><h4>Modification 2 · Two comprehensions</h4><div class="pq-stats"><span class="pq-chip">loops <strong>2</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(|a| + |b|)</strong></span><span class="pq-chip">time <strong>273.7 µs</strong></span><span class="pq-chip">vs original <strong>415× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">positions_in</span>(a, b):
+    index = {x: i <span class="tk-kw">for</span> i, x <span class="tk-kw">in</span> <span class="tk-bi">reversed</span>(<span class="tk-bi">list</span>(<span class="tk-bi">enumerate</span>(b)))}   <span class="tk-com"># earliest index wins</span>
+    <span class="tk-kw">return</span> [index.get(x, -<span class="tk-num">1</span>) <span class="tk-kw">for</span> x <span class="tk-kw">in</span> a]</code></pre></div><p><strong>What changed:</strong> Building in reverse means the earliest index is written last and therefore kept.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> Nested: b is searched from the start for every item of a.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> positions_in([<span class="tk-str">"c"</span>, <span class="tk-str">"a"</span>, <span class="tk-str">"z"</span>], [<span class="tk-str">"a"</span>, <span class="tk-str">"b"</span>, <span class="tk-str">"c"</span>, <span class="tk-str">"a"</span>]) == [<span class="tk-num">2</span>, <span class="tk-num">0</span>, -<span class="tk-num">1</span>]
+<span class="tk-kw">assert</span> positions_in([], [<span class="tk-num">1</span>]) == []
+<span class="tk-kw">assert</span> positions_in([<span class="tk-num">1</span>], []) == [-<span class="tk-num">1</span>]</code></pre></div></details>
+</div></details>
+</section>
+<section id="q68" class="level3 pq-q" data-level="hard">
+<div class="pq-q-head"><span class="pq-level">Advanced</span><span class="pq-chip">map + str methods</span><label class="pq-done"><input type="checkbox" data-question="68"> Practised</label></div>
+<h3><span class="pq-num">68</span> Count vowels, consonants, digits and spaces</h3>
+<p>Return (vowels, consonants, digits, spaces) for a string.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>char_categories("Hello World 2024")
+→ (3, 7, 4, 2)</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">char_categories</span>(s):
+    vowels = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> ch <span class="tk-kw">in</span> s:
+        <span class="tk-kw">if</span> ch <span class="tk-kw">in</span> <span class="tk-str">"aeiouAEIOU"</span>:
+            vowels += <span class="tk-num">1</span>
+    consonants = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> ch <span class="tk-kw">in</span> s:
+        <span class="tk-kw">if</span> ch.isalpha() <span class="tk-kw">and</span> ch <span class="tk-kw">not</span> <span class="tk-kw">in</span> <span class="tk-str">"aeiouAEIOU"</span>:
+            consonants += <span class="tk-num">1</span>
+    digits = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> ch <span class="tk-kw">in</span> s:
+        <span class="tk-kw">if</span> ch.isdigit():
+            digits += <span class="tk-num">1</span>
+    spaces = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> ch <span class="tk-kw">in</span> s:
+        <span class="tk-kw">if</span> ch == <span class="tk-str">" "</span>:
+            spaces += <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> vowels, consonants, digits, spaces</code></pre></div>
+<p class="pq-meta">4 loops, nested 1 deep · O(n), four passes · 11.70 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">4</td><td>O(n), four passes</td><td class="pq-n">11.70 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">1</td><td>O(n), one pass</td><td class="pq-n">6.43 ms</td><td><span class="pq-speed">1.8× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:55.0%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">0</td><td>O(n), four passes in C</td><td class="pq-n">4.88 ms</td><td><span class="pq-speed">2.4× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:41.8%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q68-m1" data-tab="Modification 1"><h4>Modification 1 · One loop with if / elif</h4><div class="pq-stats"><span class="pq-chip">loops <strong>1</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n), one pass</strong></span><span class="pq-chip">time <strong>6.43 ms</strong></span><span class="pq-chip">vs original <strong>1.8× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">char_categories</span>(s):
+    vowels = consonants = digits = spaces = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> ch <span class="tk-kw">in</span> s:
+        <span class="tk-kw">if</span> ch <span class="tk-kw">in</span> <span class="tk-str">"aeiouAEIOU"</span>:
+            vowels += <span class="tk-num">1</span>
+        <span class="tk-kw">elif</span> ch.isalpha():
+            consonants += <span class="tk-num">1</span>
+        <span class="tk-kw">elif</span> ch.isdigit():
+            digits += <span class="tk-num">1</span>
+        <span class="tk-kw">elif</span> ch == <span class="tk-str">" "</span>:
+            spaces += <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> vowels, consonants, digits, spaces</code></pre></div><p><strong>What changed:</strong> Each character goes into exactly one category, so one pass is enough.</p></div>
+<div class="pq-step" id="q68-m2" data-tab="Modification 2"><h4>Modification 2 · Zero loops: let C count</h4><div class="pq-stats"><span class="pq-chip">loops <strong>0</strong></span><span class="pq-chip">nesting <strong>0</strong></span><span class="pq-chip">Big-O <strong>O(n), four passes in C</strong></span><span class="pq-chip">time <strong>4.88 ms</strong></span><span class="pq-chip">vs original <strong>2.4× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code>VOWELS = <span class="tk-bi">frozenset</span>(<span class="tk-str">"aeiouAEIOU"</span>)
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">char_categories</span>(s):
+    vowels = <span class="tk-bi">sum</span>(<span class="tk-bi">map</span>(VOWELS.__contains__, s))
+    letters = <span class="tk-bi">sum</span>(<span class="tk-bi">map</span>(<span class="tk-bi">str</span>.isalpha, s))
+    digits = <span class="tk-bi">sum</span>(<span class="tk-bi">map</span>(<span class="tk-bi">str</span>.isdigit, s))
+    <span class="tk-kw">return</span> vowels, letters - vowels, digits, s.count(<span class="tk-str">" "</span>)</code></pre></div><p><strong>What changed:</strong> Four C-level passes beat one Python-level pass. consonants = letters − vowels.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> Four loops over the same string.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">assert</span> char_categories(<span class="tk-str">"Hello World 2024"</span>) == (<span class="tk-num">3</span>, <span class="tk-num">7</span>, <span class="tk-num">4</span>, <span class="tk-num">2</span>)
+<span class="tk-kw">assert</span> char_categories(<span class="tk-str">""</span>) == (<span class="tk-num">0</span>, <span class="tk-num">0</span>, <span class="tk-num">0</span>, <span class="tk-num">0</span>)
+<span class="tk-kw">assert</span> char_categories(<span class="tk-str">"AEI xyz!"</span>) == (<span class="tk-num">3</span>, <span class="tk-num">3</span>, <span class="tk-num">0</span>, <span class="tk-num">1</span>)</code></pre></div></details>
+</div></details>
+</section>
+<section id="q69" class="level3 pq-q" data-level="hard">
+<div class="pq-q-head"><span class="pq-level">Advanced</span><span class="pq-chip">NumPy broadcasting</span><label class="pq-done"><input type="checkbox" data-question="69"> Practised</label></div>
+<h3><span class="pq-num">69</span> All pairwise distances</h3>
+<p>Return the n × n matrix of Euclidean distances between points.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>pairwise_distances([(0, 0), (3, 4)])
+→ [[0.0, 5.0], [5.0, 0.0]]</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">pairwise_distances</span>(points):
+    n = <span class="tk-bi">len</span>(points)
+    result = []
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(n):
+        row = []
+        <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-bi">range</span>(n):
+            total = <span class="tk-num">0</span>
+            <span class="tk-kw">for</span> k <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(points[i])):
+                total += (points[i][k] - points[j][k]) ** <span class="tk-num">2</span>
+            row.append(total ** <span class="tk-num">0.5</span>)
+        result.append(row)
+    <span class="tk-kw">return</span> result</code></pre></div>
+<p class="pq-meta">3 loops, nested 3 deep · O(n² · d) · 36.39 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">3</td><td>O(n² · d)</td><td class="pq-n">36.39 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">2</td><td>O(n² · d)</td><td class="pq-n">5.94 ms</td><td><span class="pq-speed">6.1× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:16.3%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">0</td><td>O(n² · d), vectorised</td><td class="pq-n">3.67 ms</td><td><span class="pq-speed">9.9× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:10.1%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q69-m1" data-tab="Modification 1"><h4>Modification 1 · math.dist removes the inner loop</h4><div class="pq-stats"><span class="pq-chip">loops <strong>2</strong></span><span class="pq-chip">nesting <strong>2</strong></span><span class="pq-chip">Big-O <strong>O(n² · d)</strong></span><span class="pq-chip">time <strong>5.94 ms</strong></span><span class="pq-chip">vs original <strong>6.1× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> math <span class="tk-kw">import</span> dist
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">pairwise_distances</span>(points):
+    <span class="tk-kw">return</span> [[dist(p, q) <span class="tk-kw">for</span> q <span class="tk-kw">in</span> points] <span class="tk-kw">for</span> p <span class="tk-kw">in</span> points]</code></pre></div><p><strong>What changed:</strong> math.dist (Python 3.8+) handles the coordinates in C. Two loops, one line.</p></div>
+<div class="pq-step" id="q69-m2" data-tab="Modification 2"><h4>Modification 2 · Zero loops: NumPy broadcasting</h4><div class="pq-stats"><span class="pq-chip">loops <strong>0</strong></span><span class="pq-chip">nesting <strong>0</strong></span><span class="pq-chip">Big-O <strong>O(n² · d), vectorised</strong></span><span class="pq-chip">time <strong>3.67 ms</strong></span><span class="pq-chip">vs original <strong>9.9× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">import</span> numpy <span class="tk-kw">as</span> np
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">pairwise_distances</span>(points):
+    p = np.asarray(points, dtype=<span class="tk-bi">float</span>)
+    diff = p[:, <span class="tk-kw">None</span>, :] - p[<span class="tk-kw">None</span>, :, :]        <span class="tk-com"># shape (n, n, d)</span>
+    <span class="tk-kw">return</span> np.sqrt((diff ** <span class="tk-num">2</span>).<span class="tk-bi">sum</span>(axis=-<span class="tk-num">1</span>)).tolist()</code></pre></div><p><strong>What changed:</strong> Broadcasting subtracts every point from every other point in one operation.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> The coordinate loop runs n² times in Python.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code>d = pairwise_distances([(<span class="tk-num">0</span>, <span class="tk-num">0</span>), (<span class="tk-num">3</span>, <span class="tk-num">4</span>), (<span class="tk-num">6</span>, <span class="tk-num">8</span>)])
+<span class="tk-kw">assert</span> d[<span class="tk-num">0</span>][<span class="tk-num">1</span>] == <span class="tk-num">5.0</span> <span class="tk-kw">and</span> d[<span class="tk-num">0</span>][<span class="tk-num">2</span>] == <span class="tk-num">10.0</span> <span class="tk-kw">and</span> d[<span class="tk-num">1</span>][<span class="tk-num">2</span>] == <span class="tk-num">5.0</span>
+<span class="tk-kw">assert</span> d[<span class="tk-num">2</span>][<span class="tk-num">2</span>] == <span class="tk-num">0.0</span> <span class="tk-kw">and</span> d[<span class="tk-num">1</span>][<span class="tk-num">0</span>] == d[<span class="tk-num">0</span>][<span class="tk-num">1</span>]</code></pre></div></details>
+</div></details>
+</section>
+<section id="q70" class="level3 pq-q" data-level="hard">
+<div class="pq-q-head"><span class="pq-level">Advanced</span><span class="pq-chip">statistics / NumPy</span><label class="pq-done"><input type="checkbox" data-question="70"> Practised</label></div>
+<h3><span class="pq-num">70</span> Standardise scores (z-scores)</h3>
+<p>Return (x − mean) / std for every value (population std). If std is 0, return all zeros.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>z_scores([2, 4, 4, 4, 5, 5, 7, 9])
+→ [-1.5, -0.5, -0.5, -0.5, 0.0, 0.0, 1.0, 2.0]</code></pre>
+<p class="pq-label">The code you are given: make it use fewer loops</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">z_scores</span>(nums):
+    total = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums:
+        total += x
+    mean = total / <span class="tk-bi">len</span>(nums)
+    squares = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums:
+        squares += (x - mean) ** <span class="tk-num">2</span>
+    std = (squares / <span class="tk-bi">len</span>(nums)) ** <span class="tk-num">0.5</span>
+    result = []
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums:
+        result.append((x - mean) / std <span class="tk-kw">if</span> std <span class="tk-kw">else</span> <span class="tk-num">0.0</span>)
+    <span class="tk-kw">return</span> result</code></pre></div>
+<p class="pq-meta">3 loops, nested 1 deep · O(n), three passes · 13.44 ms on the benchmark input</p>
+<details class="pq-answer"><summary><span class="pq-show">Show the 2 modifications</span><span class="pq-hide">Hide the modifications</span></summary>
+<div class="pq-answer-body">
+<p class="pq-label">All versions at a glance</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Version comparison"><table class="pq-compare"><thead><tr><th>Version</th><th>Loops</th><th>Big-O</th><th>Time</th><th>Speed-up</th><th class="pq-bar-cell"><span class="pq-sr">Time bar</span></th></tr></thead><tbody><tr><td>Original</td><td class="pq-n">3</td><td>O(n), three passes</td><td class="pq-n">13.44 ms</td><td><span class="pq-speed is-base">baseline</span></td><td class="pq-bar-cell"><span class="pq-bar is-base" style="width:100.0%"></span></td></tr><tr><td>Modification 1</td><td class="pq-n">2</td><td>O(n)</td><td class="pq-n">13.16 ms</td><td><span class="pq-speed">≈ same</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:97.9%"></span></td></tr><tr><td>Modification 2</td><td class="pq-n">0</td><td>O(n), vectorised</td><td class="pq-n">3.90 ms</td><td><span class="pq-speed">3.4× faster</span></td><td class="pq-bar-cell"><span class="pq-bar" style="width:29.0%"></span></td></tr></tbody></table></div>
+<div class="pq-steps" data-kind="versions">
+<div class="pq-step" id="q70-m1" data-tab="Modification 1"><h4>Modification 1 · sum() for mean and variance, one comprehension</h4><div class="pq-stats"><span class="pq-chip">loops <strong>2</strong></span><span class="pq-chip">nesting <strong>1</strong></span><span class="pq-chip">Big-O <strong>O(n)</strong></span><span class="pq-chip">time <strong>13.16 ms</strong></span><span class="pq-chip">vs original <strong>≈ same</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">z_scores</span>(nums):
+    n = <span class="tk-bi">len</span>(nums)
+    mean = <span class="tk-bi">sum</span>(nums) / n
+    std = (<span class="tk-bi">sum</span>((x - mean) ** <span class="tk-num">2</span> <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums) / n) ** <span class="tk-num">0.5</span>
+    <span class="tk-kw">if</span> std == <span class="tk-num">0</span>:
+        <span class="tk-kw">return</span> [<span class="tk-num">0.0</span>] * n
+    <span class="tk-kw">return</span> [(x - mean) / std <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums]</code></pre></div><p><strong>What changed:</strong> Same speed, half the code: sum() replaces the hand-written accumulator loops. (statistics.pstdev also works, but it uses exact fractions and was ~4× SLOWER than the original here — always measure.)</p></div>
+<div class="pq-step" id="q70-m2" data-tab="Modification 2"><h4>Modification 2 · Zero loops: NumPy</h4><div class="pq-stats"><span class="pq-chip">loops <strong>0</strong></span><span class="pq-chip">nesting <strong>0</strong></span><span class="pq-chip">Big-O <strong>O(n), vectorised</strong></span><span class="pq-chip">time <strong>3.90 ms</strong></span><span class="pq-chip">vs original <strong>3.4× faster</strong></span></div><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">import</span> numpy <span class="tk-kw">as</span> np
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">z_scores</span>(nums):
+    a = np.asarray(nums, dtype=<span class="tk-bi">float</span>)
+    std = a.std()
+    <span class="tk-kw">if</span> std == <span class="tk-num">0</span>:
+        <span class="tk-kw">return</span> [<span class="tk-num">0.0</span>] * <span class="tk-bi">len</span>(nums)
+    <span class="tk-kw">return</span> ((a - a.mean()) / std).tolist()</code></pre></div><p><strong>What changed:</strong> Whole-array arithmetic: no Python loop at all.</p></div>
+</div>
+<p><strong>Why the original is slow:</strong> Three hand-written loops for well-known formulas.</p>
+<details class="pq-hints"><summary>Tests every version must pass</summary><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">close</span>(a, b):
+    <span class="tk-kw">return</span> <span class="tk-bi">len</span>(a) == <span class="tk-bi">len</span>(b) <span class="tk-kw">and</span> <span class="tk-bi">all</span>(<span class="tk-bi">abs</span>(x - y) &lt; 1e-<span class="tk-num">9</span> <span class="tk-kw">for</span> x, y <span class="tk-kw">in</span> <span class="tk-bi">zip</span>(a, b))
+
+<span class="tk-kw">assert</span> close(z_scores([<span class="tk-num">2</span>, <span class="tk-num">4</span>, <span class="tk-num">4</span>, <span class="tk-num">4</span>, <span class="tk-num">5</span>, <span class="tk-num">5</span>, <span class="tk-num">7</span>, <span class="tk-num">9</span>]), [-<span class="tk-num">1.5</span>, -<span class="tk-num">0.5</span>, -<span class="tk-num">0.5</span>, -<span class="tk-num">0.5</span>, <span class="tk-num">0.0</span>, <span class="tk-num">0.0</span>, <span class="tk-num">1.0</span>, <span class="tk-num">2.0</span>])
+<span class="tk-kw">assert</span> z_scores([<span class="tk-num">3</span>, <span class="tk-num">3</span>, <span class="tk-num">3</span>]) == [<span class="tk-num">0.0</span>, <span class="tk-num">0.0</span>, <span class="tk-num">0.0</span>]</code></pre></div></details>
+</div></details>
+</section>
+</section>
+<section id="summary" class="level2 pq-panel">
+<h2>5. Summary</h2>
+<ul>
+<li>First make the code correct and tested; then remove loops one at a time and re-run the tests after each change.</li>
+<li>Look for the pattern: a search loop becomes a set, a counting loop becomes <code>Counter</code>, recomputation becomes a running value or prefix sum.</li>
+<li>Built-ins, slicing and comprehensions move the loop into C; NumPy removes it for numeric arrays.</li>
+<li>Fewer loops usually means faster, but not always: measure with <code>timeit</code> and say what you found.</li>
+<li>In the interview, explain the Big-O before and after, not only the speed.</li>
+</ul>
+<p>Back to <a href="02-interview-loops.html">Part 2</a>, <a href="01-core-patterns.html">Part 1</a> or <a href="../index.html">all questions</a>.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="02-interview-loops.html" rel="prev" data-pt="← Perguntas 26–45" data-fa="→ سؤال‌های ۲۶ تا ۴۵">← Questions 26–45</a>
+    <a href="../index.html" rel="next" data-pt="Todas as perguntas →" data-fa="همهٔ سؤال‌ها ←">All questions →</a>
+  </nav></main>
+</body>
+</html>

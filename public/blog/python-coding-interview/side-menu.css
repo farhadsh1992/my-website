@@ -1,0 +1,154 @@
+/* Side menu for lesson pages (see side-menu.js). Green palette, light and dark. */
+:root {
+  --sm-bg: #fffefa;
+  --sm-ink: #1c302c;
+  --sm-muted: #557068;
+  --sm-line: #c9d6cd;
+  --sm-accent: #006a59;
+  --sm-hover: #eef5f1;
+  --sm-active-bg: #dcefe7;
+  --sm-head: #173c34;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sm-bg: #1d312d;
+    --sm-ink: #e6f4ee;
+    --sm-muted: #a9c4ba;
+    --sm-line: #48635a;
+    --sm-accent: #8be1cb;
+    --sm-hover: #243b36;
+    --sm-active-bg: #2c4a43;
+    --sm-head: #0f2924;
+  }
+}
+
+html { scroll-behavior: smooth; }
+main section[id] { scroll-margin-top: 1rem; }
+
+.sm-menu {
+  position: fixed;
+  z-index: 40;
+  top: 1rem;
+  inset-inline-start: 1rem;
+  bottom: 1rem;
+  width: 248px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: .85rem .7rem 1rem;
+  background: var(--sm-bg);
+  color: var(--sm-ink);
+  border: 1px solid var(--sm-line);
+  border-radius: .8rem;
+  box-shadow: 0 6px 24px rgb(23 60 52 / .10);
+  font: .86rem/1.4 system-ui, sans-serif;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-12px);
+
+  transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s;
+}
+body.sm-docked.sm-visible .sm-menu,
+body.sm-open .sm-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity .22s ease, transform .22s ease, visibility 0s;
+}
+
+.sm-top {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .45rem .65rem;
+  margin-bottom: .7rem;
+  border-radius: .5rem;
+  background: var(--sm-head);
+  color: #fffefa !important;
+  font-weight: 650;
+  text-decoration: none;
+}
+.sm-top:hover { background: var(--sm-accent); color: #fffefa; }
+@media (prefers-color-scheme: dark) { .sm-top:hover { color: #0f2924 !important; } }
+
+.sm-title {
+  margin: 0 0 .5rem;
+  padding: 0 .55rem .5rem;
+  border-bottom: 1px solid var(--sm-line);
+  font: 600 1rem/1.25 Georgia, serif;
+  color: var(--sm-accent);
+}
+
+.sm-list, .sm-sublist { list-style: none; margin: 0; padding: 0; }
+.sm-list > li { margin: 1px 0; }
+.sm-menu a {
+  display: flex;
+  gap: .45rem;
+  padding: .3rem .55rem;
+  border-inline-start: 3px solid transparent;
+  border-start-end-radius: .4rem;
+  border-end-end-radius: .4rem;
+  color: var(--sm-ink);
+  text-decoration: none;
+}
+.sm-menu .sm-list a:hover { background: var(--sm-hover); color: var(--sm-accent); }
+.sm-num {
+  flex: none;
+  min-width: 1.4em;
+  color: var(--sm-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subsections: shown only for the current section. */
+.sm-sublist { display: none; margin-block: .1rem .35rem; margin-inline-start: 1.55rem; border-inline-start: 1px solid var(--sm-line); }
+.sm-expanded > .sm-sublist { display: block; }
+.sm-sublist a { padding: .22rem .55rem; font-size: .8rem; color: var(--sm-muted); }
+
+/* Highlight: current section and current subsection. */
+.sm-menu a[aria-current="location"] {
+  background: var(--sm-active-bg);
+  border-inline-start-color: var(--sm-accent);
+  color: var(--sm-ink);
+  font-weight: 700;
+}
+.sm-menu a[aria-current="location"] .sm-num { color: var(--sm-accent); }
+.sm-menu a.sm-parent-active { color: var(--sm-accent); font-weight: 700; border-inline-start-color: var(--sm-line); }
+.sm-menu a.sm-parent-active .sm-num { color: var(--sm-accent); }
+
+/* Narrow screens: floating button opens the menu as a drawer. */
+.sm-toggle {
+  position: fixed;
+  z-index: 41;
+  inset-inline-start: 1rem;
+  bottom: 1rem;
+  display: none;
+  align-items: center;
+  gap: .4rem;
+  padding: .55rem .95rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sm-head);
+  color: #fffefa;
+  font: 600 .9rem system-ui, sans-serif;
+  box-shadow: 0 4px 16px rgb(0 0 0 / .22);
+  cursor: pointer;
+}
+body.sm-visible:not(.sm-docked) .sm-toggle { display: inline-flex; }
+body.sm-open .sm-toggle { display: inline-flex; }
+.sm-backdrop { display: none; }
+body.sm-open:not(.sm-docked) .sm-backdrop {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  background: rgb(15 41 36 / .35);
+}
+body:not(.sm-docked) .sm-menu { width: min(300px, calc(100vw - 2rem)); bottom: 4.6rem; }
+
+html[dir="rtl"] .sm-menu { transform: translateX(12px); }
+html[dir="rtl"] body.sm-docked.sm-visible .sm-menu, html[dir="rtl"] body.sm-open .sm-menu { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .sm-menu { transition: none; }
+}
+@media print { .sm-menu, .sm-toggle, .sm-backdrop { display: none !important; } }

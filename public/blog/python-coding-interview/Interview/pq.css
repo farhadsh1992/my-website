@@ -1,0 +1,159 @@
+/* Python Coding Interview: question cards, code blocks, iteration stepper.
+   Shared by sections/01-core-patterns.html and sections/02-interview-loops.html.
+   Every class starts with pq-. Colours come from the theme variables in ../style.css. */
+:root {
+  --pq-easy: #269a75; --pq-mid: #4285d4; --pq-hard: #dc8034; --pq-full: #9b74d0;
+  --pq-code-bg: #f7f8fa; --pq-code-ink: #1f2328; --pq-code-bar: #eceff3;
+  --tk-kw: #8250df; --tk-str: #0a6c3f; --tk-num: #b3460b; --tk-com: #6a737d; --tk-fn: #0550ae; --tk-bi: #953800;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pq-code-bg: #0d1117; --pq-code-ink: #e6edf3; --pq-code-bar: #161b22;
+    --tk-kw: #d2a8ff; --tk-str: #7ee2a8; --tk-num: #ffa657; --tk-com: #8b949e; --tk-fn: #79c0ff; --tk-bi: #ffb86b;
+  }
+}
+
+/* The article is not one big card here: every question is its own card. */
+.pq-page main article { background: transparent; border: 0; padding: 0; }
+.pq-page article > section { margin-top: 2.2rem; padding-top: 0; border-top: 0; }
+.pq-page article > section:first-child { margin-top: 0; }
+.pq-panel { background: var(--surface); border: 1px solid var(--line); border-radius: .7rem; padding: 1.25rem 1.5rem; }
+.pq-group > h2 { margin-bottom: .2rem; }
+.pq-lead { margin: 0 0 1rem; color: color-mix(in srgb, var(--ink) 75%, transparent); }
+
+/* Question card */
+.pq-q { --pq-level: var(--pq-easy); margin-top: 1.1rem; padding: clamp(1rem, 3vw, 1.4rem) clamp(1rem, 3vw, 1.5rem); background: var(--surface); border: 1px solid var(--line); border-inline-start: 5px solid var(--pq-level); border-radius: .8rem; box-shadow: 0 1px 3px rgb(0 0 0 / .06); scroll-margin-top: 1rem; }
+.pq-q[data-level="medium"] { --pq-level: var(--pq-mid); }
+.pq-q[data-level="hard"] { --pq-level: var(--pq-hard); }
+.pq-q[data-level="complete"] { --pq-level: var(--pq-full); }
+.pq-q-head { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .6rem; }
+.pq-q h3 { flex-basis: 100%; display: flex; gap: .6rem; align-items: baseline; margin: .35rem 0 .4rem; font: 500 1.3rem/1.3 Georgia, serif; }
+.pq-num { flex: none; min-width: 2.4rem; padding: .05rem .45rem; border-radius: .4rem; background: var(--pq-level); color: #fff; font: 700 .9rem/1.6 ui-monospace, Menlo, monospace; text-align: center; }
+.pq-level { padding: .1rem .55rem; border: 1px solid var(--pq-level); border-radius: 999px; color: var(--pq-level); font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.pq-chip { padding: .1rem .55rem; border-radius: 999px; background: color-mix(in srgb, var(--ink) 7%, transparent); font-size: .78rem; }
+.pq-done { margin-inline-start: auto; font-size: .85rem; cursor: pointer; white-space: nowrap; }
+.pq-done input, .pq-toolbar progress { accent-color: var(--accent); }
+.pq-q[data-done="true"] h3::after { content: "✓"; color: var(--pq-easy); font-size: 1rem; }
+.pq-meta { margin: 0 0 .6rem; font-size: .88rem; color: color-mix(in srgb, var(--ink) 70%, transparent); }
+.pq-q h4 { margin: 1rem 0 .3rem; font-size: 1rem; }
+.pq-label { margin: .9rem 0 .3rem; font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 65%, transparent); }
+.pq-q ul { margin: .2rem 0 .6rem; padding-inline-start: 1.3rem; }
+
+/* Example box: wraps instead of scrolling */
+.pq-example { margin: .3rem 0 .6rem; padding: .7rem .9rem; white-space: pre-wrap; overflow-wrap: anywhere; background: color-mix(in srgb, var(--accent) 6%, var(--bg)); border: 1px solid var(--line); border-radius: .5rem; font: .88rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
+.pq-example code { font: inherit; }
+
+/* Hints and answers */
+.pq-hints, .pq-answer { margin: .8rem 0 0; border: 1px solid var(--line); border-radius: .6rem; }
+.pq-hints { background: var(--bg); }
+.pq-answer { background: color-mix(in srgb, var(--pq-level) 5%, var(--surface)); }
+.pq-hints > summary, .pq-answer > summary { cursor: pointer; padding: .55rem .9rem; font-weight: 700; list-style: none; }
+.pq-answer > summary { color: var(--accent); }
+.pq-hints > summary::-webkit-details-marker, .pq-answer > summary::-webkit-details-marker { display: none; }
+.pq-hints > summary::before, .pq-answer > summary::before { content: "▸"; display: inline-block; width: 1.1em; transition: transform .15s; }
+.pq-hints[open] > summary::before, .pq-answer[open] > summary::before { transform: rotate(90deg); }
+.pq-hints > summary:focus-visible, .pq-answer > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: .6rem; }
+.pq-answer .pq-hide, .pq-answer[open] .pq-show { display: none; }
+.pq-answer[open] .pq-hide { display: inline; }
+.pq-hints > ul { margin: 0 .9rem .7rem; }
+.pq-answer-body { padding: .2rem .9rem .7rem; border-top: 1px solid var(--line); }
+.pq-dl { font-size: .9rem; }
+
+/* Code blocks: header bar with the language and a Copy button, syntax colours */
+.pq-code { margin: .7rem 0; border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; background: var(--pq-code-bg); }
+.pq-code-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .25rem .5rem .25rem .8rem; background: var(--pq-code-bar); border-bottom: 1px solid var(--line); color: color-mix(in srgb, var(--pq-code-ink) 70%, transparent); font: 600 .75rem/1.6 ui-monospace, Menlo, monospace; }
+.pq-code-bar span:first-child::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-inline-end: .45rem; border-radius: 50%; background: var(--pq-level, var(--pq-easy)); vertical-align: .05em; }
+.pq-code-bar button { padding: .1rem .55rem; font-size: .75rem; }
+article pre.python { margin: 0; padding: .9rem 1rem; overflow-x: auto; background: var(--pq-code-bg); color: var(--pq-code-ink); border: 0; border-radius: 0; font: .86rem/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; tab-size: 4; }
+article pre.python code { font: inherit; }
+.pq-code > pre.python { border-radius: 0; }
+.tk-kw { color: var(--tk-kw); font-weight: 600; }
+.tk-str { color: var(--tk-str); }
+.tk-num { color: var(--tk-num); }
+.tk-com { color: var(--tk-com); font-style: italic; }
+.tk-fn { color: var(--tk-fn); }
+.tk-bi { color: var(--tk-bi); }
+
+/* Inline code in sentences */
+.pq-page article :not(pre) > code { padding: .05em .35em; border-radius: .3em; background: color-mix(in srgb, var(--ink) 8%, transparent); font: .92em ui-monospace, Menlo, Consolas, monospace; }
+
+/* Tables and maths */
+.pq-table, .pq-math { overflow-x: auto; }
+article table { border-collapse: collapse; width: 100%; margin: .5rem 0 1rem; }
+article :is(th, td) { border-bottom: 1px solid var(--line); padding: .4rem .55rem; text-align: left; vertical-align: top; }
+article th { font-size: .88rem; }
+
+/* Buttons, toolbar */
+article button { padding: .3rem .65rem; font: inherit; font-size: .9rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: .4rem; cursor: pointer; }
+article button:hover:not(:disabled) { border-color: var(--accent); }
+article button:disabled { opacity: .45; cursor: default; }
+article button[aria-pressed="true"], article button.pq-primary { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+article button:focus-visible, article select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pq-toolbar { display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; align-items: end; margin: 1rem 0; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--bg); }
+.pq-progress { flex: 1 1 14rem; }
+.pq-progress label { display: block; font-weight: 600; }
+.pq-progress progress { width: 100%; }
+.pq-buttons { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pq-note { font-size: .88rem; }
+
+/* Iteration stepper (Part 2) */
+.pq-loop-intro { margin: .7rem 0 .2rem; }
+.pq-steps-nav { display: flex; flex-wrap: wrap; gap: .35rem; margin: .7rem 0 .4rem; }
+.pq-steps-nav button { font-size: .82rem; padding: .25rem .6rem; }
+.pq-step { margin-top: .6rem; }
+.pq-step h4 { margin: .3rem 0 .2rem; font-size: 1.05rem; }
+.pq-why { margin: 0 0 .4rem; color: color-mix(in srgb, var(--ink) 75%, transparent); }
+.pq-step-controls { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .5rem; }
+.pq-step-controls .pq-spacer { flex: 1; }
+
+/* Part 3: stats, cheat sheet, version comparison */
+.pq-statbox { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+.pq-statbox div { flex: 1 1 8rem; padding: .55rem .9rem; background: var(--bg); border: 1px solid var(--line); border-radius: .6rem; }
+.pq-statbox dt { font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 65%, transparent); }
+.pq-statbox dd { margin: 0; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pq-cheats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: .6rem; margin: .5rem 0 .8rem; }
+.pq-cheats > div { padding: .65rem .85rem; background: var(--bg); border: 1px solid var(--line); border-radius: .6rem; }
+.pq-cheats h4 { margin: 0 0 .2rem; font-size: .92rem; color: var(--accent); }
+.pq-cheats p { margin: 0; font-size: .88rem; }
+.pq-stats { display: flex; flex-wrap: wrap; gap: .35rem; margin: .3rem 0 .2rem; }
+.pq-compare { font-size: .88rem; }
+.pq-compare td { vertical-align: middle; }
+.pq-compare .pq-n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pq-bar-cell { width: 28%; }
+.pq-bar { display: block; height: .6rem; min-width: 3px; border-radius: 999px; background: var(--pq-easy); }
+.pq-bar.is-base { background: var(--pq-hard); }
+.pq-speed { font-weight: 700; color: var(--pq-easy); white-space: nowrap; }
+.pq-speed.is-base { font-weight: 400; color: color-mix(in srgb, var(--ink) 60%, transparent); }
+.pq-speed[data-slower] { color: var(--pq-hard); }
+.pq-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Algorithm visualizer (Part 1) */
+.pq-demo { margin: 1rem 0; padding: clamp(.55rem, 3vw, 1rem); border: 1px solid var(--line); border-radius: .65rem; background: var(--bg); }
+.pq-demo label { font-weight: 600; }
+.pq-demo select { display: block; width: 100%; max-width: 22rem; margin: .25rem 0; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: .4rem; padding: .25rem .4rem; }
+.pq-cells { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0 .6rem; }
+.pq-cell { min-width: 2.6rem; padding: .35rem .45rem; text-align: center; font: 600 .95rem ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: .35rem; background: var(--surface); }
+.pq-cell.is-active { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); border-color: var(--accent); }
+.pq-cell.is-focus { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.pq-demo output { display: block; min-height: 3.2em; margin-bottom: .6rem; }
+.pq-dl-list dt { font-weight: 700; margin-top: .9rem; }
+.pq-dl-list dd { margin: .2rem 0 0; }
+
+@media (max-width: 520px) {
+  .pq-bar-cell { display: none; }
+  article pre.python, .pq-example { font-size: .8rem; }
+  .pq-q h3 { font-size: 1.15rem; }
+  .pq-done { margin-inline-start: 0; flex-basis: 100%; }
+}
+@media (max-width: 420px) {
+  main.lesson { width: calc(100% - 1rem); }
+  .pq-panel { padding-inline: .9rem; }
+  .pq-q { padding-inline: .8rem; }
+  .pq-answer-body { padding-inline: .6rem; }
+  .pq-cell { min-width: 2.1rem; }
+}
+@media print {
+  .pq-answer, .pq-hints { border: 0; }
+  .pq-code-bar button, .pq-steps-nav, .pq-step-controls, .pq-toolbar { display: none !important; }
+  .pq-q { break-inside: avoid; }
+}

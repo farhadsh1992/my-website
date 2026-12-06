@@ -1,0 +1,1639 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Perguntas 26–45: ciclos de entrevista | Entrevista de programação em Python: perguntas com respostas" data-fa="سؤال‌های ۲۶ تا ۴۵: چرخه‌های مصاحبه | مصاحبهٔ برنامه‌نویسی پایتون: سؤال با پاسخ">Questions 26–45: Interview loops | Python Coding Interview: Questions with Answers</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../Interview/pq.css">
+  <script src="../Interview/pq.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body id="top" class="pq-page" data-pq-key="python-interview-part2-v1">
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todas as perguntas" data-fa="همهٔ سؤال‌ها">All questions</a> / <a href="../index.html#part-2" data-pt="Parte 2 · Ciclos de entrevista" data-fa="بخش ۲ · چرخه‌های مصاحبه">Part 2 · Interview loops</a></p><h1 data-pt="Perguntas 26–45: ciclos de entrevista" data-fa="سؤال‌های ۲۶ تا ۴۵: چرخه‌های مصاحبه">Questions 26–45: Interview loops</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#how-to-work">How to work through each question</a></li><li><a href="#simple">Simple: two or three loops</a></li><li><a href="#medium">Medium: classic problems</a></li><li><a href="#complete">Complete: interview loops</a></li><li><a href="#summary">Summary</a></li></ol></nav>
+  <article>
+<section id="how-to-work" class="level2 pq-panel">
+<h2>1. How to work through each question</h2>
+<p>This is <strong>Part 2</strong> of the post: <strong>20 questions</strong> for a one-hour live coding interview (a video call and a shared editor such as CoderPad). You write code that runs, and the interviewer watches <strong>how</strong> you get there: clarifying, starting simple, testing and adapting when the problem changes.</p>
+<ol><li>Clarify: restate the problem and ask about input size, edge cases, duplicates and the expected output.</li><li>Work a small example by hand: it often shows the algorithm.</li><li>Start with brute force and say its time and space cost out loud.</li><li>Explain the better idea (hash map, two pointers, sliding window, heap, dynamic programming) before you type.</li><li>Run it: end every solution with assert tests, including empty and edge cases.</li><li>When the interviewer changes the problem, adapt the code you have instead of starting over.</li></ol>
+<div class="pq-toolbar" role="group" aria-label="Practice tracker">
+<div class="pq-progress"><label for="pq-progress" id="pq-count" aria-live="polite">0 of 20 practised</label><progress id="pq-progress" value="0" max="20"></progress></div>
+<div class="pq-buttons"><button type="button" id="pq-open-all">Open all answers</button><button type="button" id="pq-close-all">Close all answers</button><button type="button" id="pq-reset">Clear ticks</button></div>
+</div>
+<p class="pq-note" id="pq-storage" hidden>This browser cannot save progress. Ticks last until the page is closed.</p><div class="pq-table" tabindex="0" role="region" aria-label="Question levels"><table><thead><tr><th>Questions</th><th>Level</th><th>What it is</th></tr></thead><tbody><tr><td>26–28</td><td><a href="#simple">Simple</a></td><td>Solved with only two or three loops.</td></tr><tr><td>29–35</td><td><a href="#medium">Medium</a></td><td>Classic problems with one clean answer and a follow-up.</td></tr><tr><td>36–45</td><td><a href="#complete">Complete</a></td><td>Full problems solved first, then changed iteration by iteration (5–6 iterations each).</td></tr><tr><td>1–25</td><td><a href="01-core-patterns.html">Part 1: Core patterns</a></td><td>The 25 core-pattern questions, each with a test file.</td></tr><tr><td>46–70</td><td><a href="03-fewer-loops.html">Part 3: Fewer loops, faster Python</a></td><td>Working code full of loops to make simpler and faster.</td></tr></tbody></table></div>
+</section>
+<section id="simple" class="level2 pq-group">
+<h2>2. Simple: two or three loops</h2>
+<p class="pq-lead">Warm-ups that need nothing more than nested loops. Say the cost out loud and mention the faster idea.</p>
+<section id="q26" class="level3 pq-q" data-level="easy">
+<div class="pq-q-head"><span class="pq-level">Simple</span><span class="pq-chip">Nested loops</span><span class="pq-chip">2 loops</span><label class="pq-done"><input type="checkbox" data-question="26"> Practised</label></div>
+<h3><span class="pq-num">26</span> Multiplication table</h3>
+<p>Write a function multiplication_table(n) that returns an n × n table as a list of lists, where cell [i][j] holds (i+1)·(j+1). Then print it with aligned columns.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>multiplication_table(3)
+→ [[1, 2, 3], [2, 4, 6], [3, 6, 9]]</code></pre>
+<details class="pq-hints"><summary>Hints</summary><ul><li>The outer loop builds rows, the inner loop builds the cells of one row.</li><li>Use range(1, n + 1) so you do not have to add 1 everywhere.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">multiplication_table</span>(n):
+    rows = []
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-num">1</span>, n + <span class="tk-num">1</span>):          <span class="tk-com"># loop 1: rows</span>
+        row = []
+        <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-num">1</span>, n + <span class="tk-num">1</span>):      <span class="tk-com"># loop 2: columns</span>
+            row.append(i * j)
+        rows.append(row)
+    <span class="tk-kw">return</span> rows
+
+
+table = multiplication_table(<span class="tk-num">3</span>)
+<span class="tk-kw">for</span> row <span class="tk-kw">in</span> table:
+    <span class="tk-bi">print</span>(<span class="tk-str">" "</span>.join(<span class="tk-str">f"{x:3d}"</span> <span class="tk-kw">for</span> x <span class="tk-kw">in</span> row))
+
+<span class="tk-kw">assert</span> table == [[<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>], [<span class="tk-num">2</span>, <span class="tk-num">4</span>, <span class="tk-num">6</span>], [<span class="tk-num">3</span>, <span class="tk-num">6</span>, <span class="tk-num">9</span>]]
+<span class="tk-kw">assert</span> multiplication_table(<span class="tk-num">0</span>) == []
+<span class="tk-kw">assert</span> multiplication_table(<span class="tk-num">1</span>) == [[<span class="tk-num">1</span>]]</code></pre></div>
+<p><strong>Why it works:</strong> Two nested loops: each pass of the outer loop creates one row, the inner loop fills it. Say out loud that n = 0 returns an empty table – interviewers like to hear that you thought about it.</p>
+<p><strong>Complexity:</strong> Time O(n²), space O(n²) for the output.</p>
+<p><strong>Interviewer follow-up:</strong> Can you write it as a one-line list comprehension? → [[i * j for j in range(1, n + 1)] for i in range(1, n + 1)]</p>
+</div></details>
+</section>
+<section id="q27" class="level3 pq-q" data-level="easy">
+<div class="pq-q-head"><span class="pq-level">Simple</span><span class="pq-chip">Sorting</span><span class="pq-chip">2 loops</span><label class="pq-done"><input type="checkbox" data-question="27"> Practised</label></div>
+<h3><span class="pq-num">27</span> Bubble sort with early exit</h3>
+<p>Sort a list of numbers in ascending order without using sorted() or list.sort(). Do not modify the input list. Stop early if the list is already sorted.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>bubble_sort([5, 1, 4, 2, 8])
+→ [1, 2, 4, 5, 8]</code></pre>
+<details class="pq-hints"><summary>Hints</summary><ul><li>After pass i, the largest i+1 items are already in their final place at the end.</li><li>If a whole pass makes no swap, the list is sorted – break.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">bubble_sort</span>(nums):
+    nums = <span class="tk-bi">list</span>(nums)                      <span class="tk-com"># copy: do not mutate the caller's list</span>
+    n = <span class="tk-bi">len</span>(nums)
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(n - <span class="tk-num">1</span>):                 <span class="tk-com"># loop 1: passes</span>
+        swapped = <span class="tk-kw">False</span>
+        <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-bi">range</span>(n - <span class="tk-num">1</span> - i):         <span class="tk-com"># loop 2: compare neighbours</span>
+            <span class="tk-kw">if</span> nums[j] &gt; nums[j + <span class="tk-num">1</span>]:
+                nums[j], nums[j + <span class="tk-num">1</span>] = nums[j + <span class="tk-num">1</span>], nums[j]
+                swapped = <span class="tk-kw">True</span>
+        <span class="tk-kw">if</span> <span class="tk-kw">not</span> swapped:                    <span class="tk-com"># already sorted -&gt; O(n) best case</span>
+            <span class="tk-kw">break</span>
+    <span class="tk-kw">return</span> nums
+
+
+data = [<span class="tk-num">5</span>, <span class="tk-num">1</span>, <span class="tk-num">4</span>, <span class="tk-num">2</span>, <span class="tk-num">8</span>]
+<span class="tk-kw">assert</span> bubble_sort(data) == [<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">4</span>, <span class="tk-num">5</span>, <span class="tk-num">8</span>]
+<span class="tk-kw">assert</span> data == [<span class="tk-num">5</span>, <span class="tk-num">1</span>, <span class="tk-num">4</span>, <span class="tk-num">2</span>, <span class="tk-num">8</span>]            <span class="tk-com"># input untouched</span>
+<span class="tk-kw">assert</span> bubble_sort([]) == []
+<span class="tk-kw">assert</span> bubble_sort([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>]) == [<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>]
+<span class="tk-kw">assert</span> bubble_sort([<span class="tk-num">3</span>, <span class="tk-num">3</span>, <span class="tk-num">1</span>]) == [<span class="tk-num">1</span>, <span class="tk-num">3</span>, <span class="tk-num">3</span>]</code></pre></div>
+<p><strong>Why it works:</strong> The outer loop counts passes; the inner loop bubbles the biggest remaining value to the end. The swapped flag makes the best case (already sorted) linear.</p>
+<p><strong>Complexity:</strong> Time O(n²) worst / O(n) best, space O(n) because of the copy (O(1) if sorting in place).</p>
+<p><strong>Interviewer follow-up:</strong> Why would you never use bubble sort in production? (Python’s built-in Timsort is O(n log n) and stable.)</p>
+</div></details>
+</section>
+<section id="q28" class="level3 pq-q" data-level="easy">
+<div class="pq-q-head"><span class="pq-level">Simple</span><span class="pq-chip">Brute force</span><span class="pq-chip">3 loops</span><label class="pq-done"><input type="checkbox" data-question="28"> Practised</label></div>
+<h3><span class="pq-num">28</span> All triplets with a given sum</h3>
+<p>Given a list of numbers and a target, return every triplet (a, b, c) taken at three different positions i &lt; j &lt; k whose sum equals the target, in the order they are found.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>triplets_with_sum([1, 2, 3, 4, 5], 9)
+→ [(1, 3, 5), (2, 3, 4)]</code></pre>
+<details class="pq-hints"><summary>Hints</summary><ul><li>Three nested loops, each starting one position after the previous index.</li><li>Starting j at i + 1 and k at j + 1 guarantees you never reuse an element or repeat a combination.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">triplets_with_sum</span>(nums, target):
+    result = []
+    n = <span class="tk-bi">len</span>(nums)
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(n):                         <span class="tk-com"># loop 1</span>
+        <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-bi">range</span>(i + <span class="tk-num">1</span>, n):              <span class="tk-com"># loop 2</span>
+            <span class="tk-kw">for</span> k <span class="tk-kw">in</span> <span class="tk-bi">range</span>(j + <span class="tk-num">1</span>, n):          <span class="tk-com"># loop 3</span>
+                <span class="tk-kw">if</span> nums[i] + nums[j] + nums[k] == target:
+                    result.append((nums[i], nums[j], nums[k]))
+    <span class="tk-kw">return</span> result
+
+
+<span class="tk-kw">assert</span> triplets_with_sum([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>, <span class="tk-num">5</span>], <span class="tk-num">9</span>) == [(<span class="tk-num">1</span>, <span class="tk-num">3</span>, <span class="tk-num">5</span>), (<span class="tk-num">2</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>)]
+<span class="tk-kw">assert</span> triplets_with_sum([<span class="tk-num">1</span>, <span class="tk-num">1</span>], <span class="tk-num">3</span>) == []
+<span class="tk-kw">assert</span> triplets_with_sum([<span class="tk-num">0</span>, <span class="tk-num">0</span>, <span class="tk-num">0</span>], <span class="tk-num">0</span>) == [(<span class="tk-num">0</span>, <span class="tk-num">0</span>, <span class="tk-num">0</span>)]</code></pre></div>
+<p><strong>Why it works:</strong> This is the honest brute-force answer – say so, give its cost, and then offer the faster version (sort + two pointers, see <a href="#q36">Q36</a> iteration 5).</p>
+<p><strong>Complexity:</strong> Time O(n³), space O(1) extra besides the output.</p>
+<p><strong>Interviewer follow-up:</strong> How would you get this to O(n²)? Sort first, then for each i use two pointers on the rest.</p>
+</div></details>
+</section>
+</section>
+<section id="medium" class="level2 pq-group">
+<h2>3. Medium: classic problems</h2>
+<p class="pq-lead">One clean answer each, followed by the question an interviewer usually asks next.</p>
+<section id="q29" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">Strings</span><label class="pq-done"><input type="checkbox" data-question="29"> Practised</label></div>
+<h3><span class="pq-num">29</span> Reverse the words in a sentence</h3>
+<p>Reverse the order of words in a string. Words are separated by one or more spaces; the result must have single spaces and no leading/trailing spaces.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>"  the sky   is blue "
+→ "blue is sky the"</code></pre>
+<details class="pq-hints"><summary>Hints</summary><ul><li>str.split() with no argument already handles repeated spaces.</li><li>Interviewers often ask for a version without split/join – be ready to scan character by character.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">reverse_words</span>(s):
+    <span class="tk-kw">return</span> <span class="tk-str">" "</span>.join(<span class="tk-bi">reversed</span>(s.split()))
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">reverse_words_manual</span>(s):
+    <span class="tk-str">"""Same result without split()/join(): scan characters once."""</span>
+    words, current = [], <span class="tk-str">""</span>
+    <span class="tk-kw">for</span> ch <span class="tk-kw">in</span> s:
+        <span class="tk-kw">if</span> ch == <span class="tk-str">" "</span>:
+            <span class="tk-kw">if</span> current:
+                words.append(current)
+                current = <span class="tk-str">""</span>
+        <span class="tk-kw">else</span>:
+            current += ch
+    <span class="tk-kw">if</span> current:
+        words.append(current)
+
+    result = <span class="tk-str">""</span>
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(words) - <span class="tk-num">1</span>, -<span class="tk-num">1</span>, -<span class="tk-num">1</span>):
+        result += words[i]
+        <span class="tk-kw">if</span> i:
+            result += <span class="tk-str">" "</span>
+    <span class="tk-kw">return</span> result
+
+
+<span class="tk-kw">for</span> fn <span class="tk-kw">in</span> (reverse_words, reverse_words_manual):
+    <span class="tk-kw">assert</span> fn(<span class="tk-str">"  the sky   is blue "</span>) == <span class="tk-str">"blue is sky the"</span>
+    <span class="tk-kw">assert</span> fn(<span class="tk-str">"hello"</span>) == <span class="tk-str">"hello"</span>
+    <span class="tk-kw">assert</span> fn(<span class="tk-str">""</span>) == <span class="tk-str">""</span>
+    <span class="tk-kw">assert</span> fn(<span class="tk-str">"   "</span>) == <span class="tk-str">""</span></code></pre></div>
+<p><strong>Why it works:</strong> Lead with the idiomatic one-liner, then show you understand what it does underneath. Testing both functions with the same loop of asserts is a nice touch in CoderPad.</p>
+<p><strong>Complexity:</strong> Time O(n), space O(n).</p>
+<p><strong>Interviewer follow-up:</strong> Strings are immutable in Python – why is building result with += fine here but risky in other languages? (CPython optimises it; in general prefer a list + "".join.)</p>
+</div></details>
+</section>
+<section id="q30" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">Two pointers</span><label class="pq-done"><input type="checkbox" data-question="30"> Practised</label></div>
+<h3><span class="pq-num">30</span> Valid palindrome (ignore punctuation)</h3>
+<p>Return True if a string reads the same forwards and backwards, considering only letters and digits and ignoring case.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>"A man, a plan, a canal: Panama"  → True
+"race a car"                      → False</code></pre>
+<details class="pq-hints"><summary>Hints</summary><ul><li>Easy version: clean the string and compare it with its reverse – O(n) extra space.</li><li>Two pointers from both ends give O(1) extra space.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">is_palindrome</span>(s):
+    i, j = <span class="tk-num">0</span>, <span class="tk-bi">len</span>(s) - <span class="tk-num">1</span>
+    <span class="tk-kw">while</span> i &lt; j:
+        <span class="tk-kw">while</span> i &lt; j <span class="tk-kw">and</span> <span class="tk-kw">not</span> s[i].isalnum():
+            i += <span class="tk-num">1</span>
+        <span class="tk-kw">while</span> i &lt; j <span class="tk-kw">and</span> <span class="tk-kw">not</span> s[j].isalnum():
+            j -= <span class="tk-num">1</span>
+        <span class="tk-kw">if</span> s[i].lower() != s[j].lower():
+            <span class="tk-kw">return</span> <span class="tk-kw">False</span>
+        i += <span class="tk-num">1</span>
+        j -= <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> <span class="tk-kw">True</span>
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">is_palindrome_simple</span>(s):
+    cleaned = [ch.lower() <span class="tk-kw">for</span> ch <span class="tk-kw">in</span> s <span class="tk-kw">if</span> ch.isalnum()]
+    <span class="tk-kw">return</span> cleaned == cleaned[::-<span class="tk-num">1</span>]
+
+
+<span class="tk-kw">for</span> fn <span class="tk-kw">in</span> (is_palindrome, is_palindrome_simple):
+    <span class="tk-kw">assert</span> fn(<span class="tk-str">"A man, a plan, a canal: Panama"</span>)
+    <span class="tk-kw">assert</span> <span class="tk-kw">not</span> fn(<span class="tk-str">"race a car"</span>)
+    <span class="tk-kw">assert</span> fn(<span class="tk-str">""</span>)
+    <span class="tk-kw">assert</span> fn(<span class="tk-str">".,"</span>)
+    <span class="tk-kw">assert</span> <span class="tk-kw">not</span> fn(<span class="tk-str">"0P"</span>)</code></pre></div>
+<p><strong>Why it works:</strong> Mention both versions and their trade-off. The inner while loops skip characters we ignore; the i &lt; j guards stop the pointers from crossing.</p>
+<p><strong>Complexity:</strong> Two pointers: time O(n), space O(1). Simple version: time O(n), space O(n).</p>
+<p><strong>Interviewer follow-up:</strong> Valid Palindrome II: may you delete at most one character? (On the first mismatch, try skipping either side once.)</p>
+</div></details>
+</section>
+<section id="q31" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">Hash maps</span><label class="pq-done"><input type="checkbox" data-question="31"> Practised</label></div>
+<h3><span class="pq-num">31</span> Group anagrams</h3>
+<p>Group a list of words so that anagrams (same letters, different order) end up in the same group.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>["eat","tea","tan","ate","nat","bat"]
+→ [["eat","tea","ate"], ["tan","nat"], ["bat"]]</code></pre>
+<details class="pq-hints"><summary>Hints</summary><ul><li>Two words are anagrams if their sorted letters are equal – use that as a dictionary key.</li><li>collections.defaultdict(list) removes the "if key not in dict" boilerplate.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> defaultdict
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">group_anagrams</span>(words):
+    groups = defaultdict(<span class="tk-bi">list</span>)
+    <span class="tk-kw">for</span> w <span class="tk-kw">in</span> words:
+        key = <span class="tk-str">""</span>.join(<span class="tk-bi">sorted</span>(w))          <span class="tk-com"># "eat" -&gt; "aet"</span>
+        groups[key].append(w)
+    <span class="tk-kw">return</span> <span class="tk-bi">list</span>(groups.values())
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">group_anagrams_counting</span>(words):
+    <span class="tk-str">"""Faster key for long words: letter counts instead of sorting (lowercase a-z)."""</span>
+    groups = defaultdict(<span class="tk-bi">list</span>)
+    <span class="tk-kw">for</span> w <span class="tk-kw">in</span> words:
+        counts = [<span class="tk-num">0</span>] * <span class="tk-num">26</span>
+        <span class="tk-kw">for</span> ch <span class="tk-kw">in</span> w:
+            counts[<span class="tk-bi">ord</span>(ch) - <span class="tk-bi">ord</span>(<span class="tk-str">"a"</span>)] += <span class="tk-num">1</span>
+        groups[<span class="tk-bi">tuple</span>(counts)].append(w)
+    <span class="tk-kw">return</span> <span class="tk-bi">list</span>(groups.values())
+
+
+<span class="tk-kw">for</span> fn <span class="tk-kw">in</span> (group_anagrams, group_anagrams_counting):
+    result = fn([<span class="tk-str">"eat"</span>, <span class="tk-str">"tea"</span>, <span class="tk-str">"tan"</span>, <span class="tk-str">"ate"</span>, <span class="tk-str">"nat"</span>, <span class="tk-str">"bat"</span>])
+    <span class="tk-kw">assert</span> <span class="tk-bi">sorted</span>(<span class="tk-bi">sorted</span>(g) <span class="tk-kw">for</span> g <span class="tk-kw">in</span> result) == [[<span class="tk-str">"ate"</span>, <span class="tk-str">"eat"</span>, <span class="tk-str">"tea"</span>], [<span class="tk-str">"bat"</span>], [<span class="tk-str">"nat"</span>, <span class="tk-str">"tan"</span>]]
+    <span class="tk-kw">assert</span> fn([]) == []
+    <span class="tk-kw">assert</span> fn([<span class="tk-str">""</span>]) == [[<span class="tk-str">""</span>]]</code></pre></div>
+<p><strong>Why it works:</strong> The key insight is choosing a canonical form for each group. Note that lists cannot be dict keys, so the count version converts to a tuple.</p>
+<p><strong>Complexity:</strong> Sorted key: O(n · k log k). Count key: O(n · k). n = number of words, k = max word length.</p>
+<p><strong>Interviewer follow-up:</strong> What if the input contains Unicode or uppercase letters? (Use collections.Counter frozen into a tuple of sorted items, or normalise with .casefold().)</p>
+</div></details>
+</section>
+<section id="q32" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">Counting</span><label class="pq-done"><input type="checkbox" data-question="32"> Practised</label></div>
+<h3><span class="pq-num">32</span> First non-repeating character</h3>
+<p>Return the index of the first character that appears exactly once in the string, or -1 if there is none.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>"leetcode"      → 0
+"loveleetcode"  → 2
+"aabb"          → -1</code></pre>
+<details class="pq-hints"><summary>Hints</summary><ul><li>Pass 1: count every character. Pass 2: find the first with count 1.</li><li>Two separate O(n) passes are still O(n).</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> Counter
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">first_unique</span>(s):
+    counts = Counter(s)                   <span class="tk-com"># pass 1</span>
+    <span class="tk-kw">for</span> i, ch <span class="tk-kw">in</span> <span class="tk-bi">enumerate</span>(s):            <span class="tk-com"># pass 2</span>
+        <span class="tk-kw">if</span> counts[ch] == <span class="tk-num">1</span>:
+            <span class="tk-kw">return</span> i
+    <span class="tk-kw">return</span> -<span class="tk-num">1</span>
+
+
+<span class="tk-kw">assert</span> first_unique(<span class="tk-str">"leetcode"</span>) == <span class="tk-num">0</span>
+<span class="tk-kw">assert</span> first_unique(<span class="tk-str">"loveleetcode"</span>) == <span class="tk-num">2</span>
+<span class="tk-kw">assert</span> first_unique(<span class="tk-str">"aabb"</span>) == -<span class="tk-num">1</span>
+<span class="tk-kw">assert</span> first_unique(<span class="tk-str">""</span>) == -<span class="tk-num">1</span>
+<span class="tk-kw">assert</span> first_unique(<span class="tk-str">"z"</span>) == <span class="tk-num">0</span></code></pre></div>
+<p><strong>Why it works:</strong> A classic "count then scan" problem. Avoid s.count(ch) inside the loop – that silently turns it into O(n²).</p>
+<p><strong>Complexity:</strong> Time O(n), space O(k) for k distinct characters.</p>
+<p><strong>Interviewer follow-up:</strong> Characters arrive as a stream and you must answer "first unique so far" after each one. (Keep an OrderedDict of candidates and remove a char the second time it appears.)</p>
+</div></details>
+</section>
+<section id="q33" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">Stacks</span><label class="pq-done"><input type="checkbox" data-question="33"> Practised</label></div>
+<h3><span class="pq-num">33</span> Valid parentheses</h3>
+<p>Given a string containing ()[]{} (and possibly other characters), decide whether every bracket is closed by the same type, in the correct order.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>"{[()]}"  → True
+"(]"      → False
+"(("      → False</code></pre>
+<details class="pq-hints"><summary>Hints</summary><ul><li>Push opening brackets on a stack.</li><li>On a closing bracket, the top of the stack must be its partner.</li><li>At the end the stack must be empty.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">is_valid</span>(s):
+    pairs = {<span class="tk-str">")"</span>: <span class="tk-str">"("</span>, <span class="tk-str">"]"</span>: <span class="tk-str">"["</span>, <span class="tk-str">"}"</span>: <span class="tk-str">"{"</span>}
+    stack = []
+    <span class="tk-kw">for</span> ch <span class="tk-kw">in</span> s:
+        <span class="tk-kw">if</span> ch <span class="tk-kw">in</span> <span class="tk-str">"([{"</span>:
+            stack.append(ch)
+        <span class="tk-kw">elif</span> ch <span class="tk-kw">in</span> pairs:
+            <span class="tk-kw">if</span> <span class="tk-kw">not</span> stack <span class="tk-kw">or</span> stack.pop() != pairs[ch]:
+                <span class="tk-kw">return</span> <span class="tk-kw">False</span>
+    <span class="tk-kw">return</span> <span class="tk-kw">not</span> stack
+
+
+<span class="tk-kw">assert</span> is_valid(<span class="tk-str">"()[]{}"</span>)
+<span class="tk-kw">assert</span> is_valid(<span class="tk-str">"{[()]}"</span>)
+<span class="tk-kw">assert</span> is_valid(<span class="tk-str">"a(b)c"</span>)
+<span class="tk-kw">assert</span> is_valid(<span class="tk-str">""</span>)
+<span class="tk-kw">assert</span> <span class="tk-kw">not</span> is_valid(<span class="tk-str">"(]"</span>)
+<span class="tk-kw">assert</span> <span class="tk-kw">not</span> is_valid(<span class="tk-str">"(("</span>)
+<span class="tk-kw">assert</span> <span class="tk-kw">not</span> is_valid(<span class="tk-str">"))"</span>)
+<span class="tk-kw">assert</span> <span class="tk-kw">not</span> is_valid(<span class="tk-str">"([)]"</span>)</code></pre></div>
+<p><strong>Why it works:</strong> Three failure cases to mention: wrong partner, closing with an empty stack, and leftovers at the end. A Python list is a perfect stack (append/pop are O(1)).</p>
+<p><strong>Complexity:</strong> Time O(n), space O(n).</p>
+<p><strong>Interviewer follow-up:</strong> Return the minimum number of brackets to add to make a "()" string valid. (Track open count and unmatched closes – no stack needed.)</p>
+</div></details>
+</section>
+<section id="q34" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">Two pointers</span><label class="pq-done"><input type="checkbox" data-question="34"> Practised</label></div>
+<h3><span class="pq-num">34</span> Merge two sorted lists</h3>
+<p>Merge two already-sorted lists into one sorted list in linear time, without calling sorted().</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>[1, 3, 5] + [2, 4, 6, 8]
+→ [1, 2, 3, 4, 5, 6, 8]</code></pre>
+<details class="pq-hints"><summary>Hints</summary><ul><li>One pointer per list; always take the smaller head.</li><li>When one list runs out, append the rest of the other.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">merge_sorted</span>(a, b):
+    i = j = <span class="tk-num">0</span>
+    out = []
+    <span class="tk-kw">while</span> i &lt; <span class="tk-bi">len</span>(a) <span class="tk-kw">and</span> j &lt; <span class="tk-bi">len</span>(b):
+        <span class="tk-kw">if</span> a[i] &lt;= b[j]:                 <span class="tk-com"># &lt;= keeps the merge stable</span>
+            out.append(a[i])
+            i += <span class="tk-num">1</span>
+        <span class="tk-kw">else</span>:
+            out.append(b[j])
+            j += <span class="tk-num">1</span>
+    out.extend(a[i:])
+    out.extend(b[j:])
+    <span class="tk-kw">return</span> out
+
+
+<span class="tk-kw">assert</span> merge_sorted([<span class="tk-num">1</span>, <span class="tk-num">3</span>, <span class="tk-num">5</span>], [<span class="tk-num">2</span>, <span class="tk-num">4</span>, <span class="tk-num">6</span>, <span class="tk-num">8</span>]) == [<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>, <span class="tk-num">5</span>, <span class="tk-num">6</span>, <span class="tk-num">8</span>]
+<span class="tk-kw">assert</span> merge_sorted([], [<span class="tk-num">1</span>]) == [<span class="tk-num">1</span>]
+<span class="tk-kw">assert</span> merge_sorted([<span class="tk-num">1</span>, <span class="tk-num">1</span>], [<span class="tk-num">1</span>]) == [<span class="tk-num">1</span>, <span class="tk-num">1</span>, <span class="tk-num">1</span>]
+<span class="tk-kw">assert</span> merge_sorted([], []) == []</code></pre></div>
+<p><strong>Why it works:</strong> This is the merge step of merge sort. Only one of the two extend() calls actually adds anything.</p>
+<p><strong>Complexity:</strong> Time O(n + m), space O(n + m).</p>
+<p><strong>Interviewer follow-up:</strong> Merge k sorted lists. (Use heapq.merge(*lists) or a min-heap of (value, list_index, item_index): O(N log k).)</p>
+</div></details>
+</section>
+<section id="q35" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">Binary search</span><label class="pq-done"><input type="checkbox" data-question="35"> Practised</label></div>
+<h3><span class="pq-num">35</span> Binary search and first occurrence</h3>
+<p>Find a target in a sorted list in O(log n). Then modify it to return the FIRST index of the target when duplicates exist.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>binary_search([1, 3, 5, 7, 9], 7)
+→ 3
+
+first_occurrence([1, 2, 2, 2, 3], 2)
+→ 1</code></pre>
+<details class="pq-hints"><summary>Hints</summary><ul><li>Keep the invariant: if the target exists, it is inside [lo, hi].</li><li>For the first occurrence, when you find the target, remember it and keep searching LEFT.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">binary_search</span>(nums, target):
+    lo, hi = <span class="tk-num">0</span>, <span class="tk-bi">len</span>(nums) - <span class="tk-num">1</span>
+    <span class="tk-kw">while</span> lo &lt;= hi:
+        mid = (lo + hi) // <span class="tk-num">2</span>
+        <span class="tk-kw">if</span> nums[mid] == target:
+            <span class="tk-kw">return</span> mid
+        <span class="tk-kw">if</span> nums[mid] &lt; target:
+            lo = mid + <span class="tk-num">1</span>
+        <span class="tk-kw">else</span>:
+            hi = mid - <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> -<span class="tk-num">1</span>
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">first_occurrence</span>(nums, target):
+    lo, hi, ans = <span class="tk-num">0</span>, <span class="tk-bi">len</span>(nums) - <span class="tk-num">1</span>, -<span class="tk-num">1</span>
+    <span class="tk-kw">while</span> lo &lt;= hi:
+        mid = (lo + hi) // <span class="tk-num">2</span>
+        <span class="tk-kw">if</span> nums[mid] &gt;= target:
+            <span class="tk-kw">if</span> nums[mid] == target:
+                ans = mid                 <span class="tk-com"># candidate, but look further left</span>
+            hi = mid - <span class="tk-num">1</span>
+        <span class="tk-kw">else</span>:
+            lo = mid + <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> ans
+
+
+<span class="tk-kw">import</span> bisect
+
+<span class="tk-kw">assert</span> binary_search([<span class="tk-num">1</span>, <span class="tk-num">3</span>, <span class="tk-num">5</span>, <span class="tk-num">7</span>, <span class="tk-num">9</span>], <span class="tk-num">7</span>) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> binary_search([<span class="tk-num">1</span>, <span class="tk-num">3</span>, <span class="tk-num">5</span>, <span class="tk-num">7</span>, <span class="tk-num">9</span>], <span class="tk-num">4</span>) == -<span class="tk-num">1</span>
+<span class="tk-kw">assert</span> binary_search([], <span class="tk-num">1</span>) == -<span class="tk-num">1</span>
+<span class="tk-kw">assert</span> first_occurrence([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">2</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>], <span class="tk-num">2</span>) == <span class="tk-num">1</span>
+<span class="tk-kw">assert</span> first_occurrence([<span class="tk-num">2</span>, <span class="tk-num">2</span>, <span class="tk-num">2</span>], <span class="tk-num">2</span>) == <span class="tk-num">0</span>
+<span class="tk-kw">assert</span> first_occurrence([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>], <span class="tk-num">4</span>) == -<span class="tk-num">1</span>
+<span class="tk-kw">assert</span> bisect.bisect_left([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">2</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>], <span class="tk-num">2</span>) == <span class="tk-num">1</span>   <span class="tk-com"># the standard-library answer</span></code></pre></div>
+<p><strong>Why it works:</strong> Off-by-one errors are what interviewers watch for. State the loop invariant, and mention bisect_left as the production answer.</p>
+<p><strong>Complexity:</strong> Time O(log n), space O(1).</p>
+<p><strong>Interviewer follow-up:</strong> Search in a rotated sorted array, e.g. [4,5,6,7,0,1,2]. (At each step one half is sorted – check if the target lies in that half.)</p>
+</div></details>
+</section>
+</section>
+<section id="complete" class="level2 pq-group">
+<h2>4. Complete: interview loops</h2>
+<p class="pq-lead">Each problem is solved, then changed again and again, the way an interviewer keeps moving the goalposts. Open the answer and step through the iterations.</p>
+<section id="q36" class="level3 pq-q" data-level="complete">
+<div class="pq-q-head"><span class="pq-level">Complete</span><span class="pq-chip">Hash maps · two pointers</span><span class="pq-chip">5 iterations</span><label class="pq-done"><input type="checkbox" data-question="36"> Practised</label></div>
+<h3><span class="pq-num">36</span> Two Sum – and everything the interviewer asks next</h3>
+<p>Given a list of integers nums and an integer target, return the indices of the two numbers that add up to target. Return None if no pair exists.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>two_sum([2, 7, 11, 15], 9)
+→ [0, 1]</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Can the same element be used twice? (No.)</li><li>Exactly one answer, or possibly none? (Return None if none.)</li><li>Is the input sorted? (Not in general – later iterations change this.)</li><li>Negative numbers / duplicates allowed? (Yes.)</li></ul>
+<details class="pq-answer"><summary><span class="pq-show">Show the step-by-step solution</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<p class="pq-loop-intro"><strong>Interview loop: 5 iterations.</strong> Each iteration runs on top of the code before it, like editing one CoderPad file. Use <em>Copy CoderPad file</em> to copy everything up to that step.</p>
+<div class="pq-steps">
+<div class="pq-step" id="q36-it1"><h4>Iteration 1 · Brute force – check every pair</h4><p class="pq-why">Always start with something correct. Say the complexity out loud before optimising.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">two_sum</span>(nums, target):
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(nums)):
+        <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-bi">range</span>(i + <span class="tk-num">1</span>, <span class="tk-bi">len</span>(nums)):
+            <span class="tk-kw">if</span> nums[i] + nums[j] == target:
+                <span class="tk-kw">return</span> [i, j]
+    <span class="tk-kw">return</span> <span class="tk-kw">None</span>
+
+
+<span class="tk-kw">assert</span> two_sum([<span class="tk-num">2</span>, <span class="tk-num">7</span>, <span class="tk-num">11</span>, <span class="tk-num">15</span>], <span class="tk-num">9</span>) == [<span class="tk-num">0</span>, <span class="tk-num">1</span>]
+<span class="tk-kw">assert</span> two_sum([<span class="tk-num">3</span>, <span class="tk-num">2</span>, <span class="tk-num">4</span>], <span class="tk-num">6</span>) == [<span class="tk-num">1</span>, <span class="tk-num">2</span>]
+<span class="tk-kw">assert</span> two_sum([<span class="tk-num">3</span>, <span class="tk-num">3</span>], <span class="tk-num">6</span>) == [<span class="tk-num">0</span>, <span class="tk-num">1</span>]
+<span class="tk-kw">assert</span> two_sum([<span class="tk-num">1</span>, <span class="tk-num">2</span>], <span class="tk-num">10</span>) <span class="tk-kw">is</span> <span class="tk-kw">None</span></code></pre></div><p><strong>Complexity:</strong> Time O(n²), space O(1).</p></div>
+<div class="pq-step" id="q36-it2"><h4>Iteration 2 · Optimise with a hash map (one pass)</h4><p class="pq-why">Trade memory for time: for each x we only need to know whether target − x was seen before.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">two_sum</span>(nums, target):
+    seen = {}                              <span class="tk-com"># value -&gt; index</span>
+    <span class="tk-kw">for</span> i, x <span class="tk-kw">in</span> <span class="tk-bi">enumerate</span>(nums):
+        need = target - x
+        <span class="tk-kw">if</span> need <span class="tk-kw">in</span> seen:
+            <span class="tk-kw">return</span> [seen[need], i]
+        seen[x] = i                        <span class="tk-com"># store AFTER checking, so x is not paired with itself</span>
+    <span class="tk-kw">return</span> <span class="tk-kw">None</span>
+
+
+<span class="tk-kw">assert</span> two_sum([<span class="tk-num">2</span>, <span class="tk-num">7</span>, <span class="tk-num">11</span>, <span class="tk-num">15</span>], <span class="tk-num">9</span>) == [<span class="tk-num">0</span>, <span class="tk-num">1</span>]
+<span class="tk-kw">assert</span> two_sum([<span class="tk-num">3</span>, <span class="tk-num">2</span>, <span class="tk-num">4</span>], <span class="tk-num">6</span>) == [<span class="tk-num">1</span>, <span class="tk-num">2</span>]
+<span class="tk-kw">assert</span> two_sum([<span class="tk-num">3</span>, <span class="tk-num">3</span>], <span class="tk-num">6</span>) == [<span class="tk-num">0</span>, <span class="tk-num">1</span>]
+<span class="tk-kw">assert</span> two_sum([<span class="tk-num">1</span>, <span class="tk-num">2</span>], <span class="tk-num">10</span>) <span class="tk-kw">is</span> <span class="tk-kw">None</span>
+<span class="tk-kw">assert</span> two_sum([-<span class="tk-num">3</span>, <span class="tk-num">4</span>, <span class="tk-num">3</span>, <span class="tk-num">90</span>], <span class="tk-num">0</span>) == [<span class="tk-num">0</span>, <span class="tk-num">2</span>]</code></pre></div><p><strong>Complexity:</strong> Time O(n), space O(n).</p></div>
+<div class="pq-step" id="q36-it3"><h4>Iteration 3 · Modification: return ALL unique value pairs</h4><p class="pq-why">Interviewer: "Now there may be many answers. Return every distinct pair of values." Use a set of normalised tuples to remove duplicates.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">two_sum_all_pairs</span>(nums, target):
+    seen = <span class="tk-bi">set</span>()
+    pairs = <span class="tk-bi">set</span>()
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums:
+        need = target - x
+        <span class="tk-kw">if</span> need <span class="tk-kw">in</span> seen:
+            pairs.add((<span class="tk-bi">min</span>(x, need), <span class="tk-bi">max</span>(x, need)))
+        seen.add(x)
+    <span class="tk-kw">return</span> <span class="tk-bi">sorted</span>(pairs)
+
+
+<span class="tk-kw">assert</span> two_sum_all_pairs([<span class="tk-num">1</span>, <span class="tk-num">5</span>, <span class="tk-num">7</span>, -<span class="tk-num">1</span>, <span class="tk-num">5</span>], <span class="tk-num">6</span>) == [(-<span class="tk-num">1</span>, <span class="tk-num">7</span>), (<span class="tk-num">1</span>, <span class="tk-num">5</span>)]
+<span class="tk-kw">assert</span> two_sum_all_pairs([<span class="tk-num">3</span>, <span class="tk-num">3</span>, <span class="tk-num">3</span>], <span class="tk-num">6</span>) == [(<span class="tk-num">3</span>, <span class="tk-num">3</span>)]
+<span class="tk-kw">assert</span> two_sum_all_pairs([], <span class="tk-num">4</span>) == []</code></pre></div><p><strong>Complexity:</strong> Time O(n + p log p) for p pairs, space O(n).</p></div>
+<div class="pq-step" id="q36-it4"><h4>Iteration 4 · Modification: the input is sorted – use O(1) memory</h4><p class="pq-why">Interviewer: "The list is sorted and memory is tight." Two pointers: move the left one to grow the sum, the right one to shrink it.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">two_sum_sorted</span>(nums, target):
+    lo, hi = <span class="tk-num">0</span>, <span class="tk-bi">len</span>(nums) - <span class="tk-num">1</span>
+    <span class="tk-kw">while</span> lo &lt; hi:
+        s = nums[lo] + nums[hi]
+        <span class="tk-kw">if</span> s == target:
+            <span class="tk-kw">return</span> [lo, hi]
+        <span class="tk-kw">if</span> s &lt; target:
+            lo += <span class="tk-num">1</span>
+        <span class="tk-kw">else</span>:
+            hi -= <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> <span class="tk-kw">None</span>
+
+
+<span class="tk-kw">assert</span> two_sum_sorted([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">4</span>, <span class="tk-num">7</span>, <span class="tk-num">11</span>], <span class="tk-num">15</span>) == [<span class="tk-num">2</span>, <span class="tk-num">4</span>]
+<span class="tk-kw">assert</span> two_sum_sorted([<span class="tk-num">1</span>, <span class="tk-num">3</span>], <span class="tk-num">5</span>) <span class="tk-kw">is</span> <span class="tk-kw">None</span>
+<span class="tk-kw">assert</span> two_sum_sorted([-<span class="tk-num">5</span>, -<span class="tk-num">1</span>, <span class="tk-num">0</span>, <span class="tk-num">3</span>], -<span class="tk-num">6</span>) == [<span class="tk-num">0</span>, <span class="tk-num">1</span>]</code></pre></div><p><strong>Complexity:</strong> Time O(n), space O(1).</p></div>
+<div class="pq-step" id="q36-it5"><h4>Iteration 5 · Modification: Three Sum (triplets that sum to 0)</h4><p class="pq-why">Interviewer: "Extend it to three numbers, no duplicate triplets." Fix one number and run the sorted two-pointer search on the rest – this is <a href="#q28">Q28</a> made O(n²).</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">three_sum</span>(nums):
+    nums = <span class="tk-bi">sorted</span>(nums)
+    result = []
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(nums) - <span class="tk-num">2</span>):
+        <span class="tk-kw">if</span> i &gt; <span class="tk-num">0</span> <span class="tk-kw">and</span> nums[i] == nums[i - <span class="tk-num">1</span>]:
+            <span class="tk-kw">continue</span>                              <span class="tk-com"># skip duplicate anchors</span>
+        lo, hi = i + <span class="tk-num">1</span>, <span class="tk-bi">len</span>(nums) - <span class="tk-num">1</span>
+        <span class="tk-kw">while</span> lo &lt; hi:
+            s = nums[i] + nums[lo] + nums[hi]
+            <span class="tk-kw">if</span> s == <span class="tk-num">0</span>:
+                result.append([nums[i], nums[lo], nums[hi]])
+                lo += <span class="tk-num">1</span>
+                hi -= <span class="tk-num">1</span>
+                <span class="tk-kw">while</span> lo &lt; hi <span class="tk-kw">and</span> nums[lo] == nums[lo - <span class="tk-num">1</span>]:
+                    lo += <span class="tk-num">1</span>                       <span class="tk-com"># skip duplicate second numbers</span>
+            <span class="tk-kw">elif</span> s &lt; <span class="tk-num">0</span>:
+                lo += <span class="tk-num">1</span>
+            <span class="tk-kw">else</span>:
+                hi -= <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> result
+
+
+<span class="tk-kw">assert</span> three_sum([-<span class="tk-num">1</span>, <span class="tk-num">0</span>, <span class="tk-num">1</span>, <span class="tk-num">2</span>, -<span class="tk-num">1</span>, -<span class="tk-num">4</span>]) == [[-<span class="tk-num">1</span>, -<span class="tk-num">1</span>, <span class="tk-num">2</span>], [-<span class="tk-num">1</span>, <span class="tk-num">0</span>, <span class="tk-num">1</span>]]
+<span class="tk-kw">assert</span> three_sum([<span class="tk-num">0</span>, <span class="tk-num">0</span>, <span class="tk-num">0</span>, <span class="tk-num">0</span>]) == [[<span class="tk-num">0</span>, <span class="tk-num">0</span>, <span class="tk-num">0</span>]]
+<span class="tk-kw">assert</span> three_sum([<span class="tk-num">1</span>, <span class="tk-num">2</span>]) == []</code></pre></div><p><strong>Complexity:</strong> Time O(n²), space O(1) extra (ignoring the sort).</p></div>
+</div>
+</div></details>
+</section>
+<section id="q37" class="level3 pq-q" data-level="complete">
+<div class="pq-q-head"><span class="pq-level">Complete</span><span class="pq-chip">Sliding window</span><span class="pq-chip">5 iterations</span><label class="pq-done"><input type="checkbox" data-question="37"> Practised</label></div>
+<h3><span class="pq-num">37</span> Longest substring without repeating characters</h3>
+<p>Return the length of the longest substring (contiguous) of s that contains no repeated character.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>"abcabcbb"  → 3   ("abc")
+"bbbbb"     → 1
+"pwwkew"    → 3   ("wke")</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Substring means contiguous (not subsequence)?</li><li>Which characters – ASCII only or any Unicode? (Any – use a dict/set, not a fixed array.)</li><li>Empty string → 0?</li></ul>
+<details class="pq-answer"><summary><span class="pq-show">Show the step-by-step solution</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<p class="pq-loop-intro"><strong>Interview loop: 5 iterations.</strong> Each iteration runs on top of the code before it, like editing one CoderPad file. Use <em>Copy CoderPad file</em> to copy everything up to that step.</p>
+<div class="pq-steps">
+<div class="pq-step" id="q37-it1"><h4>Iteration 1 · Brute force – grow from every start</h4><p class="pq-why">Fix a start, extend until a repeat appears. Correct, but quadratic.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">longest_unique</span>(s):
+    best = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(s)):
+        seen = <span class="tk-bi">set</span>()
+        <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-bi">range</span>(i, <span class="tk-bi">len</span>(s)):
+            <span class="tk-kw">if</span> s[j] <span class="tk-kw">in</span> seen:
+                <span class="tk-kw">break</span>
+            seen.add(s[j])
+            best = <span class="tk-bi">max</span>(best, j - i + <span class="tk-num">1</span>)
+    <span class="tk-kw">return</span> best
+
+
+<span class="tk-kw">assert</span> longest_unique(<span class="tk-str">"abcabcbb"</span>) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> longest_unique(<span class="tk-str">"bbbbb"</span>) == <span class="tk-num">1</span>
+<span class="tk-kw">assert</span> longest_unique(<span class="tk-str">"pwwkew"</span>) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> longest_unique(<span class="tk-str">""</span>) == <span class="tk-num">0</span></code></pre></div><p><strong>Complexity:</strong> Time O(n²), space O(k).</p></div>
+<div class="pq-step" id="q37-it2"><h4>Iteration 2 · Sliding window with a set</h4><p class="pq-why">Do not restart from scratch: keep a window [left, right] with no duplicates and shrink it from the left only when needed.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">longest_unique</span>(s):
+    window = <span class="tk-bi">set</span>()
+    left = best = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> right, ch <span class="tk-kw">in</span> <span class="tk-bi">enumerate</span>(s):
+        <span class="tk-kw">while</span> ch <span class="tk-kw">in</span> window:
+            window.remove(s[left])
+            left += <span class="tk-num">1</span>
+        window.add(ch)
+        best = <span class="tk-bi">max</span>(best, right - left + <span class="tk-num">1</span>)
+    <span class="tk-kw">return</span> best
+
+
+<span class="tk-kw">assert</span> longest_unique(<span class="tk-str">"abcabcbb"</span>) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> longest_unique(<span class="tk-str">"pwwkew"</span>) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> longest_unique(<span class="tk-str">"abba"</span>) == <span class="tk-num">2</span></code></pre></div><p><strong>Complexity:</strong> Time O(n) – each char enters and leaves the window at most once. Space O(k).</p></div>
+<div class="pq-step" id="q37-it3"><h4>Iteration 3 · Jump the left pointer with "last seen" positions</h4><p class="pq-why">Instead of removing one char at a time, jump left directly past the previous occurrence. Note the &gt;= left check ("abba" breaks without it).</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">longest_unique</span>(s):
+    last = {}                              <span class="tk-com"># char -&gt; last index seen</span>
+    left = best = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> right, ch <span class="tk-kw">in</span> <span class="tk-bi">enumerate</span>(s):
+        <span class="tk-kw">if</span> ch <span class="tk-kw">in</span> last <span class="tk-kw">and</span> last[ch] &gt;= left:
+            left = last[ch] + <span class="tk-num">1</span>
+        last[ch] = right
+        best = <span class="tk-bi">max</span>(best, right - left + <span class="tk-num">1</span>)
+    <span class="tk-kw">return</span> best
+
+
+<span class="tk-kw">assert</span> longest_unique(<span class="tk-str">"abcabcbb"</span>) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> longest_unique(<span class="tk-str">"abba"</span>) == <span class="tk-num">2</span>
+<span class="tk-kw">assert</span> longest_unique(<span class="tk-str">"dvdf"</span>) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> longest_unique(<span class="tk-str">" "</span>) == <span class="tk-num">1</span></code></pre></div><p><strong>Complexity:</strong> Time O(n), space O(k).</p></div>
+<div class="pq-step" id="q37-it4"><h4>Iteration 4 · Modification: return the substring, not just its length</h4><p class="pq-why">Interviewer: "Show me which substring it is." Track where the best window starts.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">longest_unique_substring</span>(s):
+    last = {}
+    left = <span class="tk-num">0</span>
+    best_start, best_len = <span class="tk-num">0</span>, <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> right, ch <span class="tk-kw">in</span> <span class="tk-bi">enumerate</span>(s):
+        <span class="tk-kw">if</span> last.get(ch, -<span class="tk-num">1</span>) &gt;= left:
+            left = last[ch] + <span class="tk-num">1</span>
+        last[ch] = right
+        <span class="tk-kw">if</span> right - left + <span class="tk-num">1</span> &gt; best_len:
+            best_start, best_len = left, right - left + <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> s[best_start:best_start + best_len]
+
+
+<span class="tk-kw">assert</span> longest_unique_substring(<span class="tk-str">"abcabcbb"</span>) == <span class="tk-str">"abc"</span>
+<span class="tk-kw">assert</span> longest_unique_substring(<span class="tk-str">"pwwkew"</span>) == <span class="tk-str">"wke"</span>
+<span class="tk-kw">assert</span> longest_unique_substring(<span class="tk-str">""</span>) == <span class="tk-str">""</span></code></pre></div><p><strong>Complexity:</strong> Time O(n), space O(k).</p></div>
+<div class="pq-step" id="q37-it5"><h4>Iteration 5 · Modification: allow at most k distinct characters</h4><p class="pq-why">Interviewer: "Now repeats are fine, but at most k different characters." Same window, but count characters and shrink while there are more than k keys.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> defaultdict
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">longest_k_distinct</span>(s, k):
+    counts = defaultdict(<span class="tk-bi">int</span>)
+    left = best = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> right, ch <span class="tk-kw">in</span> <span class="tk-bi">enumerate</span>(s):
+        counts[ch] += <span class="tk-num">1</span>
+        <span class="tk-kw">while</span> <span class="tk-bi">len</span>(counts) &gt; k:
+            counts[s[left]] -= <span class="tk-num">1</span>
+            <span class="tk-kw">if</span> counts[s[left]] == <span class="tk-num">0</span>:
+                <span class="tk-kw">del</span> counts[s[left]]
+            left += <span class="tk-num">1</span>
+        best = <span class="tk-bi">max</span>(best, right - left + <span class="tk-num">1</span>)
+    <span class="tk-kw">return</span> best
+
+
+<span class="tk-kw">assert</span> longest_k_distinct(<span class="tk-str">"eceba"</span>, <span class="tk-num">2</span>) == <span class="tk-num">3</span>      <span class="tk-com"># "ece"</span>
+<span class="tk-kw">assert</span> longest_k_distinct(<span class="tk-str">"aa"</span>, <span class="tk-num">1</span>) == <span class="tk-num">2</span>
+<span class="tk-kw">assert</span> longest_k_distinct(<span class="tk-str">"abc"</span>, <span class="tk-num">0</span>) == <span class="tk-num">0</span></code></pre></div><p><strong>Complexity:</strong> Time O(n), space O(k).</p></div>
+</div>
+</div></details>
+</section>
+<section id="q38" class="level3 pq-q" data-level="complete">
+<div class="pq-q-head"><span class="pq-level">Complete</span><span class="pq-chip">Sorting · intervals · heaps</span><span class="pq-chip">5 iterations</span><label class="pq-done"><input type="checkbox" data-question="38"> Practised</label></div>
+<h3><span class="pq-num">38</span> Merge overlapping intervals</h3>
+<p>Given a list of [start, end] intervals, merge all overlapping intervals and return the result sorted by start.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>[[1,3],[2,6],[8,10],[15,18]]
+→ [[1,6],[8,10],[15,18]]</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Do touching intervals like [1,4] and [4,5] count as overlapping? (Yes → [1,5].)</li><li>Is the input sorted? (No.)</li><li>May I modify the input? (Prefer not.)</li></ul>
+<details class="pq-answer"><summary><span class="pq-show">Show the step-by-step solution</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<p class="pq-loop-intro"><strong>Interview loop: 5 iterations.</strong> Each iteration runs on top of the code before it, like editing one CoderPad file. Use <em>Copy CoderPad file</em> to copy everything up to that step.</p>
+<div class="pq-steps">
+<div class="pq-step" id="q38-it1"><h4>Iteration 1 · First attempt (buggy): merge neighbours without sorting</h4><p class="pq-why">A realistic first try. Write a test that exposes the bug – showing how you debug is part of the interview.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">merge_unsorted</span>(intervals):
+    merged = []
+    <span class="tk-kw">for</span> start, end <span class="tk-kw">in</span> intervals:
+        <span class="tk-kw">if</span> merged <span class="tk-kw">and</span> start &lt;= merged[-<span class="tk-num">1</span>][<span class="tk-num">1</span>]:
+            merged[-<span class="tk-num">1</span>][<span class="tk-num">1</span>] = <span class="tk-bi">max</span>(merged[-<span class="tk-num">1</span>][<span class="tk-num">1</span>], end)
+        <span class="tk-kw">else</span>:
+            merged.append([start, end])
+    <span class="tk-kw">return</span> merged
+
+
+<span class="tk-kw">assert</span> merge_unsorted([[<span class="tk-num">1</span>, <span class="tk-num">3</span>], [<span class="tk-num">2</span>, <span class="tk-num">6</span>]]) == [[<span class="tk-num">1</span>, <span class="tk-num">6</span>]]          <span class="tk-com"># works when sorted…</span>
+<span class="tk-kw">assert</span> merge_unsorted([[<span class="tk-num">2</span>, <span class="tk-num">6</span>], [<span class="tk-num">1</span>, <span class="tk-num">3</span>]]) == [[<span class="tk-num">2</span>, <span class="tk-num">6</span>]]          <span class="tk-com"># BUG: should be [[1, 6]] — start 1 was lost</span>
+<span class="tk-kw">assert</span> merge_unsorted([[<span class="tk-num">1</span>, <span class="tk-num">2</span>], [<span class="tk-num">5</span>, <span class="tk-num">6</span>], [<span class="tk-num">3</span>, <span class="tk-num">5</span>]]) == [[<span class="tk-num">1</span>, <span class="tk-num">2</span>], [<span class="tk-num">5</span>, <span class="tk-num">6</span>]]  <span class="tk-com"># BUG: [3, 5] vanished</span></code></pre></div><p><strong>Complexity:</strong> Time O(n) but wrong for unsorted input.</p></div>
+<div class="pq-step" id="q38-it2"><h4>Iteration 2 · Fix: sort by start, then merge</h4><p class="pq-why">After sorting, an interval can only overlap the LAST merged one. Copy each interval so the caller’s data is not mutated.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">merge</span>(intervals):
+    merged = []
+    <span class="tk-kw">for</span> start, end <span class="tk-kw">in</span> <span class="tk-bi">sorted</span>(intervals, key=<span class="tk-kw">lambda</span> iv: iv[<span class="tk-num">0</span>]):
+        <span class="tk-kw">if</span> merged <span class="tk-kw">and</span> start &lt;= merged[-<span class="tk-num">1</span>][<span class="tk-num">1</span>]:
+            merged[-<span class="tk-num">1</span>][<span class="tk-num">1</span>] = <span class="tk-bi">max</span>(merged[-<span class="tk-num">1</span>][<span class="tk-num">1</span>], end)
+        <span class="tk-kw">else</span>:
+            merged.append([start, end])
+    <span class="tk-kw">return</span> merged
+
+
+<span class="tk-kw">assert</span> merge([[<span class="tk-num">1</span>, <span class="tk-num">3</span>], [<span class="tk-num">2</span>, <span class="tk-num">6</span>], [<span class="tk-num">8</span>, <span class="tk-num">10</span>], [<span class="tk-num">15</span>, <span class="tk-num">18</span>]]) == [[<span class="tk-num">1</span>, <span class="tk-num">6</span>], [<span class="tk-num">8</span>, <span class="tk-num">10</span>], [<span class="tk-num">15</span>, <span class="tk-num">18</span>]]
+<span class="tk-kw">assert</span> merge([[<span class="tk-num">2</span>, <span class="tk-num">6</span>], [<span class="tk-num">1</span>, <span class="tk-num">3</span>]]) == [[<span class="tk-num">1</span>, <span class="tk-num">6</span>]]
+<span class="tk-kw">assert</span> merge([[<span class="tk-num">1</span>, <span class="tk-num">4</span>], [<span class="tk-num">4</span>, <span class="tk-num">5</span>]]) == [[<span class="tk-num">1</span>, <span class="tk-num">5</span>]]
+<span class="tk-kw">assert</span> merge([[<span class="tk-num">1</span>, <span class="tk-num">4</span>], [<span class="tk-num">2</span>, <span class="tk-num">3</span>]]) == [[<span class="tk-num">1</span>, <span class="tk-num">4</span>]]       <span class="tk-com"># fully contained</span>
+<span class="tk-kw">assert</span> merge([]) == []</code></pre></div><p><strong>Complexity:</strong> Time O(n log n), space O(n).</p></div>
+<div class="pq-step" id="q38-it3"><h4>Iteration 3 · Modification: insert a new interval into a sorted list</h4><p class="pq-why">Interviewer: "The list is already sorted and non-overlapping; insert one interval." No need to sort again – three phases in one pass.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">insert</span>(intervals, new):
+    result = []
+    i, n = <span class="tk-num">0</span>, <span class="tk-bi">len</span>(intervals)
+    <span class="tk-kw">while</span> i &lt; n <span class="tk-kw">and</span> intervals[i][<span class="tk-num">1</span>] &lt; new[<span class="tk-num">0</span>]:      <span class="tk-com"># 1) completely before</span>
+        result.append(intervals[i])
+        i += <span class="tk-num">1</span>
+    start, end = new
+    <span class="tk-kw">while</span> i &lt; n <span class="tk-kw">and</span> intervals[i][<span class="tk-num">0</span>] &lt;= end:        <span class="tk-com"># 2) overlapping -&gt; absorb</span>
+        start = <span class="tk-bi">min</span>(start, intervals[i][<span class="tk-num">0</span>])
+        end = <span class="tk-bi">max</span>(end, intervals[i][<span class="tk-num">1</span>])
+        i += <span class="tk-num">1</span>
+    result.append([start, end])
+    result.extend(intervals[i:])                   <span class="tk-com"># 3) completely after</span>
+    <span class="tk-kw">return</span> result
+
+
+<span class="tk-kw">assert</span> insert([[<span class="tk-num">1</span>, <span class="tk-num">3</span>], [<span class="tk-num">6</span>, <span class="tk-num">9</span>]], [<span class="tk-num">2</span>, <span class="tk-num">5</span>]) == [[<span class="tk-num">1</span>, <span class="tk-num">5</span>], [<span class="tk-num">6</span>, <span class="tk-num">9</span>]]
+<span class="tk-kw">assert</span> insert([[<span class="tk-num">1</span>, <span class="tk-num">2</span>], [<span class="tk-num">3</span>, <span class="tk-num">5</span>], [<span class="tk-num">6</span>, <span class="tk-num">7</span>], [<span class="tk-num">8</span>, <span class="tk-num">10</span>], [<span class="tk-num">12</span>, <span class="tk-num">16</span>]], [<span class="tk-num">4</span>, <span class="tk-num">8</span>]) == [[<span class="tk-num">1</span>, <span class="tk-num">2</span>], [<span class="tk-num">3</span>, <span class="tk-num">10</span>], [<span class="tk-num">12</span>, <span class="tk-num">16</span>]]
+<span class="tk-kw">assert</span> insert([], [<span class="tk-num">5</span>, <span class="tk-num">7</span>]) == [[<span class="tk-num">5</span>, <span class="tk-num">7</span>]]</code></pre></div><p><strong>Complexity:</strong> Time O(n), space O(n).</p></div>
+<div class="pq-step" id="q38-it4"><h4>Iteration 4 · Modification: minimum meeting rooms</h4><p class="pq-why">Interviewer: "Each interval is a meeting. How many rooms do we need?" Keep a min-heap of end times of rooms in use.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">import</span> heapq
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">min_meeting_rooms</span>(meetings):
+    ends = []                                   <span class="tk-com"># min-heap of end times</span>
+    <span class="tk-kw">for</span> start, end <span class="tk-kw">in</span> <span class="tk-bi">sorted</span>(meetings):
+        <span class="tk-kw">if</span> ends <span class="tk-kw">and</span> ends[<span class="tk-num">0</span>] &lt;= start:
+            heapq.heapreplace(ends, end)        <span class="tk-com"># reuse the room that frees first</span>
+        <span class="tk-kw">else</span>:
+            heapq.heappush(ends, end)           <span class="tk-com"># need a new room</span>
+    <span class="tk-kw">return</span> <span class="tk-bi">len</span>(ends)
+
+
+<span class="tk-kw">assert</span> min_meeting_rooms([[<span class="tk-num">0</span>, <span class="tk-num">30</span>], [<span class="tk-num">5</span>, <span class="tk-num">10</span>], [<span class="tk-num">15</span>, <span class="tk-num">20</span>]]) == <span class="tk-num">2</span>
+<span class="tk-kw">assert</span> min_meeting_rooms([[<span class="tk-num">7</span>, <span class="tk-num">10</span>], [<span class="tk-num">2</span>, <span class="tk-num">4</span>]]) == <span class="tk-num">1</span>
+<span class="tk-kw">assert</span> min_meeting_rooms([[<span class="tk-num">1</span>, <span class="tk-num">5</span>], [<span class="tk-num">2</span>, <span class="tk-num">6</span>], [<span class="tk-num">3</span>, <span class="tk-num">7</span>]]) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> min_meeting_rooms([]) == <span class="tk-num">0</span></code></pre></div><p><strong>Complexity:</strong> Time O(n log n), space O(n).</p></div>
+<div class="pq-step" id="q38-it5"><h4>Iteration 5 · Modification: find free time slots in a day</h4><p class="pq-why">Interviewer: "Given everyone’s busy times, list the free slots between day_start and day_end." Reuse merge() from iteration 2 – reuse is a good signal.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">free_slots</span>(busy, day_start, day_end):
+    free = []
+    cursor = day_start
+    <span class="tk-kw">for</span> start, end <span class="tk-kw">in</span> merge(busy):
+        <span class="tk-kw">if</span> start &gt; cursor:
+            free.append([cursor, <span class="tk-bi">min</span>(start, day_end)])
+        cursor = <span class="tk-bi">max</span>(cursor, end)
+    <span class="tk-kw">if</span> cursor &lt; day_end:
+        free.append([cursor, day_end])
+    <span class="tk-kw">return</span> free
+
+
+<span class="tk-kw">assert</span> free_slots([[<span class="tk-num">9</span>, <span class="tk-num">10</span>], [<span class="tk-num">12</span>, <span class="tk-num">13</span>], [<span class="tk-num">12</span>, <span class="tk-num">14</span>]], <span class="tk-num">8</span>, <span class="tk-num">17</span>) == [[<span class="tk-num">8</span>, <span class="tk-num">9</span>], [<span class="tk-num">10</span>, <span class="tk-num">12</span>], [<span class="tk-num">14</span>, <span class="tk-num">17</span>]]
+<span class="tk-kw">assert</span> free_slots([], <span class="tk-num">9</span>, <span class="tk-num">17</span>) == [[<span class="tk-num">9</span>, <span class="tk-num">17</span>]]
+<span class="tk-kw">assert</span> free_slots([[<span class="tk-num">8</span>, <span class="tk-num">18</span>]], <span class="tk-num">9</span>, <span class="tk-num">17</span>) == []</code></pre></div><p><strong>Complexity:</strong> Time O(n log n), space O(n).</p></div>
+</div>
+</div></details>
+</section>
+<section id="q39" class="level3 pq-q" data-level="complete">
+<div class="pq-q-head"><span class="pq-level">Complete</span><span class="pq-chip">Design · OrderedDict · linked lists</span><span class="pq-chip">5 iterations</span><label class="pq-done"><input type="checkbox" data-question="39"> Practised</label></div>
+<h3><span class="pq-num">39</span> Design an LRU cache</h3>
+<p>Implement LRUCache(capacity) with get(key) → value or -1, and put(key, value). When the cache is full, evict the least-recently-used key. Both operations should eventually be O(1).</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>capacity 2:
+put(1, 1)
+put(2, 2)
+get(1)      → 1
+put(3, 3)   # evicts key 2
+get(2)      → -1</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Does get() count as "use"? (Yes.)</li><li>Does updating an existing key count as use? (Yes.)</li><li>Capacity always ≥ 1?</li></ul>
+<details class="pq-answer"><summary><span class="pq-show">Show the step-by-step solution</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<p class="pq-loop-intro"><strong>Interview loop: 5 iterations.</strong> Each iteration runs on top of the code before it, like editing one CoderPad file. Use <em>Copy CoderPad file</em> to copy everything up to that step.</p>
+<p class="pq-label">Shared setup (paste this first)</p>
+<div class="pq-code" data-setup><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">check_lru</span>(Cache):
+    c = Cache(<span class="tk-num">2</span>)
+    c.put(<span class="tk-num">1</span>, <span class="tk-num">1</span>)
+    c.put(<span class="tk-num">2</span>, <span class="tk-num">2</span>)
+    <span class="tk-kw">assert</span> c.get(<span class="tk-num">1</span>) == <span class="tk-num">1</span>
+    c.put(<span class="tk-num">3</span>, <span class="tk-num">3</span>)              <span class="tk-com"># evicts key 2</span>
+    <span class="tk-kw">assert</span> c.get(<span class="tk-num">2</span>) == -<span class="tk-num">1</span>
+    c.put(<span class="tk-num">4</span>, <span class="tk-num">4</span>)              <span class="tk-com"># evicts key 1</span>
+    <span class="tk-kw">assert</span> c.get(<span class="tk-num">1</span>) == -<span class="tk-num">1</span>
+    <span class="tk-kw">assert</span> c.get(<span class="tk-num">3</span>) == <span class="tk-num">3</span>
+    <span class="tk-kw">assert</span> c.get(<span class="tk-num">4</span>) == <span class="tk-num">4</span>
+    c.put(<span class="tk-num">3</span>, <span class="tk-num">30</span>)             <span class="tk-com"># update counts as use</span>
+    c.put(<span class="tk-num">5</span>, <span class="tk-num">5</span>)              <span class="tk-com"># evicts key 4</span>
+    <span class="tk-kw">assert</span> c.get(<span class="tk-num">4</span>) == -<span class="tk-num">1</span> <span class="tk-kw">and</span> c.get(<span class="tk-num">3</span>) == <span class="tk-num">30</span></code></pre></div>
+<div class="pq-steps">
+<div class="pq-step" id="q39-it1"><h4>Iteration 1 · Simple version: dict + list for order</h4><p class="pq-why">Easy to reason about and correct. The weakness: list.remove and pop(0) are O(n).</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">class</span> <span class="tk-fn">LRUCache</span>:
+    <span class="tk-kw">def</span> <span class="tk-fn">__init__</span>(self, capacity):
+        self.capacity = capacity
+        self.data = {}
+        self.order = []                    <span class="tk-com"># least recent at index 0</span>
+
+    <span class="tk-kw">def</span> <span class="tk-fn">get</span>(self, key):
+        <span class="tk-kw">if</span> key <span class="tk-kw">not</span> <span class="tk-kw">in</span> self.data:
+            <span class="tk-kw">return</span> -<span class="tk-num">1</span>
+        self.order.remove(key)
+        self.order.append(key)
+        <span class="tk-kw">return</span> self.data[key]
+
+    <span class="tk-kw">def</span> <span class="tk-fn">put</span>(self, key, value):
+        <span class="tk-kw">if</span> key <span class="tk-kw">in</span> self.data:
+            self.order.remove(key)
+        <span class="tk-kw">elif</span> <span class="tk-bi">len</span>(self.data) == self.capacity:
+            oldest = self.order.pop(<span class="tk-num">0</span>)
+            <span class="tk-kw">del</span> self.data[oldest]
+        self.data[key] = value
+        self.order.append(key)
+
+
+check_lru(LRUCache)</code></pre></div><p><strong>Complexity:</strong> get/put O(n).</p></div>
+<div class="pq-step" id="q39-it2"><h4>Iteration 2 · O(1) with collections.OrderedDict</h4><p class="pq-why">OrderedDict keeps insertion order and offers move_to_end and popitem(last=False) in O(1). This is the answer most interviewers accept in Python.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> OrderedDict
+
+
+<span class="tk-kw">class</span> <span class="tk-fn">LRUCache</span>:
+    <span class="tk-kw">def</span> <span class="tk-fn">__init__</span>(self, capacity):
+        self.capacity = capacity
+        self.data = OrderedDict()
+
+    <span class="tk-kw">def</span> <span class="tk-fn">get</span>(self, key):
+        <span class="tk-kw">if</span> key <span class="tk-kw">not</span> <span class="tk-kw">in</span> self.data:
+            <span class="tk-kw">return</span> -<span class="tk-num">1</span>
+        self.data.move_to_end(key)
+        <span class="tk-kw">return</span> self.data[key]
+
+    <span class="tk-kw">def</span> <span class="tk-fn">put</span>(self, key, value):
+        <span class="tk-kw">if</span> key <span class="tk-kw">in</span> self.data:
+            self.data.move_to_end(key)
+        self.data[key] = value
+        <span class="tk-kw">if</span> <span class="tk-bi">len</span>(self.data) &gt; self.capacity:
+            self.data.popitem(last=<span class="tk-kw">False</span>)     <span class="tk-com"># drop least recent</span>
+
+
+check_lru(LRUCache)</code></pre></div><p><strong>Complexity:</strong> get/put O(1).</p></div>
+<div class="pq-step" id="q39-it3"><h4>Iteration 3 · Modification: no OrderedDict – build the doubly linked list</h4><p class="pq-why">Interviewer: "Implement it without the library." dict maps key → node; sentinel head/tail nodes remove all the edge cases.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">class</span> <span class="tk-fn">Node</span>:
+    __slots__ = (<span class="tk-str">"key"</span>, <span class="tk-str">"value"</span>, <span class="tk-str">"prev"</span>, <span class="tk-str">"next"</span>)
+
+    <span class="tk-kw">def</span> <span class="tk-fn">__init__</span>(self, key=<span class="tk-kw">None</span>, value=<span class="tk-kw">None</span>):
+        self.key, self.value = key, value
+        self.prev = self.<span class="tk-bi">next</span> = <span class="tk-kw">None</span>
+
+
+<span class="tk-kw">class</span> <span class="tk-fn">LRUCache</span>:
+    <span class="tk-kw">def</span> <span class="tk-fn">__init__</span>(self, capacity):
+        self.capacity = capacity
+        self.<span class="tk-bi">map</span> = {}
+        self.head, self.tail = Node(), Node()     <span class="tk-com"># head.next = most recent</span>
+        self.head.<span class="tk-bi">next</span>, self.tail.prev = self.tail, self.head
+
+    <span class="tk-kw">def</span> <span class="tk-fn">_unlink</span>(self, node):
+        node.prev.<span class="tk-bi">next</span>, node.<span class="tk-bi">next</span>.prev = node.<span class="tk-bi">next</span>, node.prev
+
+    <span class="tk-kw">def</span> <span class="tk-fn">_push_front</span>(self, node):
+        node.prev, node.<span class="tk-bi">next</span> = self.head, self.head.<span class="tk-bi">next</span>
+        self.head.<span class="tk-bi">next</span>.prev = node
+        self.head.<span class="tk-bi">next</span> = node
+
+    <span class="tk-kw">def</span> <span class="tk-fn">get</span>(self, key):
+        node = self.<span class="tk-bi">map</span>.get(key)
+        <span class="tk-kw">if</span> node <span class="tk-kw">is</span> <span class="tk-kw">None</span>:
+            <span class="tk-kw">return</span> -<span class="tk-num">1</span>
+        self._unlink(node)
+        self._push_front(node)
+        <span class="tk-kw">return</span> node.value
+
+    <span class="tk-kw">def</span> <span class="tk-fn">put</span>(self, key, value):
+        node = self.<span class="tk-bi">map</span>.get(key)
+        <span class="tk-kw">if</span> node:
+            node.value = value
+            self._unlink(node)
+        <span class="tk-kw">else</span>:
+            <span class="tk-kw">if</span> <span class="tk-bi">len</span>(self.<span class="tk-bi">map</span>) == self.capacity:
+                lru = self.tail.prev
+                self._unlink(lru)
+                <span class="tk-kw">del</span> self.<span class="tk-bi">map</span>[lru.key]
+            node = Node(key, value)
+            self.<span class="tk-bi">map</span>[key] = node
+        self._push_front(node)
+
+
+check_lru(LRUCache)</code></pre></div><p><strong>Complexity:</strong> get/put O(1), space O(capacity).</p></div>
+<div class="pq-step" id="q39-it4"><h4>Iteration 4 · Modification: entries expire after a TTL</h4><p class="pq-why">Interviewer: "Add a time-to-live." Inject the clock so the test is deterministic – never call time.sleep() in an interview test.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">import</span> time
+<span class="tk-kw">from</span> collections <span class="tk-kw">import</span> OrderedDict
+
+
+<span class="tk-kw">class</span> <span class="tk-fn">TTLLRUCache</span>:
+    <span class="tk-kw">def</span> <span class="tk-fn">__init__</span>(self, capacity, ttl_seconds, clock=time.monotonic):
+        self.capacity = capacity
+        self.ttl = ttl_seconds
+        self.clock = clock
+        self.data = OrderedDict()                 <span class="tk-com"># key -&gt; (value, expires_at)</span>
+
+    <span class="tk-kw">def</span> <span class="tk-fn">get</span>(self, key):
+        item = self.data.get(key)
+        <span class="tk-kw">if</span> item <span class="tk-kw">is</span> <span class="tk-kw">None</span>:
+            <span class="tk-kw">return</span> -<span class="tk-num">1</span>
+        value, expires_at = item
+        <span class="tk-kw">if</span> self.clock() &gt;= expires_at:
+            <span class="tk-kw">del</span> self.data[key]                    <span class="tk-com"># lazy expiry</span>
+            <span class="tk-kw">return</span> -<span class="tk-num">1</span>
+        self.data.move_to_end(key)
+        <span class="tk-kw">return</span> value
+
+    <span class="tk-kw">def</span> <span class="tk-fn">put</span>(self, key, value):
+        <span class="tk-kw">if</span> key <span class="tk-kw">in</span> self.data:
+            self.data.move_to_end(key)
+        self.data[key] = (value, self.clock() + self.ttl)
+        <span class="tk-kw">if</span> <span class="tk-bi">len</span>(self.data) &gt; self.capacity:
+            self.data.popitem(last=<span class="tk-kw">False</span>)
+
+
+now = [<span class="tk-num">0</span>]
+c = TTLLRUCache(<span class="tk-num">2</span>, ttl_seconds=<span class="tk-num">10</span>, clock=<span class="tk-kw">lambda</span>: now[<span class="tk-num">0</span>])
+c.put(<span class="tk-str">"a"</span>, <span class="tk-num">1</span>)
+now[<span class="tk-num">0</span>] = <span class="tk-num">5</span>
+<span class="tk-kw">assert</span> c.get(<span class="tk-str">"a"</span>) == <span class="tk-num">1</span>
+now[<span class="tk-num">0</span>] = <span class="tk-num">10</span>
+<span class="tk-kw">assert</span> c.get(<span class="tk-str">"a"</span>) == -<span class="tk-num">1</span>                           <span class="tk-com"># expired</span>
+c.put(<span class="tk-str">"b"</span>, <span class="tk-num">2</span>); c.put(<span class="tk-str">"c"</span>, <span class="tk-num">3</span>); c.put(<span class="tk-str">"d"</span>, <span class="tk-num">4</span>)
+<span class="tk-kw">assert</span> c.get(<span class="tk-str">"b"</span>) == -<span class="tk-num">1</span>                           <span class="tk-com"># evicted by capacity</span>
+<span class="tk-kw">assert</span> c.get(<span class="tk-str">"d"</span>) == <span class="tk-num">4</span></code></pre></div><p><strong>Complexity:</strong> get/put O(1); expired keys are removed lazily on access.</p></div>
+<div class="pq-step" id="q39-it5"><h4>Iteration 5 · In real code: functools.lru_cache</h4><p class="pq-why">Finish by showing you know the standard library: memoising a function is one decorator away.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> functools <span class="tk-kw">import</span> lru_cache
+
+
+<span class="tk-fn">@lru_cache</span>(maxsize=<span class="tk-num">128</span>)
+<span class="tk-kw">def</span> <span class="tk-fn">fib</span>(n):
+    <span class="tk-kw">return</span> n <span class="tk-kw">if</span> n &lt; <span class="tk-num">2</span> <span class="tk-kw">else</span> fib(n - <span class="tk-num">1</span>) + fib(n - <span class="tk-num">2</span>)
+
+
+<span class="tk-kw">assert</span> fib(<span class="tk-num">80</span>) == <span class="tk-num">23416728348467685</span>
+info = fib.cache_info()
+<span class="tk-kw">assert</span> info.misses == <span class="tk-num">81</span> <span class="tk-kw">and</span> info.currsize == <span class="tk-num">81</span>      <span class="tk-com"># fib(0)..fib(80), each computed once</span></code></pre></div><p><strong>Complexity:</strong> fib(n) becomes O(n) instead of O(2ⁿ).</p></div>
+</div>
+</div></details>
+</section>
+<section id="q40" class="level3 pq-q" data-level="complete">
+<div class="pq-q-head"><span class="pq-level">Complete</span><span class="pq-chip">Counting · heaps · bucket sort</span><span class="pq-chip">5 iterations</span><label class="pq-done"><input type="checkbox" data-question="40"> Practised</label></div>
+<h3><span class="pq-num">40</span> Top-K frequent words</h3>
+<p>Return the k most frequent words. Ties are broken alphabetically.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>words = ["i", "love", "leetcode",
+         "i", "love", "coding"]
+k = 2
+→ ["i", "love"]</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>How to break ties? (Alphabetically.)</li><li>Is k always ≤ number of distinct words?</li><li>Case-sensitive? (Yes for now – iteration 5 changes it.)</li></ul>
+<details class="pq-answer"><summary><span class="pq-show">Show the step-by-step solution</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<p class="pq-loop-intro"><strong>Interview loop: 5 iterations.</strong> Each iteration runs on top of the code before it, like editing one CoderPad file. Use <em>Copy CoderPad file</em> to copy everything up to that step.</p>
+<div class="pq-steps">
+<div class="pq-step" id="q40-it1"><h4>Iteration 1 · Count manually, then sort</h4><p class="pq-why">Show you can count without imports first. The sort key (-count, word) handles both orderings at once.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">top_k_words</span>(words, k):
+    counts = {}
+    <span class="tk-kw">for</span> w <span class="tk-kw">in</span> words:
+        counts[w] = counts.get(w, <span class="tk-num">0</span>) + <span class="tk-num">1</span>
+    ranked = <span class="tk-bi">sorted</span>(counts, key=<span class="tk-kw">lambda</span> w: (-counts[w], w))
+    <span class="tk-kw">return</span> ranked[:k]
+
+
+<span class="tk-kw">assert</span> top_k_words([<span class="tk-str">"i"</span>, <span class="tk-str">"love"</span>, <span class="tk-str">"leetcode"</span>, <span class="tk-str">"i"</span>, <span class="tk-str">"love"</span>, <span class="tk-str">"coding"</span>], <span class="tk-num">2</span>) == [<span class="tk-str">"i"</span>, <span class="tk-str">"love"</span>]
+<span class="tk-kw">assert</span> top_k_words([<span class="tk-str">"the"</span>, <span class="tk-str">"day"</span>, <span class="tk-str">"is"</span>, <span class="tk-str">"sunny"</span>, <span class="tk-str">"the"</span>, <span class="tk-str">"the"</span>, <span class="tk-str">"the"</span>, <span class="tk-str">"sunny"</span>, <span class="tk-str">"is"</span>, <span class="tk-str">"is"</span>], <span class="tk-num">4</span>) == [<span class="tk-str">"the"</span>, <span class="tk-str">"is"</span>, <span class="tk-str">"sunny"</span>, <span class="tk-str">"day"</span>]
+<span class="tk-kw">assert</span> top_k_words([], <span class="tk-num">3</span>) == []</code></pre></div><p><strong>Complexity:</strong> Time O(n + d log d) for d distinct words.</p></div>
+<div class="pq-step" id="q40-it2"><h4>Iteration 2 · Same thing with collections.Counter</h4><p class="pq-why">Idiomatic Python. Careful: Counter.most_common(k) does NOT break ties alphabetically, so keep the explicit key.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> Counter
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">top_k_words</span>(words, k):
+    counts = Counter(words)
+    <span class="tk-kw">return</span> <span class="tk-bi">sorted</span>(counts, key=<span class="tk-kw">lambda</span> w: (-counts[w], w))[:k]
+
+
+<span class="tk-kw">assert</span> top_k_words([<span class="tk-str">"i"</span>, <span class="tk-str">"love"</span>, <span class="tk-str">"leetcode"</span>, <span class="tk-str">"i"</span>, <span class="tk-str">"love"</span>, <span class="tk-str">"coding"</span>], <span class="tk-num">2</span>) == [<span class="tk-str">"i"</span>, <span class="tk-str">"love"</span>]
+<span class="tk-kw">assert</span> top_k_words([<span class="tk-str">"b"</span>, <span class="tk-str">"a"</span>, <span class="tk-str">"b"</span>, <span class="tk-str">"a"</span>], <span class="tk-num">1</span>) == [<span class="tk-str">"a"</span>]</code></pre></div><p><strong>Complexity:</strong> Time O(n + d log d).</p></div>
+<div class="pq-step" id="q40-it3"><h4>Iteration 3 · Modification: k is tiny, d is huge – use a heap</h4><p class="pq-why">Interviewer: "Millions of distinct words, k = 10." heapq.nsmallest keeps only k items: O(d log k).</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">import</span> heapq
+<span class="tk-kw">from</span> collections <span class="tk-kw">import</span> Counter
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">top_k_words_heap</span>(words, k):
+    counts = Counter(words)
+    <span class="tk-kw">return</span> heapq.nsmallest(k, counts, key=<span class="tk-kw">lambda</span> w: (-counts[w], w))
+
+
+<span class="tk-kw">assert</span> top_k_words_heap([<span class="tk-str">"i"</span>, <span class="tk-str">"love"</span>, <span class="tk-str">"leetcode"</span>, <span class="tk-str">"i"</span>, <span class="tk-str">"love"</span>, <span class="tk-str">"coding"</span>], <span class="tk-num">2</span>) == [<span class="tk-str">"i"</span>, <span class="tk-str">"love"</span>]
+<span class="tk-kw">assert</span> top_k_words_heap([<span class="tk-str">"the"</span>, <span class="tk-str">"day"</span>, <span class="tk-str">"is"</span>, <span class="tk-str">"sunny"</span>, <span class="tk-str">"the"</span>, <span class="tk-str">"the"</span>, <span class="tk-str">"the"</span>, <span class="tk-str">"sunny"</span>, <span class="tk-str">"is"</span>, <span class="tk-str">"is"</span>], <span class="tk-num">4</span>) == [<span class="tk-str">"the"</span>, <span class="tk-str">"is"</span>, <span class="tk-str">"sunny"</span>, <span class="tk-str">"day"</span>]</code></pre></div><p><strong>Complexity:</strong> Time O(n + d log k), space O(d).</p></div>
+<div class="pq-step" id="q40-it4"><h4>Iteration 4 · Modification: linear time with bucket sort</h4><p class="pq-why">Interviewer: "Can you avoid comparison sorting?" A count is at most n, so use one bucket per count.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> Counter
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">top_k_words_bucket</span>(words, k):
+    counts = Counter(words)
+    buckets = [[] <span class="tk-kw">for</span> _ <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(words) + <span class="tk-num">1</span>)]
+    <span class="tk-kw">for</span> w, c <span class="tk-kw">in</span> counts.items():
+        buckets[c].append(w)
+    result = []
+    <span class="tk-kw">for</span> c <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-bi">len</span>(buckets) - <span class="tk-num">1</span>, <span class="tk-num">0</span>, -<span class="tk-num">1</span>):
+        <span class="tk-kw">for</span> w <span class="tk-kw">in</span> <span class="tk-bi">sorted</span>(buckets[c]):          <span class="tk-com"># alphabetical inside a tie</span>
+            result.append(w)
+            <span class="tk-kw">if</span> <span class="tk-bi">len</span>(result) == k:
+                <span class="tk-kw">return</span> result
+    <span class="tk-kw">return</span> result
+
+
+<span class="tk-kw">assert</span> top_k_words_bucket([<span class="tk-str">"i"</span>, <span class="tk-str">"love"</span>, <span class="tk-str">"leetcode"</span>, <span class="tk-str">"i"</span>, <span class="tk-str">"love"</span>, <span class="tk-str">"coding"</span>], <span class="tk-num">2</span>) == [<span class="tk-str">"i"</span>, <span class="tk-str">"love"</span>]
+<span class="tk-kw">assert</span> top_k_words_bucket([<span class="tk-str">"a"</span>, <span class="tk-str">"b"</span>, <span class="tk-str">"c"</span>], <span class="tk-num">5</span>) == [<span class="tk-str">"a"</span>, <span class="tk-str">"b"</span>, <span class="tk-str">"c"</span>]</code></pre></div><p><strong>Complexity:</strong> Time ≈ O(n) (plus sorting inside tie buckets), space O(n).</p></div>
+<div class="pq-step" id="q40-it5"><h4>Iteration 5 · Modification: work on raw text (case, punctuation, stop-words)</h4><p class="pq-why">Interviewer: "The input is a paragraph of text, not a clean list." Normalise with a regex, filter stop-words, return (word, count).</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">import</span> re
+<span class="tk-kw">from</span> collections <span class="tk-kw">import</span> Counter
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">top_k_from_text</span>(text, k, stopwords=<span class="tk-bi">frozenset</span>()):
+    words = re.findall(<span class="tk-str">r"[a-z']+"</span>, text.lower())
+    counts = Counter(w <span class="tk-kw">for</span> w <span class="tk-kw">in</span> words <span class="tk-kw">if</span> w <span class="tk-kw">not</span> <span class="tk-kw">in</span> stopwords)
+    <span class="tk-kw">return</span> <span class="tk-bi">sorted</span>(counts.items(), key=<span class="tk-kw">lambda</span> kv: (-kv[<span class="tk-num">1</span>], kv[<span class="tk-num">0</span>]))[:k]
+
+
+text = <span class="tk-str">"The cat sat. The cat ran! A dog? the DOG."</span>
+<span class="tk-kw">assert</span> top_k_from_text(text, <span class="tk-num">2</span>) == [(<span class="tk-str">"the"</span>, <span class="tk-num">3</span>), (<span class="tk-str">"cat"</span>, <span class="tk-num">2</span>)]
+<span class="tk-kw">assert</span> top_k_from_text(text, <span class="tk-num">2</span>, stopwords={<span class="tk-str">"the"</span>, <span class="tk-str">"a"</span>}) == [(<span class="tk-str">"cat"</span>, <span class="tk-num">2</span>), (<span class="tk-str">"dog"</span>, <span class="tk-num">2</span>)]</code></pre></div><p><strong>Complexity:</strong> Time O(n + d log d).</p></div>
+</div>
+</div></details>
+</section>
+<section id="q41" class="level3 pq-q" data-level="complete">
+<div class="pq-q-head"><span class="pq-level">Complete</span><span class="pq-chip">System design in code · deque</span><span class="pq-chip">5 iterations</span><label class="pq-done"><input type="checkbox" data-question="41"> Practised</label></div>
+<h3><span class="pq-num">41</span> Rate limiter</h3>
+<p>Implement allow(t) → bool that permits at most `limit` requests per `window` seconds. t is the request timestamp (seconds, non-decreasing).</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>limit = 2, window = 10
+t = 0  → True
+t = 1  → True
+t = 2  → False</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Are timestamps non-decreasing? (Yes.)</li><li>Per user or global? (Global first; iteration 4 changes it.)</li><li>Do rejected requests count towards the limit? (No.)</li></ul>
+<details class="pq-answer"><summary><span class="pq-show">Show the step-by-step solution</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<p class="pq-loop-intro"><strong>Interview loop: 5 iterations.</strong> Each iteration runs on top of the code before it, like editing one CoderPad file. Use <em>Copy CoderPad file</em> to copy everything up to that step.</p>
+<div class="pq-steps">
+<div class="pq-step" id="q41-it1"><h4>Iteration 1 · Fixed window counter</h4><p class="pq-why">Simplest approach: count requests in the current window number t // window.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">class</span> <span class="tk-fn">FixedWindowLimiter</span>:
+    <span class="tk-kw">def</span> <span class="tk-fn">__init__</span>(self, limit, window):
+        self.limit, self.window = limit, window
+        self.current = <span class="tk-kw">None</span>
+        self.count = <span class="tk-num">0</span>
+
+    <span class="tk-kw">def</span> <span class="tk-fn">allow</span>(self, t):
+        w = t // self.window
+        <span class="tk-kw">if</span> w != self.current:
+            self.current, self.count = w, <span class="tk-num">0</span>
+        <span class="tk-kw">if</span> self.count &lt; self.limit:
+            self.count += <span class="tk-num">1</span>
+            <span class="tk-kw">return</span> <span class="tk-kw">True</span>
+        <span class="tk-kw">return</span> <span class="tk-kw">False</span>
+
+
+rl = FixedWindowLimiter(limit=<span class="tk-num">2</span>, window=<span class="tk-num">10</span>)
+<span class="tk-kw">assert</span> [rl.allow(t) <span class="tk-kw">for</span> t <span class="tk-kw">in</span> [<span class="tk-num">0</span>, <span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">9</span>, <span class="tk-num">10</span>, <span class="tk-num">11</span>, <span class="tk-num">12</span>]] == [<span class="tk-kw">True</span>, <span class="tk-kw">True</span>, <span class="tk-kw">False</span>, <span class="tk-kw">False</span>, <span class="tk-kw">True</span>, <span class="tk-kw">True</span>, <span class="tk-kw">False</span>]
+
+<span class="tk-com"># Weakness: a burst at the window boundary lets 2 × limit through in 1 second</span>
+rl = FixedWindowLimiter(limit=<span class="tk-num">2</span>, window=<span class="tk-num">10</span>)
+<span class="tk-kw">assert</span> [rl.allow(t) <span class="tk-kw">for</span> t <span class="tk-kw">in</span> [<span class="tk-num">9</span>, <span class="tk-num">9</span>, <span class="tk-num">10</span>, <span class="tk-num">10</span>]] == [<span class="tk-kw">True</span>, <span class="tk-kw">True</span>, <span class="tk-kw">True</span>, <span class="tk-kw">True</span>]</code></pre></div><p><strong>Complexity:</strong> O(1) time and memory – but bursty at boundaries.</p></div>
+<div class="pq-step" id="q41-it2"><h4>Iteration 2 · Fix the burst: sliding log with a deque</h4><p class="pq-why">Keep the timestamps of accepted requests; drop those older than the window. Exact, but memory grows with the limit.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> deque
+
+
+<span class="tk-kw">class</span> <span class="tk-fn">SlidingLogLimiter</span>:
+    <span class="tk-kw">def</span> <span class="tk-fn">__init__</span>(self, limit, window):
+        self.limit, self.window = limit, window
+        self.log = deque()
+
+    <span class="tk-kw">def</span> <span class="tk-fn">allow</span>(self, t):
+        <span class="tk-kw">while</span> self.log <span class="tk-kw">and</span> self.log[<span class="tk-num">0</span>] &lt;= t - self.window:
+            self.log.popleft()
+        <span class="tk-kw">if</span> <span class="tk-bi">len</span>(self.log) &lt; self.limit:
+            self.log.append(t)
+            <span class="tk-kw">return</span> <span class="tk-kw">True</span>
+        <span class="tk-kw">return</span> <span class="tk-kw">False</span>
+
+
+rl = SlidingLogLimiter(limit=<span class="tk-num">2</span>, window=<span class="tk-num">10</span>)
+<span class="tk-kw">assert</span> [rl.allow(t) <span class="tk-kw">for</span> t <span class="tk-kw">in</span> [<span class="tk-num">9</span>, <span class="tk-num">9</span>, <span class="tk-num">10</span>, <span class="tk-num">10</span>, <span class="tk-num">19</span>, <span class="tk-num">20</span>]] == [<span class="tk-kw">True</span>, <span class="tk-kw">True</span>, <span class="tk-kw">False</span>, <span class="tk-kw">False</span>, <span class="tk-kw">True</span>, <span class="tk-kw">True</span>]</code></pre></div><p><strong>Complexity:</strong> Amortised O(1) per call, space O(limit).</p></div>
+<div class="pq-step" id="q41-it3"><h4>Iteration 3 · Modification: allow controlled bursts – token bucket</h4><p class="pq-why">Interviewer: "Allow short bursts but a steady average rate." Tokens refill continuously; each request spends one.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">class</span> <span class="tk-fn">TokenBucket</span>:
+    <span class="tk-kw">def</span> <span class="tk-fn">__init__</span>(self, capacity, refill_per_sec):
+        self.capacity = capacity
+        self.rate = refill_per_sec
+        self.tokens = capacity
+        self.last = <span class="tk-kw">None</span>
+
+    <span class="tk-kw">def</span> <span class="tk-fn">allow</span>(self, t):
+        <span class="tk-kw">if</span> self.last <span class="tk-kw">is</span> <span class="tk-kw">not</span> <span class="tk-kw">None</span>:
+            self.tokens = <span class="tk-bi">min</span>(self.capacity, self.tokens + (t - self.last) * self.rate)
+        self.last = t
+        <span class="tk-kw">if</span> self.tokens &gt;= <span class="tk-num">1</span>:
+            self.tokens -= <span class="tk-num">1</span>
+            <span class="tk-kw">return</span> <span class="tk-kw">True</span>
+        <span class="tk-kw">return</span> <span class="tk-kw">False</span>
+
+
+tb = TokenBucket(capacity=<span class="tk-num">3</span>, refill_per_sec=<span class="tk-num">1</span>)
+<span class="tk-kw">assert</span> [tb.allow(t) <span class="tk-kw">for</span> t <span class="tk-kw">in</span> [<span class="tk-num">0</span>, <span class="tk-num">0</span>, <span class="tk-num">0</span>, <span class="tk-num">0</span>, <span class="tk-num">1</span>, <span class="tk-num">1</span>, <span class="tk-num">3.5</span>]] == [<span class="tk-kw">True</span>, <span class="tk-kw">True</span>, <span class="tk-kw">True</span>, <span class="tk-kw">False</span>, <span class="tk-kw">True</span>, <span class="tk-kw">False</span>, <span class="tk-kw">True</span>]</code></pre></div><p><strong>Complexity:</strong> O(1) time and memory.</p></div>
+<div class="pq-step" id="q41-it4"><h4>Iteration 4 · Modification: one limit per user</h4><p class="pq-why">Interviewer: "Limit each user separately." A defaultdict creates a fresh log for each new user automatically.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> defaultdict, deque
+
+
+<span class="tk-kw">class</span> <span class="tk-fn">PerUserLimiter</span>:
+    <span class="tk-kw">def</span> <span class="tk-fn">__init__</span>(self, limit, window):
+        self.limit, self.window = limit, window
+        self.logs = defaultdict(deque)
+
+    <span class="tk-kw">def</span> <span class="tk-fn">allow</span>(self, user, t):
+        log = self.logs[user]
+        <span class="tk-kw">while</span> log <span class="tk-kw">and</span> log[<span class="tk-num">0</span>] &lt;= t - self.window:
+            log.popleft()
+        <span class="tk-kw">if</span> <span class="tk-bi">len</span>(log) &lt; self.limit:
+            log.append(t)
+            <span class="tk-kw">return</span> <span class="tk-kw">True</span>
+        <span class="tk-kw">return</span> <span class="tk-kw">False</span>
+
+
+rl = PerUserLimiter(limit=<span class="tk-num">1</span>, window=<span class="tk-num">5</span>)
+<span class="tk-kw">assert</span> rl.allow(<span class="tk-str">"alice"</span>, <span class="tk-num">0</span>) <span class="tk-kw">is</span> <span class="tk-kw">True</span>
+<span class="tk-kw">assert</span> rl.allow(<span class="tk-str">"alice"</span>, <span class="tk-num">1</span>) <span class="tk-kw">is</span> <span class="tk-kw">False</span>
+<span class="tk-kw">assert</span> rl.allow(<span class="tk-str">"bob"</span>, <span class="tk-num">1</span>) <span class="tk-kw">is</span> <span class="tk-kw">True</span>          <span class="tk-com"># bob has his own budget</span>
+<span class="tk-kw">assert</span> rl.allow(<span class="tk-str">"alice"</span>, <span class="tk-num">5</span>) <span class="tk-kw">is</span> <span class="tk-kw">True</span></code></pre></div><p><strong>Complexity:</strong> O(1) amortised per call, space O(users × limit).</p></div>
+<div class="pq-step" id="q41-it5"><h4>Iteration 5 · Modification: package it as a decorator</h4><p class="pq-why">Interviewer: "How would other developers use this?" A decorator with an injectable clock – testable and reusable.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">import</span> functools
+<span class="tk-kw">import</span> time
+<span class="tk-kw">from</span> collections <span class="tk-kw">import</span> deque
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">rate_limited</span>(limit, window, clock=time.monotonic):
+    <span class="tk-kw">def</span> <span class="tk-fn">decorator</span>(fn):
+        calls = deque()
+
+        <span class="tk-fn">@functools.wraps</span>(fn)
+        <span class="tk-kw">def</span> <span class="tk-fn">wrapper</span>(*args, **kwargs):
+            now = clock()
+            <span class="tk-kw">while</span> calls <span class="tk-kw">and</span> calls[<span class="tk-num">0</span>] &lt;= now - window:
+                calls.popleft()
+            <span class="tk-kw">if</span> <span class="tk-bi">len</span>(calls) &gt;= limit:
+                <span class="tk-kw">raise</span> RuntimeError(<span class="tk-str">"rate limit exceeded"</span>)
+            calls.append(now)
+            <span class="tk-kw">return</span> fn(*args, **kwargs)
+        <span class="tk-kw">return</span> wrapper
+    <span class="tk-kw">return</span> decorator
+
+
+now = [<span class="tk-num">0</span>]
+
+<span class="tk-fn">@rate_limited</span>(limit=<span class="tk-num">2</span>, window=<span class="tk-num">1</span>, clock=<span class="tk-kw">lambda</span>: now[<span class="tk-num">0</span>])
+<span class="tk-kw">def</span> <span class="tk-fn">ping</span>():
+    <span class="tk-kw">return</span> <span class="tk-str">"pong"</span>
+
+<span class="tk-kw">assert</span> ping() == <span class="tk-str">"pong"</span> <span class="tk-kw">and</span> ping() == <span class="tk-str">"pong"</span>
+<span class="tk-kw">try</span>:
+    ping()
+    <span class="tk-kw">raise</span> AssertionError(<span class="tk-str">"third call should have been limited"</span>)
+<span class="tk-kw">except</span> RuntimeError:
+    <span class="tk-kw">pass</span>
+now[<span class="tk-num">0</span>] = <span class="tk-num">1</span>
+<span class="tk-kw">assert</span> ping() == <span class="tk-str">"pong"</span>
+<span class="tk-kw">assert</span> ping.__name__ == <span class="tk-str">"ping"</span>              <span class="tk-com"># functools.wraps keeps metadata</span></code></pre></div><p><strong>Complexity:</strong> O(1) amortised per call.</p></div>
+</div>
+</div></details>
+</section>
+<section id="q42" class="level3 pq-q" data-level="complete">
+<div class="pq-q-head"><span class="pq-level">Complete</span><span class="pq-chip">Graphs · DFS/BFS · union-find</span><span class="pq-chip">5 iterations</span><label class="pq-done"><input type="checkbox" data-question="42"> Practised</label></div>
+<h3><span class="pq-num">42</span> Number of islands</h3>
+<p>A grid contains "1" (land) and "0" (water). Count the islands – groups of land connected horizontally or vertically.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>["11000","11000","00100","00011"]
+→ 3</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Are diagonals connected? (No.)</li><li>May I modify the grid? (Prefer not.)</li><li>Can the grid be empty?</li></ul>
+<details class="pq-answer"><summary><span class="pq-show">Show the step-by-step solution</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<p class="pq-loop-intro"><strong>Interview loop: 5 iterations.</strong> Each iteration runs on top of the code before it, like editing one CoderPad file. Use <em>Copy CoderPad file</em> to copy everything up to that step.</p>
+<p class="pq-label">Shared setup (paste this first)</p>
+<div class="pq-code" data-setup><div class="pq-code-bar"><span>python</span></div><pre class="python"><code>G = [<span class="tk-bi">list</span>(<span class="tk-str">"11000"</span>),
+     <span class="tk-bi">list</span>(<span class="tk-str">"11000"</span>),
+     <span class="tk-bi">list</span>(<span class="tk-str">"00100"</span>),
+     <span class="tk-bi">list</span>(<span class="tk-str">"00011"</span>)]</code></pre></div>
+<div class="pq-steps">
+<div class="pq-step" id="q42-it1"><h4>Iteration 1 · Recursive DFS that "sinks" each island</h4><p class="pq-why">Count each land cell you start from, then erase its whole island so it is not counted again. Work on a copy so the input survives.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">num_islands</span>(grid):
+    grid = [row[:] <span class="tk-kw">for</span> row <span class="tk-kw">in</span> grid]
+    rows, cols = <span class="tk-bi">len</span>(grid), (<span class="tk-bi">len</span>(grid[<span class="tk-num">0</span>]) <span class="tk-kw">if</span> grid <span class="tk-kw">else</span> <span class="tk-num">0</span>)
+
+    <span class="tk-kw">def</span> <span class="tk-fn">sink</span>(r, c):
+        <span class="tk-kw">if</span> r &lt; <span class="tk-num">0</span> <span class="tk-kw">or</span> c &lt; <span class="tk-num">0</span> <span class="tk-kw">or</span> r &gt;= rows <span class="tk-kw">or</span> c &gt;= cols <span class="tk-kw">or</span> grid[r][c] != <span class="tk-str">"1"</span>:
+            <span class="tk-kw">return</span>
+        grid[r][c] = <span class="tk-str">"0"</span>
+        sink(r + <span class="tk-num">1</span>, c); sink(r - <span class="tk-num">1</span>, c); sink(r, c + <span class="tk-num">1</span>); sink(r, c - <span class="tk-num">1</span>)
+
+    count = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> r <span class="tk-kw">in</span> <span class="tk-bi">range</span>(rows):
+        <span class="tk-kw">for</span> c <span class="tk-kw">in</span> <span class="tk-bi">range</span>(cols):
+            <span class="tk-kw">if</span> grid[r][c] == <span class="tk-str">"1"</span>:
+                count += <span class="tk-num">1</span>
+                sink(r, c)
+    <span class="tk-kw">return</span> count
+
+
+<span class="tk-kw">assert</span> num_islands(G) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> num_islands([<span class="tk-bi">list</span>(<span class="tk-str">"111"</span>), <span class="tk-bi">list</span>(<span class="tk-str">"010"</span>), <span class="tk-bi">list</span>(<span class="tk-str">"111"</span>)]) == <span class="tk-num">1</span>
+<span class="tk-kw">assert</span> num_islands([]) == <span class="tk-num">0</span>
+<span class="tk-kw">assert</span> G[<span class="tk-num">0</span>][<span class="tk-num">0</span>] == <span class="tk-str">"1"</span>                     <span class="tk-com"># input not modified</span></code></pre></div><p><strong>Complexity:</strong> Time O(R·C), space O(R·C) recursion in the worst case.</p></div>
+<div class="pq-step" id="q42-it2"><h4>Iteration 2 · Modification: big grid → iterative BFS (no recursion limit)</h4><p class="pq-why">Interviewer: "The grid is 2000 × 2000." Python’s default recursion limit is ~1000, so a snake-shaped island crashes DFS. Use a deque and a visited set.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> deque
+
+DIRS = ((<span class="tk-num">1</span>, <span class="tk-num">0</span>), (-<span class="tk-num">1</span>, <span class="tk-num">0</span>), (<span class="tk-num">0</span>, <span class="tk-num">1</span>), (<span class="tk-num">0</span>, -<span class="tk-num">1</span>))
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">num_islands</span>(grid):
+    rows, cols = <span class="tk-bi">len</span>(grid), (<span class="tk-bi">len</span>(grid[<span class="tk-num">0</span>]) <span class="tk-kw">if</span> grid <span class="tk-kw">else</span> <span class="tk-num">0</span>)
+    seen = <span class="tk-bi">set</span>()
+    count = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> r <span class="tk-kw">in</span> <span class="tk-bi">range</span>(rows):
+        <span class="tk-kw">for</span> c <span class="tk-kw">in</span> <span class="tk-bi">range</span>(cols):
+            <span class="tk-kw">if</span> grid[r][c] != <span class="tk-str">"1"</span> <span class="tk-kw">or</span> (r, c) <span class="tk-kw">in</span> seen:
+                <span class="tk-kw">continue</span>
+            count += <span class="tk-num">1</span>
+            seen.add((r, c))
+            queue = deque([(r, c)])
+            <span class="tk-kw">while</span> queue:
+                cr, cc = queue.popleft()
+                <span class="tk-kw">for</span> dr, dc <span class="tk-kw">in</span> DIRS:
+                    nr, nc = cr + dr, cc + dc
+                    <span class="tk-kw">if</span> <span class="tk-num">0</span> &lt;= nr &lt; rows <span class="tk-kw">and</span> <span class="tk-num">0</span> &lt;= nc &lt; cols <span class="tk-kw">and</span> grid[nr][nc] == <span class="tk-str">"1"</span> <span class="tk-kw">and</span> (nr, nc) <span class="tk-kw">not</span> <span class="tk-kw">in</span> seen:
+                        seen.add((nr, nc))
+                        queue.append((nr, nc))
+    <span class="tk-kw">return</span> count
+
+
+<span class="tk-kw">assert</span> num_islands(G) == <span class="tk-num">3</span>
+snake = [<span class="tk-bi">list</span>(<span class="tk-str">"1"</span> * <span class="tk-num">3000</span>)]                <span class="tk-com"># would overflow the recursive version</span>
+<span class="tk-kw">assert</span> num_islands(snake) == <span class="tk-num">1</span></code></pre></div><p><strong>Complexity:</strong> Time O(R·C), space O(R·C).</p></div>
+<div class="pq-step" id="q42-it3"><h4>Iteration 3 · Modification: size of the largest island</h4><p class="pq-why">Interviewer: "Return the area of the biggest island instead." Same traversal; count cells per island.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">max_island_area</span>(grid):
+    rows, cols = <span class="tk-bi">len</span>(grid), (<span class="tk-bi">len</span>(grid[<span class="tk-num">0</span>]) <span class="tk-kw">if</span> grid <span class="tk-kw">else</span> <span class="tk-num">0</span>)
+    seen = <span class="tk-bi">set</span>()
+    best = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> r <span class="tk-kw">in</span> <span class="tk-bi">range</span>(rows):
+        <span class="tk-kw">for</span> c <span class="tk-kw">in</span> <span class="tk-bi">range</span>(cols):
+            <span class="tk-kw">if</span> grid[r][c] != <span class="tk-str">"1"</span> <span class="tk-kw">or</span> (r, c) <span class="tk-kw">in</span> seen:
+                <span class="tk-kw">continue</span>
+            seen.add((r, c))
+            stack, area = [(r, c)], <span class="tk-num">0</span>
+            <span class="tk-kw">while</span> stack:
+                cr, cc = stack.pop()
+                area += <span class="tk-num">1</span>
+                <span class="tk-kw">for</span> dr, dc <span class="tk-kw">in</span> DIRS:
+                    nr, nc = cr + dr, cc + dc
+                    <span class="tk-kw">if</span> <span class="tk-num">0</span> &lt;= nr &lt; rows <span class="tk-kw">and</span> <span class="tk-num">0</span> &lt;= nc &lt; cols <span class="tk-kw">and</span> grid[nr][nc] == <span class="tk-str">"1"</span> <span class="tk-kw">and</span> (nr, nc) <span class="tk-kw">not</span> <span class="tk-kw">in</span> seen:
+                        seen.add((nr, nc))
+                        stack.append((nr, nc))
+            best = <span class="tk-bi">max</span>(best, area)
+    <span class="tk-kw">return</span> best
+
+
+<span class="tk-kw">assert</span> max_island_area(G) == <span class="tk-num">4</span>
+<span class="tk-kw">assert</span> max_island_area([<span class="tk-bi">list</span>(<span class="tk-str">"000"</span>)]) == <span class="tk-num">0</span></code></pre></div><p><strong>Complexity:</strong> Time O(R·C), space O(R·C).</p></div>
+<div class="pq-step" id="q42-it4"><h4>Iteration 4 · Modification: count DISTINCT island shapes</h4><p class="pq-why">Interviewer: "Two islands are the same if one can be moved (not rotated) onto the other." Store each island’s cells relative to its first cell.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">distinct_islands</span>(grid):
+    rows, cols = <span class="tk-bi">len</span>(grid), (<span class="tk-bi">len</span>(grid[<span class="tk-num">0</span>]) <span class="tk-kw">if</span> grid <span class="tk-kw">else</span> <span class="tk-num">0</span>)
+    seen, shapes = <span class="tk-bi">set</span>(), <span class="tk-bi">set</span>()
+    <span class="tk-kw">for</span> r <span class="tk-kw">in</span> <span class="tk-bi">range</span>(rows):
+        <span class="tk-kw">for</span> c <span class="tk-kw">in</span> <span class="tk-bi">range</span>(cols):
+            <span class="tk-kw">if</span> grid[r][c] != <span class="tk-str">"1"</span> <span class="tk-kw">or</span> (r, c) <span class="tk-kw">in</span> seen:
+                <span class="tk-kw">continue</span>
+            seen.add((r, c))
+            stack, cells = [(r, c)], []
+            <span class="tk-kw">while</span> stack:
+                cr, cc = stack.pop()
+                cells.append((cr - r, cc - c))          <span class="tk-com"># relative to origin</span>
+                <span class="tk-kw">for</span> dr, dc <span class="tk-kw">in</span> DIRS:
+                    nr, nc = cr + dr, cc + dc
+                    <span class="tk-kw">if</span> <span class="tk-num">0</span> &lt;= nr &lt; rows <span class="tk-kw">and</span> <span class="tk-num">0</span> &lt;= nc &lt; cols <span class="tk-kw">and</span> grid[nr][nc] == <span class="tk-str">"1"</span> <span class="tk-kw">and</span> (nr, nc) <span class="tk-kw">not</span> <span class="tk-kw">in</span> seen:
+                        seen.add((nr, nc))
+                        stack.append((nr, nc))
+            shapes.add(<span class="tk-bi">tuple</span>(<span class="tk-bi">sorted</span>(cells)))
+    <span class="tk-kw">return</span> <span class="tk-bi">len</span>(shapes)
+
+
+grid = [<span class="tk-bi">list</span>(<span class="tk-str">"11011"</span>),
+        <span class="tk-bi">list</span>(<span class="tk-str">"10000"</span>),
+        <span class="tk-bi">list</span>(<span class="tk-str">"00001"</span>),
+        <span class="tk-bi">list</span>(<span class="tk-str">"11011"</span>)]
+<span class="tk-kw">assert</span> distinct_islands(grid) == <span class="tk-num">3</span>        <span class="tk-com"># the two horizontal pairs are the same shape</span></code></pre></div><p><strong>Complexity:</strong> Time O(R·C + L log L) where L is the largest island (sorting its cells), space O(R·C).</p></div>
+<div class="pq-step" id="q42-it5"><h4>Iteration 5 · Modification: land appears one cell at a time – union-find</h4><p class="pq-why">Interviewer: "Cells turn into land one by one; report the island count after each." Re-running BFS each time is too slow; union-find merges in near O(1).</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">num_islands_stream</span>(positions):
+    parent = {}
+
+    <span class="tk-kw">def</span> <span class="tk-fn">find</span>(x):
+        <span class="tk-kw">while</span> parent[x] != x:
+            parent[x] = parent[parent[x]]        <span class="tk-com"># path compression</span>
+            x = parent[x]
+        <span class="tk-kw">return</span> x
+
+    count, result = <span class="tk-num">0</span>, []
+    <span class="tk-kw">for</span> cell <span class="tk-kw">in</span> positions:
+        <span class="tk-kw">if</span> cell <span class="tk-kw">in</span> parent:                       <span class="tk-com"># duplicate add</span>
+            result.append(count)
+            <span class="tk-kw">continue</span>
+        parent[cell] = cell
+        count += <span class="tk-num">1</span>
+        r, c = cell
+        <span class="tk-kw">for</span> dr, dc <span class="tk-kw">in</span> DIRS:
+            nb = (r + dr, c + dc)
+            <span class="tk-kw">if</span> nb <span class="tk-kw">in</span> parent:
+                a, b = find(cell), find(nb)
+                <span class="tk-kw">if</span> a != b:
+                    parent[a] = b
+                    count -= <span class="tk-num">1</span>
+        result.append(count)
+    <span class="tk-kw">return</span> result
+
+
+<span class="tk-kw">assert</span> num_islands_stream([(<span class="tk-num">0</span>, <span class="tk-num">0</span>), (<span class="tk-num">0</span>, <span class="tk-num">1</span>), (<span class="tk-num">1</span>, <span class="tk-num">2</span>), (<span class="tk-num">2</span>, <span class="tk-num">1</span>), (<span class="tk-num">1</span>, <span class="tk-num">1</span>)]) == [<span class="tk-num">1</span>, <span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>, <span class="tk-num">1</span>]
+<span class="tk-kw">assert</span> num_islands_stream([(<span class="tk-num">0</span>, <span class="tk-num">0</span>), (<span class="tk-num">0</span>, <span class="tk-num">0</span>)]) == [<span class="tk-num">1</span>, <span class="tk-num">1</span>]</code></pre></div><p><strong>Complexity:</strong> Each add ≈ O(α(n)) – effectively constant.</p></div>
+</div>
+</div></details>
+</section>
+<section id="q43" class="level3 pq-q" data-level="complete">
+<div class="pq-q-head"><span class="pq-level">Complete</span><span class="pq-chip">Parsing · generators · datetime</span><span class="pq-chip">5 iterations</span><label class="pq-done"><input type="checkbox" data-question="43"> Practised</label></div>
+<h3><span class="pq-num">43</span> Analyse a web-server log</h3>
+<p>Each log line looks like "2026-01-05T10:00:01 GET /api/users 200 120ms". Parse the log and answer questions about it; malformed lines must be skipped, not crash the program.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>parse(LOGS)     → list of dicts
+summarize(...)  → hits and error rate per path</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>What counts as an error? (status ≥ 500.)</li><li>How big is the file? (Iteration 4: too big for memory.)</li><li>Skip or report malformed lines? (Skip.)</li></ul>
+<details class="pq-answer"><summary><span class="pq-show">Show the step-by-step solution</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<p class="pq-loop-intro"><strong>Interview loop: 5 iterations.</strong> Each iteration runs on top of the code before it, like editing one CoderPad file. Use <em>Copy CoderPad file</em> to copy everything up to that step.</p>
+<p class="pq-label">Shared setup (paste this first)</p>
+<div class="pq-code" data-setup><div class="pq-code-bar"><span>python</span></div><pre class="python"><code>LOGS = <span class="tk-str">"""2026-01-05T10:00:01 GET /api/users 200 120ms
+2026-01-05T10:00:02 POST /api/orders 201 340ms
+2026-01-05T10:00:03 GET /api/users 500 80ms
+2026-01-05T10:00:04 GET /api/products 200 45ms
+this line is garbage
+2026-01-05T10:00:05 GET /api/users 200 100ms
+2026-01-05T10:00:06 GET /api/orders abc 10ms"""</span></code></pre></div>
+<div class="pq-steps">
+<div class="pq-step" id="q43-it1"><h4>Iteration 1 · Parse lines into dictionaries, skipping bad ones</h4><p class="pq-why">Separate "parse one line" from "parse many" – it makes every later iteration easier. Return None for bad lines instead of raising.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">parse_line</span>(line):
+    parts = line.split()
+    <span class="tk-kw">if</span> <span class="tk-bi">len</span>(parts) != <span class="tk-num">5</span> <span class="tk-kw">or</span> <span class="tk-kw">not</span> parts[<span class="tk-num">4</span>].endswith(<span class="tk-str">"ms"</span>):
+        <span class="tk-kw">return</span> <span class="tk-kw">None</span>
+    ts, method, path, status, latency = parts
+    <span class="tk-kw">try</span>:
+        <span class="tk-kw">return</span> {<span class="tk-str">"ts"</span>: ts, <span class="tk-str">"method"</span>: method, <span class="tk-str">"path"</span>: path,
+                <span class="tk-str">"status"</span>: <span class="tk-bi">int</span>(status), <span class="tk-str">"ms"</span>: <span class="tk-bi">int</span>(latency[:-<span class="tk-num">2</span>])}
+    <span class="tk-kw">except</span> ValueError:
+        <span class="tk-kw">return</span> <span class="tk-kw">None</span>
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">parse</span>(text):
+    records = []
+    <span class="tk-kw">for</span> line <span class="tk-kw">in</span> text.splitlines():
+        rec = parse_line(line)
+        <span class="tk-kw">if</span> rec <span class="tk-kw">is</span> <span class="tk-kw">not</span> <span class="tk-kw">None</span>:
+            records.append(rec)
+    <span class="tk-kw">return</span> records
+
+
+records = parse(LOGS)
+<span class="tk-kw">assert</span> <span class="tk-bi">len</span>(records) == <span class="tk-num">5</span>                   <span class="tk-com"># 2 malformed lines skipped</span>
+<span class="tk-kw">assert</span> records[<span class="tk-num">1</span>] == {<span class="tk-str">"ts"</span>: <span class="tk-str">"2026-01-05T10:00:02"</span>, <span class="tk-str">"method"</span>: <span class="tk-str">"POST"</span>,
+                      <span class="tk-str">"path"</span>: <span class="tk-str">"/api/orders"</span>, <span class="tk-str">"status"</span>: <span class="tk-num">201</span>, <span class="tk-str">"ms"</span>: <span class="tk-num">340</span>}</code></pre></div><p><strong>Complexity:</strong> Time O(total characters), space O(lines).</p></div>
+<div class="pq-step" id="q43-it2"><h4>Iteration 2 · Hits and error rate per endpoint</h4><p class="pq-why">Interviewer: "Which endpoint fails most?" Two Counters, one pass each.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> Counter
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">summarize</span>(records):
+    hits = Counter(r[<span class="tk-str">"path"</span>] <span class="tk-kw">for</span> r <span class="tk-kw">in</span> records)
+    errors = Counter(r[<span class="tk-str">"path"</span>] <span class="tk-kw">for</span> r <span class="tk-kw">in</span> records <span class="tk-kw">if</span> r[<span class="tk-str">"status"</span>] &gt;= <span class="tk-num">500</span>)
+    <span class="tk-kw">return</span> {p: {<span class="tk-str">"hits"</span>: hits[p], <span class="tk-str">"error_rate"</span>: errors[p] / hits[p]} <span class="tk-kw">for</span> p <span class="tk-kw">in</span> hits}
+
+
+s = summarize(parse(LOGS))
+<span class="tk-kw">assert</span> s[<span class="tk-str">"/api/users"</span>] == {<span class="tk-str">"hits"</span>: <span class="tk-num">3</span>, <span class="tk-str">"error_rate"</span>: <span class="tk-num">1</span> / <span class="tk-num">3</span>}
+<span class="tk-kw">assert</span> s[<span class="tk-str">"/api/products"</span>][<span class="tk-str">"error_rate"</span>] == <span class="tk-num">0</span></code></pre></div><p><strong>Complexity:</strong> Time O(n), space O(endpoints).</p></div>
+<div class="pq-step" id="q43-it3"><h4>Iteration 3 · Modification: average and p95 latency per endpoint</h4><p class="pq-why">Interviewer: "We also care about slow requests." Group latencies, then compute the nearest-rank percentile.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">import</span> math
+<span class="tk-kw">from</span> collections <span class="tk-kw">import</span> defaultdict
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">percentile</span>(values, p):
+    ordered = <span class="tk-bi">sorted</span>(values)
+    rank = math.ceil(p / <span class="tk-num">100</span> * <span class="tk-bi">len</span>(ordered))
+    <span class="tk-kw">return</span> ordered[<span class="tk-bi">max</span>(rank, <span class="tk-num">1</span>) - <span class="tk-num">1</span>]
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">latency_stats</span>(records):
+    by_path = defaultdict(<span class="tk-bi">list</span>)
+    <span class="tk-kw">for</span> r <span class="tk-kw">in</span> records:
+        by_path[r[<span class="tk-str">"path"</span>]].append(r[<span class="tk-str">"ms"</span>])
+    <span class="tk-kw">return</span> {p: {<span class="tk-str">"avg"</span>: <span class="tk-bi">sum</span>(v) / <span class="tk-bi">len</span>(v), <span class="tk-str">"p95"</span>: percentile(v, <span class="tk-num">95</span>)} <span class="tk-kw">for</span> p, v <span class="tk-kw">in</span> by_path.items()}
+
+
+stats = latency_stats(parse(LOGS))
+<span class="tk-kw">assert</span> stats[<span class="tk-str">"/api/users"</span>] == {<span class="tk-str">"avg"</span>: <span class="tk-num">100</span>, <span class="tk-str">"p95"</span>: <span class="tk-num">120</span>}
+<span class="tk-kw">assert</span> percentile([<span class="tk-num">5</span>], <span class="tk-num">50</span>) == <span class="tk-num">5</span></code></pre></div><p><strong>Complexity:</strong> Time O(n log n) because of sorting per endpoint.</p></div>
+<div class="pq-step" id="q43-it4"><h4>Iteration 4 · Modification: the log is 50 GB – stream it</h4><p class="pq-why">Interviewer: "It doesn’t fit in memory." Use a generator over a file object (io.StringIO stands in for open(path) here) and a bounded heap.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">import</span> heapq
+<span class="tk-kw">import</span> io
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">read_records</span>(lines):
+    <span class="tk-kw">for</span> line <span class="tk-kw">in</span> lines:                        <span class="tk-com"># works for an open file too</span>
+        rec = parse_line(line.rstrip(<span class="tk-str">"\n"</span>))
+        <span class="tk-kw">if</span> rec <span class="tk-kw">is</span> <span class="tk-kw">not</span> <span class="tk-kw">None</span>:
+            <span class="tk-kw">yield</span> rec
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">slowest</span>(lines, n):
+    <span class="tk-kw">return</span> heapq.nlargest(n, read_records(lines), key=<span class="tk-kw">lambda</span> r: r[<span class="tk-str">"ms"</span>])
+
+
+fake_file = io.StringIO(LOGS)
+top = slowest(fake_file, <span class="tk-num">2</span>)
+<span class="tk-kw">assert</span> [r[<span class="tk-str">"ms"</span>] <span class="tk-kw">for</span> r <span class="tk-kw">in</span> top] == [<span class="tk-num">340</span>, <span class="tk-num">120</span>]</code></pre></div><p><strong>Complexity:</strong> Time O(N log n), memory O(n) – independent of file size.</p></div>
+<div class="pq-step" id="q43-it5"><h4>Iteration 5 · Modification: detect traffic bursts</h4><p class="pq-why">Interviewer: "What is the most requests seen in any 3-second window?" Parse timestamps with datetime and slide a window with a deque.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> deque
+<span class="tk-kw">from</span> datetime <span class="tk-kw">import</span> datetime
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">max_in_window</span>(records, seconds):
+    window, best = deque(), <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> r <span class="tk-kw">in</span> records:
+        t = datetime.fromisoformat(r[<span class="tk-str">"ts"</span>])
+        window.append(t)
+        <span class="tk-kw">while</span> (t - window[<span class="tk-num">0</span>]).total_seconds() &gt;= seconds:
+            window.popleft()
+        best = <span class="tk-bi">max</span>(best, <span class="tk-bi">len</span>(window))
+    <span class="tk-kw">return</span> best
+
+
+<span class="tk-kw">assert</span> max_in_window(parse(LOGS), <span class="tk-num">3</span>) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> max_in_window(parse(LOGS), <span class="tk-num">1</span>) == <span class="tk-num">1</span></code></pre></div><p><strong>Complexity:</strong> Time O(n), space O(requests inside one window).</p></div>
+</div>
+</div></details>
+</section>
+<section id="q44" class="level3 pq-q" data-level="complete">
+<div class="pq-q-head"><span class="pq-level">Complete</span><span class="pq-chip">Matrices · in-place</span><span class="pq-chip">6 iterations</span><label class="pq-done"><input type="checkbox" data-question="44"> Practised</label></div>
+<h3><span class="pq-num">44</span> Rotate a matrix by 90°</h3>
+<p>Rotate an n × n matrix 90° clockwise.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>[[1,2,3],[4,5,6],[7,8,9]]
+→ [[7,4,1],[8,5,2],[9,6,3]]</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Return a new matrix or rotate in place? (Both, in different iterations.)</li><li>Always square? (Iteration 5 relaxes this.)</li></ul>
+<details class="pq-answer"><summary><span class="pq-show">Show the step-by-step solution</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<p class="pq-loop-intro"><strong>Interview loop: 6 iterations.</strong> Each iteration runs on top of the code before it, like editing one CoderPad file. Use <em>Copy CoderPad file</em> to copy everything up to that step.</p>
+<p class="pq-label">Shared setup (paste this first)</p>
+<div class="pq-code" data-setup><div class="pq-code-bar"><span>python</span></div><pre class="python"><code>M = [[<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>],
+     [<span class="tk-num">4</span>, <span class="tk-num">5</span>, <span class="tk-num">6</span>],
+     [<span class="tk-num">7</span>, <span class="tk-num">8</span>, <span class="tk-num">9</span>]]
+ROTATED = [[<span class="tk-num">7</span>, <span class="tk-num">4</span>, <span class="tk-num">1</span>],
+           [<span class="tk-num">8</span>, <span class="tk-num">5</span>, <span class="tk-num">2</span>],
+           [<span class="tk-num">9</span>, <span class="tk-num">6</span>, <span class="tk-num">3</span>]]</code></pre></div>
+<div class="pq-steps">
+<div class="pq-step" id="q44-it1"><h4>Iteration 1 · Build a new matrix with index math</h4><p class="pq-why">Work out the mapping on a 3 × 3 example first: element (r, c) moves to (c, n − 1 − r).</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">rotate</span>(matrix):
+    n = <span class="tk-bi">len</span>(matrix)
+    result = [[<span class="tk-num">0</span>] * n <span class="tk-kw">for</span> _ <span class="tk-kw">in</span> <span class="tk-bi">range</span>(n)]    <span class="tk-com"># NOT [[0] * n] * n — that aliases rows!</span>
+    <span class="tk-kw">for</span> r <span class="tk-kw">in</span> <span class="tk-bi">range</span>(n):
+        <span class="tk-kw">for</span> c <span class="tk-kw">in</span> <span class="tk-bi">range</span>(n):
+            result[c][n - <span class="tk-num">1</span> - r] = matrix[r][c]
+    <span class="tk-kw">return</span> result
+
+
+<span class="tk-kw">assert</span> rotate(M) == ROTATED
+<span class="tk-kw">assert</span> rotate([[<span class="tk-num">1</span>]]) == [[<span class="tk-num">1</span>]]</code></pre></div><p><strong>Complexity:</strong> Time O(n²), space O(n²).</p></div>
+<div class="pq-step" id="q44-it2"><h4>Iteration 2 · Pythonic: reverse rows, then zip</h4><p class="pq-why">zip(*m) transposes; reversing the rows first turns the transpose into a clockwise rotation.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">rotate</span>(matrix):
+    <span class="tk-kw">return</span> [<span class="tk-bi">list</span>(row) <span class="tk-kw">for</span> row <span class="tk-kw">in</span> <span class="tk-bi">zip</span>(*matrix[::-<span class="tk-num">1</span>])]
+
+
+<span class="tk-kw">assert</span> rotate(M) == ROTATED
+<span class="tk-kw">assert</span> rotate([]) == []</code></pre></div><p><strong>Complexity:</strong> Time O(n²), space O(n²).</p></div>
+<div class="pq-step" id="q44-it3"><h4>Iteration 3 · Modification: rotate in place with O(1) memory</h4><p class="pq-why">Interviewer: "No extra matrix." Transpose across the diagonal, then reverse each row.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">rotate_in_place</span>(matrix):
+    n = <span class="tk-bi">len</span>(matrix)
+    <span class="tk-kw">for</span> r <span class="tk-kw">in</span> <span class="tk-bi">range</span>(n):
+        <span class="tk-kw">for</span> c <span class="tk-kw">in</span> <span class="tk-bi">range</span>(r + <span class="tk-num">1</span>, n):              <span class="tk-com"># only above the diagonal</span>
+            matrix[r][c], matrix[c][r] = matrix[c][r], matrix[r][c]
+    <span class="tk-kw">for</span> row <span class="tk-kw">in</span> matrix:
+        row.reverse()
+
+
+m = [row[:] <span class="tk-kw">for</span> row <span class="tk-kw">in</span> M]
+rotate_in_place(m)
+<span class="tk-kw">assert</span> m == ROTATED
+<span class="tk-kw">assert</span> M[<span class="tk-num">0</span>] == [<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>]                     <span class="tk-com"># we rotated a copy</span></code></pre></div><p><strong>Complexity:</strong> Time O(n²), space O(1).</p></div>
+<div class="pq-step" id="q44-it4"><h4>Iteration 4 · Modification: read the matrix in spiral order</h4><p class="pq-why">Interviewer: "Same matrix – now print it in spiral order." Shrink four boundaries; the two if checks stop single rows/columns being read twice.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">spiral</span>(matrix):
+    result = []
+    <span class="tk-kw">if</span> <span class="tk-kw">not</span> matrix:
+        <span class="tk-kw">return</span> result
+    top, bottom, left, right = <span class="tk-num">0</span>, <span class="tk-bi">len</span>(matrix) - <span class="tk-num">1</span>, <span class="tk-num">0</span>, <span class="tk-bi">len</span>(matrix[<span class="tk-num">0</span>]) - <span class="tk-num">1</span>
+    <span class="tk-kw">while</span> top &lt;= bottom <span class="tk-kw">and</span> left &lt;= right:
+        <span class="tk-kw">for</span> c <span class="tk-kw">in</span> <span class="tk-bi">range</span>(left, right + <span class="tk-num">1</span>):
+            result.append(matrix[top][c])
+        top += <span class="tk-num">1</span>
+        <span class="tk-kw">for</span> r <span class="tk-kw">in</span> <span class="tk-bi">range</span>(top, bottom + <span class="tk-num">1</span>):
+            result.append(matrix[r][right])
+        right -= <span class="tk-num">1</span>
+        <span class="tk-kw">if</span> top &lt;= bottom:
+            <span class="tk-kw">for</span> c <span class="tk-kw">in</span> <span class="tk-bi">range</span>(right, left - <span class="tk-num">1</span>, -<span class="tk-num">1</span>):
+                result.append(matrix[bottom][c])
+            bottom -= <span class="tk-num">1</span>
+        <span class="tk-kw">if</span> left &lt;= right:
+            <span class="tk-kw">for</span> r <span class="tk-kw">in</span> <span class="tk-bi">range</span>(bottom, top - <span class="tk-num">1</span>, -<span class="tk-num">1</span>):
+                result.append(matrix[r][left])
+            left += <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> result
+
+
+<span class="tk-kw">assert</span> spiral(M) == [<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>, <span class="tk-num">6</span>, <span class="tk-num">9</span>, <span class="tk-num">8</span>, <span class="tk-num">7</span>, <span class="tk-num">4</span>, <span class="tk-num">5</span>]
+<span class="tk-kw">assert</span> spiral([[<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>], [<span class="tk-num">5</span>, <span class="tk-num">6</span>, <span class="tk-num">7</span>, <span class="tk-num">8</span>], [<span class="tk-num">9</span>, <span class="tk-num">10</span>, <span class="tk-num">11</span>, <span class="tk-num">12</span>]]) == [<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>, <span class="tk-num">8</span>, <span class="tk-num">12</span>, <span class="tk-num">11</span>, <span class="tk-num">10</span>, <span class="tk-num">9</span>, <span class="tk-num">5</span>, <span class="tk-num">6</span>, <span class="tk-num">7</span>]
+<span class="tk-kw">assert</span> spiral([[<span class="tk-num">1</span>], [<span class="tk-num">2</span>], [<span class="tk-num">3</span>]]) == [<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>]
+<span class="tk-kw">assert</span> spiral([]) == []</code></pre></div><p><strong>Complexity:</strong> Time O(R·C), space O(1) extra.</p></div>
+<div class="pq-step" id="q44-it5"><h4>Iteration 5 · Modification: non-square matrices</h4><p class="pq-why">Interviewer: "What if it is 2 × 3?" In-place cannot work (the shape changes), but the zip version from iteration 2 already handles it – say why.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">rotate_any</span>(matrix):
+    <span class="tk-kw">return</span> [<span class="tk-bi">list</span>(row) <span class="tk-kw">for</span> row <span class="tk-kw">in</span> <span class="tk-bi">zip</span>(*matrix[::-<span class="tk-num">1</span>])]
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">rotate_counter_clockwise</span>(matrix):
+    <span class="tk-kw">return</span> [<span class="tk-bi">list</span>(row) <span class="tk-kw">for</span> row <span class="tk-kw">in</span> <span class="tk-bi">zip</span>(*matrix)][::-<span class="tk-num">1</span>]
+
+
+<span class="tk-kw">assert</span> rotate_any([[<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>], [<span class="tk-num">4</span>, <span class="tk-num">5</span>, <span class="tk-num">6</span>]]) == [[<span class="tk-num">4</span>, <span class="tk-num">1</span>], [<span class="tk-num">5</span>, <span class="tk-num">2</span>], [<span class="tk-num">6</span>, <span class="tk-num">3</span>]]
+<span class="tk-kw">assert</span> rotate_counter_clockwise([[<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>], [<span class="tk-num">4</span>, <span class="tk-num">5</span>, <span class="tk-num">6</span>]]) == [[<span class="tk-num">3</span>, <span class="tk-num">6</span>], [<span class="tk-num">2</span>, <span class="tk-num">5</span>], [<span class="tk-num">1</span>, <span class="tk-num">4</span>]]
+<span class="tk-com"># four clockwise turns = identity</span>
+m = M
+<span class="tk-kw">for</span> _ <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-num">4</span>):
+    m = rotate_any(m)
+<span class="tk-kw">assert</span> m == M</code></pre></div><p><strong>Complexity:</strong> Time O(R·C), space O(R·C).</p></div>
+<div class="pq-step" id="q44-it6"><h4>Iteration 6 · Modification: search a row- and column-sorted matrix</h4><p class="pq-why">Interviewer: "Rows and columns are sorted. Find a value fast." Start top-right: go left if too big, down if too small.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">search_sorted_matrix</span>(matrix, target):
+    <span class="tk-kw">if</span> <span class="tk-kw">not</span> matrix:
+        <span class="tk-kw">return</span> <span class="tk-kw">False</span>
+    r, c = <span class="tk-num">0</span>, <span class="tk-bi">len</span>(matrix[<span class="tk-num">0</span>]) - <span class="tk-num">1</span>
+    <span class="tk-kw">while</span> r &lt; <span class="tk-bi">len</span>(matrix) <span class="tk-kw">and</span> c &gt;= <span class="tk-num">0</span>:
+        v = matrix[r][c]
+        <span class="tk-kw">if</span> v == target:
+            <span class="tk-kw">return</span> <span class="tk-kw">True</span>
+        <span class="tk-kw">if</span> v &gt; target:
+            c -= <span class="tk-num">1</span>
+        <span class="tk-kw">else</span>:
+            r += <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> <span class="tk-kw">False</span>
+
+
+S = [[<span class="tk-num">1</span>, <span class="tk-num">4</span>, <span class="tk-num">7</span>, <span class="tk-num">11</span>], [<span class="tk-num">2</span>, <span class="tk-num">5</span>, <span class="tk-num">8</span>, <span class="tk-num">12</span>], [<span class="tk-num">3</span>, <span class="tk-num">6</span>, <span class="tk-num">9</span>, <span class="tk-num">16</span>], [<span class="tk-num">10</span>, <span class="tk-num">13</span>, <span class="tk-num">14</span>, <span class="tk-num">17</span>]]
+<span class="tk-kw">assert</span> search_sorted_matrix(S, <span class="tk-num">5</span>)
+<span class="tk-kw">assert</span> <span class="tk-kw">not</span> search_sorted_matrix(S, <span class="tk-num">15</span>)
+<span class="tk-kw">assert</span> search_sorted_matrix(M, <span class="tk-num">9</span>)
+<span class="tk-kw">assert</span> <span class="tk-kw">not</span> search_sorted_matrix([], <span class="tk-num">1</span>)</code></pre></div><p><strong>Complexity:</strong> Time O(R + C), space O(1).</p></div>
+</div>
+</div></details>
+</section>
+<section id="q45" class="level3 pq-q" data-level="complete">
+<div class="pq-q-head"><span class="pq-level">Complete</span><span class="pq-chip">Dynamic programming</span><span class="pq-chip">6 iterations</span><label class="pq-done"><input type="checkbox" data-question="45"> Practised</label></div>
+<h3><span class="pq-num">45</span> Coin change – from greedy to DP</h3>
+<p>Given coin denominations and an amount, return the fewest coins that make up the amount, or -1 if impossible. Unlimited coins of each kind.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>coins [1, 2, 5], amount 11
+→ 3 (5 + 5 + 1)</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Unlimited supply of each coin? (Yes.)</li><li>Amount 0 → 0 coins.</li><li>Can coins be 0 or negative? (No.)</li></ul>
+<details class="pq-answer"><summary><span class="pq-show">Show the step-by-step solution</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<p class="pq-loop-intro"><strong>Interview loop: 6 iterations.</strong> Each iteration runs on top of the code before it, like editing one CoderPad file. Use <em>Copy CoderPad file</em> to copy everything up to that step.</p>
+<div class="pq-steps">
+<div class="pq-step" id="q45-it1"><h4>Iteration 1 · Greedy – and why it is wrong</h4><p class="pq-why">Many candidates start here. Find the counter-example yourself; it shows you test your own ideas.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">greedy_coins</span>(coins, amount):
+    count = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> c <span class="tk-kw">in</span> <span class="tk-bi">sorted</span>(coins, reverse=<span class="tk-kw">True</span>):
+        count += amount // c
+        amount %= c
+    <span class="tk-kw">return</span> count <span class="tk-kw">if</span> amount == <span class="tk-num">0</span> <span class="tk-kw">else</span> -<span class="tk-num">1</span>
+
+
+<span class="tk-kw">assert</span> greedy_coins([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">5</span>], <span class="tk-num">11</span>) == <span class="tk-num">3</span>       <span class="tk-com"># works for "canonical" coin systems…</span>
+<span class="tk-kw">assert</span> greedy_coins([<span class="tk-num">1</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>], <span class="tk-num">6</span>) == <span class="tk-num">3</span>        <span class="tk-com"># …but 4+1+1 = 3 coins, while 3+3 = 2 coins!</span></code></pre></div><p><strong>Complexity:</strong> Time O(k log k) – fast but not correct in general.</p></div>
+<div class="pq-step" id="q45-it2"><h4>Iteration 2 · Plain recursion: try every coin</h4><p class="pq-why">Define the subproblem: best(amount) = 1 + min(best(amount − c)). Correct but exponential.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">min_coins</span>(coins, amount):
+    <span class="tk-kw">if</span> amount == <span class="tk-num">0</span>:
+        <span class="tk-kw">return</span> <span class="tk-num">0</span>
+    <span class="tk-kw">if</span> amount &lt; <span class="tk-num">0</span>:
+        <span class="tk-kw">return</span> -<span class="tk-num">1</span>
+    best = -<span class="tk-num">1</span>
+    <span class="tk-kw">for</span> c <span class="tk-kw">in</span> coins:
+        sub = min_coins(coins, amount - c)
+        <span class="tk-kw">if</span> sub != -<span class="tk-num">1</span> <span class="tk-kw">and</span> (best == -<span class="tk-num">1</span> <span class="tk-kw">or</span> sub + <span class="tk-num">1</span> &lt; best):
+            best = sub + <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> best
+
+
+<span class="tk-kw">assert</span> min_coins([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">5</span>], <span class="tk-num">11</span>) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> min_coins([<span class="tk-num">1</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>], <span class="tk-num">6</span>) == <span class="tk-num">2</span>
+<span class="tk-kw">assert</span> min_coins([<span class="tk-num">2</span>], <span class="tk-num">3</span>) == -<span class="tk-num">1</span>
+<span class="tk-kw">assert</span> min_coins([<span class="tk-num">1</span>], <span class="tk-num">0</span>) == <span class="tk-num">0</span></code></pre></div><p><strong>Complexity:</strong> Time O(kᵃ) – exponential.</p></div>
+<div class="pq-step" id="q45-it3"><h4>Iteration 3 · Top-down with memoisation</h4><p class="pq-why">The same amounts are solved again and again. Cache them with lru_cache.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> functools <span class="tk-kw">import</span> lru_cache
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">min_coins</span>(coins, amount):
+    coins = <span class="tk-bi">tuple</span>(coins)
+
+    <span class="tk-fn">@lru_cache</span>(maxsize=<span class="tk-kw">None</span>)
+    <span class="tk-kw">def</span> <span class="tk-fn">solve</span>(rem):
+        <span class="tk-kw">if</span> rem == <span class="tk-num">0</span>:
+            <span class="tk-kw">return</span> <span class="tk-num">0</span>
+        <span class="tk-kw">if</span> rem &lt; <span class="tk-num">0</span>:
+            <span class="tk-kw">return</span> <span class="tk-bi">float</span>(<span class="tk-str">"inf"</span>)
+        <span class="tk-kw">return</span> <span class="tk-bi">min</span>((solve(rem - c) + <span class="tk-num">1</span> <span class="tk-kw">for</span> c <span class="tk-kw">in</span> coins), default=<span class="tk-bi">float</span>(<span class="tk-str">"inf"</span>))
+
+    ans = solve(amount)
+    <span class="tk-kw">return</span> -<span class="tk-num">1</span> <span class="tk-kw">if</span> ans == <span class="tk-bi">float</span>(<span class="tk-str">"inf"</span>) <span class="tk-kw">else</span> ans
+
+
+<span class="tk-kw">assert</span> min_coins([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">5</span>], <span class="tk-num">11</span>) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> min_coins([<span class="tk-num">1</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>], <span class="tk-num">6</span>) == <span class="tk-num">2</span>
+<span class="tk-kw">assert</span> min_coins([<span class="tk-num">2</span>], <span class="tk-num">3</span>) == -<span class="tk-num">1</span>
+<span class="tk-kw">assert</span> min_coins([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">5</span>], <span class="tk-num">100</span>) == <span class="tk-num">20</span>
+<span class="tk-kw">assert</span> min_coins([], <span class="tk-num">5</span>) == -<span class="tk-num">1</span></code></pre></div><p><strong>Complexity:</strong> Time O(a·k), space O(a) – but recursion depth can hit the limit for large a.</p></div>
+<div class="pq-step" id="q45-it4"><h4>Iteration 4 · Bottom-up table (no recursion)</h4><p class="pq-why">Fill dp[0..amount] from small to large. No recursion-limit risk; this is the version to finish with.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">min_coins</span>(coins, amount):
+    INF = amount + <span class="tk-num">1</span>                          <span class="tk-com"># larger than any real answer</span>
+    dp = [<span class="tk-num">0</span>] + [INF] * amount
+    <span class="tk-kw">for</span> a <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-num">1</span>, amount + <span class="tk-num">1</span>):
+        <span class="tk-kw">for</span> c <span class="tk-kw">in</span> coins:
+            <span class="tk-kw">if</span> c &lt;= a <span class="tk-kw">and</span> dp[a - c] + <span class="tk-num">1</span> &lt; dp[a]:
+                dp[a] = dp[a - c] + <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> dp[amount] <span class="tk-kw">if</span> dp[amount] &lt;= amount <span class="tk-kw">else</span> -<span class="tk-num">1</span>
+
+
+<span class="tk-kw">assert</span> min_coins([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">5</span>], <span class="tk-num">11</span>) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> min_coins([<span class="tk-num">1</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>], <span class="tk-num">6</span>) == <span class="tk-num">2</span>
+<span class="tk-kw">assert</span> min_coins([<span class="tk-num">2</span>], <span class="tk-num">3</span>) == -<span class="tk-num">1</span>
+<span class="tk-kw">assert</span> min_coins([<span class="tk-num">1</span>], <span class="tk-num">0</span>) == <span class="tk-num">0</span>
+<span class="tk-kw">assert</span> min_coins([<span class="tk-num">186</span>, <span class="tk-num">419</span>, <span class="tk-num">83</span>, <span class="tk-num">408</span>], <span class="tk-num">6249</span>) == <span class="tk-num">20</span></code></pre></div><p><strong>Complexity:</strong> Time O(a·k), space O(a).</p></div>
+<div class="pq-step" id="q45-it5"><h4>Iteration 5 · Modification: which coins were used?</h4><p class="pq-why">Interviewer: "Return the coins, not only the count." Remember the last coin chosen for each amount and walk back.</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">min_coins_used</span>(coins, amount):
+    INF = <span class="tk-bi">float</span>(<span class="tk-str">"inf"</span>)
+    dp = [<span class="tk-num">0</span>] + [INF] * amount
+    choice = [<span class="tk-kw">None</span>] * (amount + <span class="tk-num">1</span>)
+    <span class="tk-kw">for</span> a <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-num">1</span>, amount + <span class="tk-num">1</span>):
+        <span class="tk-kw">for</span> c <span class="tk-kw">in</span> coins:
+            <span class="tk-kw">if</span> c &lt;= a <span class="tk-kw">and</span> dp[a - c] + <span class="tk-num">1</span> &lt; dp[a]:
+                dp[a] = dp[a - c] + <span class="tk-num">1</span>
+                choice[a] = c
+    <span class="tk-kw">if</span> dp[amount] == INF:
+        <span class="tk-kw">return</span> <span class="tk-kw">None</span>
+    used = []
+    <span class="tk-kw">while</span> amount &gt; <span class="tk-num">0</span>:
+        used.append(choice[amount])
+        amount -= choice[amount]
+    <span class="tk-kw">return</span> <span class="tk-bi">sorted</span>(used)
+
+
+<span class="tk-kw">assert</span> min_coins_used([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">5</span>], <span class="tk-num">11</span>) == [<span class="tk-num">1</span>, <span class="tk-num">5</span>, <span class="tk-num">5</span>]
+<span class="tk-kw">assert</span> min_coins_used([<span class="tk-num">1</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>], <span class="tk-num">6</span>) == [<span class="tk-num">3</span>, <span class="tk-num">3</span>]
+<span class="tk-kw">assert</span> min_coins_used([<span class="tk-num">2</span>], <span class="tk-num">3</span>) <span class="tk-kw">is</span> <span class="tk-kw">None</span>
+<span class="tk-kw">assert</span> min_coins_used([<span class="tk-num">7</span>], <span class="tk-num">0</span>) == []</code></pre></div><p><strong>Complexity:</strong> Time O(a·k), space O(a).</p></div>
+<div class="pq-step" id="q45-it6"><h4>Iteration 6 · Modification: count the number of ways</h4><p class="pq-why">Interviewer: "How many different combinations make the amount?" Coins in the OUTER loop count combinations; swapping the loops would count orderings (permutations).</p><div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">count_ways</span>(coins, amount):
+    ways = [<span class="tk-num">1</span>] + [<span class="tk-num">0</span>] * amount
+    <span class="tk-kw">for</span> c <span class="tk-kw">in</span> coins:
+        <span class="tk-kw">for</span> a <span class="tk-kw">in</span> <span class="tk-bi">range</span>(c, amount + <span class="tk-num">1</span>):
+            ways[a] += ways[a - c]
+    <span class="tk-kw">return</span> ways[amount]
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">count_orderings</span>(coins, amount):
+    ways = [<span class="tk-num">1</span>] + [<span class="tk-num">0</span>] * amount
+    <span class="tk-kw">for</span> a <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-num">1</span>, amount + <span class="tk-num">1</span>):
+        <span class="tk-kw">for</span> c <span class="tk-kw">in</span> coins:
+            <span class="tk-kw">if</span> c &lt;= a:
+                ways[a] += ways[a - c]
+    <span class="tk-kw">return</span> ways[amount]
+
+
+<span class="tk-kw">assert</span> count_ways([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">5</span>], <span class="tk-num">5</span>) == <span class="tk-num">4</span>          <span class="tk-com"># 5, 2+2+1, 2+1+1+1, 1×5</span>
+<span class="tk-kw">assert</span> count_ways([<span class="tk-num">2</span>], <span class="tk-num">3</span>) == <span class="tk-num">0</span>
+<span class="tk-kw">assert</span> count_ways([<span class="tk-num">10</span>], <span class="tk-num">10</span>) == <span class="tk-num">1</span>
+<span class="tk-kw">assert</span> count_orderings([<span class="tk-num">1</span>, <span class="tk-num">2</span>], <span class="tk-num">3</span>) == <span class="tk-num">3</span>        <span class="tk-com"># 1+1+1, 1+2, 2+1</span></code></pre></div><p><strong>Complexity:</strong> Time O(a·k), space O(a).</p></div>
+</div>
+</div></details>
+</section>
+</section>
+<section id="summary" class="level2 pq-panel">
+<h2>5. Summary</h2>
+<ul>
+<li>A live interview is a conversation: clarify, give a brute-force answer, then improve it.</li>
+<li>Keep your first version simple and correct; most of the score comes from how you adapt it.</li>
+<li>Write <code>assert</code> tests as you go, so every change is checked at once.</li>
+<li>Reuse code across modifications instead of rewriting it: that is what the iterations practise.</li>
+<li>Every answer on this page was run with Python 3 and all its asserts pass.</li>
+</ul>
+<p>Next: <a href="03-fewer-loops.html">Part 3 · Questions 46–70</a>, where you make loop-heavy code simpler and faster. Or go back to <a href="01-core-patterns.html">Part 1</a> or <a href="../index.html">all questions</a>.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="01-core-patterns.html" rel="prev" data-pt="← Perguntas 1–25" data-fa="→ سؤال‌های ۱ تا ۲۵">← Questions 1–25</a>
+    <a href="03-fewer-loops.html" rel="next" data-pt="Perguntas 46–70 →" data-fa="سؤال‌های ۴۶ تا ۷۰ ←">Questions 46–70 →</a>
+  </nav></main>
+</body>
+</html>

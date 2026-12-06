@@ -1,0 +1,7 @@
+Python Coding Interview: Questions with Answers
+December 6, 2026
+Link: blog/python-coding-interview/
+
+Coding questions for a live Python interview, in three parts. Part 1 has 25 questions on the core patterns: loops and strings, dictionaries, binary search, two pointers, sliding windows, stacks, dynamic programming, graphs and multi-step problems. Part 2 has 20 questions in the style of a one-hour CoderPad interview, where the interviewer keeps changing the problem and you adapt the code iteration by iteration. Part 3 has 25 refactoring questions: working code full of for loops that you make simpler and faster without changing its results.
+
+Each answer stays hidden until you open it, so you can try the question first. Every answer gives syntax-highlighted code you can copy, its complexity, the edge cases and how to explain it. Every version has been run and tested with Python, and in Part 3 every version is also timed, so you can see the real speed-up.

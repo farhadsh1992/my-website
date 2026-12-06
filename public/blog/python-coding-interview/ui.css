@@ -1,0 +1,74 @@
+/* Theme + language bar (see ui.js). Green is the default theme; blue overrides
+   the colour variables used by style.css, side-menu.css and the lesson styles. */
+
+/* ---- Header colours per theme ---- */
+:root { --head: #173c34; --head-link: #a7ebd8; --head-soft: #d3ebe3; }
+html[data-theme="blue"] { --head: #163357; --head-link: #a4c8f3; --head-soft: #d6e3f3; }
+
+/* ---- Blue theme: page colours (light) ---- */
+html[data-theme="blue"] {
+  --bg: #f4f6f9; --ink: #1b2a3a; --surface: #fffefc; --line: #c9d3df; --accent: #284e7c;
+  --sm-bg: #fffefc; --sm-ink: #1b2a3a; --sm-muted: #5a6b80; --sm-line: #c9d3df; --sm-accent: #284e7c;
+  --sm-hover: #eef3f9; --sm-active-bg: #dde7f3; --sm-head: #163357;
+}
+html[data-theme="blue"] .bv-lesson {
+  --bv-bg: #f4f6f9; --bv-ink: #1b2a3a; --bv-surface: #fffefc; --bv-border: #c9d3df; --bv-accent: #284e7c;
+}
+/* ---- Blue theme: dark mode ---- */
+@media (prefers-color-scheme: dark) {
+  html[data-theme="blue"] {
+    --head: #0f1d31; --head-link: #a4c8f3;
+    --bg: #0f1823; --ink: #e3ebf5; --surface: #172434; --line: #3a4d66; --accent: #a4c8f3;
+    --sm-bg: #172434; --sm-ink: #e3ebf5; --sm-muted: #a9b8cc; --sm-line: #3a4d66; --sm-accent: #a4c8f3;
+    --sm-hover: #1e2e42; --sm-active-bg: #263a54; --sm-head: #0b1420;
+  }
+  html[data-theme="blue"] .bv-lesson {
+    --bv-bg: #0f1823; --bv-ink: #e3ebf5; --bv-surface: #172434; --bv-border: #3a4d66; --bv-accent: #a4c8f3;
+  }
+}
+html body > header, html .bv-lesson .bv-header { background: var(--head); }
+html body > header a, html .bv-lesson .bv-header a { color: var(--head-link); }
+
+/* ---- The bar ---- */
+.ui-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .5rem;
+  padding: .75rem clamp(1rem, 3vw, 1.6rem) 0;
+  font: 600 .78rem/1 system-ui, sans-serif;
+}
+.ui-group {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgb(255 255 255 / .28);
+  border-radius: 999px;
+  background: rgb(0 0 0 / .16);
+}
+.ui-group button {
+  display: inline-flex;
+  align-items: center;
+  gap: .38rem;
+  padding: .42rem .72rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fffefa;
+  font: inherit;
+  cursor: pointer;
+}
+.ui-group button:hover { background: rgb(255 255 255 / .12); }
+.ui-group button[aria-pressed="true"] { background: #fffefa; color: var(--head); }
+.ui-group button:focus-visible { outline: 2px solid var(--head-link); outline-offset: 2px; }
+.ui-dot { width: .72rem; height: .72rem; border-radius: 50%; border: 1px solid rgb(255 255 255 / .7); }
+.ui-dot-green { background: #1f7a66; }
+.ui-dot-blue { background: #3f74b8; }
+.ui-group button[aria-pressed="true"] .ui-dot { border-color: transparent; }
+
+/* ---- Farsi / right-to-left ---- */
+html[lang="fa"] body { font-family: Vazirmatn, "Noto Sans Arabic", "Geeza Pro", Tahoma, system-ui, sans-serif; }
+html[lang="fa"] :is(header, .groups, .overview, .toc, .chapter-nav, .bv-chapter) :is(h1, h2),
+html[lang="fa"] main article:not([lang="en"]) :is(h2, h3) { font-family: inherit; font-weight: 700; letter-spacing: 0; }
+html[dir="rtl"] th { text-align: right; }
+html[lang="fa"] :is(main article, nav[aria-label="Lesson contents"], .sm-list)[lang="en"] { font-family: system-ui, sans-serif; }
