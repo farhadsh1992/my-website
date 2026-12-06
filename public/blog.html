@@ -51,17 +51,27 @@
   <div class="cover-photo cover-photo--lg">
     <video
       class="cover-img cover-video"
-      src="assets/images/blog-cover-flags.mp4"
+      data-src="assets/images/blog-cover-flags.mp4"
       poster="assets/images/blog-cover-flags.jpg"
-      autoplay muted loop playsinline
+      muted loop playsinline
       aria-label="Rows of world flags scrolling past, with the flags of Iran and Portugal side by side in the middle"
     ></video>
     <script>
-      /* Respect "reduce motion": show the still poster instead of the animation. */
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        var v = document.currentScript.previousElementSibling;
-        v.removeAttribute('autoplay'); v.pause();
-      }
+      /* The host answers video requests with the whole file (no byte ranges), which Safari
+         refuses to play. Download the small file first and play it from memory instead.
+         With "reduce motion" on, keep the still poster. */
+      (function (v) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        fetch(v.dataset.src)
+          .then(function (r) { if (!r.ok) throw r.status; return r.blob(); })
+          .then(function (b) {
+            v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' }));
+            v.muted = true;
+            var p = v.play();
+            if (p && p.catch) p.catch(function () {});
+          })
+          .catch(function () {});
+      })(document.currentScript.previousElementSibling);
     </script>
   </div>
 
