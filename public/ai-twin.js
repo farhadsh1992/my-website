@@ -27,10 +27,10 @@
     },
     thinking: { en: 'Searching the website…', pt: 'A pesquisar no site…', nl: 'De website doorzoeken…', de: 'Durchsuche die Website…', fr: 'Recherche dans le site…', it: 'Cerco nel sito…', es: 'Buscando en el sitio…' },
     writing: {
-      en: 'Writing the answer… this can take up to a minute.', pt: 'A escrever a resposta… pode demorar até um minuto.',
-      nl: 'Antwoord wordt geschreven… dit kan tot een minuut duren.', de: 'Die Antwort wird geschrieben… das kann bis zu einer Minute dauern.',
-      fr: "Rédaction de la réponse… cela peut prendre jusqu'à une minute.", it: 'Sto scrivendo la risposta… può richiedere fino a un minuto.',
-      es: 'Escribiendo la respuesta… puede tardar hasta un minuto.'
+      en: 'Writing the answer… this can take up to two minutes.', pt: 'A escrever a resposta… pode demorar até dois minutos.',
+      nl: 'Antwoord wordt geschreven… dit kan tot twee minuten duren.', de: 'Die Antwort wird geschrieben… das kann bis zu zwei Minuten dauern.',
+      fr: "Rédaction de la réponse… cela peut prendre jusqu'à deux minutes.", it: 'Sto scrivendo la risposta… può richiedere fino a due minuti.',
+      es: 'Escribiendo la respuesta… puede tardar hasta dos minutos.'
     },
     none: {
       en: "Sorry, I couldn't find anything about that on this website. Try asking about Farhad's experience, skills, projects or one of his blog topics.",
@@ -97,6 +97,26 @@
     log.appendChild(wrap);
     log.scrollTop = log.scrollHeight;
     return bubble;
+  }
+
+  // Step 1 of every model answer: the best passage, shown at once (retrieval, top-k = 1).
+  function fillTop1(bubble, src) {
+    bubble.textContent = '';
+    var label = document.createElement('div');
+    label.className = 'twin-sources-label';
+    label.textContent = 'Retrieval · top-k=1';
+    bubble.appendChild(label);
+    var item = document.createElement('div');
+    item.className = 'twin-source';
+    var link = document.createElement('a');
+    link.href = src.path || src.url;
+    link.textContent = src.title + ' →';
+    item.appendChild(link);
+    var excerpt = document.createElement('p');
+    var text = src.text || '';
+    excerpt.textContent = text.length > 420 ? text.slice(0, 420) + '…' : text;
+    item.appendChild(excerpt);
+    bubble.appendChild(item);
   }
 
   // Answer text, then the source pages (with a short excerpt when no written answer came back).
@@ -327,7 +347,7 @@
       var bubble = addMessage(log, t('thinking'), 'assistant');
       bubble.classList.add('chat-bubble--pending');
       var controller = window.AbortController ? new AbortController() : null;
-      var timeout = setTimeout(function () { if (controller) controller.abort(); }, 120000);
+      var timeout = setTimeout(function () { if (controller) controller.abort(); }, 150000);
       var signal = controller ? controller.signal : undefined;
 
       trace.reset(text, k, modelLabel);
@@ -353,8 +373,13 @@
             fillAnswer(bubble, { mode: 'retrieval-only', answer: null, sources: sources }, modelLabel);
             return null;
           }
-          // Step 2: answer generation by the chosen model (slow on the free CPU), with a live timer.
-          bubble.textContent = t('writing');
+          // Step 1b: the best passage goes into the chat straight away (retrieval, top-k = 1)...
+          fillTop1(bubble, results[0]);
+          bubble.classList.remove('chat-bubble--pending');
+          trace.add({ label: 'Retrieval answer · top-k=1', detail: 'Best passage shown in the chat: ' + results[0].title });
+          // Step 2: ...then the chosen model writes the answer (slow on the free CPU) in a second message.
+          bubble = addMessage(log, t('writing'), 'assistant');
+          bubble.classList.add('chat-bubble--pending');
           trace.badge('GENERATION', 'is-generation');
           var gen = trace.running({
             label: 'Generate answer · ' + modelLabel,

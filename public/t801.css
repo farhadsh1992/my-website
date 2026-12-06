@@ -177,6 +177,8 @@
 .t801-more { padding: 0; border: 0; background: none; color: var(--t8-muted); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; }
 .t801 .t801-open { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--t8-accent); text-decoration: none; }
 .t801 .t801-open:hover { text-decoration: underline; }
+.t801-source-link { display: flex; margin: 2px 0 0 2px; }
+.t801 .t801-source-link .t801-open { margin-left: 0; }
 
 /* Input */
 .t801-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--t8-line); background: var(--t8-bg); }

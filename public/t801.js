@@ -56,11 +56,12 @@
     send: { en: 'Send', pt: 'Enviar', nl: 'Verzenden', de: 'Senden', fr: 'Envoyer', it: 'Invia', es: 'Enviar' },
     searching: { en: 'Searching…', pt: 'A pesquisar…', nl: 'Zoeken…', de: 'Suche…', fr: 'Recherche…', it: 'Cerco…', es: 'Buscando…' },
     waking: {
-      en: 'Writing the answer… this can take up to a minute.', pt: 'A escrever a resposta… pode demorar até um minuto.',
-      nl: 'Antwoord wordt geschreven… dit kan tot een minuut duren.', de: 'Die Antwort wird geschrieben… das kann bis zu einer Minute dauern.',
-      fr: "Rédaction de la réponse… cela peut prendre jusqu'à une minute.", it: 'Sto scrivendo la risposta… può richiedere fino a un minuto.',
-      es: 'Escribiendo la respuesta… puede tardar hasta un minuto.'
+      en: 'Writing the answer… this can take up to two minutes.', pt: 'A escrever a resposta… pode demorar até dois minutos.',
+      nl: 'Antwoord wordt geschreven… dit kan tot twee minuten duren.', de: 'Die Antwort wird geschrieben… das kann bis zu zwei Minuten dauern.',
+      fr: "Rédaction de la réponse… cela peut prendre jusqu'à deux minutes.", it: 'Sto scrivendo la risposta… può richiedere fino a due minuti.',
+      es: 'Escribiendo la respuesta… puede tardar hasta dos minutos.'
     },
+    noModel: { en: "The language model isn't available right now; the passage above is the best match.", pt: 'O modelo de linguagem não está disponível agora; o excerto acima é o mais relevante.', nl: 'Het taalmodel is nu niet beschikbaar; de passage hierboven past het best.', de: 'Das Sprachmodell ist gerade nicht verfügbar; die Textstelle oben passt am besten.', fr: "Le modèle de langage n'est pas disponible pour l'instant ; le passage ci-dessus est le plus pertinent.", it: 'Il modello linguistico non è disponibile ora; il passaggio sopra è il più pertinente.', es: 'El modelo de lenguaje no está disponible ahora; el pasaje de arriba es el más relevante.' },
     retrieval: { en: 'Retrieval (fast)', pt: 'Recuperação (rápido)', nl: 'Retrieval (snel)', de: 'Retrieval (schnell)', fr: 'Récupération (rapide)', it: 'Recupero (veloce)', es: 'Recuperación (rápido)' },
     modelPick: { en: 'Answer with', pt: 'Responder com', nl: 'Antwoorden met', de: 'Antworten mit', fr: 'Répondre avec', it: 'Rispondi con', es: 'Responder con' },
     sources: { en: 'Sources', pt: 'Fontes', nl: 'Bronnen', de: 'Quellen', fr: 'Sources', it: 'Fonti', es: 'Fuentes' },
@@ -480,6 +481,57 @@
     return 'after-answering';
   }
 
+  var MODEL_LABELS = { 'qwen3-1.7b': 'Qwen3 1.7B', 'bitnet-2b': 'BitNet 2B' };
+
+  function postJSON(path, body, signal) {
+    return fetch(API_BASE + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: signal
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
+  }
+
+  // With a language model: 1) the best passage at once (retrieval, top-k = 1), 2) the model's answer.
+  function askWithModel(question, model, statusRow, signal) {
+    var k = topK();
+    return postJSON('/search', { query: question, top_k: Math.max(k, 3) }, signal).then(function (data) {
+      removeRow(statusRow);
+      if (data.error) { botText(t('error')); return 'sad'; }
+      var results = data.results || [];
+      if (!results.length) { botText(t('none')); return 'not-found'; }
+      var first = botRow();
+      first.appendChild(el('div', 't801-sources-label', 'Retrieval · top-k=1'));
+      first.appendChild(sourceCard(results[0], question));
+      log.scrollTop = Math.max(0, first.parentNode.offsetTop - 8);
+
+      var writing = botText(t('waking'));
+      writing.classList.add('t801-status');
+      return postJSON('/answer', { query: question, ids: results.map(function (r) { return r.id; }), top_k: k,
+                                   model: model, temperature: savedTemperature() }, signal)
+        .then(function (ans) {
+          removeRow(writing);
+          if (!(ans.mode === 'llm' && ans.answer)) { botText(t('noModel')); return 'after-answering'; }
+          var body = botRow();
+          body.appendChild(el('div', 't801-bubble', ans.answer));
+          body.appendChild(el('div', 't801-sources-label',
+            t('sources') + ' · ' + (MODEL_LABELS[model] || model) + (ans.seconds ? ' · ' + ans.seconds + ' s' : '')));
+          (ans.sources || []).forEach(function (src) {
+            var row = el('div', 't801-source-link');
+            var a = el('a', 't801-open', src.title + ' →');
+            a.href = src.path || src.url;
+            row.appendChild(a);
+            body.appendChild(row);
+          });
+          log.scrollTop = Math.max(0, body.parentNode.offsetTop - 8);
+          return 'after-answering';
+        }, function () { removeRow(writing); botText(t('noModel')); return 'after-answering'; });
+    });
+  }
+
   function removeRow(node) {
     var row = node.closest('.t801-row');
     if (row && row.parentNode) row.parentNode.removeChild(row);
@@ -497,25 +549,16 @@
     status.classList.add('t801-status');
     var model = savedModel() || 'qwen3-1.7b';
     var fast = model === 'retrieval';
-    var slow = fast ? null : setTimeout(function () { status.textContent = t('waking'); }, 5000);
     var controller = window.AbortController ? new AbortController() : null;
-    var timeout = setTimeout(function () { if (controller) controller.abort(); }, 120000);
+    var timeout = setTimeout(function () { if (controller) controller.abort(); }, 150000);
+    var signal = controller ? controller.signal : undefined;
 
-    fetch(API_BASE + '/ask', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(fast ? { query: question, top_k: topK(), llm: false }
-        : { query: question, top_k: topK(), llm: true, model: model, temperature: savedTemperature() }),
-      signal: controller ? controller.signal : undefined
-    })
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      })
-      .then(function (data) { removeRow(status); return showAnswer(data, question); })
+    (fast
+      ? postJSON('/ask', { query: question, top_k: topK(), llm: false }, signal)
+          .then(function (data) { removeRow(status); return showAnswer(data, question); })
+      : askWithModel(question, model, status, signal))
       .catch(function () { removeRow(status); botText(t('error')); return 'sad'; })
       .then(function (mood) {
-        clearTimeout(slow);
         clearTimeout(timeout);
         busy = false;
         sendBtn.disabled = false;
