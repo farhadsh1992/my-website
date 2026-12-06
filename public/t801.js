@@ -3,7 +3,8 @@
    to the backend's /ask endpoint (farhad_digital_twin/api.py), which searches
    the CV, Projects and blog pages (hybrid keyword + semantic search) and returns
    the best passages. Each answer shows the passage, its page title and a link.
-   The number of passages (top_k) is set on the AI Twin page and saved in
+   The header has a model picker (Qwen3, BitNet or "Retrieval (fast)" = passages only, no LLM),
+   shared with the AI Twin page via localStorage "t801-model". The number of passages (top_k) is set on the AI Twin page and saved in
    localStorage under "t801-top-k" (default 1).
    The launcher and the header avatar are animated covers: AI_agent.png stays
    underneath as the static portrait, and an animated WebP from /animation/styles/
@@ -60,6 +61,8 @@
       fr: "Rédaction de la réponse… cela peut prendre jusqu'à une minute.", it: 'Sto scrivendo la risposta… può richiedere fino a un minuto.',
       es: 'Escribiendo la respuesta… puede tardar hasta un minuto.'
     },
+    retrieval: { en: 'Retrieval (fast)', pt: 'Recuperação (rápido)', nl: 'Retrieval (snel)', de: 'Retrieval (schnell)', fr: 'Récupération (rapide)', it: 'Recupero (veloce)', es: 'Recuperación (rápido)' },
+    modelPick: { en: 'Answer with', pt: 'Responder com', nl: 'Antwoorden met', de: 'Antworten mit', fr: 'Répondre avec', it: 'Rispondi con', es: 'Responder con' },
     sources: { en: 'Sources', pt: 'Fontes', nl: 'Bronnen', de: 'Quellen', fr: 'Sources', it: 'Fonti', es: 'Fuentes' },
     found: { en: 'Here is what I found:', pt: 'Eis o que encontrei:', nl: 'Dit heb ik gevonden:', de: 'Das habe ich gefunden:', fr: "Voici ce que j'ai trouvé :", it: 'Ecco cosa ho trovato:', es: 'Esto es lo que encontré:' },
     none: {
@@ -107,11 +110,11 @@
     return v >= 0 && v <= 1.5 ? v : 0.2;
   }
 
-  // Language model chosen on the AI Twin page (used when the backend writes answers with an LLM).
+  // Language model chosen in the header picker or on the AI Twin page ('retrieval' = passages only, no LLM) (used when the backend writes answers with an LLM).
   function savedModel() {
     var m = null;
     try { m = localStorage.getItem('t801-model'); } catch (e) {}
-    return m === 'qwen3-1.7b' || m === 'bitnet-2b' ? m : undefined;
+    return m === 'qwen3-1.7b' || m === 'bitnet-2b' || m === 'retrieval' ? m : undefined;
   }
 
   function el(tag, cls, text) {
@@ -121,7 +124,7 @@
     return node;
   }
 
-  var root, launcher, panel, log, form, input, sendBtn, titleSub, closeBtn, greeted = false, busy = false;
+  var root, launcher, panel, log, form, input, sendBtn, titleSub, closeBtn, modelPick, greeted = false, busy = false;
 
   // ---- Animated covers ----
   var covers = [];          // animated <img> laid over each static portrait
@@ -255,10 +258,21 @@
     headText.appendChild(el('strong', 't801-title', 'T801'));
     titleSub = el('span', 't801-sub');
     headText.appendChild(titleSub);
+    // Model picker, shared with the AI Twin page (localStorage "t801-model").
+    modelPick = el('select', 't801-model');
+    [['qwen3-1.7b', 'Qwen3 1.7B'], ['bitnet-2b', 'BitNet 2B'], ['retrieval', '']].forEach(function (m) {
+      var o = el('option', null, m[1]);
+      o.value = m[0];
+      modelPick.appendChild(o);
+    });
+    modelPick.addEventListener('change', function () {
+      try { localStorage.setItem('t801-model', modelPick.value); } catch (e) {}
+    });
     closeBtn = el('button', 't801-close', '×');
     closeBtn.type = 'button';
     head.appendChild(headImg);
     head.appendChild(headText);
+    head.appendChild(modelPick);
     head.appendChild(closeBtn);
 
     log = el('div', 't801-log');
@@ -307,6 +321,10 @@
     input.placeholder = t('placeholder');
     input.setAttribute('aria-label', t('placeholder'));
     sendBtn.textContent = t('send');
+    modelPick.options[2].textContent = t('retrieval');
+    modelPick.setAttribute('aria-label', t('modelPick'));
+    modelPick.title = t('modelPick');
+    modelPick.value = savedModel() || 'qwen3-1.7b';   // may have changed on the AI Twin page
   }
 
   function open() {
@@ -477,14 +495,17 @@
     userText(question);
     var status = botText(t('searching'));
     status.classList.add('t801-status');
-    var slow = setTimeout(function () { status.textContent = t('waking'); }, 5000);
+    var model = savedModel() || 'qwen3-1.7b';
+    var fast = model === 'retrieval';
+    var slow = fast ? null : setTimeout(function () { status.textContent = t('waking'); }, 5000);
     var controller = window.AbortController ? new AbortController() : null;
     var timeout = setTimeout(function () { if (controller) controller.abort(); }, 120000);
 
     fetch(API_BASE + '/ask', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: question, top_k: topK(), model: savedModel(), temperature: savedTemperature() }),
+      body: JSON.stringify(fast ? { query: question, top_k: topK(), llm: false }
+        : { query: question, top_k: topK(), llm: true, model: model, temperature: savedTemperature() }),
       signal: controller ? controller.signal : undefined
     })
       .then(function (res) {

@@ -6,7 +6,7 @@
    ("t801-model", "t801-top-k", "t801-temperature") and also used by the T801 button on every other page. */
 (function () {
   var LANGS = ['en', 'pt', 'nl', 'de', 'fr', 'it', 'es'];
-  var MODELS = ['qwen3-1.7b', 'bitnet-2b'];
+  var MODELS = ['qwen3-1.7b', 'bitnet-2b', 'retrieval'];   // 'retrieval' = passages only, no LLM
   var MODEL_KEY = 't801-model';
   var TOPK_KEY = 't801-top-k';
   var TEMP_KEY = 't801-temperature';
@@ -41,6 +41,7 @@
       it: "Mi dispiace, non ho trovato nulla al riguardo su questo sito. Prova a chiedere dell'esperienza, delle competenze, dei progetti o di un tema del blog di Farhad.",
       es: 'Lo siento, no encontré nada sobre eso en este sitio. Prueba a preguntar por la experiencia, las habilidades, los proyectos o algún tema del blog de Farhad.'
     },
+    retrievalOnly: { en: 'Retrieval only, no language model. The most relevant passages from the website:', pt: 'Só recuperação, sem modelo de linguagem. Os excertos mais relevantes do site:', nl: 'Alleen retrieval, zonder taalmodel. De meest relevante passages van de website:', de: 'Nur Retrieval, ohne Sprachmodell. Die passendsten Textstellen der Website:', fr: 'Récupération seule, sans modèle de langage. Les passages les plus pertinents du site :', it: 'Solo recupero, senza modello linguistico. I passaggi più pertinenti del sito:', es: 'Solo recuperación, sin modelo de lenguaje. Los pasajes más relevantes del sitio:' },
     noModel: {
       en: "The language model isn't available right now, so here are the most relevant passages from the website:",
       pt: 'O modelo de linguagem não está disponível neste momento; eis os excertos mais relevantes do site:',
@@ -103,7 +104,7 @@
     bubble.textContent = '';
     var written = data.mode === 'llm' && data.answer;
     var main = document.createElement('div');
-    main.textContent = written ? data.answer : t('noModel');
+    main.textContent = written ? data.answer : t(data.mode === 'retrieval-only' ? 'retrievalOnly' : 'noModel');
     bubble.appendChild(main);
 
     var list = document.createElement('div');
@@ -285,7 +286,8 @@
     function showModelStatus() {
       if (!statusDot || !modelSelect) return;
       var label = modelSelect.options[modelSelect.selectedIndex].text;
-      var ok = modelState && modelState.models ? modelState.models[modelSelect.value] === true : null;
+      var ok = modelSelect.value === 'retrieval' ? true   // needs no language model
+        : modelState && modelState.models ? modelState.models[modelSelect.value] === true : null;
       statusDot.className = 'model-status' + (ok === true ? ' is-on' : ok === false ? ' is-off' : '');
       var text = ok === true ? label + ' is available'
         : ok === false ? label + ' is unavailable: the passages are shown instead'
@@ -345,6 +347,12 @@
             return null;
           }
           sources = results.slice(0, k);
+          if (model === 'retrieval') {   // "Retrieval (fast)": show the passages, no language model
+            trace.add({ label: 'Reply', detail: 'Retrieval only: ' + sources.length + ' passage(s) shown, no language model used.' });
+            trace.badge('DONE', 'is-done');
+            fillAnswer(bubble, { mode: 'retrieval-only', answer: null, sources: sources }, modelLabel);
+            return null;
+          }
           // Step 2: answer generation by the chosen model (slow on the free CPU), with a live timer.
           bubble.textContent = t('writing');
           trace.badge('GENERATION', 'is-generation');
