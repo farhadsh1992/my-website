@@ -11,51 +11,1886 @@
   <script src="../ui.js"></script>
 <link rel="stylesheet" href="/t801.css">
 <script src="/t801.js" defer></script>
+<style>
+.gen-lesson article { min-width: 0; overflow-wrap: anywhere; }
+.gen-lesson figure { margin: 1rem 0; }
+.gen-lesson figcaption { margin-top: .5rem; }
+.gen-lesson svg { display: block; width: 100%; height: auto; }
+.gen-lesson svg text { fill: currentColor; font-family: system-ui, sans-serif; font-size: 13px; }
+.gen-lesson .gen-table, .gen-lesson .gen-plot { overflow-x: auto; }
+.gen-lesson .gen-plot svg { min-width: 27rem; }
+.gen-lesson table { border-collapse: collapse; width: 100%; }
+.gen-lesson th, .gen-lesson td { text-align: start; padding: .5rem; border: 1px solid var(--line); vertical-align: top; }
+.gen-lesson th, .gen-lesson .gen-held { background: var(--bg); }
+.gen-lesson .gen-held { font-weight: bold; color: var(--accent); }
+.gen-lesson .gen-grid, .gen-lesson .gen-axis, .gen-lesson .gen-guide { stroke: currentColor; fill: none; }
+.gen-lesson .gen-grid { opacity: .14; }
+.gen-lesson .gen-guide { stroke-dasharray: 4 5; opacity: .6; }
+.gen-lesson .gen-legend { display: flex; flex-wrap: wrap; gap: .45rem .9rem; margin: 0; }
+.gen-lesson .gen-legend span { border-inline-start: .4rem solid; padding-inline-start: .35rem; }
+.gen-lesson .gen-panel, .gen-lesson .gen-flow > div { background: var(--bg); border: 1px solid var(--line); border-radius: .55rem; padding: clamp(.6rem, 3vw, 1rem); }
+.gen-lesson .gen-controls, .gen-lesson .gen-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; }
+.gen-lesson .gen-controls label { display: grid; gap: .25rem; align-content: start; }
+.gen-lesson input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
+.gen-lesson select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); padding: .25rem; }
+.gen-lesson output { display: block; margin-block: .75rem; font-weight: 600; }
+.gen-lesson math[display="block"] { direction: ltr; overflow-x: auto; }
+</style>
 </head>
 <body>
   <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#generalization" data-pt="Generalização e fiabilidade" data-fa="تعمیم‌پذیری و قابلیت اطمینان">Generalization and reliability</a></p><h1 data-pt="Generalização" data-fa="تعمیم‌پذیری">Generalization</h1></div></header>
-  <main class="wrap lesson">
-  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#definition" data-pt="Definição" data-fa="تعریف">Definition</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#python-example" data-pt="Exemplo em Python" data-fa="مثال پایتون">Python example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
-  <article>
-    <!-- Replace the draft paragraphs with your lesson. Keep each part as
-         <section id="…" class="level2"><h2>N. Title</h2> … </section>;
-         subsections as <section id="…" class="level3"><h3>…</h3> … </section>
-         so the side menu lists and highlights them. When the lesson is written,
-         remove every class="draft" paragraph; then enable its link in ../index.html. -->
-<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Lacuna de generalização, capacidade, viés indutivo" data-fa="شکاف تعمیم، ظرفیت، سوگیری استقرایی">Generalization gap, capacity, inductive bias</span></p>
-
-<section id="definition" class="level2">
-<h2>1. <span data-pt="Definição" data-fa="تعریف">Definition</span></h2>
-<p class="draft" data-pt="Conteúdo em breve." data-fa="محتوای این بخش به‌زودی اضافه می‌شود.">Content forthcoming.</p>
+  <main class="wrap lesson gen-lesson">
+<nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+<li><a href="#what-is-generalization">What is generalization?</a></li>
+<li><a href="#mathematical-foundations">Mathematical foundations</a></li>
+<li><a href="#empirical-risk">Empirical risk</a></li>
+<li><a href="#expected-risk">Expected risk</a></li>
+<li><a href="#generalization-gap">Generalization gap</a></li>
+<li><a href="#generalization-and-model-complexity">Generalization and model complexity</a></li>
+<li><a href="#generalization-during-training">Generalization during training</a></li>
+<li><a href="#biasvariance-trade-off">Bias–variance trade-off</a></li>
+<li><a href="#regularization-and-generalization">Regularization and generalization</a></li>
+<li><a href="#training-validation-and-test-datasets">Training, validation and test datasets</a></li>
+<li><a href="#cross-validation">Cross-validation</a></li>
+<li><a href="#data-leakage-and-false-generalization">Data leakage and false generalization</a></li>
+<li><a href="#dataset-size-and-learning-curves">Dataset size and learning curves</a></li>
+<li><a href="#statistical-learning-theory">Statistical learning theory</a></li>
+<li><a href="#generalization-in-modern-deep-learning">Generalization in modern deep learning</a></li>
+<li><a href="#in-distribution-versus-out-of-distribution-generalization">In-distribution versus out-of-distribution generalization</a></li>
+<li><a href="#generalization-in-digital-watermarking">Generalization in digital watermarking</a></li>
+<li><a href="#generalization-in-max-studio">Generalization in MAX Studio</a></li>
+<li><a href="#how-to-improve-generalization">How to improve generalization</a></li>
+<li><a href="#practical-evaluation-workflow">Practical evaluation workflow</a></li>
+<li><a href="#python-example">Python example</a></li>
+<li><a href="#common-pitfalls">Common pitfalls</a></li>
+<li><a href="#interview-questions">Interview questions</a></li>
+<li><a href="#academic-references">Academic references</a></li>
+<li><a href="#online-resources-and-youtube-lessons">Online resources and YouTube lessons</a></li>
+<li><a href="#summary">Summary</a></li>
+</ol></nav>
+<noscript><p>Enable JavaScript to adjust the interactive examples.</p></noscript>
+<article>
+<section id="what-is-generalization" class="level2">
+<span id="intuition"></span>
+<span id="definition"></span>
+<h2>1. What is generalization?</h2>
+<p><strong>Generalization</strong> is the ability of a machine learning
+model to perform well on new, unseen data that was not used during
+training.</p>
+<p>The fundamental objective of machine learning is not simply to
+memorize training examples but to learn underlying patterns,
+relationships and representations that remain useful when the model
+encounters new observations.</p>
+<p>A model with good generalization performs well in both training and
+real-world environments, provided that the new data is sufficiently
+consistent with the conditions for which the model was developed.</p>
+<p>For example, an image classification model trained to recognize cats
+should recognize new images of cats, even when their backgrounds,
+lighting, positions and colors are different from those in the training
+dataset.</p>
+<figure>
+<svg viewBox="0 0 640 210" role="img" aria-label="One set of observations fitted by three models at different capacities">
+<g transform="translate(25 20)"><path class="gen-axis" d="M0 0V140H175"/><path d="M0 75 L175 75" fill="none" stroke="#438bd3" stroke-width="3"/><circle cx="0" cy="113.6" r="4" fill="#c87024"/><circle cx="26.25" cy="89.6" r="4" fill="#c87024"/><circle cx="52.5" cy="59.599999999999994" r="4" fill="#c87024"/><circle cx="78.75" cy="54.80000000000001" r="4" fill="#c87024"/><circle cx="110.25" cy="57.2" r="4" fill="#c87024"/><circle cx="143.5" cy="82.4" r="4" fill="#c87024"/><circle cx="175" cy="116" r="4" fill="#c87024"/><text x="87.5" y="168" text-anchor="middle">Underfitting</text></g><g transform="translate(232 20)"><path class="gen-axis" d="M0 0V140H175"/><path d="M0 114 Q87.5 -7 175 116" fill="none" stroke="#438bd3" stroke-width="3"/><circle cx="0" cy="113.6" r="4" fill="#c87024"/><circle cx="26.25" cy="89.6" r="4" fill="#c87024"/><circle cx="52.5" cy="59.599999999999994" r="4" fill="#c87024"/><circle cx="78.75" cy="54.80000000000001" r="4" fill="#c87024"/><circle cx="110.25" cy="57.2" r="4" fill="#c87024"/><circle cx="143.5" cy="82.4" r="4" fill="#c87024"/><circle cx="175" cy="116" r="4" fill="#c87024"/><text x="87.5" y="168" text-anchor="middle">Good
+generalization</text></g><g transform="translate(439 20)"><path class="gen-axis" d="M0 0V140H175"/><path d="M0 113.6 C9 130 17 123 26.25 89.6 S43 36 52.5 59.6 S69 77 78.75 54.8 S99 24 110.25 57.2 S132 105 143.5 82.4 S165 61 175 116" fill="none" stroke="#438bd3" stroke-width="3"/><circle cx="0" cy="113.6" r="4" fill="#c87024"/><circle cx="26.25" cy="89.6" r="4" fill="#c87024"/><circle cx="52.5" cy="59.599999999999994" r="4" fill="#c87024"/><circle cx="78.75" cy="54.80000000000001" r="4" fill="#c87024"/><circle cx="110.25" cy="57.2" r="4" fill="#c87024"/><circle cx="143.5" cy="82.4" r="4" fill="#c87024"/><circle cx="175" cy="116" r="4" fill="#c87024"/><text x="87.5" y="168" text-anchor="middle">Overfitting</text></g>
+</svg>
+<figcaption>
+Figure 1. Underfitting, good generalization and overfitting. All three
+panels show the same observations and feature and response scales.
+</figcaption>
+</figure>
 </section>
-<section id="intuition" class="level2">
-<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
-<p class="draft" data-pt="Conteúdo em breve." data-fa="محتوای این بخش به‌زودی اضافه می‌شود.">Content forthcoming.</p>
+<section id="mathematical-foundations" class="level2">
+<span id="mathematical-formulation"></span>
+<h2>2. Mathematical foundations</h2>
+<p>Consider a supervised learning dataset:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒟</mi><mtext mathvariant="normal">train</mtext></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><msubsup><mo stretchy="false" form="postfix">}</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup></mrow><annotation encoding="application/x-tex">
+\mathcal D_{\text{train}}=\{(x_i,y_i)\}_{i=1}^{N}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>:
+input observation.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>:
+ground-truth target.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>:
+number of training samples.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">f_\theta</annotation></semantics></math>:
+model parameterized by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℒ</mi><annotation encoding="application/x-tex">\mathcal L</annotation></semantics></math>:
+loss function.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(x,y)</annotation></semantics></math>:
+underlying data distribution.</li>
+</ul>
+<p>The objective is to learn a function that minimizes prediction errors
+not only on the training dataset but also on future observations.</p>
 </section>
-<section id="mathematical-formulation" class="level2">
-<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
-<p class="draft" data-pt="Conteúdo em breve." data-fa="محتوای این بخش به‌زودی اضافه می‌شود.">Content forthcoming.</p>
+<section id="empirical-risk" class="level2">
+<h2>3. Empirical risk</h2>
+<p>Empirical risk measures the average loss on the training dataset.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>R</mi><mtext mathvariant="normal">emp</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+R_{\text{emp}}(\theta)=
+\frac{1}{N}\sum_{i=1}^{N}
+\mathcal L(f_\theta(x_i),y_i)
+}
+</annotation></semantics></math></p>
+<p>During training, the optimizer attempts to minimize this loss.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>θ</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>θ</mi></munder><msub><mi>R</mi><mtext mathvariant="normal">emp</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\theta^*=\arg\min_\theta R_{\text{emp}}(\theta)
+</annotation></semantics></math></p>
+<p>This process is known as <strong>Empirical Risk Minimization
+(ERM)</strong>.</p>
+<section id="numerical-example" class="level3">
+<span id="worked-example"></span>
+<h3>Numerical example</h3>
+<p>Suppose a regression model makes the following predictions:</p>
+<div class="gen-table"><table>
+<thead>
+<tr>
+<th>Sample</th>
+<th>Ground truth</th>
+<th>Prediction</th>
+<th>Squared error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>3</td>
+<td>2.8</td>
+<td>0.04</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5</td>
+<td>5.2</td>
+<td>0.04</td>
+</tr>
+<tr>
+<td>3</td>
+<td>7</td>
+<td>6.5</td>
+<td>0.25</td>
+</tr>
+<tr>
+<td>4</td>
+<td>9</td>
+<td>9.1</td>
+<td>0.01</td>
+</tr>
+<tr>
+<td>5</td>
+<td>11</td>
+<td>10.8</td>
+<td>0.04</td>
+</tr>
+</tbody>
+</table></div>
+<p>Using mean squared error:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mtext mathvariant="normal">emp</mtext></msub><mo>=</mo><mfrac><mn>0.38</mn><mn>5</mn></mfrac><mo>=</mo><mn>0.076</mn></mrow><annotation encoding="application/x-tex">
+R_{\text{emp}}=\frac{0.38}{5}=0.076
+</annotation></semantics></math></p>
+<div class="gen-plot" dir="ltr">
+<svg viewBox="0 0 640 265" role="img" aria-label="Squared prediction errors are .04, .04, .25, .01, and .04.">
+<path class="gen-grid" d="M64 203H620"/><text x="56" y="207" text-anchor="end">0</text><path class="gen-grid" d="M64 156.25H620"/><text x="56" y="160.25" text-anchor="end">0.07</text><path class="gen-grid" d="M64 109.5H620"/><text x="56" y="113.5" text-anchor="end">0.14</text><path class="gen-grid" d="M64 62.75H620"/><text x="56" y="66.75" text-anchor="end">0.21</text><path class="gen-grid" d="M64 16H620"/><text x="56" y="20" text-anchor="end">0.28</text><path class="gen-axis" d="M64 16V203H620"/><rect x="103.6" y="176.28571428571428" width="30" height="26.714285714285722" fill="#438bd3">
+<title>
+1 · Squared error: 0.04
+</title>
+</rect><rect x="214.79999999999998" y="176.28571428571428" width="30" height="26.714285714285722" fill="#438bd3">
+<title>
+2 · Squared error: 0.04
+</title>
+</rect><rect x="326" y="36.035714285714306" width="30" height="166.9642857142857" fill="#438bd3">
+<title>
+3 · Squared error: 0.25
+</title>
+</rect><rect x="437.2" y="196.32142857142858" width="30" height="6.678571428571416" fill="#438bd3">
+<title>
+4 · Squared error: 0.01
+</title>
+</rect><rect x="548.4000000000001" y="176.28571428571428" width="30" height="26.714285714285722" fill="#438bd3">
+<title>
+5 · Squared error: 0.04
+</title>
+</rect><text x="119.6" y="222" text-anchor="middle">1</text><text x="230.79999999999998" y="222" text-anchor="middle">2</text><text x="342" y="222" text-anchor="middle">3</text><text x="453.2" y="222" text-anchor="middle">4</text><text x="564.4000000000001" y="222" text-anchor="middle">5</text><text x="342" y="247" text-anchor="middle">Sample</text><text transform="translate(15 110) rotate(-90)" text-anchor="middle">Squared
+error</text>
+</svg>
+<p class="gen-legend">
+<span style="border-color:#438bd3">Squared error</span>
+</p>
+</div>
+<p>A small empirical risk indicates that the model fits the training
+dataset well. However, it does not necessarily mean that the model
+generalizes well.</p>
 </section>
-<section id="worked-example" class="level2">
-<h2>4. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
-<p class="draft" data-pt="Conteúdo em breve." data-fa="محتوای این بخش به‌زودی اضافه می‌شود.">Content forthcoming.</p>
+</section>
+<section id="expected-risk" class="level2">
+<h2>4. Expected risk</h2>
+<p>Expected risk, also called population risk or true risk, measures the
+expected performance of the model on new observations drawn from the
+target distribution.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>∼</mo><mi>P</mi></mrow></msub><mo stretchy="false" form="prefix">[</mo><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+R(\theta)=
+\mathbb E_{(x,y)\sim P}
+[\mathcal L(f_\theta(x),y)]
+}
+</annotation></semantics></math></p>
+<p>Equivalently:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo>∫</mo><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+R(\theta)=
+\int \mathcal L(f_\theta(x),y)\,dP(x,y)
+</annotation></semantics></math></p>
+<p>The actual objective of machine learning is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>θ</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>θ</mi></munder><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\theta^*=\arg\min_\theta R(\theta)
+</annotation></semantics></math></p>
+<p>However, the true population distribution is generally unknown. Use
+validation estimates to compare candidates and an untouched,
+representative test set to estimate the selected model’s risk.</p>
+<figure>
+<div class="gen-flow">
+<div>
+<strong>Model development</strong>
+<ol>
+<li>
+Target population
+</li>
+<li>
+Training sample
+</li>
+<li>
+Fit candidate predictors
+</li>
+<li>
+Validate and select
+</li>
+</ol>
+</div>
+<div>
+<strong>Independent estimation</strong>
+<ol>
+<li>
+Target population
+</li>
+<li>
+Untouched test sample
+</li>
+<li>
+Score the selected predictor
+</li>
+<li>
+Estimate target risk
+</li>
+</ol>
+</div>
+</div>
+<figcaption>
+Figure 2. Estimating model performance using samples from an underlying
+population.
+</figcaption>
+</figure>
+</section>
+<section id="generalization-gap" class="level2">
+<h2>5. Generalization gap</h2>
+<p>The generalization gap measures the difference between expected risk
+and empirical risk.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>R</mi><mtext mathvariant="normal">emp</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+G(\theta)=R(\theta)-R_{\text{emp}}(\theta)
+}
+</annotation></semantics></math></p>
+<p>In practice:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>G</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>R</mi><mtext mathvariant="normal">test</mtext></msub><mo>−</mo><msub><mi>R</mi><mtext mathvariant="normal">train</mtext></msub></mrow><annotation encoding="application/x-tex">
+\hat G=R_{\text{test}}-R_{\text{train}}
+</annotation></semantics></math></p>
+<p>For accuracy, where higher values are better, the gap is commonly
+expressed as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mtext mathvariant="normal">accuracy</mtext></msub><mo>=</mo><msub><mi>A</mi><mtext mathvariant="normal">train</mtext></msub><mo>−</mo><msub><mi>A</mi><mtext mathvariant="normal">test</mtext></msub></mrow><annotation encoding="application/x-tex">
+G_{\text{accuracy}}=A_{\text{train}}-A_{\text{test}}
+</annotation></semantics></math></p>
+<div class="gen-table"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Training accuracy</th>
+<th>Test accuracy</th>
+<th>Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>99%</td>
+<td>70%</td>
+<td>29 pp</td>
+</tr>
+<tr>
+<td>B</td>
+<td>95%</td>
+<td>93%</td>
+<td>2 pp</td>
+</tr>
+<tr>
+<td>C</td>
+<td>65%</td>
+<td>64%</td>
+<td>1 pp</td>
+</tr>
+<tr>
+<td>D</td>
+<td>98%</td>
+<td>96%</td>
+<td>2 pp</td>
+</tr>
+</tbody>
+</table></div>
+<p>Model A suffers from overfitting. Model C has a small generalization
+gap but poor overall performance, indicating possible underfitting.
+Models B and D combine high test accuracy with small gaps. These
+conclusions assume representative test data.</p>
+<p><strong>A small generalization gap alone does not guarantee a good
+model.</strong> Both the absolute performance and the gap must be
+considered.</p>
+<section id="interactive-generalization-gap-calculator" class="level3">
+<h3>Interactive generalization gap calculator</h3>
+<div class="gen-panel" data-widget="gap">
+<div class="gen-controls">
+<label for="gen-train">Training accuracy
+(%)<input type="range" id="gen-train" min="0" max="100" step="1" value="95" disabled></label><label for="gen-test">Test
+accuracy
+(%)<input type="range" id="gen-test" min="0" max="100" step="1" value="93" disabled></label>
+</div>
+<output>
+Accuracy gap 2 pp · Test error 7%. Training accuracy exceeds test
+accuracy. Compare both scores and consider sampling uncertainty.
+</output>
+</div>
+</section>
+</section>
+<section id="generalization-and-model-complexity" class="level2">
+<h2>6. Generalization and model complexity</h2>
+<p>Model complexity determines how flexible a model is when learning
+relationships from data.</p>
+<p>A model with insufficient complexity cannot capture important
+patterns. A model with excessive flexibility may learn irrelevant
+details and random noise.</p>
+<figure>
+<div class="gen-plot" dir="ltr">
+<svg viewBox="0 0 640 265" role="img" aria-label="Training error falls while test error has a minimum at intermediate capacity">
+<path class="gen-grid" d="M64 203H620"/><text x="56" y="207" text-anchor="end">0</text><path class="gen-grid" d="M64 156.25H620"/><text x="56" y="160.25" text-anchor="end">0.25</text><path class="gen-grid" d="M64 109.5H620"/><text x="56" y="113.5" text-anchor="end">0.5</text><path class="gen-grid" d="M64 62.75H620"/><text x="56" y="66.75" text-anchor="end">0.75</text><path class="gen-grid" d="M64 16H620"/><text x="56" y="20" text-anchor="end">1</text><path class="gen-axis" d="M64 16V203H620"/><polyline points="64.0,59.0 69.6,64.5 75.1,69.8 80.7,74.9 86.2,79.7 91.8,84.4 97.4,88.9 102.9,93.3 108.5,97.4 114.0,101.4 119.6,105.2 125.2,108.9 130.7,112.5 136.3,115.9 141.8,119.1 147.4,122.3 153.0,125.3 158.5,128.2 164.1,131.0 169.6,133.7 175.2,136.2 180.8,138.7 186.3,141.1 191.9,143.4 197.4,145.6 203.0,147.7 208.6,149.7 214.1,151.6 219.7,153.5 225.2,155.3 230.8,157.0 236.4,158.7 241.9,160.3 247.5,161.8 253.0,163.3 258.6,164.7 264.2,166.0 269.7,167.3 275.3,168.6 280.8,169.8 286.4,170.9 292.0,172.1 297.5,173.1 303.1,174.1 308.6,175.1 314.2,176.1 319.8,177.0 325.3,177.9 330.9,178.7 336.4,179.5 342.0,180.3 347.6,181.0 353.1,181.7 358.7,182.4 364.2,183.1 369.8,183.7 375.4,184.3 380.9,184.9 386.5,185.5 392.0,186.0 397.6,186.5 403.2,187.0 408.7,187.5 414.3,188.0 419.8,188.4 425.4,188.8 431.0,189.3 436.5,189.6 442.1,190.0 447.6,190.4 453.2,190.7 458.8,191.1 464.3,191.4 469.9,191.7 475.4,192.0 481.0,192.3 486.6,192.6 492.1,192.8 497.7,193.1 503.2,193.3 508.8,193.5 514.4,193.8 519.9,194.0 525.5,194.2 531.0,194.4 536.6,194.6 542.2,194.8 547.7,194.9 553.3,195.1 558.8,195.3 564.4,195.4 570.0,195.6 575.5,195.7 581.1,195.9 586.6,196.0 592.2,196.1 597.8,196.2 603.3,196.4 608.9,196.5 614.4,196.6 620.0,196.7" fill="none" stroke="#438bd3" stroke-width="3" /><polyline points="64.0,55.3 69.6,61.7 75.1,67.7 80.7,73.5 86.2,79.0 91.8,84.2 97.4,89.2 102.9,93.9 108.5,98.4 114.0,102.6 119.6,106.7 125.2,110.5 130.7,114.1 136.3,117.6 141.8,120.8 147.4,123.9 153.0,126.9 158.5,129.7 164.1,132.3 169.6,134.8 175.2,137.1 180.8,139.3 186.3,141.4 191.9,143.3 197.4,145.1 203.0,146.9 208.6,148.5 214.1,150.0 219.7,151.3 225.2,152.6 230.8,153.8 236.4,154.9 241.9,155.9 247.5,156.9 253.0,157.7 258.6,158.5 264.2,159.1 269.7,159.7 275.3,160.2 280.8,160.7 286.4,161.0 292.0,161.3 297.5,161.6 303.1,161.7 308.6,161.8 314.2,161.8 319.8,161.8 325.3,161.6 330.9,161.5 336.4,161.2 342.0,160.9 347.6,160.6 353.1,160.1 358.7,159.7 364.2,159.1 369.8,158.5 375.4,157.8 380.9,157.1 386.5,156.3 392.0,155.5 397.6,154.6 403.2,153.7 408.7,152.6 414.3,151.6 419.8,150.4 425.4,149.3 431.0,148.0 436.5,146.7 442.1,145.3 447.6,143.9 453.2,142.4 458.8,140.9 464.3,139.3 469.9,137.7 475.4,136.0 481.0,134.2 486.6,132.3 492.1,130.5 497.7,128.5 503.2,126.5 508.8,124.4 514.4,122.3 519.9,120.1 525.5,117.8 531.0,115.5 536.6,113.1 542.2,110.6 547.7,108.1 553.3,105.6 558.8,102.9 564.4,100.2 570.0,97.4 575.5,94.6 581.1,91.7 586.6,88.7 592.2,85.6 597.8,82.5 603.3,79.3 608.9,76.1 614.4,72.7 620.0,69.3" fill="none" stroke="#c87024" stroke-width="3" stroke-dasharray="7 4"/><text x="64" y="222" text-anchor="middle">Low</text><text x="342" y="222" text-anchor="middle">Intermediate</text><text x="620" y="222" text-anchor="middle">High</text><text x="342" y="247" text-anchor="middle">Model
+complexity</text><text transform="translate(15 110) rotate(-90)" text-anchor="middle">Illustrative
+error</text>
+</svg>
+<p class="gen-legend">
+<span style="border-color:#438bd3">Training error</span><span
+style="border-color:#c87024">Test error</span>
+</p>
+</div>
+<figcaption>
+Figure 3. Classical relationship between model complexity and
+generalization error.
+</figcaption>
+</figure>
+<div class="gen-table"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>Underfitting</th>
+<th>Good generalization</th>
+<th>Overfitting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training error</td>
+<td>High</td>
+<td>Low</td>
+<td>Very low</td>
+</tr>
+<tr>
+<td>Test error</td>
+<td>High</td>
+<td>Low</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Bias</td>
+<td>High</td>
+<td>Balanced</td>
+<td>Often low</td>
+</tr>
+<tr>
+<td>Variance</td>
+<td>Low</td>
+<td>Balanced</td>
+<td>Often high</td>
+</tr>
+<tr>
+<td>Learns noise</td>
+<td>No</td>
+<td>Limited</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Model complexity</td>
+<td>Insufficient</td>
+<td>Appropriate</td>
+<td>Potentially excessive</td>
+</tr>
+</tbody>
+</table></div>
+<p>This classical relationship is useful for understanding many machine
+learning algorithms. However, modern overparameterized neural networks
+can exhibit more complicated behavior.</p>
+</section>
+<section id="generalization-during-training" class="level2">
+<h2>7. Generalization during training</h2>
+<p>Training and validation loss curves are among the most important
+tools for detecting overfitting.</p>
+<section id="interactive-training-simulator" class="level3">
+<h3>Interactive training simulator</h3>
+<figure>
+<div class="gen-panel" data-widget="training">
+<div class="gen-controls">
+<label for="gen-epoch">Epoch<input type="range" id="gen-epoch" min="0" max="100" step="1" value="30" disabled></label>
+</div>
+<output>
+Epoch 30 of 100 · Training loss 0.276 · Validation loss 0.317 · Loss gap
+0.040 · Best validation epoch 49
+</output>
+<div class="gen-live">
+<div class="gen-plot" dir="ltr">
+<svg viewBox="0 0 640 265" role="img" aria-label="Simulated loss curves. The dashed marker identifies the selected epoch.">
+<path class="gen-grid" d="M64 203H620"/><text x="56" y="207" text-anchor="end">0</text><path class="gen-grid" d="M64 156.25H620"/><text x="56" y="160.25" text-anchor="end">0.25</text><path class="gen-grid" d="M64 109.5H620"/><text x="56" y="113.5" text-anchor="end">0.5</text><path class="gen-grid" d="M64 62.75H620"/><text x="56" y="66.75" text-anchor="end">0.75</text><path class="gen-grid" d="M64 16H620"/><text x="56" y="20" text-anchor="end">1</text><path class="gen-axis" d="M64 16V203H620"/><path class="gen-guide" d="M336.44 32V203"/><text x="336.44" y="26" text-anchor="middle">Best
+validation
+epoch</text><polyline points="64.0,23.5 69.6,31.5 75.1,39.1 80.7,46.4 86.2,53.3 91.8,59.9 97.4,66.1 102.9,72.1 108.5,77.7 114.0,83.1 119.6,88.2 125.2,93.1 130.7,97.7 136.3,102.1 141.8,106.3 147.4,110.3 153.0,114.1 158.5,117.7 164.1,121.1 169.6,124.4 175.2,127.5 180.8,130.5 186.3,133.3 191.9,135.9 197.4,138.5 203.0,140.9 208.6,143.2 214.1,145.4 219.7,147.5 225.2,149.4 230.8,151.3 236.4,153.1 241.9,154.8 247.5,156.4 253.0,158.0 258.6,159.4 264.2,160.8 269.7,162.2 275.3,163.4 280.8,164.6 286.4,165.8 292.0,166.9 297.5,167.9 303.1,168.9 308.6,169.8 314.2,170.7 319.8,171.5 325.3,172.3 330.9,173.1 336.4,173.8 342.0,174.5 347.6,175.2 353.1,175.8 358.7,176.4 364.2,177.0 369.8,177.5 375.4,178.0 380.9,178.5 386.5,179.0 392.0,179.4 397.6,179.8 403.2,180.2 408.7,180.6 414.3,181.0 419.8,181.3 425.4,181.7 431.0,182.0 436.5,182.3 442.1,182.5 447.6,182.8 453.2,183.1 458.8,183.3 464.3,183.5 469.9,183.8 475.4,184.0 481.0,184.2 486.6,184.4 492.1,184.5 497.7,184.7 503.2,184.9 508.8,185.0 514.4,185.2 519.9,185.3 525.5,185.4 531.0,185.6 536.6,185.7 542.2,185.8 547.7,185.9 553.3,186.0 558.8,186.1 564.4,186.2 570.0,186.3 575.5,186.4 581.1,186.5 586.6,186.5 592.2,186.6 597.8,186.7 603.3,186.8 608.9,186.8 614.4,186.9 620.0,186.9" fill="none" stroke="#438bd3" stroke-width="3" /><polyline points="64.0,16.0 69.6,24.0 75.1,31.7 80.7,38.9 86.2,45.8 91.8,52.4 97.4,58.7 102.9,64.6 108.5,70.3 114.0,75.6 119.6,80.7 125.2,85.6 130.7,90.2 136.3,94.7 141.8,98.8 147.4,102.8 153.0,106.6 158.5,110.2 164.1,113.7 169.6,116.9 175.2,120.0 180.8,123.0 186.3,125.8 191.9,128.5 197.4,131.0 203.0,133.4 208.6,135.7 214.1,137.9 219.7,140.0 225.2,141.9 230.8,143.8 236.4,145.5 241.9,147.1 247.5,148.5 253.0,149.9 258.6,151.1 264.2,152.3 269.7,153.3 275.3,154.2 280.8,155.1 286.4,155.8 292.0,156.5 297.5,157.1 303.1,157.6 308.6,158.0 314.2,158.3 319.8,158.6 325.3,158.7 330.9,158.8 336.4,158.9 342.0,158.8 347.6,158.7 353.1,158.5 358.7,158.3 364.2,158.0 369.8,157.6 375.4,157.2 380.9,156.7 386.5,156.2 392.0,155.6 397.6,155.0 403.2,154.3 408.7,153.5 414.3,152.7 419.8,151.8 425.4,150.9 431.0,149.9 436.5,148.9 442.1,147.9 447.6,146.8 453.2,145.6 458.8,144.4 464.3,143.2 469.9,141.9 475.4,140.5 481.0,139.1 486.6,137.7 492.1,136.2 497.7,134.7 503.2,133.2 508.8,131.6 514.4,129.9 519.9,128.3 525.5,126.5 531.0,124.8 536.6,123.0 542.2,121.1 547.7,119.3 553.3,117.3 558.8,115.4 564.4,113.4 570.0,111.3 575.5,109.3 581.1,107.2 586.6,105.0 592.2,102.8 597.8,100.6 603.3,98.3 608.9,96.0 614.4,93.7 620.0,91.3" fill="none" stroke="#c87024" stroke-width="3" stroke-dasharray="7 4"/><path class="gen-guide" d="M230.79999999999998 16V203"/><circle cx="230.79999999999998" cy="151.3217008459744" r="5" fill="#438bd3"/><circle cx="230.79999999999998" cy="143.7737008459744" r="5" fill="#c87024"/><text x="64" y="222" text-anchor="middle">0</text><text x="203" y="222" text-anchor="middle">25</text><text x="342" y="222" text-anchor="middle">50</text><text x="481" y="222" text-anchor="middle">75</text><text x="620" y="222" text-anchor="middle">100</text><text x="342" y="247" text-anchor="middle">Epoch</text><text transform="translate(15 110) rotate(-90)" text-anchor="middle">Loss</text>
+</svg>
+<p class="gen-legend">
+<span style="border-color:#438bd3">Training loss</span><span
+style="border-color:#c87024">Validation loss</span>
+</p>
+</div>
+</div>
+</div>
+<figcaption>
+Figure 4. Simulated training curves. Move the slider to explore
+different training stages.
+</figcaption>
+</figure>
+<p>Early stopping selects a checkpoint based on validation performance
+rather than continuing training indefinitely. This is a common technique
+for improving generalization.</p>
+</section>
+</section>
+<section id="biasvariance-trade-off" class="level2">
+<h2>8. Bias–variance trade-off</h2>
+<p>For squared-error regression at a fixed input
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>Y</mi><mo>∣</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">f(x)=\mathbb E[Y\mid X=x]</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>∣</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sigma^2=\operatorname{Var}(Y\mid X=x)</annotation></semantics></math>.
+Taking the expectation over independent training sets and fresh outcomes
+gives three components:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>−</mo><mover><mi>f</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msup><mrow><mi mathvariant="normal">Bias</mi><mo>&#8289;</mo></mrow><mn>2</mn></msup><mo>+</mo><mrow><mi mathvariant="normal">Variance</mi><mo>&#8289;</mo></mrow><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathbb E[(y-\hat f(x))^2]
+=
+\operatorname{Bias}^2
++
+\operatorname{Variance}
++
+\sigma^2
+}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<div class="gen-table"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bias²</td>
+<td>Systematic prediction error</td>
+</tr>
+<tr>
+<td>Variance</td>
+<td>Sensitivity to changes in training data</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math></td>
+<td>Irreducible noise</td>
+</tr>
+</tbody>
+</table></div>
+<p>More formally:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Bias</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">[</mo><mover><mi>f</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi mathvariant="script">𝒟</mi></msub><mo stretchy="false" form="prefix">[</mo><mover><mi>f</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\operatorname{Bias}[\hat f(x)]
+=\mathbb E_{\mathcal D}[\hat f(x)]-f(x)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">[</mo><mover><mi>f</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi mathvariant="script">𝒟</mi></msub><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mover><mi>f</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi mathvariant="script">𝒟</mi></msub><mo stretchy="false" form="prefix">[</mo><mover><mi>f</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}[\hat f(x)]
+=\mathbb E_{\mathcal D}
+[(\hat f(x)-\mathbb E_{\mathcal D}[\hat f(x)])^2]
+</annotation></semantics></math></p>
+<figure>
+<div class="gen-plot" dir="ltr">
+<svg viewBox="0 0 640 265" role="img" aria-label="Expected error equals squared bias plus variance plus irreducible noise at every complexity">
+<path class="gen-grid" d="M64 203H620"/><text x="56" y="207" text-anchor="end">0</text><path class="gen-grid" d="M64 156.25H620"/><text x="56" y="160.25" text-anchor="end">0.25</text><path class="gen-grid" d="M64 109.5H620"/><text x="56" y="113.5" text-anchor="end">0.5</text><path class="gen-grid" d="M64 62.75H620"/><text x="56" y="66.75" text-anchor="end">0.75</text><path class="gen-grid" d="M64 16H620"/><text x="56" y="20" text-anchor="end">1</text><path class="gen-axis" d="M64 16V203H620"/><path class="gen-guide" d="M347.56 32V203"/><text x="347.56" y="26" text-anchor="middle">Minimum
+total
+error</text><polyline points="64.0,64.6 69.6,68.7 75.1,72.8 80.7,76.7 86.2,80.6 91.8,84.4 97.4,88.1 102.9,91.7 108.5,95.2 114.0,98.7 119.6,102.1 125.2,105.4 130.7,108.7 136.3,111.9 141.8,115.0 147.4,118.0 153.0,121.0 158.5,123.9 164.1,126.7 169.6,129.5 175.2,132.1 180.8,134.8 186.3,137.3 191.9,139.8 197.4,142.3 203.0,144.6 208.6,146.9 214.1,149.2 219.7,151.3 225.2,153.5 230.8,155.5 236.4,157.5 241.9,159.5 247.5,161.4 253.0,163.2 258.6,165.0 264.2,166.7 269.7,168.4 275.3,170.0 280.8,171.6 286.4,173.1 292.0,174.6 297.5,176.0 303.1,177.4 308.6,178.7 314.2,180.0 319.8,181.2 325.3,182.4 330.9,183.5 336.4,184.6 342.0,185.7 347.6,186.7 353.1,187.7 358.7,188.6 364.2,189.5 369.8,190.4 375.4,191.2 380.9,192.0 386.5,192.7 392.0,193.5 397.6,194.1 403.2,194.8 408.7,195.4 414.3,196.0 419.8,196.5 425.4,197.1 431.0,197.6 436.5,198.0 442.1,198.5 447.6,198.9 453.2,199.3 458.8,199.6 464.3,200.0 469.9,200.3 475.4,200.6 481.0,200.8 486.6,201.1 492.1,201.3 497.7,201.5 503.2,201.7 508.8,201.9 514.4,202.1 519.9,202.2 525.5,202.3 531.0,202.4 536.6,202.5 542.2,202.6 547.7,202.7 553.3,202.8 558.8,202.8 564.4,202.9 570.0,202.9 575.5,202.9 581.1,203.0 586.6,203.0 592.2,203.0 597.8,203.0 603.3,203.0 608.9,203.0 614.4,203.0 620.0,203.0" fill="none" stroke="#438bd3" stroke-width="3" /><polyline points="64.0,203.0 69.6,203.0 75.1,203.0 80.7,203.0 86.2,203.0 91.8,203.0 97.4,203.0 102.9,203.0 108.5,202.9 114.0,202.9 119.6,202.9 125.2,202.8 130.7,202.8 136.3,202.7 141.8,202.7 147.4,202.6 153.0,202.5 158.5,202.4 164.1,202.3 169.6,202.1 175.2,202.0 180.8,201.8 186.3,201.6 191.9,201.5 197.4,201.2 203.0,201.0 208.6,200.8 214.1,200.5 219.7,200.2 225.2,199.9 230.8,199.6 236.4,199.2 241.9,198.8 247.5,198.4 253.0,198.0 258.6,197.5 264.2,197.1 269.7,196.6 275.3,196.0 280.8,195.5 286.4,194.9 292.0,194.2 297.5,193.6 303.1,192.9 308.6,192.2 314.2,191.4 319.8,190.6 325.3,189.8 330.9,188.9 336.4,188.0 342.0,187.1 347.6,186.1 353.1,185.1 358.7,184.1 364.2,183.0 369.8,181.8 375.4,180.7 380.9,179.5 386.5,178.2 392.0,176.9 397.6,175.5 403.2,174.1 408.7,172.7 414.3,171.2 419.8,169.7 425.4,168.1 431.0,166.4 436.5,164.8 442.1,163.0 447.6,161.2 453.2,159.4 458.8,157.5 464.3,155.5 469.9,153.5 475.4,151.5 481.0,149.4 486.6,147.2 492.1,144.9 497.7,142.7 503.2,140.3 508.8,137.9 514.4,135.4 519.9,132.9 525.5,130.3 531.0,127.6 536.6,124.9 542.2,122.1 547.7,119.3 553.3,116.3 558.8,113.4 564.4,110.3 570.0,107.2 575.5,104.0 581.1,100.7 586.6,97.4 592.2,94.0 597.8,90.5 603.3,86.9 608.9,83.3 614.4,79.6 620.0,75.8" fill="none" stroke="#c87024" stroke-width="3" stroke-dasharray="7 4"/><polyline points="64.0,184.3 69.6,184.3 75.1,184.3 80.7,184.3 86.2,184.3 91.8,184.3 97.4,184.3 102.9,184.3 108.5,184.3 114.0,184.3 119.6,184.3 125.2,184.3 130.7,184.3 136.3,184.3 141.8,184.3 147.4,184.3 153.0,184.3 158.5,184.3 164.1,184.3 169.6,184.3 175.2,184.3 180.8,184.3 186.3,184.3 191.9,184.3 197.4,184.3 203.0,184.3 208.6,184.3 214.1,184.3 219.7,184.3 225.2,184.3 230.8,184.3 236.4,184.3 241.9,184.3 247.5,184.3 253.0,184.3 258.6,184.3 264.2,184.3 269.7,184.3 275.3,184.3 280.8,184.3 286.4,184.3 292.0,184.3 297.5,184.3 303.1,184.3 308.6,184.3 314.2,184.3 319.8,184.3 325.3,184.3 330.9,184.3 336.4,184.3 342.0,184.3 347.6,184.3 353.1,184.3 358.7,184.3 364.2,184.3 369.8,184.3 375.4,184.3 380.9,184.3 386.5,184.3 392.0,184.3 397.6,184.3 403.2,184.3 408.7,184.3 414.3,184.3 419.8,184.3 425.4,184.3 431.0,184.3 436.5,184.3 442.1,184.3 447.6,184.3 453.2,184.3 458.8,184.3 464.3,184.3 469.9,184.3 475.4,184.3 481.0,184.3 486.6,184.3 492.1,184.3 497.7,184.3 503.2,184.3 508.8,184.3 514.4,184.3 519.9,184.3 525.5,184.3 531.0,184.3 536.6,184.3 542.2,184.3 547.7,184.3 553.3,184.3 558.8,184.3 564.4,184.3 570.0,184.3 575.5,184.3 581.1,184.3 586.6,184.3 592.2,184.3 597.8,184.3 603.3,184.3 608.9,184.3 614.4,184.3 620.0,184.3" fill="none" stroke="#279876" stroke-width="3" /><polyline points="64.0,45.9 69.6,50.0 75.1,54.1 80.7,58.0 86.2,61.9 91.8,65.6 97.4,69.3 102.9,72.9 108.5,76.5 114.0,79.9 119.6,83.3 125.2,86.6 130.7,89.8 136.3,92.9 141.8,95.9 147.4,98.9 153.0,101.8 158.5,104.6 164.1,107.3 169.6,109.9 175.2,112.4 180.8,114.9 186.3,117.3 191.9,119.6 197.4,121.8 203.0,123.9 208.6,126.0 214.1,128.0 219.7,129.9 225.2,131.7 230.8,133.4 236.4,135.1 241.9,136.6 247.5,138.1 253.0,139.5 258.6,140.8 264.2,142.1 269.7,143.3 275.3,144.3 280.8,145.3 286.4,146.3 292.0,147.1 297.5,147.9 303.1,148.6 308.6,149.2 314.2,149.7 319.8,150.1 325.3,150.5 330.9,150.8 336.4,151.0 342.0,151.1 347.6,151.2 353.1,151.1 358.7,151.0 364.2,150.8 369.8,150.5 375.4,150.2 380.9,149.7 386.5,149.2 392.0,148.6 397.6,148.0 403.2,147.2 408.7,146.4 414.3,145.5 419.8,144.5 425.4,143.4 431.0,142.3 436.5,141.1 442.1,139.8 447.6,138.4 453.2,136.9 458.8,135.4 464.3,133.8 469.9,132.1 475.4,130.3 481.0,128.5 486.6,126.6 492.1,124.6 497.7,122.5 503.2,120.3 508.8,118.1 514.4,115.8 519.9,113.4 525.5,110.9 531.0,108.4 536.6,105.7 542.2,103.0 547.7,100.3 553.3,97.4 558.8,94.5 564.4,91.5 570.0,88.4 575.5,85.2 581.1,82.0 586.6,78.7 592.2,75.3 597.8,71.8 603.3,68.2 608.9,64.6 614.4,60.9 620.0,57.1" fill="none" stroke="#9c69c2" stroke-width="3" stroke-dasharray="7 4"/><text x="64" y="222" text-anchor="middle">Low</text><text x="620" y="222" text-anchor="middle">High</text><text x="342" y="247" text-anchor="middle">Model
+complexity</text><text transform="translate(15 110) rotate(-90)" text-anchor="middle">Squared
+error</text>
+</svg>
+<p class="gen-legend">
+<span style="border-color:#438bd3">Squared bias</span><span
+style="border-color:#c87024">Variance</span><span
+style="border-color:#279876">Irreducible noise</span><span
+style="border-color:#9c69c2">Total error</span>
+</p>
+</div>
+<figcaption>
+Figure 5. Conceptual bias–variance trade-off.
+</figcaption>
+</figure>
+<p>The goal is not necessarily to minimize bias or variance
+independently, but to minimize their combined contribution to expected
+error.</p>
+</section>
+<section id="regularization-and-generalization" class="level2">
+<h2>9. Regularization and generalization</h2>
+<p>Regularization modifies the learning process to discourage
+undesirable solutions and improve performance on unseen data.</p>
+<p>The regularized optimization objective is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>θ</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>θ</mi></munder><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>R</mi><mtext mathvariant="normal">emp</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>λ</mi><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\theta^*=\arg\min_\theta
+\left[R_{\text{emp}}(\theta)+
+\lambda\Omega(\theta)\right]
+}
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
+controls regularization strength and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Omega(\theta)</annotation></semantics></math>
+is a penalty function.</p>
+<section id="l1-regularization" class="level3">
+<h3>L1 regularization</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">|</mo><msub><mi>θ</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">
+\Omega(\theta)=\sum_{j=1}^{d}|\theta_j|
+</annotation></semantics></math></p>
+<p>Encourages sparse parameter representations.</p>
+</section>
+<section id="l2-regularization" class="level3">
+<h3>L2 regularization</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msubsup><mi>θ</mi><mi>j</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">
+\Omega(\theta)=\sum_{j=1}^{d}\theta_j^2
+</annotation></semantics></math></p>
+<p>Discourages excessively large parameter values.</p>
+</section>
+<section id="common-regularization-techniques" class="level3">
+<h3>Common regularization techniques</h3>
+<div class="gen-table"><table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1 regularization</td>
+<td>Encourages sparse weights</td>
+</tr>
+<tr>
+<td>L2 regularization</td>
+<td>Penalizes large weights</td>
+</tr>
+<tr>
+<td>Weight decay</td>
+<td>Shrinks weights during optimization</td>
+</tr>
+<tr>
+<td>Dropout</td>
+<td>Randomly disables activations during training</td>
+</tr>
+<tr>
+<td>Early stopping</td>
+<td>Stops training based on validation performance</td>
+</tr>
+<tr>
+<td>Data augmentation</td>
+<td>Increases training diversity</td>
+</tr>
+<tr>
+<td>Label smoothing</td>
+<td>Reduces excessive confidence</td>
+</tr>
+<tr>
+<td>Mixup</td>
+<td>Interpolates training samples and labels</td>
+</tr>
+<tr>
+<td>CutMix</td>
+<td>Combines regions of training images</td>
+</tr>
+<tr>
+<td>Stochastic depth</td>
+<td>Randomly skips network blocks</td>
+</tr>
+<tr>
+<td>Noise injection</td>
+<td>Encourages robustness to perturbations</td>
+</tr>
+</tbody>
+</table></div>
+<p>Regularization can improve test performance even when it increases
+training error.</p>
+</section>
+</section>
+<section id="training-validation-and-test-datasets" class="level2">
+<h2>10. Training, validation and test datasets</h2>
+<p>A reliable generalization assessment requires separating model
+training, model selection and final evaluation.</p>
+<figure>
+<svg viewBox="0 0 640 144" role="img" aria-label="10,000 rows split into 7,000 training, 1,500 validation and 1,500 test rows">
+<rect x="20" y="34" width="420" height="48" fill="#438bd3"/><rect x="440" y="34" width="90" height="48" fill="#c87024"/><rect x="530" y="34" width="90" height="48" fill="#279876"/><g text-anchor="middle"><text x="230" y="63">70%</text><text x="485" y="63">15%</text><text x="575" y="63">15%</text><text x="230" y="108">Training
+·
+7,000</text><text x="485" y="108">Validation</text><text x="575" y="108">Test</text><text x="485" y="127">1,500</text><text x="575" y="127">1,500</text></g>
+</svg>
+<figcaption>
+Figure 6. Example dataset partitioning. The optimal ratio depends on
+dataset size and application.
+</figcaption>
+</figure>
+<div class="gen-table"><table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th>Purpose</th>
+<th>Updates model weights?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training</td>
+<td>Learn parameters</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>Tune hyperparameters</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Testing</td>
+<td>Final evaluation</td>
+<td>No</td>
+</tr>
+<tr>
+<td>External testing</td>
+<td>Evaluate deployment robustness</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>Repeatedly selecting models based on test results can indirectly
+cause overfitting to the test dataset.</p>
+</section>
+<section id="cross-validation" class="level2">
+<h2>11. Cross-validation</h2>
+<p>K-fold cross-validation provides a more reliable performance
+estimate, particularly when the available dataset is small.</p>
+<figure>
+<div class="gen-table">
+<div class="gen-table"><table>
+<caption>
+Each fold validates once
+</caption>
+<thead>
+<tr>
+<th scope="col">
+Run
+</th>
+<th scope="col">
+Fold 1
+</th>
+<th scope="col">
+Fold 2
+</th>
+<th scope="col">
+Fold 3
+</th>
+<th scope="col">
+Fold 4
+</th>
+<th scope="col">
+Fold 5
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+1
+</th>
+<td class="gen-held">
+Validate
+</td>
+<td class>
+Train
+</td>
+<td class>
+Train
+</td>
+<td class>
+Train
+</td>
+<td class>
+Train
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td class>
+Train
+</td>
+<td class="gen-held">
+Validate
+</td>
+<td class>
+Train
+</td>
+<td class>
+Train
+</td>
+<td class>
+Train
+</td>
+</tr>
+<tr>
+<th scope="row">
+3
+</th>
+<td class>
+Train
+</td>
+<td class>
+Train
+</td>
+<td class="gen-held">
+Validate
+</td>
+<td class>
+Train
+</td>
+<td class>
+Train
+</td>
+</tr>
+<tr>
+<th scope="row">
+4
+</th>
+<td class>
+Train
+</td>
+<td class>
+Train
+</td>
+<td class>
+Train
+</td>
+<td class="gen-held">
+Validate
+</td>
+<td class>
+Train
+</td>
+</tr>
+<tr>
+<th scope="row">
+5
+</th>
+<td class>
+Train
+</td>
+<td class>
+Train
+</td>
+<td class>
+Train
+</td>
+<td class>
+Train
+</td>
+<td class="gen-held">
+Validate
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<figcaption>
+Figure 7. Five-fold cross-validation.
+</figcaption>
+</figure>
+<p>The average cross-validation risk is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mtext mathvariant="normal">CV</mtext></msub><mo>=</mo><mfrac><mn>1</mn><mi>K</mi></mfrac><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>R</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">
+R_{\text{CV}}=\frac{1}{K}\sum_{k=1}^{K}R_k
+</annotation></semantics></math></p>
+<p>For example, suppose five folds produce accuracies of 92%, 94%, 91%,
+95% and 93%.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mtext mathvariant="normal">CV</mtext></msub><mo>=</mo><mfrac><mrow><mn>92</mn><mo>+</mo><mn>94</mn><mo>+</mo><mn>91</mn><mo>+</mo><mn>95</mn><mo>+</mo><mn>93</mn></mrow><mn>5</mn></mfrac><mo>=</mo><mn>93</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">
+A_{\text{CV}}=\frac{92+94+91+95+93}{5}
+=93\%
+</annotation></semantics></math></p>
+<p>Common variations include stratified K-fold, group K-fold,
+leave-one-out, time-series cross-validation and nested
+cross-validation.</p>
+</section>
+<section id="data-leakage-and-false-generalization" class="level2">
+<h2>12. Data leakage and false generalization</h2>
+<p>Data leakage occurs when information that should not be available
+during training influences the learning or model selection process.</p>
+<p>It can create the illusion of excellent generalization.</p>
+<figure>
+<div class="gen-plot" dir="ltr">
+<svg viewBox="0 0 640 265" role="img" aria-label="With leakage reported accuracy is 99% and deployment accuracy 68%. Without leakage the values are 92% and 90%.">
+<path class="gen-grid" d="M64 203H620"/><text x="56" y="207" text-anchor="end">0</text><path class="gen-grid" d="M64 156.25H620"/><text x="56" y="160.25" text-anchor="end">25</text><path class="gen-grid" d="M64 109.5H620"/><text x="56" y="113.5" text-anchor="end">50</text><path class="gen-grid" d="M64 62.75H620"/><text x="56" y="66.75" text-anchor="end">75</text><path class="gen-grid" d="M64 16H620"/><text x="56" y="20" text-anchor="end">100</text><path class="gen-axis" d="M64 16V203H620"/><rect x="171" y="17.870000000000005" width="30" height="185.13" fill="#438bd3">
+<title>
+With leakage · Reported test accuracy: 99
+</title>
+</rect><rect x="449" y="30.95999999999998" width="30" height="172.04000000000002" fill="#438bd3">
+<title>
+Without leakage · Reported test accuracy: 92
+</title>
+</rect><rect x="203" y="75.83999999999999" width="30" height="127.16000000000001" fill="#c87024">
+<title>
+With leakage · Deployment accuracy: 68
+</title>
+</rect><rect x="481" y="34.69999999999999" width="30" height="168.3" fill="#c87024">
+<title>
+Without leakage · Deployment accuracy: 90
+</title>
+</rect><text x="203" y="222" text-anchor="middle">With
+leakage</text><text x="481" y="222" text-anchor="middle">Without
+leakage</text><text x="342" y="247" text-anchor="middle">Evaluation
+setup</text><text transform="translate(15 110) rotate(-90)" text-anchor="middle">Accuracy
+(%)</text>
+</svg>
+<p class="gen-legend">
+<span style="border-color:#438bd3">Reported test accuracy</span><span
+style="border-color:#c87024">Deployment accuracy</span>
+</p>
+</div>
+<figcaption>
+Figure 8. Illustrative comparison of models evaluated with and without
+data leakage.
+</figcaption>
+</figure>
+<p>Common examples include duplicate images across dataset partitions,
+normalizing data before splitting, using future information to predict
+past events, including target-related features and splitting images of
+the same person across training and testing when unseen-person
+performance is the goal.</p>
+<p>The correct approach is to split data before fitting preprocessing
+operations and to ensure that dataset partitions reflect the intended
+deployment scenario.</p>
+</section>
+<section id="dataset-size-and-learning-curves" class="level2">
+<h2>13. Dataset size and learning curves</h2>
+<p>Increasing the amount of representative training data generally
+improves generalization by reducing estimation uncertainty.</p>
+<figure>
+<div class="gen-plot" dir="ltr">
+<svg viewBox="0 0 640 265" role="img" aria-label="Training accuracy falls from 100% to 94% as validation accuracy rises from 57% to 93%.">
+<path class="gen-grid" d="M64 203H620"/><text x="56" y="207" text-anchor="end">50</text><path class="gen-grid" d="M64 156.25H620"/><text x="56" y="160.25" text-anchor="end">62.5</text><path class="gen-grid" d="M64 109.5H620"/><text x="56" y="113.5" text-anchor="end">75</text><path class="gen-grid" d="M64 62.75H620"/><text x="56" y="66.75" text-anchor="end">87.5</text><path class="gen-grid" d="M64 16H620"/><text x="56" y="20" text-anchor="end">100</text><path class="gen-axis" d="M64 16V203H620"/><polyline points="64.0,16.0 156.7,19.7 249.3,23.5 342.0,31.0 434.7,34.7 527.3,38.4 620.0,38.4" fill="none" stroke="#438bd3" stroke-width="3" /><polyline points="64.0,176.8 156.7,128.2 249.3,98.3 342.0,68.4 434.7,53.4 527.3,45.9 620.0,42.2" fill="none" stroke="#c87024" stroke-width="3" stroke-dasharray="7 4"/><text x="64" y="222" text-anchor="middle">100</text><text x="156.66666666666666" y="222" text-anchor="middle">500</text><text x="249.33333333333331" y="222" text-anchor="middle">1K</text><text x="342" y="222" text-anchor="middle">5K</text><text x="434.66666666666663" y="222" text-anchor="middle">10K</text><text x="527.3333333333334" y="222" text-anchor="middle">50K</text><text x="620" y="222" text-anchor="middle">100K</text><text x="342" y="247" text-anchor="middle">Training
+examples (ordered
+sizes)</text><text transform="translate(15 110) rotate(-90)" text-anchor="middle">Accuracy
+(%)</text>
+</svg>
+<p class="gen-legend">
+<span style="border-color:#438bd3">Training accuracy</span><span
+style="border-color:#c87024">Validation accuracy</span>
+</p>
+</div>
+<figcaption>
+Figure 9. Illustrative learning curves as a function of dataset size.
+</figcaption>
+</figure>
+<p>Learning curves help determine whether collecting more data is likely
+to improve model performance.</p>
+<div class="gen-table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Possible interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>High training and validation error</td>
+<td>Underfitting</td>
+</tr>
+<tr>
+<td>Low training error, high validation error</td>
+<td>Overfitting</td>
+</tr>
+<tr>
+<td>Validation performance improves with more data</td>
+<td>Additional data may help</td>
+</tr>
+<tr>
+<td>Both curves converge at poor performance</td>
+<td>Improve model or features</td>
+</tr>
+<tr>
+<td>Both curves converge at good performance</td>
+<td>Good generalization</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="statistical-learning-theory" class="level2">
+<h2>14. Statistical learning theory</h2>
+<p>Statistical learning theory attempts to explain why models trained on
+finite datasets can generalize to unseen observations.</p>
+<p>Important theoretical concepts include:</p>
+<ul>
+<li>Empirical Risk Minimization (ERM).</li>
+<li>Structural Risk Minimization (SRM).</li>
+<li>Probably Approximately Correct (PAC) learning.</li>
+<li>Vapnik–Chervonenkis (VC) dimension.</li>
+<li>Rademacher complexity.</li>
+<li>Algorithmic stability.</li>
+<li>PAC-Bayesian generalization bounds.</li>
+</ul>
+<section id="hoeffdings-inequality" class="level3">
+<h3>Hoeffding’s inequality</h3>
+<p>For a fixed predictor evaluated on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+independent, identically distributed samples with losses bounded between
+zero and one:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Pr</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">|</mo><msub><mi>R</mi><mtext mathvariant="normal">emp</mtext></msub><mo>−</mo><mi>R</mi><mo stretchy="false" form="prefix">|</mo><mo>≥</mo><mi>ϵ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>2</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>2</mn><mi>N</mi><msup><mi>ϵ</mi><mn>2</mn></msup></mrow></msup></mrow><annotation encoding="application/x-tex">
+\Pr\left(
+|R_{\text{emp}}-R|\geq\epsilon
+\right)
+\leq 2e^{-2N\epsilon^2}
+</annotation></semantics></math></p>
+<p>Rearranging gives the following bound with probability at least
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">1-\delta</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo stretchy="false" form="prefix">|</mo><mi>R</mi><mo>−</mo><msub><mi>R</mi><mtext mathvariant="normal">emp</mtext></msub><mo stretchy="false" form="prefix">|</mo><mo>≤</mo><msqrt><mfrac><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>/</mi><mi>δ</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mn>2</mn><mi>N</mi></mrow></mfrac></msqrt></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+|R-R_{\text{emp}}|
+\leq
+\sqrt{\frac{\ln(2/\delta)}{2N}}
+}
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+is the sample size,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>
+is the error tolerance and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>
+is the failure probability.</p>
+</section>
+<section id="interactive-hoeffding-bound-calculator" class="level3">
+<h3>Interactive Hoeffding bound calculator</h3>
+<div class="gen-panel" data-widget="bound">
+<div class="gen-controls">
+<label for="gen-samples">Independent
+samples<input type="range" id="gen-samples" min="100" max="100000" step="100" value="1000" disabled></label><label for="gen-confidence">Confidence
+level<select id="gen-confidence" disabled><option value="0.90">90%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option></select></label>
+</div>
+<output>
+1,000 independent samples · 95% confidence · Maximum deviation bound
+±4.29%
+</output>
+<div class="gen-live">
+<div class="gen-plot" dir="ltr">
+<svg viewBox="0 0 640 265" role="img" aria-label="The Hoeffding deviation bound decreases as the sample size increases.">
+<path class="gen-grid" d="M64 203H620"/><text x="56" y="207" text-anchor="end">0</text><path class="gen-grid" d="M64 156.25H620"/><text x="56" y="160.25" text-anchor="end">4.5</text><path class="gen-grid" d="M64 109.5H620"/><text x="56" y="113.5" text-anchor="end">9</text><path class="gen-grid" d="M64 62.75H620"/><text x="56" y="66.75" text-anchor="end">13.5</text><path class="gen-grid" d="M64 16H620"/><text x="56" y="20" text-anchor="end">18</text><path class="gen-axis" d="M64 16V203H620"/><polyline points="64.0,61.9 73.3,69.8 82.5,77.3 91.8,84.3 101.1,90.9 110.3,97.2 119.6,103.1 128.9,108.7 138.1,114.0 147.4,119.0 156.7,123.7 165.9,128.1 175.2,132.3 184.5,136.2 193.7,140.0 203.0,143.5 212.3,146.8 221.5,150.0 230.8,152.9 240.1,155.7 249.3,158.4 258.6,160.9 267.9,163.2 277.1,165.5 286.4,167.6 295.7,169.5 304.9,171.4 314.2,173.2 323.5,174.8 332.7,176.4 342.0,177.9 351.3,179.3 360.5,180.6 369.8,181.9 379.1,183.1 388.3,184.2 397.6,185.2 406.9,186.2 416.1,187.2 425.4,188.1 434.7,188.9 443.9,189.7 453.2,190.4 462.5,191.1 471.7,191.8 481.0,192.4 490.3,193.0 499.5,193.6 508.8,194.1 518.1,194.6 527.3,195.1 536.6,195.5 545.9,195.9 555.1,196.3 564.4,196.7 573.7,197.1 582.9,197.4 592.2,197.7 601.5,198.0 610.7,198.3 620.0,198.5" fill="none" stroke="#438bd3" stroke-width="3" /><path class="gen-guide" d="M249.33333333333331 16V203"/><circle cx="249.33333333333331" cy="158.38290035508894" r="5" fill="#438bd3"/><text x="64" y="222" text-anchor="middle">100</text><text x="249.33333333333331" y="222" text-anchor="middle">1,000</text><text x="434.66666666666663" y="222" text-anchor="middle">10,000</text><text x="620" y="222" text-anchor="middle">100,000</text><text x="342" y="247" text-anchor="middle">Independent
+samples (log
+scale)</text><text transform="translate(15 110) rotate(-90)" text-anchor="middle">Deviation
+bound (%)</text>
+</svg>
+<p class="gen-legend">
+<span style="border-color:#438bd3">Deviation bound</span>
+</p>
+</div>
+</div>
+</div>
+<p>The chart uses a logarithmic sample-size axis. The result above uses
+the exact selected sample size. An important limitation is that this
+simple bound applies to a fixed predictor independent of the evaluation
+samples. Applying it directly to a model selected using the same
+training data requires additional complexity or uniform convergence
+arguments.</p>
+</section>
+</section>
+<section id="generalization-in-modern-deep-learning" class="level2">
+<h2>15. Generalization in modern deep learning</h2>
+<p>Traditional learning theory suggests that excessive model capacity
+can increase overfitting. However, modern neural networks frequently
+contain millions or billions of parameters and still generalize
+successfully.</p>
+<p>Several factors may contribute to this behavior:</p>
+<div class="gen-table"><table>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Implicit regularization</td>
+<td>Optimization may favor certain solutions</td>
+</tr>
+<tr>
+<td>Inductive bias</td>
+<td>Architecture incorporates useful assumptions</td>
+</tr>
+<tr>
+<td>Large-scale pretraining</td>
+<td>Learns transferable representations</td>
+</tr>
+<tr>
+<td>Data augmentation</td>
+<td>Encourages invariance</td>
+</tr>
+<tr>
+<td>Parameter sharing</td>
+<td>Reuses learned features</td>
+</tr>
+<tr>
+<td>Transfer learning</td>
+<td>Transfers knowledge between tasks</td>
+</tr>
+<tr>
+<td>Self-supervised learning</td>
+<td>Learns structure from unlabeled data</td>
+</tr>
+</tbody>
+</table></div>
+<section id="double-descent" class="level3">
+<h3>Double descent</h3>
+<p>Modern machine learning models can sometimes exhibit a phenomenon
+called <strong>double descent</strong>, where test error decreases again
+after passing the interpolation threshold.</p>
+<figure>
+<div class="gen-plot" dir="ltr">
+<svg viewBox="0 0 640 265" role="img" aria-label="Test error falls, peaks near interpolation, and falls again while training error reaches zero">
+<path class="gen-grid" d="M64 203H620"/><text x="56" y="207" text-anchor="end">0</text><path class="gen-grid" d="M64 156.25H620"/><text x="56" y="160.25" text-anchor="end">0.25</text><path class="gen-grid" d="M64 109.5H620"/><text x="56" y="113.5" text-anchor="end">0.5</text><path class="gen-grid" d="M64 62.75H620"/><text x="56" y="66.75" text-anchor="end">0.75</text><path class="gen-grid" d="M64 16H620"/><text x="56" y="20" text-anchor="end">1</text><path class="gen-axis" d="M64 16V203H620"/><path class="gen-guide" d="M342 32V203"/><text x="342" y="26" text-anchor="middle">Interpolation
+threshold</text><polyline points="64.0,77.7 69.6,81.2 75.1,84.7 80.7,88.1 86.2,91.5 91.8,94.9 97.4,98.2 102.9,101.6 108.5,104.8 114.0,108.1 119.6,111.3 125.2,114.5 130.7,117.7 136.3,120.8 141.8,123.9 147.4,127.0 153.0,130.0 158.5,133.0 164.1,135.9 169.6,138.8 175.2,141.7 180.8,144.6 186.3,147.4 191.9,150.1 197.4,152.8 203.0,155.5 208.6,158.2 214.1,160.8 219.7,163.3 225.2,165.8 230.8,168.3 236.4,170.7 241.9,173.0 247.5,175.3 253.0,177.6 258.6,179.8 264.2,181.9 269.7,184.0 275.3,186.0 280.8,188.0 286.4,189.8 292.0,191.6 297.5,193.4 303.1,195.0 308.6,196.6 314.2,198.0 319.8,199.4 325.3,200.6 330.9,201.6 336.4,202.5 342.0,203.0 347.6,203.0 353.1,203.0 358.7,203.0 364.2,203.0 369.8,203.0 375.4,203.0 380.9,203.0 386.5,203.0 392.0,203.0 397.6,203.0 403.2,203.0 408.7,203.0 414.3,203.0 419.8,203.0 425.4,203.0 431.0,203.0 436.5,203.0 442.1,203.0 447.6,203.0 453.2,203.0 458.8,203.0 464.3,203.0 469.9,203.0 475.4,203.0 481.0,203.0 486.6,203.0 492.1,203.0 497.7,203.0 503.2,203.0 508.8,203.0 514.4,203.0 519.9,203.0 525.5,203.0 531.0,203.0 536.6,203.0 542.2,203.0 547.7,203.0 553.3,203.0 558.8,203.0 564.4,203.0 570.0,203.0 575.5,203.0 581.1,203.0 586.6,203.0 592.2,203.0 597.8,203.0 603.3,203.0 608.9,203.0 614.4,203.0 620.0,203.0" fill="none" stroke="#438bd3" stroke-width="3" /><polyline points="64.0,38.4 69.6,48.2 75.1,57.2 80.7,65.4 86.2,73.0 91.8,79.9 97.4,86.3 102.9,92.1 108.5,97.5 114.0,102.4 119.6,106.9 125.2,111.1 130.7,114.9 136.3,118.4 141.8,121.7 147.4,124.7 153.0,127.4 158.5,130.0 164.1,132.3 169.6,134.5 175.2,136.5 180.8,138.4 186.3,140.1 191.9,141.7 197.4,143.2 203.0,144.6 208.6,145.9 214.1,147.1 219.7,148.3 225.2,149.3 230.8,150.3 236.4,151.2 241.9,152.0 247.5,152.6 253.0,153.0 258.6,153.1 264.2,152.7 269.7,151.6 275.3,149.4 280.8,145.8 286.4,140.5 292.0,133.1 297.5,123.5 303.1,111.6 308.6,97.9 314.2,83.2 319.8,68.4 325.3,55.0 330.9,44.3 336.4,37.4 342.0,35.3 347.6,38.3 353.1,45.9 358.7,57.5 364.2,71.7 369.8,87.3 375.4,102.9 380.9,117.4 386.5,130.2 392.0,140.7 397.6,149.0 403.2,155.3 408.7,159.8 414.3,162.9 419.8,165.0 425.4,166.5 431.0,167.5 436.5,168.2 442.1,168.7 447.6,169.1 453.2,169.5 458.8,169.8 464.3,170.1 469.9,170.5 475.4,170.8 481.0,171.1 486.6,171.4 492.1,171.7 497.7,172.0 503.2,172.3 508.8,172.6 514.4,172.9 519.9,173.2 525.5,173.5 531.0,173.8 536.6,174.1 542.2,174.5 547.7,174.8 553.3,175.1 558.8,175.4 564.4,175.7 570.0,176.0 575.5,176.3 581.1,176.6 586.6,176.9 592.2,177.2 597.8,177.5 603.3,177.8 608.9,178.1 614.4,178.4 620.0,178.7" fill="none" stroke="#c87024" stroke-width="3" stroke-dasharray="7 4"/><text x="64" y="222" text-anchor="middle">Low</text><text x="620" y="222" text-anchor="middle">High</text><text x="342" y="247" text-anchor="middle">Model
+capacity</text><text transform="translate(15 110) rotate(-90)" text-anchor="middle">Illustrative
+error</text>
+</svg>
+<p class="gen-legend">
+<span style="border-color:#438bd3">Training error</span><span
+style="border-color:#c87024">Test error</span>
+</p>
+</div>
+<figcaption>
+Figure 10. Conceptual double-descent curve. The training curve reaches
+zero at interpolation. This behavior depends on the data, model, and
+training procedure.
+</figcaption>
+</figure>
+<p>Zhang et al. (2017) demonstrated that large neural networks can
+memorize randomly assigned labels while also generalizing successfully
+when trained on meaningful data. This challenged classical explanations
+based solely on model capacity and explicit regularization.</p>
+</section>
+</section>
+<section id="in-distribution-versus-out-of-distribution-generalization"
+class="level2">
+<h2>16. In-distribution versus out-of-distribution generalization</h2>
+<section id="in-distribution-id-generalization" class="level3">
+<h3>In-distribution (ID) generalization</h3>
+<p>Training and testing observations follow approximately the same
+distribution:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">train</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><msub><mi>P</mi><mtext mathvariant="normal">test</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P_{\text{train}}(x,y)\approx P_{\text{test}}(x,y)
+</annotation></semantics></math></p>
+</section>
+<section id="out-of-distribution-ood-generalization" class="level3">
+<h3>Out-of-distribution (OOD) generalization</h3>
+<p>The model encounters observations from a different distribution:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">train</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>≠</mo><msub><mi>P</mi><mtext mathvariant="normal">test</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P_{\text{train}}(x,y)\neq P_{\text{test}}(x,y)
+</annotation></semantics></math></p>
+</section>
+<section id="interactive-distribution-shift-simulator" class="level3">
+<h3>Interactive distribution shift simulator</h3>
+<div class="gen-panel" data-widget="shift">
+<div class="gen-controls">
+<label for="gen-shift">Distribution mean shift
+(σ)<input type="range" id="gen-shift" min="0" max="4" step="0.1" value="1" disabled></label>
+</div>
+<output>
+Test mean shift 1.0 σ · Both distributions have standard deviation 1.
+</output>
+<div class="gen-live">
+<div class="gen-plot" dir="ltr">
+<svg viewBox="0 0 640 265" role="img" aria-label="Two normal densities with equal variance. Test mean 1.0 and training mean zero.">
+<path class="gen-grid" d="M64 203H620"/><text x="56" y="207" text-anchor="end">0</text><path class="gen-grid" d="M64 156.25H620"/><text x="56" y="160.25" text-anchor="end">0.1</text><path class="gen-grid" d="M64 109.5H620"/><text x="56" y="113.5" text-anchor="end">0.2</text><path class="gen-grid" d="M64 62.74999999999997H620"/><text x="56" y="66.74999999999997" text-anchor="end">0.3</text><path class="gen-grid" d="M64 16H620"/><text x="56" y="20" text-anchor="end">0.4</text><path class="gen-axis" d="M64 16V203H620"/><polyline points="64.0,202.9 68.6,202.9 73.3,202.9 77.9,202.8 82.5,202.7 87.2,202.6 91.8,202.4 96.4,202.2 101.1,201.9 105.7,201.5 110.3,200.9 115.0,200.2 119.6,199.3 124.2,198.1 128.9,196.6 133.5,194.8 138.1,192.5 142.8,189.8 147.4,186.4 152.0,182.4 156.7,177.8 161.3,172.3 165.9,166.1 170.6,159.0 175.2,151.1 179.8,142.5 184.5,133.0 189.1,122.9 193.7,112.2 198.4,101.2 203.0,89.9 207.6,78.6 212.3,67.6 216.9,57.0 221.5,47.2 226.2,38.4 230.8,30.8 235.4,24.7 240.1,20.2 244.7,17.4 249.3,16.5 254.0,17.4 258.6,20.2 263.2,24.7 267.9,30.8 272.5,38.4 277.1,47.2 281.8,57.0 286.4,67.6 291.0,78.6 295.7,89.9 300.3,101.2 304.9,112.2 309.6,122.9 314.2,133.0 318.8,142.5 323.5,151.1 328.1,159.0 332.7,166.1 337.4,172.3 342.0,177.8 346.6,182.4 351.3,186.4 355.9,189.8 360.5,192.5 365.2,194.8 369.8,196.6 374.4,198.1 379.1,199.3 383.7,200.2 388.3,200.9 393.0,201.5 397.6,201.9 402.2,202.2 406.9,202.4 411.5,202.6 416.1,202.7 420.8,202.8 425.4,202.9 430.0,202.9 434.7,202.9 439.3,203.0 443.9,203.0 448.6,203.0 453.2,203.0 457.8,203.0 462.5,203.0 467.1,203.0 471.7,203.0 476.4,203.0 481.0,203.0 485.6,203.0 490.3,203.0 494.9,203.0 499.5,203.0 504.2,203.0 508.8,203.0 513.4,203.0 518.1,203.0 522.7,203.0 527.3,203.0 532.0,203.0 536.6,203.0 541.2,203.0 545.9,203.0 550.5,203.0 555.1,203.0 559.8,203.0 564.4,203.0 569.0,203.0 573.7,203.0 578.3,203.0 582.9,203.0 587.6,203.0 592.2,203.0 596.8,203.0 601.5,203.0 606.1,203.0 610.7,203.0 615.4,203.0 620.0,203.0" fill="none" stroke="#438bd3" stroke-width="3" /><polyline points="64.0,203.0 68.6,203.0 73.3,203.0 77.9,203.0 82.5,203.0 87.2,203.0 91.8,203.0 96.4,203.0 101.1,203.0 105.7,203.0 110.3,202.9 115.0,202.9 119.6,202.9 124.2,202.8 128.9,202.7 133.5,202.6 138.1,202.4 142.8,202.2 147.4,201.9 152.0,201.5 156.7,200.9 161.3,200.2 165.9,199.3 170.6,198.1 175.2,196.6 179.8,194.8 184.5,192.5 189.1,189.8 193.7,186.4 198.4,182.4 203.0,177.8 207.6,172.3 212.3,166.1 216.9,159.0 221.5,151.1 226.2,142.5 230.8,133.0 235.4,122.9 240.1,112.2 244.7,101.2 249.3,89.9 254.0,78.6 258.6,67.6 263.2,57.0 267.9,47.2 272.5,38.4 277.1,30.8 281.8,24.7 286.4,20.2 291.0,17.4 295.7,16.5 300.3,17.4 304.9,20.2 309.6,24.7 314.2,30.8 318.8,38.4 323.5,47.2 328.1,57.0 332.7,67.6 337.4,78.6 342.0,89.9 346.6,101.2 351.3,112.2 355.9,122.9 360.5,133.0 365.2,142.5 369.8,151.1 374.4,159.0 379.1,166.1 383.7,172.3 388.3,177.8 393.0,182.4 397.6,186.4 402.2,189.8 406.9,192.5 411.5,194.8 416.1,196.6 420.8,198.1 425.4,199.3 430.0,200.2 434.7,200.9 439.3,201.5 443.9,201.9 448.6,202.2 453.2,202.4 457.8,202.6 462.5,202.7 467.1,202.8 471.7,202.9 476.4,202.9 481.0,202.9 485.6,203.0 490.3,203.0 494.9,203.0 499.5,203.0 504.2,203.0 508.8,203.0 513.4,203.0 518.1,203.0 522.7,203.0 527.3,203.0 532.0,203.0 536.6,203.0 541.2,203.0 545.9,203.0 550.5,203.0 555.1,203.0 559.8,203.0 564.4,203.0 569.0,203.0 573.7,203.0 578.3,203.0 582.9,203.0 587.6,203.0 592.2,203.0 596.8,203.0 601.5,203.0 606.1,203.0 610.7,203.0 615.4,203.0 620.0,203.0" fill="none" stroke="#c87024" stroke-width="3" stroke-dasharray="7 4"/><text x="64" y="222" text-anchor="middle">-4</text><text x="156.66666666666666" y="222" text-anchor="middle">-2</text><text x="249.33333333333331" y="222" text-anchor="middle">0</text><text x="342" y="222" text-anchor="middle">2</text><text x="434.66666666666663" y="222" text-anchor="middle">4</text><text x="527.3333333333334" y="222" text-anchor="middle">6</text><text x="620" y="222" text-anchor="middle">8</text><text x="342" y="247" text-anchor="middle">Feature
+value (standard
+deviations)</text><text transform="translate(15 110) rotate(-90)" text-anchor="middle">Probability
+density</text>
+</svg>
+<p class="gen-legend">
+<span style="border-color:#438bd3">Training distribution</span><span
+style="border-color:#c87024">Test distribution</span>
+</p>
+</div>
+</div>
+</div>
+</section>
+<section id="types-of-distribution-shift" class="level3">
+<h3>Types of distribution shift</h3>
+<div class="gen-table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Type</th>
+<th>Mathematical condition</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Covariate shift</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(x)</annotation></semantics></math>
+changes,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(y\mid x)</annotation></semantics></math>
+stays fixed</td>
+<td>Different lighting conditions</td>
+</tr>
+<tr>
+<td>Label shift</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(y)</annotation></semantics></math>
+changes,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(x\mid y)</annotation></semantics></math>
+stays fixed</td>
+<td>Different class frequencies</td>
+</tr>
+<tr>
+<td>Concept shift</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(y\mid x)</annotation></semantics></math>
+changes</td>
+<td>Changing customer behavior</td>
+</tr>
+<tr>
+<td>Domain shift</td>
+<td>Data environment changes</td>
+<td>Different camera or scanner</td>
+</tr>
+<tr>
+<td>Temporal shift</td>
+<td>Distribution changes over time</td>
+<td>Financial market changes</td>
+</tr>
+</tbody>
+</table></div>
+<p>A model that generalizes well in-distribution does not necessarily
+generalize well out-of-distribution.</p>
+</section>
+</section>
+<section id="generalization-in-digital-watermarking" class="level2">
+<h2>17. Generalization in digital watermarking</h2>
+<p>For deep learning-based digital watermarking, generalization is
+particularly important because a watermark must remain detectable under
+previously unseen physical and digital transformations.</p>
+<figure>
+<div class="gen-flow">
+<div>
+<strong>Encode and decode</strong>
+<ol>
+<li>
+Cover image + message bits
+</li>
+<li>
+Encoder
+</li>
+<li>
+Watermarked image
+</li>
+<li>
+Physical or digital channel
+</li>
+<li>
+Decoder
+</li>
+<li>
+Recovered bits
+</li>
+</ol>
+</div>
+<div>
+<strong>Measure</strong>
+<ol>
+<li>
+Compare bits with original payload
+</li>
+<li>
+Compare cover and watermarked image
+</li>
+</ol>
+</div>
+</div>
+<figcaption>
+Figure 11. Generalization in an encoder–decoder watermarking
+architecture.
+</figcaption>
+</figure>
+<p>A robust watermarking model should generalize across unseen images,
+identities, printers, smartphones, paper types, illumination conditions,
+image resolutions and geometric transformations.</p>
+<section id="example-print-and-camera-watermarking" class="level3">
+<h3>Example: print-and-camera watermarking</h3>
+<p>Consider three hypothetical watermarking models evaluated using bit
+accuracy.</p>
+<div class="gen-table">
+<div class="gen-table"><table>
+<caption>
+Hypothetical bit accuracy by condition
+</caption>
+<thead>
+<tr>
+<th scope="col">
+Condition
+</th>
+<th scope="col">
+Model A
+</th>
+<th scope="col">
+Model B
+</th>
+<th scope="col">
+Model C
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+Training
+</th>
+<td>
+100%
+</td>
+<td>
+99%
+</td>
+<td>
+99%
+</td>
+</tr>
+<tr>
+<th scope="row">
+New images
+</th>
+<td>
+98%
+</td>
+<td>
+98%
+</td>
+<td>
+99%
+</td>
+</tr>
+<tr>
+<th scope="row">
+New printer
+</th>
+<td>
+76%
+</td>
+<td>
+93%
+</td>
+<td>
+97%
+</td>
+</tr>
+<tr>
+<th scope="row">
+New camera
+</th>
+<td>
+70%
+</td>
+<td>
+90%
+</td>
+<td>
+96%
+</td>
+</tr>
+<tr>
+<th scope="row">
+Rotation
+</th>
+<td>
+65%
+</td>
+<td>
+88%
+</td>
+<td>
+95%
+</td>
+</tr>
+<tr>
+<th scope="row">
+Print–scan
+</th>
+<td>
+61%
+</td>
+<td>
+87%
+</td>
+<td>
+94%
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="gen-plot" dir="ltr">
+<svg viewBox="0 0 640 265" role="img" aria-label="Hypothetical watermark results. Model C retains the highest bit accuracy across held-out physical conditions.">
+<path class="gen-grid" d="M64 203H620"/><text x="56" y="207" text-anchor="end">0</text><path class="gen-grid" d="M64 156.25H620"/><text x="56" y="160.25" text-anchor="end">25</text><path class="gen-grid" d="M64 109.5H620"/><text x="56" y="113.5" text-anchor="end">50</text><path class="gen-grid" d="M64 62.75H620"/><text x="56" y="66.75" text-anchor="end">75</text><path class="gen-grid" d="M64 16H620"/><text x="56" y="20" text-anchor="end">100</text><path class="gen-axis" d="M64 16V203H620"/><rect x="75.58333333333333" y="16" width="21.166666666666668" height="187" fill="#438bd3">
+<title>
+Training · Model A: 100
+</title>
+</rect><rect x="168.25" y="19.74000000000001" width="21.166666666666668" height="183.26" fill="#438bd3">
+<title>
+New images · Model A: 98
+</title>
+</rect><rect x="260.9166666666667" y="60.879999999999995" width="21.166666666666668" height="142.12" fill="#438bd3">
+<title>
+New printer · Model A: 76
+</title>
+</rect><rect x="353.58333333333337" y="72.1" width="21.166666666666668" height="130.9" fill="#438bd3">
+<title>
+New camera · Model A: 70
+</title>
+</rect><rect x="446.25" y="81.45" width="21.166666666666668" height="121.55" fill="#438bd3">
+<title>
+Rotation · Model A: 65
+</title>
+</rect><rect x="538.9166666666666" y="88.93" width="21.166666666666668" height="114.07" fill="#438bd3">
+<title>
+Print–scan · Model A: 61
+</title>
+</rect><rect x="98.75" y="17.870000000000005" width="21.166666666666668" height="185.13" fill="#c87024">
+<title>
+Training · Model B: 99
+</title>
+</rect><rect x="191.41666666666666" y="19.74000000000001" width="21.166666666666668" height="183.26" fill="#c87024">
+<title>
+New images · Model B: 98
+</title>
+</rect><rect x="284.08333333333337" y="29.090000000000003" width="21.166666666666668" height="173.91" fill="#c87024">
+<title>
+New printer · Model B: 93
+</title>
+</rect><rect x="376.75000000000006" y="34.69999999999999" width="21.166666666666668" height="168.3" fill="#c87024">
+<title>
+New camera · Model B: 90
+</title>
+</rect><rect x="469.4166666666667" y="38.44" width="21.166666666666668" height="164.56" fill="#c87024">
+<title>
+Rotation · Model B: 88
+</title>
+</rect><rect x="562.0833333333333" y="40.31" width="21.166666666666668" height="162.69" fill="#c87024">
+<title>
+Print–scan · Model B: 87
+</title>
+</rect><rect x="121.91666666666666" y="17.870000000000005" width="21.166666666666668" height="185.13" fill="#279876">
+<title>
+Training · Model C: 99
+</title>
+</rect><rect x="214.58333333333334" y="17.870000000000005" width="21.166666666666668" height="185.13" fill="#279876">
+<title>
+New images · Model C: 99
+</title>
+</rect><rect x="307.25" y="21.610000000000014" width="21.166666666666668" height="181.39" fill="#279876">
+<title>
+New printer · Model C: 97
+</title>
+</rect><rect x="399.9166666666667" y="23.480000000000018" width="21.166666666666668" height="179.51999999999998" fill="#279876">
+<title>
+New camera · Model C: 96
+</title>
+</rect><rect x="492.5833333333333" y="25.349999999999994" width="21.166666666666668" height="177.65" fill="#279876">
+<title>
+Rotation · Model C: 95
+</title>
+</rect><rect x="585.25" y="27.22" width="21.166666666666668" height="175.78" fill="#279876">
+<title>
+Print–scan · Model C: 94
+</title>
+</rect><text x="110.33333333333333" y="222" text-anchor="middle">Training</text><text x="203" y="222" text-anchor="middle">New
+images</text><text x="295.6666666666667" y="222" text-anchor="middle">New
+printer</text><text x="388.33333333333337" y="222" text-anchor="middle">New
+camera</text><text x="481" y="222" text-anchor="middle">Rotation</text><text x="573.6666666666666" y="222" text-anchor="middle">Print–scan</text><text x="342" y="247" text-anchor="middle">Condition</text><text transform="translate(15 110) rotate(-90)" text-anchor="middle">Bit
+accuracy (%)</text>
+</svg>
+<p class="gen-legend">
+<span style="border-color:#438bd3">Model A</span><span
+style="border-color:#c87024">Model B</span><span
+style="border-color:#279876">Model C</span>
+</p>
+</div>
+<p>Model C has the highest bit accuracy on every held-out physical
+condition in this hypothetical example. Report bit error rate (one minus
+bit accuracy), exact payload recovery, and image fidelity separately.
+Evaluate combined distortions and keep physical devices and source
+images disjoint across splits.</p>
+</section>
+</section>
+<section id="generalization-in-max-studio" class="level2">
+<h2>18. Generalization in MAX Studio</h2>
+<p>Consider a hypothetical MAX Studio assistant that answers questions
+about production specifications. Tune candidate prompts and retrieval
+settings on known suppliers, using document-level splits so versions and
+excerpts stay together. Hold out a supplier whose specifications use
+unfamiliar tables, units, and terminology. At evaluation time, give the
+retrieval system legitimate access to those specifications while keeping
+the held-out questions and answers out of tuning.</p>
+<div class="gen-table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Evaluation slice</th>
+<th>What it measures</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Known suppliers, held-out documents</td>
+<td>In-distribution performance</td>
+<td>Extract a tolerance from a new revision</td>
+</tr>
+<tr>
+<td>Unseen supplier</td>
+<td>Transfer to a new document style</td>
+<td>Find the same tolerance under another field name</td>
+</tr>
+<tr>
+<td>Unanswerable questions</td>
+<td>Calibration and abstention</td>
+<td>Say when the source omits a required value</td>
+</tr>
+</tbody>
+</table></div>
+<figure>
+<div class="gen-flow">
+<div>
+<strong>Development</strong>
+<ol>
+<li>
+Known supplier documents
+</li>
+<li>
+Train and tune candidates
+</li>
+<li>
+Lock settings
+</li>
+</ol>
+</div>
+<div>
+<strong>Held-out evaluation</strong>
+<ol>
+<li>
+Unseen supplier documents
+</li>
+<li>
+Independent questions
+</li>
+<li>
+Score correctness and source support
+</li>
+</ol>
+</div>
+</div>
+<figcaption>
+Figure 12. Supplier-level evaluation for a hypothetical MAX Studio
+assistant.
+</figcaption>
+</figure>
+<p>Compare prompt-only and retrieval-assisted variants with the same
+questions and generator. Measure retrieval recall, answer correctness,
+and whether the cited text supports the answer. Report each slice
+separately. A difference between slices can indicate a shift, but the
+result may also reflect different question difficulty.</p>
+</section>
+<section id="how-to-improve-generalization" class="level2">
+<h2>19. How to improve generalization</h2>
+<ul>
+<li>Collect representative observations from deployment groups,
+including edge cases.</li>
+<li>Use augmentation only when its transformations preserve the
+target.</li>
+<li>Match model capacity to the task, then tune regularization and
+stopping on validation data.</li>
+<li>Fit preprocessing and feature selection inside the training split or
+cross-validation pipeline.</li>
+<li>Choose group-aware or temporal validation when observations are
+dependent.</li>
+<li>Evaluate calibration, subgroup performance, and uncertainty
+alongside the aggregate score.</li>
+</ul>
+</section>
+<section id="practical-evaluation-workflow" class="level2">
+<h2>20. Practical evaluation workflow</h2>
+<figure>
+<div class="gen-flow">
+<div>
+<strong>Before deployment</strong>
+<ol>
+<li>
+Define target and metric
+</li>
+<li>
+Reserve holdout
+</li>
+<li>
+Fit on train
+</li>
+<li>
+Select on validation
+</li>
+<li>
+Evaluate fixed model on holdout
+</li>
+</ol>
+</div>
+<div>
+<strong>After deployment</strong>
+<ol>
+<li>
+Monitor performance and shift
+</li>
+<li>
+Revalidate updates on fresh data
+</li>
+</ol>
+</div>
+</div>
+<figcaption>
+Figure 13. A workflow for estimating and monitoring generalization.
+</figcaption>
+</figure>
+<p>Define the population, metric, and decision threshold first. Reserve
+the test set before fitting. Select the model and all thresholds with
+validation data, lock the procedure, then evaluate once on the final
+holdout. Monitor shifts after deployment and use a fresh holdout for
+later model revisions.</p>
 </section>
 <section id="python-example" class="level2">
-<h2>5. <span data-pt="Exemplo em Python" data-fa="مثال پایتون">Python example</span></h2>
-<p class="draft" data-pt="Conteúdo em breve." data-fa="محتوای این بخش به‌زودی اضافه می‌شود.">Content forthcoming.</p>
+<h2>21. Python example</h2>
+<p>This example uses the scikit-learn breast cancer dataset as a
+classification benchmark. It creates stratified training, validation,
+and test splits. Validation accuracy selects the depth. The selected
+tree is refit on the combined training and validation rows and scored
+once on the untouched test set. The final accuracy gap compares scores
+from that same refit model.</p>
+<pre class="python"><code>from sklearn.datasets import load_breast_cancer
+from sklearn.metrics import accuracy_score
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+X_dev, X_test, y_dev, y_test = train_test_split(
+    X, y, test_size=0.20, stratify=y, random_state=42
+)
+X_train, X_val, y_train, y_val = train_test_split(
+    X_dev, y_dev, test_size=0.25, stratify=y_dev, random_state=42
+)
+
+depths = [1, 2, 3, 5, 10, None]  # Candidate order breaks ties in favor of simplicity.
+validation_scores = {}
+for depth in depths:
+    tree = DecisionTreeClassifier(max_depth=depth, random_state=42)
+    tree.fit(X_train, y_train)
+    training_score = accuracy_score(y_train, tree.predict(X_train))
+    validation_score = accuracy_score(y_val, tree.predict(X_val))
+    validation_scores[depth] = validation_score
+    print(f&quot;{depth!s:&gt;4}  train={training_score:.3f}  validation={validation_score:.3f}&quot;)
+
+best_depth = max(depths, key=validation_scores.__getitem__)
+model = DecisionTreeClassifier(max_depth=best_depth, random_state=42)
+model.fit(X_dev, y_dev)
+development_score = accuracy_score(y_dev, model.predict(X_dev))
+test_score = accuracy_score(y_test, model.predict(X_test))
+
+print(f&quot;Selected depth: {best_depth}&quot;)
+print(f&quot;Split sizes: {len(y_train)}, {len(y_val)}, {len(y_test)}&quot;)
+print(f&quot;Final test accuracy: {test_score:.3f}&quot;)
+print(f&quot;Final accuracy gap: {100 * (development_score - test_score):+.2f} pp&quot;)</code></pre>
+<p>If you add scaling, imputation, or feature selection, put it inside a
+scikit-learn pipeline. For grouped observations or time series, replace
+the random split with a protocol that reflects deployment.</p>
 </section>
 <section id="common-pitfalls" class="level2">
-<h2>6. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
-<p class="draft" data-pt="Conteúdo em breve." data-fa="محتوای این بخش به‌زودی اضافه می‌شود.">Content forthcoming.</p>
+<h2>22. Common pitfalls</h2>
+<div class="gen-table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Pitfall</th>
+<th>Better practice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Choosing the best model on the test set</td>
+<td>Select using validation and preserve a final holdout</td>
+</tr>
+<tr>
+<td>Treating a small gap as proof of quality</td>
+<td>Check absolute scores against a baseline</td>
+</tr>
+<tr>
+<td>Randomly splitting repeated identities or near-duplicates</td>
+<td>Split by identity or source before augmentation</td>
+</tr>
+<tr>
+<td>Equating validation performance with real-world robustness</td>
+<td>Test on external domains, devices, or later periods</td>
+</tr>
+<tr>
+<td>Reporting a single estimate from a small sample</td>
+<td>Quantify uncertainty and report subgroup sizes</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="interview-questions" class="level2">
+<h2>23. Interview questions</h2>
+<ol type="1">
+<li><strong>What is generalization?</strong> Performance on unseen
+observations from a specified target population.</li>
+<li><strong>How do training, validation, and test sets differ?</strong>
+They fit parameters, select settings, and estimate final performance,
+respectively.</li>
+<li><strong>Can a model have a small gap and still perform
+poorly?</strong> Yes. A weak model can have similar errors across
+splits.</li>
+<li><strong>How does early stopping help?</strong> It selects a
+checkpoint using validation loss before continued fitting starts to harm
+validation performance.</li>
+<li><strong>How would you detect leakage?</strong> Audit data
+provenance, features, duplicates, group overlap, and which partitions
+fitted each transformation.</li>
+<li><strong>When should you use group or temporal
+cross-validation?</strong> Use group splits for correlated entities and
+forward-in-time splits to simulate future forecasting.</li>
+<li><strong>What does double descent describe?</strong> In some
+settings, test error peaks near interpolation and declines again at
+higher capacity.</li>
+<li><strong>Does a standard Hoeffding bound apply directly to a model
+evaluated on its training data?</strong> A fixed-predictor bound assumes
+independence from the sample. Training-dependent selection needs a bound
+that accounts for selection or a fresh evaluation set.</li>
+<li><strong>How would you test print-and-camera watermark
+generalization?</strong> Hold out images and equipment, test individual
+and combined distortions, then measure bit errors and complete payload
+recovery.</li>
+<li><strong>How would you test a document assistant on a new
+supplier?</strong> Hold that supplier out of tuning, use independent
+question sets, and check answer correctness and source support.</li>
+</ol>
+</section>
+<section id="academic-references" class="level2">
+<h2>24. Academic references</h2>
+<ul>
+<li>Shalev-Shwartz and Ben-David (2014). <a
+href="https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/">Understanding
+Machine Learning: From Theory to Algorithms</a>.</li>
+<li>Hastie, Tibshirani, and Friedman (2009). <a
+href="https://hastie.su.domains/ElemStatLearn/">The Elements of
+Statistical Learning</a>.</li>
+<li>Goodfellow, Bengio, and Courville (2016). <a
+href="https://www.deeplearningbook.org/contents/ml.html">Deep Learning,
+chapter 5</a> and <a
+href="https://www.deeplearningbook.org/contents/regularization.html">chapter
+7</a>.</li>
+<li>Zhang et al. (2017). <a
+href="https://arxiv.org/abs/1611.03530">Understanding deep learning
+requires rethinking generalization</a>.</li>
+<li>Belkin et al. (2019). <a
+href="https://arxiv.org/abs/1812.11118">Reconciling modern machine
+learning practice and the bias–variance trade-off</a>.</li>
+<li>Tancik, Mildenhall, and Ng (2020). <a
+href="https://www.matthewtancik.com/stegastamp">StegaStamp: Invisible
+Hyperlinks in Physical Photographs</a>.</li>
+</ul>
+</section>
+<section id="online-resources-and-youtube-lessons" class="level2">
+<h2>25. Online resources and YouTube lessons</h2>
+<ul>
+<li><a
+href="https://developers.google.com/machine-learning/crash-course/exercises">Google
+Machine Learning Crash Course exercises on generalization and
+overfitting</a>.</li>
+<li>scikit-learn guides to <a
+href="https://scikit-learn.org/stable/modules/cross_validation.html">cross-validation</a>,
+<a
+href="https://scikit-learn.org/stable/modules/learning_curve.html">learning
+curves</a>, and <a
+href="https://scikit-learn.org/stable/common_pitfalls.html">common
+pitfalls</a>.</li>
+<li>StatQuest on YouTube. <a
+href="https://www.youtube.com/watch?v=EuBBz3bI-aA">Bias and Variance</a>
+and <a href="https://www.youtube.com/watch?v=fSytzGwwBVw">Cross
+Validation</a>.</li>
+</ul>
 </section>
 <section id="summary" class="level2">
-<h2>7. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
-<p class="draft" data-pt="Conteúdo em breve." data-fa="محتوای این بخش به‌زودی اضافه می‌شود.">Content forthcoming.</p>
+<h2>26. Summary</h2>
+<p>Generalization is performance on unseen data from a specified
+population. Use loss and accuracy gaps alongside absolute performance.
+Fit on training data, select using validation, and reserve independent
+test data for the final estimate. Match splits to deployment conditions
+and evaluate shifts explicitly when performance must transfer across
+devices, suppliers, or time.</p>
 </section>
-  </article>
+</article>
   <nav class="chapter-nav" aria-label="Lesson navigation">
     <a href="14-regularization.html" rel="prev" data-pt="← Regularização" data-fa="→ منظم‌سازی">← Regularization</a>
     <a href="16-curse-of-dimensionality.html" rel="next" data-pt="Maldição da dimensionalidade →" data-fa="نفرین ابعاد ←">Curse of dimensionality →</a>
   </nav></main>
+<script>
+(() => {
+"use strict";
+function plot({title,x,y,xs,series,min=0,max=100,bars=false,cursor,guides=[]}) {
+  const width=640,height=265,left=64,right=620,top=16,bottom=203;
+  const px=i=>left+(right-left)*(bars?(i+.5)/xs.length:i/(xs.length-1));
+  const py=v=>bottom-(v-min)/(max-min)*(bottom-top);
+  const label=(x,y,s,anchor="middle")=>`<text x="${x}" y="${y}" text-anchor="${anchor}">${s}</text>`;
+  const colors=["#438bd3","#c87024","#279876","#9c69c2"];
+  const ticks=Array.from({length:5},(_,i)=>min+(max-min)*i/4);
+  const grid=ticks.map(v=>`<path class="gen-grid" d="M${left} ${py(v)}H${right}"/>${label(left-8,py(v)+4,Number(v.toPrecision(3)),"end")}`).join("");
+  const names=xs.map((s,i)=>s ? label(px(i),222,s) : "").join("");
+  const traces=series.map(({name,values},j)=>{
+    const color=colors[j];
+    if(bars){
+      const size=Math.min(32,(right-left)/xs.length/(series.length+1));
+      return values.map((v,i)=>`<rect x="${px(i)+(j-series.length/2)*size}" y="${py(v)}" width="${size-2}" height="${bottom-py(v)}" fill="${color}"><title>${xs[i]} · ${name}: ${v}</title></rect>`).join("");
+    }
+    const points=values.map((v,i)=>`${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(" ");
+    return `<polyline points="${points}" fill="none" stroke="${color}" stroke-width="3" ${j%2?'stroke-dasharray="7 4"':""}/>`;
+  }).join("");
+  const lines=guides.map(({index,name})=>`<path class="gen-guide" d="M${px(index)} ${top+16}V${bottom}"/>${label(px(index),top+10,name)}`).join("");
+  const marker=cursor===undefined?"":`<path class="gen-guide" d="M${px(cursor)} ${top}V${bottom}"/>`+series.map(({values},i)=>`<circle cx="${px(cursor)}" cy="${py(values[cursor])}" r="5" fill="${colors[i]}"/>`).join("");
+  return `<div class="gen-plot" dir="ltr"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${title}">${grid}<path class="gen-axis" d="M${left} ${top}V${bottom}H${right}"/>${lines}${traces}${marker}${names}${label((left+right)/2,247,x)}<text transform="translate(15 110) rotate(-90)" text-anchor="middle">${y}</text></svg><p class="gen-legend">${series.map(({name},i)=>`<span style="border-color:${colors[i]}">${name}</span>`).join("")}</p></div>`;
+}
+
+const training = Array.from({length:101}, (_, epoch) => 0.88 * Math.exp(-epoch / 20) + 0.08);
+const validation = training.map((loss, epoch) => loss + 0.04 + Math.max(0, epoch - 28) ** 2 / 11000);
+const bestEpoch = validation.indexOf(Math.min(...validation));
+const epsilon = (samples, confidence) => Math.sqrt(Math.log(2 / (1 - confidence)) / (2 * samples));
+const density = (value, mean) => Math.exp(-((value - mean) ** 2) / 2) / Math.sqrt(2 * Math.PI);
+const values = (size, callback) => Array.from({length:size}, (_, index) => callback(index));
+const percent = value => (100 * value).toFixed(2) + "%";
+
+const widgets = {
+  gap: ([train, test]) => {
+    const gap = train - test;
+    const meaning = gap < 0 ? "Test accuracy exceeds training accuracy on these samples." :
+      gap === 0 ? "The accuracies match. Compare their level with an appropriate baseline." :
+      "Training accuracy exceeds test accuracy. Compare both scores and consider sampling uncertainty.";
+    return {result: "Accuracy gap " + gap + " pp · Test error " + (100 - test) + "%. " + meaning};
+  },
+  training: ([epoch]) => ({
+    result: "Epoch " + epoch + " of 100 · Training loss " + training[epoch].toFixed(3) +
+      " · Validation loss " + validation[epoch].toFixed(3) + " · Loss gap " +
+      (validation[epoch] - training[epoch]).toFixed(3) + " · Best validation epoch " + bestEpoch,
+    chart: plot({
+      title:"Simulated loss curves. The dashed marker identifies the selected epoch.",
+      x:"Epoch", y:"Loss", max:1, xs:values(101, i => i % 25 === 0 ? String(i) : ""),
+      series:[{name:"Training loss",values:training},{name:"Validation loss",values:validation}],
+      cursor:epoch, guides:[{index:bestEpoch,name:"Best validation epoch"}]
+    })
+  }),
+  bound: ([samples, confidence]) => ({
+    result: samples.toLocaleString("en") + " independent samples · " + Math.round(100 * confidence) +
+      "% confidence · Maximum deviation bound ±" + percent(epsilon(samples, confidence)),
+    chart: plot({
+      title:"The Hoeffding deviation bound decreases as the sample size increases.",
+      x:"Independent samples (log scale)", y:"Deviation bound (%)", max:18,
+      xs:values(61, i => ({0:"100",20:"1,000",40:"10,000",60:"100,000"})[i] || ""),
+      series:[{name:"Deviation bound",values:values(61,i=>100 * epsilon(10 ** (2+i/20),confidence))}],
+      cursor:Math.round((Math.log10(samples)-2)*20)
+    })
+  }),
+  shift: ([shift]) => ({
+    result:"Test mean shift " + shift.toFixed(1) + " σ · Both distributions have standard deviation 1.",
+    chart:plot({
+      title:"Two normal densities with equal variance. Test mean " + shift.toFixed(1) + " and training mean zero.",
+      x:"Feature value (standard deviations)",y:"Probability density",max:.4,
+      xs:values(121,i=>i%20===0?String(i/10-4):""),
+      series:[{name:"Training distribution",values:values(121,i=>density(i/10-4,0))},
+              {name:"Test distribution",values:values(121,i=>density(i/10-4,shift))}]
+    })
+  })
+};
+
+function bindWidgets(doc) {
+  for (const panel of doc.querySelectorAll("[data-widget]")) {
+    const controls = [...panel.querySelectorAll("input, select")];
+    const result = panel.querySelector("output");
+    const chart = panel.querySelector(".gen-live");
+    const render = () => {
+      const current = widgets[panel.dataset.widget](controls.map(control => Number(control.value)));
+      result.textContent = current.result;
+      if (chart) chart.innerHTML = current.chart;
+    };
+    for (const control of controls) {
+      control.addEventListener(control.tagName === "SELECT" ? "change" : "input", render);
+      control.disabled = false;
+    }
+  }
+}
+
+bindWidgets(document);
+})();</script>
 </body>
 </html>

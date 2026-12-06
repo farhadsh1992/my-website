@@ -1,0 +1,69 @@
+# Keeps T-801's search index (farhad_digital_twin/rag/site_index.db) in sync with the website.
+# After every push that changes the site's content (public/) or the indexer, this rebuilds the
+# SQLite index (FTS5 + sqlite-vec embeddings) and commits it if anything changed. The commit then
+# makes Render redeploy the backend, so the chat, the AI Twin page and the MCP server see new posts.
+# Unchanged content is detected by a fingerprint stored in the index, so most runs end in seconds.
+name: Rebuild T-801 search index
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "public/**"
+      - "farhad_digital_twin/rag/ingest.py"
+      - "farhad_digital_twin/rag/config.py"
+      - "farhad_digital_twin/rag/embed.py"
+      - ".github/workflows/rebuild-index.yml"
+  workflow_dispatch:        # "Run workflow" button on GitHub's Actions tab
+
+permissions:
+  contents: write           # to push the rebuilt index
+
+concurrency:
+  group: rebuild-index
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4     # ingest.py reads the project cards in my-projects.js with Node
+        with:
+          node-version: "20"
+
+      - name: Cache the embedding model
+        uses: actions/cache@v4
+        with:
+          path: farhad_digital_twin/rag/.model_cache
+          key: embed-model-paraphrase-multilingual-MiniLM-L12-v2-v1
+
+      - name: Install indexer dependencies
+        run: pip install fastembed sqlite-vec numpy
+
+      - name: Rebuild the index if the content changed
+        working-directory: farhad_digital_twin
+        run: python -m rag.ingest
+
+      - name: Commit the new index
+        run: |
+          if git diff --quiet -- farhad_digital_twin/rag/site_index.db; then
+            echo "Index unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add farhad_digital_twin/rag/site_index.db
+          git commit -m "Rebuild T-801 search index for ${GITHUB_SHA::7}"
+          # Another push may have landed meanwhile: rebase onto it (the index is the only file changed).
+          for attempt in 1 2 3; do
+            git pull --rebase --strategy-option=theirs origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

@@ -12,7 +12,8 @@ Personal website for Farhad Shadmand (farhadshad.com). Plain static HTML/CSS/JS,
   - `ai-twin.js` — T-801 chat on the RAG system: calls `/ask` on the Render backend (`https://my-website-1pap.onrender.com`, or `127.0.0.1:8799` locally) with `llm: true` and the chosen model (Qwen3 1.7B / BitNet 2B); the page also explains the RAG pipeline above the chat.
   - `sitemap.xml`, `robots.txt` — update the sitemap when adding a page.
 - `farhad_digital_twin/` — Python backend for the AI Twin (`api.py`, `app.py`, `tools.py`, `profile.md`). Secrets live in its `.env` (gitignored, never commit).
-  - `farhad_digital_twin/rag/` — T801 site search (hybrid FTS5/BM25 + sqlite-vec embeddings, RRF) behind `POST /search` and `POST /ask`; the index `rag/site_index.db` is committed. **Rebuild it after changing the CV, projects or blog**: `cd farhad_digital_twin && .venv/bin/python -m rag.ingest`. With `USE_LLM=true` + `LLM_URL`, `/ask` also gets a written answer from `farhad_digital_twin/llm_space/` (Qwen3 1.7B or BitNet 2B, llama.cpp, on a free Hugging Face CPU Space; falls back to passages if it fails). Details in `farhad_digital_twin/README.md` §6.
+  - `farhad_digital_twin/rag/` — T801 site search (hybrid FTS5/BM25 + sqlite-vec embeddings, RRF) behind `POST /search` and `POST /ask`; the index `rag/site_index.db` is committed. **It is rebuilt automatically**: `.github/workflows/rebuild-index.yml` runs `python -m rag.ingest` on GitHub after every push that touches `public/` and commits the index if the content changed (a fingerprint in the index skips unchanged content). Because that bot commit lands on `main`, **run `git pull --rebase` before pushing**. Locally: `cd farhad_digital_twin && .venv/bin/python -m rag.ingest` (`--check` tells whether it is stale). With `USE_LLM=true` + `LLM_URL`, `/ask` also gets a written answer from `farhad_digital_twin/llm_space/` (Qwen3 1.7B or BitNet 2B, llama.cpp, on a free Hugging Face CPU Space; falls back to passages if it fails). Details in `farhad_digital_twin/README.md` §6.
+  - `farhad_digital_twin/rag/mcp_server.py` — MCP server (`POST /mcp` on the Render backend, Streamable HTTP, stateless JSON, no SDK): tools `search_blog`, `search_site`, `list_blog_posts`, read-only. Advertised in a box on `blog.html`. Used by the Farhad Listener (live_transcriber) app to answer questions from the blog first.
 - `public/t801.js`, `public/t801.css` — T801 chat widget (bottom-right button), loaded on every page with root paths (`/t801.css`, `/t801.js`); add both tags to the `<head>` of any new page. top_k comes from the slider on the AI Twin page (`localStorage['t801-top-k']`, default 1).
 - `scripts/build_resume.py`, `scripts/build_resume_docx.py` — generate the résumé PDF/DOCX from `resume_source/`.
 - `public/cv2.html` and `public/style-cv2.css` are a local-only test page (gitignored).
@@ -21,6 +22,8 @@ Personal website for Farhad Shadmand (farhadshad.com). Plain static HTML/CSS/JS,
 ## Blog
 
 Full instructions: `public/blog/README.txt`.
+
+**New blog pages and lesson collections must follow `docs/blog-page-style.md`** (local file, not committed). It is the house standard taken from Classical Machine Learning Algorithms, and covers templates, theme/language system, content arc, demos, the publish steps and a checklist. Read it before creating or publishing any blog page.
 
 - Posts are `public/blog/post-N.txt`, numbered upward; `blog.js` fetches `post-1.txt`, `post-2.txt`, … until one is missing and shows them newest first.
 - Format: line 1 title, line 2 date, optional line 3 `Link: <url>`, blank line, then paragraphs separated by blank lines.
@@ -34,7 +37,8 @@ Full instructions: `public/blog/README.txt`.
 Full notes in **`claude-ai.md`** (read it before touching `ai-twin.*`, `t801.*` or `farhad_digital_twin/rag|llm_space`).
 In short: T-801 answers from the site's own content (hybrid RAG: FTS5/BM25 + sqlite-vec embeddings, RRF) and a
 small open LLM (Qwen3 1.7B or BitNet 2B) on a free Hugging Face CPU Space writes the answer. Rebuild the index
-after changing the CV, projects or blog: `cd farhad_digital_twin && .venv/bin/python -m rag.ingest`.
+after changing the CV, projects or blog — done automatically on GitHub after each push (see above); locally:
+`cd farhad_digital_twin && .venv/bin/python -m rag.ingest`.
 
 ## Local preview
 

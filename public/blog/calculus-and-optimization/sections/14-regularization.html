@@ -11,51 +11,1715 @@
   <script src="../ui.js"></script>
 <link rel="stylesheet" href="/t801.css">
 <script src="/t801.js" defer></script>
+<style>
+.reg-lesson article { min-width: 0; overflow-wrap: anywhere; }
+.reg-lesson table { border-collapse: collapse; width: 100%; }
+.reg-lesson th, .reg-lesson td { text-align: start; padding: .5rem; border: 1px solid var(--line); vertical-align: top; }
+.reg-lesson th { background: var(--bg); }
+.reg-lesson .reg-table, .reg-lesson .math.display { overflow-x: auto; }
+.reg-lesson .math.display { display: block; direction: ltr; }
+.reg-lesson figure { margin: 1rem 0; }
+.reg-lesson svg { display: block; width: 100%; height: auto; }
+.reg-lesson .reg-panel { padding: clamp(.65rem, 3vw, 1.25rem); background: var(--bg); border: 1px solid var(--line); border-radius: .65rem; }
+.reg-lesson .reg-controls, .reg-lesson .reg-images { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .75rem; }
+.reg-lesson .reg-controls label { display: grid; gap: .25rem; align-content: start; }
+.reg-lesson input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; }
+.reg-lesson select, .reg-lesson button { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: .35rem; padding: .3rem .6rem; }
+.reg-lesson .reg-key { display: inline-block; border-inline-start: .45rem solid; padding-inline-start: .35rem; margin-inline-end: .6rem; }
+.reg-lesson .reg-chart, .reg-lesson .reg-result { margin-block: .7rem; }
+.reg-lesson .reg-chart:empty { display: none; }
+.reg-lesson figcaption { margin-top: .5rem; }
+.reg-lesson .reg-flow { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; padding: 0; list-style: none; }
+.reg-lesson .reg-flow li { border: 1px solid var(--line); background: var(--surface); border-radius: .35rem; padding: .35rem .65rem; }
+.reg-lesson .reg-flow li + li::before { content: '→ '; color: var(--accent); }
+</style>
 </head>
 <body>
   <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#generalization" data-pt="Generalização e fiabilidade" data-fa="تعمیم‌پذیری و قابلیت اطمینان">Generalization and reliability</a></p><h1 data-pt="Regularização" data-fa="منظم‌سازی">Regularization</h1></div></header>
-  <main class="wrap lesson">
-  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#definition" data-pt="Definição" data-fa="تعریف">Definition</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#python-example" data-pt="Exemplo em Python" data-fa="مثال پایتون">Python example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
-  <article>
-    <!-- Replace the draft paragraphs with your lesson. Keep each part as
-         <section id="…" class="level2"><h2>N. Title</h2> … </section>;
-         subsections as <section id="…" class="level3"><h3>…</h3> … </section>
-         so the side menu lists and highlights them. When the lesson is written,
-         remove every class="draft" paragraph; then enable its link in ../index.html. -->
-<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="L1, L2, dropout, paragem antecipada" data-fa="L1، L2، دراپ‌اوت، توقف زودهنگام">L1, L2, dropout, early stopping</span></p>
-
-<section id="definition" class="level2">
-<h2>1. <span data-pt="Definição" data-fa="تعریف">Definition</span></h2>
-<p class="draft" data-pt="Conteúdo em breve." data-fa="محتوای این بخش به‌زودی اضافه می‌شود.">Content forthcoming.</p>
+  <main class="wrap lesson reg-lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+<li><a href="#what-is-regularization">What is regularization?</a></li>
+<li><a href="#why-do-we-need-regularization">Why do we need regularization?</a></li>
+<li><a href="#mathematical-formulation">Mathematical formulation</a></li>
+<li><a href="#main-types-of-regularization">Main types of regularization</a></li>
+<li><a href="#l1-regularization-lasso">L1 regularization (Lasso)</a></li>
+<li><a href="#l2-regularization-ridge">L2 regularization (Ridge)</a></li>
+<li><a href="#geometrical-interpretation-of-l1-and-l2">Geometrical interpretation of L1 and L2</a></li>
+<li><a href="#interactive-comparison-of-l1-and-l2">Interactive comparison of L1 and L2</a></li>
+<li><a href="#elastic-net-regularization">Elastic Net regularization</a></li>
+<li><a href="#comparison-of-l1-l2-and-elastic-net">Comparison of L1, L2 and Elastic Net</a></li>
+<li><a href="#regularization-and-the-biasvariance-trade-off">Regularization and the bias–variance trade-off</a></li>
+<li><a href="#dropout-regularization">Dropout regularization</a></li>
+<li><a href="#early-stopping">Early stopping</a></li>
+<li><a href="#data-augmentation">Data augmentation</a></li>
+<li><a href="#label-smoothing">Label smoothing</a></li>
+<li><a href="#weight-decay-and-adamw">Weight decay and AdamW</a></li>
+<li><a href="#noise-injection">Noise injection</a></li>
+<li><a href="#mixup-and-cutmix">Mixup and CutMix</a></li>
+<li><a href="#spectral-regularization">Spectral regularization</a></li>
+<li><a href="#stochastic-depth">Stochastic depth</a></li>
+<li><a href="#pruning-and-architectural-constraints">Pruning and architectural constraints</a></li>
+<li><a href="#bayesian-interpretation">Bayesian interpretation</a></li>
+<li><a href="#regularization-in-transformers">Regularization in Transformers</a></li>
+<li><a href="#regularization-in-large-language-models">Regularization in large language models</a></li>
+<li><a href="#digital-watermarking">Digital watermarking</a></li>
+<li><a href="#choosing-a-technique">Choosing a technique</a></li>
+<li><a href="#choosing-regularization-strength">Choosing regularization strength</a></li>
+<li><a href="#end-to-end-scikit-learn-example">End-to-end scikit-learn example</a></li>
+<li><a href="#common-pitfalls">Common pitfalls</a></li>
+<li><a href="#academic-references-and-documentation">Academic references and documentation</a></li>
+<li><a href="#youtube-lessons">YouTube lessons</a></li>
+<li><a href="#summary">Summary</a></li>
+</ol></nav>
+<noscript><p>Enable JavaScript to adjust the interactive examples.</p></noscript>
+<article>
+<section id="what-is-regularization" class="level2">
+<h2>1. What is regularization?</h2>
+<p><strong>Regularization</strong> is a collection of techniques used in
+machine learning and deep learning to reduce overfitting, control model
+complexity, and improve generalization to unseen data.</p>
+<p>Without regularization, a model may learn not only the underlying
+patterns in the training dataset but also its noise, outliers, and
+accidental correlations.</p>
+<p>Regularization encourages the model to learn more meaningful, stable,
+and generalizable representations.</p>
+<p>The main objectives are to:</p>
+<ul>
+<li>Reduce overfitting.</li>
+<li>Improve generalization.</li>
+<li>Control model complexity.</li>
+<li>Reduce sensitivity to noise.</li>
+<li>Prevent excessively large model parameters.</li>
+<li>Improve numerical stability in certain models.</li>
+<li>Encourage the learning of meaningful features.</li>
+</ul>
 </section>
-<section id="intuition" class="level2">
-<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
-<p class="draft" data-pt="Conteúdo em breve." data-fa="محتوای این بخش به‌زودی اضافه می‌شود.">Content forthcoming.</p>
+<section id="why-do-we-need-regularization" class="level2">
+<h2>2. Why do we need regularization?</h2>
+<p>Consider three machine learning models trained on the same
+dataset.</p>
+<figure class="reg-panel">
+<svg viewBox="0 0 640 195" role="img" aria-label="Three fits to the same observations">
+<polyline points="15.00,25.00 15.00,155.00 200.00,155.00" fill="none" stroke="currentColor" stroke-width="2.5"/><polyline points="15.00,130.00 17.57,127.13 20.14,124.27 22.71,121.42 25.29,118.59 27.86,115.78 30.43,112.99 33.00,110.23 35.57,107.51 38.14,104.83 40.71,102.19 43.29,99.61 45.86,97.08 48.43,94.61 51.00,92.20 53.57,89.86 56.14,87.60 58.71,85.41 61.29,83.30 63.86,81.27 66.43,79.33 69.00,77.48 71.57,75.73 74.14,74.07 76.71,72.51 79.29,71.05 81.86,69.70 84.43,68.45 87.00,67.31 89.57,66.29 92.14,65.37 94.71,64.57 97.29,63.88 99.86,63.30 102.43,62.84 105.00,62.50 107.57,62.27 110.14,62.16 112.71,62.16 115.29,62.28 117.86,62.51 120.43,62.86 123.00,63.31 125.57,63.88 128.14,64.56 130.71,65.34 133.29,66.22 135.86,67.21 138.43,68.30 141.00,69.48 143.57,70.76 146.14,72.13 148.71,73.58 151.29,75.12 153.86,76.74 156.43,78.44 159.00,80.20 161.57,82.04 164.14,83.94 166.71,85.90 169.29,87.91 171.86,89.97 174.43,92.08 177.00,94.23 179.57,96.42 182.14,98.63 184.71,100.88 187.29,103.14 189.86,105.42 192.43,107.71 195.00,110.00" fill="none" stroke="#33a878" stroke-width="2.5"/><polyline points="15.00,105.00 16.12,104.84 17.25,104.67 18.38,104.51 19.50,104.34 20.62,104.18 21.75,104.02 22.88,103.85 24.00,103.69 25.12,103.52 26.25,103.36 27.38,103.20 28.50,103.03 29.62,102.87 30.75,102.70 31.88,102.54 33.00,102.38 34.12,102.21 35.25,102.05 36.38,101.88 37.50,101.72 38.62,101.55 39.75,101.39 40.88,101.23 42.00,101.06 43.12,100.90 44.25,100.73 45.38,100.57 46.50,100.41 47.62,100.24 48.75,100.08 49.88,99.91 51.00,99.75 52.12,99.59 53.25,99.42 54.38,99.26 55.50,99.09 56.62,98.93 57.75,98.77 58.88,98.60 60.00,98.44 61.12,98.27 62.25,98.11 63.38,97.95 64.50,97.78 65.62,97.62 66.75,97.45 67.88,97.29 69.00,97.12 70.12,96.96 71.25,96.80 72.38,96.63 73.50,96.47 74.62,96.30 75.75,96.14 76.88,95.98 78.00,95.81 79.12,95.65 80.25,95.48 81.38,95.32 82.50,95.16 83.62,94.99 84.75,94.83 85.88,94.66 87.00,94.50 88.12,94.34 89.25,94.17 90.38,94.01 91.50,93.84 92.62,93.68 93.75,93.52 94.88,93.35 96.00,93.19 97.12,93.02 98.25,92.86 99.38,92.70 100.50,92.53 101.62,92.37 102.75,92.20 103.88,92.04 105.00,91.88 106.12,91.71 107.25,91.55 108.38,91.38 109.50,91.22 110.62,91.05 111.75,90.89 112.87,90.73 114.00,90.56 115.12,90.40 116.25,90.23 117.38,90.07 118.50,89.91 119.63,89.74 120.75,89.58 121.88,89.41 123.00,89.25 124.12,89.09 125.25,88.92 126.38,88.76 127.50,88.59 128.62,88.43 129.75,88.27 130.88,88.10 132.00,87.94 133.12,87.77 134.25,87.61 135.38,87.45 136.50,87.28 137.62,87.12 138.75,86.95 139.88,86.79 141.00,86.62 142.12,86.46 143.25,86.30 144.38,86.13 145.50,85.97 146.62,85.80 147.75,85.64 148.88,85.48 150.00,85.31 151.12,85.15 152.25,84.98 153.38,84.82 154.50,84.66 155.62,84.49 156.75,84.33 157.88,84.16 159.00,84.00 160.12,83.84 161.25,83.67 162.38,83.51 163.50,83.34 164.62,83.18 165.75,83.02 166.88,82.85 168.00,82.69 169.12,82.52 170.25,82.36 171.38,82.20 172.50,82.03 173.62,81.87 174.75,81.70 175.88,81.54 177.00,81.38 178.12,81.21 179.25,81.05 180.38,80.88 181.50,80.72 182.62,80.55 183.75,80.39 184.88,80.23 186.00,80.06 187.12,79.90 188.25,79.73 189.38,79.57 190.50,79.41 191.62,79.24 192.75,79.08 193.88,78.91 195.00,78.75" fill="none" stroke="#368dea" stroke-width="2.5"/><circle cx="22.2" cy="127.5" r="3" fill="#df8527"/><circle cx="45.6" cy="101.25" r="3" fill="#df8527"/><circle cx="70.8" cy="78.75" r="3" fill="#df8527"/><circle cx="101.39999999999999" cy="77.5" r="3" fill="#df8527"/><circle cx="133.8" cy="73.75" r="3" fill="#df8527"/><circle cx="164.4" cy="91.25" r="3" fill="#df8527"/><circle cx="187.79999999999998" cy="103.75" r="3" fill="#df8527"/><text x="105" y="184" text-anchor="middle" fill="currentColor" font-size="16">Underfitting</text><polyline points="225.00,25.00 225.00,155.00 410.00,155.00" fill="none" stroke="currentColor" stroke-width="2.5"/><polyline points="225.00,130.00 227.57,127.13 230.14,124.27 232.71,121.42 235.29,118.59 237.86,115.78 240.43,112.99 243.00,110.23 245.57,107.51 248.14,104.83 250.71,102.19 253.29,99.61 255.86,97.08 258.43,94.61 261.00,92.20 263.57,89.86 266.14,87.60 268.71,85.41 271.29,83.30 273.86,81.27 276.43,79.33 279.00,77.48 281.57,75.73 284.14,74.07 286.71,72.51 289.29,71.05 291.86,69.70 294.43,68.45 297.00,67.31 299.57,66.29 302.14,65.37 304.71,64.57 307.29,63.88 309.86,63.30 312.43,62.84 315.00,62.50 317.57,62.27 320.14,62.16 322.71,62.16 325.29,62.28 327.86,62.51 330.43,62.86 333.00,63.31 335.57,63.88 338.14,64.56 340.71,65.34 343.29,66.22 345.86,67.21 348.43,68.30 351.00,69.48 353.57,70.76 356.14,72.13 358.71,73.58 361.29,75.12 363.86,76.74 366.43,78.44 369.00,80.20 371.57,82.04 374.14,83.94 376.71,85.90 379.29,87.91 381.86,89.97 384.43,92.08 387.00,94.23 389.57,96.42 392.14,98.63 394.71,100.88 397.29,103.14 399.86,105.42 402.43,107.71 405.00,110.00" fill="none" stroke="#33a878" stroke-width="2.5"/><polyline points="225.00,130.00 226.12,128.80 227.25,127.61 228.38,126.41 229.50,125.22 230.62,124.03 231.75,122.84 232.88,121.65 234.00,120.47 235.12,119.29 236.25,118.11 237.38,116.93 238.50,115.76 239.62,114.60 240.75,113.44 241.88,112.29 243.00,111.14 244.12,110.00 245.25,108.86 246.38,107.74 247.50,106.62 248.62,105.51 249.75,104.40 250.88,103.31 252.00,102.22 253.12,101.15 254.25,100.08 255.38,99.02 256.50,97.98 257.62,96.94 258.75,95.92 259.88,94.91 261.00,93.91 262.12,92.92 263.25,91.94 264.38,90.98 265.50,90.03 266.62,89.09 267.75,88.17 268.88,87.26 270.00,86.37 271.12,85.49 272.25,84.62 273.38,83.77 274.50,82.94 275.62,82.12 276.75,81.32 277.88,80.53 279.00,79.77 280.12,79.01 281.25,78.28 282.38,77.56 283.50,76.86 284.62,76.17 285.75,75.51 286.88,74.86 288.00,74.23 289.12,73.62 290.25,73.03 291.38,72.46 292.50,71.90 293.62,71.37 294.75,70.85 295.88,70.36 297.00,69.88 298.12,69.42 299.25,68.99 300.38,68.57 301.50,68.17 302.62,67.80 303.75,67.44 304.88,67.10 306.00,66.79 307.12,66.49 308.25,66.22 309.38,65.96 310.50,65.73 311.62,65.52 312.75,65.32 313.88,65.15 315.00,65.00 316.12,64.87 317.25,64.76 318.38,64.67 319.50,64.60 320.62,64.56 321.75,64.53 322.88,64.52 324.00,64.54 325.12,64.57 326.25,64.63 327.38,64.70 328.50,64.80 329.62,64.91 330.75,65.05 331.88,65.21 333.00,65.38 334.12,65.58 335.25,65.79 336.38,66.03 337.50,66.28 338.62,66.55 339.75,66.84 340.88,67.15 342.00,67.48 343.12,67.83 344.25,68.20 345.38,68.58 346.50,68.98 347.62,69.40 348.75,69.84 349.88,70.29 351.00,70.77 352.12,71.25 353.25,71.76 354.38,72.28 355.50,72.82 356.62,73.37 357.75,73.94 358.88,74.52 360.00,75.12 361.12,75.73 362.25,76.36 363.38,77.00 364.50,77.65 365.62,78.32 366.75,79.00 367.88,79.70 369.00,80.41 370.12,81.13 371.25,81.86 372.38,82.60 373.50,83.35 374.62,84.12 375.75,84.89 376.88,85.68 378.00,86.47 379.12,87.28 380.25,88.09 381.38,88.91 382.50,89.74 383.62,90.58 384.75,91.43 385.88,92.28 387.00,93.14 388.12,94.01 389.25,94.88 390.38,95.76 391.50,96.64 392.62,97.53 393.75,98.42 394.88,99.32 396.00,100.22 397.12,101.12 398.25,102.03 399.38,102.93 400.50,103.85 401.62,104.76 402.75,105.67 403.88,106.59 405.00,107.50" fill="none" stroke="#368dea" stroke-width="2.5"/><circle cx="232.2" cy="127.5" r="3" fill="#df8527"/><circle cx="255.6" cy="101.25" r="3" fill="#df8527"/><circle cx="280.8" cy="78.75" r="3" fill="#df8527"/><circle cx="311.4" cy="77.5" r="3" fill="#df8527"/><circle cx="343.8" cy="73.75" r="3" fill="#df8527"/><circle cx="374.4" cy="91.25" r="3" fill="#df8527"/><circle cx="397.79999999999995" cy="103.75" r="3" fill="#df8527"/><text x="315" y="184" text-anchor="middle" fill="currentColor" font-size="16">Good
+generalization</text><polyline points="435.00,25.00 435.00,155.00 620.00,155.00" fill="none" stroke="currentColor" stroke-width="2.5"/><polyline points="435.00,130.00 437.57,127.13 440.14,124.27 442.71,121.42 445.29,118.59 447.86,115.78 450.43,112.99 453.00,110.23 455.57,107.51 458.14,104.83 460.71,102.19 463.29,99.61 465.86,97.08 468.43,94.61 471.00,92.20 473.57,89.86 476.14,87.60 478.71,85.41 481.29,83.30 483.86,81.27 486.43,79.33 489.00,77.48 491.57,75.73 494.14,74.07 496.71,72.51 499.29,71.05 501.86,69.70 504.43,68.45 507.00,67.31 509.57,66.29 512.14,65.37 514.71,64.57 517.29,63.88 519.86,63.30 522.43,62.84 525.00,62.50 527.57,62.27 530.14,62.16 532.71,62.16 535.29,62.28 537.86,62.51 540.43,62.86 543.00,63.31 545.57,63.88 548.14,64.56 550.71,65.34 553.29,66.22 555.86,67.21 558.43,68.30 561.00,69.48 563.57,70.76 566.14,72.13 568.71,73.58 571.29,75.12 573.86,76.74 576.43,78.44 579.00,80.20 581.57,82.04 584.14,83.94 586.71,85.90 589.29,87.91 591.86,89.97 594.43,92.08 597.00,94.23 599.57,96.42 602.14,98.63 604.71,100.88 607.29,103.14 609.86,105.42 612.43,107.71 615.00,110.00" fill="none" stroke="#33a878" stroke-width="2.5"/><polyline points="435.00,127.50 436.12,127.50 437.25,127.50 438.38,127.50 439.50,127.50 440.62,127.50 441.75,127.50 442.88,122.91 444.00,115.61 445.12,109.19 446.25,104.14 447.38,100.79 448.50,99.34 449.62,99.79 450.75,102.00 451.88,105.65 453.00,110.30 454.12,115.41 455.25,120.40 456.38,124.70 457.50,127.82 458.62,129.36 459.75,129.06 460.88,126.84 462.00,122.78 463.12,117.13 464.25,110.30 465.38,102.79 466.50,95.72 467.62,89.16 468.75,83.41 469.88,78.83 471.00,75.71 472.12,74.21 473.25,74.36 474.38,76.08 475.50,79.16 476.62,83.27 477.75,88.02 478.88,92.96 480.00,97.61 481.12,101.55 482.25,104.38 483.38,105.80 484.50,105.62 485.62,103.79 486.75,100.36 487.88,95.52 489.00,89.58 490.12,82.91 491.25,76.77 492.38,71.93 493.50,67.45 494.62,63.57 495.75,60.48 496.88,58.35 498.00,57.30 499.12,57.36 500.25,58.55 501.38,60.79 502.50,63.96 503.62,67.89 504.75,72.36 505.88,77.15 507.00,81.99 508.12,86.63 509.25,90.80 510.38,94.30 511.50,96.93 512.62,98.54 513.75,99.06 514.88,98.45 516.00,96.74 517.12,94.02 518.25,90.43 519.38,86.17 520.50,81.44 521.62,76.55 522.75,71.84 523.88,67.40 525.00,63.42 526.12,60.09 527.25,57.56 528.38,55.95 529.50,55.31 530.62,55.69 531.75,57.04 532.88,59.31 534.00,62.38 535.12,66.10 536.25,70.28 537.38,74.72 538.50,79.21 539.62,83.52 540.75,87.45 541.88,90.80 543.00,93.40 544.12,95.14 545.25,95.91 546.38,95.68 547.50,94.45 548.62,92.27 549.75,89.24 550.88,85.51 552.00,81.23 553.12,76.60 554.25,72.05 555.38,67.90 556.50,64.11 557.62,60.91 558.75,58.51 559.88,57.08 561.00,56.71 562.12,57.46 563.25,59.34 564.38,62.27 565.50,66.13 566.62,70.74 567.75,75.91 568.88,81.39 570.00,86.92 571.12,92.24 572.25,97.11 573.38,101.29 574.50,104.61 575.62,106.92 576.75,108.12 577.88,108.20 579.00,107.18 580.12,105.15 581.25,102.25 582.38,98.68 583.50,94.64 584.62,90.09 585.75,84.44 586.88,79.47 588.00,75.68 589.12,73.49 590.25,73.13 591.38,74.69 592.50,78.09 593.62,83.07 594.75,89.24 595.88,96.10 597.00,103.07 598.12,109.58 599.25,115.09 600.38,119.16 601.50,121.48 602.62,121.89 603.75,120.40 604.88,117.21 606.00,112.66 607.12,107.22 608.25,103.75 609.38,103.75 610.50,103.75 611.62,103.75 612.75,103.75 613.88,103.75 615.00,103.75" fill="none" stroke="#368dea" stroke-width="2.5"/><circle cx="442.2" cy="127.5" r="3" fill="#df8527"/><circle cx="465.6" cy="101.25" r="3" fill="#df8527"/><circle cx="490.8" cy="78.75" r="3" fill="#df8527"/><circle cx="521.4" cy="77.5" r="3" fill="#df8527"/><circle cx="553.8" cy="73.75" r="3" fill="#df8527"/><circle cx="584.4" cy="91.25" r="3" fill="#df8527"/><circle cx="607.8" cy="103.75" r="3" fill="#df8527"/><text x="525" y="184" text-anchor="middle" fill="currentColor" font-size="16">Overfitting</text>
+</svg>
+<figcaption>
+Orange dots are observations, green is the underlying relationship, and
+blue is the fitted curve.
+</figcaption>
+</figure>
+<div class="reg-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>Underfitting</th>
+<th>Good generalization</th>
+<th>Overfitting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model complexity</td>
+<td>Too low</td>
+<td>Appropriate</td>
+<td>Too high</td>
+</tr>
+<tr>
+<td>Training error</td>
+<td>High</td>
+<td>Low</td>
+<td>Very low</td>
+</tr>
+<tr>
+<td>Test error</td>
+<td>High</td>
+<td>Low</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Bias</td>
+<td>High</td>
+<td>Balanced</td>
+<td>Often low</td>
+</tr>
+<tr>
+<td>Variance</td>
+<td>Low</td>
+<td>Balanced</td>
+<td>Often high</td>
+</tr>
+<tr>
+<td>Regularization</td>
+<td>Possibly excessive</td>
+<td>Appropriate</td>
+<td>Possibly insufficient</td>
+</tr>
+</tbody>
+</table></div>
+<p>The objective of regularization is not to achieve the lowest possible
+training error. It is to achieve the lowest possible error on unseen
+data.</p>
 </section>
 <section id="mathematical-formulation" class="level2">
-<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
-<p class="draft" data-pt="Conteúdo em breve." data-fa="محتوای این بخش به‌زودی اضافه می‌شود.">Content forthcoming.</p>
+<h2>3. Mathematical formulation</h2>
+<section id="without-regularization" class="level3">
+<h3>Without regularization</h3>
+<p>A conventional machine learning model minimizes the empirical
+risk:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>θ</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>θ</mi></munder><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\theta^*=\arg\min_\theta
+\frac{1}{N}\sum_{i=1}^{N}
+\mathcal L(f_\theta(x_i),y_i)
+}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<div class="reg-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math></td>
+<td>Trainable model parameters</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></td>
+<td>Number of training samples</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math></td>
+<td>Input sample</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math></td>
+<td>Ground-truth target</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f_\theta(x_i)</annotation></semantics></math></td>
+<td>Model prediction</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℒ</mi><annotation encoding="application/x-tex">\mathcal L</annotation></semantics></math></td>
+<td>Loss function</td>
+</tr>
+</tbody>
+</table></div>
 </section>
-<section id="worked-example" class="level2">
-<h2>4. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
-<p class="draft" data-pt="Conteúdo em breve." data-fa="محتوای این بخش به‌زودی اضافه می‌شود.">Content forthcoming.</p>
+<section id="with-regularization" class="level3">
+<h3>With regularization</h3>
+<p>We introduce an additional penalty term into the objective
+function:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><munder><mrow><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">Empirical risk</mtext></munder><mo>+</mo><munder><munder><mrow><mi>λ</mi><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">Regularization penalty</mtext></munder></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+J(\theta)=
+\underbrace{\frac{1}{N}\sum_{i=1}^{N}
+\mathcal L(f_\theta(x_i),y_i)}_{\text{Empirical risk}}
++
+\underbrace{\lambda\Omega(\theta)}_{\text{Regularization penalty}}
+}
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>θ</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>θ</mi></munder><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\theta^*=\arg\min_\theta J(\theta)
+</annotation></semantics></math></p>
+<p>Here,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Omega(\theta)</annotation></semantics></math>
+is the regularization function, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
+is the regularization strength.</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math>:
+no explicit regularization penalty.</li>
+<li>Small
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>:
+weak regularization.</li>
+<li>Large
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>:
+strong regularization.</li>
+<li>Excessively large
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>:
+potential underfitting.</li>
+</ul>
 </section>
-<section id="python-example" class="level2">
-<h2>5. <span data-pt="Exemplo em Python" data-fa="مثال پایتون">Python example</span></h2>
-<p class="draft" data-pt="Conteúdo em breve." data-fa="محتوای این بخش به‌زودی اضافه می‌شود.">Content forthcoming.</p>
+<section id="interactive-regularization-calculator" class="level3">
+<h3>Interactive regularization calculator</h3>
+<figure class="reg-panel" data-reg-widget="penalty">
+<div class="reg-controls">
+<label>Penalty<select name="method"><option>L1</option><option>L2</option></select></label><label><span>Regularization
+strength
+λ</span><input type="range" name="strength" min="0" max="1" step="0.01" value="0.1">
+<output>
+0.1
+</output>
+</label><label><span>Weight
+w₁</span><input type="range" name="w1" min="-5" max="5" step="0.1" value="3">
+<output>
+3
+</output>
+</label><label><span>Weight
+w₂</span><input type="range" name="w2" min="-5" max="5" step="0.1" value="-4">
+<output>
+-4
+</output>
+</label>
+</div>
+<div class="reg-chart">
+
+</div>
+<figcaption class="reg-result" aria-live="polite">
+J = 0.50 + 0.10 × 7.00 = 1.20 (weighted penalty 0.70).
+</figcaption>
+</figure>
+<p>This calculator illustrates how the penalty increases with the
+magnitude of the weights and regularization strength. It holds the
+original loss fixed for demonstration; during actual training, the
+weights and empirical loss change together.</p>
+</section>
+</section>
+<section id="main-types-of-regularization" class="level2">
+<h2>4. Main types of regularization</h2>
+<div class="reg-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Method</th>
+<th>Main mechanism</th>
+<th>Common application</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1 regularization</td>
+<td>Absolute weight penalty</td>
+<td>Feature selection</td>
+</tr>
+<tr>
+<td>L2 regularization</td>
+<td>Squared weight penalty</td>
+<td>Classical ML and DL</td>
+</tr>
+<tr>
+<td>Elastic Net</td>
+<td>Combination of L1 and L2</td>
+<td>Regression</td>
+</tr>
+<tr>
+<td>Weight decay</td>
+<td>Direct weight shrinkage</td>
+<td>Deep learning, LLMs</td>
+</tr>
+<tr>
+<td>Dropout</td>
+<td>Randomly disables activations</td>
+<td>Neural networks</td>
+</tr>
+<tr>
+<td>Early stopping</td>
+<td>Limits training duration</td>
+<td>ML and DL</td>
+</tr>
+<tr>
+<td>Data augmentation</td>
+<td>Increases training diversity</td>
+<td>Computer vision</td>
+</tr>
+<tr>
+<td>Label smoothing</td>
+<td>Softens target labels</td>
+<td>Classification</td>
+</tr>
+<tr>
+<td>Noise injection</td>
+<td>Introduces random perturbations</td>
+<td>Robust learning</td>
+</tr>
+<tr>
+<td>Spectral regularization</td>
+<td>Controls matrix properties</td>
+<td>GANs and robust DL</td>
+</tr>
+<tr>
+<td>Mixup</td>
+<td>Interpolates training samples</td>
+<td>Classification</td>
+</tr>
+<tr>
+<td>CutMix</td>
+<td>Combines image regions</td>
+<td>Computer vision</td>
+</tr>
+<tr>
+<td>Stochastic depth</td>
+<td>Randomly bypasses network blocks</td>
+<td>Deep networks</td>
+</tr>
+<tr>
+<td>Pruning</td>
+<td>Removes unnecessary parameters</td>
+<td>Model compression</td>
+</tr>
+<tr>
+<td>Architectural constraints</td>
+<td>Restricts the hypothesis space</td>
+<td>ML and DL</td>
+</tr>
+</tbody>
+</table></div>
+<p>Some of these are explicit mathematical penalties, while others
+regularize the learning process implicitly.</p>
+</section>
+<section id="l1-regularization-lasso" class="level2">
+<h2>5. L1 regularization (Lasso)</h2><span id="worked-example"></span>
+<p>L1 regularization adds the sum of the absolute values of the model
+weights to the loss function.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒘</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒘</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>1</mn></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">|</mo><msub><mi>w</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\Omega(\mathbf w)=\|\mathbf w\|_1
+=\sum_{j=1}^{d}|w_j|}
+</annotation></semantics></math></p>
+<p>For linear regression:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒘</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mi>λ</mi><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">|</mo><msub><mi>w</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">
+J(\mathbf w)=
+\frac{1}{N}\sum_{i=1}^{N}(y_i-\hat y_i)^2
++\lambda\sum_{j=1}^{d}|w_j|
+</annotation></semantics></math></p>
+<section id="numerical-example" class="level3">
+<h3>Numerical example</h3>
+<p>Suppose the model has the following weights:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒘</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>3</mn><mo>,</mo><mi>−</mi><mn>4</mn><mo>,</mo><mn>2</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\mathbf w=[3,-4,2,-1]
+</annotation></semantics></math></p>
+<p>The L1 penalty is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒘</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>1</mn></msub><mo>=</mo><mn>3</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">
+\|\mathbf w\|_1=3+4+2+1=10
+</annotation></semantics></math></p>
+<p>If the original loss is 0.5 and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">\lambda=0.1</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mn>0.5</mn><mo>+</mo><mn>0.1</mn><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">
+J=0.5+0.1(10)=1.5
+</annotation></semantics></math></p>
+</section>
+<section id="gradient-of-l1-regularization" class="level3">
+<h3>Gradient of L1 regularization</h3>
+<p>For nonzero weights:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mo stretchy="false" form="prefix">|</mo><mi>w</mi><mo stretchy="false" form="prefix">|</mo></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>1</mn></mtd><mtd columnalign="left" style="text-align: left"><mi>w</mi><mo>&gt;</mo><mn>0</mn></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="left" style="text-align: left"><mi>w</mi><mo>&lt;</mo><mn>0</mn></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+\frac{\partial |w|}{\partial w}=
+\begin{cases}
+1 &amp; w&gt;0\\
+-1 &amp; w&lt;0
+\end{cases}
+</annotation></semantics></math></p>
+<p>At zero, the function is not differentiable, but its subgradient is
+the interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1,1]</annotation></semantics></math>.</p>
+<p>L1 regularization encourages sparsity because its penalty can drive
+some coefficients to exactly zero.</p>
+<section id="effect-of-l1-regularization-on-model-weights"
+class="level4">
+<h4>Effect of L1 regularization on model weights</h4>
+<figure class="reg-panel">
+<svg viewBox="0 0 640 192" role="img" aria-label="Original and L1 coefficients">
+<polyline points="28.00,91.00 612.00,91.00" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="52" y="22.60000000000001" width="18" height="68.39999999999999" fill="#368dea"/><rect x="78" y="51.4" width="18" height="39.6" fill="#df8527"/><text x="70" y="183" text-anchor="middle" fill="currentColor" font-size="16">w1</text><rect x="152" y="91" width="18" height="55.800000000000004" fill="#368dea"/><rect x="178" y="91" width="18" height="27.0" fill="#df8527"/><text x="170" y="183" text-anchor="middle" fill="currentColor" font-size="16">w2</text><rect x="252" y="47.800000000000004" width="18" height="43.199999999999996" fill="#368dea"/><rect x="278" y="76.6" width="18" height="14.4" fill="#df8527"/><text x="270" y="183" text-anchor="middle" fill="currentColor" font-size="16">w3</text><rect x="352" y="91" width="18" height="28.8" fill="#368dea"/><circle cx="387" cy="91" r="4" fill="#df8527"/><text x="370" y="183" text-anchor="middle" fill="currentColor" font-size="16">w4</text><rect x="452" y="74.8" width="18" height="16.2" fill="#368dea"/><circle cx="487" cy="91" r="4" fill="#df8527"/><text x="470" y="183" text-anchor="middle" fill="currentColor" font-size="16">w5</text><rect x="552" y="91" width="18" height="9.0" fill="#368dea"/><circle cx="587" cy="91" r="4" fill="#df8527"/><text x="570" y="183" text-anchor="middle" fill="currentColor" font-size="16">w6</text>
+</svg>
+<figcaption>
+Blue shows the original weights and orange shows L1. Soft thresholding
+at λ = 1.6 sets three coefficients to zero.
+</figcaption>
+</figure>
+<p><strong>Advantages:</strong> automatic feature selection, sparse
+representations, improved interpretability and suitability for
+high-dimensional datasets.</p>
+<p><strong>Disadvantages:</strong> it may discard useful correlated
+features, is not differentiable at zero, and can produce unstable
+feature selection when predictors are strongly correlated.</p>
+</section>
+</section>
+</section>
+<section id="l2-regularization-ridge" class="level2">
+<h2>6. L2 regularization (Ridge)</h2>
+<p>L2 regularization adds the sum of squared model weights to the loss
+function.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒘</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒘</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msubsup><mi>w</mi><mi>j</mi><mn>2</mn></msubsup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\Omega(\mathbf w)=\|\mathbf w\|_2^2
+=\sum_{j=1}^{d}w_j^2}
+</annotation></semantics></math></p>
+<p>For linear regression:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒘</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mi>λ</mi><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msubsup><mi>w</mi><mi>j</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">
+J(\mathbf w)=
+\frac{1}{N}\sum_{i=1}^{N}(y_i-\hat y_i)^2
++\lambda\sum_{j=1}^{d}w_j^2
+</annotation></semantics></math></p>
+<section id="numerical-example-1" class="level3">
+<h3>Numerical example</h3>
+<p>Using the same weights:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒘</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>3</mn><mo>,</mo><mi>−</mi><mn>4</mn><mo>,</mo><mn>2</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\mathbf w=[3,-4,2,-1]
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒘</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>=</mo><mn>9</mn><mo>+</mo><mn>16</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">
+\|\mathbf w\|_2^2=9+16+4+1=30
+</annotation></semantics></math></p>
+<p>If the original loss is 0.5 and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">\lambda=0.1</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mn>0.5</mn><mo>+</mo><mn>0.1</mn><mo stretchy="false" form="prefix">(</mo><mn>30</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>3.5</mn></mrow><annotation encoding="application/x-tex">
+J=0.5+0.1(30)=3.5
+</annotation></semantics></math></p>
+</section>
+<section id="gradient-of-l2-regularization" class="level3">
+<h3>Gradient of L2 regularization</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><msup><mi>w</mi><mn>2</mn></msup></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mi>w</mi></mrow><annotation encoding="application/x-tex">
+\frac{\partial w^2}{\partial w}=2w
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>∇</mi><mi>J</mi><mo>=</mo><mi>∇</mi><mi mathvariant="script">ℒ</mi><mo>+</mo><mn>2</mn><mi>λ</mi><mi mathvariant="bold-italic">𝒘</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\nabla J=\nabla\mathcal L+2\lambda\mathbf w}
+</annotation></semantics></math></p>
+<p>The gradient descent update becomes:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒘</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi mathvariant="bold-italic">𝒘</mi><mi>t</mi></msub><mo>−</mo><mi>η</mi><mo stretchy="false" form="prefix">(</mo><mi>∇</mi><mi mathvariant="script">ℒ</mi><mo>+</mo><mn>2</mn><mi>λ</mi><msub><mi mathvariant="bold-italic">𝒘</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\mathbf w_{t+1}
+=\mathbf w_t-\eta(\nabla\mathcal L+2\lambda\mathbf w_t)
+</annotation></semantics></math></p>
+<p>Rearranging:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi mathvariant="bold-italic">𝒘</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>η</mi><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><msub><mi mathvariant="bold-italic">𝒘</mi><mi>t</mi></msub><mo>−</mo><mi>η</mi><mi>∇</mi><mi mathvariant="script">ℒ</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathbf w_{t+1}=(1-2\eta\lambda)\mathbf w_t
+-\eta\nabla\mathcal L
+}
+</annotation></semantics></math></p>
+<p>This demonstrates why L2 regularization causes weight shrinkage under
+standard gradient descent.</p>
+<section id="effect-of-l2-regularization-on-model-weights"
+class="level4">
+<h4>Effect of L2 regularization on model weights</h4>
+<figure class="reg-panel">
+<svg viewBox="0 0 640 192" role="img" aria-label="Original and L2 coefficients">
+<polyline points="28.00,91.00 612.00,91.00" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="52" y="22.60000000000001" width="18" height="68.39999999999999" fill="#368dea"/><rect x="78" y="56.800000000000004" width="18" height="34.199999999999996" fill="#df8527"/><text x="70" y="183" text-anchor="middle" fill="currentColor" font-size="16">w1</text><rect x="152" y="91" width="18" height="55.800000000000004" fill="#368dea"/><rect x="178" y="91" width="18" height="27.900000000000002" fill="#df8527"/><text x="170" y="183" text-anchor="middle" fill="currentColor" font-size="16">w2</text><rect x="252" y="47.800000000000004" width="18" height="43.199999999999996" fill="#368dea"/><rect x="278" y="69.4" width="18" height="21.599999999999998" fill="#df8527"/><text x="270" y="183" text-anchor="middle" fill="currentColor" font-size="16">w3</text><rect x="352" y="91" width="18" height="28.8" fill="#368dea"/><rect x="378" y="91" width="18" height="14.4" fill="#df8527"/><text x="370" y="183" text-anchor="middle" fill="currentColor" font-size="16">w4</text><rect x="452" y="74.8" width="18" height="16.2" fill="#368dea"/><rect x="478" y="82.9" width="18" height="8.1" fill="#df8527"/><text x="470" y="183" text-anchor="middle" fill="currentColor" font-size="16">w5</text><rect x="552" y="91" width="18" height="9.0" fill="#368dea"/><rect x="578" y="91" width="18" height="4.5" fill="#df8527"/><text x="570" y="183" text-anchor="middle" fill="currentColor" font-size="16">w6</text>
+</svg>
+<figcaption>
+Blue shows the original weights and orange shows L2. The quadratic
+example at λ = 0.5 halves all six coefficients.
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="closed-form-solution-for-ridge-regression" class="level3">
+<h3>Closed-form solution for Ridge regression</h3>
+<p>Using the objective:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒘</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝑿</mi><mi mathvariant="bold-italic">𝒘</mi><mo>−</mo><mi mathvariant="bold-italic">𝒚</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒘</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">
+J(\mathbf w)=
+\|\mathbf X\mathbf w-\mathbf y\|_2^2
++\lambda\|\mathbf w\|_2^2
+</annotation></semantics></math></p>
+<p>The optimal solution is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi mathvariant="bold-italic">𝒘</mi><mo>*</mo></msup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msup><mi mathvariant="bold-italic">𝑿</mi><mi>T</mi></msup><mi mathvariant="bold-italic">𝑿</mi><mo>+</mo><mi>λ</mi><mi mathvariant="bold-italic">𝑰</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi mathvariant="bold-italic">𝑿</mi><mi>T</mi></msup><mi mathvariant="bold-italic">𝒚</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathbf w^*=
+(\mathbf X^T\mathbf X+\lambda\mathbf I)^{-1}
+\mathbf X^T\mathbf y
+}
+</annotation></semantics></math></p>
+<p>Adding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mi mathvariant="bold-italic">𝑰</mi></mrow><annotation encoding="application/x-tex">\lambda\mathbf I</annotation></semantics></math>
+improves numerical stability and makes the matrix positive definite for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda&gt;0</annotation></semantics></math>,
+assuming all coefficients in this formulation are penalized.</p>
+</section>
+</section>
+<section id="geometrical-interpretation-of-l1-and-l2" class="level2">
+<h2>7. Geometrical interpretation of L1 and L2</h2>
+<p>One of the most important differences between L1 and L2 is the
+geometry of their constraints.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mtext mathvariant="normal">L1: </mtext><mspace width="0.333em"></mspace></mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>w</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">|</mo><mi>+</mi><mo stretchy="false" form="prefix">|</mo><msub><mi>w</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">|</mo><mo>≤</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">
+\text{L1: } |w_1|+|w_2|\leq c
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mtext mathvariant="normal">L2: </mtext><mspace width="0.333em"></mspace></mrow><msubsup><mi>w</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>w</mi><mn>2</mn><mn>2</mn></msubsup><mo>≤</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">
+\text{L2: } w_1^2+w_2^2\leq c
+</annotation></semantics></math></p>
+<figure class="reg-panel">
+<svg viewBox="0 0 640 215" role="img" aria-label="L1 diamond and L2 circle with tangent loss contours">
+<polyline points="25.00,106.00 295.00,106.00" fill="none" stroke="currentColor" stroke-width="2.5"/><polyline points="117.00,20.00 117.00,190.00" fill="none" stroke="currentColor" stroke-width="2.5"/><polyline points="64.00,106.00 117.00,53.00 170.00,106.00 117.00,159.00 64.00,106.00" fill="none" stroke="#33a878" stroke-width="2.5"/><circle cx="227" cy="84" r="33.60405481485829" fill="none" stroke="#368dea" stroke-width="1.5"/><circle cx="227" cy="84" r="61.09828148156051" fill="none" stroke="#368dea" stroke-width="1.5"/><circle cx="227" cy="84" r="82.4826800001067" fill="none" stroke="#368dea" stroke-width="1.5"/><circle cx="170" cy="106" r="5" fill="#df8527"/><text x="160" y="210" text-anchor="middle" fill="currentColor" font-size="16">L1</text><polyline points="345.00,106.00 615.00,106.00" fill="none" stroke="currentColor" stroke-width="2.5"/><polyline points="437.00,20.00 437.00,190.00" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="437" cy="106" r="53" fill="none" stroke="#33a878" stroke-width="3"/><circle cx="547" cy="84" r="32.54813611447271" fill="none" stroke="#368dea" stroke-width="1.5"/><circle cx="547" cy="84" r="59.178429299041284" fill="none" stroke="#368dea" stroke-width="1.5"/><circle cx="547" cy="84" r="79.89087955370574" fill="none" stroke="#368dea" stroke-width="1.5"/><circle cx="488.97077581161875" cy="95.60584483767624" r="5" fill="#df8527"/><text x="480" y="210" text-anchor="middle" fill="currentColor" font-size="16">L2</text>
+</svg>
+<figcaption>
+Blue shows contours of quadratic loss. Orange marks the first contact
+with each green constraint; the L1 solution lies on an axis.
+</figcaption>
+</figure>
+<p>The diamond-shaped L1 constraint has corners on the coordinate axes.
+Consequently, optimal solutions frequently occur where one or more
+coefficients are zero.</p>
+<p>The L2 constraint has a smooth boundary, making exact zero
+coefficients less common.</p>
+</section>
+<section id="interactive-comparison-of-l1-and-l2" class="level2">
+<h2>8. Interactive comparison of L1 and L2</h2>
+<p>The following visualization demonstrates the exact regularized
+solutions for a simplified orthogonal quadratic optimization
+problem.</p>
+<figure class="reg-panel" data-reg-widget="shrinkage">
+<div class="reg-controls">
+<label><span>Regularization strength
+λ</span><input type="range" name="strength" min="0" max="5" step="0.05" value="1">
+<output>
+1
+</output>
+</label>
+</div>
+<div class="reg-chart">
+
+</div>
+<figcaption class="reg-result" aria-live="polite">
+At λ = 1, L1 has two zeros and L2 has zero.
+</figcaption>
+</figure>
+<p>Each coefficient minimizes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>−</mo><mi>a</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mi>λ</mi><mo stretchy="false" form="prefix">|</mo><mi>w</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">\frac12(w-a)^2+\lambda|w|</annotation></semantics></math>
+for L1 or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>−</mo><mi>a</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mi>λ</mi><msup><mi>w</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\frac12(w-a)^2+\lambda w^2</annotation></semantics></math>
+for L2, where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+is the unregularized coefficient.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mi>L</mi><mn>1</mn></mrow></msub><mo>=</mo><mrow><mi mathvariant="normal">sign</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">|</mo><mi>a</mi><mo stretchy="false" form="prefix">|</mo><mi>−</mi><mi>λ</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>w</mi><mrow><mi>L</mi><mn>2</mn></mrow></msub><mo>=</mo><mfrac><mi>a</mi><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mi>λ</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+w_{L1}=\operatorname{sign}(a)\max(|a|-\lambda,0),\qquad w_{L2}=\frac{a}{1+2\lambda}.
+</annotation></semantics></math></p>
+<p>L1 uses soft thresholding; L2 uses continuous shrinkage in this
+simplified example.</p>
+</section>
+<section id="elastic-net-regularization" class="level2">
+<h2>9. Elastic Net regularization</h2>
+<p>Elastic Net combines L1 and L2 regularization.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒘</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒘</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>λ</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒘</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>1</mn></msub><mo>+</mo><msub><mi>λ</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒘</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+J(\mathbf w)=\mathcal L(\mathbf w)
++\lambda_1\|\mathbf w\|_1
++\lambda_2\|\mathbf w\|_2^2
+}
+</annotation></semantics></math></p>
+<p>Another common parameterization is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒘</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒘</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>λ</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>α</mi><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒘</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>1</mn></msub><mo>+</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>α</mi></mrow><mn>2</mn></mfrac><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒘</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+J(\mathbf w)=\mathcal L(\mathbf w)
++\lambda\left[
+\alpha\|\mathbf w\|_1+
+\frac{1-\alpha}{2}\|\mathbf w\|_2^2
+\right]
+</annotation></semantics></math></p>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha=1</annotation></semantics></math>:
+L1 regularization.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\alpha=0</annotation></semantics></math>:
+L2 regularization.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>α</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0&lt;\alpha&lt;1</annotation></semantics></math>:
+Elastic Net.</li>
+</ul>
+<p>Elastic Net is particularly useful when a dataset contains many
+features, including groups of correlated features.</p>
+</section>
+<section id="comparison-of-l1-l2-and-elastic-net" class="level2">
+<h2>10. Comparison of L1, L2 and Elastic Net</h2>
+<div class="reg-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>L1</th>
+<th>L2</th>
+<th>Elastic Net</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression name</td>
+<td>Lasso</td>
+<td>Ridge</td>
+<td>Elastic Net</td>
+</tr>
+<tr>
+<td>Penalty</td>
+<td>Absolute weights</td>
+<td>Squared weights</td>
+<td>Both</td>
+</tr>
+<tr>
+<td>Weight shrinkage</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Exact zero weights</td>
+<td>Common</td>
+<td>Uncommon</td>
+<td>Common</td>
+</tr>
+<tr>
+<td>Feature selection</td>
+<td>Yes</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Differentiable everywhere</td>
+<td>No</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Sparse solutions</td>
+<td>Yes</td>
+<td>Generally no</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Correlated features</td>
+<td>Can be unstable</td>
+<td>Handles well</td>
+<td>Handles well</td>
+</tr>
+<tr>
+<td>Constraint geometry</td>
+<td>Diamond</td>
+<td>Circle</td>
+<td>Rounded sides with axis corners</td>
+</tr>
+<tr>
+<td>Deep learning usage</td>
+<td>Less common</td>
+<td>Common</td>
+<td>Less common</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="regularization-and-the-biasvariance-trade-off"
+class="level2">
+<h2>11. Regularization and the bias–variance trade-off</h2>
+<p>For squared-error regression, the expected prediction error can be
+decomposed into:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>−</mo><mover><mi>f</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msup><mrow><mi mathvariant="normal">Bias</mi><mo>&#8289;</mo></mrow><mn>2</mn></msup><mo>+</mo><mrow><mi mathvariant="normal">Variance</mi><mo>&#8289;</mo></mrow><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathbb E[(y-\hat f(x))^2]
+=\operatorname{Bias}^2
++\operatorname{Variance}
++\sigma^2
+}
+</annotation></semantics></math></p>
+<p>Regularization generally introduces some additional bias while
+reducing variance.</p>
+<section id="effect-of-regularization-strength-on-prediction-error"
+class="level4">
+<h4>Effect of regularization strength on prediction error</h4>
+<figure class="reg-panel" data-reg-widget="bias">
+<div class="reg-controls">
+
+</div>
+<div class="reg-chart">
+
+</div>
+<figcaption class="reg-result" aria-live="polite">
+Illustration: expected test error is the sum of bias squared, variance
+and constant irreducible noise.
+</figcaption>
+</figure>
+<p>The curves illustrate one squared-error example. The exact trade-off
+depends on the model and data.</p>
+<div class="reg-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Regularization strength</th>
+<th>Bias</th>
+<th>Variance</th>
+<th>Potential outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>None or very weak</td>
+<td>Low</td>
+<td>High</td>
+<td>Overfitting</td>
+</tr>
+<tr>
+<td>Moderate</td>
+<td>Balanced</td>
+<td>Balanced</td>
+<td>Good generalization</td>
+</tr>
+<tr>
+<td>Excessive</td>
+<td>High</td>
+<td>Low</td>
+<td>Underfitting</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+</section>
+<section id="dropout-regularization" class="level2">
+<h2>12. Dropout regularization</h2>
+<p>Dropout is a regularization technique widely used in neural networks.
+During training, individual activations are randomly set to zero with
+probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.</p>
+<p>This discourages the network from relying excessively on particular
+neurons or feature combinations.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>i</mi></msub><mo>∼</mo><mrow><mi mathvariant="normal">Bernoulli</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+m_i\sim\operatorname{Bernoulli}(1-p)
+</annotation></semantics></math></p>
+<p>Using inverted dropout:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mover><mi>h</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mi>i</mi></msub><msub><mi>h</mi><mi>i</mi></msub></mrow><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\tilde h_i=\frac{m_i h_i}{1-p}
+}
+</annotation></semantics></math></p>
+<p>During inference, dropout is disabled.</p>
+<section id="interactive-dropout-visualization" class="level3">
+<h3>Interactive dropout visualization</h3>
+<figure class="reg-panel" data-reg-widget="dropout">
+<div class="reg-controls">
+<label><span>Dropout
+probability</span><input type="range" name="probability" min="0" max="0.8" step="0.05" value="0.3">
+<output>
+0.3
+</output>
+</label><label>Mode<select name="mode"><option>Training</option><option>Inference</option></select></label>
+</div>
+<button type="button">
+Generate new dropout mask
+</button>
+<div class="reg-chart">
+
+</div>
+<figcaption class="reg-result" aria-live="polite">
+Training uses inverted dropout. Inference retains all activations.
+</figcaption>
+</figure>
+</section>
+<section id="pytorch-implementation" class="level3">
+<h3>PyTorch implementation</h3>
+<pre class="python"><code>import torch.nn as nn
+
+model = nn.Sequential(
+    nn.Linear(100, 256),
+    nn.ReLU(),
+    nn.Dropout(p=0.3),
+
+    nn.Linear(256, 128),
+    nn.ReLU(),
+    nn.Dropout(p=0.2),
+
+    nn.Linear(128, 10)
+)</code></pre>
+<p>Common starting values for dropout are 0.1–0.5, depending on the
+architecture and task. Validate the choice for your setup.</p>
+</section>
+</section>
+<section id="early-stopping" class="level2">
+<h2>13. Early stopping</h2>
+<p>Early stopping monitors validation performance during training and
+stops the training process when the model no longer improves.</p>
+<section id="training-and-validation-loss" class="level4">
+<h4>Training and validation loss</h4>
+<figure class="reg-panel" data-reg-widget="early">
+<div class="reg-controls">
+<label><span>Patience
+(epochs)</span><input type="range" name="patience" min="1" max="20" step="1" value="6">
+<output>
+6
+</output>
+</label><label><span>Minimum
+improvement</span><input type="range" name="delta" min="0" max="0.08" step="0.005" value="0">
+<output>
+0
+</output>
+</label>
+</div>
+<div class="reg-chart">
+
+</div>
+<figcaption class="reg-result" aria-live="polite">
+The curves show a synthetic training run and its validation loss.
+</figcaption>
+</figure>
+<p>The optimal checkpoint can be defined as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>t</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>t</mi></munder><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">validation</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+t^*=\arg\min_t\mathcal L_{\text{validation}}(\theta_t)
+}
+</annotation></semantics></math></p>
+<p>Important parameters include patience, minimum improvement, monitored
+metric and whether to restore the best model weights.</p>
+</section>
+<section id="tensorflow-implementation" class="level3">
+<h3>TensorFlow implementation</h3>
+<pre class="python"><code>from tensorflow.keras.callbacks import EarlyStopping
+
+early_stopping = EarlyStopping(
+    monitor=&quot;val_loss&quot;,
+    patience=10,
+    min_delta=0.0001,
+    restore_best_weights=True
+)
+
+model.fit(
+    X_train,
+    y_train,
+    validation_data=(X_val, y_val),
+    epochs=200,
+    callbacks=[early_stopping]
+)</code></pre>
+<p>Early stopping is a form of implicit regularization because it
+restricts how far optimization proceeds. Under certain quadratic
+approximations, it has a mathematical relationship with L2
+regularization.</p>
+</section>
+</section>
+<section id="data-augmentation" class="level2">
+<h2>14. Data augmentation</h2>
+<p>Data augmentation increases the effective diversity of training data
+by applying transformations that preserve the relevant target
+information.</p>
+<p>For computer vision, common transformations include rotation,
+translation, scaling, cropping, flipping, color jitter, Gaussian noise,
+perspective distortion and JPEG compression.</p>
+<figure class="reg-panel">
+<div class="reg-images">
+<div>
+<img width="144" height="144" style="width:100%;height:auto" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCACQAJADAREAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAn/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAIE/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8Aow0IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/9k=" alt="Original"><br>Original
+</div>
+<div>
+<img width="144" height="144" style="width:100%;height:auto" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCACQAJADAREAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAn/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAIE/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8Aow0IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/9k=" alt="Rotation"><br>Rotation
+</div>
+<div>
+<img width="144" height="144" style="width:100%;height:auto" src="data:image/jpeg;base64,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" alt="Gaussian noise"><br>Gaussian
+noise
+</div>
+<div>
+<img width="144" height="144" style="width:100%;height:auto" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCACQAJADAREAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAn/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAIE/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8Aow0IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/9k=" alt="Gaussian blur"><br>Gaussian
+blur
+</div>
+<div>
+<img width="144" height="144" style="width:100%;height:auto" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAIVcZHVkU4V1bHWWjoWeyP/ZyLe3yP////L/////////////////////////////////////////////////////2wBDAY6WlsivyP/Z2f//////////////////////////////////////////////////////////////////////////wAARCACQAJADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAP/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/ALAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/9k=" alt="JPEG compression"><br>JPEG
+compression
+</div>
+<div>
+<img width="144" height="144" style="width:100%;height:auto" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCACQAJADAREAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAn/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAIE/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8Aow0IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/9k=" alt="Perspective"><br>Perspective
+</div>
+</div>
+<figcaption>
+Six versions of the same site illustration.
+</figcaption>
+</figure>
+<p>Mathematically, augmentation modifies the training objective to:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>∼</mo><msub><mi>P</mi><mtext mathvariant="normal">train</mtext></msub></mrow></msub><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>T</mi><mo>∼</mo><mi mathvariant="script">𝒯</mi></mrow></msub><mo stretchy="false" form="prefix">[</mo><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+J(\theta)=
+\mathbb E_{(x,y)\sim P_{\text{train}}}
+\mathbb E_{T\sim\mathcal T}
+[\mathcal L(f_\theta(T(x)),y)]
+}
+</annotation></semantics></math></p>
+<p>Here,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+is a randomly selected transformation. This formulation assumes that the
+transformation preserves the label; otherwise, the target must also be
+transformed.</p>
+<section id="pytorch-implementation-1" class="level3">
+<h3>PyTorch implementation</h3>
+<pre class="python"><code>from torchvision import transforms
+
+augmentation = transforms.Compose([
+    transforms.RandomRotation(15),
+    transforms.RandomHorizontalFlip(p=0.5),
+    transforms.RandomResizedCrop(224),
+    transforms.ColorJitter(
+        brightness=0.2,
+        contrast=0.2,
+        saturation=0.2
+    ),
+    transforms.ToTensor()
+])</code></pre>
+</section>
+</section>
+<section id="label-smoothing" class="level2">
+<h2>15. Label smoothing</h2>
+<p>In conventional classification, targets are represented as one-hot
+vectors.</p>
+<p>For example, for four classes:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+y=[1,0,0,0]
+</annotation></semantics></math></p>
+<p>Label smoothing replaces hard targets with soft targets:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msubsup><mi>y</mi><mi>k</mi><mo>′</mo></msubsup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ϵ</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>y</mi><mi>k</mi></msub><mo>+</mo><mfrac><mi>ϵ</mi><mi>K</mi></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+y&#39;_k=(1-\epsilon)y_k+\frac{\epsilon}{K}
+}
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+is the number of classes and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>
+is the smoothing factor.</p>
+<figure class="reg-panel" data-reg-widget="smoothing">
+<div class="reg-controls">
+<label><span>Smoothing factor
+ε</span><input type="range" name="epsilon" min="0" max="0.5" step="0.01" value="0.1">
+<output>
+0.1
+</output>
+</label>
+</div>
+<div class="reg-chart">
+
+</div>
+<figcaption class="reg-result" aria-live="polite">
+y′ = [0.9250, 0.0250, 0.0250, 0.0250] · sum = 1
+</figcaption>
+</figure>
+<p>Label smoothing discourages excessively confident predictions and can
+improve generalization and calibration, although its effectiveness
+depends on the task.</p>
+<pre class="python"><code>criterion = nn.CrossEntropyLoss(
+    label_smoothing=0.1
+)</code></pre>
+</section>
+<section id="weight-decay-and-adamw" class="level2">
+<h2>16. Weight decay and AdamW</h2>
+<p>Weight decay directly reduces the magnitude of model weights during
+optimization.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi mathvariant="bold-italic">𝒘</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>η</mi><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><msub><mi mathvariant="bold-italic">𝒘</mi><mi>t</mi></msub><mo>−</mo><mi>η</mi><msub><mi mathvariant="bold-italic">𝒈</mi><mi>t</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathbf w_{t+1}=
+(1-\eta\lambda)\mathbf w_t-\eta\mathbf g_t
+}
+</annotation></semantics></math></p>
+<p>For ordinary SGD without additional complications, weight decay is
+equivalent to an appropriately scaled L2 penalty.</p>
+<p>However, this equivalence generally does not hold for adaptive
+optimizers such as Adam.</p>
+<p>AdamW decouples the weight decay operation from the adaptive gradient
+update.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>θ</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>η</mi><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>θ</mi><mi>t</mi></msub><mo>−</mo><mi>η</mi><mfrac><msub><mover><mi>m</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><mrow><msqrt><msub><mover><mi>v</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub></msqrt><mo>+</mo><mi>ϵ</mi></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\theta_{t+1}=
+(1-\eta\lambda)\theta_t
+-\eta\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}
+}
+</annotation></semantics></math></p>
+<div class="reg-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Adam with L2</th>
+<th>AdamW</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Penalty added to gradient</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Decoupled weight decay</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Decay affected by adaptive scaling</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Common in Transformer training</td>
+<td>Less common</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Loshchilov and Hutter introduced AdamW in a 2017 preprint published
+at ICLR 2019.</p>
+<pre class="python"><code>import torch
+
+optimizer = torch.optim.AdamW(
+    model.parameters(),
+    lr=1e-4,
+    weight_decay=0.01
+)</code></pre>
+</section>
+<section id="noise-injection" class="level2">
+<h2>17. Noise injection</h2>
+<p>Noise injection introduces controlled randomness into training.</p>
+<p>For input noise:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">̃</mo></mover><mo>=</mo><mi>x</mi><mo>+</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">
+\tilde x=x+\epsilon
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>∼</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mi>I</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\epsilon\sim\mathcal N(0,\sigma^2I)
+</annotation></semantics></math></p>
+<p>For weight noise:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>W</mi><mo accent="true">̃</mo></mover><mo>=</mo><mi>W</mi><mo>+</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">
+\tilde W=W+\epsilon
+</annotation></semantics></math></p>
+<p>Noise can also be introduced into hidden representations, gradients
+and embeddings.</p>
+<p>The purpose is to encourage the model to produce stable predictions
+despite small perturbations.</p>
+</section>
+<section id="mixup-and-cutmix" class="level2">
+<h2>18. Mixup and CutMix</h2>
+<section id="mixup" class="level3">
+<h3>Mixup</h3>
+<p>Mixup generates new training samples by interpolating between two
+existing samples and their labels.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>x</mi><mo accent="true">̃</mo></mover><mo>=</mo><mi>λ</mi><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>x</mi><mi>j</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\tilde x=\lambda x_i+(1-\lambda)x_j
+}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̃</mo></mover><mo>=</mo><mi>λ</mi><msub><mi>y</mi><mi>i</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>y</mi><mi>j</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\tilde y=\lambda y_i+(1-\lambda)y_j
+}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>∼</mo><mrow><mi mathvariant="normal">Beta</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mo>,</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\lambda\sim\operatorname{Beta}(\alpha,\alpha)
+</annotation></semantics></math></p>
+</section>
+<section id="cutmix" class="level3">
+<h3>CutMix</h3>
+<p>CutMix replaces a region of one image with a region from another
+image. The target labels are combined according to the proportion of
+image area contributed by each sample.</p>
+<figure class="reg-panel">
+<div class="reg-images">
+<div>
+<img width="144" height="144" style="width:100%;height:auto" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCACQAJADAREAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAn/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAIE/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8Aow0IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/9k=" alt="Image A"><br>Image
+A
+</div>
+<div>
+<img width="144" height="144" style="width:100%;height:auto" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCACQAJADAREAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAj/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAQF/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8ArVQ3QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/9k=" alt="Image B"><br>Image
+B
+</div>
+<div>
+<img width="144" height="144" style="width:100%;height:auto" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCACQAJADAREAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAn/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAIE/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AoA0LAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/9k=" alt="Mixup (75% A)"><br>Mixup
+(75% A)
+</div>
+<div>
+<img width="144" height="144" style="width:100%;height:auto" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCACQAJADAREAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAAcI/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/EABcBAQEBAQAAAAAAAAAAAAAAAAAGBAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwDWrQ7oAAAAAAACxifAAAAAAAARwUAAAAAAAACxifAAAAAAAARwUAAAAAAAACxifAAAAAAAARwUAAAAAAAACxifAAAAAAAARwUAAAAAAAACxifAAAAAAAARwUAAAAAAAACxifAAAAAAAARwUAAAAAAAACxifAAAAAAAARwUAAAAAAAACxifAAAAAAAARwUAAAAAAAACxifAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/Z" alt="CutMix (75% A)"><br>CutMix
+(75% A)
+</div>
+</div>
+<figcaption>
+Both examples contribute 75% of A’s target and 25% of B’s target. Mixup
+blends every pixel; CutMix replaces one quarter of A’s area.
+</figcaption>
+</figure>
+<p>For CutMix,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+is one on pixels retained from the first image, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+is the measured retained fraction after clipping the patch to the image
+boundary.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">̃</mo></mover><mo>=</mo><mi>M</mi><mo>⊙</mo><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>M</mi><mo stretchy="false" form="postfix">)</mo><mo>⊙</mo><msub><mi>x</mi><mi>j</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>y</mi><mo accent="true">̃</mo></mover><mo>=</mo><mi>ρ</mi><msub><mi>y</mi><mi>i</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>y</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\tilde x=M\odot x_i+(1-M)\odot x_j,\qquad
+\tilde y=\rho y_i+(1-\rho)y_j.
+</annotation></semantics></math></p>
+<p>Both methods encourage the network to learn smoother and more
+generalizable decision boundaries.</p>
+</section>
+</section>
+<section id="spectral-regularization" class="level2">
+<h2>19. Spectral regularization</h2>
+<p>Spectral regularization controls properties of the weight matrices
+using their singular values.</p>
+<p>The spectral norm of a matrix is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo stretchy="false" form="postfix">∥</mo><mi>W</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>=</mo><msub><mi>σ</mi><mi mathvariant="normal">max</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\|W\|_2=\sigma_{\max}(W)}
+</annotation></semantics></math></p>
+<p>Using singular value decomposition:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">
+W=U\Sigma V^T
+</annotation></semantics></math></p>
+<p>Spectral normalization rescales the weight matrix:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>W</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mi>W</mi><mrow><msub><mi>σ</mi><mi mathvariant="normal">max</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\bar W=\frac{W}{\sigma_{\max}(W)}
+}
+</annotation></semantics></math></p>
+<p>This controls the amplification of input perturbations by a linear
+layer.</p>
+<p>Applications include GAN discriminator stabilization,
+Lipschitz-constrained networks, adversarial robustness and stable
+representation learning.</p>
+<pre class="python"><code>from torch.nn.utils.parametrizations import spectral_norm
+
+layer = spectral_norm(
+n.Linear(128, 64)
+)</code></pre>
+<p>For a linear map,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>W</mi><mi>x</mi><mo>−</mo><mi>W</mi><mi>z</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>≤</mo><msub><mi>σ</mi><mi mathvariant="normal">max</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">∥</mo><mi>x</mi><mo>−</mo><mi>z</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\|Wx-Wz\|_2\leq \sigma_{\max}(W)\|x-z\|_2</annotation></semantics></math>.
+A layer-level bound alone does not establish robustness for a full
+network with residual branches and nonlinear operations.</p>
+</section>
+<section id="stochastic-depth" class="level2">
+<h2>20. Stochastic depth</h2>
+<p>A residual network can randomly skip a residual branch during
+training. With inverted scaling and survival probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>l</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q_l&gt;0</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mrow><mi>l</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>h</mi><mi>l</mi></msub><mo>+</mo><mfrac><msub><mi>b</mi><mi>l</mi></msub><msub><mi>q</mi><mi>l</mi></msub></mfrac><msub><mi>F</mi><mi>l</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>h</mi><mi>l</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>b</mi><mi>l</mi></msub><mo>∼</mo><mrow><mi mathvariant="normal">Bernoulli</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>q</mi><mi>l</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+h_{l+1}=h_l+\frac{b_l}{q_l}F_l(h_l),\qquad b_l\sim\operatorname{Bernoulli}(q_l).
+</annotation></semantics></math></p>
+<p>At evaluation, use the full residual branch. The original
+stochastic-depth paper uses unscaled surviving branches in training and
+applies survival scaling at evaluation. Specify the convention when
+comparing implementations.</p>
+</section>
+<section id="pruning-and-architectural-constraints" class="level2">
+<h2>21. Pruning and architectural constraints</h2>
+<p>A sparse mask gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><mi>M</mi><mo>⊙</mo><mi>W</mi></mrow><annotation encoding="application/x-tex">W_{\mathrm{pruned}}=M\odot W</annotation></semantics></math>,
+where each entry in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+is zero or one. Unstructured pruning removes individual weights.
+Structured pruning removes groups such as channels or attention heads.
+Validate after pruning and fine-tune when needed. Speed gains depend on
+the execution backend.</p>
+<p>Architectural constraints include convolutional weight sharing,
+bottlenecks, low-rank factorization and symmetry constraints. For
+example,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mi>U</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">W=UV</annotation></semantics></math>
+with inner dimension
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+limits rank to at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>,
+reducing an
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">m\times n</annotation></semantics></math>
+matrix to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>+</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r(m+n)</annotation></semantics></math>
+trainable entries.</p>
+</section>
+<section id="bayesian-interpretation" class="level2">
+<h2>22. Bayesian interpretation</h2>
+<p>Maximum a posteriori estimation minimizes the negative log-likelihood
+plus the negative log-prior.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow></msub><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>θ</mi></munder><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo>∣</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\theta_{\mathrm{MAP}}=\arg\min_\theta[-\log p(D\mid\theta)-\log p(\theta)].
+</annotation></semantics></math></p>
+<p>Independent Gaussian priors yield squared L2 penalties. Independent
+Laplace priors yield L1 penalties. The coefficient depends on the prior
+scale, likelihood scale and whether the loss is summed or averaged.</p>
+</section>
+<section id="regularization-in-transformers" class="level2">
+<h2>23. Regularization in Transformers</h2>
+<p>A Transformer block uses attention and a feed-forward network with
+residual connections. Training recipes can apply dropout to embeddings,
+attention probabilities or residual branch outputs. Dropout placement
+and normalization order depend on the architecture.</p>
+<figure class="reg-panel">
+<strong>Pre-norm Transformer block</strong>
+<ol class="reg-flow">
+<li>
+Input
+</li>
+<li>
+Layer norm
+</li>
+<li>
+Attention
+</li>
+<li>
+Residual add
+</li>
+<li>
+Layer norm
+</li>
+<li>
+Feed-forward network
+</li>
+<li>
+Residual add
+</li>
+</ol>
+<figcaption>
+Each residual add includes its branch input. Dropout can be applied
+within the branches.
+</figcaption>
+</figure>
+<div class="reg-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Typical role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td>Decay selected parameter tensors during optimization</td>
+</tr>
+<tr>
+<td>Dropout</td>
+<td>Randomize selected activations during training</td>
+</tr>
+<tr>
+<td>Stochastic depth</td>
+<td>Randomize residual branch participation</td>
+</tr>
+<tr>
+<td>Label smoothing</td>
+<td>Soften supervised classification targets</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="regularization-in-large-language-models" class="level2">
+<h2>24. Regularization in large language models</h2>
+<p>A decoder-only language model learns a next-token distribution under
+causal attention.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mi>T</mi></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathcal L_{\mathrm{LM}}=-\frac1T\sum_{t=1}^T\log p_\theta(x_t\mid x_{&lt;t}).
+</annotation></semantics></math></p>
+<figure class="reg-panel">
+<strong>Decoder-only language model</strong>
+<ol class="reg-flow">
+<li>
+Tokens and position information
+</li>
+<li>
+Causal Transformer blocks
+</li>
+<li>
+Vocabulary logits
+</li>
+<li>
+Next-token loss
+</li>
+</ol>
+<figcaption>
+Causal masking limits each prediction to the available prefix.
+</figcaption>
+</figure>
+<p>Weight decay, dropout, data deduplication and validation monitoring
+address different failure modes. During small-data fine-tuning, compare
+held-out performance across checkpoints. A low-rank adapter restricts
+the update to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>W</mi><mo>=</mo><mi>B</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">\Delta W=BA</annotation></semantics></math>
+with a small inner dimension, reducing trainable parameters while the
+base model stays frozen.</p>
+</section>
+<section id="digital-watermarking" class="level2">
+<h2>25. Digital watermarking</h2>
+<p>A learned image watermark uses an encoder
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+to embed bits
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+in image
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+followed by an optional distortion
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+and a decoder
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+that predicts the bits.</p>
+<figure class="reg-panel">
+<strong>Learned image watermark</strong>
+<ol class="reg-flow">
+<li>
+Cover image and bits
+</li>
+<li>
+Encoder
+</li>
+<li>
+Encoded image
+</li>
+<li>
+Channel distortion
+</li>
+<li>
+Decoder
+</li>
+<li>
+Recovered bits
+</li>
+</ol>
+<figcaption>
+Training compares recovered bits with the message and the encoded image
+with the cover.
+</figcaption>
+</figure>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">̃</mo></mover><mo>=</mo><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>m</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>x</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>J</mi><mo>=</mo><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">s</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mover><mi>m</mi><mo accent="true">̂</mo></mover><mo>,</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>β</mi><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mover><mi>x</mi><mo accent="true">̃</mo></mover><mo>,</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>λ</mi><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\tilde x=E(x,m),\qquad \hat m=D(T(\tilde x)),\qquad
+J=\mathcal L_{\mathrm{bits}}(\hat m,m)+\beta\mathcal L_{\mathrm{image}}(\tilde x,x)+\lambda\Omega(\theta).
+</annotation></semantics></math></p>
+<div class="reg-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Example measurement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recover the message</td>
+<td>Bit error rate after compression, crops or print/capture</td>
+</tr>
+<tr>
+<td>Preserve image quality</td>
+<td>PSNR, SSIM or perceptual evaluation</td>
+</tr>
+<tr>
+<td>Generalize across capture conditions</td>
+<td>Held-out source images and capture devices</td>
+</tr>
+</tbody>
+</table></div>
+<p>Choose plausible training distortions, then measure robustness on
+independently held-out conditions. Split by original image before
+generating variants.</p>
+</section>
+<section id="choosing-a-technique" class="level2">
+<h2>26. Choosing a technique</h2>
+<div class="reg-table" tabindex="0" role="region" aria-label="Comparison table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Starting point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Many irrelevant features</td>
+<td>Lasso with standardized features</td>
+</tr>
+<tr>
+<td>Correlated predictors</td>
+<td>Ridge or Elastic Net</td>
+</tr>
+<tr>
+<td>Validation loss rises while training loss falls</td>
+<td>Early stopping and a regularization sweep</td>
+</tr>
+<tr>
+<td>Few labeled images</td>
+<td>Label-preserving augmentation and validation</td>
+</tr>
+<tr>
+<td>Overconfident classifier</td>
+<td>Check calibration and compare label smoothing</td>
+</tr>
+<tr>
+<td>Fine-tuning a Transformer</td>
+<td>Validate weight decay, dropout and checkpoint selection</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="choosing-regularization-strength" class="level2">
+<h2>27. Choosing regularization strength</h2>
+<p>Compare a logarithmic grid of strengths, plus zero when the estimator
+supports it. Fit preprocessing within each training fold and keep test
+data out of model selection. Grouped or time-ordered splits should
+reflect how predictions will be used. Refit the selected configuration
+on the available training data and evaluate once on the held-out test
+set.</p>
+</section>
+<section id="end-to-end-scikit-learn-example" class="level2">
+<h2>28. End-to-end scikit-learn example</h2><span id="python-example"></span>
+<pre class="python"><code>import numpy as np
+from sklearn.datasets import load_diabetes
+from sklearn.linear_model import ElasticNet, Lasso, Ridge
+from sklearn.metrics import mean_squared_error
+from sklearn.model_selection import GridSearchCV, train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_diabetes(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42
+)
+pipeline = Pipeline([(&quot;scale&quot;, StandardScaler()), (&quot;model&quot;, Ridge())])
+grid = [
+    {&quot;model&quot;: [Ridge()], &quot;model__alpha&quot;: np.logspace(-3, 3, 13)},
+    {&quot;model&quot;: [Lasso(max_iter=10000), ElasticNet(max_iter=10000)],
+     &quot;model__alpha&quot;: np.logspace(-3, 2, 11)},
+]
+search = GridSearchCV(pipeline, grid, cv=5, scoring=&quot;neg_mean_squared_error&quot;)
+search.fit(X_train, y_train)
+predictions = search.predict(X_test)
+print(search.best_params_)
+print(&quot;Test RMSE:&quot;, mean_squared_error(y_test, predictions) ** 0.5)</code></pre>
+<p>The estimators use different loss scaling conventions, so equal
+numerical values of <code>alpha</code> do not imply equal shrinkage.</p>
 </section>
 <section id="common-pitfalls" class="level2">
-<h2>6. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
-<p class="draft" data-pt="Conteúdo em breve." data-fa="محتوای این بخش به‌زودی اضافه می‌شود.">Content forthcoming.</p>
+<h2>29. Common pitfalls</h2>
+<ul>
+<li>Fit feature scaling and all learned preprocessing on training
+folds.</li>
+<li>Apply stochastic training transforms only where intended, and switch
+neural networks to evaluation mode for validation and inference.</li>
+<li>Treat biases and normalization parameters explicitly when defining
+optimizer parameter groups.</li>
+<li>Tune combined methods together. Strong augmentation, dropout and
+weight decay can collectively underfit.</li>
+<li>Keep the test split out of early stopping, feature selection and
+hyperparameter tuning.</li>
+<li>Check whether a transformation preserves the label and matches
+plausible deployment conditions.</li>
+</ul>
+</section>
+<section id="academic-references-and-documentation" class="level2">
+<h2>30. Academic references and documentation</h2>
+<ul>
+<li>Hoerl and Kennard (1970), <a
+href="https://doi.org/10.1080/00401706.1970.10488634">Ridge Regression:
+Biased Estimation for Nonorthogonal Problems</a>.</li>
+<li>Tibshirani (1996), <a
+href="https://doi.org/10.1111/j.2517-6161.1996.tb02080.x">Regression
+Shrinkage and Selection via the Lasso</a>.</li>
+<li>Zou and Hastie (2005), <a
+href="https://doi.org/10.1111/j.1467-9868.2005.00503.x">Regularization
+and Variable Selection via the Elastic Net</a>.</li>
+<li>Srivastava et al. (2014), <a
+href="https://www.jmlr.org/papers/v15/srivastava14a.html">Dropout</a>.</li>
+<li>Szegedy et al. (CVPR 2016), <a
+href="https://arxiv.org/abs/1512.00567">Rethinking the Inception
+Architecture for Computer Vision</a>.</li>
+<li>Huang et al. (ECCV 2016), <a
+href="https://arxiv.org/abs/1603.09382">Deep Networks with Stochastic
+Depth</a>.</li>
+<li>Zhang et al. (ICLR 2018), <a
+href="https://arxiv.org/abs/1710.09412">mixup: Beyond Empirical Risk
+Minimization</a>.</li>
+<li>Miyato et al. (ICLR 2018), <a
+href="https://arxiv.org/abs/1802.05957">Spectral Normalization for
+Generative Adversarial Networks</a>.</li>
+<li>Zhu et al. (ECCV 2018), <a
+href="https://openaccess.thecvf.com/content_ECCV_2018/html/Jiren_Zhu_HiDDeN_Hiding_Data_ECCV_2018_paper.html">HiDDeN:
+Hiding Data With Deep Networks</a>.</li>
+<li>Loshchilov and Hutter (ICLR 2019, preprint 2017), <a
+href="https://arxiv.org/abs/1711.05101">Decoupled Weight Decay
+Regularization</a>.</li>
+<li>Yun et al. (ICCV 2019), <a
+href="https://arxiv.org/abs/1905.04899">CutMix</a>.</li>
+<li>Vaswani et al. (NeurIPS 2017), <a
+href="https://arxiv.org/abs/1706.03762">Attention Is All You
+Need</a>.</li>
+<li>Goodfellow, Bengio and Courville (2016), <a
+href="https://www.deeplearningbook.org/contents/regularization.html">Deep
+Learning, chapter 7</a>.</li>
+<li>James et al. (2023), <a href="https://www.statlearning.com/">An
+Introduction to Statistical Learning with Applications in
+Python</a>.</li>
+<li>Official documentation for <a
+href="https://scikit-learn.org/stable/modules/linear_model.html">scikit-learn
+linear models</a>, <a
+href="https://docs.pytorch.org/docs/stable/generated/torch.optim.AdamW">PyTorch
+AdamW</a>, <a
+href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Dropout">PyTorch
+Dropout</a> and <a
+href="https://keras.io/api/callbacks/early_stopping/">Keras
+EarlyStopping</a>.</li>
+</ul>
+</section>
+<section id="youtube-lessons" class="level2">
+<h2>31. YouTube lessons</h2>
+<ul>
+<li>StatQuest, <a
+href="https://www.youtube.com/watch?v=Q81RR3yKn30">Ridge (L2)
+Regression</a>.</li>
+<li>StatQuest, <a
+href="https://www.youtube.com/watch?v=NGf0voTMlcs">Lasso (L1)
+Regression</a>.</li>
+<li>StatQuest, <a
+href="https://www.youtube.com/watch?v=Xm2C_gTAl8c">Ridge vs Lasso
+Visualized</a>.</li>
+<li>StatQuest, <a
+href="https://www.youtube.com/watch?v=1dKRdX9bfIo">Elastic Net
+Regression</a>.</li>
+<li>StatQuest, <a
+href="https://www.youtube.com/watch?v=ctmNq7FgbvI">Ridge, Lasso and
+Elastic-Net Regression in R</a>.</li>
+<li>StatQuest, <a
+href="https://www.youtube.com/watch?v=EuBBz3bI-aA">Bias and
+Variance</a>.</li>
+<li>MIT 6.S191, <a
+href="https://www.youtube.com/watch?v=alfdI7S6wCY">Introduction to Deep
+Learning (2025)</a>, Lecture 1, with <a
+href="https://introtodeeplearning.com/2025/">course materials</a>.</li>
+</ul>
 </section>
 <section id="summary" class="level2">
-<h2>7. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
-<p class="draft" data-pt="Conteúdo em breve." data-fa="محتوای این بخش به‌زودی اضافه می‌شود.">Content forthcoming.</p>
+<h2>32. Summary</h2>
+<p>Regularization can act on coefficients, data, targets, network
+structure or the training procedure. L1 can yield sparse coefficients,
+while L2 shrinks magnitudes continuously in the orthogonal example.
+Select strength by validation performance, report results on an
+independent test set, and check that the technique addresses the failure
+you observed.</p>
 </section>
-  </article>
-  <nav class="chapter-nav" aria-label="Lesson navigation">
+</article>
+<nav class="chapter-nav" aria-label="Lesson navigation">
     <a href="13-data-leakage.html" rel="prev" data-pt="← Fuga de dados" data-fa="→ نشت داده">← Data leakage</a>
     <a href="15-generalization.html" rel="next" data-pt="Generalização →" data-fa="تعمیم‌پذیری ←">Generalization →</a>
   </nav></main>
+<script>
+(() => {
+  const colors = ['#368dea', '#df8527', '#33a878', '#a16cdd', '#778691'];
+  const numbers = [3.8, -3.1, 2.4, -1.6, 0.9, -0.5];
+  const format = (n, digits = 2) => n.toFixed(digits);
+  const svg = (label, body, height = 246) =>
+    '<svg viewBox="0 0 640 ' + height + '" role="img" aria-label="' + label + '">' + body + '</svg>';
+  const label = (x, y, value) =>
+    '<text x="' + x + '" y="' + y + '" fill="currentColor" font-size="16" text-anchor="middle">' + value + '</text>';
+  const path = (points, color, dash = '') =>
+    '<polyline points="' + points.map(p => p.join(',')).join(' ') + '" fill="none" stroke="' + color +
+    '" stroke-width="3" stroke-dasharray="' + dash + '"/>';
+  const dot = (x, y, color, radius = 5) =>
+    '<circle cx="' + x + '" cy="' + y + '" r="' + radius + '" fill="' + color + '"/>';
+  const range = length => Array.from({length}, (_, index) => index);
+  const sample = fn => range(101).map(i => fn(i / 100));
+  const rect = (x, y, width, height, color) =>
+    '<rect x="' + x + '" y="' + y + '" width="' + width + '" height="' + height + '" fill="' + color + '"/>';
+  const axes = path([[50, 20], [50, 200], [610, 200]], 'currentColor');
+  const legend = names => names.map((name, i) =>
+    '<span class="reg-key" style="border-color:' + colors[i] + '">' + name + '</span>').join(' ');
+  function bars(series, names, min, max, ticks) {
+    const y = value => 20 + 180 * (max - value) / (max - min);
+    const zero = y(0);
+    const group = 550 / ticks.length;
+    return svg(names.join(', ') + ' by ' + ticks.join(', '), axes +
+      ticks.map((tick, i) => {
+        const x = 56 + group * (i + 0.5);
+        const width = Math.min(42, group / (series.length + 1));
+        return label(x, 225, tick) + series.map((seriesValues, j) => {
+          const value = y(seriesValues[i]);
+          return rect(x + (j - series.length / 2) * width, Math.min(value, zero),
+            width - 2, Math.abs(value - zero), colors[j]);
+        }).join('');
+      }).join('') + path([[50, zero], [610, zero]], 'currentColor')) + legend(names);
+  }
+  function curves(series, names, yMax, xLabel, marker, stop, markerSeries = 1) {
+    const y = value => 200 - 180 * value / yMax;
+    const points = values => values.map((value, i) => [50 + 550 * i / (values.length - 1), y(value)]);
+    const paths = series.map((values, i) => path(points(values), colors[i], i === 4 ? '6 4' : '')).join('');
+    const best = marker == null ? '' : dot(...points(series[markerSeries])[marker], colors[markerSeries], 6);
+    const end = stop == null ? '' : path([[points(series[0])[stop][0], 20], [points(series[0])[stop][0], 200]], 'currentColor', '5 5');
+    return svg(names.join(', ') + ' versus ' + xLabel, axes + paths + best + end +
+      label(27, 24, yMax) + label(27, 200, '0') + label(325, 228, xLabel)) + legend(names);
+  }
+  const threshold = (value, strength) => Math.sign(value) * Math.max(Math.abs(value) - strength, 0);
+  let mask = range(16).map(() => Math.random());
+  const train = range(42).map(i => 0.12 + 0.98 * Math.exp(-i / 9));
+  const validation = range(42).map(i => 0.29 + 0.80 * Math.exp(-i / 7) + 0.0016 * Math.max(0, i - 13) ** 2);
+  const renders = {
+    penalty({method, strength, w1, w2}) {
+      const penalty = method === 'L1' ? Math.abs(w1) + Math.abs(w2) : w1 ** 2 + w2 ** 2;
+      const weighted = strength * penalty;
+      return [bars([[0.5, weighted, 0.5 + weighted]], ['Objective components'], 0,
+        Math.max(1, 0.5 + weighted), ['Loss', 'Penalty', 'Total']),
+        'J = 0.50 + ' + format(strength) + ' × ' + format(penalty) + ' = ' + format(0.5 + weighted) +
+        ' (weighted penalty ' + format(weighted) + ')'];
+    },
+    shrinkage({strength}) {
+      const l1 = numbers.map(value => threshold(value, strength));
+      const l2 = numbers.map(value => value / (1 + 2 * strength));
+      return [bars([numbers, l1, l2], ['Original', 'L1', 'L2'], -4, 4, numbers.map((_, i) => 'w' + (i + 1))),
+        'L1 zeros ' + l1.filter(value => value === 0).length + '/6 · L2 zeros 0/6. L1 [' +
+        l1.map(value => format(value)).join(', ') + '] · L2 [' + l2.map(value => format(value)).join(', ') + ']'];
+    },
+    dropout({probability, mode}) {
+      const active = mask.map(draw => mode === 'Inference' || draw >= probability);
+      const scaling = mode === 'Inference' ? 1 : 1 / (1 - probability);
+      const hidden = active.map((on, i) => {
+        const x = 95 + (i % 8) * 63;
+        const y = 55 + Math.floor(i / 8) * 75;
+        return '<circle cx="' + x + '" cy="' + y + '" r="19" fill="' +
+          (on ? colors[0] : 'none') + '" stroke="currentColor"/>' +
+          (on ? '' : path([[x - 8, y - 8], [x + 8, y + 8]], 'currentColor') +
+            path([[x - 8, y + 8], [x + 8, y - 8]], 'currentColor'));
+      }).join('');
+      const count = active.filter(Boolean).length;
+      return [svg('Activation mask. Crosses mark dropped activations.', hidden, 175),
+        count + '/16 active · kept activation multiplier ' + format(scaling)];
+    },
+    early({patience, delta}) {
+      let best = 0;
+      let stop = validation.length - 1;
+      for (let i = 1; i < validation.length; i++) {
+        if (validation[i] < validation[best] - delta) best = i;
+        if (i - best >= patience) {
+          stop = i;
+          break;
+        }
+      }
+      return [curves([train, validation], ['Training loss', 'Validation loss'], 1.8, 'Epoch 1 → 42', best, stop),
+        'Restore epoch ' + (best + 1) + ' (validation loss ' + format(validation[best], 3) +
+        '). ' + (stop === validation.length - 1 ? 'Reached the displayed training horizon.' : 'Stop at epoch ' + (stop + 1) + '.')];
+    },
+    smoothing({epsilon}) {
+      const target = [1 - epsilon + epsilon / 4, epsilon / 4, epsilon / 4, epsilon / 4];
+      return [bars([target], ['Target probability'], 0, 1, ['Class 1', 'Class 2', 'Class 3', 'Class 4']),
+        'y′ = [' + target.map(value => format(value, 4)).join(', ') + '] · sum = 1'];
+    },
+    bias() {
+      const bias = sample(t => 0.04 + 0.75 * t ** 2);
+      const variance = sample(t => 0.85 * Math.exp(-4 * t));
+      const noise = sample(() => 0.10);
+      const test = bias.map((value, i) => value + variance[i] + noise[i]);
+      const training = sample(t => 0.02 + 0.52 * t ** 2);
+      const minimum = test.indexOf(Math.min(...test));
+      return [curves([bias, variance, noise, test, training],
+        ['Bias²', 'Variance', 'Noise', 'Expected test error', 'Training error (dashed)'],
+        1, 'Regularization strength (weak → strong)', minimum, null, 3),
+        'Example minimum at normalized strength ' + format(minimum / 100) + '. Test error equals bias² + variance + noise.'];
+    },
+  };
+  document.querySelectorAll('[data-reg-widget]').forEach(widget => {
+    const controls = [...widget.querySelectorAll('input, select')];
+    const update = () => {
+      const values = Object.fromEntries(controls.map(control => {
+        const value = control.type === 'range' ? Number(control.value) : control.value;
+        if (control.type === 'range') control.nextElementSibling.textContent = control.value;
+        return [control.name, value];
+      }));
+      const [chart, summary] = renders[widget.dataset.regWidget](values);
+      widget.querySelector('.reg-chart').innerHTML = chart;
+      widget.querySelector('.reg-result').textContent = summary;
+    };
+    widget.addEventListener('input', update);
+    widget.querySelector('button')?.addEventListener('click', () => {
+      mask = range(16).map(() => Math.random());
+      update();
+    });
+    update();
+  });
+})();
+</script>
 </body>
 </html>

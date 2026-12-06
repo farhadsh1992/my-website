@@ -31,6 +31,7 @@ from tools import tools, handle_tool_calls, log_qa
 from rag import config as rag_config
 from rag.retrieve import search as rag_search, chunks_by_id as rag_chunks_by_id
 from rag.answer import answer as rag_answer
+from rag.mcp_server import router as mcp_router
 
 MODEL_NAME = "llama-3.3-70b-versatile"
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
@@ -48,6 +49,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(mcp_router)   # POST /mcp: MCP server for the site's content (see rag/mcp_server.py)
 
 
 class Message(BaseModel):

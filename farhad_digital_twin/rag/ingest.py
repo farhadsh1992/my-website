@@ -3,6 +3,11 @@
     cd farhad_digital_twin
     .venv/bin/python -m rag.ingest            # full rebuild (keyword + semantic)
     .venv/bin/python -m rag.ingest --no-embed # keyword index only (fast, no model download)
+    .venv/bin/python -m rag.ingest --check    # exit 1 if the index is out of date (writes nothing)
+    .venv/bin/python -m rag.ingest --force    # rebuild even if nothing changed
+
+Unchanged content is detected with a fingerprint stored in the index, so re-running is cheap.
+On GitHub, .github/workflows/rebuild-index.yml runs this after every push that touches public/.
 
 Collections
   profile  CV page (cv.html) and Projects page (my-projects.html + the project cards in my-projects.js)
@@ -14,6 +19,7 @@ re-run at any time (even while the API is serving the old one).
 """
 
 import argparse
+import hashlib
 import json
 import re
 import sqlite3
@@ -25,6 +31,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from . import config
+
+# Bump when the extraction or schema changes, so the next run rebuilds even if pages did not change.
+INDEX_VERSION = 1
 
 SCHEMA = f"""
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
@@ -325,10 +334,42 @@ def load_vec(conn: sqlite3.Connection) -> bool:
         return False
 
 
-def build(site: Path, db_path: Path, embed: bool = True) -> None:
+def fingerprint(chunks: list[dict], embed: bool) -> str:
+    """Hash of everything that ends up in the index, so an unchanged site is not rebuilt."""
+    h = hashlib.sha256()
+    h.update(f"{config.EMBED_MODEL if embed else ''}|{config.CHUNK_SIZE}|{config.CHUNK_OVERLAP}|{INDEX_VERSION}".encode())
+    for c in chunks:
+        for key in ("collection", "title", "path", "chunk_index", "text", "anchors"):
+            h.update(b"\x1f" + str(c[key]).encode("utf-8"))
+        h.update(b"\x1e")
+    return h.hexdigest()
+
+
+def stored_fingerprint(db_path: Path) -> str | None:
+    if not db_path.exists():
+        return None
+    try:
+        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        row = conn.execute("SELECT value FROM meta WHERE key = 'fingerprint'").fetchone()
+        conn.close()
+        return row[0] if row else None
+    except sqlite3.Error:
+        return None
+
+
+def build(site: Path, db_path: Path, embed: bool = True, force: bool = False, check: bool = False) -> bool:
+    """Rebuild the index if the site's content changed. Returns True if it was rebuilt (or, with
+    check=True, would need rebuilding); False if it is already up to date. check=True never writes."""
     t0 = time.time()
     pages = collect_pages(site)
     chunks = [c for page in pages for c in chunk_page(page)]
+    digest = fingerprint(chunks, embed)
+    if not force and stored_fingerprint(db_path) == digest:
+        print(f"Index is up to date ({len(chunks)} chunks, fingerprint {digest[:12]}); nothing to do.")
+        return False
+    if check:
+        print(f"Index is OUT OF DATE: the site content changed ({len(chunks)} chunks). Run: python -m rag.ingest")
+        return True
     print(f"{len(pages)} pages -> {len(chunks)} chunks "
           f"(profile {sum(c['collection'] == 'profile' for c in chunks)}, "
           f"blog {sum(c['collection'] == 'blog' for c in chunks)})")
@@ -358,13 +399,15 @@ def build(site: Path, db_path: Path, embed: bool = True) -> None:
                          (vid, blob, chunks[i]["collection"], i + 1))
     conn.execute("INSERT INTO chunks_fts(chunks_fts) VALUES ('rebuild')")
     meta = {"built_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "embed_model": config.EMBED_MODEL if embed else "",
-            "chunk_size": config.CHUNK_SIZE, "chunk_overlap": config.CHUNK_OVERLAP, "chunks": len(chunks)}
+            "chunk_size": config.CHUNK_SIZE, "chunk_overlap": config.CHUNK_OVERLAP, "chunks": len(chunks),
+            "fingerprint": digest}
     conn.executemany("INSERT INTO meta VALUES (?,?)", [(k, str(v)) for k, v in meta.items()])
     conn.commit()
     conn.execute("VACUUM")
     conn.close()
     tmp.replace(db_path)
     print(f"Wrote {db_path} ({db_path.stat().st_size / 1e6:.1f} MB) in {time.time() - t0:.0f}s")
+    return True
 
 
 def main():
@@ -372,8 +415,13 @@ def main():
     parser.add_argument("--site", type=Path, default=config.SITE_DIR, help="website folder (default: ../public)")
     parser.add_argument("--db", type=Path, default=config.DB_PATH, help="output SQLite file")
     parser.add_argument("--no-embed", action="store_true", help="skip embeddings (keyword search only)")
+    parser.add_argument("--force", action="store_true", help="rebuild even if the content is unchanged")
+    parser.add_argument("--check", action="store_true",
+                        help="only report; exit code 1 if the index is out of date (writes nothing)")
     args = parser.parse_args()
-    build(args.site.resolve(), args.db.resolve(), embed=not args.no_embed)
+    changed = build(args.site.resolve(), args.db.resolve(), embed=not args.no_embed, force=args.force, check=args.check)
+    if args.check and changed:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

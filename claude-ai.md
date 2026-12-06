@@ -59,10 +59,31 @@ question ─▶ /ask (Render, farhad_digital_twin/api.py)
 - `rag/answer.py` — `generate()` posts to `LLM_URL + /generate`; `answer()` builds the reply / fallback.
 - `rag/site_index.db` — the index, **committed** (Render serves it). ~7 MB.
 
-**Rebuild the index whenever the CV, projects or blog change** (before committing):
+**The index is rebuilt automatically.** `.github/workflows/rebuild-index.yml` runs on GitHub after every push to
+`main` that touches `public/**` (or the indexer): it installs fastembed/sqlite-vec/numpy, caches the model, runs
+`python -m rag.ingest` and commits `site_index.db` if it changed ("Rebuild T-801 search index for <sha>"). That commit
+makes Render redeploy with the new index. `ingest` stores a SHA-256 fingerprint of all chunks (plus model, chunk sizes
+and `INDEX_VERSION`) in `meta`, so unchanged content is skipped in seconds; bump `INDEX_VERSION` when the extraction
+changes. Since the bot pushes to `main`, **`git pull --rebase` before pushing**. Locally:
 ```bash
-cd farhad_digital_twin && .venv/bin/python -m rag.ingest      # ~30 s
+cd farhad_digital_twin && .venv/bin/python -m rag.ingest      # ~30 s; no-op if unchanged
+.venv/bin/python -m rag.ingest --check                         # exit 1 if the index is stale
 ```
+
+## MCP server (`rag/mcp_server.py`, `POST /mcp`)
+
+- Model Context Protocol, Streamable HTTP transport in its stateless form: each POST is one JSON-RPC message, the reply
+  is plain JSON (notifications → 202, `GET`/`DELETE /mcp` → 405). Hand-written (no SDK) to keep Render's memory low;
+  checked with the official Python SDK client (mcp 2.3, protocol 2025-11-25). Supports protocol versions 2024-11-05 …
+  2025-11-25.
+- Tools (read-only, public content only): `search_blog(query, top_k≤5)`, `search_site(query, top_k, collection =
+  all|blog|profile)`, `list_blog_posts()`. Search results carry `structuredContent {found, query, results[{title,
+  url, collection, text, score}]}` plus a text version; `found: false` means nothing relevant (the relevance gates of
+  `retrieve.py` apply), so clients can fall back to the web.
+- Live URL: `https://my-website-1pap.onrender.com/mcp` (shown with a Copy button in the `.blog-mcp` box on
+  `blog.html`, 7 languages). Free Render sleeps after ~15 min idle: the first call can take ~1 min.
+- Client: Farhad Listener (`Programming11/Learning_AI_Agents/agents2/live_transcriber`, `BlogKnowledge.swift`)
+  searches the blog first when answering a detected question, then the web.
 
 ## LLM answer writer (`farhad_digital_twin/llm_space/`)
 

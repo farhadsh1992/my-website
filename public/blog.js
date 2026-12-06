@@ -158,5 +158,30 @@
     tryNext(1);
   }
 
+  // "Use this blog from your AI tools" box: copy the MCP endpoint.
+  function setupMcpCopy() {
+    var button = document.getElementById('blog-mcp-copy');
+    var code = document.getElementById('blog-mcp-endpoint');
+    if (!button || !code) return;
+    button.addEventListener('click', function () {
+      var done = function () {
+        var label = button.textContent;
+        button.textContent = '✓';
+        setTimeout(function () { button.textContent = label; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code.textContent.trim()).then(done, function () {});
+      } else {
+        var range = document.createRange();
+        range.selectNodeContents(code);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        try { document.execCommand('copy'); done(); } catch (e) {}
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', loadPosts);
+  document.addEventListener('DOMContentLoaded', setupMcpCopy);
 })();
