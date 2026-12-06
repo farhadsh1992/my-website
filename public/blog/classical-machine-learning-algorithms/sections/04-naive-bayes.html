@@ -136,7 +136,7 @@
 <td>Probability of the class before observing the features</td>
 </tr>
 <tr>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>∣</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(X\mid C)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false">∣</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(X\mid C)</annotation></semantics></math></td>
 <td>Likelihood</td>
 <td>Probability of observing the features given the class</td>
 </tr>
@@ -146,7 +146,7 @@
 <td>Marginal probability of observing the features</td>
 </tr>
 <tr>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo>∣</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(C\mid X)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false">∣</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(C\mid X)</annotation></semantics></math></td>
 <td>Posterior</td>
 <td>Probability of the class after observing the features</td>
 </tr>
@@ -571,8 +571,8 @@ P(C|X)
 </tr>
 <tr>
 <td>Learns</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>∣</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(X\mid C),P(C)</annotation></semantics></math></td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo>∣</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(C\mid X)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false">∣</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(X\mid C),P(C)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false">∣</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(C\mid X)</annotation></semantics></math></td>
 </tr>
 <tr>
 <td>Training</td>
@@ -609,6 +609,149 @@ P(C|X)
 <p class="nb-legend"><span style="color:#3b82f6">Bias²</span> · <span style="color:#ad6900">Variance</span> · <span style="color:#16803c">Total error</span></p>
 <p>Conceptual bias–variance illustration, not measured benchmark results.</p>
 <p>Its strong assumptions can reduce overfitting when training data is limited. However, if interactions between features are important, Naive Bayes may underfit.</p>
+<section id="why-naive-bayes-is-high-bias-low-variance" class="level3">
+<h3>15.1. Why Naive Bayes is a high-bias, low-variance model</h3>
+
+<h4>Bias and variance</h4>
+<p><strong>Bias</strong> is the systematic difference between the average prediction across training sets and the true target. Simplifying assumptions can cause bias when they miss an important pattern. <strong>Variance</strong> is how much predictions for the same input change when the model is trained on different samples from the same population.</p>
+<figure class="nb-figure">
+<svg viewBox="0 0 400 290" style="max-width:34rem" role="img" aria-label="Four targets. Low bias clusters around the center and high bias clusters away from it. Low variance produces tight clusters and high variance produces wide scatter." xmlns="http://www.w3.org/2000/svg">
+<g transform="translate(100 77)">
+  <text x="0" y="-58" text-anchor="middle">Low bias, low variance</text>
+  <circle class="nb-axis" opacity=".45" r="15"/><circle class="nb-axis" opacity=".45" r="30"/><circle class="nb-axis" opacity=".45" r="45"/>
+  <path class="nb-axis" d="M-5 0H5 M0 -5V5"/>
+  <circle class="nb-fill-0" cx="-6" cy="-4" r="2.8"/><circle class="nb-fill-0" cx="2" cy="-7" r="2.8"/><circle class="nb-fill-0" cx="6" cy="1" r="2.8"/><circle class="nb-fill-0" cx="-3" cy="5" r="2.8"/><circle class="nb-fill-0" cx="3" cy="7" r="2.8"/><circle class="nb-fill-0" cx="0" cy="-1" r="2.8"/>
+</g>
+<g transform="translate(300 77)">
+  <text x="0" y="-58" text-anchor="middle">High bias, low variance</text>
+  <circle class="nb-axis" opacity=".45" r="15"/><circle class="nb-axis" opacity=".45" r="30"/><circle class="nb-axis" opacity=".45" r="45"/>
+  <path class="nb-axis" d="M-5 0H5 M0 -5V5"/>
+  <circle class="nb-fill-0" cx="19" cy="-24" r="2.8"/><circle class="nb-fill-0" cx="25" cy="-23" r="2.8"/><circle class="nb-fill-0" cx="20" cy="-17" r="2.8"/><circle class="nb-fill-0" cx="28" cy="-15" r="2.8"/><circle class="nb-fill-0" cx="24" cy="-11" r="2.8"/><circle class="nb-fill-0" cx="16" cy="-18" r="2.8"/>
+</g>
+<g transform="translate(100 219)">
+  <text x="0" y="-58" text-anchor="middle">Low bias, high variance</text>
+  <circle class="nb-axis" opacity=".45" r="15"/><circle class="nb-axis" opacity=".45" r="30"/><circle class="nb-axis" opacity=".45" r="45"/>
+  <path class="nb-axis" d="M-5 0H5 M0 -5V5"/>
+  <circle class="nb-fill-0" cx="-30" cy="-14" r="2.8"/><circle class="nb-fill-0" cx="-16" cy="22" r="2.8"/><circle class="nb-fill-0" cx="13" cy="33" r="2.8"/><circle class="nb-fill-0" cx="31" cy="6" r="2.8"/><circle class="nb-fill-0" cx="24" cy="-24" r="2.8"/><circle class="nb-fill-0" cx="-6" cy="-29" r="2.8"/>
+</g>
+<g transform="translate(300 219)">
+  <text x="0" y="-58" text-anchor="middle">High bias, high variance</text>
+  <circle class="nb-axis" opacity=".45" r="15"/><circle class="nb-axis" opacity=".45" r="30"/><circle class="nb-axis" opacity=".45" r="45"/>
+  <path class="nb-axis" d="M-5 0H5 M0 -5V5"/>
+  <circle class="nb-fill-0" cx="4" cy="-27" r="2.8"/><circle class="nb-fill-0" cx="19" cy="-48" r="2.8"/><circle class="nb-fill-0" cx="46" cy="-22" r="2.8"/><circle class="nb-fill-0" cx="49" cy="8" r="2.8"/><circle class="nb-fill-0" cx="32" cy="-9" r="2.8"/><circle class="nb-fill-0" cx="11" cy="4" r="2.8"/>
+</g>
+</svg>
+<figcaption>The cross marks the true target. Each dot represents a prediction after retraining on a different sample. The upper-right target shows the typical Naive Bayes pattern: similar predictions that can be systematically off target.</figcaption>
+</figure>
+
+<h4>Why the bias can be high</h4>
+<p>For class <var>y</var> and observed feature vector <var>X</var>, Bayes’ theorem gives the posterior when the evidence has positive probability.</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">∣</mo><mi>X</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">∣</mo><mi>y</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+<p>Naive Bayes assumes that the features are mutually independent within each class. Under that assumption, the class-conditional joint probability factors into one likelihood per feature.</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">∣</mo><mi>y</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>P</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false">∣</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></math>
+<p>For a fixed observation the evidence is shared across classes, so the posterior is proportional to the prior times that product.</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">∣</mo><mi>X</mi><mo stretchy="false">)</mo><mo>∝</mo><mi>P</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>P</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false">∣</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></math>
+<p>In a Bernoulli spam classifier, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mn>1</mn></msub></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mn>2</mn></msub></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mn>3</mn></msub></math> can indicate whether an email contains “free,” “money,” and “offer.” If “free” and “money” co-occur more often than expected even among spam emails, their indicators are dependent within that class. Naive Bayes still multiplies the separate word likelihoods. It has no interaction term for that pairing and can give correlated evidence too much weight. Such model mismatch can introduce systematic errors and underfitting.</p>
+
+<h4>Why the variance can be low</h4>
+<p>Estimating individual feature likelihoods typically takes fewer parameters than estimating a full joint distribution. For example, with <var>d</var> binary features, Bernoulli Naive Bayes uses <var>d</var> feature probabilities per class. An unrestricted joint distribution uses 2<sup><var>d</var></sup> − 1 free parameters per class. This constraint can make predictions more stable when data is limited. Rare classes or features can still yield unstable estimates.</p>
+<p>Imagine fitting both models separately on five equally sized samples from the same population, keeping the features, settings, and test email fixed. The following invented probabilities show how a deep decision tree’s splits could change substantially across samples while Naive Bayes varies less.</p>
+<figure class="nb-figure">
+<svg viewBox="0 0 490 286" role="img" aria-label="Illustrative predicted spam probability over five training datasets. Naive Bayes stays near 76 percent while a deep decision tree ranges from 36 to 92 percent. Exact values follow in the expandable table." xmlns="http://www.w3.org/2000/svg">
+<text x="78" y="16">Predicted spam probability (%)</text>
+<path class="nb-grid" d="M78 222H442"/><text x="66" y="227" text-anchor="end">0</text>
+<path class="nb-grid" d="M78 172H442"/><text x="66" y="177" text-anchor="end">25</text>
+<path class="nb-grid" d="M78 122H442"/><text x="66" y="127" text-anchor="end">50</text>
+<path class="nb-grid" d="M78 72H442"/><text x="66" y="77" text-anchor="end">75</text>
+<path class="nb-grid" d="M78 22H442"/><text x="66" y="27" text-anchor="end">100</text>
+<path class="nb-axis" d="M78 22V222H442"/>
+<polyline class="nb-curve-0" points="78,70 169,66 260,72 351,68 442,74"/>
+<circle class="nb-fill-0" cx="78" cy="70" r="4"/><circle class="nb-fill-0" cx="169" cy="66" r="4"/><circle class="nb-fill-0" cx="260" cy="72" r="4"/><circle class="nb-fill-0" cx="351" cy="68" r="4"/><circle class="nb-fill-0" cx="442" cy="74" r="4"/>
+<polyline class="nb-curve-1" points="78,132 169,38 260,150 351,48 442,102"/>
+<circle class="nb-fill-1" cx="78" cy="132" r="4"/><circle class="nb-fill-1" cx="169" cy="38" r="4"/><circle class="nb-fill-1" cx="260" cy="150" r="4"/><circle class="nb-fill-1" cx="351" cy="48" r="4"/><circle class="nb-fill-1" cx="442" cy="102" r="4"/>
+<text x="78" y="245" text-anchor="middle">1</text><text x="169" y="245" text-anchor="middle">2</text><text x="260" y="245" text-anchor="middle">3</text><text x="351" y="245" text-anchor="middle">4</text><text x="442" y="245" text-anchor="middle">5</text>
+<text x="260" y="273" text-anchor="middle">Training dataset</text>
+</svg>
+<p class="nb-legend"><span class="nb-key-0">Solid · Naive Bayes</span> &nbsp; <span class="nb-key-1">Dashed · Deep decision tree</span></p>
+<figcaption>Illustrative predictions for one email. The spread describes stability for that email and gives no estimate of either model’s accuracy or benchmark performance.</figcaption>
+</figure>
+<details>
+<summary>Show the five prediction values and standard deviations</summary>
+<div class="nb-table"><table><thead><tr><th scope="col">Training dataset</th><th scope="col">Naive Bayes</th><th scope="col">Deep decision tree</th></tr></thead><tbody>
+<tr><th scope="row">Dataset 1</th><td>76%</td><td>45%</td></tr>
+<tr><th scope="row">Dataset 2</th><td>78%</td><td>92%</td></tr>
+<tr><th scope="row">Dataset 3</th><td>75%</td><td>36%</td></tr>
+<tr><th scope="row">Dataset 4</th><td>77%</td><td>87%</td></tr>
+<tr><th scope="row">Dataset 5</th><td>74%</td><td>60%</td></tr>
+<tr><th scope="row">Mean</th><td>76%</td><td>64%</td></tr>
+<tr><th scope="row">Population SD</th><td>1.41 percentage points</td><td>22.24 percentage points</td></tr>
+</tbody></table></div>
+<p>The population standard deviation is the square root of the mean squared distance from the mean. It divides by five because it describes all five values in this example. The variances are 2.0 and 494.8 squared percentage points, respectively.</p>
+</details>
+
+<h4>The bias–variance trade-off</h4>
+<p>Under squared-error loss at a fixed input, averaging over training samples and an independent test outcome gives:</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext>Expected test error</mtext><mo>=</mo><msup><mtext>Bias</mtext><mn>2</mn></msup><mo>+</mo><mtext>Variance</mtext><mo>+</mo><mtext>Irreducible noise</mtext></mrow></math>
+<p>The noise term is the variability of the outcome at that input. This decomposition also applies to a binary probability forecast scored by squared error against a 0/1 outcome. Classification error based on right or wrong labels has a different decomposition.</p>
+<figure class="nb-figure">
+<svg viewBox="0 0 490 285" role="img" aria-label="Conceptual trade-off. As complexity grows, squared bias falls, variance rises, and total test error first falls and then rises. Naive Bayes is shown on the simpler side." xmlns="http://www.w3.org/2000/svg">
+<rect class="nb-track" x="55" y="28" width="115" height="172"/>
+<rect class="nb-track" x="345" y="28" width="120" height="172"/>
+<path class="nb-axis" d="M55 28V200H465"/>
+<path class="nb-curve-0" d="M55 64C165 140 220 181 465 190"/>
+<path class="nb-curve-1" d="M55 193C230 191 358 172 465 69"/>
+<path class="nb-axis" stroke-width="3" d="M55 44C146 106 209 159 259 144S371 124 465 43"/>
+<path class="nb-marker" d="M105 56V200"/>
+<text x="70" y="48">Naive Bayes</text>
+<text x="230" y="127">Total test error</text>
+<text x="371" y="97">Variance</text>
+<text x="410" y="181">Bias²</text>
+<text x="112" y="224" text-anchor="middle">Underfitting</text>
+<text x="259" y="224" text-anchor="middle">Good fit</text>
+<text x="405" y="224" text-anchor="middle">Overfitting</text>
+<text x="260" y="258" text-anchor="middle">Model complexity</text>
+<text x="22" y="115" transform="rotate(-90 22 115)" text-anchor="middle">Prediction error</text>
+</svg>
+<figcaption>The curves and Naive Bayes marker are schematic. The minimum shows the best trade-off in this illustration. Its location and the shape of the curves depend on the task and model family.</figcaption>
+</figure>
+
+<h4>Comparison with other algorithms</h4>
+<p>These are typical tendencies. Bias and variance depend on how well the model fits the underlying relationship, as well as sample size, features, hyperparameters, regularization, and training.</p>
+<div class="nb-table"><table><thead><tr><th scope="col">Algorithm</th><th scope="col">Typical bias</th><th scope="col">Typical variance</th></tr></thead><tbody>
+<tr><th scope="row">Naive Bayes</th><td>Can be high if its assumptions miss important structure</td><td>Often low</td></tr>
+<tr><th scope="row">Linear regression</th><td>Can be high for nonlinear relationships</td><td>Often low with few well-estimated coefficients</td></tr>
+<tr><th scope="row">Logistic regression</th><td>Can be relatively high with a simple linear logit</td><td>Often relatively low with regularization</td></tr>
+<tr><th scope="row">KNN (<var>k</var> = 1)</th><td>Often low</td><td>Often high</td></tr>
+<tr><th scope="row">KNN (large <var>k</var>)</th><td>Often high</td><td>Often low</td></tr>
+<tr><th scope="row">Deep decision tree</th><td>Often low</td><td>Often high</td></tr>
+<tr><th scope="row">Random forest</th><td>Often low to moderate</td><td>Usually reduced relative to a single deep tree</td></tr>
+<tr><th scope="row">Gradient boosting</th><td>Often low with sufficient capacity</td><td>Depends on settings such as depth, learning rate, and number of rounds</td></tr>
+<tr><th scope="row">Deep neural network</th><td>Potentially low</td><td>Depends on architecture, training, data, and regularization</td></tr>
+</tbody></table></div>
+
+<h4>Advantages and disadvantages</h4>
+<div class="nb-table"><table><thead><tr><th scope="col">Disadvantages of high bias</th><th scope="col">Advantages of low variance</th></tr></thead><tbody>
+<tr><th scope="row">Limited ability to learn complex patterns</th><td>Stable predictions across training samples</td></tr>
+<tr><th scope="row">Feature dependencies are not modeled explicitly</th><td>Less sensitivity to which examples appear in training</td></tr>
+<tr><th scope="row">Potential underfitting</th><td>Lower tendency to overfit</td></tr>
+<tr><th scope="row">Possible systematic prediction errors</th><td>Often effective with limited training data</td></tr>
+</tbody></table></div>
+<p>Naive Bayes can still classify well when the independence assumption is violated. Choosing the most likely class only requires getting the class ranking right. The estimated probabilities can still be poorly calibrated.</p>
+
+<h4>References and YouTube tutorials</h4>
+<ul>
+<li><a href="https://scikit-learn.org/stable/modules/naive_bayes.html">scikit-learn’s Naive Bayes guide</a></li>
+<li><a href="https://www.statlearning.com/">An Introduction to Statistical Learning</a> covers the bias–variance trade-off.</li>
+<li><a href="https://cs229.stanford.edu/">Stanford CS229 Machine Learning</a> covers generative models and bias–variance trade-offs.</li>
+<li><a href="https://link.springer.com/article/10.1023/A:1007413511361">On the Optimality of the Simple Bayesian Classifier under Zero-One Loss</a> by Pedro Domingos and Michael Pazzani (1997).</li>
+<li><a href="https://www.youtube.com/watch?v=EuBBz3bI-aA">StatQuest on YouTube · Bias and Variance</a></li>
+<li><a href="https://www.youtube.com/watch?v=O2L2Uv9pdDA">StatQuest on YouTube · Naive Bayes, Clearly Explained</a></li>
+</ul>
+
+<h4>Interview answer</h4>
+<blockquote><p>Naive Bayes is generally considered high-bias and low-variance because it assumes features are conditionally independent given the class. That assumption limits the relationships the model can learn, so it can make systematic errors when feature interactions matter. Its simpler probability estimates usually make its predictions less sensitive to which examples it trains on.</p></blockquote>
+<p><strong>Remember:</strong> High bias means the average prediction can be systematically off target. Low variance means predictions tend to stay similar when the training sample changes.</p>
+</section>
 </section>
 <section id="computational-complexity" class="level2">
 <h2>16. Computational complexity</h2>
@@ -904,7 +1047,7 @@ P(C|X)
 <section id="summary" class="level2">
 <h2>23. Summary</h2>
 <p>Estimate class priors and feature distributions from labeled examples. Combine the log prior with the sum of feature log-likelihoods. Select the class with the highest score and use log-sum-exp when normalized probabilities are needed.</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>k</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">max</mi><mi>k</mi></munder><msub><mi>s</mi><mi>k</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>k</mi></msub><mo>∣</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mi>k</mi></msub><mo>−</mo><msub><mrow><mi mathvariant="normal">logsumexp</mi><mo>&#8289;</mo></mrow><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>k</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false">∣</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">max</mi><mi>k</mi></munder><msub><mi>s</mi><mi>k</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false">∣</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mi>k</mi></msub><mo>−</mo><msub><mrow><mi mathvariant="normal">logsumexp</mi><mo>&#8289;</mo></mrow><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
 s_k=\log P(C_k)+\sum_i\log P(x_i\mid C_k),\qquad
 \hat y=\arg\max_k s_k,\qquad
 P(C_k\mid X)=\exp\left(s_k-\operatorname{logsumexp}_j(s_j)\right).
