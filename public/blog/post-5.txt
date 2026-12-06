@@ -1,5 +1,5 @@
 Deep Learning for Audio: From Spectrograms to Neural Watermarks
-December 2026
+November 29, 2026
 Link: blog/audio-deep-learning/
 
 My notes on deep learning for sound: sampling and aliasing, Fourier transforms, Mel spectrograms and MFCCs, a CNN sound classifier and data augmentation, then neural audio watermarking with AudioSeal, WavMark, XAttnMark and WaveVerify, and why post-hoc watermarks are easy to wash out.

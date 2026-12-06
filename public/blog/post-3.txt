@@ -1,5 +1,5 @@
 GGUF, K-quants and I-quants Explained
-December 2026
+November 15, 2026
 Link: blog/quantization/
 
 An illustrated guide to model compression for running LLMs locally — what quantization is, what the GGUF file format actually contains, and how K-quants and I-quants differ.
