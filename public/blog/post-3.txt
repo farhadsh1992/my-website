@@ -1,7 +1,7 @@
-Hiding Messages in Images: Style Transfer, GANs and Aesthetic QR Codes
+GGUF, K-quants and I-quants Explained
 December 2026
-Link: blog/watermark/
+Link: blog/quantization/
 
-My notes from 2020–2021 on hiding a message inside a picture and decoding it again with deep learning — how scanners read QR codes, neural style transfer, pix2pix and CycleGAN, and the aesthetic QR papers (ART-UP, SEE QR, ArtCoder).
+An illustrated guide to model compression for running LLMs locally — what quantization is, what the GGUF file format actually contains, and how K-quants and I-quants differ.
 
-Includes an interactive demo: type a message, hide it in a picture, watch a virtual scanner find the weak modules, repair them, and scan the result in your browser.
+Includes an interactive memory calculator to estimate how much RAM or VRAM a quantized model needs, plus practical recommendations for picking a quant level.

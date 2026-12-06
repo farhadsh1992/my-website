@@ -1,7 +1,7 @@
-Mathematical Foundations of Machine Learning
-December 2026
-Link: blog/math-foundations/
+Python Coding Interview: Questions with Answers
+September 25, 2026
+Link: blog/python-coding-interview/
 
-Interactive study notes on the math behind machine learning — linear algebra, probability and statistics, and calculus and optimization — with worked examples, Python snippets, and graphs you can play with.
+Coding questions for a live Python interview, in three parts. Part 1 has 25 questions on the core patterns: loops and strings, dictionaries, binary search, two pointers, sliding windows, stacks, dynamic programming, graphs and multi-step problems. Part 2 has 20 questions in the style of a one-hour CoderPad interview, where the interviewer keeps changing the problem and you adapt the code iteration by iteration. Part 3 has 25 refactoring questions: working code full of for loops that you make simpler and faster without changing its results.
 
-Covers everything from eigenvalues and SVD to Bayes' theorem, KL divergence, gradient descent, Lagrange multipliers, and KKT conditions.
+Each answer stays hidden until you open it, so you can try the question first. Every answer gives syntax-highlighted code you can copy, its complexity, the edge cases and how to explain it. Every version has been run and tested with Python, and in Part 3 every version is also timed, so you can see the real speed-up.

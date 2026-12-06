@@ -1,7 +1,7 @@
-Python Coding Interview: Questions with Answers
+Unsupervised Learning
 December 6, 2026
-Link: blog/python-coding-interview/
+Link: blog/unsupervised-learning/
 
-Coding questions for a live Python interview, in three parts. Part 1 has 25 questions on the core patterns: loops and strings, dictionaries, binary search, two pointers, sliding windows, stacks, dynamic programming, graphs and multi-step problems. Part 2 has 20 questions in the style of a one-hour CoderPad interview, where the interviewer keeps changing the problem and you adapt the code iteration by iteration. Part 3 has 25 refactoring questions: working code full of for loops that you make simpler and faster without changing its results.
+Seventeen methods that find structure in data without labels: clustering (K-Means, K-Means++, hierarchical clustering, DBSCAN, HDBSCAN, Gaussian mixtures and EM), dimensionality reduction (PCA, LDA, ICA, t-SNE, UMAP and manifold learning) and anomaly detection (Isolation Forest, One-Class SVM, Local Outlier Factor and statistical methods).
 
-Each answer stays hidden until you open it, so you can try the question first. Every answer gives syntax-highlighted code you can copy, its complexity, the edge cases and how to explain it. Every version has been run and tested with Python, and in Part 3 every version is also timed, so you can see the real speed-up.
+Each lesson follows the same path: the intuition, the mathematics, how the algorithm works, interactive demos, Python code, how to evaluate the result, and when to choose it. Lessons are added one by one.

@@ -1,7 +1,7 @@
-Unsupervised Learning
-December 6, 2026
-Link: blog/unsupervised-learning/
+Classical Machine Learning Algorithms
+December 7, 2026
+Link: blog/classical-machine-learning-algorithms/
 
-Seventeen methods that find structure in data without labels: clustering (K-Means, K-Means++, hierarchical clustering, DBSCAN, HDBSCAN, Gaussian mixtures and EM), dimensionality reduction (PCA, LDA, ICA, t-SNE, UMAP and manifold learning) and anomaly detection (Isolation Forest, One-Class SVM, Local Outlier Factor and statistical methods).
+Eight algorithms every ML engineer should be able to explain from scratch: linear and logistic regression, k-nearest neighbors, naive Bayes, decision trees, random forests, gradient boosting and support vector machines.
 
-Each lesson follows the same path: the intuition, the mathematics, how the algorithm works, interactive demos, Python code, how to evaluate the result, and when to choose it. Lessons are added one by one.
+Each lesson covers the intuition, the maths, the assumptions, the strengths and weaknesses, and when to use it, with worked examples, code and references.

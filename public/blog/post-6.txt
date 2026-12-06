@@ -1,7 +1,7 @@
-Classical Machine Learning Algorithms
-December 7, 2026
-Link: blog/classical-machine-learning-algorithms/
+Calculus and Optimization: Generalization, Leakage and Robustness
+December 6, 2026
+Link: blog/calculus-and-optimization/
 
-Eight algorithms every ML engineer should be able to explain from scratch: linear and logistic regression, k-nearest neighbors, naive Bayes, decision trees, random forests, gradient boosting and support vector machines.
+A 20-topic study guide to how models learn and why they fail: learning paradigms, model families, training and evaluation, then generalization and reliability.
 
-Each lesson covers the intuition, the maths, the assumptions, the strengths and weaknesses, and when to use it, with worked examples, code and references.
+Full interactive lessons so far on the bias–variance trade-off, data leakage, the curse of dimensionality and out-of-distribution generalization, with calculators and charts you can play with. More sections are coming one by one.
