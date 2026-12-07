@@ -1,0 +1,1780 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="K-Means | Aprendizagem não supervisionada" data-fa="K-Means (میانگین‌های k) | یادگیری بدون نظارت">K-Means | Unsupervised Learning</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+<style>
+.km-panel { background:var(--bg); border:1px solid var(--line); border-radius:.7rem; padding:1rem; margin-block:1rem; }
+.km-panel h3 { margin-block-start:0; }
+.km-controls, .km-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem 1rem; align-items:start; }
+.km-controls label { grid-column:1; }
+.km-panel input[type="range"] { width:100%; min-width:0; accent-color:var(--accent); }
+.km-actions { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-block:.55rem; }
+.km-panel button, .km-panel select { font:inherit; border:1px solid var(--line); border-radius:.35rem; padding:.25rem .55rem; color:var(--ink); background:var(--surface); }
+.km-panel button:enabled { cursor:pointer; }
+.km-panel button:disabled { opacity:.55; }
+.km-panel :focus-visible, .km-table:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.km-panel output { display:block; margin-block:.7rem; font-variant-numeric:tabular-nums; }
+.km-panel meter { display:block; width:min(100%,24rem); }
+.km-figure { margin:1rem 0; min-width:0; }
+.km-panel svg, .km-figure svg { display:block; width:min(100%,29rem); height:auto; margin-inline:auto; direction:ltr; overflow:visible; }
+.km-panel svg text, .km-figure svg text { fill:currentColor; font:11px system-ui,sans-serif; }
+.km-figure figcaption { margin-top:.4rem; font-size:.9rem; }
+.km-figure canvas { display:block; width:100%; height:auto; }
+.km-table { margin-block:.8rem; overflow-x:auto; }
+.km-table table { width:100%; border-collapse:collapse; }
+.km-table th, .km-table td { border:1px solid var(--line); padding:.4rem .55rem; text-align:start; }
+.km-table th { background:var(--bg); }
+.lesson math[display="block"] { overflow-x:auto; direction:ltr; margin-block:1rem; }
+.lesson math { direction:ltr; }
+.lesson pre { direction:ltr; text-align:left; overflow-x:auto; padding:.8rem; border:1px solid var(--line); background:var(--bg); }
+@media (max-width: 39rem) { .km-pair, .km-controls { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#clustering" data-pt="Agrupamento" data-fa="خوشه‌بندی">Clustering</a></p><h1 data-pt="K-Means" data-fa="K-Means (میانگین‌های k)">K-Means</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+<li><a href="#introduction"><span data-pt="Introdução" data-fa="مقدمه">Introduction</span></a></li>
+<li><a href="#historical-background"><span data-pt="Contexto histórico" data-fa="پیشینهٔ تاریخی">Historical background</span></a></li>
+<li><a href="#mathematical-formulation"><span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></a></li>
+<li><a href="#euclidean-distance"><span data-pt="Distância euclidiana" data-fa="فاصلهٔ اقلیدسی">Euclidean distance</span></a></li>
+<li><a href="#how-it-works"><span data-pt="Algoritmo passo a passo" data-fa="الگوریتم گام‌به‌گام">K-Means algorithm: Step-by-step process</span></a></li>
+<li><a href="#interactive-demo"><span data-pt="Simulador interativo" data-fa="شبیه‌ساز تعاملی">Interactive K-Means process</span></a></li>
+<li><a href="#algorithm-flowchart"><span data-pt="Fluxograma" data-fa="نمودار جریان">Algorithm flowchart</span></a></li>
+<li><a href="#numerical-example"><span data-pt="Exemplo numérico" data-fa="مثال عددی">Numerical example: Manual calculation</span></a></li>
+<li><a href="#arithmetic-mean"><span data-pt="Porquê a média aritmética?" data-fa="چرا میانگین حسابی؟">Why does K-Means use the arithmetic mean?</span></a></li>
+<li><a href="#convergence-and-optimization"><span data-pt="Convergência e otimização" data-fa="همگرایی و بهینه‌سازی">Convergence and optimization</span></a></li>
+<li><a href="#evaluating-the-result"><span data-pt="Escolher o número de grupos" data-fa="انتخاب تعداد خوشه‌ها">How to select the optimal number of clusters?</span></a></li>
+<li><a href="#k-means-plus-plus"><span data-pt="K-Means e K-Means++" data-fa="مقایسهٔ K-Means و K-Means++">K-Means versus K-Means++</span></a></li>
+<li><a href="#python-implementation"><span data-pt="Implementação em Python do zero" data-fa="پیاده‌سازی پایتون از پایه">Python implementation from scratch</span></a></li>
+<li><a href="#scikit-learn"><span data-pt="Implementação com scikit-learn" data-fa="پیاده‌سازی با scikit-learn">Python implementation using scikit-learn</span></a></li>
+<li><a href="#evaluating-k-in-python"><span data-pt="Avaliar K em Python" data-fa="ارزیابی K در پایتون">Python: Automatically evaluating different values of K</span></a></li>
+<li><a href="#assumptions-complexity-and-hyperparameters"><span data-pt="Complexidade computacional" data-fa="پیچیدگی محاسباتی">Computational complexity</span></a></li>
+<li><a href="#feature-scaling"><span data-pt="Escala das variáveis" data-fa="مقیاس ویژگی‌ها">Feature scaling</span></a></li>
+<li><a href="#when-to-use-it"><span data-pt="Quando usar K-Means" data-fa="زمان استفاده از K-Means">When does K-Means work well?</span></a></li>
+<li><a href="#advantages-and-disadvantages"><span data-pt="Vantagens" data-fa="مزایا">Advantages</span></a></li>
+<li><a href="#limitations"><span data-pt="Limitações" data-fa="محدودیت‌ها">Limitations</span></a></li>
+<li><a href="#outliers-and-empty-clusters"><span data-pt="Valores atípicos e grupos vazios" data-fa="داده‌های پرت و خوشه‌های خالی">Outliers and empty clusters</span></a></li>
+<li><a href="#voronoi-geometry"><span data-pt="Geometria de Voronoi" data-fa="هندسهٔ ورونوی">Voronoi geometry</span></a></li>
+<li><a href="#related-algorithms"><span data-pt="Algoritmos relacionados" data-fa="الگوریتم‌های مرتبط">K-Means and related clustering algorithms</span></a></li>
+<li><a href="#variants-and-extensions"><span data-pt="Variantes e extensões" data-fa="گونه‌ها و توسعه‌ها">Variants and extensions</span></a></li>
+<li><a href="#applications"><span data-pt="Aplicações" data-fa="کاربردها">Applications</span></a></li>
+<li><a href="#applied-example"><span data-pt="Segmentação de clientes" data-fa="بخش‌بندی مشتریان">Applied example — customer segmentation</span></a></li>
+<li><a href="#image-quantization"><span data-pt="Quantização de cores" data-fa="کوانتیزه‌کردن رنگ">Applied example — image color quantization</span></a></li>
+<li><a href="#common-pitfalls"><span data-pt="Erros comuns e boas práticas" data-fa="خطاهای رایج و روش کار">Common mistakes and practical workflow</span></a></li>
+<li><a href="#interview-questions"><span data-pt="Perguntas e exercícios" data-fa="پرسش‌ها و تمرین‌ها">Interview questions and exercises</span></a></li>
+<li><a href="#references"><span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></a></li>
+<li><a href="#youtube"><span data-pt="Vídeos no YouTube" data-fa="ویدیوهای یوتیوب">YouTube lessons</span></a></li>
+<li><a href="#summary"><span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></a></li>
+</ol></nav>
+  <article>
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Centroides, inércia, algoritmo de Lloyd, escolha de k" data-fa="مراکز خوشه، اینرسی، الگوریتم لوید، انتخاب k">Centroids, inertia, Lloyd’s algorithm, choosing k</span></p>
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p><strong>K-Means</strong> is one of the most widely used unsupervised
+machine learning algorithms for clustering. It partitions a dataset into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+distinct, non-overlapping groups, where observations within each group
+are expected to be more similar to one another than to observations in
+other groups.</p>
+<p>Unlike supervised learning algorithms, K-Means does not require
+predefined labels. Instead, it discovers patterns and structures
+directly from the data.</p>
+<p>The main objectives of K-Means are to:</p>
+<ul>
+<li>Divide data into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+clusters.</li>
+<li>Find a representative center (centroid) for each cluster.</li>
+<li>Minimize the distance between observations and their corresponding
+centroids.</li>
+<li>Discover meaningful structures in unlabeled data.</li>
+</ul>
+<span id="intuition"></span><figure class="km-figure"><svg id="km-intro-plot" viewBox="0 0 310 290" role="img" aria-label="Three fitted clusters of synthetic observations"></svg><figcaption>Three clusters in two dimensions. Circles are observations, and crosses mark the three centroids.</figcaption></figure>
+</section>
+<section id="historical-background" class="level2">
+<h2>2. <span data-pt="Contexto histórico" data-fa="پیشینهٔ تاریخی">Historical background</span></h2>
+<p>The foundations of K-Means were developed through several important
+contributions.</p>
+<div class="km-table" role="region" aria-label="Section 2 table" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Year</th>
+<th>Researcher</th>
+<th>Contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1957</td>
+<td>Stuart Lloyd</td>
+<td>Iterative least-squares quantization algorithm, published in
+1982</td>
+</tr>
+<tr>
+<td>1965</td>
+<td>Edward Forgy</td>
+<td>Cluster analysis and initialization</td>
+</tr>
+<tr>
+<td>1967</td>
+<td>James MacQueen</td>
+<td>Introduced the term K-Means</td>
+</tr>
+<tr>
+<td>1979</td>
+<td>Hartigan and Wong</td>
+<td>Improved K-Means algorithm</td>
+</tr>
+<tr>
+<td>2007</td>
+<td>Arthur and Vassilvitskii</td>
+<td>K-Means++ initialization</td>
+</tr>
+</tbody>
+</table></div>
+<p>The most commonly taught implementation is <strong>Lloyd’s
+algorithm</strong>, which alternates between assigning observations to
+clusters and updating their centroids.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<p>Suppose we have a dataset containing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+observations, each with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+features:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>N</mi></msub><mo stretchy="false" form="postfix">}</mo><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">
+X=\{x_1,x_2,\ldots,x_N\},\quad x_i\in\mathbb R^d
+</annotation></semantics></math></p>
+<p>We want to divide this dataset into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+clusters:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>C</mi><mn>1</mn></msub><mo>,</mo><msub><mi>C</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>C</mi><mi>K</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+C=\{C_1,C_2,\ldots,C_K\}
+</annotation></semantics></math></p>
+<p>Each cluster has a centroid:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>j</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>C</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><msub><mi>C</mi><mi>j</mi></msub></mrow></munder><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+\mu_j=\frac{1}{|C_j|}\sum_{x_i\in C_j}x_i
+</annotation></semantics></math></p>
+<section id="km-3-objective-function" class="level3">
+<h3>3.1. Objective function</h3>
+<p>K-Means minimizes the <strong>Within-Cluster Sum of Squares
+(WCSS)</strong>, also known as inertia or distortion.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>J</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><mo>∑</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><msub><mi>C</mi><mi>j</mi></msub></mrow></munder><mo stretchy="false" form="postfix">∥</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>j</mi></msub><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+J=\sum_{j=1}^{K}\sum_{x_i\in C_j}
+\|x_i-\mu_j\|_2^2
+}
+</annotation></semantics></math></p>
+<p>Equivalently:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>J</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><munder><mi mathvariant="normal">min</mi><mrow><mn>1</mn><mo>≤</mo><mi>j</mi><mo>≤</mo><mi>K</mi></mrow></munder><mo stretchy="false" form="postfix">∥</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>j</mi></msub><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+J=\sum_{i=1}^{N}\min_{1\leq j\leq K}
+\|x_i-\mu_j\|_2^2
+}
+</annotation></semantics></math></p>
+<div class="km-table" role="region" aria-label="Section 3 table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></td>
+<td>Number of observations</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></td>
+<td>Number of features</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></td>
+<td>Number of clusters</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math></td>
+<td>Individual observation</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>j</mi></msub><annotation encoding="application/x-tex">C_j</annotation></semantics></math></td>
+<td>Cluster
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\mu_j</annotation></semantics></math></td>
+<td>Centroid of cluster
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math></td>
+<td>Objective function</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><annotation encoding="application/x-tex">\lVert x_i-\mu_j\rVert^2</annotation></semantics></math></td>
+<td>Squared Euclidean distance</td>
+</tr>
+</tbody>
+</table></div>
+<p>A smaller objective value indicates more compact clusters, although
+it does not necessarily indicate more meaningful clusters.</p>
+</section>
+</section>
+<section id="euclidean-distance" class="level2">
+<h2>4. <span data-pt="Distância euclidiana" data-fa="فاصلهٔ اقلیدسی">Euclidean distance</span></h2>
+<p>K-Means uses squared Euclidean distance to determine the closest
+centroid.</p>
+<p>For two observations:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+x=(x_1,x_2,\ldots,x_d)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>,</mo><msub><mi>y</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>y</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+y=(y_1,y_2,\ldots,y_d)
+</annotation></semantics></math></p>
+<p>The Euclidean distance is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">
+D(x,y)=\sqrt{\sum_{i=1}^{d}(x_i-y_i)^2}
+</annotation></semantics></math></p>
+<p>For two-dimensional data:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>y</mi><mn>1</mn></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>y</mi><mn>2</mn></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">
+D(x,y)=\sqrt{(x_1-y_1)^2+(x_2-y_2)^2}
+</annotation></semantics></math></p>
+<div class="km-panel">
+<h3>Euclidean distance calculator</h3><p>Point A is fixed at (3, 3). Move point B along either axis.</p>
+<div class="km-controls"><label for="km-dx">Point B, x coordinate</label><input id="km-dx" type="range" min="0" max="10" step="1" value="5">
+<label for="km-dy">Point B, y coordinate</label><input id="km-dy" type="range" min="0" max="10" step="1" value="5"></div>
+<output id="km-distance-result" for="km-dx km-dy" dir="ltr"></output>
+<svg id="km-dplot" viewBox="0 0 310 290" role="img" aria-label="Coordinate plane showing points A and B and the legs of their distance triangle"></svg>
+</div>
+<p>K-Means does not need to calculate the square root during assignment
+because the closest centroid remains the same whether squared or
+ordinary Euclidean distance is used.</p>
+</section>
+<section id="how-it-works" class="level2">
+<h2>5. <span data-pt="Algoritmo passo a passo" data-fa="الگوریتم گام‌به‌گام">K-Means algorithm: Step-by-step process</span></h2>
+<section id="km-5-step-1-select-the-number-of-clusters" class="level3">
+<h3>Step 1 — Select the number of clusters</h3>
+<p>Choose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>,
+the desired number of clusters.</p>
+<p>For example:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">
+K=3
+</annotation></semantics></math></p>
+</section>
+<section id="km-5-step-2-initialize-centroids" class="level3">
+<h3>Step 2 — Initialize centroids</h3>
+<p>Select
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+initial centroid positions, usually using random initialization or
+K-Means++.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>μ</mi><mn>1</mn><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>,</mo><msubsup><mi>μ</mi><mn>2</mn><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>,</mo><mi>…</mi><mo>,</mo><msubsup><mi>μ</mi><mi>K</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup></mrow><annotation encoding="application/x-tex">
+\mu_1^{(0)},\mu_2^{(0)},\ldots,\mu_K^{(0)}
+</annotation></semantics></math></p>
+</section>
+<section id="km-5-step-3-assignment-step" class="level3">
+<h3>Step 3 — Assignment step</h3>
+<p>Calculate the squared distance between every observation and every
+centroid.</p>
+<p>Assign each observation to its closest centroid:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msubsup><mi>c</mi><mi>i</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>j</mi></munder><mo stretchy="false" form="postfix">∥</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msubsup><mi>μ</mi><mi>j</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+c_i^{(t)}=\arg\min_j
+\|x_i-\mu_j^{(t)}\|^2
+}
+</annotation></semantics></math></p>
+<p>This is called <strong>hard assignment</strong> because every
+observation belongs to exactly one cluster.</p>
+</section>
+<section id="km-5-step-4-update-step" class="level3">
+<h3>Step 4 — Update step</h3>
+<p>Calculate a new centroid for each cluster using the arithmetic mean
+of its assigned observations.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msubsup><mi>μ</mi><mi>j</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false" form="prefix">|</mo><msubsup><mi>C</mi><mi>j</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><msubsup><mi>C</mi><mi>j</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup></mrow></munder><msub><mi>x</mi><mi>i</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mu_j^{(t+1)}
+=
+\frac{1}{|C_j^{(t)}|}
+\sum_{x_i\in C_j^{(t)}}x_i
+}
+</annotation></semantics></math></p>
+</section>
+<section id="km-5-step-5-check-convergence" class="level3">
+<h3>Step 5 — Check convergence</h3>
+<p>Calculate how much the centroids have moved.</p>
+<p>One possible stopping criterion is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msup><mi>μ</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>−</mo><msup><mi>μ</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><msub><mo stretchy="false" form="postfix">∥</mo><mi>F</mi></msub><mo>&lt;</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">
+\|\mu^{(t+1)}-\mu^{(t)}\|_F&lt;\epsilon
+</annotation></semantics></math></p>
+<p>Alternatively, stop when cluster assignments no longer change or the
+maximum number of iterations is reached.</p>
+</section>
+<section id="km-5-step-6-repeat" class="level3">
+<h3>Step 6 — Repeat</h3>
+<p>Continue alternating between assignment and update until
+convergence.</p>
+</section>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Simulador interativo" data-fa="شبیه‌ساز تعاملی">Interactive K-Means process</span></h2>
+<p>The following simulator implements Lloyd’s algorithm on a synthetic
+two-dimensional dataset. Change the number of clusters, advance through
+individual iterations, and observe how the centroids move and the
+objective function decreases.</p>
+<div class="km-panel">
+<h3>K-Means clustering simulator</h3>
+<div class="km-actions">
+<label>Clusters (K) <select id="km-k"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+<label>Seeding <select id="km-method"><option value="random">Random</option><option value="plus">K-Means++</option></select></label>
+</div><div class="km-actions">
+<button type="button" id="km-next">Next step</button><button type="button" id="km-play">Play</button>
+<button type="button" id="km-reset">Reset</button><button type="button" id="km-reseed">Change initialization</button>
+</div>
+<p id="km-sim-status" role="status" dir="ltr"></p>
+<div class="km-pair">
+<figure class="km-figure"><svg id="km-sim-plot" viewBox="0 0 310 290" role="img" aria-label="Sixty observations and cross-shaped centroids"></svg><figcaption>Lines connect each observation to its currently assigned centroid. Empty centers retain their previous position.</figcaption></figure>
+<figure class="km-figure"><svg id="km-history" viewBox="0 0 340 187" role="img" aria-label="Objective function across iterations"></svg><figcaption>Nearest-center WCSS at initialization and after each completed update. The assigned error can differ until the next assignment.</figcaption></figure>
+</div></div>
+</section>
+<section id="algorithm-flowchart" class="level2">
+<h2>7. <span data-pt="Fluxograma" data-fa="نمودار جریان">Algorithm flowchart</span></h2>
+<figure class="km-figure"><svg viewBox="0 0 340 284" role="img" aria-label="Initialize, assign, update, and check. If the check fails return to assignment, otherwise return the model."><rect x="22" y="8" width="246" height="36" rx="8" fill="var(--surface)" stroke="currentColor"/><text x="145" y="31" text-anchor="middle">Choose K and seed centroids</text><path d="M145 44v20 l-4 -5 m4 5 l4 -5" fill="none" stroke="currentColor"/><rect x="22" y="66" width="246" height="36" rx="8" fill="var(--surface)" stroke="currentColor"/><text x="145" y="89" text-anchor="middle">Assign observations to nearest centers</text><path d="M145 102v20 l-4 -5 m4 5 l4 -5" fill="none" stroke="currentColor"/><rect x="22" y="124" width="246" height="36" rx="8" fill="var(--surface)" stroke="currentColor"/><text x="145" y="147" text-anchor="middle">Move centers to group means</text><path d="M145 160v20 l-4 -5 m4 5 l4 -5" fill="none" stroke="currentColor"/><rect x="22" y="182" width="246" height="36" rx="8" fill="var(--surface)" stroke="currentColor"/><text x="145" y="205" text-anchor="middle">Stop criterion satisfied?</text><path d="M145 218v20 l-4 -5 m4 5 l4 -5" fill="none" stroke="currentColor"/><rect x="22" y="240" width="246" height="36" rx="8" fill="var(--surface)" stroke="currentColor"/><text x="145" y="263" text-anchor="middle">Return centers and labels</text><path d="M268 200H307V84H270l5 -4 m-5 4 l5 4" fill="none" stroke="currentColor"/><text x="313" y="146">No</text><text x="155" y="231">Yes</text></svg><figcaption>Repeat assignment and update while the stopping criterion is unmet.</figcaption></figure>
+</section>
+<section id="numerical-example" class="level2">
+<h2>8. <span data-pt="Exemplo numérico" data-fa="مثال عددی">Numerical example: Manual calculation</span></h2>
+<p>Consider the following six observations:</p>
+<div class="km-table" role="region" aria-label="Section 8 table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>X</th>
+<th>Y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>C</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>D</td>
+<td>8</td>
+<td>8</td>
+</tr>
+<tr>
+<td>E</td>
+<td>9</td>
+<td>8</td>
+</tr>
+<tr>
+<td>F</td>
+<td>8</td>
+<td>9</td>
+</tr>
+</tbody>
+</table></div>
+<p>Let:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">
+K=2
+</annotation></semantics></math></p>
+<section id="km-8-initialization" class="level3">
+<h3>Initialization</h3>
+<p>Select A and D as the initial centroids:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>μ</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\mu_1=(1,1),\qquad \mu_2=(8,8)
+</annotation></semantics></math></p>
+</section>
+<section id="km-8-first-iteration-assignment" class="level3">
+<h3>First iteration: Assignment</h3>
+<p>Calculate the squared distances.</p>
+<div class="km-table" role="region" aria-label="Section 8 table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Distance² to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mu_1</annotation></semantics></math></th>
+<th>Distance² to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mu_2</annotation></semantics></math></th>
+<th>Cluster</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>0</td>
+<td>98</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B</td>
+<td>1</td>
+<td>85</td>
+<td>1</td>
+</tr>
+<tr>
+<td>C</td>
+<td>1</td>
+<td>85</td>
+<td>1</td>
+</tr>
+<tr>
+<td>D</td>
+<td>98</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>E</td>
+<td>113</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>F</td>
+<td>113</td>
+<td>1</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The resulting clusters are:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi>C</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+C_1=\{A,B,C\}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>D</mi><mo>,</mo><mi>E</mi><mo>,</mo><mi>F</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+C_2=\{D,E,F\}
+</annotation></semantics></math></p>
+</section>
+<section id="km-8-first-iteration-update" class="level3">
+<h3>First iteration: Update</h3>
+<p>Calculate the new centroids:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn></mrow><mn>3</mn></mfrac><mo>,</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>2</mn></mrow><mn>3</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mu_1=
+\left(
+\frac{1+2+1}{3},
+\frac{1+1+2}{3}
+\right)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mi>/</mi><mn>3</mn><mo>,</mo><mn>4</mn><mi>/</mi><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mo stretchy="false" form="prefix">(</mo><mn>1.333</mn><mo>,</mo><mn>1.333</mn><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mu_1=(4/3,4/3)\approx(1.333,1.333)}
+</annotation></semantics></math></p>
+<p>Similarly:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>2</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mn>8</mn><mo>+</mo><mn>9</mn><mo>+</mo><mn>8</mn></mrow><mn>3</mn></mfrac><mo>,</mo><mfrac><mrow><mn>8</mn><mo>+</mo><mn>8</mn><mo>+</mo><mn>9</mn></mrow><mn>3</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mu_2=
+\left(
+\frac{8+9+8}{3},
+\frac{8+8+9}{3}
+\right)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>μ</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>25</mn><mi>/</mi><mn>3</mn><mo>,</mo><mn>25</mn><mi>/</mi><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mo stretchy="false" form="prefix">(</mo><mn>8.333</mn><mo>,</mo><mn>8.333</mn><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mu_2=(25/3,25/3)\approx(8.333,8.333)}
+</annotation></semantics></math></p>
+<figure class="km-figure"><svg id="km-manual-plot" viewBox="0 0 310 290" role="img" aria-label="Six labeled points with two centroids and their perpendicular bisector"></svg><figcaption>The dashed boundary is x + y = 29/3. Axes have equal units, and each cross marks an updated centroid.</figcaption></figure>
+</section>
+<section id="km-8-second-iteration" class="level3">
+<h3>Second iteration</h3>
+<p>The assignments remain unchanged, so the algorithm has converged.</p>
+<div class="km-table" role="region" aria-label="Section 8 table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Initial WCSS</th>
+<th>Final WCSS</th>
+<th>Reduction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>8/3 ≈ 2.667</td>
+<td>33.3%</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+</section>
+<section id="arithmetic-mean" class="level2">
+<h2>9. <span data-pt="Porquê a média aritmética?" data-fa="چرا میانگین حسابی؟">Why does K-Means use the arithmetic mean?</span></h2>
+<p>For a fixed cluster, we want to minimize:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false" form="postfix">∥</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+J(\mu)=\sum_{i=1}^{n}\|x_i-\mu\|^2
+</annotation></semantics></math></p>
+<p>Taking the derivative with respect to the centroid:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∇</mi><mi>μ</mi></msub><mi>J</mi><mo>=</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>−</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\nabla_\mu J
+=
+2\sum_{i=1}^{n}(\mu-x_i)
+</annotation></semantics></math></p>
+<p>Set the derivative equal to zero:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>n</mi><mi>μ</mi><mo>−</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+2n\mu-2\sum_{i=1}^{n}x_i=0
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>μ</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mu=\frac{1}{n}\sum_{i=1}^{n}x_i
+}
+</annotation></semantics></math></p>
+<p>The Hessian is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>2</mn><mi>n</mi><mi>I</mi></mrow><annotation encoding="application/x-tex">
+H=2nI
+</annotation></semantics></math></p>
+<p>Since this Hessian is positive definite for a nonempty cluster, the
+arithmetic mean is the unique minimizer of the squared-distance
+objective for that cluster.</p>
+<p>This is why the algorithm is called <strong>K-Means</strong>, rather
+than K-Medians or K-Medoids.</p>
+</section>
+<section id="convergence-and-optimization" class="level2">
+<h2>10. <span data-pt="Convergência e otimização" data-fa="همگرایی و بهینه‌سازی">Convergence and optimization</span></h2>
+<p>K-Means is an example of alternating optimization, closely related to
+coordinate descent.</p>
+<p>During each iteration:</p>
+<ul>
+<li>The assignment step minimizes the objective while holding the
+centroids fixed.</li>
+<li>The update step minimizes the objective while holding the cluster
+assignments fixed.</li>
+</ul>
+<p>Consequently:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>J</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>≤</mo><msup><mi>J</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">
+J^{(t+1)}\leq J^{(t)}
+</annotation></semantics></math></p>
+<p>Since:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>J</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+J^{(t)}\geq 0
+</annotation></semantics></math></p>
+<p>The objective is non-increasing and bounded below.</p>
+<p>However, the joint optimization problem is non-convex. Therefore,
+convergence does not guarantee that the global optimum has been
+found.</p>
+<figure class="km-figure"><svg viewBox="0 0 340 195" role="img" aria-label="Conceptual nonconvex objective with a shallower local minimum and a deeper global minimum">
+<path d="M32 10V160H327" stroke="currentColor" fill="none"/>
+<path d="M38 40 C65 42 60 120 95 120 C124 120 132 55 163 55 C195 55 198 139 235 139 C268 139 277 87 319 26" stroke="var(--accent)" stroke-width="2.5" fill="none"/>
+<circle cx="95" cy="120" r="4" fill="#dc8034"/><circle cx="235" cy="139" r="4" fill="#269a75"/>
+<text x="95" y="140" text-anchor="middle">Local minimum</text>
+<text x="235" y="124" text-anchor="middle">Global minimum</text>
+<text x="170" y="181" text-anchor="middle">Model configuration (schematic)</text>
+<text transform="translate(15 87) rotate(-90)" text-anchor="middle">Objective</text></svg><figcaption>A conceptual slice of a non-convex objective.</figcaption></figure>
+<p>Conceptual illustration of local and global minima in a non-convex
+optimization problem.</p>
+<p>Running K-Means multiple times with different initializations and
+selecting the solution with the smallest inertia can improve the
+results.</p>
+</section>
+<section id="evaluating-the-result" class="level2">
+<h2>11. <span data-pt="Escolher o número de grupos" data-fa="انتخاب تعداد خوشه‌ها">How to select the optimal number of clusters?</span></h2>
+<p>Selecting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+is one of the most important challenges in K-Means.</p>
+<section id="km-11-elbow-method" class="level3">
+<h3>11.1. Elbow method</h3>
+<p>Run K-Means for several values of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>,
+calculate the WCSS for each value, and identify the point where
+increasing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+produces diminishing improvements.</p>
+<figure class="km-figure"><svg id="km-elbow" viewBox="0 0 340 187" role="img" aria-label="Elbow chart on the simulator dataset"></svg><figcaption>Best WCSS over 12 seeded fits per K on the simulator data. The decrease slows after the three main groups are represented.</figcaption></figure>
+<p>The elbow method is intuitive but subjective. Some datasets do not
+have a clearly identifiable elbow.</p>
+</section>
+<section id="km-11-silhouette-score" class="level3">
+<h3>11.2. Silhouette score</h3>
+<p>The silhouette coefficient evaluates both cluster cohesion and
+separation.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>s</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+s(i)=\frac{b(i)-a(i)}
+{\max(a(i),b(i))}
+}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a(i)</annotation></semantics></math>:
+average distance to other observations in the same cluster.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b(i)</annotation></semantics></math>:
+smallest average distance to observations in another cluster.</li>
+</ul>
+<p>The score ranges from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>.</p>
+<p>For singleton clusters, set the observation’s silhouette to 0. Use 0
+also when both mean distances are zero. The mean silhouette requires
+between 2 and N − 1 distinct labels.</p>
+<div class="km-panel">
+<h3>Silhouette score calculator</h3>
+<div class="km-controls"><label for="km-sa">Within-cluster mean distance a(i)</label><input id="km-sa" type="range" min="0" max="10" step="0.5" value="2">
+<label for="km-sb">Nearest other-cluster mean distance b(i)</label><input id="km-sb" type="range" min="0" max="10" step="0.5" value="5"></div>
+<output id="km-silhouette-result" for="km-sa km-sb" dir="ltr"></output>
+<label>Silhouette scale −1 to +1 <meter id="km-silhouette-meter" min="-1" max="1" value=".6">0.6</meter></label></div>
+</section>
+<section id="km-11-other-evaluation-methods" class="level3">
+<h3>11.3. Other evaluation methods</h3>
+<div class="km-table" role="region" aria-label="Section 11 table" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Preferred value</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WCSS / Inertia</td>
+<td>Lower</td>
+<td>Cluster compactness</td>
+</tr>
+<tr>
+<td>Silhouette score</td>
+<td>Higher</td>
+<td>Cohesion and separation</td>
+</tr>
+<tr>
+<td>Davies–Bouldin index</td>
+<td>Lower</td>
+<td>Similarity between clusters</td>
+</tr>
+<tr>
+<td>Calinski–Harabasz index</td>
+<td>Higher</td>
+<td>Between-cluster versus within-cluster dispersion</td>
+</tr>
+<tr>
+<td>Gap statistic</td>
+<td>Larger, with selection rule</td>
+<td>Comparison with reference distributions</td>
+</tr>
+<tr>
+<td>Adjusted Rand index</td>
+<td>Higher</td>
+<td>Agreement with known labels</td>
+</tr>
+<tr>
+<td>Normalized mutual information</td>
+<td>Higher</td>
+<td>Shared information with known labels</td>
+</tr>
+</tbody>
+</table></div>
+<p>Adjusted Rand index and normalized mutual information require
+reference labels. The other methods can be used without ground-truth
+labels.</p>
+</section>
+</section>
+<section id="k-means-plus-plus" class="level2">
+<h2>12. <span data-pt="K-Means e K-Means++" data-fa="مقایسهٔ K-Means و K-Means++">K-Means versus K-Means++</span></h2>
+<p>Standard K-Means can select poor initial centroids, especially when
+several initial centroids are placed close together.</p>
+<p>K-Means++ improves initialization by favoring observations that are
+far from existing centroids.</p>
+<div class="km-pair"><figure class="km-figure"><svg id="km-seed-close" viewBox="0 0 310 290" role="img" aria-label="Three crowded initial seeds"></svg><figcaption>Illustrative crowded seeds of the kind random initialization can produce.</figcaption></figure><figure class="km-figure"><svg id="km-seed-spread" viewBox="0 0 310 290" role="img" aria-label="Three centers sampled by K-Means++"></svg><figcaption>One K-Means++ draw on the same observations.</figcaption></figure></div>
+<p>The first centroid is chosen uniformly from the observations.</p>
+<p>The probability of selecting a new centroid is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><munderover><mo>∑</mo><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi>D</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>r</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+P(x_i)=\frac{D(x_i)^2}
+{\sum_{r=1}^{N}D(x_r)^2}
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D(x_i)</annotation></semantics></math>
+is the distance to the nearest already selected centroid.</p>
+<div class="km-table" role="region" aria-label="Section 12 table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Random K-Means</th>
+<th>K-Means++</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Initialization</td>
+<td>Random</td>
+<td>Distance-weighted sampling</td>
+</tr>
+<tr>
+<td>Initialization cost</td>
+<td>Lower</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td>Convergence</td>
+<td>Variable</td>
+<td>Often faster</td>
+</tr>
+<tr>
+<td>Poor initialization risk</td>
+<td>Higher</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td>Final objective</td>
+<td>Variable</td>
+<td>Often better</td>
+</tr>
+<tr>
+<td>Global optimum guaranteed</td>
+<td>No</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>K-Means++ is generally the preferred initialization method and is the
+default in scikit-learn, which uses a greedy variant with multiple
+candidate trials at each seeding step.</p>
+</section>
+<section id="python-implementation" class="level2">
+<h2>13. <span data-pt="Implementação em Python do zero" data-fa="پیاده‌سازی پایتون از پایه">Python implementation from scratch</span></h2>
+<p>The following implementation uses NumPy without a machine learning
+clustering library.</p>
+<pre class="python"><code>
+import numpy as np
+
+class KMeansScratch:
+
+    def __init__(self, k=3, max_iter=300,
+                 tol=1e-4, random_state=42):
+
+        self.k = k
+        self.max_iter = max_iter
+        self.tol = tol
+        self.random_state = random_state
+
+    def fit(self, X):
+
+        X = np.asarray(X, dtype=float)
+
+        if (X.ndim != 2 or X.shape[1] == 0 or not np.isfinite(X).all()
+                or not 1 &lt;= self.k &lt;= len(X) or self.max_iter &lt; 1
+                or not np.isfinite(self.tol) or self.tol &lt; 0):
+            raise ValueError(&quot;Invalid dataset or K&quot;)
+
+        rng = np.random.default_rng(self.random_state)
+
+        # 1. Initialize centroids
+        indices = rng.choice(
+            len(X), self.k, replace=False
+        )
+
+        self.centroids = X[indices].copy()
+        self.history = []
+
+        for iteration in range(self.max_iter):
+
+            # 2. Calculate squared distances
+            distances = np.sum(
+                (X[:, None, :] -
+                 self.centroids[None, :, :]) ** 2,
+                axis=2
+            )
+
+            # 3. Assign observations
+            labels = np.argmin(distances, axis=1)
+
+            # 4. Calculate objective function
+            inertia = np.sum(
+                distances[np.arange(len(X)), labels]
+            )
+
+            self.history.append(inertia)
+
+            # 5. Update centroids
+            new_centroids = self.centroids.copy()
+
+            for j in range(self.k):
+
+                cluster = X[labels == j]
+
+                if len(cluster) &gt; 0:
+                    new_centroids[j] = cluster.mean(axis=0)
+                # An empty cluster keeps its previous centroid.
+
+            # 6. Check convergence
+            shift = np.linalg.norm(
+                new_centroids - self.centroids
+            )
+
+            self.centroids = new_centroids
+            self.n_iter_ = iteration + 1
+
+            if shift &lt;= self.tol:
+                break
+
+        self.labels_ = self.predict(X)
+
+        self.inertia_ = np.sum(
+            (X - self.centroids[self.labels_]) ** 2
+        )
+
+        self.history.append(self.inertia_)
+        return self
+
+    def predict(self, X):
+
+        X = np.asarray(X, dtype=float)
+
+        distances = np.sum(
+            (X[:, None, :] -
+             self.centroids[None, :, :]) ** 2,
+            axis=2
+        )
+
+        return np.argmin(distances, axis=1)
+
+X = np.array([
+    [1, 1],
+    [2, 1],
+    [1, 2],
+    [8, 8],
+    [9, 8],
+    [8, 9]
+])
+
+model = KMeansScratch(k=2)
+model.fit(X)
+
+print(&quot;Centroids:&quot;, model.centroids)
+print(&quot;Labels:&quot;, model.labels_)
+print(&quot;Inertia:&quot;, model.inertia_)
+print(&quot;Iterations:&quot;, model.n_iter_)</code></pre>
+<p>This implementation includes centroid initialization, distance
+calculation, hard assignment, centroid updates, empty-cluster handling,
+convergence checking and prediction for new observations.</p>
+</section>
+<section id="scikit-learn" class="level2">
+<h2>14. <span data-pt="Implementação com scikit-learn" data-fa="پیاده‌سازی با scikit-learn">Python implementation using scikit-learn</span></h2>
+<pre class="python"><code>
+import matplotlib.pyplot as plt
+
+from sklearn.datasets import make_blobs
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import silhouette_score
+
+# Generate synthetic data
+X, y_true = make_blobs(
+    n_samples=500,
+    centers=3,
+    cluster_std=0.8,
+    random_state=42
+)
+
+# Normalize feature scales
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Initialize model
+model = KMeans(
+    n_clusters=3,
+    init=&quot;k-means++&quot;,
+    n_init=10,
+    max_iter=300,
+    random_state=42
+)
+
+# Train and assign clusters
+labels = model.fit_predict(X_scaled)
+
+centroids = model.cluster_centers_
+
+# Evaluate
+print(&quot;Inertia:&quot;, model.inertia_)
+print(&quot;Silhouette:&quot;, silhouette_score(X_scaled, labels))
+print(&quot;Iterations:&quot;, model.n_iter_)
+
+# Visualize clusters
+plt.scatter(
+    X_scaled[:, 0],
+    X_scaled[:, 1],
+    c=labels,
+    cmap=&quot;viridis&quot;,
+    alpha=0.7
+)
+
+plt.scatter(
+    centroids[:, 0],
+    centroids[:, 1],
+    c=&quot;red&quot;,
+    marker=&quot;X&quot;,
+    s=250,
+    label=&quot;Centroids&quot;
+)
+
+plt.gca().set_aspect(&quot;equal&quot;, adjustable=&quot;box&quot;)
+plt.xlabel(&quot;Standardized feature 1&quot;)
+plt.ylabel(&quot;Standardized feature 2&quot;)
+plt.title(&quot;K-Means Clustering&quot;)
+plt.legend()
+plt.show()</code></pre>
+<section id="km-14-important-hyperparameters" class="level3">
+<h3>Important hyperparameters</h3>
+<div class="km-table" role="region" aria-label="Section 14 table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Example</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_clusters</code></td>
+<td>3</td>
+<td>Number of clusters</td>
+</tr>
+<tr>
+<td><code>init</code></td>
+<td><code>k-means++</code></td>
+<td>Initialization strategy</td>
+</tr>
+<tr>
+<td><code>n_init</code></td>
+<td>10</td>
+<td>Number of independent runs</td>
+</tr>
+<tr>
+<td><code>max_iter</code></td>
+<td>300</td>
+<td>Maximum iterations per run</td>
+</tr>
+<tr>
+<td><code>tol</code></td>
+<td>0.0001</td>
+<td>Convergence tolerance</td>
+</tr>
+<tr>
+<td><code>random_state</code></td>
+<td>42</td>
+<td>Reproducibility</td>
+</tr>
+<tr>
+<td><code>algorithm</code></td>
+<td><code>lloyd</code></td>
+<td>Optimization algorithm</td>
+</tr>
+</tbody>
+</table></div>
+<p>Official documentation: <a
+href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html">scikit-learn
+KMeans API</a>.</p>
+</section>
+</section>
+<section id="evaluating-k-in-python" class="level2">
+<h2>15. <span data-pt="Avaliar K em Python" data-fa="ارزیابی K در پایتون">Python: Automatically evaluating different values of K</span></h2>
+<p>Run this after section 14 to reuse its standardized observations.</p>
+<pre class="python"><code>
+import matplotlib.pyplot as plt
+
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+k_values = range(2, 11)
+
+inertias = []
+silhouette_scores = []
+
+for k in k_values:
+
+    model = KMeans(
+        n_clusters=k,
+        init=&quot;k-means++&quot;,
+        n_init=10,
+        random_state=42
+    )
+
+    labels = model.fit_predict(X_scaled)
+
+    inertias.append(model.inertia_)
+
+    if 2 &lt;= len(set(labels)) &lt; len(X_scaled):
+        silhouette_scores.append(silhouette_score(X_scaled, labels))
+    else:
+        silhouette_scores.append(float(&quot;nan&quot;))
+
+valid = [(score, k) for k, score in zip(k_values, silhouette_scores)
+         if score == score]
+if valid:
+    best_score, best_k = max(valid, key=lambda pair: pair[0])
+    print(&quot;Best K by silhouette:&quot;, best_k, &quot;score:&quot;, best_score)
+
+plt.figure(figsize=(7, 4))
+plt.plot(k_values, inertias, marker=&quot;o&quot;)
+plt.xlabel(&quot;Number of clusters&quot;)
+plt.ylabel(&quot;WCSS&quot;)
+plt.title(&quot;Elbow Method&quot;)
+plt.grid()
+plt.show()
+
+plt.figure(figsize=(7, 4))
+plt.plot(k_values, silhouette_scores, marker=&quot;o&quot;)
+plt.xlabel(&quot;Number of clusters&quot;)
+plt.ylabel(&quot;Silhouette Score&quot;)
+plt.title(&quot;Silhouette Analysis&quot;)
+plt.grid()
+plt.show()</code></pre>
+</section>
+<section id="assumptions-complexity-and-hyperparameters" class="level2">
+<h2>16. <span data-pt="Complexidade computacional" data-fa="پیچیدگی محاسباتی">Computational complexity</span></h2>
+<p>Let:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mtext mathvariant="normal">number of observations</mtext></mrow><annotation encoding="application/x-tex">
+N=\text{number of observations}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mtext mathvariant="normal">number of clusters</mtext></mrow><annotation encoding="application/x-tex">
+K=\text{number of clusters}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mtext mathvariant="normal">number of features</mtext></mrow><annotation encoding="application/x-tex">
+d=\text{number of features}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mtext mathvariant="normal">number of iterations</mtext></mrow><annotation encoding="application/x-tex">
+T=\text{number of iterations}
+</annotation></semantics></math></p>
+<p>A Lloyd implementation with grouped accumulation takes the following
+time. The NumPy example above materializes an
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>×</mo><mi>K</mi><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">N\times K\times d</annotation></semantics></math>
+temporary array and scans the labels separately for each centroid.
+Production implementations can accumulate partial sums in one pass and
+process distances in batches.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>K</mi><mi>d</mi><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{O(NKdT)}
+</annotation></semantics></math></p>
+<div class="km-table" role="region" aria-label="Section 16 table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Complexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Distance calculation</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>K</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(NKd)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Cluster assignment</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(NK)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Centroid update with grouped accumulation</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>+</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O((N+K)d)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Single iteration</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>K</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(NKd)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Complete training</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>K</mi><mi>d</mi><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(NKdT)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Single-observation prediction</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Kd)</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+independent initializations, training complexity becomes
+approximately:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mi>N</mi><mi>K</mi><mi>d</mi><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+O(RNKdT)
+</annotation></semantics></math></p>
+<p>For example, consider one million observations with 768-dimensional
+embeddings, 100 clusters and 20 iterations.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>6</mn></msup><mo>×</mo><mn>100</mn><mo>×</mo><mn>768</mn><mo>×</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">
+10^6\times100\times768\times20
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>1.536</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup></mrow><annotation encoding="application/x-tex">
+=1.536\times10^{12}
+</annotation></semantics></math></p>
+<p>This represents approximately 1.536 trillion feature-level distance
+calculation terms, excluding initialization and other operations.</p>
+<p>For large datasets, Mini-Batch K-Means, GPU acceleration and
+dimensionality reduction can substantially improve efficiency.</p>
+</section>
+<section id="feature-scaling" class="level2">
+<h2>17. <span data-pt="Escala das variáveis" data-fa="مقیاس ویژگی‌ها">Feature scaling</span></h2>
+<p>K-Means is highly sensitive to the scale of numerical features.</p>
+<p>Consider a customer dataset:</p>
+<div class="km-table" role="region" aria-label="Section 17 table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Customer</th>
+<th>Age</th>
+<th>Annual income</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>25</td>
+<td>€20,000</td>
+</tr>
+<tr>
+<td>B</td>
+<td>35</td>
+<td>€40,000</td>
+</tr>
+<tr>
+<td>C</td>
+<td>45</td>
+<td>€60,000</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without normalization, income will dominate the distance calculation
+because its numerical magnitude is much larger.</p>
+<p>Standardization transforms each feature as follows:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+z=\frac{x-\mu}{\sigma}
+}
+</annotation></semantics></math></p>
+<figure class="km-figure"><svg viewBox="0 0 340 112" role="img" aria-label="Squared distance contributions from age and annual income change from nearly zero and nearly 100 percent to 50 percent each after standardization.">
+<text x="10" y="16">Raw squared distance</text><rect x="10" y="23" width="320" height="18" fill="#dc8034"/>
+<text x="10" y="62">Standardized squared distance</text><rect x="10" y="69" width="160" height="18" fill="#4285d4"/><rect x="170" y="69" width="160" height="18" fill="#dc8034"/>
+<circle cx="15" cy="103" r="4" fill="#4285d4"/><text x="24" y="107">Age</text><circle cx="100" cy="103" r="4" fill="#dc8034"/><text x="109" y="107">Annual income</text></svg><figcaption>Share of squared distance for A and B. The raw age contribution is below the chart’s pixel resolution.</figcaption></figure>
+<p>For customers A and B the squared differences are 100 years² and
+400,000,000 euros². After standardizing these three rows with population
+standard deviations, both features contribute 1.5 to their squared
+distance. The two features happen to be perfectly correlated in this toy
+dataset. Standardizing them preserves that redundancy.</p>
+<p>Common preprocessing techniques include StandardScaler, MinMaxScaler,
+RobustScaler, L2 normalization and PCA. The appropriate method depends
+on the meaning and distribution of the features.</p>
+</section>
+<section id="when-to-use-it" class="level2">
+<h2>18. <span data-pt="Quando usar K-Means" data-fa="زمان استفاده از K-Means">When does K-Means work well?</span></h2>
+<p>K-Means works well when groups are compact, separated, and roughly
+isotropic at the chosen feature scales. Similar cluster spreads and
+sizes often help. The fitted prediction regions are convex Voronoi
+cells, so a single cluster cannot follow an interlocking crescent or
+encircle another cluster. Compare the same algorithm on blobs and rings
+below. For rings the colors show the fitted partition, which slices
+through the two generating groups.</p>
+<div class="km-pair"><figure class="km-figure"><svg id="km-compact" viewBox="0 0 310 290" role="img" aria-label="K-Means follows three compact groups"></svg><figcaption>Compact clouds, K = 3.</figcaption></figure><figure class="km-figure"><svg id="km-rings" viewBox="0 0 310 290" role="img" aria-label="K-Means splits both rings across two clusters"></svg><figcaption>Concentric rings, K = 2.</figcaption></figure></div>
+</section>
+<section id="advantages-and-disadvantages" class="level2">
+<h2>19. <span data-pt="Vantagens" data-fa="مزایا">Advantages</span></h2>
+<ul>
+<li>Training alternates two simple steps and prediction only needs the
+fitted centroids.</li>
+<li>Centroids provide compact summaries and can serve as prototypes or a
+compression codebook.</li>
+<li>Vectorized distance computations and mini-batches handle large
+numerical datasets.</li>
+<li>Each observation has a single label, and the objective allows
+comparisons between restarts on the same features and K.</li>
+</ul>
+</section>
+<section id="limitations" class="level2">
+<h2>20. <span data-pt="Limitações" data-fa="محدودیت‌ها">Limitations</span></h2>
+<p>K is supplied by the analyst. Equal-distance boundaries follow the
+chosen feature geometry, so stretching an axis can change the result.
+Squared distances give extreme observations substantial influence.
+Centroids need not be observed points, and the algorithm assigns even
+isolated points a label. A small or diffuse group can be absorbed into a
+larger one when that reduces the total objective.</p>
+</section>
+<section id="outliers-and-empty-clusters" class="level2">
+<h2>21. <span data-pt="Valores atípicos e grupos vazios" data-fa="داده‌های پرت و خوشه‌های خالی">Outliers and empty clusters</span></h2>
+<p>A one-dimensional cluster containing 0, 1, and 2 has mean 1. Adding
+20 moves its mean to 5.75. Its median moves only to 1.5. Inspect extreme
+observations and decide whether they reflect data errors or legitimate
+populations. If a centroid has no assigned points, the mean is
+undefined. Retaining its position preserves the current objective
+guarantee, while reseeding at a distant point can give it a chance to
+acquire members. Duplicate observations or coincident centers can yield
+fewer than K distinct groups.</p>
+</section>
+<section id="voronoi-geometry" class="level2">
+<h2>22. <span data-pt="Geometria de Voronoi" data-fa="هندسهٔ ورونوی">Voronoi geometry</span></h2>
+<p>The boundary for two distinct centroids consists of points
+equidistant from them. Expanding the squared distances gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mi>b</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>a</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mi>x</mi><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><msub><mi>μ</mi><mi>b</mi></msub><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mi>−</mi><mo stretchy="false" form="postfix">∥</mo><msub><mi>μ</mi><mi>a</mi></msub><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+2(\mu_b-\mu_a)^\top x=\|\mu_b\|_2^2-\|\mu_a\|_2^2.
+</annotation></semantics></math></p>
+<p>This is a perpendicular bisector in two dimensions. A centroid’s full
+region is the intersection of its pairwise nearest-center half-spaces.
+In the worked example both centroid coordinates differ by 7, giving the
+line <code>x + y = 29/3</code>. Ties on that line can be assigned
+consistently to either cluster.</p>
+</section>
+<section id="related-algorithms" class="level2">
+<h2>23. <span data-pt="Algoritmos relacionados" data-fa="الگوریتم‌های مرتبط">K-Means and related clustering algorithms</span></h2>
+<div class="km-table" role="region" aria-label="Section 23 table" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Method</th>
+<th>Group representation</th>
+<th>When to consider it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K-Means</td>
+<td>Arithmetic means</td>
+<td>Compact numerical groups</td>
+</tr>
+<tr>
+<td>K-Medians</td>
+<td>Componentwise medians under Manhattan distance</td>
+<td>Reduced sensitivity to extreme values</td>
+</tr>
+<tr>
+<td>K-Medoids</td>
+<td>Observed exemplars</td>
+<td>Representative records or custom dissimilarities</td>
+</tr>
+<tr>
+<td>Gaussian mixture</td>
+<td>Components with probabilities</td>
+<td>Soft assignments or elliptical groups</td>
+</tr>
+<tr>
+<td>DBSCAN</td>
+<td>Density-connected sets with noise labels</td>
+<td>Irregular shapes at a suitable density scale</td>
+</tr>
+<tr>
+<td>Agglomerative clustering</td>
+<td>Nested groups</td>
+<td>Exploring a hierarchy</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="variants-and-extensions" class="level2">
+<h2>24. <span data-pt="Variantes e extensões" data-fa="گونه‌ها و توسعه‌ها">Variants and extensions</span></h2>
+<p><strong>Mini-Batch K-Means</strong> updates estimates from subsets of
+observations. <strong>Elkan’s algorithm</strong> uses
+triangle-inequality bounds to avoid some distance computations while
+retaining the Euclidean objective. <strong>Weighted K-Means</strong>
+multiplies each squared error by its observation weight and updates
+using weighted means. <strong>Spherical K-Means</strong> uses
+unit-normalized data and centers to optimize directional similarity.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>:</mo><msub><mi>c</mi><mi>i</mi></msub><mo>=</mo><mi>j</mi></mrow></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>x</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>:</mo><msub><mi>c</mi><mi>i</mi></msub><mo>=</mo><mi>j</mi></mrow></munder><msub><mi>w</mi><mi>i</mi></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\mu_j=\frac{\sum_{i:c_i=j} w_i x_i}{\sum_{i:c_i=j} w_i}
+</annotation></semantics></math></p>
+<p>The weighted update requires positive total weight in the
+cluster.</p>
+</section>
+<section id="applications" class="level2">
+<h2>25. <span data-pt="Aplicações" data-fa="کاربردها">Applications</span></h2>
+<div class="km-table" role="region" aria-label="Section 25 table" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Application</th>
+<th>Input representation</th>
+<th>What to inspect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customer segmentation</td>
+<td>Recency, frequency, spend</td>
+<td>Stability and recognizable profiles</td>
+</tr>
+<tr>
+<td>Image quantization</td>
+<td>Pixel colors</td>
+<td>Reconstruction error and visual artifacts</td>
+</tr>
+<tr>
+<td>Document clustering</td>
+<td>TF–IDF or embeddings</td>
+<td>Representative documents and topic coherence</td>
+</tr>
+<tr>
+<td>Vector quantization</td>
+<td>Feature vectors</td>
+<td>Compression rate and distortion</td>
+</tr>
+<tr>
+<td>Image segmentation</td>
+<td>Color, optionally with spatial coordinates</td>
+<td>Whether isolated pixels should share a label</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="applied-example" class="level2">
+<h2>26. <span data-pt="Segmentação de clientes" data-fa="بخش‌بندی مشتریان">Applied example — customer segmentation</span></h2>
+<p>Use rows representing customers and columns representing frequency
+and spend. Report centroids back in the original units. The example uses
+synthetic data and separate scaling and clustering steps inside a
+pipeline.</p>
+<pre class="python"><code>import numpy as np
+from sklearn.cluster import KMeans
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+customers = np.array([
+    [2, 45], [3, 60], [4, 55],
+    [8, 320], [9, 290], [10, 350],
+    [15, 850], [17, 950], [18, 900],
+])
+model = make_pipeline(StandardScaler(), KMeans(n_clusters=3, n_init=10, random_state=42))
+model.fit(customers)
+scaler, clusterer = model.steps[0][1], model.steps[1][1]
+print(&quot;Visits and spend by centroid:&quot;, scaler.inverse_transform(clusterer.cluster_centers_))
+print(&quot;New customer cluster:&quot;, model.predict([[9, 310]]))</code></pre>
+<p>Cluster identifiers are arbitrary. Inspect the profiles before
+assigning descriptive names or comparing independently fitted
+results.</p>
+</section>
+<section id="image-quantization" class="level2">
+<h2>27. <span data-pt="Quantização de cores" data-fa="کوانتیزه‌کردن رنگ">Applied example — image color quantization</span></h2>
+<p>Treat each RGB pixel as a three-dimensional point. Replace each color
+with its nearest fitted centroid. The preview below uses a synthetic
+scene and computes a fresh palette when the color count changes.</p>
+<div class="km-panel">
+<label>Palette colors <select id="km-rgb-count"><option>2</option><option selected>4</option><option>8</option><option>16</option></select></label>
+<p id="km-rgb-status" role="status"></p><div class="km-pair">
+<figure class="km-figure"><canvas id="km-rgb-original" width="144" height="81" role="img" aria-label="Original synthetic landscape">Original synthetic landscape</canvas><figcaption>Original RGB</figcaption></figure>
+<figure class="km-figure"><canvas id="km-rgb-result" width="144" height="81" role="img" aria-label="Landscape with fitted palette">Quantized landscape</canvas><figcaption>Nearest fitted RGB colors</figcaption></figure>
+</div></div>
+<pre class="python"><code>import numpy as np
+from PIL import Image
+from sklearn.cluster import MiniBatchKMeans
+
+rgb = np.asarray(Image.open(&quot;input.png&quot;).convert(&quot;RGB&quot;))
+pixels = rgb.reshape(-1, 3).astype(np.float32)
+k = min(16, len(np.unique(pixels, axis=0)))
+model = MiniBatchKMeans(n_clusters=k, n_init=3, random_state=42)
+labels = model.fit_predict(pixels)
+palette = np.rint(model.cluster_centers_).clip(0, 255).astype(np.uint8)
+Image.fromarray(palette[labels].reshape(rgb.shape)).save(&quot;quantized.png&quot;)</code></pre>
+<p>Euclidean distance in RGB measures channel error and only
+approximates perceived color difference. Pixels with similar colors can
+share a centroid regardless of spatial position.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>28. <span data-pt="Erros comuns e boas práticas" data-fa="خطاهای رایج و روش کار">Common mistakes and practical workflow</span></h2>
+<ol type="1">
+<li>Decide what distances should represent. Scale and encode variables
+accordingly and document those choices.</li>
+<li>Fit preprocessing on the training data when assessing future
+assignment. Apply that same transformation to new observations.</li>
+<li>Compare several K values and seeds. Inspect cluster sizes,
+representative samples, and silhouette distributions.</li>
+<li>Evaluate stability by comparing fitted partitions on common
+observations using a permutation-invariant score such as adjusted Rand
+index.</li>
+<li>Check empty or tiny groups, outliers, and disproportionate influence
+from correlated features. Report K, the feature set, the seed policy,
+and the preprocessing.</li>
+</ol>
+</section>
+<section id="interview-questions" class="level2">
+<h2>29. <span data-pt="Perguntas e exercícios" data-fa="پرسش‌ها و تمرین‌ها">Interview questions and exercises</span></h2>
+<p><strong>Why can squared distances be used for assignment?</strong>
+The square function is strictly increasing on nonnegative distances.</p>
+<p><strong>Can inertia alone select K?</strong> The globally optimal
+inertia is non-increasing as K grows. An elbow compares marginal gains,
+and practical fits may violate monotonicity when restarts end in
+different local solutions.</p>
+<p><strong>Why can two runs disagree?</strong> Lloyd’s method solves a
+non-convex objective and can reach different fixed points. Equal
+partitions can also appear with permuted identifiers.</p>
+<p><strong>Exercise.</strong> Compute the final WCSS of section 8 by
+hand and identify a point on the decision boundary. Then run section 6
+for the same K from two different initializations and compare the final
+inertia.</p>
+<p><strong>Check.</strong> Each group contributes 4/3, and (29/6, 29/6)
+lies on the boundary.</p>
+</section>
+<section id="references" class="level2">
+<h2>30. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<ul>
+<li>Stuart Lloyd (1982). <a
+href="https://web.stanford.edu/class/ee398a/handouts/papers/Lloyd%20-%20Least%20Squares%20Q%20in%20PCM.pdf">Least
+Squares Quantization in PCM</a>.</li>
+<li>James MacQueen (1967). <a
+href="https://digicoll.lib.berkeley.edu/record/113015?v=pdf">Some
+Methods for Classification and Analysis of Multivariate
+Observations</a>.</li>
+<li>John Hartigan and Manchek Wong (1979). <a
+href="https://doi.org/10.2307/2346830">Algorithm AS 136: A K-Means
+Clustering Algorithm</a>.</li>
+<li>Peter Rousseeuw (1987). <a
+href="https://www.sciencedirect.com/science/article/pii/0377042787901257">Silhouettes:
+A Graphical Aid to the Interpretation and Validation of Cluster
+Analysis</a>.</li>
+<li>David Arthur and Sergei Vassilvitskii (2007). <a
+href="https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf">k-means++:
+The Advantages of Careful Seeding</a>.</li>
+<li>scikit-learn. <a
+href="https://scikit-learn.org/stable/modules/clustering">Clustering
+user guide</a> and <a
+href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html">KMeans
+API reference</a>.</li>
+</ul>
+</section>
+<section id="youtube" class="level2">
+<h2>31. <span data-pt="Vídeos no YouTube" data-fa="ویدیوهای یوتیوب">YouTube lessons</span></h2>
+<ul>
+<li>StatQuest. <a
+href="https://www.youtube.com/watch?v=4b5d3muPQmA">K-means
+clustering</a> covers assignment, centroid updates, and the elbow
+method.</li>
+<li>Deep Shallownet. <a
+href="https://www.youtube.com/watch?v=oGlpaq--QFg">K-means++ &amp;
+Lloyd’s algorithm</a> walks through seeding and iterative
+refinement.</li>
+<li>Curtis Northcutt. <a
+href="https://www.youtube.com/watch?v=BIQDlmZDuf8">Simplest K-Means++
+Demo</a> visualizes the placement of initial centers.</li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>32. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>K-Means alternates between assigning each observation to a nearest
+centroid and moving each nonempty centroid to its group’s arithmetic
+mean. It minimizes within-cluster squared Euclidean distance locally.
+Use feature scaling to express the intended geometry, initialize
+carefully, compare restarts, and evaluate whether the resulting clusters
+serve the purpose of the analysis.</p>
+</section>
+</article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="../index.html" rel="prev" data-pt="← Todos os tópicos" data-fa="→ همهٔ مباحث">← All topics</a>
+    <a href="02-k-means-plus-plus.html" rel="next" data-pt="K-Means++ →" data-fa="K-Means++ ←">K-Means++ →</a>
+  </nav></main>
+<noscript><p class="wrap">Enable JavaScript to use the calculators, interactive plots, and simulator.</p></noscript>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById('km-' + id);
+  const palette = ['#4285d4', '#269a75', '#dc8034', '#9b74d0', '#d6577d', '#168b9b'];
+  const distance2 = (a, b) => a.reduce((sum, value, i) => sum + (value - b[i]) ** 2, 0);
+  const nearest = (point, centers) => {
+    let index = 0;
+    let best = distance2(point, centers[0]);
+    for (let j = 1; j < centers.length; j++) {
+      const distance = distance2(point, centers[j]);
+      if (distance < best) {
+        best = distance;
+        index = j;
+      }
+    }
+    return index;
+  };
+  const measure = (points, centers, labels) =>
+    points.reduce((sum, point, i) => sum + distance2(point, centers[labels[i]]), 0);
+  const means = (points, centers, labels) => {
+    const totals = centers.map(center => center.map(() => 0));
+    const counts = centers.map(() => 0);
+    points.forEach((point, i) => {
+      const cluster = labels[i];
+      counts[cluster]++;
+      point.forEach((value, j) => { totals[cluster][j] += value; });
+    });
+    return centers.map((center, j) => counts[j] ? totals[j].map(v => v / counts[j]) : center);
+  };
+  const random = seed => () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  function initialize(points, k, rng, method) {
+    const remaining = points.slice();
+    const centers = [remaining.splice(Math.floor(rng() * remaining.length), 1)[0]];
+    while (centers.length < k) {
+      let index = Math.floor(rng() * remaining.length);
+      if (method === 'plus') {
+        const weights = remaining.map(point => distance2(point, centers[nearest(point, centers)]));
+        const total = weights.reduce((sum, value) => sum + value, 0);
+        if (total > 0) {
+          let target = rng() * total;
+          index = weights.findIndex(weight => (target -= weight) < 0);
+          if (index < 0) index = weights.findLastIndex(weight => weight > 0);
+        }
+      }
+      centers.push(remaining.splice(index, 1)[0]);
+    }
+    return centers;
+  }
+
+  const x = value => 40 + 24 * value;
+  const y = value => 260 - 24 * value;
+  const axis = '<path d="M40 20V260H280" fill="none" stroke="currentColor"/>' +
+    [0, 2, 4, 6, 8, 10].map(v =>
+      '<path d="M' + x(v) + ' 20V260 M40 ' + y(v) + 'H280" stroke="currentColor" opacity=".14"/>' +
+      '<text x="' + x(v) + '" y="278" text-anchor="middle">' + v + '</text>' +
+      '<text x="33" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>'
+    ).join('') + '<text x="290" y="263">x</text><text x="35" y="13">y</text>';
+  const dot = (p, color, radius = 4) =>
+    '<circle cx="' + x(p[0]) + '" cy="' + y(p[1]) + '" r="' + radius +
+    '" fill="' + color + '" stroke="currentColor" stroke-width=".6"/>';
+  const line = (a, b, color, extra = '') =>
+    '<line x1="' + x(a[0]) + '" y1="' + y(a[1]) + '" x2="' + x(b[0]) +
+    '" y2="' + y(b[1]) + '" stroke="' + color + '" ' + extra + '/>';
+  const cross = (p, color) =>
+    '<g transform="translate(' + x(p[0]) + ' ' + y(p[1]) +
+    ')"><path d="M-5-5L5 5 M-5 5L5-5" fill="none" stroke="currentColor" stroke-width="6"/>' +
+    '<path d="M-5-5L5 5 M-5 5L5-5" fill="none" stroke="' + color + '" stroke-width="3"/></g>';
+  const label = (p, text) =>
+    '<text x="' + (x(p[0]) + 7) + '" y="' + (y(p[1]) - 7) + '">' + text + '</text>';
+
+  function updateDistance() {
+    const a = [3, 3];
+    const b = [Number(byId('dx').value), Number(byId('dy').value)];
+    const corner = [b[0], a[1]];
+    const squared = distance2(a, b);
+    byId('dplot').innerHTML = axis + line(a, corner, palette[0], 'stroke-dasharray="4 3"') +
+      line(corner, b, palette[1], 'stroke-dasharray="4 3"') +
+      line(a, b, 'currentColor', 'stroke-width="2"') +
+      dot(a, palette[0], 5) + dot(b, palette[2], 4) + (squared ? label(a, 'A') + label(b, 'B') : label(a, 'A = B'));
+    byId('distance-result').textContent =
+      'B = (' + b.join(', ') + '). D = √[(' + (a[0] - b[0]) + ')² + (' + (a[1] - b[1]) +
+      ')²] = ' + Math.sqrt(squared).toFixed(3) + '. Squared distance = ' + squared + '.';
+  }
+  ['dx', 'dy'].forEach(id => byId(id).addEventListener('input', updateDistance));
+  updateDistance();
+
+  function updateSilhouette() {
+    const a = Number(byId('sa').value);
+    const b = Number(byId('sb').value);
+    const score = Math.max(a, b) === 0 ? 0 : (b - a) / Math.max(a, b);
+    byId('silhouette-result').textContent =
+      'a(i) = ' + a + ', b(i) = ' + b + ', s(i) = ' + score.toFixed(3) + '. ' +
+      (score > 0 ? 'Closer on average to its own cluster.' :
+        score < 0 ? 'Closer on average to another cluster.' : 'The two average distances are equal.');
+    byId('silhouette-meter').value = score;
+  }
+  ['sa', 'sb'].forEach(id => byId(id).addEventListener('input', updateSilhouette));
+  updateSilhouette();
+
+  const dataRng = random(991);
+  const blobs = [[2.3, 2.4], [7.6, 3.2], [5.4, 7.7]].flatMap(([cx, cy]) =>
+    Array.from({length: 20}, () => [
+      cx + (dataRng() + dataRng() - 1) * 2.5,
+      cy + (dataRng() + dataRng() - 1) * 2.5
+    ])
+  );
+
+  function plotSeries(svg, values, min, max, xLabel, yLabel, offset) {
+    const left = 57, top = 18, width = 266, height = 123;
+    const px = i => left + width * i / Math.max(1, values.length - 1);
+    const py = value => top + height * (max - value) / (max - min);
+    const tickStride = Math.max(1, Math.ceil(values.length / 9));
+    const ticks = Array.from({length: 5}, (_, i) => min + (max - min) * i / 4);
+    svg.innerHTML = '<path d="M57 18V141H323" stroke="currentColor" fill="none"/>' +
+      ticks.map(v => '<path d="M57 ' + py(v) + 'H323" stroke="currentColor" opacity=".14"/>' +
+        '<text x="51" y="' + (py(v) + 4) + '" text-anchor="end">' +
+        Number(v.toPrecision(3)) + '</text>').join('') +
+      '<polyline fill="none" stroke="' + palette[0] + '" stroke-width="2" points="' +
+      values.map((v, i) => px(i) + ',' + py(v)).join(' ') + '"/>' +
+      values.map((v, i) =>
+        '<circle cx="' + px(i) + '" cy="' + py(v) + '" r="3" fill="' + palette[0] +
+        '"><title>' + (i + offset) + ': ' + v.toFixed(3) + '</title></circle>' +
+        (i % tickStride === 0 ? '<text x="' + px(i) + '" y="157" text-anchor="middle">' + (i + offset) + '</text>' : '')
+      ).join('') +
+      '<text x="190" y="178" text-anchor="middle">' + xLabel + '</text>' +
+      '<text transform="translate(13 81) rotate(-90)" text-anchor="middle">' + yLabel + '</text>';
+    svg.setAttribute('aria-label', yLabel + ' by ' + xLabel + '. ' +
+      values.map((v, i) => (i + offset) + ': ' + v.toFixed(3)).join(', '));
+  }
+
+  const plot = byId('sim-plot');
+  const simStatus = byId('sim-status');
+  const next = byId('next');
+  const play = byId('play');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let seed = 12;
+  let timer = null;
+  let centers, labels, history, iteration, phase, done;
+
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+  }
+
+  function render(previous) {
+    plot.innerHTML = axis +
+      (labels ? blobs.map((p, i) => line(p, centers[labels[i]], palette[labels[i]], 'opacity=".32"')).join('') : '') +
+      blobs.map((p, i) => dot(p, labels ? palette[labels[i]] : 'var(--surface)')).join('') +
+      centers.map((p, j) => cross(p, palette[j])).join('');
+    if (previous && !motion.matches) {
+      [...plot.querySelectorAll('g')].forEach((marker, j) => {
+        marker.animate([
+          {transform: 'translate(' + x(previous[j][0]) + 'px,' + y(previous[j][1]) + 'px)'},
+          {transform: 'translate(' + x(centers[j][0]) + 'px,' + y(centers[j][1]) + 'px)'}
+        ],
+        {duration: 380, easing: 'ease-out'});
+      });
+    }
+    const nearestSSE = measure(blobs, centers, blobs.map(p => nearest(p, centers)));
+    const assignmentSSE = labels ? measure(blobs, centers, labels).toFixed(2) : '—';
+    simStatus.textContent = 'Iteration ' + iteration + ' · ' + phase +
+      ' · Current assignments SSE ' + assignmentSSE + ' · Nearest-center WCSS ' + nearestSSE.toFixed(2);
+    plotSeries(byId('history'), history, 0, Math.max(1, Math.ceil(history[0] / 10) * 10),
+      'Completed updates', 'Nearest-center WCSS', 0);
+    next.disabled = done;
+    play.disabled = done;
+    if (done) stop();
+  }
+
+  function reset() {
+    stop();
+    centers = initialize(blobs, Number(byId('k').value), random(seed), byId('method').value);
+    labels = null;
+    iteration = 0;
+    phase = 'Initialized';
+    done = false;
+    history = [measure(blobs, centers, blobs.map(p => nearest(p, centers)))];
+    render();
+  }
+
+  function step() {
+    if (done) return;
+    if (phase !== 'Assigned') {
+      labels = blobs.map(p => nearest(p, centers));
+      phase = 'Assigned';
+      render();
+      return;
+    }
+    const previous = centers;
+    centers = means(blobs, centers, labels);
+    iteration++;
+    const nextLabels = blobs.map(p => nearest(p, centers));
+    history.push(measure(blobs, centers, nextLabels));
+    const stable = labels.every((cluster, i) => cluster === nextLabels[i]);
+    done = stable || iteration >= 100;
+    phase = stable ? 'Converged' : done ? 'Iteration cap reached' : 'Centroids updated';
+    render(previous);
+  }
+  byId('k').addEventListener('change', reset);
+  byId('method').addEventListener('change', reset);
+  byId('reset').addEventListener('click', reset);
+  byId('reseed').addEventListener('click', () => { seed += 997; reset(); });
+  next.addEventListener('click', step);
+  play.addEventListener('click', () => {
+    if (timer !== null) {
+      stop();
+      return;
+    }
+    play.textContent = 'Pause';
+    timer = setInterval(step, 850);
+    step();
+  });
+  reset();
+
+  function fit(points, k, seed) {
+    let centers = initialize(points, k, random(seed), 'plus');
+    for (let i = 0; i < 100; i++) {
+      const membership = points.map(p => nearest(p, centers));
+      const updated = means(points, centers, membership);
+      const stable = updated.every((center, j) => distance2(center, centers[j]) < 1e-12);
+      centers = updated;
+      if (stable) break;
+    }
+    const labels = points.map(p => nearest(p, centers));
+    return {centers, labels, inertia: measure(points, centers, labels)};
+  }
+  function drawClusters(svg, points, centers, labels) {
+    svg.innerHTML = axis + points.map((p, i) => dot(p, palette[labels[i]])).join('') +
+      centers.map((p, j) => cross(p, palette[j])).join('');
+  }
+
+  const fittedBlobs = fit(blobs, 3, 41);
+  drawClusters(byId('intro-plot'), blobs, fittedBlobs.centers, fittedBlobs.labels);
+  const points = [[1, 1], [2, 1], [1, 2], [8, 8], [9, 8], [8, 9]];
+  const manual = byId('manual-plot');
+  drawClusters(manual, points, [[4/3, 4/3], [25/3, 25/3]], [0, 0, 0, 1, 1, 1]);
+  manual.insertAdjacentHTML('beforeend', line([0, 29/3], [29/3, 0], 'currentColor', 'stroke-dasharray="5 4"') +
+    points.map((p, i) => label(p, 'ABCDEF'[i])).join(''));
+
+  const elbow = Array.from({length: 8}, (_, i) =>
+    Math.min(...Array.from({length: 12}, (_, trial) => fit(blobs, i + 1, 7 + 997 * trial).inertia))
+  );
+  plotSeries(byId('elbow'), elbow, 0, Math.ceil(elbow[0] / 100) * 100, 'K', 'WCSS', 1);
+
+  const first = blobs.slice(0, 3);
+  const spread = initialize(blobs, 3, random(41), 'plus');
+  [[byId('seed-close'), first], [byId('seed-spread'), spread]].forEach(([svg, centers]) => {
+    svg.innerHTML = axis + blobs.map(p => dot(p, 'var(--surface)', 3)).join('') +
+      centers.map((p, j) => cross(p, palette[j])).join('');
+  });
+
+  drawClusters(byId('compact'), blobs, fittedBlobs.centers, fittedBlobs.labels);
+  const rings = [1.75, 4].flatMap(radius => Array.from({length: 36}, (_, i) => {
+    const angle = 2 * Math.PI * i / 36;
+    return [5 + radius * Math.cos(angle), 5 + radius * Math.sin(angle)];
+  }));
+  const ringFit = fit(rings, 2, 43);
+  drawClusters(byId('rings'), rings, ringFit.centers, ringFit.labels);
+
+  const canvas = byId('rgb-original');
+  const width = canvas.width, height = canvas.height;
+  const pixels = Array.from({length: width * height}, (_, i) => {
+    const x = (i % width) / width;
+    const y = Math.floor(i / width) / height;
+    const ridge = .55 + Math.sin(x * 13) * .09 + Math.sin(x * 31) * .035;
+    if (Math.hypot((x - .72) * width, (y - .29) * height) < 11) return [254, 211, 109];
+    if (y < ridge) return [90 + y * 230, 129 + y * 90, 201 + y * 45];
+    if (y < .72 + .055 * Math.sin(x * 15)) return [56 + x * 65, 81 + x * 47, 105 + x * 26];
+    return [25 + y * 42, 55 + y * 79, 70 + y * 49];
+  });
+  function paint(canvas, colors) {
+    const context = canvas.getContext('2d');
+    const image = context.createImageData(width, height);
+    colors.forEach(([r, g, b], i) => image.data.set([r, g, b, 255], i * 4));
+    context.putImageData(image, 0, 0);
+  }
+  function quantize() {
+    const k = Number(byId('rgb-count').value);
+    const sample = pixels.filter((_, i) => i % 11 === 0);
+    const {centers} = fit(sample, k, 891);
+    paint(byId('rgb-result'), pixels.map(p => centers[nearest(p, centers)]));
+    byId('rgb-status').textContent = k + ' requested palette colors';
+  }
+  paint(canvas, pixels);
+  byId('rgb-count').addEventListener('change', quantize);
+  quantize();
+})();
+</script>
+</body>
+</html>
