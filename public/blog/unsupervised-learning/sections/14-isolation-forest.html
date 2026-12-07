@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Isolation Forest | Aprendizagem não supervisionada" data-fa="جنگل ایزوله (Isolation Forest) | یادگیری بدون نظارت">Isolation Forest | Unsupervised Learning</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+<style>
+.ad-panel { padding:1rem; margin:1rem 0; border:1px solid var(--line); border-radius:.6rem; background:var(--bg); }
+.ad-panel figure { margin:.75rem 0; }
+.ad-panel svg { display:block; width:100%; height:auto; background:var(--surface); border:1px solid var(--line); border-radius:.35rem; }
+.ad-panel input[type=range] { width:11rem; }
+.ad-panel svg text { fill:var(--ink); font:14px system-ui,sans-serif; }
+.ad-controls { display:flex; align-items:end; flex-wrap:wrap; gap:.65rem; margin:.75rem 0; }
+.ad-controls label { display:grid; gap:.15rem; min-width:0; max-width:100%; }
+.ad-panel :is(button,select,input) { font:inherit; accent-color:var(--accent); color:var(--ink); max-width:100%; }
+.ad-panel :is(button,select,input[type=number]) { border:1px solid var(--line); border-radius:.35rem; padding:.25rem .5rem; background:var(--surface); }
+.ad-panel button { cursor:pointer; }
+.ad-panel :is(button,select,input):focus-visible,.ad-math:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.ad-panel output { display:block; font-variant-numeric:tabular-nums; }
+.ad-math,.ad-table { overflow-x:auto; margin:1rem 0; }
+.ad-math { padding:.55rem; }
+.ad-math math { direction:ltr; }
+.ad-table table { width:100%; border-collapse:collapse; }
+.ad-table :is(th,td) { text-align:start; vertical-align:top; border-bottom:1px solid var(--line); padding:.4rem .55rem; }
+</style>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#anomaly-detection" data-pt="Deteção de anomalias" data-fa="تشخیص ناهنجاری">Anomaly detection</a></p><h1 data-pt="Isolation Forest" data-fa="جنگل ایزوله (Isolation Forest)">Isolation Forest</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#how-it-works" data-pt="Como funciona" data-fa="نحوهٔ کار">How it works</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#variants-and-extensions" data-pt="Variantes e extensões" data-fa="گونه‌ها و توسعه‌ها">Variants and extensions</a></li><li><a href="#assumptions-complexity-and-hyperparameters" data-pt="Pressupostos, complexidade e hiperparâmetros" data-fa="فرض‌ها، پیچیدگی و ابرپارامترها">Assumptions, complexity and hyperparameters</a></li><li><a href="#evaluating-the-result" data-pt="Avaliar o resultado" data-fa="ارزیابی نتیجه">Evaluating the result</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#advantages-and-disadvantages" data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and disadvantages</a></li><li><a href="#when-to-use-it" data-pt="Quando usar" data-fa="چه زمانی استفاده کنیم">When to use it</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article lang="en" dir="ltr">
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Divisões aleatórias, comprimento do caminho, contaminação" data-fa="تقسیم‌های تصادفی، طول مسیر، نرخ آلودگی">Random splits, path length, contamination</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>Isolation Forest (iForest), introduced by Liu, Ting and Zhou in 2008, ranks observations by how readily random trees isolate them. Typical targets are rare observations whose feature values set them apart.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>For the values {2, 3, 4, 5, 6, 7, 8, 50}, a cut at 25 isolates 50 in one step. The tightly grouped values require more cuts. Any single tree can make an uninformative cut. Averaging over many trees stabilizes the ranking.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<p>Let ψ be the number of training observations sampled per tree, and let h(x) be the number of edges traversed plus a correction c(m) for a terminal node containing m unresolved observations. The paper normalizes the average path length with the expected unsuccessful-search length in a random binary search tree.</p><div class="ad-math" tabindex="0" role="region" aria-label="Path length normalization for m greater than one"><math display="block"><mi>c</mi><mo>(</mo><mi>m</mi><mo>)</mo><mo>=</mo><mn>2</mn><msub><mi>H</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><mfrac><mrow><mn>2</mn><mo>(</mo><mi>m</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>m</mi></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>H</mi><mi>j</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>j</mi></munderover><mfrac><mn>1</mn><mi>i</mi></mfrac></math></div><div class="ad-math" tabindex="0" role="region" aria-label="Original Isolation Forest anomaly score"><math display="block"><mi>s</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>ψ</mi><mo>)</mo><mo>=</mo><msup><mn>2</mn><mrow><mo>−</mo><mfrac><mrow><mi>E</mi><mo>[</mo><mi>h</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>]</mo></mrow><mrow><mi>c</mi><mo>(</mo><mi>ψ</mi><mo>)</mo></mrow></mfrac></mrow></msup></math></div><p>Use c(0) = c(1) = 0 and c(2) = 1. For large j, Hⱼ ≈ ln(j) + 0.5772. With ψ = 8, c(8) ≈ 3.436. An average path of 1 scores about 0.817, while an average path equal to c(8) scores 0.500. Scores closer to 1 indicate easier isolation. Read them as rankings, since they are uncalibrated.</p>
+</section>
+<section id="how-it-works" class="level2">
+<h2>4. <span data-pt="Como funciona" data-fa="نحوهٔ کار">How it works</span></h2>
+<ol><li>Draw a subsample for each tree.</li><li>Choose a feature at random and draw a split between its observed minimum and maximum in the node.</li><li>Recurse until a point is isolated, a depth limit is reached, or no split is possible.</li><li>For each query, average its corrected path lengths and compute the score.</li></ol>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>5. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="ad-panel" id="ad-tree"><p>Illustrative single tree. Select a query and reveal the cuts along its path. The path length below is for this tree.</p><div class="ad-controls"><label>Query<select data-key="query"><option value="7">Isolated point at 50</option><option value="4">Interior point at 6</option></select></label><button type="button" data-action="back">Previous</button><button type="button" data-action="next">Next split</button><button type="button" data-action="play">Play</button><button type="button" data-action="reset">Reset</button></div><figure><svg viewBox="0 0 640 345" role="img" aria-label="Isolation tree path and data positions"></svg><figcaption>Circles are observations. The outlined point follows the active branch. Dashed branches leave the query’s path.</figcaption></figure><output aria-live="polite"></output><noscript><p>Enable JavaScript to use these controls.</p></noscript></div><div class="ad-panel" id="ad-iscore"><p>Calculate the original paper score with an exact harmonic sum. Some libraries approximate that sum.</p><div class="ad-controls"><label>Subsample size ψ<input data-key="size" type="range" min="2" max="512" value="256" step="1"></label><label>Average path length<input data-key="path" type="range" min="0" max="25" value="5" step="0.25"></label></div><figure><svg viewBox="0 0 640 280" role="img" aria-label="Anomaly score as a function of mean path length"></svg><figcaption>The marker tracks the selected average path length.</figcaption></figure><output aria-live="polite"></output><noscript><p>Enable JavaScript to use these controls.</p></noscript></div>
+</section>
+<section id="variants-and-extensions" class="level2">
+<h2>6. <span data-pt="Variantes e extensões" data-fa="گونه‌ها و توسعه‌ها">Variants and extensions</span></h2>
+<p>Extended Isolation Forest uses randomly oriented hyperplanes to reduce axis-aligned score artifacts. That matters when a normal population follows a diagonal or rotated pattern.</p>
+</section>
+<section id="assumptions-complexity-and-hyperparameters" class="level2">
+<h2>7. <span data-pt="Pressupostos, complexidade e hiperparâmetros" data-fa="فرض‌ها، پیچیدگی و ابرپارامترها">Assumptions, complexity and hyperparameters</span></h2>
+<div class="ad-table"><table><caption>scikit-learn controls</caption><thead><tr><th scope="col">Parameter</th><th scope="col">Starting point</th><th scope="col">Effect</th></tr></thead><tbody><tr><td>n_estimators</td><td>100–300</td><td>More trees stabilize scores and increase runtime.</td></tr><tr><td>max_samples</td><td>256 or fewer if n is smaller</td><td>Controls subsample size and tree depth.</td></tr><tr><td>contamination</td><td>auto or a calibrated proportion</td><td>Sets the decision offset.</td></tr><tr><td>max_features</td><td>1.0</td><td>Fraction available to each tree.</td></tr><tr><td>bootstrap</td><td>False</td><td>Switches to sampling with replacement when true.</td></tr><tr><td>random_state</td><td>42</td><td>Makes sampling reproducible.</td></tr></tbody></table></div><p>With t trees and ψ samples per tree, typical tree construction is O(tψ log ψ), with O(tψ) tree storage. Scoring n observations typically takes O(nt log ψ) under a logarithmic depth cap. Independent affine rescaling of a feature generally preserves its split geometry. Irrelevant dimensions and changes to feature representation still affect performance.</p>
+</section>
+<section id="evaluating-the-result" class="level2">
+<h2>8. <span data-pt="Avaliar o resultado" data-fa="ارزیابی نتیجه">Evaluating the result</span></h2>
+<p>Inspect top-ranked cases and calibrate the cutoff on an independent set. scikit-learn returns lower <code>score_samples</code> for more abnormal points and negative <code>decision_function</code> for flagged points. Labels are +1 for inliers and −1 for outliers. Compare ranked scores and real alert decisions in the <a href="18-how-to-select-a-machine-learning-method.html#anomaly-methods">shared evaluation guide</a>.</p>
+</section>
+<section id="python-implementation" class="level2">
+<h2>9. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<pre dir="ltr"><code class="language-python">import numpy as np
+from sklearn.ensemble import IsolationForest
+
+rng = np.random.default_rng(42)
+normal = rng.normal(0, 1, (300, 2))
+unusual = np.column_stack((rng.uniform(4, 6, 20), rng.normal(0, 1, 20)))
+X = np.vstack([normal, unusual])
+
+model = IsolationForest(n_estimators=200, max_samples=256,
+                        contamination=20 / len(X), random_state=42)
+labels = model.fit_predict(X)
+scores = -model.score_samples(X)
+print(np.column_stack([X, scores, labels])[np.argsort(-scores)[:5]])</code></pre><p>This synthetic batch example ranks the fitted data. The shared benchmark uses independent test data.</p>
+</section>
+<section id="advantages-and-disadvantages" class="level2">
+<h2>10. <span data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and disadvantages</span></h2>
+<p>Subsampling makes the method practical for large tables and avoids a Gaussian assumption. Axis-aligned cuts, irrelevant features and small differences between local populations can weaken the signal.</p>
+</section>
+<section id="when-to-use-it" class="level2">
+<h2>11. <span data-pt="Quando usar" data-fa="چه زمانی استفاده کنیم">When to use it</span></h2>
+<p>Start here for large tabular datasets with unknown anomaly mechanisms, including unusual payment amounts or atypical device telemetry. For subtle departures from a local cluster, also try LOF.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>12. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>For payment triage, model amount relative to customer history, transaction cadence and merchant patterns. Review the highest scores within the analyst budget and track confirmed cases at that volume.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>13. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>A short path from one lucky split provides weak evidence. Average across trees, check ranking stability over seeds and calibrate the threshold on the deployment population. A contamination setting changes the cutoff and can create artificial alert quotas.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>14. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<p><strong>Why do depth-capped leaves need a correction?</strong> Samples still sharing a leaf would require further splits. The expected residual path prevents treating the entire leaf as immediately isolated.</p>
+</section>
+<section id="references" class="level2">
+<h2>15. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<ul><li><a href="https://doi.org/10.1109/ICDM.2008.17">Liu, Ting and Zhou (2008), Isolation Forest</a></li><li><a href="https://research.monash.edu/en/publications/isolation-forest/">Isolation Forest paper record at Monash University</a></li><li><a href="https://doi.org/10.1145/2133360.2133363">Liu, Ting and Zhou (2012), Isolation-Based Anomaly Detection</a></li><li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html">scikit-learn IsolationForest API</a></li><li><a href="https://scikit-learn.org/stable/auto_examples/ensemble/plot_isolation_forest.html">scikit-learn IsolationForest example</a></li><li><a href="https://www.youtube.com/watch?v=eV8vOlNDQ04">YouTube · Isolation Forest overview</a></li></ul>
+</section>
+<section id="summary" class="level2">
+<h2>16. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Shorter corrected paths produce larger original scores. Use independent evidence to decide how deep to go down the ranked list.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="12-umap.html" rel="prev" data-pt="← UMAP" data-fa="→ UMAP">← UMAP</a>
+    <a href="15-one-class-svm.html" rel="next" data-pt="SVM de uma classe →" data-fa="SVM تک‌کلاسه ←">One-Class SVM →</a>
+  </nav></main>
+<script>
+(() => {
+  "use strict";
+  const ink = 'var(--ink)';
+  const accent = 'var(--accent)';
+  const grid = 'var(--line)';
+  const surface = 'var(--surface)';
+  const number = (value, digits = 2) => value.toFixed(digits);
+  const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const between = (start, end, size) => Array.from({length: size},
+    (_, index) => start + index * (end - start) / (size - 1));
+  const map = (a, b, low, high) => value => low + (value - a) * (high - low) / (b - a);
+  const path = (points, color = accent, width = 2) =>
+    '<polyline points="' + points.map(([x, y]) => number(x) + ',' + number(y)).join(' ') +
+    '" fill="none" stroke="' + color + '" stroke-width="' + width + '"/>';
+  const line = (x1, y1, x2, y2, color = grid, dash = '') =>
+    '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 +
+    '" stroke="' + color + '" stroke-width="1.5" stroke-dasharray="' + dash + '"/>';
+  const dot = (x, y, radius = 4, color = accent, stroke = 'none') =>
+    '<circle cx="' + x + '" cy="' + y + '" r="' + radius + '" fill="' + color +
+    '" stroke="' + stroke + '" stroke-width="2"/>';
+  const rect = (x, y, width, height, color, opacity = 1) =>
+    '<rect x="' + x + '" y="' + y + '" width="' + width + '" height="' + height +
+    '" fill="' + color + '" opacity="' + opacity + '"/>';
+  const label = (x, y, value, anchor = 'start') =>
+    '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '">' + value + '</text>';
+  const axis = (ticks, scale, baseline, format = value => value) =>
+    line(scale(ticks[0]), baseline, scale(ticks.at(-1)), baseline, ink) +
+    ticks.map(value => line(scale(value), baseline, scale(value), baseline + 5, ink) +
+      label(scale(value), baseline + 22, format(value), 'middle')).join('');
+
+  function mount(id, render, lastStep = null, initialStep = () => 0) {
+    const panel = document.getElementById(id);
+    const controls = Object.fromEntries([...panel.querySelectorAll('[data-key]')]
+      .map(input => [input.dataset.key, input]));
+    const actions = Object.fromEntries([...panel.querySelectorAll('[data-action]')]
+      .map(button => [button.dataset.action, button]));
+    const plots = panel.querySelectorAll('svg');
+    const output = panel.querySelector('output');
+    const read = () => Object.fromEntries(Object.entries(controls)
+      .map(([key, input]) => [key, input.value]));
+    let step = initialStep(read());
+    let timer = null;
+
+    function stop() {
+      if (timer !== null) clearInterval(timer);
+      timer = null;
+      if (actions.play) actions.play.textContent = 'Play';
+    }
+
+    function draw() {
+      const values = read();
+      if (lastStep) {
+        const end = lastStep(values);
+        step = Math.max(0, Math.min(end, step));
+        actions.back.disabled = step === 0;
+        actions.next.disabled = step === end;
+      }
+      const result = render(values, step, controls);
+      result.plots.forEach((markup, index) => { plots[index].innerHTML = markup; });
+      output.textContent = result.message;
+    }
+
+    panel.addEventListener('input', () => {
+      stop();
+      step = initialStep(read());
+      draw();
+    });
+    if (lastStep) {
+      actions.back.addEventListener('click', () => { stop(); step -= 1; draw(); });
+      actions.next.addEventListener('click', () => { stop(); step += 1; draw(); });
+      actions.reset.addEventListener('click', () => {
+        stop();
+        Object.values(controls).forEach(input => {
+          input.value = input.tagName === 'SELECT' ? input.options[0].value : input.defaultValue;
+        });
+        step = initialStep(read());
+        draw();
+      });
+      actions.play.addEventListener('click', () => {
+        if (timer !== null) { stop(); return; }
+        if (step === lastStep(read())) step = 0;
+        draw();
+        actions.play.textContent = 'Pause';
+        timer = setInterval(() => {
+          step += 1;
+          draw();
+          if (step === lastStep(read())) stop();
+        }, 520);
+      });
+      window.addEventListener('pagehide', stop);
+    }
+    draw();
+  }
+
+  const sample = [2, 3, 4, 5, 6, 7, 8, 50];
+  const splitPlan = { '2,50': 25, '2,8': 4.5, '5,8': 6.5, '5,6': 5.5 };
+  function queryPath(index) {
+    const query = sample[index];
+    let group = sample;
+    const steps = [];
+    while (group.length > 1) {
+      const cut = splitPlan[group[0] + ',' + group.at(-1)];
+      const left = group.filter(value => value < cut);
+      const right = group.filter(value => value >= cut);
+      const branch = query < cut ? 'left' : 'right';
+      group = branch === 'left' ? left : right;
+      steps.push({cut, branch, group, other: branch === 'left' ? right : left});
+    }
+    return steps;
+  }
+  mount('ad-tree', ({query}, step) => {
+    const steps = queryPath(query);
+    const x = map(0, 52, 48, 599);
+    let drawing = axis([0,10,20,30,40,50,52], x, 262,
+      value => value === 52 ? '' : value);
+    let position = 310;
+    const y = 33;
+    drawing += label(position, y - 10, 'Root: 8 observations', 'middle');
+    drawing += dot(position, y);
+    let active = sample;
+    steps.slice(0, step).forEach(({cut, branch, group, other}, depth) => {
+      active = group;
+      const fromY = y + 51 * depth;
+      const toY = fromY + 51;
+      const offset = branch === 'left' ? -56 : 56;
+      const next = position + offset;
+      const sibling = position - offset;
+      drawing += line(position, fromY, sibling, toY, ink, '4 3');
+      drawing += line(position, fromY, next, toY, accent);
+      drawing += label(position, fromY + 28, 'cut ' + cut, 'middle');
+      drawing += label(sibling, toY + 16, 'n=' + other.length, 'middle');
+      drawing += dot(next, toY) + label(next, toY + 16, 'n=' + group.length, 'middle');
+      drawing += line(x(cut), 239, x(cut), 261, ink, '4 3');
+      position = next;
+    });
+    drawing += sample.map(value => dot(x(value), 252, 3, active.includes(value) ? accent : grid)).join('');
+    drawing += dot(x(sample[query]), 252, 7, 'none', ink);
+    const detail = step ? 'Cut at ' + steps[step - 1].cut + ', followed the ' + steps[step - 1].branch + ' branch.' : 'At the root.';
+    return {plots: [drawing], message: 'Query ' + sample[query] + ' · path length ' + step +
+      ' · ' + active.length + ' in the active node. ' + detail};
+  }, values => queryPath(values.query).length);
+
+  mount('ad-iscore', ({size, path: depth}) => {
+    const c = 2 * Array.from({length: +size - 1}, (_, index) => 1 / (index + 1))
+      .reduce((sum, term) => sum + term, 0) - 2 * (size - 1) / size;
+    const score = length => 2 ** (-length / c);
+    const x = map(0, 25, 50, 602);
+    const y = map(0, 1, 237, 25);
+    const chart = [0,.25,.5,.75,1].map(value =>
+      line(50,y(value),602,y(value)) + label(42,y(value)+4,value,'end')).join('') +
+      axis([0,5,10,15,20,25],x,237) +
+      path(between(0,25,90).map(length => [x(length),y(score(length))])) +
+      dot(x(+depth),y(score(+depth)),6,accent,ink);
+    return {plots: [chart], message: 'ψ = ' + size + ' · mean path = ' + depth +
+      ' · c(ψ) = ' + number(c,3) + ' · score = ' + number(score(+depth),4)};
+  });
+
+})();
+</script>
+</body>
+</html>

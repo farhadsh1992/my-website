@@ -36,11 +36,30 @@
 .ms-rank { margin-bottom:0 }
 .ms-panel output { font-variant-numeric:tabular-nums }
 </style>
+<style>
+.ad-panel { padding:1rem; margin:1rem 0; border:1px solid var(--line); border-radius:.6rem; background:var(--bg); }
+.ad-panel figure { margin:.75rem 0; }
+.ad-panel svg { display:block; width:100%; height:auto; background:var(--surface); border:1px solid var(--line); border-radius:.35rem; }
+.ad-panel input[type=range] { width:11rem; }
+.ad-panel svg text { fill:var(--ink); font:14px system-ui,sans-serif; }
+.ad-controls { display:flex; align-items:end; flex-wrap:wrap; gap:.65rem; margin:.75rem 0; }
+.ad-controls label { display:grid; gap:.15rem; min-width:0; max-width:100%; }
+.ad-panel :is(button,select,input) { font:inherit; accent-color:var(--accent); color:var(--ink); max-width:100%; }
+.ad-panel :is(button,select,input[type=number]) { border:1px solid var(--line); border-radius:.35rem; padding:.25rem .5rem; background:var(--surface); }
+.ad-panel button { cursor:pointer; }
+.ad-panel :is(button,select,input):focus-visible,.ad-math:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.ad-panel output { display:block; font-variant-numeric:tabular-nums; }
+.ad-math,.ad-table { overflow-x:auto; margin:1rem 0; }
+.ad-math { padding:.55rem; }
+.ad-math math { direction:ltr; }
+.ad-table table { width:100%; border-collapse:collapse; }
+.ad-table :is(th,td) { text-align:start; vertical-align:top; border-bottom:1px solid var(--line); padding:.4rem .55rem; }
+</style>
 </head>
 <body>
   <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#choosing-a-method" data-pt="Escolher um método" data-fa="انتخاب روش">Choosing a method</a></p><h1 data-pt="Como selecionar um método de aprendizagem automática para os seus dados" data-fa="چگونه برای داده‌هایتان یک روش یادگیری ماشین انتخاب کنیم">How to select a machine learning method for your data</h1></div></header>
   <main class="wrap lesson">
-  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction">Machine learning algorithm selection flowchart</a></li><li><a href="#start-from-the-question">Identify the type of problem</a></li><li><a href="#choosing-a-clustering-method">Selecting an unsupervised learning algorithm</a></li><li><a href="#decision-guide">Interactive machine learning algorithm selector</a></li><li><a href="#know-your-data">Analyze the characteristics of your dataset</a></li><li><a href="#dataset-size">Select the algorithm based on dataset size</a></li><li><a href="#evaluating-without-labels">Select appropriate evaluation metrics</a></li><li><a href="#benchmarking">The scientific approach: benchmark multiple algorithms</a></li><li><a href="#supervised-python">Python: automatically compare supervised learning algorithms</a></li><li><a href="#python-implementation">Python: automatically compare clustering algorithms</a></li><li><a href="#multi-objective">Multi-objective model selection</a></li><li><a href="#pareto">Pareto optimality</a></li><li><a href="#references">Useful references and online resources</a></li><li><a href="#youtube">Recommended YouTube resources</a></li><li><a href="#summary">Summary</a></li></ol></nav>
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction">Machine learning algorithm selection flowchart</a></li><li><a href="#start-from-the-question">Identify the type of problem</a></li><li><a href="#choosing-a-clustering-method">Selecting an unsupervised learning algorithm</a></li><li><a href="#decision-guide">Interactive machine learning algorithm selector</a></li><li><a href="#know-your-data">Analyze the characteristics of your dataset</a></li><li><a href="#dataset-size">Select the algorithm based on dataset size</a></li><li><a href="#evaluating-without-labels">Select appropriate evaluation metrics</a></li><li><a href="#benchmarking">The scientific approach: benchmark multiple algorithms</a></li><li><a href="#supervised-python">Python: automatically compare supervised learning algorithms</a></li><li><a href="#python-implementation">Python: automatically compare clustering algorithms</a></li><li><a href="#multi-objective">Multi-objective model selection</a></li><li><a href="#pareto">Pareto optimality</a></li><li><a href="#references">Useful references and online resources</a></li><li><a href="#youtube">Recommended YouTube resources</a></li><li><a href="#summary">Summary</a></li><li><a href="#anomaly-methods">Compare anomaly detectors</a></li></ol></nav>
   <article lang="en" dir="ltr">
 <p>Selecting a machine learning algorithm depends on the
 <strong>objective, dataset characteristics, available labels,
@@ -1064,9 +1083,69 @@ on quality, latency and memory, then monitor performance after
 launch.</li>
 </ol>
 </section>
+
+<section id="anomaly-methods" class="level2">
+<h2>16. Compare anomaly detectors</h2>
+<p>In batch outlier detection, the fitted batch can contain anomalies. In novelty detection, a mostly clean reference set defines the baseline for unseen observations. The same dataset can contain global point anomalies, contextual anomalies relative to a peer group or season, and collective anomalies visible only in sequences.</p><div class="ad-table"><table><caption>Comparison of anomaly detection methods</caption><thead><tr><th scope="col">Method</th><th scope="col">Scoring principle</th><th scope="col">Good starting condition</th><th scope="col">Main limitation</th></tr></thead><tbody><tr><td><a href="14-isolation-forest.html">Isolation Forest</a></td><td>Random cuts isolate points with short paths</td><td>A scalable baseline for tabular data when the anomaly mechanism is unclear</td><td>Axis-aligned splits can miss subtle local departures</td></tr><tr><td><a href="15-one-class-svm.html">One-Class SVM</a></td><td>Learn a kernel boundary around reference data</td><td>Moderate, mostly clean samples with nonlinear normal support</td><td>Scaling, contamination and kernel training cost</td></tr><tr><td><a href="16-local-outlier-factor.html">Local Outlier Factor</a></td><td>Compare the target’s density with its neighbours</td><td>Meaningful distances and clusters with different local densities</td><td>Neighbour search can be costly and distance quality can degrade</td></tr><tr><td><a href="17-statistical-anomaly-detection.html">Statistical rules</a></td><td>Score tail, joint or residual deviations</td><td>An explainable baseline, known covariance structure or time-dependent signal</td><td>Misspecified reference distributions cause misleading alert rates</td></tr></tbody></table></div><section id="anomaly-selector" class="level3"><h3>Choose a starting detector</h3><div class="ad-panel" id="ad-selector"><p>Select the strongest property of your data. The suggestion gives you a baseline to test.</p><div class="ad-controls"><label>Data structure<select data-key="shape"><option value="unknown">Unknown tabular structure</option><option value="local">Clusters have different densities</option><option value="support">Nonlinear normal region</option><option value="correlated">Measurements are correlated</option><option value="seasonal">Seasonal or time-dependent series</option></select></label><label>Reference data<select data-key="clean"><option value="mixed">Mixed or unknown contamination</option><option value="clean">Mostly clean reference</option></select></label><label>Training size<select data-key="size"><option value="moderate">Moderate</option><option value="large">Large</option></select></label></div><figure><svg viewBox="0 0 640 210" role="img" aria-label="Method suitability for the selected conditions"></svg><figcaption>Bars show a rule-based fit on a 0–5 scale. They are illustrative ratings, not measured performance.</figcaption></figure><output aria-live="polite"></output><noscript><p>Enable JavaScript to use these controls.</p></noscript></div></section><section id="anomaly-metrics" class="level3"><h3>Compare alert quality</h3><p>Treat anomalies as the positive class. Precision = TP/(TP+FP) answers how many alerts are real. Recall = TP/(TP+FN) measures how many anomalies you catch. F1 = 2TP/(2TP+FP+FN) balances the two. False positive rate = FP/(FP+TN). Accuracy can look high when few examples are anomalous. ROC AUC summarizes ranking across thresholds. Average precision (AP) summarizes precision over recall increments and is useful for rare anomalies. AP differs from trapezoidal area under the precision–recall curve. Track precision at your actual review capacity and detection delay for time-dependent incidents.</p><div class="ad-panel" id="ad-metrics"><p>This fixed synthetic dataset has 12 scored observations, with 4 known anomalies. Lower the threshold to send more observations for review.</p><div class="ad-controls"><label>Alert threshold<input data-key="threshold" type="range" min="0" max="1" value="0.65" step="0.01"></label><button type="button" data-action="back">Previous</button><button type="button" data-action="next">Raise threshold</button><button type="button" data-action="play">Play</button><button type="button" data-action="reset">Reset</button></div><figure><svg viewBox="0 0 640 220" role="img" aria-label="Confusion matrix for the selected alert threshold"></svg><figcaption>The matrix counts test observations. The two rows represent actual labels, and the columns represent alert decisions.</figcaption></figure><output aria-live="polite"></output><noscript><p>Enable JavaScript to use these controls.</p></noscript></div><p>Without labels, inspect top-ranked examples and false alarm volume over time. Use reviewed cases and independent known incidents when available. Inject realistic anomalies to stress-test specific failure modes. In streaming use, split chronologically and group by customer, asset or incident where leakage is possible.</p></section><section id="anomaly-benchmark" class="level3"><h3>Shared Python benchmark</h3><p>This synthetic novelty-detection benchmark gives each method the same clean fitting set, clean calibration set and mixed test set. It uses two clusters of different density and three types of injected observations. All scores are oriented so higher means more abnormal. The 95th percentile of clean calibration scores targets roughly 5% false alarms in that reference population. Report test false alarm rates separately.</p><pre dir="ltr"><code class="language-python">from time import perf_counter
+
+import numpy as np
+from sklearn.covariance import LedoitWolf
+from sklearn.ensemble import IsolationForest
+from sklearn.metrics import (average_precision_score, confusion_matrix, f1_score,
+                             precision_score, recall_score, roc_auc_score)
+from sklearn.neighbors import LocalOutlierFactor
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import OneClassSVM
+
+rng = np.random.default_rng(42)
+
+def normal(count):
+    dense = rng.random(count) &lt; 0.6
+    centre = np.where(dense[:, None], [-1, 0], [3, 1])
+    spread = np.where(dense, 0.28, 1.0)
+    return centre + rng.normal(size=(count, 2)) * spread[:, None]
+
+train, calibration, test_normal = normal(1200), normal(500), normal(600)
+far = rng.normal([0, 5], 0.5, (25, 2))
+local = rng.normal([-1.9, 0.1], 0.15, (25, 2))
+bridge = rng.normal([0.75, -0.5], 0.22, (25, 2))
+test = np.vstack([test_normal, far, local, bridge])
+y = np.r_[np.zeros(len(test_normal), dtype=int),
+          np.ones(len(far) + len(local) + len(bridge), dtype=int)]
+
+models = {
+    &quot;Isolation Forest&quot;: (IsolationForest(n_estimators=200, random_state=42),
+                         &quot;score_samples&quot;, -1),
+    &quot;One-Class SVM&quot;: (make_pipeline(StandardScaler(), OneClassSVM(nu=0.05)),
+                      &quot;score_samples&quot;, -1),
+    &quot;LOF (novelty)&quot;: (make_pipeline(StandardScaler(),
+                                   LocalOutlierFactor(n_neighbors=25, novelty=True)),
+                      &quot;score_samples&quot;, -1),
+    &quot;Mahalanobis&quot;: (LedoitWolf(), &quot;mahalanobis&quot;, 1),
+}
+for name, (model, scoring_method, sign) in models.items():
+    start = perf_counter()
+    model.fit(train)
+    fit_seconds = perf_counter() - start
+    score = getattr(model, scoring_method)
+    cutoff = np.quantile(sign * score(calibration), 0.95)
+    start = perf_counter()
+    scores = sign * score(test)
+    score_seconds = perf_counter() - start
+    alerts = scores &gt; cutoff
+    tn, fp, fn, tp = confusion_matrix(y, alerts, labels=[0, 1]).ravel()
+    print(f&quot;{name:18s} AP={average_precision_score(y, scores):.3f} &quot;
+          f&quot;AUC={roc_auc_score(y, scores):.3f} &quot;
+          f&quot;P={precision_score(y, alerts, zero_division=0):.3f} &quot;
+          f&quot;R={recall_score(y, alerts):.3f} &quot;
+          f&quot;F1={f1_score(y, alerts):.3f} FPR={fp / (fp + tn):.3f} &quot;
+          f&quot;TP={tp} FP={fp} FN={fn} TN={tn} &quot;
+          f&quot;fit={fit_seconds:.3f}s score={score_seconds:.3f}s&quot;)</code></pre><p>The benchmark is synthetic. Mahalanobis uses a single centre for a two-cluster population, which tests a potential mismatch. Use a separate validation set for hyperparameter tuning, then run the comparison once on a final test set. Real incident costs and alert volume determine the operating point.</p></section><section id="anomaly-applications" class="level3"><h3>Apply the comparison</h3><div class="ad-table"><table><thead><tr><th scope="col">Application</th><th scope="col">Start with</th><th scope="col">Check first</th></tr></thead><tbody><tr><td>Payments</td><td>Isolation Forest on transaction context and velocity</td><td>Precision among cases analysts can review</td></tr><tr><td>Machine monitoring</td><td>One-Class SVM on clean operating runs, or forecast residuals for seasonal loads</td><td>Recall per fault episode and elapsed time to first alert</td></tr><tr><td>Peer-group usage</td><td>LOF within meaningful peer groups</td><td>Neighbour similarity and stability across k</td></tr><tr><td>Laboratory quality control</td><td>Robust univariate thresholds or multivariate Mahalanobis</td><td>False alerts per batch and changes in reference conditions</td></tr></tbody></table></div><ul><li><a href="https://scikit-learn.org/stable/modules/outlier_detection.html">scikit-learn novelty and outlier detection guide</a></li><li><a href="https://scikit-learn.org/stable/auto_examples/miscellaneous/plot_outlier_detection_bench.html">scikit-learn outlier detector benchmark</a></li><li><a href="https://www.youtube.com/watch?v=4jRBRDbJemM">YouTube · StatQuest on ROC and AUC</a></li></ul></section>
+</section>
 </article>
   <nav class="chapter-nav" aria-label="Lesson navigation">
-    <a href="12-umap.html" rel="prev" data-pt="← UMAP" data-fa="→ UMAP">← UMAP</a>
+    <a href="17-statistical-anomaly-detection.html" rel="prev" data-pt="← Deteção estatística de anomalias" data-fa="→ تشخیص آماری ناهنجاری">← Statistical anomaly detection</a>
     <a href="../index.html" rel="next" data-pt="Todos os tópicos →" data-fa="همهٔ مباحث ←">All topics →</a>
   </nav></main>
 <script>
@@ -1560,6 +1639,165 @@ launch.</li>
   new MutationObserver(() => {
     drawClusters(); drawSilhouette(); drawFitted(); drawEda(); drawPareto();
   }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  const ink = 'var(--ink)';
+  const accent = 'var(--accent)';
+  const grid = 'var(--line)';
+  const surface = 'var(--surface)';
+  const number = (value, digits = 2) => value.toFixed(digits);
+  const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const between = (start, end, size) => Array.from({length: size},
+    (_, index) => start + index * (end - start) / (size - 1));
+  const map = (a, b, low, high) => value => low + (value - a) * (high - low) / (b - a);
+  const path = (points, color = accent, width = 2) =>
+    '<polyline points="' + points.map(([x, y]) => number(x) + ',' + number(y)).join(' ') +
+    '" fill="none" stroke="' + color + '" stroke-width="' + width + '"/>';
+  const line = (x1, y1, x2, y2, color = grid, dash = '') =>
+    '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 +
+    '" stroke="' + color + '" stroke-width="1.5" stroke-dasharray="' + dash + '"/>';
+  const dot = (x, y, radius = 4, color = accent, stroke = 'none') =>
+    '<circle cx="' + x + '" cy="' + y + '" r="' + radius + '" fill="' + color +
+    '" stroke="' + stroke + '" stroke-width="2"/>';
+  const rect = (x, y, width, height, color, opacity = 1) =>
+    '<rect x="' + x + '" y="' + y + '" width="' + width + '" height="' + height +
+    '" fill="' + color + '" opacity="' + opacity + '"/>';
+  const label = (x, y, value, anchor = 'start') =>
+    '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '">' + value + '</text>';
+  const axis = (ticks, scale, baseline, format = value => value) =>
+    line(scale(ticks[0]), baseline, scale(ticks.at(-1)), baseline, ink) +
+    ticks.map(value => line(scale(value), baseline, scale(value), baseline + 5, ink) +
+      label(scale(value), baseline + 22, format(value), 'middle')).join('');
+
+  function mount(id, render, lastStep = null, initialStep = () => 0) {
+    const panel = document.getElementById(id);
+    const controls = Object.fromEntries([...panel.querySelectorAll('[data-key]')]
+      .map(input => [input.dataset.key, input]));
+    const actions = Object.fromEntries([...panel.querySelectorAll('[data-action]')]
+      .map(button => [button.dataset.action, button]));
+    const plots = panel.querySelectorAll('svg');
+    const output = panel.querySelector('output');
+    const read = () => Object.fromEntries(Object.entries(controls)
+      .map(([key, input]) => [key, input.value]));
+    let step = initialStep(read());
+    let timer = null;
+
+    function stop() {
+      if (timer !== null) clearInterval(timer);
+      timer = null;
+      if (actions.play) actions.play.textContent = 'Play';
+    }
+
+    function draw() {
+      const values = read();
+      if (lastStep) {
+        const end = lastStep(values);
+        step = Math.max(0, Math.min(end, step));
+        actions.back.disabled = step === 0;
+        actions.next.disabled = step === end;
+      }
+      const result = render(values, step, controls);
+      result.plots.forEach((markup, index) => { plots[index].innerHTML = markup; });
+      output.textContent = result.message;
+    }
+
+    panel.addEventListener('input', () => {
+      stop();
+      step = initialStep(read());
+      draw();
+    });
+    if (lastStep) {
+      actions.back.addEventListener('click', () => { stop(); step -= 1; draw(); });
+      actions.next.addEventListener('click', () => { stop(); step += 1; draw(); });
+      actions.reset.addEventListener('click', () => {
+        stop();
+        Object.values(controls).forEach(input => {
+          input.value = input.tagName === 'SELECT' ? input.options[0].value : input.defaultValue;
+        });
+        step = initialStep(read());
+        draw();
+      });
+      actions.play.addEventListener('click', () => {
+        if (timer !== null) { stop(); return; }
+        if (step === lastStep(read())) step = 0;
+        draw();
+        actions.play.textContent = 'Pause';
+        timer = setInterval(() => {
+          step += 1;
+          draw();
+          if (step === lastStep(read())) stop();
+        }, 520);
+      });
+      window.addEventListener('pagehide', stop);
+    }
+    draw();
+  }
+
+  const titles = {
+    forest:'Isolation Forest', svm:'One-Class SVM', lof:'LOF', stats:'Statistical rules'
+  };
+  const starting = {
+    unknown:[5,2,3,2], local:[3,3,5,2], support:[3,5,3,2],
+    correlated:[2,3,2,5], seasonal:[2,2,2,5]
+  };
+  const conditions = {
+    unknown:'Start from random partitions when you lack strong assumptions about the data.',
+    local:'Use neighbourhood density when a meaningful feature space separates peer groups.',
+    support:'A clean reference makes a learned kernel boundary easier to validate.',
+    correlated:'Compare joint deviation with Mahalanobis distance and check covariance calibration.',
+    seasonal:'Model expected seasonal behaviour and score forecast residuals.'
+  };
+  mount('ad-selector', ({shape,clean,size}) => {
+    const scores = [...starting[shape]];
+    if (clean === 'mixed') scores[1] = Math.max(0, scores[1] - 2);
+    if (size === 'large') {
+      scores[1] = Math.max(0, scores[1] - 1);
+      scores[2] = Math.max(0, scores[2] - 2);
+    }
+    const ratings = Object.keys(titles).map((key,i) => ({key, value:scores[i]}));
+    const max = Math.max(...scores);
+    const winners = ratings.filter(rating => rating.value === max).map(({key}) => titles[key]);
+    const x = map(0,5,170,579);
+    const chart = ratings.map(({key,value},i) => {
+      const y = 24 + i*43;
+      return label(16,y+17,titles[key]) +
+        rect(170,y,x(value)-170,24,value === max ? accent : grid) +
+        label(x(value)+8,y+17,value);
+    }).join('');
+    const context = (shape === 'support' && clean === 'mixed' ? 'Validate reference quality before fitting a support boundary.' : conditions[shape]) +
+      (size === 'large' ? ' Benchmark neighbour search and kernel training cost.' : '');
+    return {plots:[chart], message:'Starting comparison: ' + winners.join(' and ') + '. ' + context};
+  });
+
+  const scored = [[.96,1],[.89,0],[.82,1],[.78,1],[.71,0],[.66,0],
+    [.59,1],[.51,0],[.44,0],[.31,0],[.22,0],[.13,0]];
+  const ratio = (a,b) => b === 0 ? 'undefined' : number(a/b,3);
+  mount('ad-metrics', (_, step, controls) => {
+    const threshold = step / 100;
+    controls.threshold.value = String(threshold);
+    const counts = [[0,0],[0,0]];
+    scored.forEach(([score,actual]) => { counts[actual][Number(score >= threshold)] += 1; });
+    const [[tn,fp],[fn,tp]] = counts;
+    const cells = [['TP',tp],['FN',fn],['FP',fp],['TN',tn]];
+    const chart = label(245,29,'Predicted alert','middle') + label(480,29,'Predicted normal','middle') +
+      label(20,88,'Actual anomaly') + label(20,166,'Actual normal') +
+      cells.map(([name,count],index) => {
+        const col = index % 2;
+        const row = Math.floor(index / 2);
+        const x = 138 + 234*col;
+        const y = 43 + 77*row;
+        return rect(x,y,218,69,col === row ? accent : ink,.09 + count*.025) +
+          label(x+109,y+38,name + ' · ' + count,'middle');
+      }).join('');
+    return {plots:[chart],message:'Threshold ' + number(threshold) + ' · TP ' + tp + ' · FP ' + fp +
+      ' · TN ' + tn + ' · FN ' + fn + ' · precision ' + ratio(tp,tp+fp) +
+      ' · recall ' + ratio(tp,tp+fn) + ' · F1 ' + ratio(2*tp,2*tp+fp+fn) +
+      ' · false positive rate ' + ratio(fp,fp+tn)};
+  }, () => 100, values => Math.round(values.threshold * 100));
+
 })();
 </script>
 </body>

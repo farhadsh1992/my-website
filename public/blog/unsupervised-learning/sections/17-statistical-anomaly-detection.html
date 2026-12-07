@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Deteção estatística de anomalias | Aprendizagem não supervisionada" data-fa="تشخیص آماری ناهنجاری | یادگیری بدون نظارت">Statistical anomaly detection | Unsupervised Learning</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+<style>
+.ad-panel { padding:1rem; margin:1rem 0; border:1px solid var(--line); border-radius:.6rem; background:var(--bg); }
+.ad-panel figure { margin:.75rem 0; }
+.ad-panel svg { display:block; width:100%; height:auto; background:var(--surface); border:1px solid var(--line); border-radius:.35rem; }
+.ad-panel input[type=range] { width:11rem; }
+.ad-panel svg text { fill:var(--ink); font:14px system-ui,sans-serif; }
+.ad-controls { display:flex; align-items:end; flex-wrap:wrap; gap:.65rem; margin:.75rem 0; }
+.ad-controls label { display:grid; gap:.15rem; min-width:0; max-width:100%; }
+.ad-panel :is(button,select,input) { font:inherit; accent-color:var(--accent); color:var(--ink); max-width:100%; }
+.ad-panel :is(button,select,input[type=number]) { border:1px solid var(--line); border-radius:.35rem; padding:.25rem .5rem; background:var(--surface); }
+.ad-panel button { cursor:pointer; }
+.ad-panel :is(button,select,input):focus-visible,.ad-math:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.ad-panel output { display:block; font-variant-numeric:tabular-nums; }
+.ad-math,.ad-table { overflow-x:auto; margin:1rem 0; }
+.ad-math { padding:.55rem; }
+.ad-math math { direction:ltr; }
+.ad-table table { width:100%; border-collapse:collapse; }
+.ad-table :is(th,td) { text-align:start; vertical-align:top; border-bottom:1px solid var(--line); padding:.4rem .55rem; }
+</style>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#anomaly-detection" data-pt="Deteção de anomalias" data-fa="تشخیص ناهنجاری">Anomaly detection</a></p><h1 data-pt="Deteção estatística de anomalias" data-fa="تشخیص آماری ناهنجاری">Statistical anomaly detection</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#how-it-works" data-pt="Como funciona" data-fa="نحوهٔ کار">How it works</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#variants-and-extensions" data-pt="Variantes e extensões" data-fa="گونه‌ها و توسعه‌ها">Variants and extensions</a></li><li><a href="#assumptions-complexity-and-hyperparameters" data-pt="Pressupostos, complexidade e hiperparâmetros" data-fa="فرض‌ها، پیچیدگی و ابرپارامترها">Assumptions, complexity and hyperparameters</a></li><li><a href="#evaluating-the-result" data-pt="Avaliar o resultado" data-fa="ارزیابی نتیجه">Evaluating the result</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#advantages-and-disadvantages" data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and disadvantages</a></li><li><a href="#when-to-use-it" data-pt="Quando usar" data-fa="چه زمانی استفاده کنیم">When to use it</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article lang="en" dir="ltr">
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Escores z, IQR, distância de Mahalanobis, estatística robusta" data-fa="امتیاز z، دامنهٔ میان‌چارکی، فاصلهٔ ماهالانوبیس، آمار استوار">Z-scores, IQR, Mahalanobis distance, robust statistics</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>Statistical anomaly detection flags observations in the tails of a reference distribution, far from its centre, or unlikely under a predictive model. A point anomaly is unusual by itself, such as a large transaction. A contextual anomaly is unusual given the conditions, such as a warm winter reading. A collective anomaly is an unusual pattern, such as a sensor stuck at one value.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>For a normal variable with mean 50 and standard deviation 5, a reading of 70 has z = 4. In a skewed or drifting population, the same cutoff can create very different false alarm rates. Build the baseline at the level where normal behaviour is meaningful.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="ad-math" tabindex="0" role="region" aria-label="Classical and modified Z-score"><math display="block"><mi>z</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>z</mi><mi>M</mi></msub><mo>=</mo><mfrac><mrow><mn>0.67449</mn><mo>(</mo><mi>x</mi><mo>−</mo><mi>median</mi><mo>(</mo><mi>X</mi><mo>)</mo><mo>)</mo></mrow><mi>MAD</mi></mfrac></math></div><p>MAD is the median absolute deviation from the median. The factor 0.67449 makes the modified score comparable to a Z-score under Gaussian assumptions. With an exactly Gaussian baseline and known parameters, |z| &gt; 3 has two-sided probability about 0.27%. |z<sub>M</sub>| &gt; 3.5 is a screening heuristic. If MAD or σ is zero, use a domain tolerance or another scale estimate. For quartiles Q₁ and Q₃, IQR = Q₃ − Q₁ and Tukey’s inner fences are Q₁ − 1.5·IQR and Q₃ + 1.5·IQR.</p><div class="ad-math" tabindex="0" role="region" aria-label="Squared Mahalanobis distance"><math display="block"><msup><mi>D</mi><mn>2</mn></msup><mo>=</mo><msup><mrow><mo>(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo>)</mo></mrow><mi>T</mi></msup><msup><mi>Σ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo>)</mo></math></div><p>For a p-dimensional Gaussian and known μ and nonsingular Σ, D² has a χ² distribution with p degrees of freedom. Estimated, regularized or robust covariance changes the calibration, so use holdout quantiles. For numerical stability solve a linear system with Σ.</p>
+</section>
+<section id="how-it-works" class="level2">
+<h2>4. <span data-pt="Como funciona" data-fa="نحوهٔ کار">How it works</span></h2>
+<ol><li>Select features and a reference window. Remove trend or stratify by season, cohort or operating mode where appropriate.</li><li>Fit location and spread, a density estimate, or a predictive model on reference data.</li><li>Score deviations and calibrate a cutoff from independent evidence or a false alarm target.</li><li>Track alert volume, baseline drift and alert bursts after deployment.</li></ol>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>5. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="ad-panel" id="ad-stats"><p>Compare synthetic baselines and move a candidate observation. Each mode displays its own assumptions and rule.</p><div class="ad-controls"><label>Statistical method<select data-key="mode"><option value="z">Gaussian Z-score</option><option value="mad">Modified Z-score / MAD</option><option value="iqr">Tukey IQR fences</option><option value="maha">Mahalanobis distance</option><option value="kde">Kernel density estimate</option><option value="time">Time-series residual</option></select></label><label>Candidate value or time index<input data-key="x" type="range" min="0" max="30" value="17" step="1"></label><button type="button" data-action="back">Previous</button><button type="button" data-action="next">Advance candidate</button><button type="button" data-action="play">Play</button><button type="button" data-action="reset">Reset</button></div><figure><svg viewBox="0 0 640 280" role="img" aria-label="Statistical anomaly scoring visualization"></svg><figcaption>Read the calculated score, baseline assumptions and decision below. In Mahalanobis mode the two axes use equal units.</figcaption></figure><output aria-live="polite"></output><noscript><p>Enable JavaScript to use these controls.</p></noscript></div>
+</section>
+<section id="variants-and-extensions" class="level2">
+<h2>6. <span data-pt="Variantes e extensões" data-fa="گونه‌ها و توسعه‌ها">Variants and extensions</span></h2>
+<p>Gaussian KDE averages kernels around reference observations. In one dimension, f̂(x) = Σ exp(−(x−xᵢ)²/(2h²)) / (nh√(2π)). A small bandwidth h can overfit and a large one can blur separate modes. Use −log f̂(x) as an anomaly-high score and calibrate it on held-out data.</p><p>For time series, forecast using past observations and score residuals eₜ = xₜ − x̂ₜ. Remove trend and seasonality where appropriate. Detect collective anomalies with run lengths, change-point statistics or a windowed score. A large error can also reflect a baseline change that merits model review.</p>
+</section>
+<section id="assumptions-complexity-and-hyperparameters" class="level2">
+<h2>7. <span data-pt="Pressupostos, complexidade e hiperparâmetros" data-fa="فرض‌ها، پیچیدگی و ابرپارامترها">Assumptions, complexity and hyperparameters</span></h2>
+<p>Means and variances take O(n) per feature to fit, with O(1) per univariate score. Sort-based sample quartiles take O(n log n). Dense covariance fitting costs O(np²), matrix factorization O(p³), and one multivariate score O(p²). Naïve KDE costs O(np) per query and becomes harder to estimate in high dimensions. Use robust covariance for moderate contamination and shrinkage when covariance estimates are poorly conditioned.</p>
+</section>
+<section id="evaluating-the-result" class="level2">
+<h2>8. <span data-pt="Avaliar o resultado" data-fa="ارزیابی نتیجه">Evaluating the result</span></h2>
+<p>Check residual shape and autocorrelation, report false alarms per unit time and measure detection delay for real events. An alert rule applied repeatedly across many variables needs more careful calibration than a single test. Compare ranked scores and real alert decisions in the <a href="18-how-to-select-a-machine-learning-method.html#anomaly-methods">shared evaluation guide</a>.</p>
+</section>
+<section id="python-implementation" class="level2">
+<h2>9. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<pre dir="ltr"><code class="language-python">import numpy as np
+from scipy.stats import gaussian_kde, median_abs_deviation
+from sklearn.covariance import LedoitWolf
+
+rng = np.random.default_rng(42)
+baseline = rng.normal(50, 5, 250)
+query = np.array([53, 65, 78])
+z = (query - baseline.mean()) / baseline.std(ddof=1)
+mad = median_abs_deviation(baseline)
+if mad == 0:
+    raise ValueError(&quot;Constant baseline: choose a domain tolerance or another scale.&quot;)
+modified_z = 0.67448975 * (query - np.median(baseline)) / mad
+q1, q3 = np.quantile(baseline, [0.25, 0.75])
+iqr = q3 - q1
+outside = (query &lt; q1 - 1.5 * iqr) | (query &gt; q3 + 1.5 * iqr)
+kde_scores = -gaussian_kde(baseline).logpdf(query)
+print(&quot;Z, modified Z, IQR flag and KDE score:&quot;, z, modified_z, outside, kde_scores)
+
+covariance = [[1.0, 0.8], [0.8, 1.0]]
+normal = rng.multivariate_normal([0, 0], covariance, 500)
+model = LedoitWolf().fit(normal[:300])
+cutoff = np.quantile(model.mahalanobis(normal[300:]), 0.99)
+print(&quot;Joint anomaly flags:&quot;, model.mahalanobis([[2, 2], [2, -2]]) &gt; cutoff)
+
+# Estimate the forecast rule from domain knowledge or earlier training data.
+t = np.arange(60)
+forecast = 20 + 3 * np.sin(2 * np.pi * t / 12)
+observed = forecast + rng.normal(0, 0.6, len(t))
+observed[50] += 5
+errors = observed - forecast
+calibration = errors[:40]
+residual_limit = np.quantile(np.abs(calibration), 0.99)
+print(&quot;Residual alerts:&quot;, np.flatnonzero(np.abs(errors[40:]) &gt; residual_limit) + 40)</code></pre>
+</section>
+<section id="advantages-and-disadvantages" class="level2">
+<h2>10. <span data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and disadvantages</span></h2>
+<p>Simple statistical rules are fast and explainable. Their false alarm rates depend on the reference distribution, possible dependence and estimation error. A static baseline can confuse drift with faults.</p>
+</section>
+<section id="when-to-use-it" class="level2">
+<h2>11. <span data-pt="Quando usar" data-fa="چه زمانی استفاده کنیم">When to use it</span></h2>
+<p>Use Z-scores for stable roughly symmetric signals, MAD or IQR for robust screening, Mahalanobis for joint correlations, KDE for low-dimensional multimodality, and residual rules for seasonal monitoring.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>12. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>For a correlated process, suppose centred temperature and pressure each have variance 1 and correlation 0.8. The readings (2, 2) and (2, −2) have the same marginal Z-score magnitudes, but D² is approximately 4.44 and 40 respectively. The second pair breaks the normal relationship.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>13. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>Fitting location and scale to the same severely contaminated batch can hide multiple anomalies. Avoid future leakage in rolling baselines, handle a zero scale explicitly, and check that units and transformations remain consistent.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>14. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<p><strong>Does a low density imply a known probability of being anomalous?</strong> No. Density depends on units and the fitted reference model. Calibrate the distribution of scores if you need an alert rate.</p>
+</section>
+<section id="references" class="level2">
+<h2>15. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<ul><li><a href="https://itl.nist.gov/div898/handbook/eda/section3/eda35h.htm">NIST/SEMATECH, Detection of Outliers</a></li><li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.median_abs_deviation.html">SciPy median absolute deviation</a></li><li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.gaussian_kde.html">SciPy Gaussian KDE</a></li><li><a href="https://scikit-learn.org/stable/auto_examples/covariance/plot_mahalanobis_distances.html">scikit-learn robust covariance example</a></li><li><a href="https://www.youtube.com/watch?v=rzFX5NWojp0">YouTube · StatQuest on the normal distribution</a></li><li><a href="https://www.youtube.com/results?search_query=Khan+Academy+z+scores+interquartile+range+outliers">YouTube · Z-score and IQR tutorial search</a></li></ul>
+</section>
+<section id="summary" class="level2">
+<h2>16. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Choose a reference model suited to how observations vary. Calibrate tail thresholds, and model context and sequences when isolated readings miss the anomaly.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="16-local-outlier-factor.html" rel="prev" data-pt="← Fator de outlier local (LOF)" data-fa="→ عامل پرت محلی (LOF)">← Local Outlier Factor (LOF)</a>
+    <a href="18-how-to-select-a-machine-learning-method.html" rel="next" data-pt="Como selecionar um método de aprendizagem automática para os seus dados →" data-fa="چگونه برای داده‌هایتان یک روش یادگیری ماشین انتخاب کنیم ←">How to select a machine learning method for your data →</a>
+  </nav></main>
+<script>
+(() => {
+  "use strict";
+  const ink = 'var(--ink)';
+  const accent = 'var(--accent)';
+  const grid = 'var(--line)';
+  const surface = 'var(--surface)';
+  const number = (value, digits = 2) => value.toFixed(digits);
+  const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const between = (start, end, size) => Array.from({length: size},
+    (_, index) => start + index * (end - start) / (size - 1));
+  const map = (a, b, low, high) => value => low + (value - a) * (high - low) / (b - a);
+  const path = (points, color = accent, width = 2) =>
+    '<polyline points="' + points.map(([x, y]) => number(x) + ',' + number(y)).join(' ') +
+    '" fill="none" stroke="' + color + '" stroke-width="' + width + '"/>';
+  const line = (x1, y1, x2, y2, color = grid, dash = '') =>
+    '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 +
+    '" stroke="' + color + '" stroke-width="1.5" stroke-dasharray="' + dash + '"/>';
+  const dot = (x, y, radius = 4, color = accent, stroke = 'none') =>
+    '<circle cx="' + x + '" cy="' + y + '" r="' + radius + '" fill="' + color +
+    '" stroke="' + stroke + '" stroke-width="2"/>';
+  const rect = (x, y, width, height, color, opacity = 1) =>
+    '<rect x="' + x + '" y="' + y + '" width="' + width + '" height="' + height +
+    '" fill="' + color + '" opacity="' + opacity + '"/>';
+  const label = (x, y, value, anchor = 'start') =>
+    '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '">' + value + '</text>';
+  const axis = (ticks, scale, baseline, format = value => value) =>
+    line(scale(ticks[0]), baseline, scale(ticks.at(-1)), baseline, ink) +
+    ticks.map(value => line(scale(value), baseline, scale(value), baseline + 5, ink) +
+      label(scale(value), baseline + 22, format(value), 'middle')).join('');
+
+  function mount(id, render, lastStep = null, initialStep = () => 0) {
+    const panel = document.getElementById(id);
+    const controls = Object.fromEntries([...panel.querySelectorAll('[data-key]')]
+      .map(input => [input.dataset.key, input]));
+    const actions = Object.fromEntries([...panel.querySelectorAll('[data-action]')]
+      .map(button => [button.dataset.action, button]));
+    const plots = panel.querySelectorAll('svg');
+    const output = panel.querySelector('output');
+    const read = () => Object.fromEntries(Object.entries(controls)
+      .map(([key, input]) => [key, input.value]));
+    let step = initialStep(read());
+    let timer = null;
+
+    function stop() {
+      if (timer !== null) clearInterval(timer);
+      timer = null;
+      if (actions.play) actions.play.textContent = 'Play';
+    }
+
+    function draw() {
+      const values = read();
+      if (lastStep) {
+        const end = lastStep(values);
+        step = Math.max(0, Math.min(end, step));
+        actions.back.disabled = step === 0;
+        actions.next.disabled = step === end;
+      }
+      const result = render(values, step, controls);
+      result.plots.forEach((markup, index) => { plots[index].innerHTML = markup; });
+      output.textContent = result.message;
+    }
+
+    panel.addEventListener('input', () => {
+      stop();
+      step = initialStep(read());
+      draw();
+    });
+    if (lastStep) {
+      actions.back.addEventListener('click', () => { stop(); step -= 1; draw(); });
+      actions.next.addEventListener('click', () => { stop(); step += 1; draw(); });
+      actions.reset.addEventListener('click', () => {
+        stop();
+        Object.values(controls).forEach(input => {
+          input.value = input.tagName === 'SELECT' ? input.options[0].value : input.defaultValue;
+        });
+        step = initialStep(read());
+        draw();
+      });
+      actions.play.addEventListener('click', () => {
+        if (timer !== null) { stop(); return; }
+        if (step === lastStep(read())) step = 0;
+        draw();
+        actions.play.textContent = 'Pause';
+        timer = setInterval(() => {
+          step += 1;
+          draw();
+          if (step === lastStep(read())) stop();
+        }, 520);
+      });
+      window.addEventListener('pagehide', stop);
+    }
+    draw();
+  }
+
+  const baseline = [-2.7,-2.05,-1.85,-1.6,-1.15,-.96,-.24,.15,.65,1.05,1.24,2.1,2.4];
+  const quantile = (data, p) => {
+    const ordered = [...data].sort((a,b) => a-b);
+    const index = p * (ordered.length - 1);
+    const floor = Math.floor(index);
+    return ordered[floor] + (ordered[Math.ceil(index)] - ordered[floor]) * (index - floor);
+  };
+  const median = quantile(baseline,.5);
+  const mad = quantile(baseline.map(value => Math.abs(value-median)),.5);
+  const q1 = quantile(baseline,.25);
+  const q3 = quantile(baseline,.75);
+  const kde = x => mean(baseline.map(value => Math.exp(-.5 * ((x - value)/.55) ** 2))) /
+    (.55 * Math.sqrt(2 * Math.PI));
+
+  function univariate(mode, value) {
+    const x = map(-6,6,50,602);
+    const gaussian = z => Math.exp(-(z ** 2) / 2) / Math.sqrt(2 * Math.PI);
+    const density = mode === 'kde' ? kde : gaussian;
+    const y = map(0,.42,215,36);
+    let graph = axis([-6,-4,-2,0,2,4,6],x,215) + label(326,265,'Observation value','middle');
+    const modified = .67448975*(value-median)/mad;
+    const bounds = {
+      z: [-3,3],
+      mad: [median-3.5*mad/.67448975,median+3.5*mad/.67448975],
+      iqr: [q1-1.5*(q3-q1),q3+1.5*(q3-q1)]
+    };
+    let details;
+    let flagged;
+    if (mode === 'z' || mode === 'kde') {
+      graph += path(between(-6,6,120).map(a => [x(a),y(density(a))]));
+      graph += dot(x(value),y(density(value)),6,accent,ink);
+    } else {
+      graph += baseline.map(a => dot(x(a),192,4,accent)).join('');
+      graph += rect(x(q1),103,x(q3)-x(q1),46,accent,.23) + line(x(median),103,x(median),149,ink);
+    }
+    const selected = bounds[mode];
+    if (selected) {
+      graph += selected.filter(a => a >= -6 && a <= 6)
+        .map(a => line(x(a),42,x(a),215,ink,'6 4')).join('');
+      flagged = value < selected[0] || value > selected[1];
+      details = {
+        z: 'N(0, 1) reference · z = ' + number(value),
+        mad: 'median ' + number(median) + ' · MAD ' + number(mad) + ' · modified z = ' + number(modified),
+        iqr: 'Q₁ ' + number(q1) + ' · Q₃ ' + number(q3) + ' · IQR ' + number(q3-q1)
+      }[mode] + ' · fences [' + selected.map(a => number(a)).join(', ') + ']';
+    } else {
+      const cutoff = .025;
+      const densityAtValue = kde(value);
+      flagged = densityAtValue < cutoff;
+      graph += line(50,y(cutoff),602,y(cutoff),ink,'6 4') +
+        baseline.map(a => dot(x(a),209,3,ink)).join('');
+      details = 'Gaussian bandwidth 0.55 · density ' + number(densityAtValue,4) +
+        ' · −log density ' + number(-Math.log(densityAtValue),3) + ' · illustrative density cutoff 0.025';
+    }
+    graph += line(x(value),43,x(value),215,accent);
+    return {plots:[graph],message:'x = ' + number(value) + ' · ' + details +
+      (flagged ? ' · flagged' : ' · within the rule')};
+  }
+
+  function covariance(value) {
+    const rho = .8;
+    const targetY = -.9;
+    const limit = 5.99146;
+    const x = map(-4,4,200,440);
+    const y = map(-4,4,255,15);
+    const squared = (value ** 2 - 2*rho*value*targetY + targetY ** 2)/(1-rho ** 2);
+    const ellipse = between(0,2*Math.PI,90).map(theta => {
+      const a = Math.sqrt(limit) * Math.cos(theta);
+      const b = rho*a + Math.sqrt(limit * (1-rho ** 2))*Math.sin(theta);
+      return [x(a),y(b)];
+    });
+    const graph = axis([-4,-2,0,2,4],x,y(0)) + line(x(0),y(-4),x(0),y(4),ink) +
+      label(448,y(0)+4,'x₁') + label(x(0)+8,21,'x₂') +
+      label(18,30,'χ²(2) reference') + path(ellipse) +
+      dot(x(value),y(targetY),6,accent,ink);
+    return {plots:[graph],message:'Point (' + number(value) + ', −0.90) · correlation 0.80 · D² = ' +
+      number(squared) + ' · Gaussian 95% cutoff 5.99 · ' + (squared > limit ? 'flagged' : 'inside ellipse')};
+  }
+
+  function residual(index) {
+    const forecast = t => 20 + 3 * Math.sin(2*Math.PI*t/10);
+    const observed = t => forecast(t) + .5*Math.sin(2.4*t) + (t === 19 ? 4.5 : 0) - (t === 25 ? 4 : 0);
+    const x = map(0,30,50,602);
+    const y = map(13,28,228,27);
+    const days = between(0,30,31);
+    const score = observed(index)-forecast(index);
+    const graph = axis([0,5,10,15,20,25,30],x,228) +
+      [15,20,25].map(a => line(50,y(a),602,y(a)) + label(42,y(a)+4,a,'end')).join('') +
+      path(days.map(t => [x(t),y(forecast(t)+1.8)]),grid) +
+      path(days.map(t => [x(t),y(forecast(t)-1.8)]),grid) +
+      path(days.map(t => [x(t),y(forecast(t))]),ink,1) +
+      path(days.map(t => [x(t),y(observed(t))])) +
+      line(x(index),y(forecast(index)),x(index),y(observed(index)),ink,'4 3') +
+      dot(x(index),y(observed(index)),6,accent,ink);
+    return {plots:[graph],message:'Time ' + index + ' · observation ' + number(observed(index)) +
+      ' · forecast ' + number(forecast(index)) + ' · residual ' + number(score) +
+      ' · illustrative residual band ±1.8 · ' + (Math.abs(score) > 1.8 ? 'flagged' : 'inside band')};
+  }
+  mount('ad-stats', ({mode}, step, controls) => {
+    controls.x.value = step;
+    if (mode === 'time') return residual(step);
+    if (mode === 'maha') return covariance(-3.75 + step * .25);
+    return univariate(mode,-6 + step * .4);
+  }, () => 30, values => +values.x);
+
+})();
+</script>
+</body>
+</html>

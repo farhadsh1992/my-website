@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="SVM de uma classe | Aprendizagem não supervisionada" data-fa="SVM تک‌کلاسه | یادگیری بدون نظارت">One-Class SVM | Unsupervised Learning</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+<style>
+.ad-panel { padding:1rem; margin:1rem 0; border:1px solid var(--line); border-radius:.6rem; background:var(--bg); }
+.ad-panel figure { margin:.75rem 0; }
+.ad-panel svg { display:block; width:100%; height:auto; background:var(--surface); border:1px solid var(--line); border-radius:.35rem; }
+.ad-panel input[type=range] { width:11rem; }
+.ad-panel svg text { fill:var(--ink); font:14px system-ui,sans-serif; }
+.ad-controls { display:flex; align-items:end; flex-wrap:wrap; gap:.65rem; margin:.75rem 0; }
+.ad-controls label { display:grid; gap:.15rem; min-width:0; max-width:100%; }
+.ad-panel :is(button,select,input) { font:inherit; accent-color:var(--accent); color:var(--ink); max-width:100%; }
+.ad-panel :is(button,select,input[type=number]) { border:1px solid var(--line); border-radius:.35rem; padding:.25rem .5rem; background:var(--surface); }
+.ad-panel button { cursor:pointer; }
+.ad-panel :is(button,select,input):focus-visible,.ad-math:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.ad-panel output { display:block; font-variant-numeric:tabular-nums; }
+.ad-math,.ad-table { overflow-x:auto; margin:1rem 0; }
+.ad-math { padding:.55rem; }
+.ad-math math { direction:ltr; }
+.ad-table table { width:100%; border-collapse:collapse; }
+.ad-table :is(th,td) { text-align:start; vertical-align:top; border-bottom:1px solid var(--line); padding:.4rem .55rem; }
+</style>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#anomaly-detection" data-pt="Deteção de anomalias" data-fa="تشخیص ناهنجاری">Anomaly detection</a></p><h1 data-pt="SVM de uma classe" data-fa="SVM تک‌کلاسه">One-Class SVM</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#how-it-works" data-pt="Como funciona" data-fa="نحوهٔ کار">How it works</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#variants-and-extensions" data-pt="Variantes e extensões" data-fa="گونه‌ها و توسعه‌ها">Variants and extensions</a></li><li><a href="#assumptions-complexity-and-hyperparameters" data-pt="Pressupostos, complexidade e hiperparâmetros" data-fa="فرض‌ها، پیچیدگی و ابرپارامترها">Assumptions, complexity and hyperparameters</a></li><li><a href="#evaluating-the-result" data-pt="Avaliar o resultado" data-fa="ارزیابی نتیجه">Evaluating the result</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#advantages-and-disadvantages" data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and disadvantages</a></li><li><a href="#when-to-use-it" data-pt="Quando usar" data-fa="چه زمانی استفاده کنیم">When to use it</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article lang="en" dir="ltr">
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Suporte dos dados normais, ν, kernel RBF" data-fa="ناحیهٔ دادهٔ عادی، ν، کرنل RBF">Support of the normal data, ν, RBF kernel</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>One-Class SVM estimates the support of a data distribution, usually from a reasonably clean reference sample. Schölkopf and colleagues introduced the standard formulation. At inference, points outside the learned support are novelty candidates.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>A conventional supervised SVM uses labels from multiple classes. Here, normal examples define the support. An RBF kernel allows several disconnected accepted regions, for example when normal machines have two operating modes.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="ad-math" tabindex="0" role="region" aria-label="One-Class SVM primal objective"><math display="block"><munder><mo>min</mo><mrow><mi>w</mi><mo>,</mo><mi>ρ</mi><mo>,</mo><mi>ξ</mi></mrow></munder><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo>‖</mo><mi>w</mi><mo>‖</mo></mrow><mn>2</mn></msup><mo>+</mo><mfrac><mn>1</mn><mrow><mi>ν</mi><mi>n</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>ξ</mi><mi>i</mi></msub><mo>−</mo><mi>ρ</mi></math></div><p>The constraints are wᵀφ(xᵢ) ≥ ρ − ξᵢ and ξᵢ ≥ 0. The optimizer separates mapped observations φ(xᵢ) from the origin, with offset ρ and slack ξᵢ. In the dual, 0 ≤ αᵢ ≤ 1/(νn) and Σαᵢ = 1. Points with αᵢ &gt; 0 are support vectors.</p><div class="ad-math" tabindex="0" role="region" aria-label="Decision function and radial basis kernel"><math display="block"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>α</mi><mi>i</mi></msub><mi>K</mi><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mi>x</mi><mo>)</mo><mo>−</mo><mi>ρ</mi><mo>,</mo><mspace width="1em"/><mi>K</mi><mo>(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>)</mo><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>γ</mi><msup><mrow><mo>‖</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo>‖</mo></mrow><mn>2</mn></msup></mrow></msup></math></div><p>Positive scores are inside, negative scores outside and zero marks the boundary. Since γ = 1/(2σ²), increasing γ narrows the influence of a training point. At γ = 0.5 and distance 2, the kernel similarity is e⁻² ≈ 0.135.</p>
+</section>
+<section id="how-it-works" class="level2">
+<h2>4. <span data-pt="Como funciona" data-fa="نحوهٔ کار">How it works</span></h2>
+<ol><li>Choose a mostly normal reference set.</li><li>Fit preprocessing on that set and apply it to future observations.</li><li>Choose γ and ν, then solve the kernel optimization.</li><li>Score unseen observations. Use a validation set or a review budget to set the operating threshold.</li></ol>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>5. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="ad-panel" id="ad-svm"><p>The shaded cells sample the decision function of pre-fitted RBF One-Class SVMs on a synthetic 2D reference set. Choose γ and ν to switch fits. Playback sweeps the query horizontally. The kernel chart uses distance from a single reference point.</p><div class="ad-controls"><label>Kernel coefficient γ<select data-key="gamma"><option value="0.5">0.5</option><option value="0.15">0.15</option><option value="1.5">1.5</option><option value="3">3</option></select></label><label>ν<select data-key="nu"><option value="0.1">0.10</option><option value="0.05">0.05</option><option value="0.25">0.25</option><option value="0.4">0.40</option></select></label><label>Query x coordinate<input data-key="query" type="range" min="-4" max="4" value="0" step="0.2"></label><button type="button" data-action="back">Previous</button><button type="button" data-action="next">Move right</button><button type="button" data-action="play">Play</button><button type="button" data-action="reset">Reset</button></div><figure><svg viewBox="0 0 640 280" role="img" aria-label="Fitted One-Class SVM accepted region"></svg><figcaption>Shaded cells have nonnegative decision scores. Circles are training examples. The ring marks the query at y = 0.35.</figcaption></figure><figure><svg viewBox="0 0 640 200" role="img" aria-label="RBF similarity by distance"></svg><figcaption>The curve is exp(−γd²). The marker follows the query’s distance from the origin.</figcaption></figure><output aria-live="polite"></output><noscript><p>Enable JavaScript to use these controls.</p></noscript></div>
+</section>
+<section id="variants-and-extensions" class="level2">
+<h2>6. <span data-pt="Variantes e extensões" data-fa="گونه‌ها و توسعه‌ها">Variants and extensions</span></h2>
+<p>For larger samples, approximate the RBF feature mapping with <code>Nystroem</code> and fit <code>SGDOneClassSVM</code>. A linear model in the original features describes a half-space and can be a poor match for compact or separated normal regions.</p>
+</section>
+<section id="assumptions-complexity-and-hyperparameters" class="level2">
+<h2>7. <span data-pt="Pressupostos, complexidade e hiperparâmetros" data-fa="فرض‌ها، پیچیدگی و ابرپارامترها">Assumptions, complexity and hyperparameters</span></h2>
+<p>Under the usual formulation ν is an upper bound on the training error fraction and a lower bound on the support-vector fraction. Solver tolerance and numerical ties can affect observed fractions. ν is neither a guaranteed prediction rate nor a probability. Tune γ and ν jointly. Exact kernel training can scale roughly quadratically to cubically in n depending on data and solver. A full dense kernel matrix requires O(n²) memory, though solvers can use caches. Scoring costs one kernel evaluation per support vector per query.</p>
+</section>
+<section id="evaluating-the-result" class="level2">
+<h2>8. <span data-pt="Avaliar o resultado" data-fa="ارزیابی نتیجه">Evaluating the result</span></h2>
+<p>Use a clean holdout to estimate false alarms. Where known incidents exist, tune on a separate validation set and check recall on independent incidents. Compare ranked scores and real alert decisions in the <a href="18-how-to-select-a-machine-learning-method.html#anomaly-methods">shared evaluation guide</a>.</p>
+</section>
+<section id="python-implementation" class="level2">
+<h2>9. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<pre dir="ltr"><code class="language-python">import numpy as np
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import OneClassSVM
+
+rng = np.random.default_rng(42)
+reference = rng.normal(0, 1, (300, 2))
+query = np.vstack([rng.normal(0, 1, (100, 2)),
+                   rng.uniform(4, 6, (20, 2))])
+model = make_pipeline(StandardScaler(), OneClassSVM(gamma=&quot;scale&quot;, nu=0.05))
+model.fit(reference)
+scores = -model.decision_function(query)
+print(&quot;Flagged:&quot;, np.flatnonzero(model.predict(query) == -1))
+print(&quot;Most unusual:&quot;, np.argsort(-scores)[:5])
+
+# Sample the learned boundary for a contour plot at level 0.
+xx, yy = np.meshgrid(np.linspace(-4, 7, 101), np.linspace(-4, 7, 101))
+boundary = model.decision_function(np.c_[xx.ravel(), yy.ravel()]).reshape(xx.shape)</code></pre>
+</section>
+<section id="advantages-and-disadvantages" class="level2">
+<h2>10. <span data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and disadvantages</span></h2>
+<p>RBF kernels fit nonlinear supports with no labeled anomalies. Training cost, sensitivity to feature scaling and contamination, and limited interpretability can make simpler models preferable.</p>
+</section>
+<section id="when-to-use-it" class="level2">
+<h2>11. <span data-pt="Quando usar" data-fa="چه زمانی استفاده کنیم">When to use it</span></h2>
+<p>Use it for moderate datasets with generally clean reference histories, such as a motor or product line during verified normal operation.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>12. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>For machine vibration, fit on vibration and load features from verified runs under representative speeds and loads. Inspect misses and false alarms separately for each operating regime.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>13. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>High γ can create tiny islands around reference observations and flag valid intermediate states. Fit preprocessing before the model within each training fold and keep test observations out of both steps.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>14. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<p><strong>How do γ and ν differ?</strong> γ sets the width of influence in feature space. ν changes the slack penalty and support-vector constraints.</p>
+</section>
+<section id="references" class="level2">
+<h2>15. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<ul><li><a href="https://doi.org/10.1162/089976601750264965">Schölkopf et al. (2001), Estimating the Support of a High-Dimensional Distribution</a></li><li><a href="https://research.google/pubs/estimating-the-support-of-a-high-dimensional-distribution/">Open author copy of the One-Class SVM paper</a></li><li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.svm.OneClassSVM.html">scikit-learn OneClassSVM API</a></li><li><a href="https://scikit-learn.org/stable/auto_examples/svm/plot_oneclass.html">scikit-learn novelty detection example</a></li><li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.SGDOneClassSVM.html">scikit-learn SGDOneClassSVM</a></li><li><a href="https://www.youtube.com/watch?v=Qc5IyLW_hns">YouTube · StatQuest on the RBF kernel</a></li><li><a href="https://www.youtube.com/results?search_query=One+Class+SVM+anomaly+detection+explained">YouTube · One-Class SVM tutorial search</a></li></ul>
+</section>
+<section id="summary" class="level2">
+<h2>16. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Learn support from representative normal data, account for scaling, and choose γ, ν and the deployment cutoff from validation evidence.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="14-isolation-forest.html" rel="prev" data-pt="← Isolation Forest" data-fa="→ جنگل ایزوله (Isolation Forest)">← Isolation Forest</a>
+    <a href="16-local-outlier-factor.html" rel="next" data-pt="Fator de outlier local (LOF) →" data-fa="عامل پرت محلی (LOF) ←">Local Outlier Factor (LOF) →</a>
+  </nav></main>
+<script>
+(() => {
+  "use strict";
+  const ink = 'var(--ink)';
+  const accent = 'var(--accent)';
+  const grid = 'var(--line)';
+  const surface = 'var(--surface)';
+  const number = (value, digits = 2) => value.toFixed(digits);
+  const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const between = (start, end, size) => Array.from({length: size},
+    (_, index) => start + index * (end - start) / (size - 1));
+  const map = (a, b, low, high) => value => low + (value - a) * (high - low) / (b - a);
+  const path = (points, color = accent, width = 2) =>
+    '<polyline points="' + points.map(([x, y]) => number(x) + ',' + number(y)).join(' ') +
+    '" fill="none" stroke="' + color + '" stroke-width="' + width + '"/>';
+  const line = (x1, y1, x2, y2, color = grid, dash = '') =>
+    '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 +
+    '" stroke="' + color + '" stroke-width="1.5" stroke-dasharray="' + dash + '"/>';
+  const dot = (x, y, radius = 4, color = accent, stroke = 'none') =>
+    '<circle cx="' + x + '" cy="' + y + '" r="' + radius + '" fill="' + color +
+    '" stroke="' + stroke + '" stroke-width="2"/>';
+  const rect = (x, y, width, height, color, opacity = 1) =>
+    '<rect x="' + x + '" y="' + y + '" width="' + width + '" height="' + height +
+    '" fill="' + color + '" opacity="' + opacity + '"/>';
+  const label = (x, y, value, anchor = 'start') =>
+    '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '">' + value + '</text>';
+  const axis = (ticks, scale, baseline, format = value => value) =>
+    line(scale(ticks[0]), baseline, scale(ticks.at(-1)), baseline, ink) +
+    ticks.map(value => line(scale(value), baseline, scale(value), baseline + 5, ink) +
+      label(scale(value), baseline + 22, format(value), 'middle')).join('');
+
+  function mount(id, render, lastStep = null, initialStep = () => 0) {
+    const panel = document.getElementById(id);
+    const controls = Object.fromEntries([...panel.querySelectorAll('[data-key]')]
+      .map(input => [input.dataset.key, input]));
+    const actions = Object.fromEntries([...panel.querySelectorAll('[data-action]')]
+      .map(button => [button.dataset.action, button]));
+    const plots = panel.querySelectorAll('svg');
+    const output = panel.querySelector('output');
+    const read = () => Object.fromEntries(Object.entries(controls)
+      .map(([key, input]) => [key, input.value]));
+    let step = initialStep(read());
+    let timer = null;
+
+    function stop() {
+      if (timer !== null) clearInterval(timer);
+      timer = null;
+      if (actions.play) actions.play.textContent = 'Play';
+    }
+
+    function draw() {
+      const values = read();
+      if (lastStep) {
+        const end = lastStep(values);
+        step = Math.max(0, Math.min(end, step));
+        actions.back.disabled = step === 0;
+        actions.next.disabled = step === end;
+      }
+      const result = render(values, step, controls);
+      result.plots.forEach((markup, index) => { plots[index].innerHTML = markup; });
+      output.textContent = result.message;
+    }
+
+    panel.addEventListener('input', () => {
+      stop();
+      step = initialStep(read());
+      draw();
+    });
+    if (lastStep) {
+      actions.back.addEventListener('click', () => { stop(); step -= 1; draw(); });
+      actions.next.addEventListener('click', () => { stop(); step += 1; draw(); });
+      actions.reset.addEventListener('click', () => {
+        stop();
+        Object.values(controls).forEach(input => {
+          input.value = input.tagName === 'SELECT' ? input.options[0].value : input.defaultValue;
+        });
+        step = initialStep(read());
+        draw();
+      });
+      actions.play.addEventListener('click', () => {
+        if (timer !== null) { stop(); return; }
+        if (step === lastStep(read())) step = 0;
+        draw();
+        actions.play.textContent = 'Pause';
+        timer = setInterval(() => {
+          step += 1;
+          draw();
+          if (step === lastStep(read())) stop();
+        }, 520);
+      });
+      window.addEventListener('pagehide', stop);
+    }
+    draw();
+  }
+
+  // scikit-learn fits of a seeded synthetic sample, exported as normalized dual coefficients.
+  const training = [[-1.419, -0.1672], [-1.2273, 0.6844], [-2.3889, -0.2799], [-1.495, 0.144], [-1.5572, -0.0868], [-1.1719, 0.6145], [-1.5216, 0.7647], [-1.349, -0.0895], [-1.3914, -0.1323], [-1.1723, 0.2585], [-1.6295, -0.0128], [-1.0243, 0.2136], [-1.7342, 0.1286], [-1.3211, 0.4371], [-1.3725, 0.4653], [-0.6291, 0.1052], [-1.7703, -0.0699], [-1.2851, 0.7655], [-1.599, -0.0813], [-1.9045, 0.5598], [2.0511, 0.0007], [1.234, -0.1486], [1.6877, -0.155], [2.1254, -0.1527], [2.0138, -0.2276], [1.7877, 0.043], [0.7748, -0.4134], [1.3472, -0.5667], [1.4604, 0.4576], [1.1178, 0.2048], [0.6439, -0.4207], [1.7144, 0.0214], [2.0325, 0.1208], [1.4177, -0.4819], [2.1176, -0.3518], [0.8801, -0.804], [1.0867, -0.0214], [1.7026, 0.0714], [1.3722, -0.1839], [1.9828, -0.4085]];
+  const fits = {
+    "0.5/0.1": [0.3213988148,[0.0,0.0,0.2472947895,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.113153864,0.0,0.1619681613,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1472861342,0.0,0.0,0.0,0.0,0.0,0.1630282083,0.1672688428,0.0,0.0,0.0,0.0]],
+    "0.5/0.05": [0.3213988148,[0.0,0.0,0.2472947902,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1131538659,0.0,0.1619681594,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1472861321,0.0,0.0,0.0,0.0,0.0,0.1630282117,0.1672688407,0.0,0.0,0.0,0.0]],
+    "0.5/0.25": [0.357282819,[0.0439939498,0.0,0.1,0.0,0.0,0.0,0.0328025855,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0102523692,0.1,0.0,0.1,0.0,0.0,0.0,0.0953369753,0.0,0.0,0.0,0.0,0.1,0.0,0.0866397402,0.0,0.03097438,0.0,0.1,0.1,0.0,0.0,0.0,0.0]],
+    "0.5/0.4": [0.376819536,[0.0625,0.0422644004,0.0625,0.0,0.0,0.0,0.0625,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0625,0.0625,0.0625,0.0,0.0625,0.0399400666,0.0,0.0,0.0625,0.0,0.0,0.0625,0.0,0.0625,0.013013365,0.0625,0.0,0.0625,0.0,0.0625,0.0625,0.0,0.0,0.0,0.0297821679]],
+    "0.15/0.1": [0.51587409,[0.0,0.0,0.25,0.0,0.0,0.0,0.2392469933,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0114101642,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1674935068,0.0,0.25,0.0818493357,0.0,0.0,0.0,0.0]],
+    "0.15/0.05": [0.5027152944,[0.0,0.0,0.3386718514,0.0,0.0,0.0,0.1403207197,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0322832982,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0038789201,0.0,0.0,0.0,0.1592424372,0.0,0.2524210612,0.0731817123,0.0,0.0,0.0,0.0]],
+    "0.15/0.25": [0.5390666848,[0.0,0.0,0.1,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0074242686,0.0,0.0,0.0,0.1,0.0819438997,0.0,0.1,0.1,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.1,0.0916202722,0.0,0.0,0.0,0.0190115595]],
+    "0.15/0.4": [0.5588827454,[0.0,0.0,0.0625,0.0,0.0,0.0,0.0625,0.0,0.0,0.0,0.0572614954,0.0,0.0625,0.0,0.0,0.0,0.0625,0.0625,0.0625,0.0625,0.0625,0.0,0.0,0.0625,0.0625,0.0052385046,0.0,0.0,0.0625,0.0,0.0,0.0,0.0625,0.0,0.0625,0.0625,0.0,0.0,0.0,0.0625]],
+    "1.5/0.1": [0.1901680457,[0.0577786724,0.0,0.1542953542,0.0,0.0,0.0,0.0105133033,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1335980506,0.0,0.0857536104,0.0,0.0723921269,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1304737444,0.0158423179,0.0691452421,0.0,0.0090465396,0.0,0.1447382095,0.1164228287,0.0,0.0,0.0,0.0]],
+    "1.5/0.05": [0.1901680457,[0.0577786724,0.0,0.1542953494,0.0,0.0,0.0,0.0105132267,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1335980435,0.0,0.0857536701,0.0,0.072392154,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.130473749,0.0158423136,0.0691452505,0.0,0.0090465372,0.0,0.1447382104,0.1164228232,0.0,0.0,0.0,0.0]],
+    "1.5/0.25": [0.2081262946,[0.092289943,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.1,0.0,0.0951945391,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0411754038,0.0927243677,0.0,0.0450812632,0.0,0.1,0.1,0.0,0.0,0.0,0.0335344832]],
+    "1.5/0.4": [0.2328948523,[0.0625,0.0061687195,0.0625,0.0,0.0,0.0,0.0606399657,0.0,0.0212946214,0.0,0.0,0.0272617571,0.0,0.0,0.0,0.0625,0.0426049519,0.0625,0.0,0.0625,0.0,0.0,0.0,0.0250897585,0.0,0.0,0.0559975964,0.0159780394,0.0625,0.0625,0.0625,0.0,0.0625,0.0,0.0625,0.0625,0.0,0.0,0.0,0.0574645901]],
+    "3/0.1": [0.1333661433,[0.0957137724,0.0,0.1219904306,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1139919608,0.0016394347,0.093048416,0.0,0.0895590463,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0616887176,0.0755926883,0.0597600905,0.0754659435,0.0,0.0595859055,0.0,0.089955946,0.0620076479,0.0,0.0,0.0,0.0]],
+    "3/0.05": [0.1333661435,[0.0957137789,0.0,0.1219904304,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1139919587,0.0016394317,0.0930484132,0.0,0.0895590466,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0616887187,0.0755926877,0.0597600938,0.075465941,0.0,0.0595859024,0.0,0.0899559493,0.0620076475,0.0,0.0,0.0,0.0]],
+    "3/0.25": [0.1383963183,[0.0964675857,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0116350259,0.0978976388,0.0,0.0916487873,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0640195657,0.0784519942,0.0619985226,0.0784017842,0.0,0.0618319848,0.0,0.0933490014,0.0642981094,0.0,0.0,0.0,0.0]],
+    "3/0.4": [0.1587989619,[0.0625,0.0145793523,0.0625,0.0,0.0,0.0,0.0378456229,0.0,0.0084164478,0.0,0.0,0.0442506778,0.0,0.0,0.0,0.0625,0.0595686783,0.0625,0.0,0.0625,0.0084441262,0.0,0.0,0.0,0.0,0.0,0.0134611325,0.0625,0.0625,0.0625,0.0625,0.0,0.0625,0.0056498301,0.0625,0.0625,0.0162525281,0.0,0.0,0.0415316039]],
+  };
+  mount('ad-svm', ({gamma, nu}, step, controls) => {
+    const query = (step - 20) / 5;
+    controls.query.value = String(query);
+    const [offset, weights] = fits[gamma + '/' + nu];
+    const support = training.map(([x, y], i) => ({x, y, weight: weights[i]}))
+      .filter(point => point.weight > 0);
+    const decision = (x, y) => support.reduce((sum, point) => sum + point.weight *
+      Math.exp(-gamma * ((x - point.x) ** 2 + (y - point.y) ** 2)), -offset);
+    const x = map(-4, 4, 52, 594);
+    const y = map(-2.2, 2.2, 230, 18);
+    const dx = .125;
+    const dy = .1;
+    const cells = [];
+    for (let col = 0; col < 64; col += 1) {
+      for (let row = 0; row < 44; row += 1) {
+        const a = -4 + col * dx;
+        const b = -2.2 + row * dy;
+        if (decision(a + dx / 2, b + dy / 2) >= 0) {
+          cells.push('M' + number(x(a)) + ',' + number(y(b + dy)) +
+            'h' + number(x(dx) - x(0) + .025) + 'v' + number(y(0) - y(dy) + .025) + 'z');
+        }
+      }
+    }
+    const boundary = '<path fill="' + accent + '" opacity=".28" d="' + cells.join('') + '"/>';
+    const graph = boundary + axis([-4,-3,-2,-1,0,1,2,3,4],x,230) +
+      [-2,-1,0,1,2].map(value => line(47,y(value),52,y(value),ink) +
+        label(42,y(value)+4,value,'end')).join('') +
+      training.map(([a,b]) => dot(x(a),y(b),3,accent)).join('') +
+      dot(x(query),y(.35),7,'none',ink);
+    const kx = map(0, 5, 52, 594);
+    const ky = map(0, 1, 155, 16);
+    const kernel = distance => Math.exp(-gamma * distance ** 2);
+    const distance = Math.hypot(query,.35);
+    const curve = axis([0,1,2,3,4,5],kx,155) + label(43,ky(1)+4,'1','end') +
+      label(43,ky(0)+4,'0','end') + path(between(0,5,90).map(d => [kx(d),ky(kernel(d))])) +
+      dot(kx(distance),ky(kernel(distance)),6,accent,ink);
+    const f = decision(query,.35);
+    return {plots:[graph,curve], message:'γ = ' + gamma + ' · ν = ' + nu + ' · x = ' +
+      number(query,1) + ' · decision = ' + number(f,5) + ' · ' + (f >= 0 ? 'inside' : 'outside') +
+      ' · kernel similarity = ' + number(kernel(distance),4)};
+  }, () => 40, values => Math.round(+values.query * 5 + 20));
+
+})();
+</script>
+</body>
+</html>

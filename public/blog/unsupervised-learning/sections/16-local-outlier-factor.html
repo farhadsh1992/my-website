@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Fator de outlier local (LOF) | Aprendizagem não supervisionada" data-fa="عامل پرت محلی (LOF) | یادگیری بدون نظارت">Local Outlier Factor (LOF) | Unsupervised Learning</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+<style>
+.ad-panel { padding:1rem; margin:1rem 0; border:1px solid var(--line); border-radius:.6rem; background:var(--bg); }
+.ad-panel figure { margin:.75rem 0; }
+.ad-panel svg { display:block; width:100%; height:auto; background:var(--surface); border:1px solid var(--line); border-radius:.35rem; }
+.ad-panel input[type=range] { width:11rem; }
+.ad-panel svg text { fill:var(--ink); font:14px system-ui,sans-serif; }
+.ad-controls { display:flex; align-items:end; flex-wrap:wrap; gap:.65rem; margin:.75rem 0; }
+.ad-controls label { display:grid; gap:.15rem; min-width:0; max-width:100%; }
+.ad-panel :is(button,select,input) { font:inherit; accent-color:var(--accent); color:var(--ink); max-width:100%; }
+.ad-panel :is(button,select,input[type=number]) { border:1px solid var(--line); border-radius:.35rem; padding:.25rem .5rem; background:var(--surface); }
+.ad-panel button { cursor:pointer; }
+.ad-panel :is(button,select,input):focus-visible,.ad-math:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.ad-panel output { display:block; font-variant-numeric:tabular-nums; }
+.ad-math,.ad-table { overflow-x:auto; margin:1rem 0; }
+.ad-math { padding:.55rem; }
+.ad-math math { direction:ltr; }
+.ad-table table { width:100%; border-collapse:collapse; }
+.ad-table :is(th,td) { text-align:start; vertical-align:top; border-bottom:1px solid var(--line); padding:.4rem .55rem; }
+</style>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#anomaly-detection" data-pt="Deteção de anomalias" data-fa="تشخیص ناهنجاری">Anomaly detection</a></p><h1 data-pt="Fator de outlier local (LOF)" data-fa="عامل پرت محلی (LOF)">Local Outlier Factor (LOF)</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#how-it-works" data-pt="Como funciona" data-fa="نحوهٔ کار">How it works</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#variants-and-extensions" data-pt="Variantes e extensões" data-fa="گونه‌ها و توسعه‌ها">Variants and extensions</a></li><li><a href="#assumptions-complexity-and-hyperparameters" data-pt="Pressupostos, complexidade e hiperparâmetros" data-fa="فرض‌ها، پیچیدگی و ابرپارامترها">Assumptions, complexity and hyperparameters</a></li><li><a href="#evaluating-the-result" data-pt="Avaliar o resultado" data-fa="ارزیابی نتیجه">Evaluating the result</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#advantages-and-disadvantages" data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and disadvantages</a></li><li><a href="#when-to-use-it" data-pt="Quando usar" data-fa="چه زمانی استفاده کنیم">When to use it</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article lang="en" dir="ltr">
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Densidade local, distância de alcançabilidade, deteção de novidade" data-fa="چگالی محلی، فاصلهٔ دسترسی‌پذیری، تشخیص نوظهوری">Local density, reachability distance, novelty detection</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>Local Outlier Factor (LOF), introduced by Breunig, Kriegel, Ng and Sander in 2000, compares each observation’s local density with the densities around it. A large ratio highlights observations that are isolated relative to their neighbours.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>A point in a sparse cluster can be ordinary when its neighbours are similarly sparse. A point just outside a dense cluster can be unusual even when it lies near the centre of the overall dataset.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<p>For Euclidean distance, take the square root of the sum of squared feature differences. The k-distance of p is its distance to its kth nearest distinct observation. The original neighbourhood Nₖ(p) excludes p and includes all observations at or inside that distance, including ties.</p>
+</section>
+<section id="how-it-works" class="level2">
+<h2>4. <span data-pt="Como funciona" data-fa="نحوهٔ کار">How it works</span></h2>
+<ol><li>Find the neighbourhood Nₖ(p) and each neighbour’s own k-distance.</li><li>Compute reachability distance as the maximum of the pair distance and the neighbour’s k-distance. For example, if d(p,o) = 1 and the neighbour’s k-distance is 3, reachability is 3.</li><li>Compute local reachability density (LRD) as the reciprocal of average reachability distance.</li><li>Divide mean neighbour LRD by the target LRD to obtain LOF.</li></ol><div class="ad-math" tabindex="0" role="region" aria-label="Reachability uses the neighbour’s k-distance"><math display="block"><msub><mi>reachdist</mi><mi>k</mi></msub><mo>(</mo><mi>p</mi><mo>,</mo><mi>o</mi><mo>)</mo><mo>=</mo><mi>max</mi><mo>(</mo><msub><mi>kdist</mi><mi>k</mi></msub><mo>(</mo><mi>o</mi><mo>)</mo><mo>,</mo><mi>d</mi><mo>(</mo><mi>p</mi><mo>,</mo><mi>o</mi><mo>)</mo><mo>)</mo></math></div><div class="ad-math" tabindex="0" role="region" aria-label="Local reachability density"><math display="block"><msub><mi>LRD</mi><mi>k</mi></msub><mo>(</mo><mi>p</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mo>|</mo><msub><mi>N</mi><mi>k</mi></msub><mo>(</mo><mi>p</mi><mo>)</mo><mo>|</mo></mrow><mrow><munder><mo>∑</mo><mrow><mi>o</mi><mo>∈</mo><msub><mi>N</mi><mi>k</mi></msub><mo>(</mo><mi>p</mi><mo>)</mo></mrow></munder><msub><mi>reachdist</mi><mi>k</mi></msub><mo>(</mo><mi>p</mi><mo>,</mo><mi>o</mi><mo>)</mo></mrow></mfrac></math></div><div class="ad-math" tabindex="0" role="region" aria-label="Local Outlier Factor density ratio"><math display="block"><msub><mi>LOF</mi><mi>k</mi></msub><mo>(</mo><mi>p</mi><mo>)</mo><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mrow><mi>o</mi><mo>∈</mo><msub><mi>N</mi><mi>k</mi></msub><mo>(</mo><mi>p</mi><mo>)</mo></mrow></munder><msub><mi>LRD</mi><mi>k</mi></msub><mo>(</mo><mi>o</mi><mo>)</mo></mrow><mrow><mo>|</mo><msub><mi>N</mi><mi>k</mi></msub><mo>(</mo><mi>p</mi><mo>)</mo><mo>|</mo><msub><mi>LRD</mi><mi>k</mi></msub><mo>(</mo><mi>p</mi><mo>)</mo></mrow></mfrac></math></div>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>5. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="ad-panel" id="ad-lof"><p>This synthetic dataset contains two clusters of different densities. Step through the selected point’s neighbours. The final score uses the full neighbourhood.</p><div class="ad-controls"><label>Target point<select data-key="point"><option value="0">Near the dense cluster</option><option value="1">Inside the sparse cluster</option><option value="2">Inside the dense cluster</option></select></label><label>Neighbour rank k<input data-key="k" type="range" min="1" max="12" value="4" step="1"></label><button type="button" data-action="back">Previous</button><button type="button" data-action="next">Next neighbour</button><button type="button" data-action="play">Play</button><button type="button" data-action="reset">Reset</button></div><figure><svg viewBox="0 0 640 280" role="img" aria-label="Nearest neighbours and local reachability"></svg><figcaption>The large circle shows the target’s k-distance. Small circles show each revealed neighbour’s own k-distance.</figcaption></figure><output aria-live="polite"></output><noscript><p>Enable JavaScript to use these controls.</p></noscript></div><div class="ad-panel" id="ad-ratio"><p>From a worked example with neighbour LRDs 0.8, 1.0 and 1.2, the mean is 1.0. A target LRD of 0.2 gives LOF = 5.</p><div class="ad-controls"><label>Mean neighbour LRD<input data-key="mean" type="range" min="0.05" max="2" value="1" step="0.05"></label><label>Target LRD<input data-key="target" type="range" min="0.05" max="2" value="0.2" step="0.05"></label></div><figure><svg viewBox="0 0 640 140" role="img" aria-label="Comparison of local reachability densities"></svg><figcaption>Bar lengths show density magnitudes on a shared scale.</figcaption></figure><output aria-live="polite"></output><noscript><p>Enable JavaScript to use these controls.</p></noscript></div>
+</section>
+<section id="variants-and-extensions" class="level2">
+<h2>6. <span data-pt="Variantes e extensões" data-fa="گونه‌ها و توسعه‌ها">Variants and extensions</span></h2>
+<p>Batch outlier detection ranks observations already in the dataset. With scikit-learn <code>novelty=True</code>, fit on a reference set and call <code>predict</code> or <code>score_samples</code> on unseen queries. Those scores can differ from batch scores because the training neighbourhoods stay fixed.</p>
+</section>
+<section id="assumptions-complexity-and-hyperparameters" class="level2">
+<h2>7. <span data-pt="Pressupostos, complexidade e hiperparâmetros" data-fa="فرض‌ها، پیچیدگی و ابرپارامترها">Assumptions, complexity and hyperparameters</span></h2>
+<p>Try several k values around the expected local group sizes. Small k emphasizes fine structure and can be unstable. Large k can mix distinct clusters. Choose a distance metric and fit scaling where feature units differ. Brute-force neighbourhood construction costs O(n²d) for n observations and d features, plus neighbour selection. Storing only neighbour lists takes O(nk) with fixed k. Spatial indexes can accelerate low-dimensional queries but can lose their advantage in high dimensions.</p>
+</section>
+<section id="evaluating-the-result" class="level2">
+<h2>8. <span data-pt="Avaliar o resultado" data-fa="ارزیابی نتیجه">Evaluating the result</span></h2>
+<p>LOF near 1 means comparable density. Scores below 1 indicate a denser target and scores above 1 indicate a sparser target. A value just above 1 is common and requires calibration. scikit-learn exposes training scores as <code>negative_outlier_factor_</code>; negate them for anomaly-high rankings. Compare ranked scores and real alert decisions in the <a href="18-how-to-select-a-machine-learning-method.html#anomaly-methods">shared evaluation guide</a>.</p>
+</section>
+<section id="python-implementation" class="level2">
+<h2>9. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<pre dir="ltr"><code class="language-python">import numpy as np
+from sklearn.neighbors import LocalOutlierFactor
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+rng = np.random.default_rng(42)
+dense = rng.normal([0, 0], 0.3, (200, 2))
+sparse = rng.normal([4, 4], 1.0, (200, 2))
+X = np.vstack([dense, sparse, rng.uniform(-5, 8, (20, 2))])
+scaled = StandardScaler().fit_transform(X)
+
+batch = LocalOutlierFactor(n_neighbors=20, contamination=0.05)
+labels = batch.fit_predict(scaled)
+print(&quot;Batch candidates:&quot;, np.flatnonzero(labels == -1))
+print(&quot;Largest batch LOF:&quot;, -batch.negative_outlier_factor_.min())
+
+novelty = make_pipeline(StandardScaler(),
+                        LocalOutlierFactor(n_neighbors=20, novelty=True))
+novelty.fit(np.vstack([dense, sparse]))
+queries = [[4, 4], [-4, 5]]
+print(&quot;Novelty scores:&quot;, -novelty.score_samples(queries))</code></pre>
+</section>
+<section id="advantages-and-disadvantages" class="level2">
+<h2>10. <span data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and disadvantages</span></h2>
+<p>LOF handles varying cluster densities when distances are meaningful. Its ranking can become unstable when many distances tie, neighbourhoods are noisy or features lose discrimination in high dimensions.</p>
+</section>
+<section id="when-to-use-it" class="level2">
+<h2>11. <span data-pt="Quando usar" data-fa="چه زمانی استفاده کنیم">When to use it</span></h2>
+<p>Use LOF for context represented by nearby records, such as comparing the usage of an account with similar accounts or the power demand of comparable buildings.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>12. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>For building energy audits, use comparable building types and weather-normalized load features. Review high-LOF buildings within each group and inspect their nearest neighbours before escalation.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>13. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>Duplicate observations can make mean reachability zero and the mathematical LRD unbounded. Decide whether repeated rows are meaningful, inspect duplicate rates, and document numerical safeguards. The browser demo includes boundary ties as in the paper. scikit-learn’s fixed-size neighbour query can differ at ties.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>14. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<p><strong>Whose k-distance enters the reachability formula?</strong> The neighbour’s. Using the target’s instead changes the local density estimate.</p>
+</section>
+<section id="references" class="level2">
+<h2>15. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<ul><li><a href="https://doi.org/10.1145/342009.335388">Breunig et al. (2000), original LOF paper</a></li><li><a href="https://webdocs.cs.ualberta.ca/~zaiane/pub/check/breunig.pdf">Open author copy of the LOF paper</a></li><li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.LocalOutlierFactor.html">scikit-learn LocalOutlierFactor API</a></li><li><a href="https://scikit-learn.org/stable/auto_examples/neighbors/plot_lof_outlier_detection.html">scikit-learn LOF batch example</a></li><li><a href="https://scikit-learn.org/stable/auto_examples/neighbors/plot_lof_novelty_detection.html">scikit-learn LOF novelty example</a></li><li><a href="https://www.youtube.com/watch?v=jTdik9sD2XM">YouTube · Local Outlier Factor worked example</a></li></ul>
+</section>
+<section id="summary" class="level2">
+<h2>16. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>LOF asks how sparse a point is compared with its own neighbourhood. Interpret the score together with the distance metric, k and the selected mode.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="15-one-class-svm.html" rel="prev" data-pt="← SVM de uma classe" data-fa="→ SVM تک‌کلاسه">← One-Class SVM</a>
+    <a href="17-statistical-anomaly-detection.html" rel="next" data-pt="Deteção estatística de anomalias →" data-fa="تشخیص آماری ناهنجاری ←">Statistical anomaly detection →</a>
+  </nav></main>
+<script>
+(() => {
+  "use strict";
+  const ink = 'var(--ink)';
+  const accent = 'var(--accent)';
+  const grid = 'var(--line)';
+  const surface = 'var(--surface)';
+  const number = (value, digits = 2) => value.toFixed(digits);
+  const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const between = (start, end, size) => Array.from({length: size},
+    (_, index) => start + index * (end - start) / (size - 1));
+  const map = (a, b, low, high) => value => low + (value - a) * (high - low) / (b - a);
+  const path = (points, color = accent, width = 2) =>
+    '<polyline points="' + points.map(([x, y]) => number(x) + ',' + number(y)).join(' ') +
+    '" fill="none" stroke="' + color + '" stroke-width="' + width + '"/>';
+  const line = (x1, y1, x2, y2, color = grid, dash = '') =>
+    '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 +
+    '" stroke="' + color + '" stroke-width="1.5" stroke-dasharray="' + dash + '"/>';
+  const dot = (x, y, radius = 4, color = accent, stroke = 'none') =>
+    '<circle cx="' + x + '" cy="' + y + '" r="' + radius + '" fill="' + color +
+    '" stroke="' + stroke + '" stroke-width="2"/>';
+  const rect = (x, y, width, height, color, opacity = 1) =>
+    '<rect x="' + x + '" y="' + y + '" width="' + width + '" height="' + height +
+    '" fill="' + color + '" opacity="' + opacity + '"/>';
+  const label = (x, y, value, anchor = 'start') =>
+    '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '">' + value + '</text>';
+  const axis = (ticks, scale, baseline, format = value => value) =>
+    line(scale(ticks[0]), baseline, scale(ticks.at(-1)), baseline, ink) +
+    ticks.map(value => line(scale(value), baseline, scale(value), baseline + 5, ink) +
+      label(scale(value), baseline + 22, format(value), 'middle')).join('');
+
+  function mount(id, render, lastStep = null, initialStep = () => 0) {
+    const panel = document.getElementById(id);
+    const controls = Object.fromEntries([...panel.querySelectorAll('[data-key]')]
+      .map(input => [input.dataset.key, input]));
+    const actions = Object.fromEntries([...panel.querySelectorAll('[data-action]')]
+      .map(button => [button.dataset.action, button]));
+    const plots = panel.querySelectorAll('svg');
+    const output = panel.querySelector('output');
+    const read = () => Object.fromEntries(Object.entries(controls)
+      .map(([key, input]) => [key, input.value]));
+    let step = initialStep(read());
+    let timer = null;
+
+    function stop() {
+      if (timer !== null) clearInterval(timer);
+      timer = null;
+      if (actions.play) actions.play.textContent = 'Play';
+    }
+
+    function draw() {
+      const values = read();
+      if (lastStep) {
+        const end = lastStep(values);
+        step = Math.max(0, Math.min(end, step));
+        actions.back.disabled = step === 0;
+        actions.next.disabled = step === end;
+      }
+      const result = render(values, step, controls);
+      result.plots.forEach((markup, index) => { plots[index].innerHTML = markup; });
+      output.textContent = result.message;
+    }
+
+    panel.addEventListener('input', () => {
+      stop();
+      step = initialStep(read());
+      draw();
+    });
+    if (lastStep) {
+      actions.back.addEventListener('click', () => { stop(); step -= 1; draw(); });
+      actions.next.addEventListener('click', () => { stop(); step += 1; draw(); });
+      actions.reset.addEventListener('click', () => {
+        stop();
+        Object.values(controls).forEach(input => {
+          input.value = input.tagName === 'SELECT' ? input.options[0].value : input.defaultValue;
+        });
+        step = initialStep(read());
+        draw();
+      });
+      actions.play.addEventListener('click', () => {
+        if (timer !== null) { stop(); return; }
+        if (step === lastStep(read())) step = 0;
+        draw();
+        actions.play.textContent = 'Pause';
+        timer = setInterval(() => {
+          step += 1;
+          draw();
+          if (step === lastStep(read())) stop();
+        }, 520);
+      });
+      window.addEventListener('pagehide', stop);
+    }
+    draw();
+  }
+
+  const points = [
+    [3.25,2.1], [6.8,3.8], [1.75,2.1],
+    [1.32,1.9], [1.58,2.02], [1.94,1.79], [2.22,1.91], [1.98,2.18], [2,2.43],
+    [1.54,2.46], [1.81,2.58], [2.25,2.38], [1.27,2.23], [2.03,1.61], [2.37,2.1],
+    [5.32,3.15], [6.37,2.87], [7,3.11], [7.95,3.47], [6.35,3.54], [7.45,3.95],
+    [5.83,4.2], [6.28,4.55], [7.2,4.58], [8.14,4.12], [7.73,5.01], [6.62,5.14]
+  ];
+  const distances = points.map(([x,y]) => points.map(([a,b]) => Math.hypot(x-a,y-b)));
+  const byDistance = distances.map((row, i) => row.map((_,j) => j)
+    .filter(j => j !== i).sort((a,b) => row[a] - row[b]));
+  const neighbourhood = (point,k) => {
+    const radius = distances[point][byDistance[point][k-1]];
+    return byDistance[point].filter(other => distances[point][other] <= radius + 1e-12);
+  };
+  mount('ad-lof', ({point,k}, step) => {
+    const target = +point;
+    const neighbours = points.map((_,i) => neighbourhood(i,+k));
+    const radius = neighbours.map((members,i) => distances[i][members.at(-1)]);
+    const reach = (i,j) => Math.max(radius[j], distances[i][j]);
+    const densities = neighbours.map((members,i) => 1 / mean(members.map(j => reach(i,j))));
+    const [x0,y0] = points[target];
+    const scale = 45;
+    const x = value => 48 + scale*value;
+    const y = value => 256 - scale*value;
+    const members = neighbours[target];
+    let graph = points.map(([a,b],i) =>
+      dot(x(a),y(b),i === target ? 6 : 4,i === target ? ink : accent)).join('');
+    graph += dot(x(x0),y(y0),radius[target]*scale,'none',grid);
+    members.slice(0,step).forEach(i => {
+      const [a,b] = points[i];
+      graph += line(x(x0),y(y0),x(a),y(b),ink,'5 3') + dot(x(a),y(b),radius[i]*scale,'none',accent);
+    });
+    graph += label(24,22,'k = ' + k + ' · revealed ' + step + ' of ' + members.length);
+    const intro = 'Target LRD ' + number(densities[target],3) + ' · mean neighbour LRD ' +
+      number(mean(members.map(i => densities[i])),3) + ' · LOF ' +
+      number(mean(members.map(i => densities[i])) / densities[target],3) + '.';
+    const current = members[step - 1];
+    return {plots:[graph],message:intro + (step ? ' Latest neighbour: d = ' +
+      number(distances[target][current]) + ', its k-distance = ' + number(radius[current]) +
+      ', reachability = ' + number(reach(target,current)) + '.' : '')};
+  }, ({point,k}) => neighbourhood(+point,+k).length);
+
+  mount('ad-ratio', ({mean: other,target}) => {
+    const x = map(0,2,180,590);
+    const graph = label(20,42,'Neighbours') + label(20,89,'Target') +
+      rect(180,26,x(+other)-180,24,accent) + rect(180,73,x(+target)-180,24,ink,.68) +
+      axis([0,.5,1,1.5,2],x,112);
+    return {plots:[graph],message:'LOF = ' + number(+other) + ' ÷ ' + number(+target) +
+      ' = ' + number(other / target,3)};
+  });
+
+})();
+</script>
+</body>
+</html>
