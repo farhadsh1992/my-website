@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-themes="orange blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Regularização e aprendizagem por ensemble" data-fa="منظم‌سازی و یادگیری گروهی">Regularization and Ensemble Learning</title>
+  <meta name="description" content="Study notes on regularization and ensemble learning: Lasso, Ridge, Elastic Net, early stopping, bagging, boosting, stacking, voting and model calibration, with the mathematics, interactive demos and Python code.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="polish.css">
+  <script src="ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap header-row"><div><p><a class="back-link" href="../../blog.html" data-pt="← Voltar ao blog" data-fa="→ بازگشت به وبلاگ">← Back to blog</a></p><p class="eyebrow" data-pt="Fundamentos de aprendizagem automática · Generalização" data-fa="مبانی یادگیری ماشین · تعمیم">Machine Learning Foundations · Generalization</p><h1 data-pt="Regularização e aprendizagem por ensemble" data-fa="منظم‌سازی و یادگیری گروهی">Regularization and Ensemble Learning</h1><p class="lede" data-pt="Nove formas de fazer os modelos generalizar e de confiar nas suas previsões — penalizações que mantêm os pesos pequenos, ensembles que combinam muitos modelos e calibração que torna as probabilidades honestas — todas estudadas da mesma forma: a intuição, a matemática, demonstrações interativas, código e quando usá-las. As lições são adicionadas uma a uma." data-fa="نُه روش برای اینکه مدل‌ها بهتر تعمیم دهند و پیش‌بینی‌هایشان قابل اعتماد باشد — جریمه‌هایی که وزن‌ها را کوچک نگه می‌دارند، روش‌های گروهی که چند مدل را ترکیب می‌کنند، و کالیبراسیونی که احتمال‌ها را صادق می‌کند — که همه به یک شیوه بررسی می‌شوند: شهود، ریاضیات، نمایش‌های تعاملی، کد، و اینکه چه زمانی از آن‌ها استفاده کنیم. درس‌ها یکی‌یکی اضافه می‌شوند.">Nine ways to make models generalize and to trust their predictions — penalties that keep weights small, ensembles that combine many models, and calibration that makes probabilities honest — each studied the same way: the intuition, the mathematics, interactive demos, code, and when to use it. Lessons are added one by one.</p></div><img class="author-photo" src="assets/author.png" alt="Farhad Shadmand" width="160" height="160"></div></header>
+  <main class="wrap">
+    <section class="group lf-glance" id="at-a-glance" aria-labelledby="lf-glance-title">
+      <div class="lf-glance-text">
+        <h2 id="lf-glance-title" data-pt="L1, L2 e Elastic Net num relance" data-fa="L1، L2 و الاستیک‌نت در یک نگاه">L1, L2 and Elastic Net at a glance</h2>
+        <p data-pt="A forma sombreada são os pesos que a penalização permite; as elipses são a perda. A solução é onde a elipse mais pequena toca a forma. Deslize de L2 (círculo) para L1 (losango): num canto, um peso fica exatamente a zero — é por isso que o Lasso seleciona atributos." data-fa="شکل سایه‌دار وزن‌هایی است که جریمه اجازه می‌دهد؛ بیضی‌ها تابع زیان‌اند. جواب جایی است که کوچک‌ترین بیضی به شکل می‌رسد. از L2 (دایره) به L1 (لوزی) بروید: در گوشه، یک وزن دقیقاً صفر می‌شود — به همین دلیل لاسو ویژگی انتخاب می‌کند.">The shaded shape is the set of weights the penalty allows; the ellipses are the loss. The solution is where the smallest ellipse touches the shape. Slide from L2 (circle) to L1 (diamond): at a corner one weight becomes exactly zero — that is why Lasso selects features.</p>
+        <label class="lf-slider"><span data-pt="Mistura L1" data-fa="سهم L1">L1 mix</span> <input id="lf-delta" type="range" min="0" max="1" step="0.05" value="0.5" aria-describedby="lf-delta-out"> <output id="lf-delta-out" for="lf-delta">0.50</output></label>
+        <ul class="lf-legend">
+          <li><i style="--c:#4285d4"></i><span data-pt="Região permitida" data-fa="ناحیهٔ مجاز">Allowed weights</span></li>
+          <li><i style="--c:#269a75"></i><span data-pt="Contornos da perda" data-fa="منحنی‌های تراز زیان">Loss contours</span></li>
+          <li><i style="--c:#dc8034"></i><span id="lf-solution">w = (0.80, 0.40)</span></li>
+        </ul>
+        <p class="lf-goal" data-pt="Penalizações mantêm um modelo simples, ensembles combinam muitos modelos, e a calibração torna as probabilidades fiáveis." data-fa="جریمه‌ها مدل را ساده نگه می‌دارند، روش‌های گروهی چند مدل را ترکیب می‌کنند، و کالیبراسیون احتمال‌ها را قابل اعتماد می‌کند.">Penalties keep a model simple, ensembles combine many models, and calibration makes probabilities trustworthy.</p>
+      </div>
+      <svg id="lf-plot" class="lf-plot" viewBox="0 0 420 300" role="img" aria-label="Constraint region of the Elastic Net penalty, from a circle (L2) to a diamond (L1), with elliptical loss contours and the solution point"></svg>
+    </section>
+    <div class="groups"><section class="group" id="regularization"><h2 data-pt="Regularização" data-fa="منظم‌سازی">Regularization</h2><ol start="1"><li><span class="topic-off" aria-disabled="true" data-pt="Regularização L1 (Lasso)" data-fa="منظم‌سازی L1 (لاسو)">L1 regularization (Lasso)</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="λ‖w‖₁, esparsidade, seleção de atributos, limiarização suave" data-fa="λ‖w‖₁، تُنُکی، انتخاب ویژگی، آستانه‌گذاری نرم">λ‖w‖₁, sparsity, feature selection, soft thresholding</small></li><li><span class="topic-off" aria-disabled="true" data-pt="Regularização L2 (Ridge)" data-fa="منظم‌سازی L2 (ریج)">L2 regularization (Ridge)</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="λ‖w‖₂², encolhimento, solução fechada, atributos colineares" data-fa="λ‖w‖₂²، کوچک‌سازی ضرایب، جواب بسته، ویژگی‌های هم‌خط">λ‖w‖₂², shrinkage, closed form, collinear features</small></li><li><span class="topic-off" aria-disabled="true" data-pt="Elastic Net" data-fa="الاستیک‌نت (Elastic Net)">Elastic Net</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="Mistura de L1 e L2, o l1_ratio, grupos de atributos correlacionados" data-fa="ترکیب L1 و L2، پارامتر l1_ratio، گروه‌های ویژگی هم‌بسته">Mixing L1 and L2, the l1_ratio, groups of correlated features</small></li><li><span class="topic-off" aria-disabled="true" data-pt="Paragem antecipada" data-fa="توقف زودهنگام">Early stopping</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="Curva de validação, paciência, melhor checkpoint, ligação a L2" data-fa="منحنی اعتبارسنجی، شکیبایی (patience)، بهترین نقطهٔ ذخیره، ارتباط با L2">Validation curve, patience, best checkpoint, link to L2</small></li></ol></section><section class="group" id="ensemble-learning"><h2 data-pt="Aprendizagem por ensemble" data-fa="یادگیری گروهی">Ensemble learning</h2><ol start="5"><li><span class="topic-off" aria-disabled="true" data-pt="Bagging" data-fa="بگینگ (Bagging)">Bagging</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="Amostras bootstrap, média, redução da variância, florestas aleatórias, erro out-of-bag" data-fa="نمونه‌های بوت‌استرپ، میانگین‌گیری، کاهش واریانس، جنگل تصادفی، خطای خارج از کیسه">Bootstrap samples, averaging, variance reduction, random forests, out-of-bag error</small></li><li><span class="topic-off" aria-disabled="true" data-pt="Boosting" data-fa="بوستینگ (Boosting)">Boosting</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="Aprendizes fracos em sequência, AdaBoost, gradient boosting, taxa de aprendizagem, XGBoost e LightGBM" data-fa="یادگیرنده‌های ضعیف پی‌درپی، AdaBoost، گرادیان بوستینگ، نرخ یادگیری، XGBoost و LightGBM">Sequential weak learners, AdaBoost, gradient boosting, learning rate, XGBoost and LightGBM</small></li><li><span class="topic-off" aria-disabled="true" data-pt="Stacking" data-fa="انباشتن مدل‌ها (Stacking)">Stacking</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="Modelos base e um meta-modelo, previsões out-of-fold, fuga de dados" data-fa="مدل‌های پایه و فرامدل، پیش‌بینی‌های خارج از فولد، نشت داده">Base models and a meta-learner, out-of-fold predictions, leakage</small></li><li><span class="topic-off" aria-disabled="true" data-pt="Votação" data-fa="رأی‌گیری (Voting)">Voting</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="Votação rígida vs suave, pesos, porque ajudam modelos diversos" data-fa="رأی‌گیری سخت در برابر نرم، وزن‌ها، چرا مدل‌های متنوع کمک می‌کنند">Hard vs soft voting, weights, why diverse models help</small></li></ol></section><section class="group" id="calibration"><h2 data-pt="Calibração" data-fa="کالیبراسیون">Calibration</h2><ol start="9"><li><span class="topic-off" aria-disabled="true" data-pt="Calibração de modelos" data-fa="کالیبراسیون مدل">Model calibration</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="Diagramas de fiabilidade, ECE, escalamento de Platt, regressão isotónica, escalamento por temperatura" data-fa="نمودار اطمینان‌پذیری، ECE، مقیاس‌دهی پلات، رگرسیون ایزوتونیک، مقیاس‌دهی دمایی">Reliability diagrams, ECE, Platt scaling, isotonic regression, temperature scaling</small></li></ol></section></div>
+    <section class="group overview" id="overview"><h2 data-pt="O que faz cada método" data-fa="هر روش چه می‌کند">What each method does</h2><table><thead><tr><th>#</th><th><span data-pt="Método" data-fa="روش">Method</span></th><th><span data-pt="O que faz" data-fa="کارکرد">What it does</span></th><th><span data-pt="Estado" data-fa="وضعیت">Status</span></th></tr></thead><tbody><tr><td>1</td><td><span class="topic-off" aria-disabled="true" data-pt="Regularização L1 (Lasso)" data-fa="منظم‌سازی L1 (لاسو)">L1 regularization (Lasso)</span></td><td><span data-pt="Reduz alguns pesos exatamente a zero, por isso também seleciona atributos" data-fa="برخی وزن‌ها را دقیقاً صفر می‌کند، پس ویژگی‌ها را هم انتخاب می‌کند">Shrinks some weights to exactly zero, so it also selects features</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr><tr><td>2</td><td><span class="topic-off" aria-disabled="true" data-pt="Regularização L2 (Ridge)" data-fa="منظم‌سازی L2 (ریج)">L2 regularization (Ridge)</span></td><td><span data-pt="Encolhe todos os pesos de forma suave e estabiliza modelos com atributos correlacionados" data-fa="همهٔ وزن‌ها را به‌آرامی کوچک می‌کند و مدل‌های دارای ویژگی‌های هم‌بسته را پایدار می‌کند">Shrinks all weights smoothly and stabilises models with correlated features</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr><tr><td>3</td><td><span class="topic-off" aria-disabled="true" data-pt="Elastic Net" data-fa="الاستیک‌نت (Elastic Net)">Elastic Net</span></td><td><span data-pt="Esparsa como o Lasso, mas mantém juntos grupos de atributos correlacionados" data-fa="مانند لاسو تُنُک است، اما گروه‌های ویژگی هم‌بسته را با هم نگه می‌دارد">Sparse like Lasso but keeps groups of correlated features together</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr><tr><td>4</td><td><span class="topic-off" aria-disabled="true" data-pt="Paragem antecipada" data-fa="توقف زودهنگام">Early stopping</span></td><td><span data-pt="Para o treino quando o erro de validação começa a subir" data-fa="آموزش را وقتی خطای اعتبارسنجی شروع به افزایش می‌کند متوقف می‌کند">Stops training when the validation error starts to rise</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr><tr><td>5</td><td><span class="topic-off" aria-disabled="true" data-pt="Bagging" data-fa="بگینگ (Bagging)">Bagging</span></td><td><span data-pt="Faz a média de modelos treinados com dados reamostrados para reduzir a variância" data-fa="مدل‌هایی را که روی دادهٔ بازنمونه‌گیری‌شده آموزش دیده‌اند میانگین می‌گیرد تا واریانس کم شود">Averages models trained on resampled data to reduce variance</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr><tr><td>6</td><td><span class="topic-off" aria-disabled="true" data-pt="Boosting" data-fa="بوستینگ (Boosting)">Boosting</span></td><td><span data-pt="Junta modelos um a um, cada um a corrigir os erros do anterior, para reduzir o viés" data-fa="مدل‌ها را یکی‌یکی اضافه می‌کند و هر کدام خطای قبلی را جبران می‌کند تا بایاس کم شود">Adds models one by one, each fixing the errors of the last, to reduce bias</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr><tr><td>7</td><td><span class="topic-off" aria-disabled="true" data-pt="Stacking" data-fa="انباشتن مدل‌ها (Stacking)">Stacking</span></td><td><span data-pt="Treina um meta-modelo com as previsões de vários modelos diferentes" data-fa="یک فرامدل را روی پیش‌بینی‌های چند مدل متفاوت آموزش می‌دهد">Trains a meta-model on the predictions of several different models</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr><tr><td>8</td><td><span class="topic-off" aria-disabled="true" data-pt="Votação" data-fa="رأی‌گیری (Voting)">Voting</span></td><td><span data-pt="Combina modelos por voto maioritário ou pela média das probabilidades" data-fa="مدل‌ها را با رأی اکثریت یا میانگین احتمال‌هایشان ترکیب می‌کند">Combines models by majority vote or by averaging their probabilities</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr><tr><td>9</td><td><span class="topic-off" aria-disabled="true" data-pt="Calibração de modelos" data-fa="کالیبراسیون مدل">Model calibration</span></td><td><span data-pt="Faz com que as probabilidades previstas correspondam à frequência com que o modelo acerta" data-fa="احتمال‌های پیش‌بینی‌شده را با میزان درستی واقعی مدل هماهنگ می‌کند">Makes predicted probabilities match how often the model is right</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr></tbody></table></section>
+  </main>
+  <script>(() => {
+  'use strict';
+  const svg = document.getElementById('lf-plot');
+  const slider = document.getElementById('lf-delta');
+  const out = document.getElementById('lf-delta-out');
+  const sol = document.getElementById('lf-solution');
+  if (!svg || !slider) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  // 100 px per unit: w1 in [-1.5, 2.7], w2 in [-1.4, 1.6]
+  const x = u => (u + 1.5) * 100, y = v => (1.6 - v) * 100;
+  const C = [1.8, 0.7], A = [[1, 0.5], [0.5, 1]];            // loss: (w - C)ᵀ A (w - C)
+  const loss = (u, v) => { const a = u - C[0], b = v - C[1]; return A[0][0] * a * a + 2 * A[0][1] * a * b + A[1][1] * b * b; };
+  const el = (name, attrs, parent = svg) => {
+    const node = document.createElementNS(NS, name);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    parent.append(node);
+    return node;
+  };
+  const grid = el('g', { stroke: 'currentColor', 'stroke-opacity': '.12' });
+  for (let u = -1; u <= 2; u++) el('line', { x1: x(u), x2: x(u), y1: 0, y2: 300 }, grid);
+  for (let v = -1; v <= 1; v++) el('line', { x1: 0, x2: 420, y1: y(v), y2: y(v) }, grid);
+  const axes = el('g', { stroke: 'currentColor', 'stroke-opacity': '.55', 'stroke-width': '1.2' });
+  el('line', { x1: 0, x2: 420, y1: y(0), y2: y(0) }, axes);
+  el('line', { x1: x(0), x2: x(0), y1: 0, y2: 300 }, axes);
+  const labels = el('g', { fill: 'currentColor', 'fill-opacity': '.7', 'font-size': '12', 'font-family': 'system-ui, sans-serif' });
+  el('text', { x: 404, y: y(0) - 6 }, labels).textContent = 'w₁';
+  el('text', { x: x(0) + 6, y: 14 }, labels).textContent = 'w₂';
+  const region = el('path', { fill: '#4285d4', 'fill-opacity': '.18', stroke: '#4285d4', 'stroke-width': '2.2', 'stroke-linejoin': 'round' });
+  const contours = el('g', { fill: 'none', stroke: '#269a75', 'stroke-width': '1.6' });
+  el('circle', { cx: x(C[0]), cy: y(C[1]), r: 3.5, fill: '#269a75' });
+  const dot = el('circle', { r: 6, fill: '#dc8034', stroke: 'var(--surface, #fff)', 'stroke-width': '2' });
+  // radius of the penalty ball  a·(|cos|+|sin|)·r + (1 − a)·r² = 1  along an angle
+  const radius = (t, a) => {
+    const p = a * (Math.abs(Math.cos(t)) + Math.abs(Math.sin(t))), q = 1 - a;
+    return q < 1e-9 ? 1 / p : (-p + Math.sqrt(p * p + 4 * q)) / (2 * q);
+  };
+  const ellipse = k => {     // points with loss = k
+    let d = '';
+    for (let i = 0; i <= 120; i++) {
+      const t = i / 120 * 2 * Math.PI, c = Math.cos(t), s = Math.sin(t);
+      const r = Math.sqrt(k / (A[0][0] * c * c + 2 * A[0][1] * c * s + A[1][1] * s * s));
+      d += (i ? 'L' : 'M') + x(C[0] + r * c).toFixed(1) + ',' + y(C[1] + r * s).toFixed(1);
+    }
+    return d + 'Z';
+  };
+  function draw() {
+    const a = Number(slider.value);
+    out.textContent = a.toFixed(2);
+    let d = '', best = [Infinity, 0, 0];
+    for (let i = 0; i <= 720; i++) {
+      const t = i / 720 * 2 * Math.PI, r = radius(t, a), u = r * Math.cos(t), v = r * Math.sin(t);
+      d += (i ? 'L' : 'M') + x(u).toFixed(1) + ',' + y(v).toFixed(1);
+      const f = loss(u, v);
+      if (f < best[0]) best = [f, u, v];
+    }
+    region.setAttribute('d', d + 'Z');
+    contours.replaceChildren();
+    for (const m of [1, 2.2, 3.8]) el('path', { d: ellipse(best[0] * m), 'stroke-opacity': m === 1 ? '1' : '.45' }, contours);
+    dot.setAttribute('cx', x(best[1]));
+    dot.setAttribute('cy', y(best[2]));
+    const w2 = Math.abs(best[2]) < 0.005 ? 0 : best[2];
+    sol.textContent = 'w = (' + best[1].toFixed(2) + ', ' + w2.toFixed(2) + ')';
+  }
+  slider.addEventListener('input', draw);
+  draw();
+})();</script>
+</body>
+</html>

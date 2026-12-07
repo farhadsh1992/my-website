@@ -1,0 +1,1525 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Análise discriminante linear (LDA) | Aprendizagem não supervisionada" data-fa="تحلیل تشخیصی خطی (LDA) | یادگیری بدون نظارت">Linear Discriminant Analysis (LDA) | Unsupervised Learning</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+<style>
+.lda-math,.lda-table { overflow-x:auto; margin:1rem 0; }
+.lda-math { padding:.65rem; }
+.lda-table table { width:100%; border-collapse:collapse; }
+.lda-table :is(th,td) { text-align:start; padding:.45rem .65rem; border-bottom:1px solid var(--line); }
+.lda-chart,.lda-demo { margin:1rem 0; }
+.lda-demo { padding:1rem; border:1px solid var(--line); border-radius:.75rem; background:var(--bg); }
+.lda-controls { display:flex; flex-wrap:wrap; gap:.65rem; align-items:center; }
+.lda-controls input { flex:1 1 11rem; min-width:0; accent-color:var(--accent); }
+.lda-controls button,.lda-controls select { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:.4rem; padding:.3rem .6rem; }
+.lda-controls button:enabled { cursor:pointer; }
+.lda-controls button:disabled { opacity:.55; }
+.lda-controls :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.lda-chart svg,.lda-demo svg { display:block; width:100%; height:auto; max-width:32rem; margin:.6rem auto; font:14px system-ui,sans-serif; }
+.lda-chart svg text,.lda-demo svg text { fill:currentColor; }
+.lda-chart figcaption { margin-top:.4rem; }
+.lda-a { fill:#3885da; stroke:#3885da; }
+.lda-b { fill:#d45149; stroke:#d45149; }
+.lda-c { fill:#a56acd; stroke:#a56acd; }
+.lda-guide { stroke:currentColor; opacity:.38; stroke-dasharray:4 4; }
+.lda-axis { stroke:#198756; stroke-width:2.5; }
+.lda-demo output { font-variant-numeric:tabular-nums; }
+.lda-dot { stroke-width:1.5; }
+.lda-panel { margin:.75rem 0; }
+.lda-panel[hidden] { display:none; }
+.lda-fade { animation:lda-fade 420ms ease-out; }
+@keyframes lda-fade { from { opacity:.25; } to { opacity:1; } }
+@media(prefers-reduced-motion:reduce) { .lda-fade { animation:none; } }
+@media(max-width:420px) { .lda-demo { padding:.55rem; } .lda-controls { gap:.4rem; } }
+</style>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#dimensionality-reduction" data-pt="Redução de dimensionalidade" data-fa="کاهش ابعاد">Dimensionality reduction</a></p><h1 data-pt="Análise discriminante linear (LDA)" data-fa="تحلیل تشخیصی خطی (LDA)">Linear Discriminant Analysis (LDA)</h1></div></header>
+  <main class="wrap lesson">
+<nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+<li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li>
+<li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Geometric intuition</a></li>
+<li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li>
+<li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li>
+<li><a href="#how-it-works" data-pt="Como funciona" data-fa="نحوهٔ کار">How it works</a></li>
+<li><a href="#probabilistic-classifier" data-pt="Classificador probabilístico" data-fa="طبقه‌بند احتمالاتی">LDA as a probabilistic classifier</a></li>
+<li><a href="#lda-versus-pca" data-pt="LDA e PCA" data-fa="مقایسهٔ LDA و PCA">LDA versus PCA</a></li>
+<li><a href="#lda-versus-qda" data-pt="LDA e QDA" data-fa="مقایسهٔ LDA و QDA">LDA versus Quadratic Discriminant Analysis (QDA)</a></li>
+<li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation from scratch</a></li>
+<li><a href="#iris-example" data-pt="Exemplo Iris com scikit-learn" data-fa="مثال زنبق با scikit-learn">Python implementation using Scikit-learn</a></li>
+<li><a href="#evaluating-the-result" data-pt="Avaliar o resultado" data-fa="ارزیابی نتیجه">Evaluating the result</a></li>
+<li><a href="#assumptions-complexity-and-hyperparameters" data-pt="Pressupostos, complexidade e hiperparâmetros" data-fa="فرض‌ها، پیچیدگی و ابرپارامترها">Assumptions, complexity and hyperparameters</a></li>
+<li><a href="#regularized-lda" data-pt="LDA regularizada" data-fa="LDA منظم‌شده">Singular covariance and regularized LDA</a></li>
+<li><a href="#complexity" data-pt="Complexidade computacional" data-fa="پیچیدگی محاسباتی">Computational complexity</a></li>
+<li><a href="#advantages-and-disadvantages" data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and disadvantages</a></li>
+<li><a href="#when-to-use-it" data-pt="Quando usar" data-fa="چه زمانی استفاده کنیم">When to use LDA</a></li>
+<li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example and extensions</a></li>
+<li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li>
+<li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions and answers</a></li>
+<li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li>
+<li><a href="#videos" data-pt="Vídeos no YouTube" data-fa="ویدیوهای یوتیوب">YouTube lessons</a></li>
+<li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li>
+</ol></nav>
+<article>
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Separação de classes, matrizes de dispersão, critério de Fisher" data-fa="جداسازی کلاس‌ها، ماتریس‌های پراکندگی، معیار فیشر">Class separation, scatter matrices, Fisher criterion</span></p>
+<section id="introduction" class="level2">
+<h2>1. Introduction</h2><p><strong>LDA is supervised.</strong> It learns from class labels. This lesson appears in the Unsupervised Learning collection alongside other dimensionality-reduction methods.</p>
+<p><strong>Linear Discriminant Analysis (LDA)</strong> is a supervised machine learning algorithm used for:</p>
+<ul>
+<li>Dimensionality reduction.</li>
+<li>Feature extraction.</li>
+<li>Classification.</li>
+<li>Maximizing separation between different classes.</li>
+<li>Reducing computational complexity while preserving discriminative information.</li>
+</ul>
+<p>Unlike Principal Component Analysis (PCA), which maximizes the overall variance of data, LDA uses class labels to find a lower-dimensional representation that maximizes the separation between classes.</p>
+<p>LDA was introduced by <strong>Ronald A. Fisher in 1936</strong> in his paper <em>The Use of Multiple Measurements in Taxonomic Problems</em>.</p>
+<p>Mathematically, LDA attempts to achieve two objectives simultaneously:</p>
+<ul>
+<li>Maximize the distance between different class means (<strong>between-class scatter</strong>).</li>
+<li>Minimize the dispersion of samples belonging to the same class (<strong>within-class scatter</strong>).</li>
+</ul>
+</section>
+<section id="intuition" class="level2">
+<h2>2. Geometric intuition</h2>
+<p>Consider a dataset containing two classes, with two features per sample. We want to reduce the dimensionality from two dimensions to one dimension while preserving class separation.</p>
+<hr />
+<figure class="lda-chart">
+<svg viewBox="0 0 360 150" role="img" aria-label="Two groups of points drop onto a common horizontal projection axis.">
+  <line class="lda-axis" x1="25" y1="110" x2="335" y2="110"/>
+  <path class="lda-guide" d="M66 70v40 M88 48v62 M110 48v62 M250 40v70 M272 20v90 M294 20v90"/>
+  <g class="lda-a"><circle cx="66" cy="70" r="5"/><circle cx="88" cy="48" r="5"/><circle cx="110" cy="48" r="5"/><circle cx="66" cy="110" r="4"/><circle cx="88" cy="110" r="4"/><circle cx="110" cy="110" r="4"/></g>
+  <g class="lda-b"><circle cx="250" cy="40" r="5"/><circle cx="272" cy="20" r="5"/><circle cx="294" cy="20" r="5"/><circle cx="250" cy="110" r="4"/><circle cx="272" cy="110" r="4"/><circle cx="294" cy="110" r="4"/></g>
+  <text x="180" y="141" text-anchor="middle">One-dimensional projection</text>
+</svg>
+<figcaption>Dashed lines show each point’s perpendicular path to the green projection axis.</figcaption>
+</figure>
+<p>The main challenge is finding the optimal projection direction. An inappropriate projection may cause samples from different classes to overlap, making classification difficult.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>3. Interactive visualization of LDA</h2>
+<div class="lda-demo" data-demo="projection" role="group" aria-label="Interactive Fisher projection">
+  <p>Rotate the axis to compare projected mean distance and Fisher’s ratio. Blue circles represent class A and red squares represent class B. Try 90°, 0°, and 27°. The last angle is close to the angle of the line joining the class means, but the Fisher optimum also accounts for within-class spread.</p>
+  <div class="lda-controls">
+    <label for="lda-angle">Projection angle</label>
+    <input id="lda-angle" type="range" min="-90" max="90" value="60" step="1">
+    <output id="lda-angle-value" for="lda-angle">60°</output>
+    <button id="lda-optimal" type="button">Find optimal LDA projection</button>
+  </div>
+  <svg id="lda-projection" viewBox="0 0 480 330" role="img" aria-label="Original data and its projected coordinates"></svg>
+  <p>Projected mean distance <output id="lda-distance" for="lda-angle"></output> · Fisher criterion <output id="lda-score" for="lda-angle"></output></p>
+  <svg id="lda-curve" viewBox="0 0 480 160" role="img" aria-label="Fisher score from minus 90 to plus 90 degrees"></svg>
+  <noscript><p>At 0° the Fisher score is 6. The diagrams respond to the controls when JavaScript is enabled.</p></noscript>
+</div>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>4. Mathematical formulation</h2>
+<p>Suppose we have a dataset:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>N</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+X=\{x_1,x_2,\ldots,x_N\}
+</annotation></semantics></math></div>
+<p>where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>: number of samples.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>: number of input features.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>: number of classes.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">x_i\in\mathbb R^d</annotation></semantics></math>: feature vector.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>C</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">y_i\in\{1,\ldots,C\}</annotation></semantics></math>: class label.</li>
+</ul>
+<p>LDA finds a projection matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> such that:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>Z</mi><mo>=</mo><mi>X</mi><mi>W</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{Z=XW}
+</annotation></semantics></math></div>
+<p>The dimensions are:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mrow><mi>N</mi><mo>×</mo><mi>d</mi></mrow></msub><msub><mi>W</mi><mrow><mi>d</mi><mo>×</mo><mi>k</mi></mrow></msub><mo>=</mo><msub><mi>Z</mi><mrow><mi>N</mi><mo>×</mo><mi>k</mi></mrow></msub></mrow><annotation encoding="application/x-tex">
+X_{N\times d}W_{d\times k}=Z_{N\times k}
+</annotation></semantics></math></div>
+<p>where the maximum number of discriminant components is:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>k</mi><mo>≤</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo>,</mo><mi>C</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{k\leq\min(d,C-1)}
+</annotation></semantics></math></div>
+<p>For example:</p>
+<div class="lda-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Input features</th>
+<th>Classes</th>
+<th>Maximum LDA components</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>10</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td>100</td>
+<td>5</td>
+<td>4</td>
+</tr>
+<tr>
+<td>512</td>
+<td>10</td>
+<td>9</td>
+</tr>
+<tr>
+<td>1,024</td>
+<td>100</td>
+<td>99</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is one of the fundamental differences between PCA and LDA.</p>
+<hr />
+</section>
+<section id="how-it-works" class="level2">
+<h2>5. LDA algorithm: step-by-step numerical example</h2>
+<p>Consider the following simple two-dimensional dataset.</p>
+<div class="lda-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Sample</th>
+<th>Feature 1</th>
+<th>Feature 2</th>
+<th>Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>A</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>A</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>A</td>
+</tr>
+<tr>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>B</td>
+</tr>
+<tr>
+<td>5</td>
+<td>6</td>
+<td>5</td>
+<td>B</td>
+</tr>
+<tr>
+<td>6</td>
+<td>7</td>
+<td>5</td>
+<td>B</td>
+</tr>
+</tbody>
+</table></div>
+<div class="lda-demo" data-demo="algorithm" role="group" aria-label="Nine-step LDA animation">
+  <div class="lda-controls">
+    <button id="lda-back" type="button">Previous</button>
+    <button id="lda-next" type="button">Next</button>
+    <button id="lda-play" type="button">Play</button>
+    <button id="lda-reset" type="button">Reset</button>
+  </div>
+  <p id="lda-stage" aria-live="polite"></p>
+  <svg id="lda-algorithm" viewBox="0 0 480 275" role="img" aria-label="Worked example, current algorithm step"></svg>
+</div>
+<p>The complete LDA process is:</p>
+<section id="step-1-calculate-the-mean-of-each-class" class="level3"><h3>Step 1: Calculate the mean of each class</h3>
+<p>For class <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>, calculate:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>μ</mi><mi>c</mi></msub><mo>=</mo><mfrac><mn>1</mn><msub><mi>N</mi><mi>c</mi></msub></mfrac><munder><mo>∑</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><msub><mi>C</mi><mi>c</mi></msub></mrow></munder><msub><mi>x</mi><mi>i</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mu_c=\frac{1}{N_c}\sum_{x_i\in C_c}x_i}
+</annotation></semantics></math></div>
+<p>For Class A:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>A</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>8</mn><mi>/</mi><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mu_A=
+\begin{bmatrix}
+(1+2+3)/3\\
+(2+3+3)/3
+\end{bmatrix}
+=
+\begin{bmatrix}
+2\\8/3
+\end{bmatrix}
+</annotation></semantics></math></div>
+<p>For Class B:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>B</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo>+</mo><mn>6</mn><mo>+</mo><mn>7</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>14</mn><mi>/</mi><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mu_B=
+\begin{bmatrix}
+(5+6+7)/3\\
+(4+5+5)/3
+\end{bmatrix}
+=
+\begin{bmatrix}
+6\\14/3
+\end{bmatrix}
+</annotation></semantics></math></div>
+</section>
+<section id="step-2-calculate-the-overall-mean" class="level3"><h3>Step 2: Calculate the overall mean</h3>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>μ</mi><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>x</mi><mi>i</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mu=\frac{1}{N}\sum_{i=1}^{N}x_i}
+</annotation></semantics></math></div>
+<p>For our dataset:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>11</mn><mi>/</mi><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mu=
+\begin{bmatrix}
+4\\11/3
+\end{bmatrix}
+</annotation></semantics></math></div>
+</section>
+<section id="step-3-calculate-the-within-class-scatter-matrix" class="level3"><h3>Step 3: Calculate the within-class scatter matrix</h3>
+<p>The within-class scatter matrix measures how much samples vary around their own class mean.</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>S</mi><mi>W</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>C</mi></munderover><munder><mo>∑</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><msub><mi>C</mi><mi>c</mi></msub></mrow></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>c</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+S_W=\sum_{c=1}^{C}
+\sum_{x_i\in C_c}
+(x_i-\mu_c)(x_i-\mu_c)^T
+}
+</annotation></semantics></math></div>
+<p>For Class A, the centered samples are:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>μ</mi><mi>A</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2</mn><mi>/</mi><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+x_1-\mu_A=
+\begin{bmatrix}-1\\-2/3\end{bmatrix}
+</annotation></semantics></math></div>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>μ</mi><mi>A</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+x_2-\mu_A=
+\begin{bmatrix}0\\1/3\end{bmatrix}
+</annotation></semantics></math></div>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>−</mo><msub><mi>μ</mi><mi>A</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+x_3-\mu_A=
+\begin{bmatrix}1\\1/3\end{bmatrix}
+</annotation></semantics></math></div>
+<p>Calculate the outer product of each centered sample. For the first sample:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2</mn><mi>/</mi><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2</mn><mi>/</mi><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>/</mi><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>/</mi><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn><mi>/</mi><mn>9</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\begin{bmatrix}-1\\-2/3\end{bmatrix}
+\begin{bmatrix}-1&amp;-2/3\end{bmatrix}
+=
+\begin{bmatrix}
+1&amp;2/3\\
+2/3&amp;4/9
+\end{bmatrix}
+</annotation></semantics></math></div>
+<p>Summing all outer products gives:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>A</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>/</mi><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+S_A=
+\begin{bmatrix}
+2&amp;1\\
+1&amp;2/3
+\end{bmatrix}
+</annotation></semantics></math></div>
+<p>Similarly, for Class B:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>S</mi><mi>B</mi><mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">class</mtext><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>/</mi><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+S_B^{(\text{class})}=
+\begin{bmatrix}
+2&amp;1\\
+1&amp;2/3
+\end{bmatrix}
+</annotation></semantics></math></div>
+<p>Therefore:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>S</mi><mi>W</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn><mi>/</mi><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+S_W=
+\begin{bmatrix}
+4&amp;2\\
+2&amp;4/3
+\end{bmatrix}
+}
+</annotation></semantics></math></div>
+<figure class="lda-chart">
+<svg viewBox="0 0 360 110" role="img" aria-label="Small and large ellipses illustrate compact and dispersed classes with the same centroid.">
+  <ellipse cx="92" cy="49" rx="26" ry="15" class="lda-a" fill-opacity=".12"/>
+  <ellipse cx="270" cy="49" rx="58" ry="35" class="lda-a" fill-opacity=".12"/>
+  <circle cx="92" cy="49" r="4" class="lda-a"/><circle cx="270" cy="49" r="4" class="lda-a"/>
+  <text x="92" y="105" text-anchor="middle">Compact</text><text x="270" y="105" text-anchor="middle">Dispersed</text>
+</svg><figcaption>Within-class scatter depends on deviations around the class center.</figcaption>
+</figure>
+<p><strong>Low within-class scatter</strong></p>
+<p>Compact class distribution</p>
+<p><strong>High within-class scatter</strong></p>
+<p>Dispersed class distribution</p>
+<p>LDA attempts to minimize within-class scatter in the projected feature space.</p>
+</section>
+<section id="step-4-calculate-the-between-class-scatter-matrix" class="level3"><h3>Step 4: Calculate the between-class scatter matrix</h3>
+<p>The between-class scatter matrix measures the separation between class means relative to the overall mean.</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>S</mi><mi>B</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>C</mi></munderover><msub><mi>N</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+S_B=\sum_{c=1}^{C}
+N_c(\mu_c-\mu)(\mu_c-\mu)^T
+}
+</annotation></semantics></math></div>
+<p>For Class A:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>A</mi></msub><mo>−</mo><mi>μ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mu_A-\mu=
+\begin{bmatrix}-2\\-1\end{bmatrix}
+</annotation></semantics></math></div>
+<p>For Class B:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>B</mi></msub><mo>−</mo><mi>μ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mu_B-\mu=
+\begin{bmatrix}2\\1\end{bmatrix}
+</annotation></semantics></math></div>
+<p>Therefore:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>B</mi></msub><mo>=</mo><mn>3</mn><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mn>3</mn><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+S_B=
+3\begin{bmatrix}4&amp;2\\2&amp;1\end{bmatrix}
++
+3\begin{bmatrix}4&amp;2\\2&amp;1\end{bmatrix}
+</annotation></semantics></math></div>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>S</mi><mi>B</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>24</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>12</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>12</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+S_B=
+\begin{bmatrix}
+24&amp;12\\
+12&amp;6
+\end{bmatrix}
+}
+</annotation></semantics></math></div>
+<figure class="lda-chart"><svg role="img" aria-label="Overlap between nearby class means" viewBox="0 0 150 115" width="100%" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="60" cy="58" rx="34" ry="26" fill="#3b82f6" fill-opacity=".13" stroke="#3b82f6" /><ellipse cx="88" cy="58" rx="34" ry="26" fill="#ef4444" fill-opacity=".13" stroke="#ef4444" /><circle cx="60" cy="58" r="4" fill="#3b82f6" /><circle cx="88" cy="58" r="4" fill="#ef4444" /><path d="M60 58 H88" stroke="currentColor" stroke-dasharray="3 2" />
+</svg></figure>
+<p><strong>Low between-class scatter</strong></p>
+<p>Classes overlap</p>
+<figure class="lda-chart"><svg role="img" aria-label="Separation between distant class means" viewBox="0 0 150 115" width="100%" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="30" cy="58" rx="23" ry="25" fill="#3b82f6" fill-opacity=".13" stroke="#3b82f6" /><ellipse cx="120" cy="58" rx="23" ry="25" fill="#ef4444" fill-opacity=".13" stroke="#ef4444" /><circle cx="30" cy="58" r="4" fill="#3b82f6" /><circle cx="120" cy="58" r="4" fill="#ef4444" /><path d="M30 58 H120" stroke="currentColor" stroke-dasharray="3 2" />
+</svg></figure>
+<p><strong>High between-class scatter</strong></p>
+<p>Well-separated classes</p>
+<p>LDA attempts to maximize between-class scatter in the projected feature space.</p>
+</section>
+<section id="step-5-define-fishers-objective-function" class="level3"><h3>Step 5: Define Fisher’s objective function</h3>
+<p>The Fisher criterion combines both objectives into a single optimization problem:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msup><mi>w</mi><mi>T</mi></msup><msub><mi>S</mi><mi>B</mi></msub><mi>w</mi></mrow><mrow><msup><mi>w</mi><mi>T</mi></msup><msub><mi>S</mi><mi>W</mi></msub><mi>w</mi></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+J(w)=\frac{w^TS_Bw}{w^TS_Ww}
+}
+</annotation></semantics></math></div>
+<p>where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>w</mi><mi>T</mi></msup><msub><mi>S</mi><mi>B</mi></msub><mi>w</mi></mrow><annotation encoding="application/x-tex">w^TS_Bw</annotation></semantics></math> represents projected between-class scatter.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>w</mi><mi>T</mi></msup><msub><mi>S</mi><mi>W</mi></msub><mi>w</mi></mrow><annotation encoding="application/x-tex">w^TS_Ww</annotation></semantics></math> represents projected within-class scatter.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math> represents the projection direction.</li>
+</ul>
+<p>The objective is:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>w</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">max</mi><mi>w</mi></munder><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{w^*=\arg\max_w J(w)}
+</annotation></semantics></math></div>
+<p>For binary classification, the optimal direction is proportional to:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>w</mi><mo>*</mo></msup><mo>∝</mo><msubsup><mi>S</mi><mi>W</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mi>B</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>A</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{w^*\propto S_W^{-1}(\mu_B-\mu_A)}
+</annotation></semantics></math></div>
+<p>The sign and scale of the projection vector do not affect its discriminative direction.</p>
+</section>
+<section id="step-6-solve-the-eigenvalue-problem" class="level3"><h3>Step 6: Solve the eigenvalue problem</h3>
+<p>The quotient is scale-invariant, so impose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>w</mi><mi>T</mi></msup><msub><mi>S</mi><mi>W</mi></msub><mi>w</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">w^TS_Ww=1</annotation></semantics></math>. The Lagrangian is </p><div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>w</mi><mi>T</mi></msup><msub><mi>S</mi><mi>B</mi></msub><mi>w</mi><mo>−</mo><mi>λ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mi>T</mi></msup><msub><mi>S</mi><mi>W</mi></msub><mi>w</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathcal L(w,\lambda)=w^TS_Bw-\lambda(w^TS_Ww-1).
+</annotation></semantics></math></div><p> Its stationarity condition is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>S</mi><mi>B</mi></msub><mi>w</mi><mo>−</mo><mn>2</mn><mi>λ</mi><msub><mi>S</mi><mi>W</mi></msub><mi>w</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2S_Bw-2\lambda S_Ww=0</annotation></semantics></math>. Multiplying by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>w</mi><mi>T</mi></msup><annotation encoding="application/x-tex">w^T</annotation></semantics></math> gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\lambda=J(w)</annotation></semantics></math>. For positive-definite <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>W</mi></msub><annotation encoding="application/x-tex">S_W</annotation></semantics></math>, whitening reduces the problem to a symmetric eigenproblem. For two classes, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>B</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mi>A</mi></msub><msub><mi>N</mi><mi>B</mi></msub><mi>/</mi><mi>N</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mi>B</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>A</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mi>B</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>A</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">S_B=(N_A N_B/N)(\mu_B-\mu_A)(\mu_B-\mu_A)^T</annotation></semantics></math>, which gives the binary direction above.</p>
+<p>Maximizing Fisher’s criterion leads to the generalized eigenvalue problem:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>S</mi><mi>B</mi></msub><mi>w</mi><mo>=</mo><mi>λ</mi><msub><mi>S</mi><mi>W</mi></msub><mi>w</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{S_Bw=\lambda S_Ww}
+</annotation></semantics></math></div>
+<p>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>W</mi></msub><annotation encoding="application/x-tex">S_W</annotation></semantics></math> is invertible:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>S</mi><mi>W</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>S</mi><mi>B</mi></msub><mi>w</mi><mo>=</mo><mi>λ</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">
+S_W^{-1}S_Bw=\lambda w
+</annotation></semantics></math></div>
+<p>For our example:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>S</mi><mi>W</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1.5</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1.5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+S_W^{-1}=
+\begin{bmatrix}
+1&amp;-1.5\\
+-1.5&amp;3
+\end{bmatrix}
+</annotation></semantics></math></div>
+<p>Therefore:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>S</mi><mi>W</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>S</mi><mi>B</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+S_W^{-1}S_B=
+\begin{bmatrix}
+6&amp;3\\
+0&amp;0
+\end{bmatrix}
+</annotation></semantics></math></div>
+<p>The eigenvalues are:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>=</mo><mn>6</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>λ</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+\lambda_1=6,\qquad \lambda_2=0
+</annotation></semantics></math></div>
+<p>The eigenvector corresponding to the largest eigenvalue is:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>w</mi><mn>1</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{w_1=\begin{bmatrix}1\\0\end{bmatrix}}
+</annotation></semantics></math></div>
+<p>In this particular numerical example, the first feature provides the optimal linear discrimination.</p>
+</section>
+<section id="step-7-select-the-top-eigenvectors" class="level3"><h3>Step 7: Select the top eigenvectors</h3>
+<p>Sort the eigenvalues in descending order:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>≥</mo><msub><mi>λ</mi><mn>2</mn></msub><mo>≥</mo><mi>⋯</mi><mo>≥</mo><msub><mi>λ</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">
+\lambda_1\geq\lambda_2\geq\cdots\geq\lambda_d
+</annotation></semantics></math></div>
+<p>Select the eigenvectors corresponding to the largest eigenvalues:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>w</mi><mn>1</mn></msub><mo>,</mo><msub><mi>w</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>w</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+W=[w_1,w_2,\ldots,w_k]
+</annotation></semantics></math></div>
+<p>Since our dataset contains two classes:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+k=1
+</annotation></semantics></math></div>
+<p>Thus:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+W=\begin{bmatrix}1\\0\end{bmatrix}
+</annotation></semantics></math></div>
+</section>
+<section id="step-8-project-the-original-data" class="level3"><h3>Step 8: Project the original data</h3>
+<p>Apply the linear transformation:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><mi>X</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">
+Z=XW
+</annotation></semantics></math></div>
+<p>For the first sample:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>1</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+z_1=
+\begin{bmatrix}1&amp;2\end{bmatrix}
+\begin{bmatrix}1\\0\end{bmatrix}=1
+</annotation></semantics></math></div>
+<p>The complete transformed dataset is:</p>
+<div class="lda-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Original sample</th>
+<th>LDA projection</th>
+<th>Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(1, 2)</td>
+<td>1</td>
+<td>A</td>
+</tr>
+<tr>
+<td>(2, 3)</td>
+<td>2</td>
+<td>A</td>
+</tr>
+<tr>
+<td>(3, 3)</td>
+<td>3</td>
+<td>A</td>
+</tr>
+<tr>
+<td>(5, 4)</td>
+<td>5</td>
+<td>B</td>
+</tr>
+<tr>
+<td>(6, 5)</td>
+<td>6</td>
+<td>B</td>
+</tr>
+<tr>
+<td>(7, 5)</td>
+<td>7</td>
+<td>B</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two-dimensional data has been reduced to one dimension while preserving perfect class separation in this example.</p>
+</section>
+<section id="step-9-classify-a-new-sample" class="level3"><h3>Step 9: Classify a new sample</h3>
+<p>Suppose we receive a new observation:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mtext mathvariant="normal">new</mtext></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>5.5</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>3.8</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+x_{\text{new}}=\begin{bmatrix}5.5\\3.8\end{bmatrix}
+</annotation></semantics></math></div>
+<p>Project it using the learned vector:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mtext mathvariant="normal">new</mtext></msub><mo>=</mo><msup><mi>w</mi><mi>T</mi></msup><msub><mi>x</mi><mtext mathvariant="normal">new</mtext></msub><mo>=</mo><mn>5.5</mn></mrow><annotation encoding="application/x-tex">
+z_{\text{new}}=w^Tx_{\text{new}}=5.5
+</annotation></semantics></math></div>
+<p>Assuming equal class priors and a shared variance, the decision threshold is:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mo>+</mo><mn>6</mn></mrow><mn>2</mn></mfrac><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">
+t=\frac{2+6}{2}=4
+</annotation></semantics></math></div>
+<p>Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.5</mn><mo>&gt;</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">5.5&gt;4</annotation></semantics></math>, the new sample is classified as <strong>Class B</strong>.</p>
+<hr />
+</section>
+</section>
+<section id="probabilistic-classifier" class="level2">
+<h2>6. LDA as a probabilistic classifier</h2>
+<p>In addition to dimensionality reduction, LDA can directly perform classification using Bayes’ theorem.</p>
+<p>The classical probabilistic LDA model assumes that each class follows a multivariate Gaussian distribution:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="prefix">|</mo><mi>y</mi><mo>=</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>;</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>,</mo><mi mathvariant="normal">Σ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+p(x|y=c)=\mathcal N(x;\mu_c,\Sigma)
+</annotation></semantics></math></div>
+<p>All classes have their own mean but share the same covariance matrix:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Σ</mi><mn>1</mn></msub><mo>=</mo><msub><mi mathvariant="normal">Σ</mi><mn>2</mn></msub><mo>=</mo><mi>⋯</mi><mo>=</mo><msub><mi mathvariant="normal">Σ</mi><mi>C</mi></msub><mo>=</mo><mi mathvariant="normal">Σ</mi></mrow><annotation encoding="application/x-tex">
+\Sigma_1=\Sigma_2=\cdots=\Sigma_C=\Sigma
+</annotation></semantics></math></div>
+<p>According to Bayes’ theorem:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>=</mo><mi>c</mi><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="prefix">|</mo><mi>y</mi><mo>=</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>=</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+P(y=c|x)=\frac{p(x|y=c)P(y=c)}{p(x)}
+</annotation></semantics></math></div>
+<p>Expanding the Gaussian log density gives a common term <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mi>x</mi><mi>T</mi></msup><msup><mi mathvariant="normal">Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>x</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-x^T\Sigma^{-1}x/2</annotation></semantics></math> and a common log-determinant. Removing these terms leaves this score.</p>
+<p>The resulting linear discriminant function is:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>δ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>x</mi><mi>T</mi></msup><msup><mi mathvariant="normal">Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><msub><mi>μ</mi><mi>c</mi></msub><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mi>μ</mi><mi>c</mi><mi>T</mi></msubsup><msup><mi mathvariant="normal">Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><msub><mi>μ</mi><mi>c</mi></msub><mo>+</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>π</mi><mi>c</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\delta_c(x)=x^T\Sigma^{-1}\mu_c
+-\frac12\mu_c^T\Sigma^{-1}\mu_c
++\log\pi_c
+}
+</annotation></semantics></math></div>
+<p>Where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mi>c</mi></msub><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>=</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\pi_c=P(y=c)</annotation></semantics></math> is the prior probability of class <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>.</p>
+<p>The predicted class is:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">max</mi><mi>c</mi></munder><msub><mi>δ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\hat y=\arg\max_c\delta_c(x)}
+</annotation></semantics></math></div>
+<p>This produces a linear decision boundary because the quadratic terms cancel when the classes share the same covariance matrix.</p>
+<p>The next comparison shows how a shared Gaussian covariance creates a straight decision boundary.</p>
+</section>
+<section id="lda-versus-pca" class="level2">
+<h2>7. LDA versus PCA</h2>
+<p>PCA and LDA are both linear dimensionality reduction techniques, but they optimize different objectives.</p>
+<div class="lda-demo" data-demo="pca" role="group" aria-label="Compare PCA and LDA on the same points">
+  <p>These two classes are spread vertically and separated horizontally. Toggle the projection to see what each objective preserves.</p>
+  <div class="lda-controls"><label for="lda-pca-mode">Projection</label>
+  <select id="lda-pca-mode"><option value="pca">PCA</option><option value="lda">LDA</option></select></div>
+  <svg id="lda-pca" viewBox="0 0 480 330" role="img" aria-label="PCA versus LDA projection of two groups"></svg>
+  <p id="lda-pca-caption" aria-live="polite"></p>
+</div>
+<div class="lda-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>PCA</th>
+<th>LDA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Learning type</td>
+<td>Unsupervised</td>
+<td>Supervised</td>
+</tr>
+<tr>
+<td>Requires labels</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Main objective</td>
+<td>Maximize variance</td>
+<td>Maximize class separation</td>
+</tr>
+<tr>
+<td>Matrix</td>
+<td>Total covariance</td>
+<td>Within- and between-class scatter</td>
+</tr>
+<tr>
+<td>Maximum components</td>
+<td>Up to data rank</td>
+<td>Up to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">C-1</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Classification</td>
+<td>Indirect</td>
+<td>Direct or indirect</td>
+</tr>
+<tr>
+<td>Gaussian assumption</td>
+<td>No</td>
+<td>For probabilistic LDA</td>
+</tr>
+<tr>
+<td>Reconstruction</td>
+<td>More suitable</td>
+<td>Not the primary objective</td>
+</tr>
+<tr>
+<td>Transformation</td>
+<td>Linear</td>
+<td>Linear</td>
+</tr>
+</tbody>
+</table></div>
+<p>PCA objective:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">max</mi><mrow><msup><mi>w</mi><mi>T</mi></msup><mi>w</mi><mo>=</mo><mn>1</mn></mrow></munder><msup><mi>w</mi><mi>T</mi></msup><msub><mi>S</mi><mi>T</mi></msub><mi>w</mi></mrow><annotation encoding="application/x-tex">
+\max_{w^Tw=1}w^TS_Tw
+</annotation></semantics></math></div>
+<p>LDA objective:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">max</mi><mi>w</mi></munder><mfrac><mrow><msup><mi>w</mi><mi>T</mi></msup><msub><mi>S</mi><mi>B</mi></msub><mi>w</mi></mrow><mrow><msup><mi>w</mi><mi>T</mi></msup><msub><mi>S</mi><mi>W</mi></msub><mi>w</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\max_w\frac{w^TS_Bw}{w^TS_Ww}
+</annotation></semantics></math></div>
+<p>The relationship between the scatter matrices is:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>S</mi><mi>T</mi></msub><mo>=</mo><msub><mi>S</mi><mi>W</mi></msub><mo>+</mo><msub><mi>S</mi><mi>B</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{S_T=S_W+S_B}
+</annotation></semantics></math></div>
+<p>PCA considers total scatter, whereas LDA distinguishes between within-class and between-class scatter.</p>
+</section>
+<section id="lda-versus-qda" class="level2">
+<h2>8. LDA versus Quadratic Discriminant Analysis (QDA)</h2>
+<p><strong>LDA</strong></p>
+<figure class="lda-chart"><svg role="img" aria-label="Shared Gaussian covariance and linear boundary" viewBox="0 0 160 160" width="100%" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 0 H50 L125 160 H0Z" fill="#3b82f6" opacity=".09" /><path d="M50 0 H160 V160 H125Z" fill="#ef4444" opacity=".09" /><ellipse cx="43" cy="100" rx="25" ry="38" transform="rotate(-30 43 100)" fill="#3b82f6" fill-opacity=".15" stroke="#3b82f6" /><ellipse cx="115" cy="50" rx="25" ry="38" transform="rotate(-30 115 50)" fill="#ef4444" fill-opacity=".15" stroke="#ef4444" /><path d="M50 0 L125 160" stroke="#16a34a" stroke-width="2" />
+</svg></figure>
+<p>Shared covariance. Linear boundary.</p>
+<p><strong>QDA</strong></p>
+<figure class="lda-chart"><svg role="img" aria-label="Class-specific Gaussian covariance and curved boundary" viewBox="0 0 160 160" width="100%" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 0 H35 Q130 45 70 160 H0Z" fill="#3b82f6" opacity=".09" /><path d="M35 0 H160 V160 H70 Q130 45 35 0Z" fill="#ef4444" opacity=".09" /><ellipse cx="42" cy="90" rx="19" ry="35" fill="#3b82f6" fill-opacity=".15" stroke="#3b82f6" /><ellipse cx="120" cy="70" rx="23" ry="56" transform="rotate(-20 120 70)" fill="#ef4444" fill-opacity=".15" stroke="#ef4444" /><path d="M35 0 Q130 45 70 160" stroke="#16a34a" stroke-width="2" fill="none" />
+</svg></figure>
+<p>Individual covariance. Quadratic boundary.</p>
+<div class="lda-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>LDA</th>
+<th>QDA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Covariance</td>
+<td>Shared</td>
+<td>Class-specific</td>
+</tr>
+<tr>
+<td>Decision boundary</td>
+<td>Linear</td>
+<td>Quadratic</td>
+</tr>
+<tr>
+<td>Parameters</td>
+<td>Fewer</td>
+<td>More</td>
+</tr>
+<tr>
+<td>Flexibility</td>
+<td>Lower</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td>Bias</td>
+<td>Generally higher</td>
+<td>Generally lower</td>
+</tr>
+<tr>
+<td>Variance</td>
+<td>Generally lower</td>
+<td>Generally higher</td>
+</tr>
+<tr>
+<td>Small datasets</td>
+<td>Often preferable</td>
+<td>More prone to overfitting</td>
+</tr>
+</tbody>
+</table></div>
+<p>QDA uses the class-specific score </p><div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">|</mo><msub><mi mathvariant="normal">Σ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">|</mo><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><msub><mi>μ</mi><mi>c</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup><msubsup><mi mathvariant="normal">Σ</mi><mi>c</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><msub><mi>μ</mi><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>π</mi><mi>c</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\delta_c(x)=-\frac12\log|\Sigma_c|-\frac12(x-\mu_c)^T\Sigma_c^{-1}(x-\mu_c)+\log\pi_c.
+</annotation></semantics></math></div>
+<div class="lda-demo" data-demo="qda" role="group" aria-label="Interactive LDA and QDA decision regions">
+  <div class="lda-controls"><label for="lda-qda-mode">Classifier</label>
+  <select id="lda-qda-mode"><option value="lda">LDA</option><option value="qda">QDA</option></select></div>
+  <svg id="lda-qda" viewBox="0 0 480 265" role="img" aria-label="Predicted regions for Gaussian classes with distinct spreads"></svg>
+  <p id="lda-qda-caption" aria-live="polite"></p>
+</div>
+<p>QDA is more flexible because it does not require the classes to have identical covariance matrices. However, estimating additional covariance matrices requires more data.</p>
+<hr />
+</section>
+<section id="python-implementation" class="level2">
+<h2>9. Python implementation from scratch</h2>
+<p>The following implementation calculates the class means, scatter matrices, eigenvalues, eigenvectors and final projection.</p>
+<pre class="python"><code>import numpy as np
+from scipy.linalg import eigh
+
+X = np.array([
+    [1, 2],
+    [2, 3],
+    [3, 3],
+    [5, 4],
+    [6, 5],
+    [7, 5]
+], dtype=float)
+
+y = np.array([0, 0, 0, 1, 1, 1])
+
+classes = np.unique(y)
+n_features = X.shape[1]
+
+# Step 1: Overall mean
+mean_overall = np.mean(X, axis=0)
+
+# Step 2: Initialize scatter matrices
+S_W = np.zeros((n_features, n_features))
+S_B = np.zeros((n_features, n_features))
+
+# Step 3: Calculate scatter matrices
+for c in classes:
+
+    X_c = X[y == c]
+    mean_c = np.mean(X_c, axis=0)
+
+    # Within-class scatter
+    centered = X_c - mean_c
+    S_W += centered.T @ centered
+
+    # Between-class scatter
+    n_c = X_c.shape[0]
+
+    mean_diff = (
+        mean_c - mean_overall
+    ).reshape(-1, 1)
+
+    S_B += n_c * (
+        mean_diff @ mean_diff.T
+    )
+
+# Step 4: Generalized eigenvalue problem
+eigenvalues, eigenvectors = eigh(S_B, S_W)
+
+# Step 5: Sort eigenvalues
+indices = np.argsort(eigenvalues)[::-1]
+
+eigenvalues = eigenvalues[indices]
+eigenvectors = eigenvectors[:, indices]
+
+# Step 6: Select components
+n_components = min(n_features, len(classes) - 1)
+W = eigenvectors[:, :n_components]
+
+# Step 7: Project data
+X_lda = X @ W
+
+print(&quot;Within-class scatter:\n&quot;, S_W)
+print(&quot;Between-class scatter:\n&quot;, S_B)
+print(&quot;Eigenvalues:&quot;, eigenvalues)
+print(&quot;Projection matrix:\n&quot;, W)
+print(&quot;Transformed data:\n&quot;, X_lda)</code></pre>
+<p>Expected eigenvalues:</p>
+<pre class="text"><code>[6. 0.]</code></pre>
+<p>The projection direction will be proportional to:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+w=\begin{bmatrix}1\\0\end{bmatrix}
+</annotation></semantics></math></div>
+<p>Note that numerical libraries may return a differently normalized eigenvector or its negative. Both represent the same discriminative axis.</p>
+</section>
+<section id="iris-example" class="level2">
+<h2>10. Python implementation using Scikit-learn</h2>
+<p>Let’s use the Iris dataset, which contains 150 samples, four features and three classes.</p>
+<p>Samples</p>
+<p><strong>150</strong></p>
+<p>Original features</p>
+<p><strong>4</strong></p>
+<p>LDA components</p>
+<p><strong>2</strong></p>
+<pre class="python"><code>import matplotlib.pyplot as plt
+
+from sklearn.datasets import load_iris
+from sklearn.discriminant_analysis import (
+    LinearDiscriminantAnalysis
+)
+
+iris = load_iris()
+
+X = iris.data
+y = iris.target
+
+lda = LinearDiscriminantAnalysis(
+    n_components=2
+)
+
+X_lda = lda.fit_transform(X, y)
+
+for i, name in enumerate(iris.target_names):
+
+    plt.scatter(
+        X_lda[y == i, 0],
+        X_lda[y == i, 1],
+        label=name,
+        alpha=0.8
+    )
+
+plt.xlabel(&quot;Linear Discriminant 1&quot;)
+plt.ylabel(&quot;Linear Discriminant 2&quot;)
+plt.title(&quot;LDA on Iris Dataset&quot;)
+plt.legend()
+plt.grid(alpha=0.2)
+plt.show()
+
+print(lda.explained_variance_ratio_)</code></pre>
+<figure class="lda-chart" data-chart="iris">
+<svg viewBox="0 0 480 270" role="img" aria-label="All 150 Iris flowers projected onto two LDA axes. Setosa forms a distinct cluster and the other two species partially overlap.">
+<path class="lda-guide" d="M51.0 30V222"/><text x="51.0" y="243" text-anchor="middle">-10</text>
+<path class="lda-guide" d="M152.25 30V222"/><text x="152.25" y="243" text-anchor="middle">-5</text>
+<path class="lda-guide" d="M253.5 30V222"/><text x="253.5" y="243" text-anchor="middle">0</text>
+<path class="lda-guide" d="M354.75 30V222"/><text x="354.75" y="243" text-anchor="middle">5</text>
+<path class="lda-guide" d="M456.0 30V222"/><text x="456.0" y="243" text-anchor="middle">10</text>
+<path class="lda-guide" d="M51 222.0H456"/><text x="44" y="227.0" text-anchor="end">-4</text>
+<path class="lda-guide" d="M51 174.0H456"/><text x="44" y="179.0" text-anchor="end">-2</text>
+<path class="lda-guide" d="M51 126.0H456"/><text x="44" y="131.0" text-anchor="end">0</text>
+<path class="lda-guide" d="M51 78.0H456"/><text x="44" y="83.0" text-anchor="end">2</text>
+<path class="lda-guide" d="M51 30.0H456"/><text x="44" y="35.0" text-anchor="end">4</text>
+<circle cx="418.41" cy="133.28" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="399.32" cy="106.93" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="406.71" cy="119.57" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="392.87" cy="109.74" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="419.85" cy="138.47" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="411.05" cy="161.44" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="401.04" cy="134.63" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="409.07" cy="125.72" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="387.70" cy="101.39" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="403.71" cy="103.03" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="425.27" cy="141.69" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="401.17" cy="123.34" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="403.37" cy="99.99" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="408.40" cy="106.47" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="454.98" cy="164.45" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="440.84" cy="192.37" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="429.06" cy="170.47" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="412.66" cy="140.17" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="418.75" cy="149.48" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="417.57" cy="153.65" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="406.85" cy="121.43" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="408.69" cy="155.29" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="431.08" cy="147.28" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="381.38" cy="136.66" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="387.67" cy="116.56" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="392.01" cy="102.47" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="393.07" cy="137.23" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="415.60" cy="131.08" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="416.97" cy="128.09" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="393.20" cy="112.79" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="391.76" cy="107.60" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="404.36" cy="139.72" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="440.18" cy="155.68" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="447.17" cy="170.25" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="397.96" cy="109.92" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="416.30" cy="122.00" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="429.70" cy="135.78" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="423.90" cy="131.53" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="395.34" cy="108.90" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="410.77" cy="125.78" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="415.47" cy="142.37" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="369.32" cy="79.10" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="401.62" cy="119.39" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="384.71" cy="156.24" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="393.81" cy="151.50" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="391.88" cy="113.75" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="418.82" cy="144.51" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="400.51" cy="117.25" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="423.58" cy="141.64" r="3" class="lda-a" fill-opacity=".72"/>
+<circle cx="410.43" cy="122.73" r="3" class="lda-a" fill-opacity=".72"/>
+<rect x="220.95" y="123.99" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="214.03" y="135.04" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="201.36" y="121.05" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="204.52" y="84.82" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="198.67" y="111.85" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="201.09" y="99.88" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="200.71" y="142.60" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="246.25" y="84.88" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="215.00" y="103.39" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="210.74" y="114.78" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="226.38" y="59.43" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="212.77" y="131.03" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="227.11" y="59.21" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="196.26" y="107.72" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="243.06" y="125.40" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="226.23" y="125.35" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="194.18" y="124.08" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="234.91" y="83.08" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="179.25" y="82.45" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="228.49" y="83.87" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="174.79" y="148.62" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="230.39" y="111.41" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="172.35" y="89.21" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="204.62" y="88.71" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="225.11" y="110.05" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="221.39" y="120.04" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="200.50" y="100.63" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="178.83" y="127.19" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="197.82" y="119.07" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="257.09" y="91.33" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="228.16" y="80.82" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="238.41" y="76.20" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="232.42" y="101.36" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="158.78" y="101.90" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="190.78" y="123.96" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="207.77" y="152.19" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="206.97" y="125.45" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="200.08" y="76.25" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="223.69" y="119.35" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="210.80" y="95.31" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="201.67" y="84.64" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="203.91" y="115.23" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="224.77" y="93.85" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="244.80" y="79.69" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="209.77" y="101.35" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="226.63" y="110.27" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="217.74" y="111.90" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="221.72" y="109.94" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="260.54" y="103.91" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<rect x="219.10" y="108.91" width="5.4" height="5.4" class="lda-b" fill-opacity=".72"/>
+<path d="M93.14 174.87l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M140.84 122.13l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M124.79 134.33l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M138.84 114.74l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M113.37 143.12l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M101.76 118.80l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M157.81 110.90l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M124.28 99.51l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M124.06 89.46l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M113.32 188.88l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M162.66 155.66l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M142.02 117.96l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M137.71 143.19l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M131.62 120.72l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M115.24 161.80l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M134.71 171.73l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M149.87 122.36l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M118.31 165.47l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M65.89 104.86l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M156.04 70.74l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M125.19 162.99l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M143.84 138.66l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M98.42 99.22l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M164.08 120.06l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M136.43 154.35l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M145.51 121.97l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M170.02 127.51l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M170.10 135.69l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M120.15 130.20l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M159.74 102.23l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M126.10 105.72l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M146.71 158.59l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M114.40 137.08l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M175.46 100.14l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M149.02 71.35l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M114.47 143.92l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M120.04 182.28l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M151.31 127.55l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M172.91 137.89l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M147.05 150.75l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M117.41 166.77l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M149.06 171.30l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M140.84 122.13l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M114.48 158.41l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M113.43 181.89l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M138.03 163.67l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M147.55 114.19l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M151.88 142.91l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M133.10 179.85l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<path d="M157.70 131.05l3.2 6.4h-6.4Z" class="lda-c" fill-opacity=".72"/>
+<text x="253" y="266" text-anchor="middle">Linear discriminant 1</text>
+<text x="13" y="126" text-anchor="middle" transform="rotate(-90 13 126)">Linear discriminant 2</text>
+</svg>
+<figcaption>Iris projected with the scikit-learn code above. Circles denote setosa, squares denote versicolor, and triangles denote virginica. This describes the fitted data.</figcaption>
+</figure>
+<p>The four-dimensional dataset is transformed into two discriminant components:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mrow><mn>150</mn><mo>×</mo><mn>4</mn></mrow></msub><mo>→</mo><msub><mi>Z</mi><mrow><mn>150</mn><mo>×</mo><mn>2</mn></mrow></msub></mrow><annotation encoding="application/x-tex">
+X_{150\times4}\longrightarrow Z_{150\times2}
+</annotation></semantics></math></div>
+</section>
+<section id="evaluating-the-result" class="level2">
+<h2>11. Classification and model evaluation</h2>
+<p>LDA can also be used as a standalone classifier.</p>
+<pre class="python"><code>from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.discriminant_analysis import (
+    LinearDiscriminantAnalysis
+)
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix
+)
+
+X, y = load_iris(return_X_y=True)
+
+X_train, X_test, y_train, y_test = (
+    train_test_split(
+        X,
+        y,
+        test_size=0.25,
+        random_state=42,
+        stratify=y
+    )
+)
+
+model = LinearDiscriminantAnalysis()
+
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print(&quot;Accuracy:&quot;,
+      accuracy_score(y_test, y_pred))
+
+print(classification_report(y_test, y_pred))
+
+print(confusion_matrix(y_test, y_pred))
+
+# Class probabilities
+probabilities = model.predict_proba(X_test)</code></pre>
+<p><strong>Important:</strong> Because LDA uses class labels, fitting LDA on the entire dataset before splitting it into training and testing sets causes data leakage.</p>
+<p>Always fit LDA exclusively on training data when evaluating generalization.</p>
+</section>
+<section id="assumptions-complexity-and-hyperparameters" class="level2">
+<h2>12. LDA assumptions</h2>
+<div class="lda-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Assumption</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gaussian distributions</td>
+<td>Features within each class approximately follow a multivariate normal distribution for probabilistic LDA.</td>
+</tr>
+<tr>
+<td>Equal covariance</td>
+<td>All classes share a common covariance matrix.</td>
+</tr>
+<tr>
+<td>Independent observations</td>
+<td>Individual observations are assumed to be independent.</td>
+</tr>
+<tr>
+<td>Sufficient samples</td>
+<td>Enough training observations to estimate covariance reliably.</td>
+</tr>
+<tr>
+<td>Linear separation</td>
+<td>Discriminative information should be reasonably captured by linear combinations of features.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fisher’s projection criterion itself does not strictly require Gaussian data. Gaussianity is primarily an assumption of the probabilistic classifier.</p>
+</section>
+<section id="regularized-lda" class="level2">
+<h2>13. Singular covariance and regularized LDA</h2><span id="variants-and-extensions"></span>
+<p>A common problem occurs when the number of features is large relative to the number of training samples.</p>
+<p>For example:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>100</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>d</mi><mo>=</mo><mn>1024</mn></mrow><annotation encoding="application/x-tex">
+N=100,\qquad d=1024
+</annotation></semantics></math></div>
+<p>The within-class scatter matrix has dimensions:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>W</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mn>1024</mn><mo>×</mo><mn>1024</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+S_W\in\mathbb R^{1024\times1024}
+</annotation></semantics></math></div>
+<p>However:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">rank</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>S</mi><mi>W</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mi>N</mi><mo>−</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{rank}(S_W)\leq N-C
+</annotation></semantics></math></div>
+<p>Therefore, the matrix is singular and its ordinary inverse does not exist.</p>
+<p>Possible solutions include covariance shrinkage, SVD, PCA before LDA, and regularization.</p>
+<p>A simple regularization approach is:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msubsup><mi>S</mi><mi>W</mi><mtext mathvariant="normal">reg</mtext></msubsup><mo>=</mo><msub><mi>S</mi><mi>W</mi></msub><mo>+</mo><mi>α</mi><mi>I</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{S_W^{\text{reg}}=S_W+\alpha I}
+</annotation></semantics></math></div>
+<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\alpha&gt;0</annotation></semantics></math> is the regularization parameter.</p>
+<p>The regularized eigenvalue problem becomes:</p>
+<div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>B</mi></msub><mi>w</mi><mo>=</mo><mi>λ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>S</mi><mi>W</mi></msub><mo>+</mo><mi>α</mi><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">
+S_Bw=\lambda(S_W+\alpha I)w
+</annotation></semantics></math></div>
+<p>A covariance shrinkage target can also be scaled to the data: </p><div class="lda-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi mathvariant="normal">Σ</mi><mo accent="true">̂</mo></mover><mi>γ</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>γ</mi><mo stretchy="false" form="postfix">)</mo><mover><mi mathvariant="normal">Σ</mi><mo accent="true">̂</mo></mover><mo>+</mo><mi>γ</mi><mfrac><mrow><mrow><mi mathvariant="normal">tr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi mathvariant="normal">Σ</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><mi>d</mi></mfrac><mi>I</mi><mo>,</mo><mspace width="1.0em"></mspace><mn>0</mn><mo>≤</mo><mi>γ</mi><mo>≤</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat\Sigma_\gamma=(1-\gamma)\widehat\Sigma+\gamma\frac{\operatorname{tr}(\widehat\Sigma)}{d}I,\quad 0\leq\gamma\leq1.
+</annotation></semantics></math></div>
+<section id="scikit-learn-shrinkage-implementation" class="level3"><h3>Scikit-learn shrinkage implementation</h3>
+<pre class="python"><code>from sklearn.datasets import load_iris
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from sklearn.model_selection import train_test_split
+
+X, y = load_iris(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, stratify=y, random_state=42
+)
+lda = LinearDiscriminantAnalysis(
+    solver=&quot;eigen&quot;,
+    shrinkage=&quot;auto&quot;,
+    n_components=2
+)
+
+X_lda = lda.fit_transform(X_train, y_train)
+X_test_lda = lda.transform(X_test)</code></pre>
+<p>Scikit-learn provides three main solvers:</p>
+<div class="lda-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Solver</th>
+<th>Dimensionality reduction</th>
+<th>Shrinkage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>svd</code></td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>lsqr</code></td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>eigen</code></td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>The default SVD solver avoids explicitly calculating the covariance matrix and is particularly useful when the feature dimension is large.</p>
+</section>
+</section>
+<section id="complexity" class="level2">
+<h2>14. Computational complexity</h2>
+<p>For a conventional dense, scatter-matrix-based implementation:</p>
+<div class="lda-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Complexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Calculate class means</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Nd)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Within-class scatter</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><msup><mi>d</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Nd^2)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Between-class scatter</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><msup><mi>d</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Cd^2)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Eigenvalue decomposition</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>d</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(d^3)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Project samples</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>d</mi><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Ndk)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Scatter matrix memory</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>d</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(d^2)</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>The actual computational complexity depends on the solver and the dimensions of the dataset.</p>
+<p>LDA generally has a closed-form training procedure, unlike neural networks, which require iterative optimization using gradient descent.</p>
+</section>
+<section id="advantages-and-disadvantages" class="level2">
+<h2>15. Advantages and disadvantages</h2>
+<p>Advantages</p>
+<ul>
+<li>Computationally efficient.</li>
+<li>Interpretable linear transformation.</li>
+<li>Supports multiclass classification.</li>
+<li>Reduces feature dimensionality.</li>
+<li>Can reduce overfitting.</li>
+<li>Provides class probabilities.</li>
+<li>No iterative gradient descent required.</li>
+</ul>
+<p>Disadvantages</p>
+<ul>
+<li>Requires labeled data.</li>
+<li>Limited to linear transformations.</li>
+<li>Sensitive to outliers.</li>
+<li>Covariance estimation can be unstable.</li>
+<li>Shared covariance assumption can be restrictive.</li>
+<li>Maximum of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">C-1</annotation></semantics></math> components.</li>
+<li>May lose information relevant to other tasks.</li>
+</ul>
+</section>
+<section id="when-to-use-it" class="level2">
+<h2>16. When to use LDA</h2>
+<p>Use Fisher projection when labels are available and a compact, interpretable view of class separation is useful. Use the Gaussian classifier as a baseline when within-class covariance is reasonably similar and the number of training samples supports estimating it. Compare it with QDA when class spreads differ, logistic regression for a conditional linear model, and PCA for label-free exploration.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>17. Applied example and extensions</h2>
+<p>For a labeled image collection, extract features for each image, split by subject if several images come from the same person, then fit preprocessing and LDA on the training subjects only. Five classes allow at most four discriminant directions even if each image has 1,024 features. Compare shrinkage LDA to a linear baseline on held-out subjects. Kernel discriminant analysis can represent nonlinear separation through a kernel feature space. Regularized LDA stabilizes estimates, and QDA allows class-specific covariance.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>18. Common pitfalls</h2>
+<ul>
+<li>Fit scaling, PCA, and LDA inside each cross-validation fold. Refit the chosen pipeline on training data before evaluating a held-out test set.</li>
+<li>Distinguish the scatter matrix from the covariance estimate. With the unbiased pooled convention, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi mathvariant="normal">Σ</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>S</mi><mi>W</mi></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\widehat\Sigma=S_W/(N-C)</annotation></semantics></math>.</li>
+<li>Use a symmetric generalized eigensolver or a linear solve. Avoid explicitly inverting a poorly conditioned scatter matrix.</li>
+<li>Treat apparent separation on the same samples used to fit LDA as descriptive. Inspect class-wise errors, priors, and outliers on separate data.</li>
+<li>A principal or discriminant axis can flip sign across software implementations. Compare the subspace and predictions.</li>
+</ul>
+</section>
+<section id="interview-questions" class="level2">
+<h2>19. Interview questions and answers</h2>
+<details>
+<summary>
+Why are there at most C − 1 discriminants?
+</summary>
+<p>
+The weighted class-mean deviations sum to zero. At most C − 1 can be linearly independent, so the between-class scatter has rank at most C − 1.
+</p>
+</details>
+<details>
+<summary>
+Does Fisher LDA require Gaussian samples?
+</summary>
+<p>
+The scatter-ratio projection does not. The Gaussian Bayes interpretation uses a common within-class covariance and class-specific means.
+</p>
+</details>
+<details>
+<summary>
+What happens when the within-class scatter is singular?
+</summary>
+<p>
+Use an SVD-based solver, ridge regularization or covariance shrinkage. Validate any preliminary dimensionality reduction inside the training folds.
+</p>
+</details>
+<details>
+<summary>
+What changes in QDA?
+</summary>
+<p>
+Each class gets its own covariance. The quadratic terms generally survive subtraction, and estimating more covariance parameters requires more data.
+</p>
+</details>
+<details>
+<summary>
+Are unequal priors compatible with a linear boundary?
+</summary>
+<p>
+Yes. With shared covariance, log priors shift the intercept of the pairwise boundary without changing its normal vector.
+</p>
+</details>
+</section>
+<section id="references" class="level2">
+<h2>20. References and further reading</h2>
+<ul>
+<li>R. A. Fisher (1936), <a href="https://cs.nyu.edu/home/people/in_memoriam/roweis/csc2515-2006/readings/fisher_lda.pdf">The Use of Multiple Measurements in Taxonomic Problems</a>.</li>
+<li>scikit-learn, <a href="https://scikit-learn.org/stable/modules/lda_qda.html">Linear and Quadratic Discriminant Analysis</a> and <a href="https://scikit-learn.org/stable/modules/generated/sklearn.discriminant_analysis.LinearDiscriminantAnalysis.html">LinearDiscriminantAnalysis API</a>.</li>
+<li>scikit-learn, <a href="https://scikit-learn.org/stable/auto_examples/decomposition/plot_pca_vs_lda.html">Comparison of LDA and PCA on Iris</a>.</li>
+</ul>
+</section>
+<section id="videos" class="level2">
+<h2>21. YouTube lessons</h2>
+<ul>
+<li>StatQuest with Josh Starmer, <a href="https://www.youtube.com/watch?v=azXCzI57Yfc">Linear Discriminant Analysis (LDA) clearly explained</a>.</li>
+<li>StatQuest with Josh Starmer, <a href="https://www.youtube.com/watch?v=v7PUWJPqXWo">Linear Discriminant Analysis (LDA): Concepts and Code</a>.</li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>22. Summary</h2>
+<p>Class means define the between-class scatter; deviations from each class mean define the within-class scatter. Fisher LDA finds directions that maximize their projected ratio. In the six-point example, the leading eigenvalue is 6, the optimal axis is feature 1, and an equal-prior boundary at 4 assigns the new point to class B. For multiple classes, retain at most the smaller of the feature count and C − 1. Use held-out evaluation when judging a classifier or a downstream model.</p>
+</section>
+</article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="07-expectation-maximization.html" rel="prev" data-pt="← Expectativa-Maximização (EM)" data-fa="→ بیشینه‌سازی امید ریاضی (EM)">← Expectation-Maximization (EM)</a>
+    <a href="10-independent-component-analysis.html" rel="next" data-pt="Análise de componentes independentes (ICA) →" data-fa="تحلیل مؤلفه‌های مستقل (ICA) ←">Independent Component Analysis (ICA) →</a>
+  </nav></main>
+<script>
+(() => {
+  'use strict';
+  const get = id => document.getElementById('lda-' + id);
+  const samples = [[1,2,0],[2,3,0],[3,3,0],[5,4,1],[6,5,1],[7,5,1]];
+  const dot = (a,b) => a[0]*b[0]+a[1]*b[1];
+  const subtract = (a,b) => [a[0]-b[0],a[1]-b[1]];
+  const mean = points => [0,1].map(i => points.reduce((sum,p) => sum+p[i],0)/points.length);
+  const groups = [0,1].map(c => samples.filter(p => p[2] === c));
+  const means = groups.map(mean);
+  const center = mean(samples);
+  const offsets = groups.flatMap((group,c) => group.map(p => subtract(p,means[c])));
+  const [xx,xy,yy] = [[0,0],[0,1],[1,1]].map(([i,j]) =>
+    offsets.reduce((sum,p) => sum+p[i]*p[j],0));
+  const delta = subtract(means[1],means[0]);
+  const weight = groups[0].length*groups[1].length/samples.length;
+  const direction = angle => [Math.cos(angle*Math.PI/180), Math.sin(angle*Math.PI/180)];
+  const fisher = ([x,y]) => weight*dot([x,y],delta)**2/(xx*x*x+2*xy*x*y+yy*y*y);
+  // In the 2 × 2 solve for S_W w = delta, the determinant cancels when finding the angle.
+  const optimal = Math.atan2(xx*delta[1]-xy*delta[0],yy*delta[0]-xy*delta[1])*180/Math.PI;
+  const optimalAngle = ((optimal+90)%180+180)%180-90;
+  const line = (x1,y1,x2,y2,style) => '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="'+style+'"/>';
+  const text = (x,y,label) => '<text x="'+x+'" y="'+y+'" text-anchor="middle">'+label+'</text>';
+  const point = (x,y,c,r=5) => c === 1
+    ? '<rect class="lda-dot lda-b" x="'+(x-r)+'" y="'+(y-r)+'" width="'+(r*2)+'" height="'+(r*2)+'"/>'
+    : '<circle class="lda-dot '+(c === 0 ? 'lda-a' : 'lda-c')+'" cx="'+x+'" cy="'+y+'" r="'+r+'"/>';
+  function projection(svg, points, origin, angle) {
+    const axis = direction(angle);
+    const screen = (x,y) => [240+x*30,128-y*30];
+    const axisEnd = s => screen(s*axis[0],s*axis[1]);
+    let markup = line(55,128,425,128,'lda-guide')+line(240,15,240,240,'lda-guide')
+      +line(...axisEnd(-3.65),...axisEnd(3.65),'lda-axis')
+      +line(80,276,400,276,'lda-axis');
+    points.forEach(([x,y,c]) => {
+      const centered = subtract([x,y],origin);
+      const score = dot(centered,axis);
+      const original = screen(...centered);
+      const projected = axisEnd(score);
+      markup += line(...original,...projected,'lda-guide')
+        +point(...projected,c,3)+point(...original,c)
+        +point(240+score*43,276+(c ? 8 : -8),c,4);
+    });
+    for (const tick of [-3,0,3]) {
+      markup += line(240+tick*43,272,240+tick*43,280,'lda-guide')
+        +text(240+tick*43,309,tick);
+    }
+    svg.innerHTML = markup+text(240,328,'Centered projection score');
+  }
+  function drawAngle() {
+    const angle = Number(get('angle').value);
+    const axis = direction(angle);
+    const score = fisher(axis);
+    get('angle-value').textContent = Number(angle.toFixed(2))+'°';
+    get('distance').textContent = Math.abs(dot(axis,delta)).toFixed(3);
+    get('score').textContent = score.toFixed(3);
+    projection(get('projection'),samples,center,angle);
+    const sx = a => 45+(a+90)*390/180;
+    const sy = value => 128-106*value/fisher(direction(optimalAngle));
+    const curve = Array.from({length:181},(_,i) => sx(i-90)+','+sy(fisher(direction(i-90)))).join(' ');
+    get('curve').innerHTML = line(45,128,435,128,'lda-guide')
+      +'<polyline points="'+curve+'" class="lda-axis" fill="none"/>'
+      +line(sx(angle),128,sx(angle),sy(score),'lda-guide')
+      +point(sx(angle),sy(score),2)
+      +text(45,150,'−90°')+text(240,150,'0°')+text(435,150,'90°')+text(88,20,'Fisher score');
+  }
+  get('angle').addEventListener('input',drawAngle);
+  get('optimal').addEventListener('click',() => {
+    get('angle').value = optimalAngle;
+    drawAngle();
+  });
+  drawAngle();
+
+  const stages = [
+    'Class means at (2, 8/3) and (6, 14/3).',
+    'Overall mean at (4, 11/3).',
+    'Within-class scatter from the deviations around each class mean.',
+    'Between-class scatter from the weighted centroid deviations.',
+    'Fisher criterion equals 6 along the first feature.',
+    'Generalized eigenvalues are 6 and 0.',
+    'Keep one direction, w = (1, 0).',
+    'Projected scores are 1, 2, 3, 5, 6, 7.',
+    'The new score 5.5 exceeds the threshold 4, so predict B.'
+  ];
+  let step = 0;
+  let timer = null;
+  const screen = ([x,y]) => [31+55*x,243-34*y];
+  function drawStage() {
+    let markup = line(...screen([0,0]),...screen([7.7,0]),'lda-guide')
+      +line(...screen([0,0]),...screen([0,6.6]),'lda-guide');
+    if (step === 2) {
+      markup += samples.map(p => line(...screen(p),...screen(means[p[2]]),'lda-guide')).join('');
+    }
+    if (step === 3) {
+      markup += means.map(p => line(...screen(p),...screen(center),'lda-guide')).join('');
+    }
+    if (step >= 4) {
+      markup += line(...screen([0,1]),...screen([7.7,1]),'lda-axis');
+    }
+    if (step >= 7) {
+      markup += samples.map(([x,y,c]) =>
+        line(...screen([x,y]),...screen([x,1]),'lda-guide')+point(...screen([x,1]),c,4)
+        +text(...screen([x,.45]),x)).join('');
+    }
+    markup += samples.map(p => point(...screen(p),p[2])).join('');
+    markup += means.map((p,c) => point(...screen(p),c,7)+text(...screen([p[0],p[1]+.55]),c ? 'B mean' : 'A mean')).join('');
+    if (step >= 1 && step <= 3) markup += point(...screen(center),2,7);
+    if (step === 8) markup += line(...screen([4,0]),...screen([4,6]),'lda-guide')
+      +text(...screen([4,6.4]),'Threshold 4')+point(...screen([5.5,3.8]),2,7)
+      +line(...screen([5.5,3.8]),...screen([5.5,1]),'lda-guide')+point(...screen([5.5,1]),2,6);
+    get('stage').textContent = 'Step '+(step+1)+' of '+stages.length+' · '+stages[step];
+    get('algorithm').innerHTML = '<g class="lda-fade">'+markup+'</g>';
+    get('back').disabled = step === 0;
+    get('next').disabled = step === stages.length-1;
+  }
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    get('play').textContent = 'Play';
+  }
+  get('back').addEventListener('click',() => { stop(); step--; drawStage(); });
+  get('next').addEventListener('click',() => { stop(); step++; drawStage(); });
+  get('reset').addEventListener('click',() => { stop(); step=0; drawStage(); });
+  get('play').addEventListener('click',() => {
+    if (timer !== null) { stop(); return; }
+    if (step === stages.length-1) step=0;
+    drawStage();
+    get('play').textContent = 'Pause';
+    timer = setInterval(() => {
+      step++;
+      drawStage();
+      if (step === stages.length-1) stop();
+    },1450);
+  });
+  drawStage();
+
+  const tallGroups = [0,1].flatMap(c => [-3,-1.7,-.4,.4,1.7,3].map((y,i) =>
+    [(c ? 1 : -1)+([.22,-.33,.11,.11,-.33,.22][i]),y,c]));
+  function compareProjection() {
+    const pca = get('pca-mode').value === 'pca';
+    projection(get('pca'),tallGroups,[0,0],pca ? 90 : 0);
+    get('pca-caption').textContent = pca
+      ? 'PCA retains vertical variation. The two classes have identical projected scores.'
+      : 'LDA retains the horizontal class gap. The scores separate cleanly.';
+  }
+  get('pca-mode').addEventListener('change',compareProjection);
+  compareProjection();
+
+  const gaussian = [{mean:[-1,0],variance:[.5,1.4]},{mean:[1,0],variance:[1.6,.35]}];
+  function compareBoundary() {
+    const quadratic = get('qda-mode').value === 'qda';
+    const shared = gaussian[0].variance.map((v,i) => (v+gaussian[1].variance[i])/2);
+    const score = (p,model) => {
+      const variance = quadratic ? model.variance : shared;
+      return -.5*(Math.log(variance[0]*variance[1])
+        + subtract(p,model.mean).reduce((sum,d,i) => sum+d*d/variance[i],0));
+    };
+    let regions = ['', ''];
+    for (let row=0;row<38;row++) {
+      for (let col=0;col<72;col++) {
+        const p = [(col+.5-36)/9,(19-row-.5)/7];
+        const assigned = Number(score(p,gaussian[1]) > score(p,gaussian[0]));
+        regions[assigned] += 'M'+(24+col*6)+' '+(12+row*6)+'h6v6h-6Z';
+      }
+    }
+    get('qda').innerHTML = regions.map((d,c) => '<path d="'+d+'" class="lda-'+(c?'b':'a')+'" style="fill-opacity:.3;stroke-opacity:.18"/>').join('')
+      +gaussian.map((m,c) => {
+        const v = quadratic ? m.variance : shared;
+        const x = 240+m.mean[0]*54;
+        return '<ellipse cx="'+x+'" cy="126" rx="'+(54*Math.sqrt(v[0]))+'" ry="'+(42*Math.sqrt(v[1]))+'" class="lda-'+(c?'b':'a')+'" fill-opacity="0"/>'
+          +point(x,126,c);
+      }).join('')
+      +text(240,262,'Equal-prior predicted regions (blue A, red B)');
+    get('qda-caption').textContent = quadratic
+      ? 'QDA uses the two separate covariance matrices. The equal-score boundary curves.'
+      : 'LDA pools the covariance. The equal-score boundary is a straight line.';
+  }
+  get('qda-mode').addEventListener('change',compareBoundary);
+  compareBoundary();
+})();
+</script>
+</body>
+</html>

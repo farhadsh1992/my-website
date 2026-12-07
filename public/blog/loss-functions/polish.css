@@ -1,0 +1,133 @@
+/* Loss Functions: this collection's own look, layered on the shared style.css / ui.css.
+   Uses only the theme variables (--bg, --ink, --surface, --line, --accent, --head, --head-link,
+   --head-soft), so it works in Blue and Green, Light and Dark. */
+
+:root { --lf-radius: 1.1rem; --lf-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 12px 32px -18px rgb(0 0 0 / .35); }
+html[data-mode="dark"] { --lf-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 14px 36px -18px rgb(0 0 0 / .8); }
+
+/* ---- Header: deep gradient, soft glow and a faint dot grid ---- */
+body > header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(48rem 26rem at 88% -12%, color-mix(in srgb, var(--head-link) 30%, transparent), transparent 62%),
+    radial-gradient(36rem 22rem at -8% 120%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 60%),
+    linear-gradient(155deg, var(--head), color-mix(in srgb, var(--head) 72%, #000));
+}
+body > header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(color-mix(in srgb, var(--head-link) 30%, transparent) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(100deg, transparent 35%, #000 95%);
+  mask-image: linear-gradient(100deg, transparent 35%, #000 95%);
+  pointer-events: none;
+}
+header h1 { letter-spacing: -.025em; }
+header .eyebrow {
+  display: inline-block;
+  padding: .3rem .8rem;
+  border: 1px solid color-mix(in srgb, var(--head-link) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--head-link) 10%, transparent);
+  color: var(--head-link);
+  font-size: .78rem;
+  font-weight: 650;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+html[lang="fa"] header .eyebrow { letter-spacing: 0; text-transform: none; }
+.author-photo { box-shadow: 0 0 0 6px color-mix(in srgb, var(--head-link) 14%, transparent), 0 14px 34px rgb(0 0 0 / .35); }
+
+/* ---- Cards ---- */
+.group, article, .toc {
+  border-radius: var(--lf-radius);
+  border-color: color-mix(in srgb, var(--line) 75%, transparent);
+  box-shadow: var(--lf-shadow);
+}
+.groups { gap: 1.25rem; }
+.groups .group {
+  position: relative;
+  overflow: hidden;
+  padding-top: 1.6rem;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.groups .group::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 20%, transparent));
+}
+.groups .group:nth-child(2)::before { background: linear-gradient(90deg, #269a75, color-mix(in srgb, #269a75 20%, transparent)); }
+.groups .group:nth-child(3)::before { background: linear-gradient(90deg, #dc8034, color-mix(in srgb, #dc8034 20%, transparent)); }
+/* in Orange the first stripe is already orange, so the third one turns blue */
+html[data-theme="orange"] .groups .group:nth-child(3)::before { background: linear-gradient(90deg, #4285d4, color-mix(in srgb, #4285d4 20%, transparent)); }
+.groups .group:hover { transform: translateY(-3px); }
+.group h2 { letter-spacing: -.01em; }
+
+/* topic rows */
+.group ol { padding-inline-start: 1.6rem; }
+.group li { padding: .45rem .6rem; margin-inline-start: -.6rem; border-radius: .7rem; transition: background-color .2s ease; }
+.group li + li { margin-top: .25rem; }
+.group li:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.group li::marker { color: var(--accent); font-weight: 700; }
+.group li a { font-weight: 600; text-decoration: none; }
+.group li a:hover { text-decoration: underline; }
+.badge { padding: .12rem .6rem; letter-spacing: .04em; }
+
+/* ---- "Loss at a glance" ---- */
+.lf-glance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 1.5rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  background:
+    radial-gradient(30rem 16rem at 100% 0, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+    var(--surface);
+}
+.lf-glance h2 { margin: 0 0 .6rem; font-size: 1.6rem; }
+.lf-glance p { margin: 0 0 .9rem; }
+.lf-plot { width: 100%; height: auto; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: .9rem; }
+.lf-slider { display: flex; align-items: center; gap: .6rem; font-weight: 650; }
+.lf-slider input { flex: 1; accent-color: #dc8034; }
+.lf-slider output { min-width: 2.2em; font-variant-numeric: tabular-nums; color: #dc8034; }
+.lf-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .9rem 0; padding: 0; list-style: none; font-size: .9rem; }
+.lf-legend i { display: inline-block; width: 1.4rem; height: .3rem; margin-inline-end: .4rem; border-radius: 999px; background: var(--c); vertical-align: middle; }
+.lf-goal { padding: .7rem .9rem; border-inline-start: 3px solid var(--accent); border-radius: .5rem; background: color-mix(in srgb, var(--accent) 7%, transparent); font-size: .92rem; }
+@media (max-width: 760px) { .lf-glance { grid-template-columns: 1fr; } }
+
+/* ---- Table ---- */
+.overview { margin-top: 1.25rem; }
+.overview table { border-collapse: separate; border-spacing: 0; }
+.overview th { color: color-mix(in srgb, var(--ink) 65%, transparent); font-size: .75rem; letter-spacing: .07em; text-transform: uppercase; }
+html[lang="fa"] .overview th { letter-spacing: 0; text-transform: none; }
+.overview tbody tr { transition: background-color .2s ease; }
+.overview tbody tr:nth-child(even) { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+.overview tbody tr:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.overview td:first-child { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---- Lesson pages ---- */
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+article h2 { letter-spacing: -.01em; }
+.chapter-nav a {
+  padding: .55rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--lf-shadow);
+  transition: border-color .2s ease, transform .2s ease;
+}
+.chapter-nav a:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .groups .group, .group li, .overview tbody tr, .chapter-nav a { transition: none; }
+  .groups .group:hover, .chapter-nav a:hover { transform: none; }
+}

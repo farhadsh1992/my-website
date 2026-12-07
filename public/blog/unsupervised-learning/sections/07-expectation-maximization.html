@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Expectativa-Maximização (EM) | Aprendizagem não supervisionada" data-fa="بیشینه‌سازی امید ریاضی (EM) | یادگیری بدون نظارت">Expectation-Maximization (EM) | Unsupervised Learning</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+<style>
+  .em-chart, .em-demo { --em-a: #4285d4; --em-b: #dc8034; }
+  .em-math, .em-table { overflow-x: auto; margin: 1rem 0; max-width: 100%; }
+  .em-math { padding: .65rem; background: var(--bg); border: 1px solid var(--line); border-radius: .5rem; }
+  .em-math math { min-width: max-content; }
+  .em-table table { margin: 0; }
+  .em-demo { min-width: 0; border: 1px solid var(--line); border-radius: .65rem; padding: 1rem; background: var(--bg); }
+  .em-chart { margin: 1rem 0; }
+  .em-chart svg { width: 100%; height: auto; display: block; font-size: 15px; }
+  .em-chart figcaption { margin-top: .5rem; }
+  .em-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin: .75rem 0; }
+  .em-controls label { display: flex; flex: 1 1 13rem; align-items: center; gap: .6rem; }
+  .em-controls input { flex: 1; min-width: 3rem; accent-color: var(--accent); }
+  .em-controls button { font: inherit; background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+    border-radius: .4rem; padding: .3rem .6rem; min-height: 2.5rem; cursor: pointer; }
+  .em-controls button:disabled { opacity: .58; cursor: default; }
+  .em-controls button:focus-visible, .em-math:focus-visible, .em-table:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .em-chart .em-blue { color: var(--em-a); }
+  .em-chart .em-orange { color: var(--em-b); }
+  .em-coins { width: min(100%, 19rem); display: block; margin-inline: auto; }
+  .em-demo output { display: block; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .em-demo td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .em-demo details { margin-top: 1rem; }
+  @media (max-width: 420px) {
+    .em-demo { padding: .55rem; }
+    .em-controls label { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#clustering" data-pt="Agrupamento" data-fa="خوشه‌بندی">Clustering</a></p><h1 data-pt="Expectativa-Maximização (EM)" data-fa="بیشینه‌سازی امید ریاضی (EM)">Expectation-Maximization (EM)</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+<li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li>
+<li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Fundamental intuition</a></li>
+<li><a href="#how-it-works" data-pt="Fluxo do algoritmo EM" data-fa="روند الگوریتم EM">EM algorithm workflow</a></li>
+<li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li>
+<li><a href="#gaussian-mixture-models" data-pt="EM para misturas gaussianas" data-fa="EM برای مدل‌های آمیختهٔ گاوسی">EM for Gaussian mixture models</a></li>
+<li><a href="#interactive-demo" data-pt="Simulação interativa de misturas gaussianas" data-fa="شبیه‌سازی تعاملی مخلوط گاوسی">Interactive GMM simulation</a></li>
+<li><a href="#two-coins" data-pt="Exemplo numérico com duas moedas" data-fa="مثال عددی دو سکه">Numerical example with two coins</a></li>
+<li><a href="#jensen-and-elbo" data-pt="Desigualdade de Jensen, ELBO e divergência KL" data-fa="نامساوی ینسن، ELBO و واگرایی KL">Jensen’s inequality, ELBO and KL divergence</a></li>
+<li><a href="#evaluating-the-result" data-pt="Convergência e máximos locais e globais" data-fa="همگرایی و بیشینه‌های محلی و سراسری">Convergence and local versus global maxima</a></li>
+<li><a href="#python-implementation" data-pt="Implementação em Python com NumPy e SciPy" data-fa="پیاده‌سازی پایتون با NumPy و SciPy">Python implementation with NumPy and SciPy</a></li>
+<li><a href="#scikit-learn" data-pt="Implementação em Python com scikit-learn" data-fa="پیاده‌سازی پایتون با scikit-learn">Python implementation with scikit-learn</a></li>
+<li><a href="#em-versus-k-means" data-pt="EM e K-Means" data-fa="مقایسهٔ EM و K-Means">EM versus K-Means</a></li>
+<li><a href="#em-versus-gradient-descent" data-pt="EM e métodos de gradiente" data-fa="مقایسهٔ EM و روش‌های گرادیانی">EM versus gradient methods</a></li>
+<li><a href="#applications" data-pt="Aplicações" data-fa="کاربردها">Applications</a></li>
+<li><a href="#applied-example" data-pt="Exemplo de marca de água digital" data-fa="نمونهٔ واترمارک دیجیتال">Digital watermarking example</a></li>
+<li><a href="#advantages-and-disadvantages" data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and disadvantages</a></li>
+<li><a href="#when-to-use-it" data-pt="Quando usar EM" data-fa="چه زمانی از EM استفاده کنیم">When to use EM</a></li>
+<li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li>
+<li><a href="#variants-and-extensions" data-pt="Variantes e extensões de EM" data-fa="گونه‌ها و توسعه‌های EM">EM variants and extensions</a></li>
+<li><a href="#assumptions-complexity-and-hyperparameters" data-pt="Complexidade e parâmetros práticos" data-fa="پیچیدگی و تنظیمات عملی">Complexity and practical settings</a></li>
+<li><a href="#interview-questions" data-pt="Perguntas de revisão" data-fa="پرسش‌های مرور">Review questions</a></li>
+<li><a href="#references" data-pt="Referências e documentação" data-fa="منابع و مستندات">Academic references and documentation</a></li>
+<li><a href="#videos" data-pt="Aulas no YouTube" data-fa="درس‌های یوتیوب">YouTube lessons</a></li>
+<li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li>
+</ol></nav>
+  <article>
+<p class="lesson-intro"><strong>What it covers</strong> · Latent variables, EM updates, Gaussian mixtures, the two-coin example, and likelihood convergence.</p>
+<section id="introduction" class="level2">
+<h2>1. Introduction</h2>
+<p><strong>Expectation–Maximization (EM)</strong> estimates parameters when the data you observe depend on variables you cannot observe. A mixture model hides the source of each observation. A hidden Markov model hides a sequence of states. With missing measurements, the hidden variables can be the unobserved values themselves.</p>
+<p>The E-step infers a distribution over those variables using the current parameters. The M-step uses that distribution to refit the parameters. Each full update of exact EM preserves or increases the observed-data likelihood when the objectives are well-defined. <a href="#references">Dempster, Laird and Rubin formalized the method in 1977.</a></p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. Fundamental intuition</h2>
+<p>Imagine measuring 20 items from two machines without recording which machine made each item. Tall measurements may favor the second machine, but observations in the overlap could come from either. A 70% assignment contributes 0.7 of an observation to one machine’s fit and 0.3 to the other. The new fits then produce new probabilities.</p>
+</section>
+<section id="how-it-works" class="level2">
+<h2>3. EM algorithm workflow</h2>
+<figure class="em-chart"><svg viewBox="0 0 640 120" role="img" aria-label="Initialize, infer responsibilities, update parameters, and repeat until the likelihood stops improving">
+<g fill="var(--surface)" stroke="var(--accent)"><rect x="12" y="12" width="172" height="48" rx="8"/><rect x="235" y="12" width="170" height="48" rx="8"/><rect x="456" y="12" width="172" height="48" rx="8"/></g>
+<g fill="currentColor" text-anchor="middle" font-size="17"><text x="98" y="42">Initialize θ</text><text x="320" y="42">E · Infer Z</text><text x="542" y="42">M · Refit θ</text><text x="430" y="115">Repeat if needed</text></g>
+<path d="M187 36h42l-8-5m8 5-8 5 M408 36h42l-8-5m8 5-8 5 M542 64v27H320V65l-5 8m5-8 5 8" fill="none" stroke="currentColor"/></svg><figcaption>Figure 1. One EM iteration consists of an E-step followed by an M-step.</figcaption></figure>
+<ol><li>Choose starting parameters and evaluate the initial likelihood.</li><li>Compute the posterior over hidden values.</li><li>Maximize the expected complete-data log-likelihood with that posterior held fixed.</li><li>Evaluate the likelihood again. Stop at a tolerance or iteration cap, or repeat.</li></ol>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>4. Mathematical formulation</h2>
+<p>Let X be the observed data, Z the latent variables, θ the parameters, and θ⁽ᵗ⁾ the current estimate. The joint density p(X,Z | θ) describes complete data. Marginalizing Z gives the objective.</p>
+<div class="em-math" tabindex="0" role="region" aria-label="Equation" dir="ltr"><math display="block"><mi>ℓ</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mi>log</mi><mo>(</mo><msub><mo>∑</mo><mi>Z</mi></msub><mi>p</mi><mo>(</mo><mi>X</mi><mo>,</mo><mi>Z</mi><mo>∣</mo><mi>θ</mi><mo>)</mo><mo>)</mo><mo>,</mo><mi>θ</mi><mi>̂</mi><mo>=</mo><mi>arg</mi><mi>max</mi><msub><mi></mi><mi></mi></msub><mi>θ</mi><mi>ℓ</mi><mo>(</mo><mi>θ</mi><mo>)</mo></math></div>
+<p>Replace the sum by an integral for continuous Z. The log of a sum or integral can couple the parameters and make direct maximization difficult.</p>
+<h3>E-step</h3>
+<div class="em-math" tabindex="0" role="region" aria-label="Equation" dir="ltr"><math display="block"><msub><mi>q</mi><mi>t</mi></msub><mo>(</mo><mi>Z</mi><mo>)</mo><mo>=</mo><mi>p</mi><mo>(</mo><mi>Z</mi><mo>∣</mo><mi>X</mi><mo>,</mo><mi>θ</mi><mi>⁽</mi><mi>ᵗ</mi><mi>⁾</mi><mo>)</mo><mo>,</mo><mi>Q</mi><mo>(</mo><mi>θ</mi><mo>,</mo><mi>θ</mi><mi>⁽</mi><mi>ᵗ</mi><mi>⁾</mi><mo>)</mo><mo>=</mo><msub><mi>𝔼</mi><mi>q</mi></msub><mi>[</mi><mi>log</mi><mi>p</mi><mo>(</mo><mi>X</mi><mo>,</mo><mi>Z</mi><mo>∣</mo><mi>θ</mi><mo>)</mo><mi>]</mi></math></div>
+<p>For discrete Z, Q is the sum of each complete-data log-likelihood weighted by its posterior probability. Bayes’ rule gives the posterior as the joint density divided by the observed-data density.</p>
+<h3>M-step</h3>
+<div class="em-math" tabindex="0" role="region" aria-label="Equation" dir="ltr"><math display="block"><mi>θ</mi><mi>⁽</mi><mi>ᵗ</mi><mi>⁺</mi><mn>¹</mn><mi>⁾</mi><mo>=</mo><mi>arg</mi><mi>max</mi><msub><mi></mi><mi></mi></msub><mi>θ</mi><mi>Q</mi><mo>(</mo><mi>θ</mi><mo>,</mo><mi>θ</mi><mi>⁽</mi><mi>ᵗ</mi><mi>⁾</mi><mo>)</mo></math></div>
+<p>For a concrete stopping rule, compare the gain in average log-likelihood with a small tolerance ε. A streak of small gains or an iteration cap can also help manage slow runs.</p>
+</section>
+<section id="gaussian-mixture-models" class="level2">
+<h2>5. EM for Gaussian mixture models</h2>
+<p>For K components, each observation xᵢ has an unknown source zᵢ. Component k has mixing weight πₖ, mean μₖ and covariance Σₖ. Initialize from K-Means, seeded means or several random starts. The weights are nonnegative and sum to one.</p>
+<div class="em-math" tabindex="0" role="region" aria-label="Equation" dir="ltr"><math display="block"><mi>p</mi><mo>(</mo><mi>x</mi><mi>ᵢ</mi><mo>∣</mo><mi>θ</mi><mo>)</mo><mo>=</mo><msub><mo>∑</mo><mi>k</mi></msub><mi>π</mi><mi>ₖ</mi><mi>𝒩</mi><mo>(</mo><mi>x</mi><mi>ᵢ</mi><mo>∣</mo><mi>μ</mi><mi>ₖ</mi><mo>,</mo><mi>Σ</mi><mi>ₖ</mi><mo>)</mo></math></div>
+<p>The posterior responsibility γᵢₖ follows from Bayes’ rule. Each row of responsibilities sums to one.</p>
+<div class="em-math" tabindex="0" role="region" aria-label="Equation" dir="ltr"><math display="block"><mi>γ</mi><mi>ᵢ</mi><mi>ₖ</mi><mo>=</mo><mfrac><mrow><mi>π</mi><mi>ₖ</mi><mi>𝒩</mi><mo>(</mo><mi>x</mi><mi>ᵢ</mi><mo>∣</mo><mi>μ</mi><mi>ₖ</mi><mo>,</mo><mi>Σ</mi><mi>ₖ</mi><mo>)</mo></mrow><mrow><msub><mo>∑</mo><mi>j</mi></msub><mi>π</mi><mi>ⱼ</mi><mi>𝒩</mi><mo>(</mo><mi>x</mi><mi>ᵢ</mi><mo>∣</mo><mi>μ</mi><mi>ⱼ</mi><mo>,</mo><mi>Σ</mi><mi>ⱼ</mi><mo>)</mo></mrow></mfrac></math></div>
+<p>Using the one-hot latent assignments to expand the complete-data log-likelihood yields a sum of γᵢₖ times log πₖ plus the log Gaussian density. Setting the weighted Gaussian derivatives to zero gives the updates for μ and Σ. Maximizing the weight term with a Lagrange multiplier for ∑πₖ = 1 gives πₖ = Nₖ/N.</p>
+<div class="em-math" tabindex="0" role="region" aria-label="Equation" dir="ltr"><math display="block"><mi>N</mi><mi>ₖ</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><mi>γ</mi><mi>ᵢ</mi><mi>ₖ</mi><mo>,</mo><mi>π</mi><mi>ₖ</mi><mo>′</mo><mo>=</mo><mi>N</mi><mi>ₖ</mi><mo>/</mo><mi>N</mi></math></div>
+<div class="em-math" tabindex="0" role="region" aria-label="Equation" dir="ltr"><math display="block"><mi>μ</mi><mi>ₖ</mi><mo>′</mo><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><mi>γ</mi><mi>ᵢ</mi><mi>ₖ</mi><mi>x</mi><mi>ᵢ</mi></mrow><mrow><mi>N</mi><mi>ₖ</mi></mrow></mfrac></math></div>
+<div class="em-math" tabindex="0" role="region" aria-label="Equation" dir="ltr"><math display="block"><mi>Σ</mi><mi>ₖ</mi><mo>′</mo><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><mi>γ</mi><mi>ᵢ</mi><mi>ₖ</mi><mo>(</mo><mi>x</mi><mi>ᵢ</mi><mo>−</mo><mi>μ</mi><mi>ₖ</mi><mo>′</mo><mo>)</mo><mo>(</mo><mi>x</mi><mi>ᵢ</mi><mo>−</mo><mi>μ</mi><mi>ₖ</mi><mo>′</mo><mo>)</mo><mi>ᵀ</mi></mrow><mrow><mi>N</mi><mi>ₖ</mi></mrow></mfrac></math></div>
+<div class="em-math" tabindex="0" role="region" aria-label="Equation" dir="ltr"><math display="block"><mi>ℓ</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><mi>log</mi><mo>(</mo><msub><mo>∑</mo><mi>k</mi></msub><mi>π</mi><mi>ₖ</mi><mi>𝒩</mi><mo>(</mo><mi>x</mi><mi>ᵢ</mi><mo>∣</mo><mi>μ</mi><mi>ₖ</mi><mo>,</mo><mi>Σ</mi><mi>ₖ</mi><mo>)</mo><mo>)</mo></math></div>
+<p>Use the updated mean inside the covariance calculation. In one dimension, Σ is the variance. The simulation enforces a positive variance floor, which gives the exact maximum over the constrained one-dimensional parameter space.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. Interactive GMM simulation</h2>
+<p>Follow 20 synthetic observations through 20 EM iterations. During the E-step the observation colours indicate the more probable component and the table values give the exact responsibilities. The M-step moves the curves using those same weights. The mixture curve sums the two weighted densities.</p>
+<div class="em-demo" data-demo="gmm" role="group" aria-label="Gaussian mixture" dir="ltr">
+  <noscript><p>Enable JavaScript to use the simulation. The equations and worked example above are available offline.</p></noscript>
+  <div class="em-controls">
+    <button type="button" data-play aria-pressed="false">Play</button>
+    <button type="button" data-previous>Previous</button>
+    <button type="button" data-next>Next step</button>
+    <button type="button" data-reset>Reset</button>
+    <label>Completed iterations <input type="range" min="0" max="20" value="0" data-iteration></label>
+  </div>
+  <output data-readout aria-live="polite"></output>
+  
+  <p data-parameters></p>
+  <p data-explanation></p>
+  <figure class="em-chart">
+  <svg data-density viewBox="0 0 640 265" role="img" aria-label="Weighted Gaussian components, mixture density and observed data"></svg>
+  <figcaption><strong class="em-blue">●</strong> Component 1 · <strong class="em-orange">●</strong> Component 2 · Dashed mixture</figcaption>
+</figure>
+  <details><summary>Observation responsibilities</summary>
+    <div class="em-table" tabindex="0" role="region" aria-label="Posterior assignments"><table><thead><tr><th scope="col">Observation</th><th scope="col">Component 1</th><th scope="col">Component 2</th></tr></thead>
+    <tbody data-assignments></tbody></table></div>
+  </details>
+  <figure class="em-chart">
+    <svg data-likelihood viewBox="0 0 640 265" role="img" aria-label="Observed-data log-likelihood through the currently completed iteration"></svg>
+    <figcaption>Figure 2. Log-likelihood through the last completed update.</figcaption>
+  </figure>
+</div>
+</section>
+<section id="two-coins" class="level2">
+<h2>7. Numerical example with two coins</h2>
+<p>Pick one of two coins with equal probability before each group of ten tosses. The counts of heads and tails are recorded, and the coin identity is hidden. Start with P(heads | A) = 0.6 and P(heads | B) = 0.5. The five heads counts are 5, 9, 8, 4 and 7.</p>
+<div class="em-math" tabindex="0" role="region" aria-label="Equation" dir="ltr"><math display="block"><mi>P</mi><mo>(</mo><mi>A</mi><mo>∣</mo><mi>h</mi><mo>,</mo><mi>t</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>θ</mi><msub><mi></mi><mi></mi></msub><mi>A</mi><mi>ʰ</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>θ</mi><msub><mi></mi><mi></mi></msub><mi>A</mi><mo>)</mo><mi>ᵗ</mi></mrow><mrow><mi>θ</mi><msub><mi></mi><mi></mi></msub><mi>A</mi><mi>ʰ</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>θ</mi><msub><mi></mi><mi></mi></msub><mi>A</mi><mo>)</mo><mi>ᵗ</mi><mo>+</mo><mi>θ</mi><msub><mi></mi><mi></mi></msub><mi>B</mi><mi>ʰ</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>θ</mi><msub><mi></mi><mi></mi></msub><mi>B</mi><mo>)</mo><mi>ᵗ</mi></mrow></mfrac></math></div>
+<p>The common binomial coefficient and equal priors cancel in the posterior. Nine heads and one tail give P(A | 9,1) ≈ <strong>0.8050</strong> and P(B | 9,1) ≈ 0.1950. This row contributes about 7.245 expected heads and 0.805 expected tails to A.</p>
+<div class="em-math" tabindex="0" role="region" aria-label="Equation" dir="ltr"><math display="block"><mi>θ</mi><msub><mi></mi><mi></mi></msub><mi>A</mi><mo>′</mo><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><mi>γ</mi><mi>ᵢ</mi><mi>A</mi><mi>h</mi><mi>ᵢ</mi></mrow><mrow><msub><mo>∑</mo><mi>i</mi></msub><mi>γ</mi><mi>ᵢ</mi><mi>A</mi><mo>(</mo><mi>h</mi><mi>ᵢ</mi><mo>+</mo><mi>t</mi><mi>ᵢ</mi><mo>)</mo></mrow></mfrac></math></div>
+<p>For coin A, the complete-data term in Q is H<sub>A</sub> log θ<sub>A</sub> + T<sub>A</sub> log(1 − θ<sub>A</sub>), where H<sub>A</sub> and T<sub>A</sub> are the expected counts summed across the rows. Its derivative is H<sub>A</sub>/θ<sub>A</sub> − T<sub>A</sub>/(1 − θ<sub>A</sub>), which vanishes at the weighted heads fraction.</p>
+<p>Apply the same update to B with γᵢB = 1 − γᵢA. This update follows from differentiating the weighted Bernoulli log-likelihood. The simulation plots the log-likelihood of the five <em>counts</em>, including the binomial coefficients. The priors stay fixed at ½.</p>
+<div class="em-demo" data-demo="coins" role="group" aria-label="Two-coin estimator" dir="ltr">
+  <noscript><p>Enable JavaScript to use the simulation. The equations and worked example above are available offline.</p></noscript>
+  <div class="em-controls">
+    <button type="button" data-play aria-pressed="false">Play</button>
+    <button type="button" data-previous>Previous</button>
+    <button type="button" data-next>Next step</button>
+    <button type="button" data-reset>Reset</button>
+    <label>Completed iterations <input type="range" min="0" max="30" value="0" data-iteration></label>
+  </div>
+  <output data-readout aria-live="polite"></output>
+  <svg class="em-coins" viewBox="0 0 310 76" role="img" aria-label="Coins A and B">
+    <g fill="var(--surface)" stroke-width="2">
+      <circle cx="100" cy="38" r="32" stroke="var(--em-a)"/>
+      <circle cx="210" cy="38" r="32" stroke="var(--em-b)"/>
+    </g>
+    <g fill="currentColor" text-anchor="middle" font-size="24">
+      <text x="100" y="46">A</text><text x="210" y="46">B</text>
+    </g>
+  </svg>
+  <p data-parameters></p>
+  <p data-explanation></p>
+  
+  <details open><summary>Coin responsibilities and expected counts</summary>
+    <div class="em-table" tabindex="0" role="region" aria-label="Posterior assignments"><table><thead><tr><th scope="col">Trial</th><th scope="col">Heads</th><th scope="col">Tails</th><th scope="col">P(A)</th><th scope="col">P(B)</th><th scope="col">A heads</th><th scope="col">A tails</th><th scope="col">B heads</th><th scope="col">B tails</th></tr></thead>
+    <tbody data-assignments></tbody></table></div>
+  </details>
+  <figure class="em-chart">
+    <svg data-likelihood viewBox="0 0 640 265" role="img" aria-label="Observed-data log-likelihood through the currently completed iteration"></svg>
+    <figcaption>Figure 3. Log-likelihood through the last completed update.</figcaption>
+  </figure>
+</div>
+</section>
+<section id="jensen-and-elbo" class="level2">
+<h2>8. Jensen’s inequality, ELBO and KL divergence</h2>
+<p>For a positive random variable U, the concavity of log gives log 𝔼[U] ≥ 𝔼[log U]. Choose a distribution q over Z and apply this to U = p(X,Z | θ)/q(Z) on the support of q. If q covers the joint density’s support, the expectation inside the logarithm equals p(X | θ). With smaller support it is at most that value, so the bound still follows when defined.</p>
+<div class="em-math" tabindex="0" role="region" aria-label="Equation" dir="ltr"><math display="block"><mi>ℒ</mi><mo>(</mo><mi>q</mi><mo>,</mo><mi>θ</mi><mo>)</mo><mo>=</mo><msub><mi>𝔼</mi><mi>q</mi></msub><mi>[</mi><mi>log</mi><mi>p</mi><mo>(</mo><mi>X</mi><mo>,</mo><mi>Z</mi><mo>∣</mo><mi>θ</mi><mo>)</mo><mi>]</mi><mo>−</mo><msub><mi>𝔼</mi><mi>q</mi></msub><mi>[</mi><mi>log</mi><mi>q</mi><mo>(</mo><mi>Z</mi><mo>)</mo><mi>]</mi></math></div>
+<div class="em-math" tabindex="0" role="region" aria-label="Equation" dir="ltr"><math display="block"><mi>ℓ</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mi>ℒ</mi><mo>(</mo><mi>q</mi><mo>,</mo><mi>θ</mi><mo>)</mo><mo>+</mo><msub><mi>D</mi><mi>KL</mi></msub><mo>(</mo><mi>q</mi><mo>∥</mo><mi>p</mi><mo>(</mo><mi>Z</mi><mo>∣</mo><mi>X</mi><mo>,</mo><mi>θ</mi><mo>)</mo><mo>)</mo></math></div>
+<p>The identity follows by inserting log p(X,Z | θ) = log p(Z | X,θ) + log p(X | θ). For positive evidence and finite terms, the KL divergence is nonnegative and vanishes when q equals the posterior. The E-step thus makes the bound tight at θ⁽ᵗ⁾. Holding q fixed in the M-step keeps its entropy constant, so increasing Q increases the bound.</p>
+<div class="em-math" tabindex="0" role="region" aria-label="Equation" dir="ltr"><math display="block"><mi>ℓ</mi><mo>(</mo><mi>θ</mi><mi>⁽</mi><mi>ᵗ</mi><mi>⁺</mi><mn>¹</mn><mi>⁾</mi><mo>)</mo><mo>≥</mo><mi>ℒ</mi><mo>(</mo><msub><mi>q</mi><mi>t</mi></msub><mo>,</mo><mi>θ</mi><mi>⁽</mi><mi>ᵗ</mi><mi>⁺</mi><mn>¹</mn><mi>⁾</mi><mo>)</mo><mo>≥</mo><mi>ℒ</mi><mo>(</mo><msub><mi>q</mi><mi>t</mi></msub><mo>,</mo><mi>θ</mi><mi>⁽</mi><mi>ᵗ</mi><mi>⁾</mi><mo>)</mo><mo>=</mo><mi>ℓ</mi><mo>(</mo><mi>θ</mi><mi>⁽</mi><mi>ᵗ</mi><mi>⁾</mi><mo>)</mo></math></div>
+<figure class="em-chart"><svg data-elbo viewBox="0 0 640 265" role="img" aria-label="Observed coin log-likelihood and two ELBO curves, each touching the likelihood at its own E-step parameters"></svg><figcaption>Figure 4. A one-dimensional slice of the coin model fixes θB at 0.5. Each E-step makes its bound touch the likelihood at the current θA. The solid curve is the log-likelihood, the blue dashed curve is the first bound, and the orange dotted curve is the second. The vertical segment shows the KL divergence for the first bound at θA = 0.8.</figcaption></figure>
+</section>
+<section id="evaluating-the-result" class="level2">
+<h2>9. Convergence and local versus global maxima</h2>
+<p>A bounded, nondecreasing likelihood sequence converges in value. Convergence of the parameter sequence and stationarity of its limit require additional conditions. An EM fixed point can be a saddle, and different initializations can finish at different likelihoods.</p>
+<figure class="em-chart"><svg viewBox="0 0 640 240" role="img" aria-label="Schematic likelihood curve with two peaks, a lower local maximum and a higher global maximum">
+<path d="M45 25v168h560 M50 183C90 181 110 75 172 75S245 169 308 169 385 47 450 47 523 168 600 181" fill="none" stroke="currentColor" stroke-width="2"/>
+<circle cx="172" cy="75" r="6" fill="var(--em-b)"/><circle cx="450" cy="47" r="6" fill="var(--em-a)"/>
+<g fill="currentColor" text-anchor="middle" font-size="16"><text x="172" y="60">Local maximum</text><text x="450" y="32">Global maximum</text><text x="325" y="220">Parameter θ (schematic)</text></g></svg><figcaption>Figure 5. Initialization can determine which peak a fit approaches.</figcaption></figure>
+<p>In an unconstrained GMM, a covariance can collapse onto a point and drive the likelihood arbitrarily high. Compare restarts with a sensible covariance constraint and inspect effective component sizes. Choose model size using validation log-likelihood or a criterion such as BIC, with care around singular or weakly identified fits.</p>
+</section>
+<section id="python-implementation" class="level2">
+<h2>10. Python implementation with NumPy and SciPy</h2>
+<p>This program fits a two-component univariate mixture using log-sum-exp and an explicit variance floor. It plots the fitted density and the likelihood history, including iteration zero.</p>
+<pre class="python"><code>import matplotlib.pyplot as plt
+import numpy as np
+from scipy.special import logsumexp
+
+rng = np.random.default_rng(42)
+x = np.r_[rng.normal(-3, 0.8, 200), rng.normal(3, 1.2, 300)]
+means = np.array([-1.0, 1.0])
+variances = np.full(2, x.var())
+weights = np.full(2, 0.5)
+variance_floor = 1e-6
+
+def log_gaussian(values, means, variances):
+    return -0.5 * (np.log(2 * np.pi * variances)
+                   + (values[:, None] - means)**2 / variances)
+
+def expectation():
+    joint = np.log(weights) + log_gaussian(x, means, variances)
+    normalizer = logsumexp(joint, axis=1, keepdims=True)
+    return np.exp(joint - normalizer), normalizer.sum()
+
+responsibilities, likelihood = expectation()
+history = [likelihood]
+for _ in range(100):
+    mass = responsibilities.sum(axis=0)
+    if np.any(mass &lt;= np.finfo(float).eps):
+        raise RuntimeError("Empty component. Try a different initialization.")
+    means = responsibilities.T @ x / mass
+    residual = x[:, None] - means
+    variances = np.maximum(
+        (responsibilities * residual**2).sum(axis=0) / mass, variance_floor
+    )
+    weights = mass / x.size
+    responsibilities, likelihood = expectation()
+    improvement = likelihood - history[-1]
+    history.append(likelihood)
+    if improvement &lt; -1e-8:
+        raise RuntimeError("Log-likelihood decreased.")
+    if improvement &lt; 1e-6:
+        break
+
+print("Iterations, means, variances, weights:")
+print(len(history) - 1, means, variances, weights)
+grid = np.linspace(x.min() - 1, x.max() + 1, 500)
+components = weights * np.exp(log_gaussian(grid, means, variances))
+fig, (density, convergence) = plt.subplots(1, 2, figsize=(10, 4))
+density.hist(x, bins=40, density=True, alpha=0.25)
+for k, curve in enumerate(components.T, start=1):
+    density.plot(grid, curve, label=f"Component {k}")
+density.plot(grid, components.sum(axis=1), "--", label="Mixture")
+density.set(xlabel="Observation", ylabel="Density")
+density.legend()
+convergence.plot(history, marker=".")
+convergence.set(xlabel="Iteration", ylabel="Log-likelihood")
+fig.tight_layout()
+plt.show()
+</code></pre>
+</section>
+<section id="scikit-learn" class="level2">
+<h2>11. Python implementation with scikit-learn</h2>
+<p><code>GaussianMixture</code> uses ten initializations and keeps the best fit under its objective. <code>predict_proba</code> gives responsibilities, and <code>score_samples</code> gives each observation’s log density. Component labels can be swapped with no change in density.</p>
+<pre class="python"><code>import matplotlib.pyplot as plt
+import numpy as np
+from sklearn.mixture import GaussianMixture
+
+rng = np.random.default_rng(42)
+x = np.r_[rng.normal(-3, 0.8, 200), rng.normal(3, 1.2, 300)].reshape(-1, 1)
+model = GaussianMixture(
+    n_components=2, covariance_type="full", init_params="kmeans",
+    n_init=10, max_iter=200, reg_covar=1e-6, random_state=42,
+).fit(x)
+labels = model.predict(x)
+responsibilities = model.predict_proba(x)
+print("Means:", model.means_.ravel())
+print("Variances:", model.covariances_.ravel())
+print("Weights:", model.weights_)
+print("Converged:", model.converged_, "Iterations:", model.n_iter_)
+print("First point:", labels[0], responsibilities[0])
+
+grid = np.linspace(x.min() - 1, x.max() + 1, 500).reshape(-1, 1)
+plt.hist(x.ravel(), bins=40, density=True, alpha=0.25)
+plt.plot(grid.ravel(), np.exp(model.score_samples(grid)), label="Mixture")
+plt.xlabel("Observation")
+plt.ylabel("Density")
+plt.legend()
+plt.show()
+</code></pre>
+</section>
+<section id="em-versus-k-means" class="level2">
+<h2>12. EM versus K-Means</h2>
+<div class="em-table" tabindex="0" role="region" aria-label="Comparison"><table><thead><tr><th scope="col">Property</th><th scope="col">K-Means</th><th scope="col">Gaussian-mixture EM</th></tr></thead><tbody>
+<tr><th scope="row">Assignments</th><td>Nearest-centroid labels</td><td>Posterior probabilities</td></tr>
+<tr><th scope="row">Objective</th><td>Minimize within-cluster squared distance</td><td>Maximize observed-data log-likelihood</td></tr>
+<tr><th scope="row">Structure</th><td>Voronoi cells</td><td>Gaussian components with covariance</td></tr>
+<tr><th scope="row">Parameters</th><td>Centroids</td><td>Means, covariances and mixing weights</td></tr>
+<tr><th scope="row">Initialization</th><td>Sensitive</td><td>Sensitive</td></tr>
+</tbody></table></div>
+<p>For equal, fixed spherical covariance σ²I and equal priors, responsibilities concentrate on the nearest mean as σ² approaches zero, away from ties. The weighted mean update approaches the K-Means centroid update.</p>
+</section>
+<section id="em-versus-gradient-descent" class="level2">
+<h2>13. EM versus gradient methods</h2>
+<div class="em-table" tabindex="0" role="region" aria-label="Comparison"><table><thead><tr><th scope="col">Property</th><th scope="col">Exact EM</th><th scope="col">Gradient methods</th></tr></thead><tbody>
+<tr><th scope="row">Update</th><td>Posterior inference and surrogate maximization</td><td>Use derivatives of the objective</td></tr>
+<tr><th scope="row">Step size</th><td>Exact maximization needs no learning rate</td><td>Depends on the optimizer or line search</td></tr>
+<tr><th scope="row">Monotonicity</th><td>Observed likelihood is nondecreasing</td><td>Depends on method and step selection</td></tr>
+<tr><th scope="row">Subproblem</th><td>May have a closed form</td><td>Can work with a differentiable objective directly</td></tr>
+</tbody></table></div>
+<p>A gradient ascent update follows ∇ℓ. Gradient descent can optimize −ℓ. A gradient-based M-step can also implement generalized EM when each accepted update improves Q.</p>
+</section>
+<section id="applications" class="level2">
+<h2>14. Applications</h2>
+<ul><li><strong>Clustering and density estimation:</strong> hidden component labels explain overlapping subpopulations.</li><li><strong>Hidden Markov models:</strong> Baum–Welch uses forward–backward probabilities for hidden states and transitions, then updates model parameters from expected counts.</li><li><strong>Missing-data models:</strong> use conditional expectations of missing sufficient statistics given the observed values and assumptions about missingness.</li><li><strong>Vision and signal processing:</strong> infer latent classes, source memberships or noise regimes in a probabilistic model.</li></ul>
+</section>
+<section id="applied-example" class="level2">
+<h2>15. Digital watermarking example</h2>
+<p>Consider a hypothetical detector for a known watermark sequence sᵢ. After extracting a feature yᵢ, mark positions may be reliable or corrupted by processing. A simple mixture labels each feature as a reliable observation with mean a sᵢ or a background observation with mean zero. The amplitude a, component variances and mixing fraction can be estimated from the features.</p>
+<div class="em-math" tabindex="0" role="region" aria-label="Equation" dir="ltr"><math display="block"><mi>p</mi><mo>(</mo><mi>y</mi><mi>ᵢ</mi><mo>∣</mo><mi>s</mi><mi>ᵢ</mi><mo>)</mo><mo>=</mo><mi>π</mi><mi>𝒩</mi><mo>(</mo><mi>y</mi><mi>ᵢ</mi><mo>∣</mo><mi>a</mi><mi>s</mi><mi>ᵢ</mi><mo>,</mo><mi>σ</mi><mn>₁</mn><mn>²</mn><mo>)</mo><mo>+</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>π</mi><mo>)</mo><mi>𝒩</mi><mo>(</mo><mi>y</mi><mi>ᵢ</mi><mo>∣</mo><mn>0</mn><mo>,</mo><mi>σ</mi><mn>₀</mn><mn>²</mn><mo>)</mo></math></div>
+<p>The E-step computes γᵢ, the posterior that feature i belongs to the reliable component. With fixed weights, differentiating the weighted Gaussian objective gives a weighted least-squares amplitude.</p>
+<div class="em-math" tabindex="0" role="region" aria-label="Equation" dir="ltr"><math display="block"><mi>a</mi><mo>′</mo><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><mi>γ</mi><mi>ᵢ</mi><mi>s</mi><mi>ᵢ</mi><mi>y</mi><mi>ᵢ</mi></mrow><mrow><msub><mo>∑</mo><mi>i</mi></msub><mi>γ</mi><mi>ᵢ</mi><mi>s</mi><mi>ᵢ</mi><mn>²</mn></mrow></mfrac></math></div>
+<p>Estimate variances from weighted squared residuals and π from the mean responsibility. Calibrate any detection threshold using held-out unmarked and marked signals under representative compression and noise. False-alarm and missed-detection rates depend on that calibration and on the signal model.</p>
+</section>
+<section id="advantages-and-disadvantages" class="level2">
+<h2>16. Advantages and disadvantages</h2>
+<ul><li>EM turns certain latent-variable fits into interpretable inference and weighted estimation steps.</li><li>Many models have closed-form M-steps and return soft assignments.</li><li>Exact EM can take many iterations when the observed data provide weak information about the latent structure.</li><li>Posterior inference can be expensive, and weakly identified mixtures may yield unstable parameters despite similar densities.</li></ul>
+</section>
+<section id="when-to-use-it" class="level2">
+<h2>17. When to use EM</h2>
+<p>Choose EM when a defensible latent-variable model gives a tractable posterior and a useful complete-data update. For a mixture, use it when densities or membership uncertainty matter. Use a validation set or a separate inferential method when you need predictive checks or uncertainty on the fitted parameters.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>18. Common pitfalls</h2>
+<ul><li>A symmetric start makes both components identical and can freeze the split.</li><li>Products of tiny probabilities underflow. Compute log densities and normalize with log-sum-exp.</li><li>Collapsed variances and near-empty components require explicit constraints or a restart strategy.</li><li>Using stale means in the covariance update or rounding responsibilities changes the M-step.</li><li>Audit likelihood decreases beyond floating-point noise. An approximate E-step or regularized objective may have a different guarantee.</li></ul>
+</section>
+<section id="variants-and-extensions" class="level2">
+<h2>19. EM variants and extensions</h2>
+<dl><dt>Generalized EM</dt><dd>Increase the exact Q function without fully maximizing it. ECM is a form that uses successive conditional maximizations.</dd><dt>Monte Carlo EM</dt><dd>Approximate the E-step’s conditional expectation by sampling. Individual likelihood updates can fluctuate.</dd><dt>Variational EM</dt><dd>Optimize the ELBO over a restricted family for q and over parameters. A restricted family can leave a positive KL gap.</dd><dt>Incremental, online and stochastic EM</dt><dd>Refresh a subset of assignments or update running sufficient statistics as data arrive. The batch likelihood need not increase at every update.</dd><dt>MAP EM</dt><dd>Include log p(θ) in the M-step. The ascent argument then applies to the log posterior objective.</dd><dt>Hard EM</dt><dd>Assign each observation to a single latent state and optimize a classification objective. This changes the observed-likelihood guarantee.</dd></dl>
+</section>
+<section id="assumptions-complexity-and-hyperparameters" class="level2">
+<h2>20. Complexity and practical settings</h2>
+<p>For N observations, K components and d features, one diagonal-covariance GMM iteration takes O(NKd) arithmetic. Full covariances typically take O(NKd² + Kd³) with Cholesky factorization and triangular solves. Storing all responsibilities costs O(NK), while batching can accumulate sufficient statistics with less memory.</p>
+<p>Pick K, covariance structure, number of starts, variance or covariance constraints and a tolerance. Larger K and full covariances give more flexibility and demand more data. Small eigenvalues, tiny component weights and poor held-out likelihood are signs to examine.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>21. Review questions</h2>
+<details><summary>Why does the likelihood increase?</summary><p>The E-step touches the likelihood with a lower bound. The M-step raises or preserves the bound, and the next likelihood is at least that large.</p></details>
+<details><summary>What does a responsibility represent?</summary><p>It is the conditional probability of a latent component given one observation and the current parameters.</p></details>
+<details><summary>Why can different starts yield different fits?</summary><p>Mixture likelihoods are generally nonconvex and have multiple attraction regions. Permuting component labels also yields equivalent fits.</p></details>
+<details><summary>When does the likelihood become unbounded?</summary><p>In an unconstrained mixture, a component with positive weight can collapse onto a single data point while another component covers the remaining points.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>22. Academic references and documentation</h2>
+<ul>
+<li><a href="https://cs.brown.edu/courses/csci1820/spring-2022/resources/Dempster_Laird_Rubin_1977.pdf">Dempster, Laird and Rubin (1977), Maximum Likelihood from Incomplete Data via the EM Algorithm</a>.</li>
+<li><a href="https://www.haowulab.org/teaching/statcomp/papers/EM_converge.pdf">Wu (1983), On the Convergence Properties of the EM Algorithm</a>.</li>
+<li><a href="https://doi.org/10.1038/nbt1406">Do and Batzoglou (2008), What is the expectation maximization algorithm?</a> The source of the two-coin example.</li>
+<li><a href="https://www.cs.toronto.edu/~hinton/absps/em.htm">Neal and Hinton, A View of the EM Algorithm that Justifies Incremental, Sparse, and Other Variants</a>.</li>
+<li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.mixture.GaussianMixture.html">scikit-learn GaussianMixture API reference</a>.</li>
+</ul>
+</section>
+<section id="videos" class="level2">
+<h2>23. YouTube lessons</h2>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=iQoXFmbXRJA">Victor Lavrenko, Expectation Maximization: how it works</a> walks through a two-Gaussian fit.</li>
+<li><a href="https://www.youtube.com/watch?v=ZI98eg3CRls">Expectation Maximization for the Gaussian Mixture Model | Full Derivation</a> works through the univariate update equations.</li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>24. Summary</h2>
+<ul><li>The E-step uses current parameters to compute a posterior over latent variables.</li><li>The M-step uses that posterior to update parameters through the expected complete-data objective.</li><li>Exact EM yields a nondecreasing likelihood under its mathematical assumptions. Use multiple starts and inspect the resulting fits.</li><li>GMM responsibilities and expected coin counts are two instances of the same weighted estimation idea.</li></ul>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="06-gaussian-mixture-models.html" rel="prev" data-pt="← Modelos de mistura gaussiana (GMM)" data-fa="→ مدل‌های آمیختهٔ گاوسی (GMM)">← Gaussian Mixture Models (GMM)</a>
+    <a href="09-linear-discriminant-analysis.html" rel="next" data-pt="Análise discriminante linear (LDA) →" data-fa="تحلیل تشخیصی خطی (LDA) ←">Linear Discriminant Analysis (LDA) →</a>
+  </nav></main>
+<script>
+(() => {
+  'use strict';
+  const samples = [-3.6, -3.2, -3, -2.8, -2.6, -2.3, -2.1, -1.9, -1.6, -1.1,
+    -0.5, 0.1, 0.6, 1, 1.4, 1.7, 2, 2.3, 2.7, 3.2];
+  const heads = [5, 9, 8, 4, 7];
+  const combinations = [252, 10, 45, 210, 120];
+  const colour = ['var(--em-a)', 'var(--em-b)', 'currentColor'];
+  const sum = values => values.reduce((total, value) => total + value, 0);
+  const number = value => value.toFixed(5);
+  const percent = value => (100 * value).toFixed(2) + '%';
+  const gaussian = (x, mean, variance) =>
+    -0.5 * (Math.log(2 * Math.PI * variance) + (x - mean) ** 2 / variance);
+  const coin = (h, bias) => h * Math.log(bias) + (10 - h) * Math.log1p(-bias);
+  const initialGmm = { mean: [-1, 0.7], variance: [2.4, 2.4], weight: [0.5, 0.5] };
+  const initialCoins = [0.6, 0.5];
+
+  // Shift both log-joints by their maximum before exponentiating.
+  function expectation(rows, logJoint, constants = rows.map(() => 0)) {
+    let likelihood = 0;
+    const responsibilities = rows.map((value, i) => {
+      const pair = logJoint(value);
+      const maximum = Math.max(...pair);
+      const scaled = pair.map(item => Math.exp(item - maximum));
+      const total = sum(scaled);
+      likelihood += maximum + Math.log(total) + constants[i];
+      return scaled.map(item => item / total);
+    });
+    return { responsibilities, likelihood };
+  }
+
+  function gmmExpectation(model) {
+    return expectation(samples, x => model.weight.map((weight, k) =>
+      Math.log(weight) + gaussian(x, model.mean[k], model.variance[k])));
+  }
+
+  function gmmMaximization(responsibilities) {
+    const mass = [0, 1].map(k => sum(responsibilities.map(row => row[k])));
+    const mean = mass.map((total, k) =>
+      sum(samples.map((x, i) => responsibilities[i][k] * x)) / total);
+    const variance = mass.map((total, k) => Math.max(0.02,
+      sum(samples.map((x, i) => responsibilities[i][k] * (x - mean[k]) ** 2)) / total));
+    return { mean, variance, weight: mass.map(total => total / samples.length) };
+  }
+
+  function coinExpectation(bias) {
+    return expectation(heads, h => bias.map(p => Math.log(0.5) + coin(h, p)),
+      combinations.map(count => Math.log(count)));
+  }
+
+  function coinMaximization(responsibilities) {
+    return [0, 1].map(k => {
+      const mass = sum(responsibilities.map(row => row[k]));
+      return sum(heads.map((h, i) => h * responsibilities[i][k])) / (10 * mass);
+    });
+  }
+
+  // A frame at 2t is a completed iteration. The following frame shows its E-step.
+  function trajectory(initial, evaluate, maximize, limit) {
+    const first = evaluate(initial);
+    const likelihoods = [first.likelihood];
+    const frames = [{ model: initial, evaluation: first, phase: 'Initial parameters', iteration: 0 }];
+    let model = initial;
+    let evaluation = first;
+    for (let iteration = 1; iteration <= limit; iteration++) {
+      frames.push({ model, evaluation, phase: 'E-step', iteration });
+      model = maximize(evaluation.responsibilities);
+      const previous = evaluation;
+      evaluation = evaluate(model);
+      likelihoods.push(evaluation.likelihood);
+      frames.push({ model, evaluation, previous, phase: 'M-step', iteration });
+    }
+    return { frames, likelihoods };
+  }
+
+  function chart(svg, series, options) {
+    const { xmin, xmax, ymin, ymax, xLabel, yLabel, dots = [], guides = [] } = options;
+    const left = 72, right = 610, top = 20, bottom = 205;
+    const x = value => left + (value - xmin) / (xmax - xmin) * (right - left);
+    const y = value => bottom - (value - ymin) / (ymax - ymin) * (bottom - top);
+    const label = (cx, cy, value, anchor = 'middle') =>
+      `<text x="${cx}" y="${cy}" text-anchor="${anchor}" fill="currentColor">${value}</text>`;
+    const tick = value => Number(value.toPrecision(3)).toString().replace('-', '−');
+    const horizontal = Array.from({ length: 5 }, (_, i) => {
+      const value = ymin + (ymax - ymin) * i / 4;
+      return `<path d="M${left} ${y(value)}H${right}" stroke="currentColor" opacity=".16"/>`
+        + label(left - 8, y(value) + 5, tick(value), 'end');
+    }).join('');
+    const vertical = Array.from({ length: 5 }, (_, i) => {
+      const value = xmin + (xmax - xmin) * i / 4;
+      return label(x(value), bottom + 21, tick(value));
+    }).join('');
+    const lines = series.map(({ points, color, dash = '' }) =>
+      `<polyline points="${points.map(([a, b]) => `${x(a)},${y(b)}`).join(' ')}"
+        fill="none" stroke="${color}" stroke-width="2.6" stroke-dasharray="${dash}"/>`
+    ).join('');
+    const markers = dots.map(([a, b, color, detail]) =>
+      `<circle cx="${x(a)}" cy="${y(b)}" r="4.7" fill="${color}" stroke="var(--surface)">
+        <title>${detail}</title></circle>`
+    ).join('');
+    const segments = guides.map(([a, b, c]) =>
+      `<path d="M${x(a)} ${y(b)}V${y(c)}" stroke="currentColor" stroke-dasharray="3 4"/>`
+    ).join('');
+    svg.innerHTML = horizontal + vertical
+      + `<path d="M${left} ${top}V${bottom}H${right}" fill="none" stroke="currentColor"/>`
+      + lines + segments + markers + label((left + right) / 2, 250, xLabel)
+      + `<text transform="translate(18 112) rotate(-90)" text-anchor="middle" fill="currentColor">${yLabel}</text>`;
+  }
+
+  function likelihoodChart(svg, values, shown) {
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+    const pad = Math.max((high - low) * 0.07, 0.01);
+    chart(svg, [{ points: values.slice(0, shown + 1).map((value, i) => [i, value]), color: colour[0] }], {
+      xmin: 0, xmax: values.length - 1, ymin: low - pad, ymax: high + pad,
+      xLabel: 'Completed iteration', yLabel: 'Log-likelihood',
+      dots: [[shown, values[shown], colour[0], `Iteration ${shown}: ${number(values[shown])}`]]
+    });
+  }
+
+  function densityPlot(svg, frame, assignments) {
+    const domain = Array.from({ length: 181 }, (_, i) => -5 + i / 18);
+    const { mean, variance, weight } = frame.model;
+    const densities = domain.map(x => weight.map((value, k) =>
+      value * Math.exp(gaussian(x, mean[k], variance[k]))));
+    const mixture = densities.map(row => sum(row));
+    chart(svg, colour.map((color, k) => ({
+      color, dash: k === 2 ? '6 4' : '',
+      points: domain.map((x, i) => [x, k === 2 ? mixture[i] : densities[i][k]])
+    })), {
+      xmin: -5, xmax: 5, ymin: 0, ymax: 0.48, xLabel: 'Observation', yLabel: 'Density',
+      dots: samples.map((x, i) => [
+        x, 0.008 + 0.009 * (i % 2), colour[assignments[i][0] >= 0.5 ? 0 : 1],
+        `x = ${x}; component 1 responsibility ${percent(assignments[i][0])}`
+      ])
+    });
+  }
+
+  function renderElbo() {
+    const start = initialCoins[0];
+    const grid = Array.from({ length: 201 }, (_, i) => 0.36 + i * 0.0028);
+    const likelihood = a => coinExpectation([a, 0.5]).likelihood;
+    const bound = (a, fixed) => sum(heads.map((h, i) => sum(fixed[i].map((r, k) =>
+      r * (Math.log(combinations[i] / 2) + coin(h, k === 0 ? a : 0.5) - Math.log(r))))));
+    const q0 = coinExpectation(initialCoins).responsibilities;
+    const next = coinMaximization(q0)[0];
+    const q1 = coinExpectation([next, 0.5]).responsibilities;
+    const curves = [likelihood, a => bound(a, q0), a => bound(a, q1)];
+    const points = curves.map(curve => grid.map(a => [a, curve(a)]));
+    const ys = points.flatMap(line => line.map(point => point[1]));
+    chart(document.querySelector('[data-elbo]'), points.map((line, k) => ({
+      points: line, color: [colour[2], colour[0], colour[1]][k], dash: ['', '8 4', '2 4'][k]
+    })), {
+      xmin: grid[0], xmax: grid.at(-1), ymin: Math.min(...ys) - 0.5, ymax: Math.max(...ys) + 0.5,
+      xLabel: 'Coin A probability of heads', yLabel: 'Log objective',
+      dots: [[start, likelihood(start), colour[0], 'First point of contact'],
+        [next, likelihood(next), colour[1], 'Second point of contact']],
+      guides: [[0.8, bound(0.8, q0), likelihood(0.8)]]
+    });
+  }
+
+  function bindDemo(root) {
+    const gmm = root.dataset.demo === 'gmm';
+    const find = name => root.querySelector(`[data-${name}]`);
+    const slider = find('iteration');
+    const play = find('play');
+    const previous = find('previous');
+    const next = find('next');
+    const readout = find('readout');
+    const max = Number(slider.max);
+    const { frames, likelihoods } = gmm
+      ? trajectory(initialGmm, gmmExpectation, gmmMaximization, max)
+      : trajectory(initialCoins, coinExpectation, coinMaximization, max);
+    let at = 0;
+    let timer;
+
+    function render() {
+      const frame = frames[at];
+      const completed = Math.floor(at / 2);
+      const assignments = (frame.previous || frame.evaluation).responsibilities;
+      slider.value = String(completed);
+      slider.setAttribute('aria-valuetext', `${completed} of ${max} iterations completed`);
+      previous.disabled = at === 0;
+      next.disabled = at === frames.length - 1;
+      play.textContent = timer === undefined ? 'Play' : 'Pause';
+      play.setAttribute('aria-pressed', String(timer !== undefined));
+      readout.textContent = `${frame.phase} · ${completed}/${max} completed · log-likelihood ${number(frame.evaluation.likelihood)}`;
+      find('explanation').textContent = at === 0
+        ? 'The table previews the posterior under the starting parameters.'
+        : frame.previous
+          ? 'The parameters now reflect the preceding E-step. The table keeps those weights visible.'
+          : `Iteration ${frame.iteration}: posterior weights computed with the current parameters.`;
+      if (gmm) {
+        const { mean, variance, weight } = frame.model;
+        find('parameters').textContent = mean.map((value, k) =>
+          `Component ${k + 1}: μ = ${number(value)}, σ² = ${number(variance[k])}, π = ${percent(weight[k])}`
+        ).join(' · ');
+        densityPlot(find('density'), frame, assignments);
+      } else {
+        find('parameters').textContent = frame.model.map((bias, k) =>
+          `Coin ${k === 0 ? 'A' : 'B'}: ${percent(bias)} heads`).join(' · ');
+      }
+      find('assignments').innerHTML = assignments.map((row, i) => {
+        const observation = gmm ? [samples[i]] : [i + 1, heads[i], 10 - heads[i]];
+        const expected = gmm ? [] : row.flatMap(r =>
+          [(r * heads[i]).toFixed(3), (r * (10 - heads[i])).toFixed(3)]);
+        return '<tr>' + [...observation, percent(row[0]), percent(row[1]), ...expected]
+          .map(value => `<td>${value}</td>`).join('') + '</tr>';
+      }).join('');
+      likelihoodChart(find('likelihood'), likelihoods, completed);
+    }
+
+    function pause() {
+      clearInterval(timer);
+      timer = undefined;
+    }
+
+    function seek(index) {
+      pause();
+      at = index;
+      render();
+    }
+
+    previous.addEventListener('click', () => seek(at - 1));
+    next.addEventListener('click', () => seek(at + 1));
+    find('reset').addEventListener('click', () => seek(0));
+    slider.addEventListener('input', () => seek(2 * Number(slider.value)));
+    play.addEventListener('click', () => {
+      if (timer !== undefined) {
+        pause();
+      } else {
+        if (at === frames.length - 1) at = 0;
+        timer = setInterval(() => {
+          at += 1;
+          if (at === frames.length - 1) pause();
+          render();
+        }, 850);
+      }
+      render();
+    });
+    render();
+  }
+
+  document.querySelectorAll('.em-demo').forEach(bindDemo);
+  renderElbo();
+})();
+</script>
+</body>
+</html>

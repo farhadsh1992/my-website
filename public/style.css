@@ -264,7 +264,44 @@ body {
   background: #141a24;
 }
 
-.cover-video.cover-img--light { background: #ffffff; }
+.cover-video.is-light { background: #ffffff; }
+
+/* Banner picker (Flags / Physics / DL): hangs just under the cover, on the right edge
+   of the content column. The cover keeps overflow visible for it; the video itself fills
+   the box exactly, so nothing else spills out. */
+.cover-photo--lg { overflow: visible; }
+.cover-picker {
+  position: absolute;
+  top: calc(100% + .75rem);
+  right: max(1.5rem, calc((100% - 900px) / 2 + 1.5rem));
+  z-index: 3;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--bg);
+}
+.cover-picker button {
+  padding: .3rem .8rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+  opacity: .75;
+}
+.cover-picker button:hover { opacity: 1; }
+.cover-picker button[aria-pressed="true"] { background: var(--accent); color: #fff; opacity: 1; }
+.cover-picker button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 600px) {
+  /* Phones: the avatar fills the space under the cover, so the picker sits in the
+     cover's top-right corner instead. */
+  .cover-picker { top: .3rem; right: .4rem; padding: 2px; background: rgb(0 0 0 / .55); border-color: rgb(255 255 255 / .3); color: #fff; }
+  .cover-picker button { padding: .2rem .5rem; font-size: .75rem; }
+}
 
 /* Shown only when the browser blocks the banner from playing by itself. */
 .cover-play {

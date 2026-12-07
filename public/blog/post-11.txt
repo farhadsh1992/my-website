@@ -1,0 +1,7 @@
+Loss Functions
+Coming soon
+Link: blog/loss-functions/
+
+Nine loss functions that tell a model what “wrong” means: mean squared error, mean absolute error and Huber loss for regression; binary and categorical cross-entropy, hinge and focal loss for classification; Dice loss for segmentation; and contrastive and triplet losses for learning embeddings.
+
+Each lesson covers the formula, its gradient, how it reacts to outliers, interactive demos, Python code, and why the loss fits its task. Lessons are added one by one.

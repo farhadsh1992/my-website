@@ -1,0 +1,1770 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Modelos de mistura gaussiana (GMM) | Aprendizagem não supervisionada" data-fa="مدل‌های آمیختهٔ گاوسی (GMM) | یادگیری بدون نظارت">Gaussian Mixture Models (GMM) | Unsupervised Learning</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+<style>
+.gmm-lesson {
+  --gmm-a: #2563b8;
+  --gmm-b: #a3411c;
+  --gmm-c: #7a469a;
+  overflow-wrap: anywhere;
+}
+@media (prefers-color-scheme: dark) {
+  .gmm-lesson { --gmm-a: #8bc0ff; --gmm-b: #ffae83; --gmm-c: #ddb1fa; }
+}
+.gmm-lesson figure { margin: 1rem 0; min-width: 0; }
+.gmm-lesson svg { display: block; width: 100%; height: auto; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: .45rem; }
+.gmm-lesson svg text { fill: currentColor; font: 14px system-ui, sans-serif; }
+.gmm-lesson svg .gmm-axis { stroke: var(--line); }
+.gmm-lesson figcaption { margin-top: .5rem; font-size: .9rem; }
+.gmm-lesson .gmm-flow svg { max-width: 28rem; margin-inline: auto; }
+.gmm-lesson :is(pre, math, svg, .gmm-readout) { direction: ltr; }
+.gmm-lesson pre { text-align: left; }
+.gmm-lesson .gmm-table { overflow-x: auto; margin-block: 1rem; }
+.gmm-lesson table { width: 100%; border-collapse: collapse; }
+.gmm-lesson :is(th, td) { text-align: start; padding: .4rem .55rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.gmm-lesson th { background: var(--bg); }
+.gmm-panel { padding: clamp(.55rem, 3vw, 1rem); border: 1px solid var(--line); border-radius: .55rem; }
+.gmm-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .65rem 1rem; }
+.gmm-controls label, .gmm-controls input { display: block; width: 100%; }
+.gmm-controls input { accent-color: var(--accent); margin: .25rem 0; }
+.gmm-control-row { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: .6rem; }
+.gmm-lesson :is(button, select) { color: var(--ink); background: var(--bg); border: 1px solid var(--line); padding: .35rem .65rem; border-radius: .35rem; font: inherit; }
+.gmm-lesson button:enabled { color: var(--accent); cursor: pointer; }
+.gmm-lesson button:disabled { opacity: .55; }
+.gmm-lesson :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.gmm-readout, .gmm-lesson output { font-variant-numeric: tabular-nums; }
+.gmm-lesson output { font-weight: 600; }
+.gmm-lesson .gmm-bar { display: flex; overflow: hidden; min-height: .65rem; background: var(--line); border-radius: .3rem; }
+.gmm-bar span:first-child { background: var(--gmm-a); }
+.gmm-bar span:last-child { background: var(--gmm-b); }
+.gmm-a { color: var(--gmm-a); }
+.gmm-b { color: var(--gmm-b); }
+.gmm-c { color: var(--gmm-c); }
+</style>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#clustering" data-pt="Agrupamento" data-fa="خوشه‌بندی">Clustering</a></p><h1 data-pt="Modelos de mistura gaussiana (GMM)" data-fa="مدل‌های آمیختهٔ گاوسی (GMM)">Gaussian Mixture Models (GMM)</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+<li><a href="#introduction">Introduction</a></li>
+<li><a href="#gaussian-distribution">What is a Gaussian distribution?</a></li>
+<li><a href="#gaussian-mixture">From Gaussian distribution to Gaussian mixture</a></li>
+<li><a href="#mathematical-formulation">Mathematical formulation of GMM</a></li>
+<li><a href="#covariance-types">Covariance types in GMM</a></li>
+<li><a href="#how-it-works">How does GMM work?</a></li>
+<li><a href="#em-simulation">Interactive simulation of the EM algorithm</a></li>
+<li><a href="#numerical-example">Numerical example of EM</a></li>
+<li><a href="#model-selection">How to select the number of Gaussian components?</a></li>
+<li><a href="#clustering-comparison">GMM versus other clustering algorithms</a></li>
+<li><a href="#python-implementation">Python implementation using Scikit-learn</a></li>
+<li><a href="#em-from-scratch">Python implementation of EM from scratch</a></li>
+<li><a href="#python-model-selection">Automatic model selection in Python</a></li>
+<li><a href="#anomaly-detection">Anomaly detection</a></li>
+<li><a href="#applications">Real-world applications</a></li>
+<li><a href="#digital-watermarking">Digital watermarking</a></li>
+<li><a href="#advantages">Advantages</a></li>
+<li><a href="#limitations">Limitations and practical considerations</a></li>
+<li><a href="#bayesian-gmm">Bayesian Gaussian mixture models</a></li>
+<li><a href="#mixture-density-networks">Mixture Density Networks (MDNs)</a></li>
+<li><a href="#interview-questions">Interview questions and answers</a></li>
+<li><a href="#references">References and further reading</a></li>
+<li><a href="#youtube">YouTube videos</a></li>
+<li><a href="#summary">Summary</a></li>
+</ol></nav>
+<article class="gmm-lesson" lang="en">
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Atribuições suaves, tipos de covariância, BIC" data-fa="انتساب نرم، انواع کوواریانس، معیار BIC">Soft assignments, covariance types, BIC</span></p>
+<section id="introduction" class="level2">
+<h2>1. Introduction</h2>
+<p>A <strong>Gaussian Mixture Model (GMM)</strong> is a probabilistic
+machine learning model that assumes a dataset is generated from a
+mixture of several Gaussian (normal) distributions, each with its own
+mean, covariance and mixing probability.</p>
+<p>GMM is commonly used in <strong>unsupervised learning</strong>,
+particularly for clustering, probability density estimation and anomaly
+detection.</p>
+<p>Unlike K-Means, which assigns each data point to exactly one cluster,
+GMM estimates the probability that a data point belongs to each
+cluster.</p>
+<p>This is known as <strong>soft clustering</strong>.</p>
+<p>For example, GMM might assign the following probabilities to a data
+point:</p>
+<div class="gmm-table" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Cluster</th>
+<th>Membership probability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cluster A</td>
+<td>65%</td>
+</tr>
+<tr>
+<td>Cluster B</td>
+<td>30%</td>
+</tr>
+<tr>
+<td>Cluster C</td>
+<td>5%</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>100%</td>
+</tr>
+</tbody>
+</table></div>
+<p>K-Means would simply assign this point to Cluster A. GMM additionally
+represents the uncertainty associated with that assignment.</p>
+</section>
+<section id="gaussian-distribution" class="level2">
+<span id="intuition"></span><h2>2. What is a Gaussian distribution?</h2>
+<p>Before understanding GMM, we need to understand the Gaussian
+distribution, also called the normal distribution.</p>
+<p>A one-dimensional Gaussian probability density function is defined
+as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><mn>2</mn><mi>π</mi><msup><mi>σ</mi><mn>2</mn></msup></mrow></msqrt></mfrac><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+p(x)=\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)
+}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>:
+observed data point.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>:
+mean, controlling the centre of the distribution.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>:
+standard deviation, controlling its spread.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math>:
+variance.</li>
+</ul>
+<section id="gaussian-distribution-interactive-gaussian-distribution" class="level3">
+<h3>Interactive Gaussian distribution</h3>
+<p>Change the mean and standard deviation to observe how the
+distribution changes.</p>
+<div class="gmm-panel">
+<div class="gmm-controls">
+<div>
+<label for="gmm-mean">Mean (μ)
+<output for="gmm-mean" id="gmm-mean-value">
+0
+</output>
+</label>
+<input id="gmm-mean" type="range" min="-3" max="3" step="0.1" value="0">
+</div>
+<div>
+<label for="gmm-sigma">Standard deviation (σ)
+<output for="gmm-sigma" id="gmm-sigma-value">
+1
+</output>
+</label>
+<input id="gmm-sigma" type="range" min="0.4" max="2.5" step="0.1" value="1">
+</div>
+</div>
+<button type="button" id="gmm-gauss-reset">
+Reset Gaussian
+</button>
+<figure>
+<svg id="gmm-gauss" viewBox="0 0 480 235" role="img" aria-label="Gaussian density by observation">
+</svg>
+<figcaption>
+The axes stay fixed as the mean and standard deviation change.
+</figcaption>
+</figure>
+</div>
+<p>Increasing the mean shifts the distribution to the right. Increasing
+the standard deviation makes the distribution wider and flatter.</p>
+</section>
+</section>
+<section id="gaussian-mixture" class="level2">
+<h2>3. From Gaussian distribution to Gaussian mixture</h2>
+<p>Suppose we have a dataset containing observations from three
+different populations.</p>
+<p>Instead of representing the entire dataset using one Gaussian
+distribution, we can represent it using three Gaussian components.</p>
+<div class="gmm-panel">
+<div class="gmm-controls">
+<div>
+<label for="gmm-weight">Weight of Gaussian 1
+<output for="gmm-weight" id="gmm-weight-value">
+0.33
+</output>
+</label>
+<input id="gmm-weight" type="range" min="0.05" max="0.7" step="0.01" value="0.33">
+</div>
+</div>
+<p>
+<output id="gmm-weights" for="gmm-weight">
+</output>
+</p>
+<figure>
+<svg id="gmm-mixture" viewBox="0 0 480 235" role="img" aria-label="Three component densities and their sum">
+</svg>
+<figcaption>
+Components 1, 2 and 3 are blue, orange and purple. The combined density
+is dashed. Components 2 and 3 split the remaining weight equally.
+</figcaption>
+</figure>
+</div>
+<p>The dashed curve represents the combined probability density of all
+three Gaussian components.</p>
+<p>This flexibility allows GMM to represent complex, multimodal
+distributions that cannot be represented accurately by a single
+Gaussian.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>4. Mathematical formulation of GMM</h2>
+<p>A Gaussian mixture model with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+components is defined as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>∣</mo><mi mathvariant="normal">Θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>π</mi><mi>k</mi></msub><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>∣</mo><msub><mi mathvariant="bold-italic">𝝁</mi><mi>k</mi></msub><mo>,</mo><msub><mi mathvariant="bold">𝚺</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+p(\mathbf{x}\mid\Theta)=
+\sum_{k=1}^{K}
+\pi_k\mathcal N(\mathbf{x}\mid
+\boldsymbol{\mu}_k,\boldsymbol{\Sigma}_k)
+}
+</annotation></semantics></math></p>
+<p>Each Gaussian component has three parameters:</p>
+<div class="gmm-table" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></td>
+<td>Number of Gaussian components</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\pi_k</annotation></semantics></math></td>
+<td>Mixing weight of component
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝝁</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\boldsymbol{\mu}_k</annotation></semantics></math></td>
+<td>Mean vector</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold">𝚺</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\boldsymbol{\Sigma}_k</annotation></semantics></math></td>
+<td>Covariance matrix</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Θ</mi><annotation encoding="application/x-tex">\Theta</annotation></semantics></math></td>
+<td>Collection of all model parameters</td>
+</tr>
+</tbody>
+</table></div>
+<p>The mixing weights must satisfy:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mi>k</mi></msub><mo>≥</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>π</mi><mi>k</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+\pi_k\geq 0,\qquad
+\sum_{k=1}^{K}\pi_k=1
+</annotation></semantics></math></p>
+<section id="mathematical-formulation-multivariate-gaussian-distribution" class="level3">
+<h3>Multivariate Gaussian distribution</h3>
+<p>For a dataset with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+features:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>∣</mo><mi mathvariant="bold-italic">𝝁</mi><mo>,</mo><mi mathvariant="bold">𝚺</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>−</mo><mi mathvariant="bold-italic">𝝁</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup><msup><mi mathvariant="bold">𝚺</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>−</mo><mi mathvariant="bold-italic">𝝁</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>π</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>D</mi><mi>/</mi><mn>2</mn></mrow></msup><mo stretchy="false" form="prefix">|</mo><mi mathvariant="bold">𝚺</mi><msup><mo stretchy="false" form="prefix">|</mo><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\mathcal N(\mathbf{x}\mid\boldsymbol{\mu},\boldsymbol{\Sigma})
+=
+\frac{
+\exp\left(
+-\frac12(\mathbf{x}-\boldsymbol{\mu})^T
+\boldsymbol{\Sigma}^{-1}
+(\mathbf{x}-\boldsymbol{\mu})
+\right)
+}{
+(2\pi)^{D/2}|\boldsymbol{\Sigma}|^{1/2}
+}
+</annotation></semantics></math></p>
+<p>The covariance matrix determines the size, orientation and shape of
+each Gaussian component.</p>
+<p>This is one of the most important advantages of GMM over standard
+K-Means.</p>
+</section>
+</section>
+<section id="covariance-types" class="level2">
+<span id="variants-and-extensions"></span><h2>5. Covariance types in GMM</h2>
+<p>GMM supports different covariance structures, allowing it to model
+clusters with different geometric characteristics.</p>
+<div class="gmm-panel">
+<label for="gmm-covariance">Covariance structure</label>
+<select id="gmm-covariance"><option value="spherical">Spherical</option><option value="diag">Diagonal</option><option value="tied">Tied</option><option value="full">Full</option></select>
+<figure>
+<svg id="gmm-cov-plot" viewBox="0 0 480 235" role="img" aria-label="Two Gaussian contours">
+</svg>
+<figcaption>
+Each ellipse is a contour at Mahalanobis distance 1 around its component
+mean.
+</figcaption>
+</figure>
+<p>
+<output id="gmm-cov-summary" for="gmm-covariance">
+</output>
+</p>
+</div>
+<div class="gmm-table" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Covariance type</th>
+<th>Mathematical structure</th>
+<th>Flexibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spherical</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><mi>I</mi></mrow><annotation encoding="application/x-tex">\sigma_k^2 I</annotation></semantics></math></td>
+<td>Low</td>
+</tr>
+<tr>
+<td>Diagonal</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">diag</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msubsup><mi>σ</mi><mrow><mi>k</mi><mn>1</mn></mrow><mn>2</mn></msubsup><mo>,</mo><mi>…</mi><mo>,</mo><msubsup><mi>σ</mi><mrow><mi>k</mi><mi>D</mi></mrow><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{diag}(\sigma_{k1}^2,\ldots,\sigma_{kD}^2)</annotation></semantics></math></td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Tied</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Σ</mi><mi>k</mi></msub><mo>=</mo><mi mathvariant="normal">Σ</mi></mrow><annotation encoding="application/x-tex">\Sigma_k=\Sigma</annotation></semantics></math></td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Full</td>
+<td>Independent covariance matrices</td>
+<td>High</td>
+</tr>
+</tbody>
+</table></div>
+<p>Full covariance is particularly useful when features are correlated.
+However, it requires estimating more parameters and therefore generally
+needs more training data.</p>
+</section>
+<section id="how-it-works" class="level2">
+<h2>6. How does GMM work?</h2>
+<p>GMM is commonly trained using the <strong>Expectation-Maximization
+(EM) algorithm</strong>, an iterative optimization algorithm for
+maximum-likelihood estimation in models containing latent variables.</p>
+<p>In GMM, the latent variable is the unknown Gaussian component that
+generated each observation.</p>
+<figure class="gmm-flow">
+<svg viewBox="0 0 340 395" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect x="85" y="5" width="170" height="42" rx="8" fill="#64748b" fill-opacity=".12" stroke="#64748b" /><text x="170" y="30" text-anchor="middle" font-size="12" fill="currentColor">Input
+dataset</text><path d="M170 47 V65" stroke="currentColor" /><path d="M165 60 L170 67 L175 60" fill="currentColor" /><rect x="65" y="68" width="210" height="46" rx="8" fill="#64748b" fill-opacity=".12" stroke="#64748b" /><text x="170" y="86" text-anchor="middle" font-size="12" fill="currentColor">Initialize
+K
+components</text><text x="170" y="103" text-anchor="middle" font-size="11" fill="currentColor">Means,
+covariances,
+weights</text><path d="M170 114 V133" stroke="currentColor" /><path d="M165 128 L170 135 L175 128" fill="currentColor" /><rect x="65" y="136" width="210" height="48" rx="8" fill="#3b82f6" fill-opacity=".12" stroke="#3b82f6" /><text x="170" y="155" text-anchor="middle" font-size="13" font-weight="bold" fill="#3b82f6">E-step</text><text x="170" y="172" text-anchor="middle" font-size="11" fill="currentColor">Calculate
+responsibilities</text><path d="M170 184 V204" stroke="currentColor" /><path d="M165 199 L170 206 L175 199" fill="currentColor" /><rect x="65" y="207" width="210" height="48" rx="8" fill="#16a34a" fill-opacity=".12" stroke="#16a34a" /><text x="170" y="226" text-anchor="middle" font-size="13" font-weight="bold" fill="#16a34a">M-step</text><text x="170" y="243" text-anchor="middle" font-size="11" fill="currentColor">Update
+model
+parameters</text><path d="M170 255 V270" stroke="currentColor" /><path d="M170 270 L260 303 L170 336 L80 303 Z" fill="#d97706" fill-opacity=".1" stroke="#d97706" /><text x="170" y="307" text-anchor="middle" font-size="12" fill="currentColor">Converged?</text><path d="M260 303 H312 V160 H276" stroke="currentColor" fill="none" /><path d="M283 155 L275 160 L283 165" fill="currentColor" /><text x="285" y="294" font-size="11" fill="currentColor">No</text><path d="M170 336 V350" stroke="currentColor" /><path d="M165 345 L170 352 L175 345" fill="currentColor" /><text x="180" y="346" font-size="10" fill="currentColor">Yes</text><rect x="65" y="353" width="210" height="35" rx="8" fill="#16a34a" fill-opacity=".1" stroke="#16a34a" /><text x="170" y="375" text-anchor="middle" font-size="12" fill="currentColor">Final
+Gaussian mixture model</text>
+</svg>
+<figcaption>
+EM alternates responsibility and parameter updates until convergence.
+</figcaption>
+</figure>
+<section id="how-it-works-step-1-initialize-the-parameters" class="level3">
+<h3>Step 1: Initialize the parameters</h3>
+<p>Choose the number of components
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>,
+then initialize:</p>
+<ul>
+<li>Means
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>μ</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>μ</mi><mi>K</mi></msub></mrow><annotation encoding="application/x-tex">\mu_1,\mu_2,\ldots,\mu_K</annotation></semantics></math>.</li>
+<li>Covariance matrices
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Σ</mi><mn>1</mn></msub><mo>,</mo><msub><mi mathvariant="normal">Σ</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi mathvariant="normal">Σ</mi><mi>K</mi></msub></mrow><annotation encoding="application/x-tex">\Sigma_1,\Sigma_2,\ldots,\Sigma_K</annotation></semantics></math>.</li>
+<li>Mixing weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mn>1</mn></msub><mo>,</mo><msub><mi>π</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>π</mi><mi>K</mi></msub></mrow><annotation encoding="application/x-tex">\pi_1,\pi_2,\ldots,\pi_K</annotation></semantics></math>.</li>
+</ul>
+<p>K-Means or K-Means++ can be used to initialize the components.</p>
+</section>
+<section id="how-it-works-step-2-expectation-step-e-step" class="level3">
+<h3>Step 2: Expectation step (E-step)</h3>
+<p>Calculate the posterior probability that observation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>
+was generated by component
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>.</p>
+<p>This probability is called the <strong>responsibility</strong>.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>γ</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>π</mi><mi>k</mi></msub><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>μ</mi><mi>k</mi></msub><mo>,</mo><msub><mi mathvariant="normal">Σ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>π</mi><mi>j</mi></msub><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>μ</mi><mi>j</mi></msub><mo>,</mo><msub><mi mathvariant="normal">Σ</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\gamma_{ik}=
+\frac{
+\pi_k\mathcal N(x_i\mid\mu_k,\Sigma_k)
+}{
+\sum_{j=1}^{K}
+\pi_j\mathcal N(x_i\mid\mu_j,\Sigma_j)
+}
+}
+</annotation></semantics></math></p>
+<p>This equation is an application of Bayes’ theorem:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>=</mo><mi>k</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>z</mi><mo>=</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>=</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+P(z=k\mid x)=
+\frac{P(x\mid z=k)P(z=k)}{P(x)}
+</annotation></semantics></math></p>
+</section>
+<section id="how-it-works-interactive-e-step-visualization" class="level3">
+<h3>Interactive E-step visualization</h3>
+<p>Move the observation along the horizontal axis to see how its cluster
+membership probabilities change.</p>
+<div class="gmm-panel">
+<div class="gmm-controls">
+<div>
+<label for="gmm-observation">Observation x
+<output for="gmm-observation" id="gmm-observation-value">
+5
+</output>
+</label>
+<input id="gmm-observation" type="range" min="0" max="10" step="0.1" value="5">
+</div>
+</div>
+<figure>
+<svg id="gmm-resp-plot" viewBox="0 0 480 235" role="img" aria-label="Weighted densities with selected observation">
+</svg>
+<figcaption>
+A is blue and B is orange. Both components have weight 0.5 and standard
+deviation 1.4, with means 3 and 7.
+</figcaption>
+</figure>
+<div id="gmm-resp-bar" class="gmm-bar" aria-hidden="true">
+<span></span><span></span>
+</div>
+<p>
+<output id="gmm-resp" for="gmm-observation">
+</output>
+</p>
+</div>
+</section>
+<section id="how-it-works-step-3-maximization-step-m-step" class="level3">
+<h3>Step 3: Maximization step (M-step)</h3>
+<p>Using the responsibilities calculated in the E-step, update the model
+parameters.</p>
+<p>First, calculate the effective number of observations assigned to
+each component:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>k</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>γ</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub></mrow><annotation encoding="application/x-tex">
+N_k=\sum_{i=1}^{N}\gamma_{ik}
+</annotation></semantics></math></p>
+<p><strong>Update the mean:</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msubsup><mi>μ</mi><mi>k</mi><mrow><mi>n</mi><mi>e</mi><mi>w</mi></mrow></msubsup><mo>=</mo><mfrac><mn>1</mn><msub><mi>N</mi><mi>k</mi></msub></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>γ</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><msub><mi>x</mi><mi>i</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mu_k^{new}=
+\frac{1}{N_k}
+\sum_{i=1}^{N}\gamma_{ik}x_i
+}
+</annotation></semantics></math></p>
+<p><strong>Update the covariance:</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msubsup><mi mathvariant="normal">Σ</mi><mi>k</mi><mrow><mi>n</mi><mi>e</mi><mi>w</mi></mrow></msubsup><mo>=</mo><mfrac><mn>1</mn><msub><mi>N</mi><mi>k</mi></msub></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>γ</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msubsup><mi>μ</mi><mi>k</mi><mrow><mi>n</mi><mi>e</mi><mi>w</mi></mrow></msubsup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msubsup><mi>μ</mi><mi>k</mi><mrow><mi>n</mi><mi>e</mi><mi>w</mi></mrow></msubsup><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\Sigma_k^{new}=
+\frac{1}{N_k}
+\sum_{i=1}^{N}
+\gamma_{ik}
+(x_i-\mu_k^{new})
+(x_i-\mu_k^{new})^T
+}
+</annotation></semantics></math></p>
+<p><strong>Update the mixing weight:</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msubsup><mi>π</mi><mi>k</mi><mrow><mi>n</mi><mi>e</mi><mi>w</mi></mrow></msubsup><mo>=</mo><mfrac><msub><mi>N</mi><mi>k</mi></msub><mi>N</mi></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\pi_k^{new}=\frac{N_k}{N}
+}
+</annotation></semantics></math></p>
+<p>Unlike K-Means, which calculates an ordinary mean for each cluster,
+GMM calculates a probability-weighted mean.</p>
+</section>
+<section id="how-it-works-step-4-calculate-the-log-likelihood" class="level3">
+<h3>Step 4: Calculate the log-likelihood</h3>
+<p>The likelihood measures how well the model explains the observed
+data.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>π</mi><mi>k</mi></msub><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>μ</mi><mi>k</mi></msub><mo>,</mo><msub><mi mathvariant="normal">Σ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+L(\Theta)=
+\prod_{i=1}^{N}
+\sum_{k=1}^{K}
+\pi_k\mathcal N(x_i\mid\mu_k,\Sigma_k)
+</annotation></semantics></math></p>
+<p>For numerical stability, we normally use the log-likelihood:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>ℓ</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>π</mi><mi>k</mi></msub><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>μ</mi><mi>k</mi></msub><mo>,</mo><msub><mi mathvariant="normal">Σ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\ell(\Theta)=
+\sum_{i=1}^{N}
+\log\left[
+\sum_{k=1}^{K}
+\pi_k\mathcal N(x_i\mid\mu_k,\Sigma_k)
+\right]
+}
+</annotation></semantics></math></p>
+<figure>
+<svg id="gmm-example-ll" viewBox="0 0 480 235" role="img" aria-label="Illustrative log-likelihood over 10 iterations">
+</svg>
+<figcaption>
+EM iteration (horizontal) and total log-likelihood (vertical). The
+illustrative curve levels off near −411.
+</figcaption>
+</figure>
+<p>Illustrative EM convergence curve, not measured experimental
+results.</p>
+</section>
+<section id="how-it-works-step-5-repeat-until-convergence" class="level3">
+<h3>Step 5: Repeat until convergence</h3>
+<p>Repeat the E-step and M-step until the improvement becomes
+sufficiently small:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msup><mi>ℓ</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>−</mo><msup><mi>ℓ</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="prefix">|</mo><mo>&lt;</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">
+|\ell^{(t+1)}-\ell^{(t)}|&lt;\epsilon
+</annotation></semantics></math></p>
+<p>Under standard conditions, exact EM iterations do not decrease the
+likelihood. However, EM does not guarantee finding the global
+optimum.</p>
+</section>
+</section>
+<section id="em-simulation" class="level2">
+<span id="interactive-demo"></span><h2>7. Interactive simulation of the EM algorithm</h2>
+<p>The following simulation performs actual one-dimensional EM parameter
+updates on a fixed dataset containing two overlapping populations.</p>
+<p>Use Step to run one E-step and M-step, or Play to observe how the
+Gaussian distributions gradually adapt to the data.</p>
+<div class="gmm-panel">
+<div class="gmm-control-row">
+<button type="button" id="gmm-em-play">
+Play
+</button>
+<button type="button" id="gmm-em-pause" disabled>
+Pause
+</button>
+<button type="button" id="gmm-em-step">
+Step
+</button>
+<button type="button" id="gmm-em-reset">
+Reset
+</button>
+</div>
+<p id="gmm-em-status" role="status">
+</p>
+<figure>
+<svg id="gmm-em-plot" viewBox="0 0 480 235" role="img" aria-label="EM fitted density and 100 observations">
+</svg>
+<figcaption>
+Dots show observations. Their colours blend between the two posterior
+memberships. The dashed curve is the mixture.
+</figcaption>
+</figure>
+<div class="gmm-table" tabindex="0" role="region"
+aria-label="Fitted EM parameters">
+<div class="gmm-table" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th scope="col">
+Component
+</th>
+<th scope="col">
+Mean
+</th>
+<th scope="col">
+Std. dev.
+</th>
+<th scope="col">
+Weight
+</th>
+</tr>
+</thead>
+<tbody id="gmm-em-parameters">
+</tbody>
+</table></div>
+</div>
+<figure>
+<svg id="gmm-em-ll" viewBox="0 0 480 235" role="img" aria-label="Live EM log-likelihood history">
+</svg>
+<figcaption>
+Each dot records the total log-likelihood after the corresponding
+iteration, starting at initialization.
+</figcaption>
+</figure>
+</div>
+<p>Notice how the means, standard deviations and mixing weights change
+simultaneously. The data points also change colour according to their
+membership probabilities.</p>
+</section>
+<section id="numerical-example" class="level2">
+<span id="applied-example"></span><h2>8. Numerical example of EM</h2>
+<p>Consider the following small dataset:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>7</mn><mo>,</mo><mn>8</mn><mo>,</mo><mn>9</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+X=\{1,2,3,7,8,9\}
+</annotation></semantics></math></p>
+<p>Initialize two Gaussian components:</p>
+<div class="gmm-table" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Gaussian 1</th>
+<th>Gaussian 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean</td>
+<td>3</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Standard deviation</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Mixing weight</td>
+<td>0.5</td>
+<td>0.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>After the first E-step, we obtain approximately:</p>
+<div class="gmm-table" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Responsibility 1</th>
+<th>Responsibility 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.9820</td>
+<td>0.0180</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.9526</td>
+<td>0.0474</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.8808</td>
+<td>0.1192</td>
+</tr>
+<tr>
+<td>7</td>
+<td>0.1192</td>
+<td>0.8808</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0.0474</td>
+<td>0.9526</td>
+</tr>
+<tr>
+<td>9</td>
+<td>0.0180</td>
+<td>0.9820</td>
+</tr>
+</tbody>
+</table></div>
+<p>The updated mean of the first Gaussian is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>μ</mi><mn>1</mn><mrow><mi>n</mi><mi>e</mi><mi>w</mi></mrow></msubsup><mo>=</mo><mfrac><mrow><mn>0.982</mn><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>0.9526</mn><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>0.8808</mn><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>0.1192</mn><mo stretchy="false" form="prefix">(</mo><mn>7</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>0.0474</mn><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>0.018</mn><mo stretchy="false" form="prefix">(</mo><mn>9</mn><mo stretchy="false" form="postfix">)</mo></mrow><mn>3</mn></mfrac></mrow><annotation encoding="application/x-tex">
+\mu_1^{new}=
+\frac{
+0.982(1)+0.9526(2)+
+0.8808(3)+0.1192(7)+
+0.0474(8)+0.018(9)
+}{3}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msubsup><mi>μ</mi><mn>1</mn><mrow><mi>n</mi><mi>e</mi><mi>w</mi></mrow></msubsup><mo>≈</mo><mn>2.3017522023</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mu_1^{new}\approx2.3017522023}
+</annotation></semantics></math></p>
+<p>Similarly:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msubsup><mi>μ</mi><mn>2</mn><mrow><mi>n</mi><mi>e</mi><mi>w</mi></mrow></msubsup><mo>≈</mo><mn>7.6982477977</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mu_2^{new}\approx7.6982477977}
+</annotation></semantics></math></p>
+<p>With equal weights and variance 4, the log density ratio for
+component 1 versus component 2 is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>−</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">5-x</annotation></semantics></math>.
+Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mrow><mi>i</mi><mn>1</mn></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mn>5</mn></mrow></msup><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\gamma_{i1}=(1+e^{x_i-5})^{-1}</annotation></semantics></math>,
+and symmetry gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mn>1</mn></msub><mo>=</mo><msub><mi>N</mi><mn>2</mn></msub><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">N_1=N_2=3</annotation></semantics></math>.
+The results above use the unrounded responsibilities. The two updated
+variances are both approximately 2.3861, and the weights stay at
+0.5.</p>
+</section>
+<section id="model-selection" class="level2">
+<span id="evaluating-the-result"></span><h2>9. How to select the number of Gaussian components?</h2>
+<p>Unlike DBSCAN and HDBSCAN, standard GMM requires the number of
+components to be specified.</p>
+<p>Two commonly used statistical criteria are AIC and BIC.</p>
+<section id="model-selection-akaike-information-criterion-aic" class="level3">
+<h3>Akaike Information Criterion (AIC)</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">C</mi></mrow><mo>=</mo><mn>2</mn><mi>p</mi><mo>−</mo><mn>2</mn><mi>ℓ</mi><mo stretchy="false" form="prefix">(</mo><mover><mi mathvariant="normal">Θ</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mathrm{AIC}=2p-2\ell(\hat{\Theta})}
+</annotation></semantics></math></p>
+</section>
+<section id="model-selection-bayesian-information-criterion-bic" class="level3">
+<h3>Bayesian Information Criterion (BIC)</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">C</mi></mrow><mo>=</mo><mi>p</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>N</mi><mo>−</mo><mn>2</mn><mi>ℓ</mi><mo stretchy="false" form="prefix">(</mo><mover><mi mathvariant="normal">Θ</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mathrm{BIC}=p\log N-2\ell(\hat{\Theta})}
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+is the number of free parameters,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+is the number of observations and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo stretchy="false" form="prefix">(</mo><mover><mi mathvariant="normal">Θ</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ell(\hat{\Theta})</annotation></semantics></math>
+is the maximized log-likelihood.</p>
+<p>For a full-covariance GMM with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+features and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+components:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>K</mi><mi>D</mi><mo>+</mo><mi>K</mi><mfrac><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">
+p=(K-1)+KD+K\frac{D(D+1)}{2}
+</annotation></semantics></math></p>
+<p>Lower AIC and BIC values are preferred.</p>
+<figure>
+<svg id="gmm-criteria" viewBox="0 0 480 235" role="img" aria-label="Illustrative AIC and BIC versus component count">
+</svg>
+<figcaption>
+AIC is blue and solid. BIC is orange and dashed. Both curves reach their
+illustrative minimum at K = 3.
+</figcaption>
+</figure>
+<p>Illustrative model selection example. Both criteria favour K = 3.</p>
+<p>BIC penalizes each added parameter more than AIC when the sample size
+exceeds seven. Both can be used to compare component counts and
+covariance structures.</p>
+</section>
+</section>
+<section id="clustering-comparison" class="level2">
+<h2>10. GMM versus other clustering algorithms</h2>
+<div class="gmm-table" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Feature</th>
+<th>K-Means</th>
+<th>GMM</th>
+<th>DBSCAN</th>
+<th>HDBSCAN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Approach</td>
+<td>Distance</td>
+<td>Probability</td>
+<td>Density</td>
+<td>Hierarchical density</td>
+</tr>
+<tr>
+<td>Clustering</td>
+<td>Hard</td>
+<td>Soft</td>
+<td>Hard</td>
+<td>Labels and membership strengths</td>
+</tr>
+<tr>
+<td>Specify K</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Elliptical clusters</td>
+<td>Limited</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Arbitrary shapes</td>
+<td>Limited</td>
+<td>Limited</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Noise detection</td>
+<td>No</td>
+<td>Not explicit</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Variable density</td>
+<td>Limited</td>
+<td>Supported through covariance and weights</td>
+<td>Limited</td>
+<td>Better supported</td>
+</tr>
+<tr>
+<td>Density estimation</td>
+<td>No</td>
+<td>Yes</td>
+<td>No explicit PDF</td>
+<td>No explicit PDF</td>
+</tr>
+<tr>
+<td>Main algorithm</td>
+<td>Lloyd’s</td>
+<td>EM</td>
+<td>Density expansion</td>
+<td>Hierarchical density</td>
+</tr>
+</tbody>
+</table></div>
+<section id="clustering-comparison-relationship-between-k-means-and-gmm" class="level3">
+<h3>Relationship between K-Means and GMM</h3>
+<p>K-Means can be derived as a limiting case of GMM when:</p>
+<ul>
+<li>All components have equal mixing weights.</li>
+<li>All components have the same spherical covariance.</li>
+<li>The common variance approaches zero.</li>
+</ul>
+<p>Under these assumptions, the soft assignments approach hard
+nearest-centroid assignments.</p>
+</section>
+</section>
+<section id="python-implementation" class="level2">
+<h2>11. Python implementation using Scikit-learn</h2>
+<p>Install the required libraries:</p>
+<pre class="bash"><code>pip install numpy matplotlib scikit-learn scipy</code></pre>
+<section id="generate-data-train-gmm-and-visualize-clusters"
+class="level3">
+<h3>Generate data, train GMM and visualize clusters</h3>
+<pre class="python"><code>
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.mixture import GaussianMixture
+from matplotlib.patches import Ellipse
+
+rng = np.random.default_rng(42)
+
+# Generate three Gaussian populations
+X1 = rng.multivariate_normal(
+    [0, 0],
+    [[2, 1.5], [1.5, 2]],
+    size=300
+)
+
+X2 = rng.multivariate_normal(
+    [6, 3],
+    [[1.5, -0.8], [-0.8, 1]],
+    size=300
+)
+
+X3 = rng.multivariate_normal(
+    [2, 7],
+    [[0.7, 0], [0, 1.5]],
+    size=300
+)
+
+X = np.vstack([X1, X2, X3])
+
+# Train Gaussian Mixture Model
+gmm = GaussianMixture(
+    n_components=3,
+    covariance_type=&quot;full&quot;,
+    n_init=10,
+    max_iter=200,
+    reg_covar=1e-6,
+    random_state=42
+)
+
+gmm.fit(X)
+
+# Hard cluster labels
+labels = gmm.predict(X)
+
+# Soft membership probabilities
+probabilities = gmm.predict_proba(X)
+
+print(&quot;Means:\n&quot;, gmm.means_)
+print(&quot;Covariances:\n&quot;, gmm.covariances_)
+print(&quot;Weights:\n&quot;, gmm.weights_)
+print(&quot;Converged:&quot;, gmm.converged_)
+print(&quot;Iterations:&quot;, gmm.n_iter_)
+
+# Visualization
+fig, ax = plt.subplots(figsize=(10, 7))
+
+ax.scatter(
+    X[:, 0], X[:, 1],
+    c=labels, cmap=&quot;viridis&quot;,
+    s=15, alpha=0.6
+)
+
+# Draw covariance ellipses
+for mean, cov in zip(
+    gmm.means_, gmm.covariances_
+):
+    eigenvalues, eigenvectors = np.linalg.eigh(cov)
+
+    order = eigenvalues.argsort()[::-1]
+    eigenvalues = eigenvalues[order]
+    eigenvectors = eigenvectors[:, order]
+
+    angle = np.degrees(
+        np.arctan2(
+            eigenvectors[1, 0],
+            eigenvectors[0, 0]
+        )
+    )
+
+    for n_std in [1, 2, 3]:
+        ellipse = Ellipse(
+            xy=mean,
+            width=2 * n_std * np.sqrt(eigenvalues[0]),
+            height=2 * n_std * np.sqrt(eigenvalues[1]),
+            angle=angle,
+            fill=False,
+            edgecolor=&quot;black&quot;,
+            alpha=0.5
+        )
+        ax.add_patch(ellipse)
+
+ax.scatter(
+    gmm.means_[:, 0],
+    gmm.means_[:, 1],
+    marker=&quot;X&quot;, c=&quot;red&quot;, s=180
+)
+
+ax.set_title(&quot;Gaussian Mixture Model&quot;)
+ax.set_xlabel(&quot;Feature 1&quot;)
+ax.set_ylabel(&quot;Feature 2&quot;)
+ax.set_aspect(&quot;equal&quot;)
+plt.show()</code></pre>
+<figure>
+<svg id="gmm-clusters" viewBox="0 0 480 235" role="img" aria-label="Synthetic clusters and Gaussian covariance contours">
+</svg>
+<figcaption>
+Synthetic two-feature observations and model contours for three
+overlapping components. The colour of each point indicates its largest
+generating-model posterior. The Python example estimates the parameters
+from data.
+</figcaption>
+</figure>
+</section>
+<section id="python-implementation-important-scikit-learn-functions" class="level3">
+<h3>Important Scikit-learn functions</h3>
+<div class="gmm-table" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Function or attribute</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fit(X)</code></td>
+<td>Train the model</td>
+</tr>
+<tr>
+<td><code>predict(X)</code></td>
+<td>Predict component labels</td>
+</tr>
+<tr>
+<td><code>predict_proba(X)</code></td>
+<td>Calculate membership probabilities</td>
+</tr>
+<tr>
+<td><code>score_samples(X)</code></td>
+<td>Calculate per-sample log-density</td>
+</tr>
+<tr>
+<td><code>score(X)</code></td>
+<td>Average log-likelihood</td>
+</tr>
+<tr>
+<td><code>means_</code></td>
+<td>Learned means</td>
+</tr>
+<tr>
+<td><code>covariances_</code></td>
+<td>Learned covariance matrices</td>
+</tr>
+<tr>
+<td><code>weights_</code></td>
+<td>Learned mixing weights</td>
+</tr>
+<tr>
+<td><code>sample(N)</code></td>
+<td>Generate synthetic observations</td>
+</tr>
+<tr>
+<td><code>bic(X)</code></td>
+<td>Calculate BIC</td>
+</tr>
+<tr>
+<td><code>aic(X)</code></td>
+<td>Calculate AIC</td>
+</tr>
+</tbody>
+</table></div>
+<p>Official documentation: <a
+href="https://scikit-learn.org/stable/modules/generated/sklearn.mixture.GaussianMixture.html">GaussianMixture
+API</a>.</p>
+</section>
+</section>
+<section id="em-from-scratch" class="level2">
+<h2>12. Python implementation of EM from scratch</h2>
+<p>The following example implements a one-dimensional GMM without using
+the Scikit-learn GMM implementation. It uses log-space calculations for
+numerical stability.</p>
+<pre class="python"><code>
+import numpy as np
+from scipy.special import logsumexp
+
+def fit_gmm(X, K=2, max_iter=200, tol=1e-6):
+    X = np.asarray(X, dtype=float).reshape(-1, 1)
+    rng = np.random.default_rng(42)
+
+    N = len(X)
+    if not 1 &lt;= K &lt;= N or max_iter &lt; 0 or tol &lt;= 0 or not np.isfinite(X).all():
+        raise ValueError(&quot;Check data, K, max_iter and tolerance.&quot;)
+
+    means = rng.choice(
+        X.ravel(), K, replace=False
+    )
+
+    variances = np.full(
+        K, max(np.var(X), 1e-6)
+    )
+
+    weights = np.full(K, 1.0 / K)
+
+    history = []
+
+    for iteration in range(max_iter + 1):
+
+        # E-step: log weighted densities
+        log_prob = (
+            np.log(weights)
+            - 0.5 * np.log(2 * np.pi * variances)
+            - 0.5 * (X - means)**2 / variances
+        )
+
+        log_norm = logsumexp(
+            log_prob, axis=1, keepdims=True
+        )
+
+        responsibilities = np.exp(
+            log_prob - log_norm
+        )
+
+        log_likelihood = log_norm.sum()
+        history.append(log_likelihood)
+
+        # Check convergence
+        if len(history) &gt; 1:
+            if abs(history[-1] - history[-2]) &lt; tol:
+                break
+
+        if iteration == max_iter:
+            break
+
+        # M-step
+        Nk = responsibilities.sum(axis=0)
+        if np.any(Nk &lt;= 1e-12):
+            raise RuntimeError(&quot;Empty component. Try a different initialization.&quot;)
+
+        weights = Nk / Nk.sum()
+
+        means = (
+            responsibilities * X
+        ).sum(axis=0) / Nk
+
+        variances = (
+            responsibilities * (X - means)**2
+        ).sum(axis=0) / Nk
+
+        variances = np.maximum(variances, 1e-6)
+
+    return means, variances, weights, history
+
+rng = np.random.default_rng(42)
+
+X = np.concatenate([
+    rng.normal(2, 0.8, 500),
+    rng.normal(7, 1.2, 500)
+])
+
+means, variances, weights, history = fit_gmm(X)
+
+print(&quot;Means:&quot;, means)
+print(&quot;Variances:&quot;, variances)
+print(&quot;Weights:&quot;, weights)
+
+import matplotlib.pyplot as plt
+
+plt.plot(history)
+plt.xlabel(&quot;Iteration&quot;)
+plt.ylabel(&quot;Log-likelihood&quot;)
+plt.title(&quot;EM convergence&quot;)
+plt.show()</code></pre>
+<p>This is an educational implementation. Production implementations
+additionally handle numerical edge cases, initialization strategies and
+multidimensional covariance estimation.</p>
+</section>
+<section id="python-model-selection" class="level2">
+<h2>13. Automatic model selection in Python</h2>
+<pre class="python"><code>import numpy as np
+from sklearn.mixture import GaussianMixture
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(42)
+X = np.r_[rng.normal(2, 0.8, 500), rng.normal(7, 1.2, 500)][:, None]
+models = []
+
+for k in range(1, 11):
+    model = GaussianMixture(
+        n_components=k,
+        covariance_type=&quot;full&quot;,
+        n_init=5,
+        random_state=42
+    ).fit(X)
+
+    models.append(model)
+
+aic = [model.aic(X) for model in models]
+bic = [model.bic(X) for model in models]
+
+best_model = models[bic.index(min(bic))]
+
+print(&quot;Best K:&quot;, best_model.n_components)
+
+plt.plot(range(1, 11), aic, label=&quot;AIC&quot;)
+plt.plot(range(1, 11), bic, label=&quot;BIC&quot;)
+plt.xlabel(&quot;Number of components&quot;)
+plt.ylabel(&quot;Information criterion&quot;)
+plt.legend()
+plt.show()</code></pre>
+<p>Both criteria compare models fitted to the same observations. For
+one-dimensional input, reshape the array to <code>(n_samples, 1)</code>.
+The example above generates its own data. A density can need several
+Gaussian components to describe a single population, so the selected
+component count and the number of meaningful groups can differ.</p>
+</section>
+<section id="anomaly-detection" class="level2">
+<h2>14. Anomaly detection</h2>
+<p>A GMM fitted on representative normal observations gives each new
+sample a log-density. Use negative log-density as the anomaly score, so
+higher scores indicate less typical observations.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>∣</mo><mover><mi mathvariant="normal">Θ</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>s</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><mi>τ</mi><mspace width="0.222em"></mspace><mo>⇒</mo><mspace width="0.222em"></mspace><mtext mathvariant="normal">flag for review</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+s(\mathbf{x})=-\log p(\mathbf{x}\mid\hat{\Theta}),\qquad
+s(\mathbf{x})&gt;\tau\ \Rightarrow\ \text{flag for review}.
+</annotation></semantics></math></p>
+<p>The most likely component can have a posterior close to 1 even when
+the point lies far from all components. Compare the density and the
+membership at the same observation below. The illustrated threshold is
+for this fixed density only.</p>
+<div class="gmm-panel">
+<div class="gmm-controls">
+<div>
+<label for="gmm-anomaly-x">Observation x
+<output for="gmm-anomaly-x" id="gmm-anomaly-x-value">
+5
+</output>
+</label>
+<input id="gmm-anomaly-x" type="range" min="-3" max="13" step="0.1" value="5">
+</div>
+</div>
+<figure>
+<svg id="gmm-anomaly-plot" viewBox="0 0 480 235" role="img" aria-label="Mixture density with anomaly threshold">
+</svg>
+<figcaption>
+The orange dashed line marks the density at the anomaly threshold. The
+vertical line marks the selected observation.
+</figcaption>
+</figure>
+<p>
+<output id="gmm-anomaly-result" for="gmm-anomaly-x">
+</output>
+</p>
+</div>
+<pre class="python"><code>import numpy as np
+from sklearn.mixture import GaussianMixture
+
+rng = np.random.default_rng(42)
+normal = np.r_[rng.normal(2, 0.8, 600), rng.normal(7, 1.2, 600)]
+rng.shuffle(normal)
+train, calibration = normal[:900, None], normal[900:, None]
+model = GaussianMixture(n_components=2, n_init=5, random_state=42).fit(train)
+threshold = np.quantile(-model.score_samples(calibration), 0.99)
+test = np.array([[2.0], [5.0], [7.0], [13.0]])
+scores = -model.score_samples(test)
+print(np.c_[test, scores, scores &gt; threshold])</code></pre>
+<p>Choose the threshold on held-out data, then measure detection and
+false-alarm rates on a separate test set. Recalibrate when the normal
+population changes.</p>
+</section>
+<section id="applications" class="level2">
+<h2>15. Real-world applications</h2>
+<div class="gmm-table" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Application</th>
+<th>What the mixture models</th>
+<th>Typical output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speaker recognition</td>
+<td>Distribution of acoustic feature vectors for a speaker</td>
+<td>Utterance likelihood or likelihood ratio</td>
+</tr>
+<tr>
+<td>Image segmentation</td>
+<td>Pixel colour, texture or image-patch features</td>
+<td>Posterior foreground and background probabilities</td>
+</tr>
+<tr>
+<td>Video background modelling</td>
+<td>Multiple recurring intensity or colour states at a pixel</td>
+<td>Foreground candidates</td>
+</tr>
+<tr>
+<td>Customer analytics</td>
+<td>Distributions over standardized behavioural features</td>
+<td>Soft segment memberships</td>
+</tr>
+<tr>
+<td>Sensor monitoring</td>
+<td>Several regular operating regimes</td>
+<td>Low-density observations for review</td>
+</tr>
+<tr>
+<td>Simulation and density estimation</td>
+<td>Joint distribution of continuous measurements</td>
+<td>Synthetic draws or probabilities of regions</td>
+</tr>
+</tbody>
+</table></div>
+<p>Components are interpretable when supported by domain evidence. Label
+indices can swap across fits, and a fitted Gaussian may approximate one
+part of a broader, non-Gaussian population.</p>
+</section>
+<section id="digital-watermarking" class="level2">
+<h2>16. Digital watermarking</h2>
+<p>A GMM can model heterogeneous groups of transform coefficients such
+as smooth and textured wavelet blocks. In a model-based detector,
+estimate class-conditional coefficient densities under a clean
+hypothesis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+and a marked hypothesis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>1</mn></msub><annotation encoding="application/x-tex">H_1</annotation></semantics></math>,
+then compare them.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒄</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒄</mi><mo>∣</mo><msub><mi>H</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒄</mi><mo>∣</mo><msub><mi>H</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Lambda(\mathbf{c})=\log p(\mathbf{c}\mid H_1)-\log p(\mathbf{c}\mid H_0).
+</annotation></semantics></math></p>
+<p>Select a decision threshold on validation data using the desired
+false-positive rate. A fragile watermark is designed to reveal changes
+for authentication. A robust watermark is designed to survive
+transformations such as resizing or compression. Evaluate those
+objectives separately.</p>
+<ul>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/17022280/">Multiscale
+fragile watermarking based on the Gaussian mixture model</a></li>
+<li><a
+href="https://www.sciencedirect.com/science/article/pii/S0957417414006381">A
+robust scaling image watermarking scheme based on GMM</a></li>
+</ul>
+</section>
+<section id="advantages" class="level2">
+<span id="advantages-and-disadvantages"></span><h2>17. Advantages</h2>
+<ul>
+<li>Estimates both a continuous density and posterior component
+memberships.</li>
+<li>Models multiple modes with different sizes, orientations and
+proportions.</li>
+<li>Supports sampling, scoring unseen observations and covariance
+constraints.</li>
+<li>Provides interpretable parameters and a closed-form M-step for the
+usual Gaussian covariance structures.</li>
+</ul>
+</section>
+<section id="limitations" class="level2">
+<span id="assumptions-complexity-and-hyperparameters"></span><span id="common-pitfalls"></span><span id="when-to-use-it"></span><h2>18. Limitations and practical considerations</h2>
+<ul>
+<li>Specify a component count or compare candidate models. A statistical
+component count can differ from a domain-specific cluster count.</li>
+<li>EM is sensitive to initialization and can converge to different
+stationary points. Compare several starts.</li>
+<li>An unrestricted likelihood can become unbounded when a covariance
+collapses onto a sample. Regularize covariance estimates and examine
+tiny effective counts.</li>
+<li>Full covariance has quadratic parameter growth in the number of
+features. Starting with diagonal or tied covariance can help when data
+are limited.</li>
+<li>Scale features deliberately and fit preprocessing on training data.
+Outliers, heavy tails and curved groups can require other models.</li>
+<li>For dense full covariance, one iteration typically costs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>K</mi><msup><mi>D</mi><mn>2</mn></msup><mo>+</mo><mi>K</mi><msup><mi>D</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(NKD^2+KD^3)</annotation></semantics></math>,
+including matrix factorizations. Diagonal and spherical models have
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>K</mi><mi>D</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(NKD)</annotation></semantics></math>
+per-iteration work. Storing all responsibilities costs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(NK)</annotation></semantics></math>.</li>
+</ul>
+</section>
+<section id="bayesian-gmm" class="level2">
+<h2>19. Bayesian Gaussian mixture models</h2>
+<p>A Bayesian mixture places priors on weights and component parameters.
+Scikit-learn’s variational Bayesian estimator uses a finite Dirichlet or
+truncated Dirichlet-process prior over weights. With a suitable prior,
+redundant components can receive weights close to zero. The truncation
+and concentration prior influence the effective number of active
+components.</p>
+<pre class="python"><code>import numpy as np
+from sklearn.mixture import BayesianGaussianMixture
+
+rng = np.random.default_rng(42)
+X = np.r_[rng.normal(2, .8, 500), rng.normal(7, 1.2, 500)][:, None]
+model = BayesianGaussianMixture(
+    n_components=8, weight_concentration_prior_type=&quot;dirichlet_process&quot;,
+    n_init=3, max_iter=500, random_state=42,
+).fit(X)
+print(&quot;Weights:&quot;, model.weights_.round(3))
+print(&quot;Posterior of first sample:&quot;, model.predict_proba(X[:1]).round(3))</code></pre>
+<p><a
+href="https://scikit-learn.org/stable/modules/generated/sklearn.mixture.BayesianGaussianMixture.html">BayesianGaussianMixture
+API</a></p>
+</section>
+<section id="mixture-density-networks" class="level2">
+<h2>20. Mixture Density Networks (MDNs)</h2>
+<p>An MDN learns a conditional distribution. A neural network maps an
+input
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒙</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math>
+to parameters that vary with that input. A scalar regression target
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+can then have several plausible outputs for each input.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>π</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="script">𝒩</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><msub><mi>μ</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+p(y\mid\mathbf{x})=\sum_{k=1}^K \pi_k(\mathbf{x})\,
+\mathcal N\big(y\mid\mu_k(\mathbf{x}),\sigma_k^2(\mathbf{x})\big).
+</annotation></semantics></math></p>
+<p>For each input, a softmax gives normalized weights, unconstrained
+outputs give component means, and softplus plus a positive floor gives
+standard deviations. Minimize the summed negative conditional
+log-likelihood with log-sum-exp across the components.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mi>−</mi><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathcal L=-\sum_{i=1}^{N}\log p(y_i\mid\mathbf{x}_i).
+</annotation></semantics></math></p>
+<div class="gmm-panel">
+<figure class="gmm-flow">
+<svg viewBox="0 0 360 245" role="img" aria-labelledby="gmm-mdn-flow-title" xmlns="http://www.w3.org/2000/svg">
+<title id="gmm-mdn-flow-title">
+MDN architecture from input features to a conditional mixture
+</title>
+<path d="M180 38 V54 M180 88 V102 H64 V116 M180 102 V116 M180 102 H296 V116 M64 174 V190 H180 M180 174 V204 M296 174 V190 H180" fill="none" stroke="currentColor"/>
+<path d="M176 50 L180 54 L184 50 M60 112 L64 116 L68 112 M176 112 L180 116 L184 112 M292 112 L296 116 L300 112 M176 200 L180 204 L184 200" fill="none" stroke="currentColor"/>
+<g fill="var(--surface)" stroke="var(--accent)">
+<rect x="110" y="6" width="140" height="32" rx="6"/><rect x="95" y="54" width="170" height="34" rx="6"/>
+<rect x="10" y="116" width="108" height="58" rx="6"/><rect x="126" y="116" width="108" height="58" rx="6"/>
+<rect x="242" y="116" width="108" height="58" rx="6"/><rect x="95" y="204" width="170" height="34" rx="6"/>
+</g> <g text-anchor="middle"> <text x="180" y="27">Input
+features</text><text x="180" y="76">Shared neural network</text>
+<text x="64" y="140">Weights</text><text x="64" y="160">Softmax</text>
+<text x="180" y="140">Means</text><text x="180" y="160">Linear</text>
+<text x="296" y="140">Std.
+deviations</text><text x="296" y="160">Softplus + floor</text>
+<text x="180" y="226">Conditional mixture</text> </g>
+</svg>
+<figcaption>
+The three output heads parameterize one mixture for each input.
+</figcaption>
+</figure>
+<figure>
+<svg id="gmm-mdn" viewBox="0 0 480 235" role="img" aria-label="Two conditional densities with different mixture parameters">
+</svg>
+<figcaption>
+Illustrative conditional densities for two inputs to an MDN. Solid blue
+shows input A and dashed orange shows input B.
+</figcaption>
+</figure>
+</div>
+<p>For example, the same observed position can correspond to motion in
+two directions. A single conditional mean may lie between the two
+plausible velocities. An MDN can retain both modes and their
+probabilities. See <a
+href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/bishop-ncrg-94-004.pdf">Bishop’s
+original technical report</a>.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>21. Interview questions and answers</h2>
+<ol type="1">
+<li><strong>What is a GMM?</strong> A weighted sum of Gaussian component
+densities where the weights sum to one.</li>
+<li><strong>Why is this soft clustering?</strong> Each observation has a
+posterior probability for each component.</li>
+<li><strong>What do the E-step and M-step estimate?</strong> The E-step
+computes posterior responsibilities with current parameters. The M-step
+maximizes the expected complete-data log-likelihood using those
+responsibilities.</li>
+<li><strong>How do GMM and K-Means relate?</strong> Equal weights and
+shared spherical covariance yield nearest-centroid MAP assignments. As
+the shared variance tends to zero, the soft assignments harden away from
+ties.</li>
+<li><strong>How do you choose covariance structure and component
+count?</strong> Compare AIC, BIC or held-out log-density across
+converged models, then inspect stability and domain relevance.</li>
+<li><strong>Can EM find the global optimum?</strong> Standard EM
+improves or preserves the objective on each exact iteration, but can
+stop at a local solution. Compare multiple initializations.</li>
+<li><strong>What causes singular covariance?</strong> A component with
+insufficient effective data or near-collinear observations can collapse
+along one or more dimensions. Use regularization or a more constrained
+covariance family.</li>
+<li><strong>How can the model detect anomalies?</strong> Score points by
+their total mixture log-density and calibrate a threshold on held-out
+observations.</li>
+<li><strong>How does an MDN differ from an ordinary GMM?</strong> A
+network predicts different mixture parameters for different inputs,
+giving a conditional density.</li>
+</ol>
+</section>
+<section id="references" class="level2">
+<h2>22. References and further reading</h2>
+<ul>
+<li>Dempster, Laird &amp; Rubin (1977). <a
+href="https://academic.oup.com/jrsssb/article/39/1/1/7027539">Maximum
+Likelihood from Incomplete Data via the EM Algorithm</a>.</li>
+<li>McLachlan &amp; Peel (2000). <a
+href="https://doi.org/10.1002/0471721182">Finite Mixture
+Models</a>.</li>
+<li>Bishop (2006). <a
+href="https://www.microsoft.com/en-us/research/people/cmbishop/prml-book/">Pattern
+Recognition and Machine Learning</a>, chapter 9.</li>
+<li>Reynolds (2009). <a
+href="https://doi.org/10.1007/978-0-387-73003-5_196">Gaussian Mixture
+Models</a>.</li>
+<li>Bishop (1994). <a
+href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/bishop-ncrg-94-004.pdf">Mixture
+Density Networks</a>.</li>
+<li>Akaike (1974). <a href="https://doi.org/10.1109/TAC.1974.1100705">A
+New Look at the Statistical Model Identification</a>.</li>
+<li>Schwarz (1978). <a
+href="https://doi.org/10.1214/aos/1176344136">Estimating the Dimension
+of a Model</a>.</li>
+<li>Scikit-learn. <a
+href="https://scikit-learn.org/stable/modules/mixture.html">Gaussian
+mixture user guide</a> and <a
+href="https://scikit-learn.org/stable/auto_examples/mixture/plot_gmm_selection.html">Gaussian
+mixture model selection example</a>.</li>
+</ul>
+</section>
+<section id="youtube" class="level2">
+<h2>23. YouTube videos</h2>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=iQoXFmbXRJA">Victor
+Lavrenko — Expectation Maximization: how it works</a>. A walkthrough
+with two univariate Gaussians.</li>
+<li><a
+href="https://www.youtube.com/watch?v=rVfZHWTwXSA&amp;t=1240s">Stanford
+CS229 — Expectation-Maximization Algorithms</a>. The link starts at the
+mixture-of-Gaussians discussion.</li>
+<li><a href="https://www.youtube.com/watch?v=ZI98eg3CRls">Expectation
+Maximization for the Gaussian Mixture Model — Full Derivation</a>.
+Derives the univariate updates.</li>
+<li><a href="https://www.youtube.com/watch?v=J7CossjMvEg">Stanford CS229
+— GMM (EM), PCA</a>. A GMM and EM lecture with a transition to
+dimensionality reduction.</li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>24. Summary</h2>
+<p>A Gaussian mixture describes a continuous density with component
+weights, means and covariances. EM alternates between assigning
+posterior responsibilities and updating parameters from weighted
+statistics. Compare converged models on the same dataset using AIC, BIC
+or held-out density. Use responsibilities to describe membership and
+total density to score unusual observations.</p>
+</section>
+</article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="05-hdbscan.html" rel="prev" data-pt="← HDBSCAN" data-fa="→ HDBSCAN">← HDBSCAN</a>
+    <a href="07-expectation-maximization.html" rel="next" data-pt="Expectativa-Maximização (EM) →" data-fa="بیشینه‌سازی امید ریاضی (EM) ←">Expectation-Maximization (EM) →</a>
+  </nav></main>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById('gmm-' + id);
+  const number = id => byId(id).valueAsNumber;
+  const show = (id, value) => { byId(id).textContent = value; };
+  const sum = values => values.reduce((total, value) => total + value, 0);
+  const colors = ['var(--gmm-a)', 'var(--gmm-b)', 'var(--gmm-c)'];
+  const percent = value => (100 * value).toFixed(1) + '%';
+  const logDensity = (x, { mean, variance, weight }) =>
+    Math.log(weight) - 0.5 * (Math.log(2 * Math.PI * variance) + (x - mean) ** 2 / variance);
+  const component = (mean, sigma, weight) => ({ mean, variance: sigma ** 2, weight });
+
+  function expectation(x, model) {
+    const logs = model.map(part => logDensity(x, part));
+    const max = Math.max(...logs);
+    const likelihood = max + Math.log(sum(logs.map(value => Math.exp(value - max))));
+    return { likelihood, posterior: logs.map(value => Math.exp(value - likelihood)) };
+  }
+
+  function axes(id, [minX, maxX], [minY, maxY], xLabel, yLabel) {
+    const svg = byId(id);
+    const height = svg.viewBox.baseVal.height;
+    const left = 60;
+    const right = 465;
+    const top = 27;
+    const bottom = height - 46;
+    const x = value => left + (value - minX) * (right - left) / (maxX - minX);
+    const y = value => bottom - (value - minY) * (bottom - top) / (maxY - minY);
+    const tickText = value => String(Number(value.toFixed(2)));
+    let grid = '';
+    for (let i = 0; i <= 4; i++) {
+      const row = minY + (maxY - minY) * i / 4;
+      const column = minX + (maxX - minX) * i / 4;
+      grid += `<path class="gmm-axis" d="M${left} ${y(row)} H${right} M${x(column)} ${top} V${bottom}"/>`;
+      grid += `<text x="${left-7}" y="${y(row)+4}" text-anchor="end">${tickText(row)}</text>`;
+      grid += `<text x="${x(column)}" y="${bottom+19}" text-anchor="middle">${tickText(column)}</text>`;
+    }
+    grid += `<text x="12" y="18">${yLabel}</text><text x="465" y="${height-7}" text-anchor="end">${xLabel}</text>`;
+    const path = (points, color, dashed = false) => `<polyline points="${points.map(([u, v]) => x(u).toFixed(2)+','+y(v).toFixed(2)).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5"${dashed ? ' stroke-dasharray="7 4"' : ''}/>`;
+    const dot = (u, v, color, r = 3) => `<circle cx="${x(u)}" cy="${y(v)}" r="${r}" fill="${color}"/>`;
+    return { x, y, path, dot, draw: content => { svg.innerHTML = grid + content; } };
+  }
+
+  function densityPlot(id, model, domain, height, { combined = true, marker, dots = '', threshold } = {}) {
+    const chart = axes(id, domain, [0, height], 'Observation x', 'Density');
+    const xs = Array.from({length: 161}, (_, i) => domain[0] + (domain[1] - domain[0]) * i / 160);
+    const curves = model.map((part, i) => chart.path(xs.map(x => [x, Math.exp(logDensity(x, part))]), colors[i]));
+    if (combined) curves.push(chart.path(xs.map(x => [x, Math.exp(expectation(x, model).likelihood)]), 'currentColor', true));
+    if (marker !== undefined) curves.push(chart.path([[marker, 0], [marker, height]], 'currentColor'));
+    if (threshold !== undefined) curves.push(chart.path(domain.map(x => [x, threshold]), colors[1], true));
+    chart.draw(curves.join('') + (dots ? dots(chart) : ''));
+  }
+
+  function gaussian() {
+    const mean = number('mean');
+    const sigma = number('sigma');
+    show('mean-value', mean.toFixed(1));
+    show('sigma-value', sigma.toFixed(1));
+    densityPlot('gauss', [component(mean, sigma, 1)], [-8, 8], 1, { combined: false });
+  }
+  byId('mean').addEventListener('input', gaussian);
+  byId('sigma').addEventListener('input', gaussian);
+  byId('gauss-reset').addEventListener('click', () => {
+    byId('mean').value = byId('mean').defaultValue;
+    byId('sigma').value = byId('sigma').defaultValue;
+    gaussian();
+  });
+  gaussian();
+
+  function mixture() {
+    const first = number('weight');
+    const other = (1 - first) / 2;
+    show('weight-value', percent(first));
+    show('weights', `Gaussian 1: ${percent(first)} · Gaussian 2: ${percent(other)} · Gaussian 3: ${percent(other)}`);
+    densityPlot('mixture', [
+      component(-3, .85, first), component(0, 1.15, other), component(3.2, .95, other)
+    ], [-8, 8], .4);
+  }
+  byId('weight').addEventListener('input', mixture);
+  mixture();
+
+  const pair = [component(3, 1.4, .5), component(7, 1.4, .5)];
+  function responsibilities() {
+    const observation = number('observation');
+    const [a, b] = expectation(observation, pair).posterior;
+    show('observation-value', observation.toFixed(1));
+    const predicted = Math.abs(a-b) < 1e-12 ? 'Tie' : a > b ? 'A' : 'B';
+    show('resp', `A: ${percent(a)} · B: ${percent(b)} · Predicted component: ${predicted}`);
+    const [barA, barB] = byId('resp-bar').children;
+    barA.style.width = percent(a);
+    barB.style.width = percent(b);
+    densityPlot('resp-plot', pair, [0, 10], .2, { combined: false, marker: observation });
+  }
+  byId('observation').addEventListener('input', responsibilities);
+  responsibilities();
+
+  function ellipse(chart, cx, cy, a, b, angle, color) {
+    const radians = angle * Math.PI / 180;
+    const points = Array.from({length: 73}, (_, i) => {
+      const theta = i * Math.PI / 36;
+      const u = a * Math.cos(theta);
+      const v = b * Math.sin(theta);
+      return [cx + u * Math.cos(radians) - v * Math.sin(radians),
+              cy + u * Math.sin(radians) + v * Math.cos(radians)];
+    });
+    return chart.path(points, color) + chart.dot(cx, cy, color, 3.5);
+  }
+
+  function covariance() {
+    const shapes = {
+      spherical: [[1.05, 1.05, 0], [.75, .75, 0], 'Every component has its own radius.'],
+      diag: [[1.45, .55, 0], [.55, 1.2, 0], 'Each component has its own variances and axes aligned with the features.'],
+      tied: [[1.45, .55, 36], [1.45, .55, 36], 'Both components share one covariance matrix.'],
+      full: [[1.45, .55, 36], [1.25, .6, -45], 'Each component has its own covariance matrix and orientation.']
+    };
+    const [a, b, description] = shapes[byId('covariance').value];
+    const chart = axes('cov-plot', [-1, 9], [-1, 3], 'Feature 1', 'Feature 2');
+    chart.draw(ellipse(chart, 2, 1, ...a, colors[0]) + ellipse(chart, 6, 1, ...b, colors[1]));
+    show('cov-summary', description);
+  }
+  byId('covariance').addEventListener('change', covariance);
+  covariance();
+
+  function lineChart(id, series, xRange, xLabel, yLabel, bounds) {
+    const points = series.flat();
+    const values = points.map(point => point[1]);
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+    const padding = Math.max((high-low)*.07, .03);
+    const chart = axes(id, xRange, bounds ?? [low-padding, high+padding], xLabel, yLabel);
+    chart.draw(series.map((line, i) => chart.path(line, colors[i], i > 0) +
+      line.map(([x, y]) => chart.dot(x, y, colors[i], 2.8)).join('')).join(''));
+  }
+  lineChart('example-ll', [[-920,-710,-590,-510,-460,-432,-419,-414,-412,-411,-411].map((v,i) => [i,v])],
+    [0,10], 'EM iteration', 'Total log-likelihood', [-1000,-390]);
+  lineChart('criteria', [
+    [2100,1650,1220,1235,1248,1260,1280].map((v,i) => [i+1,v]),
+    [2130,1700,1290,1330,1370,1410,1450].map((v,i) => [i+1,v])
+  ], [1,7], 'Components K', 'Information criterion', [1100,2200]);
+
+  // A fixed seed keeps the sample and each reset reproducible.
+  let seed = 42;
+  function uniform() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return (seed+.5) / 4294967296;
+  }
+  function normal() {
+    return Math.sqrt(-2 * Math.log(uniform())) * Math.cos(2 * Math.PI * uniform());
+  }
+  const sample = Array.from({length: 100}, (_, i) => i < 50 ? 3 + normal() : 6.5 + 1.25 * normal());
+  const domain = [Math.min(-1, ...sample)-.2, Math.max(11, ...sample)+.2];
+  const sampleLikelihood = model => sum(sample.map(x => expectation(x, model).likelihood));
+  let model;
+  let history;
+  let timer = null;
+  let stopped = '';
+  function drawEM() {
+    const iteration = history.length - 1;
+    show('em-status', `Iteration ${iteration} · Total log-likelihood ${history.at(-1).toFixed(6)}${stopped ? ' · ' + stopped : ''}`);
+    byId('em-parameters').innerHTML = model.map(({mean, variance, weight}, i) =>
+      `<tr><th scope="row">Component ${i+1}</th><td>${mean.toFixed(4)}</td><td>${Math.sqrt(variance).toFixed(4)}</td><td>${percent(weight)}</td></tr>`).join('');
+    const height = Math.max(.44, ...model.map(part => part.weight / Math.sqrt(2 * Math.PI * part.variance))) * 1.18;
+    densityPlot('em-plot', model, domain, height, { dots: chart => sample.map((x, i) => {
+      const [a] = expectation(x, model).posterior;
+      return chart.dot(x, height*(.018 + .022*(i % 4)), `color-mix(in srgb, ${colors[0]} ${percent(a)}, ${colors[1]})`, 2.7);
+    }).join('') });
+    lineChart('em-ll', [history.map((v, i) => [i,v])], [0, Math.max(4, iteration)], 'EM iteration', 'Total log-likelihood');
+    byId('em-play').disabled = Boolean(timer || stopped);
+    byId('em-pause').disabled = !timer;
+    byId('em-step').disabled = Boolean(timer || stopped);
+  }
+  function pause() {
+    clearInterval(timer);
+    timer = null;
+    drawEM();
+  }
+  function step() {
+    if (stopped) return;
+    const rows = sample.map(x => expectation(x, model).posterior);
+    model = model.map((_, k) => {
+      const mass = sum(rows.map(row => row[k]));
+      const mean = sum(sample.map((x, i) => x * rows[i][k])) / mass;
+      const variance = sum(sample.map((x, i) => (x-mean)**2 * rows[i][k])) / mass;
+      return {mean, variance: Math.max(variance, 1e-6), weight: mass / sample.length};
+    });
+    const likelihood = sampleLikelihood(model);
+    const change = Math.abs(likelihood - history.at(-1));
+    history.push(likelihood);
+    if (change < 1e-5 || history.length >= 151) {
+      stopped = change < 1e-5 ? 'Converged' : 'Iteration limit reached';
+      pause();
+    } else {
+      drawEM();
+    }
+  }
+  function reset() {
+    model = [component(4, 2.2, .6), component(5.5, 2.4, .4)];
+    history = [sampleLikelihood(model)];
+    stopped = '';
+    pause();
+  }
+  byId('em-play').addEventListener('click', () => {
+    if (timer || stopped) return;
+    timer = setInterval(step, 260);
+    step();
+  });
+  byId('em-pause').addEventListener('click', pause);
+  byId('em-step').addEventListener('click', step);
+  byId('em-reset').addEventListener('click', reset);
+  reset();
+
+  function anomaly() {
+    const x = number('anomaly-x');
+    const { likelihood, posterior } = expectation(x, pair);
+    const cutoff = 4;
+    show('anomaly-x-value', x.toFixed(1));
+    show('anomaly-result', `Score ${(-likelihood).toFixed(3)} · Threshold ${cutoff} · ${-likelihood > cutoff ? 'Flagged' : 'Within threshold'} · Largest posterior ${percent(Math.max(...posterior))}`);
+    densityPlot('anomaly-plot', pair, [-3,13], .2, { marker: x, threshold: Math.exp(-cutoff) });
+  }
+  byId('anomaly-x').addEventListener('input', anomaly);
+  anomaly();
+
+  const clusterParts = [[0,0,1.8,.65,35],[4,2,1.5,.55,-30],[1,4,1.05,.7,75]];
+  const cloud = axes('clusters', [-5,9], [-5,9], 'Feature 1', 'Feature 2');
+  const toRadians = degree => degree * Math.PI / 180;
+  function standardizedDistance(x,y,[cx,cy,a,b,angle]) {
+    const t = toRadians(angle);
+    const dx = x-cx;
+    const dy = y-cy;
+    return ((dx*Math.cos(t)+dy*Math.sin(t))/a)**2 + ((-dx*Math.sin(t)+dy*Math.cos(t))/b)**2;
+  }
+  const points = clusterParts.flatMap(([cx,cy,a,b,angle]) => Array.from({length: 58}, () => {
+    const t = toRadians(angle);
+    const u = a*normal();
+    const v = b*normal();
+    const x = cx+u*Math.cos(t)-v*Math.sin(t);
+    const y = cy+u*Math.sin(t)+v*Math.cos(t);
+    if (Math.min(x,y) < -5 || Math.max(x,y) > 9) return '';
+    const scores = clusterParts.map(part => -standardizedDistance(x,y,part)/2-Math.log(part[2]*part[3]));
+    return cloud.dot(x,y,colors[scores.indexOf(Math.max(...scores))],2.2);
+  }));
+  cloud.draw(points.join('') + clusterParts.map(([x,y,a,b,angle], i) => ellipse(cloud,x,y,2*a,2*b,angle,colors[i])).join(''));
+
+  const mdnCurves = [
+    [component(-2.2,.65,.65), component(2.1,.9,.35)],
+    [component(-.8,.75,.3), component(3.1,.7,.7)]
+  ];
+  const mdn = axes('mdn',[-6,6],[0,.5],'Target y','Conditional density');
+  mdn.draw(mdnCurves.map((parts,i) => mdn.path(Array.from({length:161}, (_, j) => {
+    const x = -6+12*j/160;
+    return [x,Math.exp(expectation(x,parts).likelihood)];
+  }), colors[i], i > 0)).join(''));
+})();
+</script>
+</body>
+</html>

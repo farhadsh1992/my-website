@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-themes="orange blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Funções de perda" data-fa="توابع زیان">Loss Functions</title>
+  <meta name="description" content="Study notes on loss functions: MSE, MAE, Huber, cross-entropy, hinge, focal, Dice, contrastive and triplet losses, with the mathematics, gradients, interactive demos and Python code.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="polish.css">
+  <script src="ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap header-row"><div><p><a class="back-link" href="../../blog.html" data-pt="← Voltar ao blog" data-fa="→ بازگشت به وبلاگ">← Back to blog</a></p><p class="eyebrow" data-pt="Fundamentos de aprendizagem automática · Aprendizagem profunda" data-fa="مبانی یادگیری ماشین · یادگیری عمیق">Machine Learning Foundations · Deep Learning</p><h1 data-pt="Funções de perda" data-fa="توابع زیان">Loss Functions</h1><p class="lede" data-pt="Nove funções de perda que dizem a um modelo o que significa “errado” — para regressão, classificação, segmentação e embeddings — todas estudadas da mesma forma: a fórmula, o gradiente, como reage a outliers, demonstrações interativas, código e porque se adequa à sua tarefa. As lições são adicionadas uma a uma." data-fa="نُه تابع زیان که به مدل می‌گویند «اشتباه» یعنی چه — برای رگرسیون، طبقه‌بندی، بخش‌بندی و بازنمایی — که همه به یک شیوه بررسی می‌شوند: فرمول، گرادیان، واکنش به داده‌های پرت، نمایش‌های تعاملی، کد، و اینکه چرا برای کارش مناسب است. درس‌ها یکی‌یکی اضافه می‌شوند.">Nine loss functions that tell a model what “wrong” means — for regression, classification, segmentation and embeddings — each studied the same way: the formula, its gradient, how it reacts to outliers, interactive demos, code, and why it fits its task. Lessons are added one by one.</p></div><img class="author-photo" src="assets/author.png" alt="Farhad Shadmand" width="160" height="160"></div></header>
+  <main class="wrap">
+    <section class="group lf-glance" id="at-a-glance" aria-labelledby="lf-glance-title">
+      <div class="lf-glance-text">
+        <h2 id="lf-glance-title" data-pt="A perda num relance" data-fa="زیان در یک نگاه">Loss at a glance</h2>
+        <p data-pt="Como três perdas de regressão penalizam um resíduo r = y − ŷ. A MSE cresce com o quadrado, a MAE em linha reta, e a Huber é quadrática até δ e linear depois. Mova δ para ver a Huber passar de uma para a outra." data-fa="سه تابع زیان رگرسیون چگونه باقیماندهٔ r = y − ŷ را جریمه می‌کنند. MSE به‌صورت مربعی رشد می‌کند، MAE به‌صورت خطی، و هوبر تا δ درجه‌دو و پس از آن خطی است. δ را جابه‌جا کنید تا ببینید هوبر چگونه از یکی به دیگری می‌رود.">How three regression losses penalise a residual r = y − ŷ. MSE grows with the square, MAE in a straight line, and Huber is quadratic up to δ and linear after it. Move δ to watch Huber slide from one to the other.</p>
+        <label class="lf-slider"><span data-pt="Huber δ" data-fa="δ هوبر">Huber δ</span> <input id="lf-delta" type="range" min="0.2" max="3" step="0.1" value="1" aria-describedby="lf-delta-out"> <output id="lf-delta-out" for="lf-delta">1.0</output></label>
+        <ul class="lf-legend">
+          <li><i style="--c:#4285d4"></i><span data-pt="MSE: ½r²" data-fa="MSE: ½r²">MSE: ½r²</span></li>
+          <li><i style="--c:#269a75"></i><span data-pt="MAE: |r|" data-fa="MAE: |r|">MAE: |r|</span></li>
+          <li><i style="--c:#dc8034"></i><span data-pt="Huber (δ)" data-fa="هوبر (δ)">Huber (δ)</span></li>
+        </ul>
+        <p class="lf-goal" data-pt="Para cada perda: a fórmula, o gradiente, a sensibilidade a outliers e porque é a escolha certa para a tarefa." data-fa="برای هر تابع زیان: فرمول، گرادیان، حساسیت به داده‌های پرت، و اینکه چرا انتخاب درستی برای آن کار است.">For every loss: the formula, the gradient, the sensitivity to outliers and why it is the right choice for the task.</p>
+      </div>
+      <svg id="lf-plot" class="lf-plot" viewBox="0 0 420 300" role="img" aria-label="Loss curves: MSE, MAE and Huber against the residual r, from −3 to 3"></svg>
+    </section>
+    <div class="groups"><section class="group" id="regression"><h2 data-pt="Perdas de regressão" data-fa="توابع زیان رگرسیون">Regression losses</h2><ol start="1"><li><span class="topic-off" aria-disabled="true" data-pt="Erro quadrático médio (MSE)" data-fa="میانگین مربعات خطا (MSE)">Mean squared error (MSE)</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="(y − ŷ)², gradiente 2(ŷ − y), ruído gaussiano, sensibilidade a outliers" data-fa="(y − ŷ)²، گرادیان 2(ŷ − y)، نویز گاوسی، حساسیت به داده‌های پرت">(y − ŷ)², gradient 2(ŷ − y), Gaussian noise, outlier sensitivity</small></li><li><span class="topic-off" aria-disabled="true" data-pt="Erro absoluto médio (MAE)" data-fa="میانگین قدر مطلق خطا (MAE)">Mean absolute error (MAE)</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="|y − ŷ|, gradiente do sinal, a mediana, robustez" data-fa="|y − ŷ|، گرادیان علامت، میانه، استواری">|y − ŷ|, sign gradient, the median, robustness</small></li><li><span class="topic-off" aria-disabled="true" data-pt="Perda de Huber" data-fa="زیان هوبر">Huber loss</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="Quadrática dentro de δ, linear fora, escolher δ, smooth L1" data-fa="درجه‌دو درون δ، خطی بیرون آن، انتخاب δ، smooth L1">Quadratic inside δ, linear outside, choosing δ, smooth L1</small></li></ol></section><section class="group" id="classification"><h2 data-pt="Perdas de classificação" data-fa="توابع زیان طبقه‌بندی">Classification losses</h2><ol start="4"><li><span class="topic-off" aria-disabled="true" data-pt="Entropia cruzada binária" data-fa="آنتروپی متقاطع دودویی">Binary cross-entropy</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="Sigmoide + perda logarítmica, gradiente p − y, logits, BCEWithLogits" data-fa="سیگموید + زیان لگاریتمی، گرادیان p − y، لوجیت‌ها، BCEWithLogits">Sigmoid + log loss, gradient p − y, logits, BCEWithLogits</small></li><li><span class="topic-off" aria-disabled="true" data-pt="Entropia cruzada categórica" data-fa="آنتروپی متقاطع دسته‌ای">Categorical cross-entropy</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="Softmax + log-verosimilhança negativa, gradiente p − y, log-sum-exp" data-fa="سافت‌مکس + منفی لگاریتم درست‌نمایی، گرادیان p − y، log-sum-exp">Softmax + negative log-likelihood, gradient p − y, log-sum-exp</small></li><li><span class="topic-off" aria-disabled="true" data-pt="Perda hinge" data-fa="زیان لولا (Hinge)">Hinge loss</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="max(0, 1 − y·f(x)), margens, SVM, subgradientes" data-fa="max(0, 1 − y·f(x))، حاشیه، SVM، زیرگرادیان">max(0, 1 − y·f(x)), margins, SVMs, subgradients</small></li><li><span class="topic-off" aria-disabled="true" data-pt="Perda focal" data-fa="زیان کانونی (Focal)">Focal loss</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="(1 − p)^γ reduz o peso dos exemplos fáceis, equilíbrio α, deteção densa" data-fa="(1 − p)^γ وزن نمونه‌های آسان را کم می‌کند، توازن α، تشخیص متراکم">(1 − p)^γ down-weights easy examples, α balancing, dense detection</small></li></ol></section><section class="group" id="segmentation-and-embeddings"><h2 data-pt="Perdas de segmentação e de embeddings" data-fa="توابع زیان بخش‌بندی و بازنمایی">Segmentation and embedding losses</h2><ol start="8"><li><span class="topic-off" aria-disabled="true" data-pt="Perda Dice" data-fa="زیان Dice">Dice loss</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="1 − 2|A∩B|/(|A| + |B|), Dice suave, desequilíbrio de classes, IoU" data-fa="1 − 2|A∩B|/(|A| + |B|)، Dice نرم، عدم توازن کلاس‌ها، IoU">1 − 2|A∩B|/(|A| + |B|), soft Dice, class imbalance, IoU</small></li><li><span class="topic-off" aria-disabled="true" data-pt="Perdas contrastiva e triplet" data-fa="زیان‌های تقابلی و سه‌تایی">Contrastive and triplet losses</span><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span><small data-pt="Pares e trios, margens, negativos difíceis, InfoNCE" data-fa="جفت‌ها و سه‌تایی‌ها، حاشیه، نمونه‌های منفی دشوار، InfoNCE">Pairs and triplets, margins, hard negatives, InfoNCE</small></li></ol></section></div>
+    <section class="group overview" id="overview"><h2 data-pt="Que perda para que tarefa" data-fa="کدام زیان برای کدام کار">Which loss for which task</h2><table><thead><tr><th>#</th><th><span data-pt="Função de perda" data-fa="تابع زیان">Loss function</span></th><th><span data-pt="Aplicação" data-fa="کاربرد">Application</span></th><th><span data-pt="Estado" data-fa="وضعیت">Status</span></th></tr></thead><tbody><tr><td>1</td><td><span class="topic-off" aria-disabled="true" data-pt="Erro quadrático médio (MSE)" data-fa="میانگین مربعات خطا (MSE)">Mean squared error (MSE)</span></td><td><span data-pt="Regressão com penalizações maiores para resíduos grandes" data-fa="رگرسیون با جریمهٔ بیشتر برای باقیمانده‌های بزرگ">Regression with stronger penalties for large residuals</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr><tr><td>2</td><td><span class="topic-off" aria-disabled="true" data-pt="Erro absoluto médio (MAE)" data-fa="میانگین قدر مطلق خطا (MAE)">Mean absolute error (MAE)</span></td><td><span data-pt="Regressão com menor sensibilidade a resíduos grandes" data-fa="رگرسیون با حساسیت کمتر به باقیمانده‌های بزرگ">Regression with reduced sensitivity to large residuals</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr><tr><td>3</td><td><span class="topic-off" aria-disabled="true" data-pt="Perda de Huber" data-fa="زیان هوبر">Huber loss</span></td><td><span data-pt="Regressão com penalização quadrática perto de zero e linear para resíduos grandes" data-fa="رگرسیون با جریمهٔ درجه‌دو نزدیک صفر و خطی برای باقیمانده‌های بزرگ">Regression with quadratic penalties near zero and linear penalties for large residuals</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr><tr><td>4</td><td><span class="topic-off" aria-disabled="true" data-pt="Entropia cruzada binária" data-fa="آنتروپی متقاطع دودویی">Binary cross-entropy</span></td><td><span data-pt="Classificação binária e multirrótulo" data-fa="طبقه‌بندی دودویی و چندبرچسبی">Binary and multilabel classification</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr><tr><td>5</td><td><span class="topic-off" aria-disabled="true" data-pt="Entropia cruzada categórica" data-fa="آنتروپی متقاطع دسته‌ای">Categorical cross-entropy</span></td><td><span data-pt="Classificação multiclasse com um só rótulo" data-fa="طبقه‌بندی چندکلاسه با یک برچسب">Single-label multiclass classification</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr><tr><td>6</td><td><span class="topic-off" aria-disabled="true" data-pt="Perda hinge" data-fa="زیان لولا (Hinge)">Hinge loss</span></td><td><span data-pt="Classificação baseada em margens" data-fa="طبقه‌بندی مبتنی بر حاشیه">Margin-based classification</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr><tr><td>7</td><td><span class="topic-off" aria-disabled="true" data-pt="Perda focal" data-fa="زیان کانونی (Focal)">Focal loss</span></td><td><span data-pt="Classificação ou deteção com muitos exemplos fáceis" data-fa="طبقه‌بندی یا تشخیص با تعداد زیادی نمونهٔ آسان">Classification or detection with many easy examples</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr><tr><td>8</td><td><span class="topic-off" aria-disabled="true" data-pt="Perda Dice" data-fa="زیان Dice">Dice loss</span></td><td><span data-pt="Segmentação onde a sobreposição importa" data-fa="بخش‌بندی که در آن هم‌پوشانی مهم است">Segmentation where overlap matters</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr><tr><td>9</td><td><span class="topic-off" aria-disabled="true" data-pt="Perdas contrastiva e triplet" data-fa="زیان‌های تقابلی و سه‌تایی">Contrastive and triplet losses</span></td><td><span data-pt="Aprender embeddings através de comparações de semelhança" data-fa="یادگیری بازنمایی‌ها (embedding) از راه مقایسهٔ شباهت">Learning embeddings through similarity comparisons</span></td><td><span class="badge badge-muted" data-pt="Em breve" data-fa="به‌زودی">Coming soon</span></td></tr></tbody></table></section>
+  </main>
+  <script>(() => {
+  'use strict';
+  const svg = document.getElementById('lf-plot');
+  const slider = document.getElementById('lf-delta');
+  const out = document.getElementById('lf-delta-out');
+  if (!svg || !slider) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 420, H = 300, L = 36, R = 12, T = 14, B = 30, XMAX = 3, YMAX = 4.5;
+  const x = r => L + (r + XMAX) / (2 * XMAX) * (W - L - R);
+  const y = v => H - B - Math.min(v, YMAX) / YMAX * (H - T - B);
+  const el = (name, attrs, parent = svg) => {
+    const node = document.createElementNS(NS, name);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    parent.append(node);
+    return node;
+  };
+  const path = f => {
+    let d = '', pen = false;
+    for (let i = 0; i <= 240; i++) {
+      const r = -XMAX + i * (2 * XMAX) / 240;
+      const v = f(r);
+      if (v > YMAX + 0.01) { pen = false; continue; }
+      d += (pen ? 'L' : 'M') + x(r).toFixed(1) + ',' + y(v).toFixed(1);
+      pen = true;
+    }
+    return d;
+  };
+  // axes and grid (currentColor follows colour and mode)
+  const grid = el('g', { stroke: 'currentColor', 'stroke-opacity': '.14', 'stroke-width': '1' });
+  for (let v = 1; v <= 4; v++) el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v) }, grid);
+  for (let r = -3; r <= 3; r++) if (r) el('line', { x1: x(r), x2: x(r), y1: T, y2: H - B }, grid);
+  const axes = el('g', { stroke: 'currentColor', 'stroke-opacity': '.55', 'stroke-width': '1.2' });
+  el('line', { x1: L, x2: W - R, y1: y(0), y2: y(0) }, axes);
+  el('line', { x1: x(0), x2: x(0), y1: T, y2: H - B }, axes);
+  const labels = el('g', { fill: 'currentColor', 'fill-opacity': '.7', 'font-size': '11', 'font-family': 'system-ui, sans-serif', 'text-anchor': 'middle' });
+  for (let r = -3; r <= 3; r++) el('text', { x: x(r), y: H - B + 16 }, labels).textContent = r < 0 ? '−' + -r : String(r);
+  for (let v = 1; v <= 4; v++) el('text', { x: L - 12, y: y(v) + 4 }, labels).textContent = String(v);
+  el('text', { x: W - R - 4, y: y(0) - 6, 'text-anchor': 'end' }, labels).textContent = 'r';
+  // delta band, then curves
+  const band = el('rect', { y: T, height: H - T - B, fill: '#dc8034', 'fill-opacity': '.08' });
+  const curve = (c, w = 2.6) => el('path', { fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+  curve('#4285d4').setAttribute('d', path(r => r * r / 2));
+  curve('#269a75').setAttribute('d', path(r => Math.abs(r)));
+  const huber = curve('#dc8034', 3.2);
+  function draw() {
+    const d = Number(slider.value);
+    out.textContent = d.toFixed(1);
+    huber.setAttribute('d', path(r => Math.abs(r) <= d ? r * r / 2 : d * (Math.abs(r) - d / 2)));
+    band.setAttribute('x', x(-Math.min(d, XMAX)));
+    band.setAttribute('width', x(Math.min(d, XMAX)) - x(-Math.min(d, XMAX)));
+  }
+  slider.addEventListener('input', draw);
+  draw();
+})();</script>
+</body>
+</html>

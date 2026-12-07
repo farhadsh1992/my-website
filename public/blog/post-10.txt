@@ -1,0 +1,7 @@
+Regularization and Ensemble Learning
+Coming soon
+Link: blog/regularization-and-ensemble-learning/
+
+Nine ways to make models generalize and to trust their predictions: L1 (Lasso), L2 (Ridge), Elastic Net and early stopping; bagging, boosting, stacking and voting; and model calibration.
+
+Each lesson follows the same path: the intuition, the mathematics, interactive demos, Python code, the link to the bias–variance trade-off, and when to use it. Lessons are added one by one.

@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="HDBSCAN | Aprendizagem não supervisionada" data-fa="HDBSCAN | یادگیری بدون نظارت">HDBSCAN | Unsupervised Learning</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+<style>
+
+.hd-lesson .hd-table { overflow-x:auto; margin-block:1rem; }
+.hd-lesson table { width:100%; border-collapse:collapse; }
+.hd-lesson :is(th,td) { text-align:start; padding:.45rem .6rem; border-bottom:1px solid var(--line); vertical-align:top; }
+.hd-lesson th { background:var(--bg); }
+.hd-lesson figure { margin:1rem 0; }
+.hd-lesson :is(figure svg,canvas) { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:.45rem; color:var(--ink); background:var(--bg); }
+.hd-lesson svg text { fill:currentColor; font:12px system-ui,sans-serif; }
+.hd-lesson figcaption { margin-top:.4rem; font-size:.9rem; }
+.hd-panel { padding:1rem; border:1px solid var(--line); border-radius:.55rem; background:var(--surface); }
+.hd-actions, .hd-flow { display:flex; flex-wrap:wrap; gap:.6rem 1rem; }
+.hd-flow { padding-inline-start:1.75rem; column-gap:2rem; }
+.hd-controls, .hd-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 12rem),1fr)); gap:.65rem; }
+.hd-controls label { display:flex; justify-content:space-between; gap:.45rem; }
+.hd-controls input { width:100%; accent-color:var(--accent); }
+.hd-actions button { background:var(--bg); color:var(--accent); border:1px solid var(--line); border-radius:.35rem; padding:.35rem .65rem; font:inherit; cursor:pointer; }
+.hd-lesson :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.hd-lesson output { font-weight:600; font-variant-numeric:tabular-nums; }
+.hd-lesson :is(pre,math) { direction:ltr; }
+.hd-lesson pre { text-align:left; overflow:auto; }
+</style>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#clustering" data-pt="Agrupamento" data-fa="خوشه‌بندی">Clustering</a></p><h1 data-pt="HDBSCAN" data-fa="HDBSCAN">HDBSCAN</h1></div></header>
+  <main class="wrap lesson">
+<nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+<li><a href="#introduction">Why do we need HDBSCAN?</a></li>
+<li><a href="#how-it-works">HDBSCAN algorithm overview</a></li>
+<li><a href="#interactive-demo">Interactive animation — how HDBSCAN works</a></li>
+<li><a href="#core-distance">Step 1 — Calculate core distance</a></li>
+<li><a href="#mathematical-formulation">Step 2 — Mutual reachability distance</a></li>
+<li><a href="#minimum-spanning-tree">Step 3 — Construct the minimum spanning tree (MST)</a></li>
+<li><a href="#cluster-hierarchy">Step 4 — Construct the cluster hierarchy</a></li>
+<li><a href="#condensed-tree">Step 5 — Condense the cluster tree</a></li>
+<li><a href="#stability">Step 6 — Calculate cluster stability</a></li>
+<li><a href="#cluster-selection">Step 7 — Select the final clusters</a></li>
+<li><a href="#assumptions-complexity-and-hyperparameters">HDBSCAN hyperparameters</a></li>
+<li><a href="#membership">Soft clustering and membership strengths</a></li>
+<li><a href="#outliers">Outlier and anomaly detection</a></li>
+<li><a href="#python-implementation">Python implementation</a></li>
+<li><a href="#evaluating-the-result">Inspecting the fitted hierarchy</a></li>
+<li><a href="#variants-and-extensions">Using scikit-learn and assigning new observations</a></li>
+<li><a href="#comparison">Comparing clustering methods</a></li>
+<li><a href="#complexity">Computational complexity</a></li>
+<li><a href="#advantages-and-disadvantages">Advantages and limitations</a></li>
+<li><a href="#applied-example">Real-world applications</a></li>
+<li><a href="#when-to-use-it">Parameter tuning and validation</a></li>
+<li><a href="#common-pitfalls">Common pitfalls</a></li>
+<li><a href="#interview-questions">Interview questions and answers</a></li>
+<li><a href="#references">Scientific references and documentation</a></li>
+<li><a href="#summary">YouTube videos and summary</a></li>
+</ol></nav>
+<article class="hd-lesson">
+<p><strong>HDBSCAN (Hierarchical Density-Based Spatial Clustering of
+Applications with Noise)</strong> is an unsupervised machine learning
+algorithm that identifies clusters based on the density of data points,
+constructs a hierarchy of clusters, and selects the most stable clusters
+from that hierarchy.</p>
+<p>It extends DBSCAN by addressing one of its most important
+limitations: difficulty identifying clusters with different densities
+using a single global distance threshold,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>.</p>
+<p>HDBSCAN combines concepts from:</p>
+<ul>
+<li>Density-based clustering</li>
+<li>Hierarchical clustering</li>
+<li>K-nearest neighbors (KNN)</li>
+<li>Minimum spanning trees (MST)</li>
+<li>Graph theory</li>
+<li>Cluster stability analysis</li>
+<li>Outlier detection</li>
+</ul>
+<section id="introduction" class="level2">
+<span id="intuition"></span><h2>1. Why do we need HDBSCAN?</h2>
+<p>Consider a dataset containing three clusters with different
+densities, irregular shapes and randomly distributed noise.</p>
+<figure><svg viewBox="0 0 420 135" role="img" aria-label="Dense blob, sparse blob, curved cluster and scattered noise" xmlns="http://www.w3.org/2000/svg"><title>Dense blob, sparse blob, curved cluster and scattered noise</title><circle cx="53" cy="64" r="5" fill="#0891b2"/><circle cx="64" cy="74" r="5" fill="#0891b2"/><circle cx="72" cy="62" r="5" fill="#0891b2"/><circle cx="64" cy="57" r="5" fill="#0891b2"/><circle cx="75" cy="77" r="5" fill="#0891b2"/><circle cx="79" cy="69" r="5" fill="#0891b2"/><circle cx="176" cy="45" r="5" fill="#ca7600"/><circle cx="153" cy="90" r="5" fill="#ca7600"/><circle cx="210" cy="72" r="5" fill="#ca7600"/><circle cx="197" cy="103" r="5" fill="#ca7600"/><circle cx="240" cy="84" r="5" fill="#a855f7"/><circle cx="251" cy="69" r="5" fill="#a855f7"/><circle cx="268" cy="58" r="5" fill="#a855f7"/><circle cx="286" cy="57" r="5" fill="#a855f7"/><circle cx="304" cy="63" r="5" fill="#a855f7"/><circle cx="321" cy="77" r="5" fill="#a855f7"/><circle cx="333" cy="93" r="5" fill="#a855f7"/><circle cx="45" cy="114" r="5" fill="#87929c"/><circle cx="204" cy="32" r="5" fill="#87929c"/><circle cx="381" cy="90" r="5" fill="#87929c"/></svg><figcaption>Dense group (blue), sparse group (orange), curved group (purple), and noise (gray).</figcaption></figure>
+<p>DBSCAN uses a fixed neighborhood radius:</p>
+<ul>
+<li>A small
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>
+may correctly identify dense clusters but classify sparse clusters as
+noise.</li>
+<li>A large
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>
+may identify sparse clusters but incorrectly merge neighboring
+clusters.</li>
+<li>HDBSCAN explores multiple density levels and selects clusters based
+on their persistence.</li>
+</ul>
+<p>HDBSCAN does not require the number of clusters
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+or a global
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>
+threshold to be specified in advance.</p>
+</section>
+<section id="how-it-works" class="level2">
+<h2>2. HDBSCAN algorithm overview</h2>
+<p>The algorithm consists of seven stages from core distance through EOM
+selection. The animation also shows the input dataset.</p>
+<ol class="hd-flow"><li>Core distance</li><li>Mutual reachability</li><li>Minimum spanning tree</li><li>Hierarchy</li><li>Condensation</li><li>Stability</li><li>Selection</li></ol>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>3. Interactive animation — how HDBSCAN works</h2>
+<p>The following animated demonstration illustrates density estimation,
+minimum spanning tree construction, hierarchical splitting, noise
+removal and final cluster selection.</p>
+<p>Press <strong>Play animation</strong> or move the distance threshold
+slider to explore how the clusters emerge.</p>
+<div class="hd-panel" aria-label="Animated HDBSCAN simulator">
+<div class="hd-actions">
+<button type="button" id="hd-play">Play animation</button>
+<button type="button" id="hd-next">Next step</button>
+<button type="button" id="hd-reset">Reset</button>
+<button type="button" id="hd-eom">Show EOM result</button>
+</div>
+<p id="hd-stage" role="status"></p>
+<canvas id="hd-plot" width="720" height="390" role="img" aria-label="Sample points and mutual reachability tree">A dense blob, a wider blob, a curved group and scattered points.</canvas>
+<p id="hd-count" aria-live="polite"></p><p id="hd-desc"></p>
+<div class="hd-controls"><div><label for="hd-cut">Fixed distance cut ε <output id="hd-cut-value">38</output></label><input id="hd-cut" type="range" min="5" max="170" step="1" value="38"></div><div><label for="hd-k">Other neighbors k <output id="hd-k-value">5</output></label><input id="hd-k" type="range" min="1" max="15" step="1" value="5"></div><div><label for="hd-min">Minimum cluster size <output id="hd-min-value">10</output></label><input id="hd-min" type="range" min="3" max="40" step="1" value="10"></div></div>
+<p>The fixed cut shows one threshold. EOM uses the whole condensed hierarchy, with the root excluded. Both views use Euclidean distance on the same seeded sample. Changing ε opens the fixed-cut view.</p>
+<div id="hd-tree-panel" hidden>
+<h3>Computed condensed tree</h3>
+<p>Each horizontal bar runs from birth to the last exit. Ticks mark exit events. The table shows raw stability and EOM selection.</p>
+<figure><svg id="hd-tree" role="img" aria-label="Condensed tree over increasing density lambda"></svg></figure>
+<div class="hd-table"><table><thead><tr><th>Branch</th><th>Birth size</th><th>Birth λ</th><th>Final exit λ</th><th>Stability</th><th>EOM</th></tr></thead><tbody id="hd-branches"></tbody></table></div>
+</div><noscript>Enable JavaScript to run the simulator.</noscript>
+</div>
+</section>
+<section id="core-distance" class="level2">
+<h2>4. Step 1 — Calculate core distance</h2>
+<p>The first step is to estimate the local density around every data
+point using its nearest neighbors.</p>
+<p>The core distance of a point
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>
+is the distance to its
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-th
+nearest neighbor.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>c</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>d</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msubsup><mi>x</mi><mi>i</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{c_k(x_i)=d(x_i,x_i^{(k)})}
+</annotation></semantics></math></p>
+<p>For Euclidean distance:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>l</mi><mo>=</mo><mn>1</mn></mrow><mi>D</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>l</mi></mrow></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>j</mi><mi>l</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">
+d(x_i,x_j)=\sqrt{\sum_{l=1}^{D}(x_{il}-x_{jl})^2}
+</annotation></semantics></math></p>
+<p>A small core distance indicates a dense neighborhood, while a large
+core distance indicates a sparse neighborhood.</p>
+<section id="numerical-example" class="level3">
+<h3>Numerical example</h3>
+<p>Suppose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">k=5</annotation></semantics></math>,
+and the distances to the five nearest other points are:</p>
+<div class="hd-table"><table>
+<thead>
+<tr>
+<th>Neighbor</th>
+<th>Point A</th>
+<th>Point B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1st</td>
+<td>0.10</td>
+<td>0.40</td>
+</tr>
+<tr>
+<td>2nd</td>
+<td>0.15</td>
+<td>0.60</td>
+</tr>
+<tr>
+<td>3rd</td>
+<td>0.20</td>
+<td>0.90</td>
+</tr>
+<tr>
+<td>4th</td>
+<td>0.25</td>
+<td>1.20</td>
+</tr>
+<tr>
+<td>5th</td>
+<td>0.30</td>
+<td>1.50</td>
+</tr>
+</tbody>
+</table></div>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>5</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.30</mn></mrow><annotation encoding="application/x-tex">
+c_5(A)=0.30
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>5</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1.50</mn></mrow><annotation encoding="application/x-tex">
+c_5(B)=1.50
+</annotation></semantics></math></p>
+<p>Point A belongs to a denser neighborhood than point B in this example.</p>
+</section>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>5. Step 2 — Mutual reachability distance</h2>
+<p>Ordinary Euclidean distance does not consider the density surrounding
+two points. HDBSCAN introduces a density-adjusted distance called
+<strong>mutual reachability distance</strong>.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>d</mi><mrow><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow><mo>,</mo><mi>k</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">{</mo><msub><mi>c</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><msub><mi>c</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">}</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+d_{\mathrm{mreach},k}(a,b)=
+\max\left\{c_k(a),c_k(b),d(a,b)\right\}
+}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<div class="hd-table"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c_k(a)</annotation></semantics></math></td>
+<td>Core distance of point A</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c_k(b)</annotation></semantics></math></td>
+<td>Core distance of point B</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d(a,b)</annotation></semantics></math></td>
+<td>Original distance between A and B</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow><mo>,</mo><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">d_{\mathrm{mreach},k}</annotation></semantics></math></td>
+<td>Density-adjusted distance</td>
+</tr>
+</tbody>
+</table></div>
+<p>This transformation makes connections involving sparse neighborhoods
+more expensive, reducing the chaining problem of ordinary single-linkage
+clustering.</p>
+<section id="interactive-mutual-reachability-calculator" class="level3">
+<h3>Interactive mutual reachability calculator</h3>
+<div class="hd-panel"><div class="hd-controls"><div><label for="mr-a">Core distance A <output id="mr-a-value">0.3</output></label><input id="mr-a" type="range" min="0.1" max="3" step="0.1" value="0.3"></div><div><label for="mr-b">Core distance B <output id="mr-b-value">1.5</output></label><input id="mr-b" type="range" min="0.1" max="3" step="0.1" value="1.5"></div><div><label for="mr-ab">Euclidean distance A–B <output id="mr-ab-value">0.8</output></label><input id="mr-ab" type="range" min="0.1" max="3" step="0.1" value="0.8"></div></div><p>Mutual reachability distance <output id="mr-result" aria-live="polite"></output></p></div>
+<p>Notice that even when two points are geometrically close, their
+mutual reachability distance can be large if one belongs to a sparse
+region.</p>
+</section>
+</section>
+<section id="minimum-spanning-tree" class="level2">
+<h2>6. Step 3 — Construct the minimum spanning tree (MST)</h2>
+<p>HDBSCAN represents the dataset as a weighted graph:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo>,</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+G=(V,E)
+</annotation></semantics></math></p>
+<p>Each observation is a vertex, and the edge weights are mutual
+reachability distances.</p>
+<p>The minimum spanning tree connects every vertex while minimizing the
+total edge weight and avoiding cycles.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>T</mi><mo>*</mo></msup><mo>=</mo><munder><mrow><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><mi mathvariant="normal">min</mi></mrow><mrow><mi>T</mi><mo>∈</mo><mi mathvariant="script">𝒯</mi><mo stretchy="false" form="prefix">(</mo><mi>G</mi><mo stretchy="false" form="postfix">)</mo></mrow></munder><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mi>T</mi></mrow></munder><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+T^*=\underset{T\in\mathcal T(G)}{\arg\min}
+\sum_{(i,j)\in T}w_{ij}
+}
+</annotation></semantics></math></p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+connected vertices, an MST contains exactly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">N-1</annotation></semantics></math>
+edges.</p>
+<div class="hd-grid"><figure><svg viewBox="0 0 500 145" role="img" aria-label="Complete graph" xmlns="http://www.w3.org/2000/svg"><title>Complete graph</title><path d="M65 74L122 42" stroke="currentColor" opacity=".55"/><path d="M65 74L160 96" stroke="currentColor" opacity=".55"/><path d="M65 74L320 74" stroke="currentColor" opacity=".55"/><path d="M65 74L377 42" stroke="currentColor" opacity=".55"/><path d="M65 74L415 96" stroke="currentColor" opacity=".55"/><path d="M122 42L160 96" stroke="currentColor" opacity=".55"/><path d="M122 42L320 74" stroke="currentColor" opacity=".55"/><path d="M122 42L377 42" stroke="currentColor" opacity=".55"/><path d="M122 42L415 96" stroke="currentColor" opacity=".55"/><path d="M160 96L320 74" stroke="currentColor" opacity=".55"/><path d="M160 96L377 42" stroke="currentColor" opacity=".55"/><path d="M160 96L415 96" stroke="currentColor" opacity=".55"/><path d="M320 74L377 42" stroke="currentColor" opacity=".55"/><path d="M320 74L415 96" stroke="currentColor" opacity=".55"/><path d="M377 42L415 96" stroke="currentColor" opacity=".55"/><circle cx="65" cy="74" r="6" fill="#0891b2"/><circle cx="122" cy="42" r="6" fill="#0891b2"/><circle cx="160" cy="96" r="6" fill="#0891b2"/><circle cx="320" cy="74" r="6" fill="#0891b2"/><circle cx="377" cy="42" r="6" fill="#0891b2"/><circle cx="415" cy="96" r="6" fill="#0891b2"/></svg><figcaption>Complete graph with 15 edges.</figcaption></figure><figure><svg viewBox="0 0 500 145" role="img" aria-label="Minimum spanning tree" xmlns="http://www.w3.org/2000/svg"><title>Minimum spanning tree</title><path d="M65 74L122 42" stroke="currentColor" opacity=".55"/><path d="M122 42L160 96" stroke="currentColor" opacity=".55"/><path d="M160 96L320 74" stroke="currentColor" opacity=".55"/><path d="M320 74L377 42" stroke="currentColor" opacity=".55"/><path d="M377 42L415 96" stroke="currentColor" opacity=".55"/><circle cx="65" cy="74" r="6" fill="#0891b2"/><circle cx="122" cy="42" r="6" fill="#0891b2"/><circle cx="160" cy="96" r="6" fill="#0891b2"/><circle cx="320" cy="74" r="6" fill="#0891b2"/><circle cx="377" cy="42" r="6" fill="#0891b2"/><circle cx="415" cy="96" r="6" fill="#0891b2"/></svg><figcaption>One possible MST with 5 edges.</figcaption></figure></div>
+<p>Algorithms such as Prim’s, Kruskal’s or Borůvka’s algorithm can be
+used to construct an MST.</p>
+</section>
+<section id="cluster-hierarchy" class="level2">
+<h2>7. Step 4 — Construct the cluster hierarchy</h2>
+<p>Starting with the minimum spanning tree, HDBSCAN progressively
+removes edges in descending order of their weights.</p>
+<p>As the distance threshold decreases, weak connections disappear, and
+the graph separates into smaller connected components.</p>
+<p>HDBSCAN often expresses density levels using:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>λ</mi><mo>=</mo><mfrac><mn>1</mn><mi>ε</mi></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\lambda=\frac{1}{\varepsilon}}
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>
+represents the mutual reachability distance threshold.</p>
+<div class="hd-table"><table>
+<thead>
+<tr>
+<th>Distance threshold</th>
+<th>Density level</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10.0</td>
+<td>0.1</td>
+<td>Very low density</td>
+</tr>
+<tr>
+<td>2.0</td>
+<td>0.5</td>
+<td>Low density</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>1.0</td>
+<td>Medium density</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2.0</td>
+<td>High density</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>10.0</td>
+<td>Very high density</td>
+</tr>
+</tbody>
+</table></div>
+<section id="interactive-hierarchical-splitting" class="level3">
+<h3>Interactive hierarchical splitting</h3>
+<div class="hd-panel"><div class="hd-controls"><div><label for="split-eps">Distance threshold ε <output id="split-eps-value">5</output></label><input id="split-eps" type="range" min="0.5" max="10" step="0.5" value="5"></div></div><figure><svg id="split-plot" viewBox="0 0 500 125" role="img" aria-label="Six-point tree showing components and removed edges"></svg><figcaption>Dashed red links are removed at the chosen threshold.</figcaption></figure><p><output id="split-result" aria-live="polite"></output></p></div>
+</section>
+<section id="dendrogram-representation" class="level3">
+<h3>Dendrogram representation</h3>
+<p>The resulting hierarchy can be represented as a dendrogram.</p>
+<figure><svg viewBox="0 0 500 145" role="img" aria-label="Six leaves merging at distances 1, 1.5, 2, 3 and 8" xmlns="http://www.w3.org/2000/svg"><title>Six leaves merging at distances 1, 1.5, 2, 3 and 8</title><path d="M48 120V110H115V120 M81.5 110V105H180V120 M320 120V100H385V120 M352.5 100V90H452V120 M130.75 105V40H402.25V90" fill="none" stroke="currentColor" stroke-width="2"/><text x="14" y="43">8</text><text x="14" y="123">0</text><text x="195" y="24">Merge distance</text></svg><figcaption>Dendrogram of the six-point tree above. The two sides join at ε = 8.</figcaption></figure>
+<p>Unlike conventional hierarchical clustering, HDBSCAN does not simply
+choose one horizontal cut through the dendrogram. Different clusters may
+be selected at different density levels.</p>
+</section>
+</section>
+<section id="condensed-tree" class="level2">
+<h2>8. Step 5 — Condense the cluster tree</h2>
+<p>The complete hierarchy can contain many tiny branches that do not
+represent meaningful clusters.</p>
+<p>HDBSCAN simplifies the hierarchy using:</p>
+<pre class="python"><code>min_cluster_size = 10</code></pre>
+<p>When a cluster splits:</p>
+<ul>
+<li>If both child groups contain enough points, the split creates two
+candidate clusters.</li>
+<li>If only one group contains enough points, the larger group continues
+as the original cluster.</li>
+<li>If neither group contains enough points, the cluster
+terminates.</li>
+</ul>
+<p>The condensed tree retains the important structural information
+needed for stability analysis.</p>
+<p>Points that fall out of a branch are not necessarily final noise
+points; their final labels depend on which clusters are selected.</p>
+</section>
+<section id="stability" class="level2">
+<h2>9. Step 6 — Calculate cluster stability</h2>
+<p>A good cluster should persist over a substantial range of density
+thresholds.</p>
+<p>HDBSCAN measures this persistence using cluster stability, also known
+as excess of mass.</p>
+<p>For a cluster
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>p</mi><mo>∈</mo><mi>C</mi></mrow></munder><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>λ</mi><mi>p</mi></msub><mo>−</mo><msub><mi>λ</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+S(C)=\sum_{p\in C}
+\left(\lambda_p-\lambda_{\mathrm{birth}}(C)\right)
+}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\lambda_{\mathrm{birth}}(C)</annotation></semantics></math>
+is the density level at which cluster
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+appears.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\lambda_p</annotation></semantics></math>
+is the density level at which point
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+leaves the cluster.</li>
+</ul>
+<p>A cluster receives a high stability score when it contains many
+points that remain together across a wide range of density levels.</p>
+<section id="cluster-stability-visualization" class="level3">
+<h3>Cluster stability visualization</h3>
+<p>The area under each cluster’s size-versus-density curve represents
+its stability.</p>
+</section>
+<section id="interactive-stability-calculator" class="level3">
+<h3>Interactive stability calculator</h3>
+<p>Assume all points in a simplified cluster leave at the same density
+level.</p>
+<div class="hd-panel"><div class="hd-controls"><div><label for="st-count">Number of points <output id="st-count-value">25</output></label><input id="st-count" type="range" min="5" max="100" step="5" value="25"></div><div><label for="st-birth">Birth density λ <output id="st-birth-value">1</output></label><input id="st-birth" type="range" min="0" max="4" step="0.5" value="1"></div><div><label for="st-exit">Exit density λ <output id="st-exit-value">5</output></label><input id="st-exit" type="range" min="1" max="10" step="0.5" value="5"></div></div><figure><svg viewBox="0 0 500 155" role="img" aria-label="Area under cluster size versus density" xmlns="http://www.w3.org/2000/svg"><title>Area under cluster size versus density</title><path d="M45 24V133H475" fill="none" stroke="currentColor"/><rect id="st-area" fill="#0891b2" fill-opacity=".7"/><text x="9" y="20">Size</text><text x="441" y="147">λ →</text></svg></figure><p>Cluster stability <output id="st-result" aria-live="polite"></output></p></div>
+</section>
+</section>
+<section id="cluster-selection" class="level2">
+<h2>10. Step 7 — Select the final clusters</h2>
+<p>HDBSCAN typically uses the <strong>Excess of Mass (EOM)</strong>
+method to select clusters from the condensed hierarchy.</p>
+<p>It compares the stability of a parent cluster against the combined
+stability of its selected descendants.</p>
+<p>Consider the following example:</p>
+<figure><svg role="img" aria-label="Parent stability 120 compared with child stability sum 155" viewBox="0 0 600 250" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="220" y="15" width="160" height="60" rx="9" fill="#64748b" fill-opacity=".1" stroke="#64748b" /><text x="300" y="38" fill="currentColor" text-anchor="middle" font-size="13">Parent cluster A</text><text x="300" y="59" fill="currentColor" text-anchor="middle" font-size="13" font-weight="bold">Stability = 120</text><path d="M300 75 V105 H145 V130 M300 105 H455 V130" stroke="#94a3b8" stroke-width="2" fill="none" /><rect x="65" y="130" width="160" height="65" rx="9" fill="#0d9488" fill-opacity=".1" stroke="#0d9488" stroke-width="2" /><rect x="375" y="130" width="160" height="65" rx="9" fill="#2563eb" fill-opacity=".1" stroke="#2563eb" stroke-width="2" /><g font-size="13" fill="currentColor" text-anchor="middle"><text x="145" y="155">Child cluster B</text><text x="145" y="178" font-weight="bold">Stability = 85</text><text x="455" y="155">Child cluster C</text><text x="455" y="178" font-weight="bold">Stability = 70</text><text x="300" y="229">85 + 70 = 155 &gt; 120 → Select B and C</text></g></svg></figure>
+<p>Since the combined stability of B and C is greater than the stability
+of A, the two child clusters are selected.</p>
+<p>If the parent had a stability of 180 instead, the parent would be
+preferred in this example.</p>
+<p>There are two common cluster selection methods:</p>
+<div class="hd-table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eom</code></td>
+<td>Selects clusters based on overall stability</td>
+</tr>
+<tr>
+<td><code>leaf</code></td>
+<td>Selects terminal branches, producing finer-grained clusters</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="assumptions-complexity-and-hyperparameters" class="level2">
+<h2>11. HDBSCAN hyperparameters</h2>
+<div class="hd-table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>min_cluster_size</code></td>
+<td>Minimum meaningful cluster size</td>
+<td>15</td>
+</tr>
+<tr>
+<td><code>min_samples</code></td>
+<td>Controls density estimation and conservativeness</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>metric</code></td>
+<td>Distance measurement method</td>
+<td><code>euclidean</code></td>
+</tr>
+<tr>
+<td><code>cluster_selection_method</code></td>
+<td>Cluster extraction strategy</td>
+<td><code>eom</code></td>
+</tr>
+<tr>
+<td><code>cluster_selection_epsilon</code></td>
+<td>Distance scale below which additional splitting is suppressed</td>
+<td>0.0</td>
+</tr>
+<tr>
+<td><code>alpha</code></td>
+<td>Robust single-linkage distance scaling</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td><code>allow_single_cluster</code></td>
+<td>Allows a single cluster solution</td>
+<td><code>False</code></td>
+</tr>
+</tbody>
+</table></div>
+<section id="effect-of-min_cluster_size" class="level3">
+<h3>Effect of min_cluster_size</h3>
+<p>These diagrams illustrate possible outcomes.</p>
+<div class="hd-grid"><figure><svg viewBox="0 0 420 135" role="img" aria-label="Smaller minimum retains more groups" xmlns="http://www.w3.org/2000/svg"><title>Smaller minimum retains more groups</title><circle cx="53" cy="64" r="5" fill="#0891b2"/><circle cx="64" cy="74" r="5" fill="#0891b2"/><circle cx="72" cy="62" r="5" fill="#0891b2"/><circle cx="64" cy="57" r="5" fill="#0891b2"/><circle cx="75" cy="77" r="5" fill="#0891b2"/><circle cx="79" cy="69" r="5" fill="#0891b2"/><circle cx="176" cy="45" r="5" fill="#ca7600"/><circle cx="153" cy="90" r="5" fill="#ca7600"/><circle cx="210" cy="72" r="5" fill="#ca7600"/><circle cx="197" cy="103" r="5" fill="#ca7600"/><circle cx="240" cy="84" r="5" fill="#a855f7"/><circle cx="251" cy="69" r="5" fill="#a855f7"/><circle cx="268" cy="58" r="5" fill="#a855f7"/><circle cx="286" cy="57" r="5" fill="#a855f7"/><circle cx="304" cy="63" r="5" fill="#a855f7"/><circle cx="321" cy="77" r="5" fill="#a855f7"/><circle cx="333" cy="93" r="5" fill="#a855f7"/><circle cx="45" cy="114" r="5" fill="#87929c"/><circle cx="204" cy="32" r="5" fill="#87929c"/><circle cx="381" cy="90" r="5" fill="#87929c"/></svg><figcaption>A smaller minimum can retain small clusters.</figcaption></figure><figure><svg viewBox="0 0 420 135" role="img" aria-label="Larger minimum retains larger groups" xmlns="http://www.w3.org/2000/svg"><title>Larger minimum retains larger groups</title><circle cx="53" cy="64" r="5" fill="#87929c"/><circle cx="64" cy="74" r="5" fill="#87929c"/><circle cx="72" cy="62" r="5" fill="#87929c"/><circle cx="64" cy="57" r="5" fill="#87929c"/><circle cx="75" cy="77" r="5" fill="#87929c"/><circle cx="79" cy="69" r="5" fill="#87929c"/><circle cx="176" cy="45" r="5" fill="#87929c"/><circle cx="153" cy="90" r="5" fill="#87929c"/><circle cx="210" cy="72" r="5" fill="#87929c"/><circle cx="197" cy="103" r="5" fill="#87929c"/><circle cx="240" cy="84" r="5" fill="#a855f7"/><circle cx="251" cy="69" r="5" fill="#a855f7"/><circle cx="268" cy="58" r="5" fill="#a855f7"/><circle cx="286" cy="57" r="5" fill="#a855f7"/><circle cx="304" cy="63" r="5" fill="#a855f7"/><circle cx="321" cy="77" r="5" fill="#a855f7"/><circle cx="333" cy="93" r="5" fill="#a855f7"/><circle cx="45" cy="114" r="5" fill="#87929c"/><circle cx="204" cy="32" r="5" fill="#87929c"/><circle cx="381" cy="90" r="5" fill="#87929c"/></svg><figcaption>A larger minimum can prune smaller groups.</figcaption></figure></div>
+</section>
+<section id="effect-of-min_samples" class="level3">
+<h3>Effect of min_samples</h3>
+<p>Increasing <code>min_samples</code> generally produces more
+conservative clustering, requiring stronger density evidence before
+assigning points to clusters. This can increase the number of noise
+points.</p>
+<p>A practical starting configuration is:</p>
+<pre class="python"><code>min_cluster_size = 15
+min_samples = 5
+cluster_selection_method = &quot;eom&quot;</code></pre>
+<p>These are starting values, not universally optimal parameters.</p>
+</section>
+</section>
+<section id="membership" class="level2">
+<h2>12. Soft clustering and membership strengths</h2>
+<p>Unlike K-Means, which normally assigns every observation to a
+cluster, HDBSCAN can leave observations unassigned and provide
+membership strengths for clustered observations.</p>
+<figure><svg viewBox="0 0 500 145" role="img" aria-label="Membership strengths within a cluster" xmlns="http://www.w3.org/2000/svg"><title>Membership strengths within a cluster</title><circle cx="90" cy="64" r="13" fill="#0891b2"/><circle cx="250" cy="64" r="13" fill="#0891b2" opacity=".48"/><circle cx="410" cy="64" r="8" fill="#87929c"/><g text-anchor="middle"><text x="90" y="105">Strong membership</text><text x="250" y="105">Weak membership</text><text x="410" y="105">Noise</text></g></svg></figure>
+<div class="hd-table"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Cluster label</th>
+<th>Membership strength</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>0</td>
+<td>0.99</td>
+</tr>
+<tr>
+<td>B</td>
+<td>0</td>
+<td>0.85</td>
+</tr>
+<tr>
+<td>C</td>
+<td>0</td>
+<td>0.43</td>
+</tr>
+<tr>
+<td>D</td>
+<td>1</td>
+<td>0.97</td>
+</tr>
+<tr>
+<td>E</td>
+<td>1</td>
+<td>0.65</td>
+</tr>
+<tr>
+<td>F</td>
+<td>-1</td>
+<td>0.00</td>
+</tr>
+</tbody>
+</table></div>
+<p>Membership strengths are between zero and one, but they should not
+automatically be interpreted as calibrated statistical
+probabilities.</p>
+<p>The external <code>hdbscan</code> library also supports soft
+membership vectors across multiple clusters.</p>
+</section>
+<section id="outliers" class="level2">
+<h2>13. Outlier and anomaly detection</h2>
+<p>HDBSCAN supports the GLOSH algorithm — <strong>Global-Local Outlier
+Score from Hierarchies</strong>.</p>
+<p>A simplified expression of the score is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">O</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">H</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><msub><mi>λ</mi><mi>p</mi></msub><mrow><msub><mi>λ</mi><mi mathvariant="normal">max</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\mathrm{GLOSH}(p)=1-
+\frac{\lambda_p}{\lambda_{\max}(p)}
+</annotation></semantics></math></p>
+<p>Here,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi mathvariant="normal">max</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\lambda_{\max}(p)</annotation></semantics></math>
+represents the maximum relevant density level in the associated cluster
+hierarchy.</p>
+<figure><svg viewBox="0 0 500 145" role="img" aria-label="GLOSH scores for A–H, from 0.03 to 0.97" xmlns="http://www.w3.org/2000/svg"><title>GLOSH scores for A–H, from 0.03 to 0.97</title><path d="M40 25V115H480" fill="none" stroke="currentColor"/><text x="10" y="28">1.0</text><text x="16" y="118">0</text><rect x="52" y="112.3" width="28" height="2.6999999999999997" fill="#0891b2"/><text x="66" y="108.3" text-anchor="middle">0.03</text><text x="66" y="132" text-anchor="middle">A</text><rect x="107" y="107.8" width="28" height="7.2" fill="#0891b2"/><text x="121" y="103.8" text-anchor="middle">0.08</text><text x="121" y="132" text-anchor="middle">B</text><rect x="162" y="104.2" width="28" height="10.799999999999999" fill="#0891b2"/><text x="176" y="100.2" text-anchor="middle">0.12</text><text x="176" y="132" text-anchor="middle">C</text><rect x="217" y="97.9" width="28" height="17.1" fill="#0891b2"/><text x="231" y="93.9" text-anchor="middle">0.19</text><text x="231" y="132" text-anchor="middle">D</text><rect x="272" y="86.2" width="28" height="28.8" fill="#0891b2"/><text x="286" y="82.2" text-anchor="middle">0.32</text><text x="286" y="132" text-anchor="middle">E</text><rect x="327" y="63.7" width="28" height="51.3" fill="#0891b2"/><text x="341" y="59.7" text-anchor="middle">0.57</text><text x="341" y="132" text-anchor="middle">F</text><rect x="382" y="39.400000000000006" width="28" height="75.6" fill="#0891b2"/><text x="396" y="35.400000000000006" text-anchor="middle">0.84</text><text x="396" y="132" text-anchor="middle">G</text><rect x="437" y="27.700000000000003" width="28" height="87.3" fill="#0891b2"/><text x="451" y="23.700000000000003" text-anchor="middle">0.97</text><text x="451" y="132" text-anchor="middle">H</text></svg></figure>
+<p>Illustrative outlier scores. Higher values indicate stronger evidence
+of anomalous behavior.</p>
+<p>This is useful for fraud detection, network intrusion detection,
+manufacturing defect detection and identifying unusual embedding
+vectors.</p>
+</section>
+<section id="python-implementation" class="level2">
+<h2>14. Python implementation</h2>
+<section id="install-the-required-libraries" class="level3">
+<h3>Install the required libraries</h3>
+<pre class="bash"><code>pip install hdbscan scikit-learn numpy matplotlib</code></pre>
+</section>
+<section id="generate-data-and-perform-hdbscan-clustering"
+class="level3">
+<h3>Generate data and perform HDBSCAN clustering</h3>
+<pre class="python"><code>import numpy as np
+import matplotlib.pyplot as plt
+import hdbscan
+
+from sklearn.datasets import make_blobs, make_moons
+
+# 1. Generate clusters with different densities
+X1, _ = make_blobs(
+    n_samples=250,
+    centers=[(-4, 2)],
+    cluster_std=0.25,
+    random_state=42
+)
+
+X2, _ = make_blobs(
+    n_samples=250,
+    centers=[(4, 2)],
+    cluster_std=0.85,
+    random_state=42
+)
+
+X3, _ = make_moons(
+    n_samples=300,
+    noise=0.06,
+    random_state=42
+)
+
+X3 = X3 * 1.5 + np.array([-1, -3])
+
+# 2. Generate random noise
+rng = np.random.default_rng(42)
+
+noise = rng.uniform(
+    low=[-7, -5],
+    high=[7, 5],
+    size=(60, 2)
+)
+
+X = np.vstack([X1, X2, X3, noise])
+
+# 3. Initialize HDBSCAN
+clusterer = hdbscan.HDBSCAN(
+    min_cluster_size=20,
+    min_samples=5,
+    metric=&quot;euclidean&quot;,
+    cluster_selection_method=&quot;eom&quot;,
+    gen_min_span_tree=True,
+    prediction_data=True
+)
+
+# 4. Perform clustering
+labels = clusterer.fit_predict(X)
+
+# 5. Extract additional information
+probabilities = clusterer.probabilities_
+outlier_scores = clusterer.outlier_scores_
+
+n_clusters = len(set(labels) - {-1})
+n_noise = np.sum(labels == -1)
+
+print(&quot;Number of clusters:&quot;, n_clusters)
+print(&quot;Noise points:&quot;, n_noise)
+
+# 6. Visualize clustering
+plt.figure(figsize=(10, 7))
+
+for label in np.unique(labels):
+
+    mask = labels == label
+
+    if label == -1:
+        plt.scatter(
+            X[mask, 0],
+            X[mask, 1],
+            c=&quot;gray&quot;,
+            s=15,
+            alpha=0.5,
+            label=&quot;Noise&quot;
+        )
+    else:
+        plt.scatter(
+            X[mask, 0], X[mask, 1],
+            s=18, c=probabilities[mask], cmap=&quot;viridis&quot;,
+            vmin=0, vmax=1, marker=[&quot;o&quot;, &quot;^&quot;, &quot;s&quot;, &quot;D&quot;][label % 4],
+            label=f&quot;Cluster {label}&quot;
+        )
+
+plt.title(&quot;HDBSCAN clusters and membership strengths&quot;)
+plt.xlabel(&quot;Feature 1&quot;)
+plt.ylabel(&quot;Feature 2&quot;)
+plt.legend()
+plt.tight_layout()
+plt.show()</code></pre>
+</section>
+</section>
+<section id="evaluating-the-result" class="level2">
+<h2>15. Inspecting the fitted hierarchy</h2>
+<p>The same fitted model exposes three views. The minimum spanning tree
+shows density-adjusted links. The single-linkage tree shows every merge.
+The condensed tree preserves branches that meet the size requirement and
+records where individual points leave.</p>
+<pre class="python"><code>clusterer.minimum_spanning_tree_.plot()
+plt.show()
+
+clusterer.single_linkage_tree_.plot()
+plt.show()
+
+clusterer.condensed_tree_.plot(select_clusters=True)
+plt.show()
+
+for label, persistence in enumerate(clusterer.cluster_persistence_):
+    print(label, round(persistence, 3))</code></pre>
+<p>The Python API’s normalized cluster persistence is a diagnostic on a
+different scale from the raw stability used by the EOM calculator.</p>
+</section>
+<section id="variants-and-extensions" class="level2">
+<h2>16. Using scikit-learn and assigning new observations</h2>
+<p>The scikit-learn estimator includes the queried point in
+<code>min_samples</code>. For the external <code>hdbscan</code> example
+with five other neighbors, use six in scikit-learn. Ties and
+implementation choices can still affect the result.</p>
+<pre class="python"><code>from sklearn.cluster import HDBSCAN
+
+model = HDBSCAN(min_cluster_size=20, min_samples=6)
+labels_sklearn = model.fit_predict(X)</code></pre>
+<p>The external package can assign incoming observations against an
+existing hierarchy if the model was fitted with
+<code>prediction_data=True</code>. This operation keeps the fitted
+clusters fixed.</p>
+<pre class="python"><code>new_points = np.array([[-4.0, 2.0], [4.1, 2.2], [6.8, -4.8]])
+new_labels, strengths = hdbscan.approximate_predict(clusterer, new_points)
+print(list(zip(new_labels, strengths)))</code></pre>
+</section>
+<section id="comparison" class="level2">
+<h2>17. Comparing clustering methods</h2>
+<div class="hd-table"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Method</th>
+<th>Primary input</th>
+<th>Output</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K-Means</td>
+<td>Number of clusters</td>
+<td>Partition around centroids</td>
+<td>Compact groups in Euclidean space</td>
+</tr>
+<tr>
+<td>Agglomerative clustering</td>
+<td>Linkage and metric</td>
+<td>Hierarchy, optionally cut into a partition</td>
+<td>Exploring nested structure</td>
+</tr>
+<tr>
+<td>DBSCAN</td>
+<td>ε and minimum neighborhood size</td>
+<td>Density-connected groups and noise</td>
+<td>Clusters with a useful shared density scale</td>
+</tr>
+<tr>
+<td>OPTICS</td>
+<td>Minimum neighborhood size and extraction settings</td>
+<td>Reachability ordering and clusters</td>
+<td>Exploring density structure across radii</td>
+</tr>
+<tr>
+<td>HDBSCAN</td>
+<td>Minimum cluster size and density settings</td>
+<td>Density hierarchy, selected groups and noise</td>
+<td>Unequal densities and irregular shapes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Explore <a href="04-dbscan.html">DBSCAN</a> and <a
+href="03-hierarchical-clustering.html">hierarchical clustering</a> for
+the corresponding animations.</p>
+</section>
+<section id="complexity" class="level2">
+<h2>18. Computational complexity</h2>
+<p>The teaching simulator uses a dense pairwise distance matrix, sorts
+one row per point to obtain core distances, and runs dense Prim. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+observations in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+dimensions, these stages cost
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mi>D</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2D)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2\log n)</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math>
+respectively. The matrix takes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math>
+memory. The teaching condensation routine recomputes components at each
+distinct split level. Production implementations use more efficient tree
+structures and may use spatial indexes and specialized MST algorithms.
+Their practical performance depends on dimensionality, metric and data
+distribution.</p>
+</section>
+<section id="advantages-and-disadvantages" class="level2">
+<h2>19. Advantages and limitations</h2>
+<ul>
+<li>Finds curved groups and can select clusters at different
+densities.</li>
+<li>Exposes a hierarchy, separation into noise, and useful membership
+diagnostics.</li>
+<li>Depends on feature scaling, the distance metric, and the density
+parameters.</li>
+<li>Can struggle when distances are poorly discriminative, groups
+overlap heavily, or very sparse groups lack enough observations.</li>
+<li>Cluster IDs are arbitrary. Compare memberships across fits rather
+than matching numeric labels.</li>
+</ul>
+</section>
+<section id="applied-example" class="level2">
+<h2>20. Real-world applications</h2>
+<div class="hd-table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Application</th>
+<th>Observation and interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Geospatial analysis</td>
+<td>GPS events with stable local concentrations. Use an appropriate
+geographic distance.</td>
+</tr>
+<tr>
+<td>Document and embedding exploration</td>
+<td>Groups of similar items. Review representative examples and
+unassigned documents.</td>
+</tr>
+<tr>
+<td>Industrial monitoring</td>
+<td>Repeated operating states and observations that depart from nearby
+states.</td>
+</tr>
+<tr>
+<td>Customer analytics</td>
+<td>Behavior segments with unequal frequencies. Check whether groups
+persist across periods.</td>
+</tr>
+<tr>
+<td>Scientific data</td>
+<td>Spatial or feature-space subpopulations whose shapes can
+differ.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a geographic example, <a
+href="https://hdbscan.readthedocs.io/en/latest/how_to_use_epsilon.html">the
+HDBSCAN documentation shows how to combine a Haversine metric with an
+optional selection distance</a>.</p>
+</section>
+<section id="when-to-use-it" class="level2">
+<h2>21. Parameter tuning and validation</h2>
+<ol type="1">
+<li>Choose features, preprocessing and a distance metric that reflect
+the application.</li>
+<li>Start with a minimum size that would make a group actionable. Sweep
+<code>min_samples</code> independently to understand how noise
+changes.</li>
+<li>Examine the condensed tree, the distribution of membership strengths
+and the share assigned to noise.</li>
+<li>Compare cluster membership under resampling and nearby parameter
+settings. If ground truth is available, consider adjusted Rand index and
+explicitly report how noise labels were handled.</li>
+<li>For density-based validation, consider DBCV. Report cluster sizes
+and noise rate alongside any single score.</li>
+</ol>
+<pre class="python"><code>from hdbscan.validity import validity_index
+
+if len(set(labels) - {-1}) &gt;= 2:
+    print(&quot;DBCV:&quot;, validity_index(X.astype(np.float64), labels))</code></pre>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>22. Common pitfalls</h2>
+<ul>
+<li>Standardize features when units would otherwise dominate Euclidean
+distances. Preserve weights that have a meaningful domain
+interpretation.</li>
+<li>Keep <code>min_samples</code> explicit during a
+<code>min_cluster_size</code> sweep. In the external package it defaults
+to the minimum cluster size.</li>
+<li>Treat a two-dimensional embedding as an exploratory representation.
+Check how well it preserves neighborhoods before clustering it.</li>
+<li>Treat the <code>-1</code> label, membership strength, and GLOSH
+score as distinct outputs.</li>
+<li>Inspect several plausible settings before interpreting a hierarchy
+as domain structure.</li>
+</ul>
+</section>
+<section id="interview-questions" class="level2">
+<h2>23. Interview questions and answers</h2>
+<p><strong>Why transform the distances?</strong> Mutual reachability
+raises edge weights around sparse points, making sparse bridges less
+likely to link dense groups early.</p>
+<p><strong>Why compute a minimum spanning tree?</strong> Its thresholded
+connected components recover those of the full mutual-reachability
+graph, while the tree keeps just
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>
+edges.</p>
+<p><strong>What does condensation change?</strong> It records small
+groups as points leaving a cluster and preserves the identity of the
+sole surviving branch.</p>
+<p><strong>How does EOM select clusters?</strong> It optimizes stability
+bottom-up, comparing a candidate with the sum of the best selections in
+its descendants.</p>
+<p><strong>Can HDBSCAN return all noise?</strong> Yes. With the root
+excluded, there may be no qualifying cluster to select.</p>
+</section>
+<section id="references" class="level2">
+<h2>24. Scientific references and documentation</h2>
+<ul>
+<li>Campello, Moulavi and Sander (2013). <a
+href="https://doi.org/10.1007/978-3-642-37456-2_14">Density-Based
+Clustering Based on Hierarchical Density Estimates</a>.</li>
+<li>Campello, Moulavi, Zimek and Sander (2015). <a
+href="https://researchonline.jcu.edu.au/47065/">Hierarchical Density
+Estimates for Data Clustering, Visualization, and Outlier
+Detection</a>.</li>
+<li>McInnes, Healy and Astels (2017). <a
+href="https://joss.theoj.org/papers/10.21105/joss.00205">hdbscan:
+Hierarchical density based clustering</a>.</li>
+<li>McInnes and Healy (2017). <a
+href="https://arxiv.org/abs/1705.07321">Accelerated Hierarchical Density
+Clustering</a>.</li>
+<li>HDBSCAN documentation. <a
+href="https://hdbscan.readthedocs.io/en/latest/how_hdbscan_works.html">How
+HDBSCAN Works</a>, <a
+href="https://hdbscan.readthedocs.io/en/latest/parameter_selection.html">parameter
+selection</a>, and <a
+href="https://hdbscan.readthedocs.io/en/stable/api.html">API
+reference</a>.</li>
+<li>scikit-learn. <a
+href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.HDBSCAN.html">HDBSCAN
+estimator</a>.</li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>25. YouTube videos and summary</h2>
+<ul>
+<li>Leland McInnes at SciPy 2016, <a
+href="https://www.youtube.com/watch?v=AgPQ76RIi6A">High Quality, High
+Performance Clustering with HDBSCAN</a>.</li>
+<li>StatQuest with Josh Starmer, <a
+href="https://www.youtube.com/watch?v=RDZUdRSDOok">Clustering with
+DBSCAN, Clearly Explained</a>, for the single-radius predecessor.</li>
+</ul>
+<p>HDBSCAN estimates local density, adjusts distances, constructs a
+hierarchy, condenses branches below the minimum cluster size, and
+selects a stable set of clusters. Use the fixed distance slider to
+explore individual levels. Use <strong>Show EOM result</strong> to see
+how cluster selection uses stability across levels.</p>
+</section>
+</article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="04-dbscan.html" rel="prev" data-pt="← DBSCAN" data-fa="→ DBSCAN">← DBSCAN</a>
+    <a href="06-gaussian-mixture-models.html" rel="next" data-pt="Modelos de mistura gaussiana (GMM) →" data-fa="مدل‌های آمیختهٔ گاوسی (GMM) ←">Gaussian Mixture Models (GMM) →</a>
+  </nav></main>
+<script>
+(() => {
+  'use strict';
+  const get = id => document.getElementById(id);
+  const number = id => Number(get(id).value);
+  const format = (value, places = 2) => Number(value.toFixed(places)).toString();
+  const colors = ['#0891b2', '#a855f7', '#ca7600', '#169462', '#db488b', '#64823b'];
+  const points = [];
+  let seed = 17;
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  function blob(x, y, count, radius) {
+    for (let i = 0; i < count; i++) {
+      const angle = random() * 2 * Math.PI;
+      const r = Math.sqrt(random()) * radius;
+      points.push([x + r * Math.cos(angle), y + r * Math.sin(angle)]);
+    }
+  }
+  blob(140, 130, 38, 47);
+  blob(350, 240, 30, 87);
+  for (let i = 0; i < 34; i++) {
+    const angle = i * Math.PI / 33;
+    points.push([550 + 90 * Math.cos(angle) + (random() - .5) * 18,
+      100 + 105 * Math.sin(angle) + (random() - .5) * 18]);
+  }
+  for (let i = 0; i < 13; i++) points.push([25 + random() * 670, 25 + random() * 340]);
+  const ids = points.map((_, i) => i);
+  const distances = points.map(([x, y]) => points.map(([a, b]) => Math.hypot(x - a, y - b)));
+  let core, mst;
+  function buildMST(k) {
+    core = distances.map(row => [...row].sort((a, b) => a - b)[k]);
+    const used = new Set();
+    const best = ids.map(() => Infinity);
+    const parent = ids.map(() => -1);
+    best[0] = 0;
+    mst = [];
+    for (const _ of ids) {
+      const next = ids.reduce((a, b) => !used.has(b) && (a < 0 || best[b] < best[a]) ? b : a, -1);
+      used.add(next);
+      if (parent[next] >= 0) mst.push([next, parent[next], best[next]]);
+      for (const j of ids) {
+        const weight = Math.max(core[next], core[j], distances[next][j]);
+        if (!used.has(j) && weight < best[j]) {
+          best[j] = weight;
+          parent[j] = next;
+        }
+      }
+    }
+  }
+
+  function components(members, edges) {
+    const parent = new Map(members.map(i => [i, i]));
+    function root(i) {
+      while (parent.get(i) !== i) {
+        parent.set(i, parent.get(parent.get(i)));
+        i = parent.get(i);
+      }
+      return i;
+    }
+    for (const [a, b] of edges) parent.set(root(a), root(b));
+    const groups = new Map();
+    for (const i of members) {
+      const key = root(i);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(i);
+    }
+    return [...groups.values()].sort((a, b) => b.length - a.length || a[0] - b[0]);
+  }
+
+  // At each level remove equal-weight edges together. Small components exit
+  // the current branch; a lone surviving component keeps its birth level.
+  function condense(minSize) {
+    const branches = [];
+    function branch(members, birth) {
+      const node = { id: branches.length, members, birth, stability: 0, children: [], events: [] };
+      branches.push(node);
+      return node;
+    }
+    function split(node, members, edges) {
+      while (edges.length) {
+        const weight = edges[edges.length - 1][2];
+        const lambda = 1 / weight;
+        const remaining = edges.filter(edge => edge[2] < weight);
+        const groups = components(members, remaining);
+        const survivors = groups.filter(group => group.length >= minSize);
+        const exits = survivors.length === 1 ? members.length - survivors[0].length : members.length;
+        node.stability += exits * (lambda - node.birth);
+        node.events.push({ lambda, exits });
+        node.end = lambda;
+        if (survivors.length !== 1) {
+          for (const group of survivors) {
+            const child = branch(group, lambda);
+            const inGroup = new Set(group);
+            node.children.push(child);
+            split(child, group, remaining.filter(([a]) => inGroup.has(a)));
+          }
+          return;
+        }
+        members = survivors[0];
+        const kept = new Set(members);
+        edges = remaining.filter(([a]) => kept.has(a));
+      }
+    }
+    const root = branch(ids, 0);
+    split(root, ids, [...mst].sort((a, b) => a[2] - b[2]));
+    function bestSelection(node) {
+      const children = node.children.flatMap(bestSelection);
+      const subtotal = children.reduce((sum, child) => sum + child.stability, 0);
+      return node === root || subtotal > node.stability ? children : [node];
+    }
+    return { branches, selected: bestSelection(root) };
+  }
+
+  const titles = ['Input data', 'Core distances', 'Mutual reachability', 'Minimum spanning tree',
+    'Fixed distance cut', 'Condensed hierarchy', 'EOM cluster selection'];
+  const descriptions = [
+    'The sample contains a dense blob, a wider blob, a curved group and scattered points.',
+    'Each circle reaches the k-th nearest other observation. Larger circles indicate sparser neighborhoods.',
+    'Highlighted links illustrate how core distances inflate edge weights when endpoints lie in sparse neighborhoods.',
+    'The 114 tree edges connect all 115 observations with minimum total mutual reachability weight.',
+    'The illustrative cut removes edges above ε. Gray components contain fewer points than the selected minimum.',
+    'Branches persist when only one child meets the size minimum. A split into multiple viable children starts new branches.',
+    'EOM compares each branch’s stability with the sum of its best descendants. The root is excluded. Grey points belong to no selected branch.'
+  ];
+  let stage = 0;
+  let timer = null;
+  let hierarchy;
+  const canvas = get('hd-plot');
+  const ctx = canvas.getContext('2d');
+
+  function draw() {
+    const ink = getComputedStyle(canvas).color;
+    const minSize = number('hd-min');
+    const eps = number('hd-cut');
+    const cut = components(ids, mst.filter(edge => edge[2] <= eps)).filter(group => group.length >= minSize);
+    const groups = stage === 6 ? hierarchy.selected.map(node => node.members) : stage === 4 ? cut : [];
+    const labels = ids.map(() => -1);
+    groups.forEach((group, index) => group.forEach(i => { labels[i] = index; }));
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = ink;
+    if (stage === 1) {
+      ctx.globalAlpha = .24;
+      for (let i = 0; i < points.length; i += 4) {
+        ctx.beginPath();
+        ctx.arc(...points[i], core[i], 0, 2 * Math.PI);
+        ctx.stroke();
+      }
+    }
+    if (stage >= 2 && stage <= 4) {
+      for (const [a, b, weight] of mst) {
+        const removed = stage === 4 && weight > eps;
+        const inflated = stage === 2 && weight > distances[a][b] + 1e-8;
+        ctx.strokeStyle = removed || inflated ? '#d25056' : ink;
+        ctx.globalAlpha = removed ? .32 : .55;
+        ctx.setLineDash(removed ? [5, 5] : []);
+        ctx.beginPath();
+        ctx.moveTo(...points[a]);
+        ctx.lineTo(...points[b]);
+        ctx.stroke();
+      }
+    }
+    ctx.setLineDash([]);
+    for (const i of ids) {
+      ctx.beginPath();
+      ctx.arc(...points[i], labels[i] < 0 && stage >= 4 ? 3 : 4.5, 0, 2 * Math.PI);
+      ctx.globalAlpha = labels[i] < 0 && stage >= 4 ? .45 : 1;
+      ctx.fillStyle = labels[i] < 0 ? ink : colors[labels[i] % colors.length];
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    get('hd-stage').textContent = `${stage + 1}/7 · ${titles[stage]}`;
+    get('hd-desc').textContent = descriptions[stage];
+    get('hd-count').textContent = stage === 4 || stage === 6
+      ? `${groups.length} clusters · ${labels.filter(label => label < 0).length} unassigned points`
+      : `${points.length} points · ${mst.length} MST edges`;
+    get('hd-cut-value').value = eps;
+    get('hd-k-value').value = number('hd-k');
+    get('hd-min-value').value = minSize;
+    get('hd-tree-panel').hidden = stage < 5;
+    if (stage >= 5) drawTree();
+  }
+
+  function drawTree() {
+    const { branches, selected } = hierarchy;
+    const selectedIds = new Map(selected.map((node, i) => [node.id, i]));
+    const height = 40 + branches.length * 22;
+    const graph = get('hd-tree');
+    graph.setAttribute('viewBox', `0 0 640 ${height}`);
+    const max = Math.max(...branches.map(node => node.end));
+    const x = lambda => 63 + 535 * lambda / max;
+    const y = node => 38 + node.id * 22;
+    const nodes = branches.map(node => {
+      const index = selectedIds.get(node.id);
+      const color = stage === 6 && index !== undefined ? colors[index % colors.length] : 'currentColor';
+      const bars = node.events.map(event => {
+        const line = `<path d="M${x(event.lambda)} ${y(node) - 5}v10" stroke="${color}" opacity=".55"><title>λ ${format(event.lambda, 4)} · ${event.exits} points exit</title></path>`;
+        return line;
+      }).join('');
+      return `<text x="8" y="${y(node) + 4}">${node.id === 0 ? 'Root' : 'C' + node.id}</text>
+        <path d="M${x(node.birth)} ${y(node)}H${x(node.end)}" stroke="${color}" stroke-width="4"/>${bars}
+        ${node.children.map(child => `<path d="M${x(child.birth)} ${y(node)}V${y(child)}" stroke="currentColor" opacity=".3"/>`).join('')}`;
+    });
+    graph.innerHTML = `<text x="63" y="16">0</text><text x="280" y="16">Density λ increases →</text><text x="590" y="16">${format(max, 4)}</text>${nodes.join('')}`;
+    get('hd-branches').innerHTML = branches.map(node => `<tr><th scope="row">${node.id ? 'C' + node.id : 'Root'}</th><td>${node.members.length}</td><td>${format(node.birth, 4)}</td><td>${format(node.end, 4)}</td><td>${format(node.stability, 4)}</td><td>${stage === 5 ? '—' : selectedIds.has(node.id) ? 'Selected' : '—'}</td></tr>`).join('');
+  }
+
+  function rebuild() {
+    buildMST(number('hd-k'));
+    hierarchy = condense(number('hd-min'));
+    draw();
+  }
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    get('hd-play').textContent = 'Play animation';
+  }
+  function step() {
+    stage = (stage + 1) % titles.length;
+    draw();
+    if (stage === 6) stop();
+  }
+  get('hd-play').onclick = () => {
+    if (timer !== null) { stop(); return; }
+    if (stage === 6) { stage = 0; draw(); }
+    get('hd-play').textContent = 'Pause animation';
+    timer = setInterval(step, 1500);
+  };
+  get('hd-next').onclick = () => { stop(); step(); };
+  get('hd-reset').onclick = () => {
+    stop();
+    get('hd-k').value = 5;
+    get('hd-min').value = 10;
+    get('hd-cut').value = 38;
+    stage = 0;
+    rebuild();
+  };
+  get('hd-eom').onclick = () => { stop(); stage = 6; draw(); };
+  get('hd-cut').oninput = () => { stop(); stage = 4; draw(); };
+  get('hd-k').oninput = () => { stop(); rebuild(); };
+  get('hd-min').oninput = () => { stop(); hierarchy = condense(number('hd-min')); draw(); };
+  window.addEventListener('ui:change', draw);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+  rebuild();
+
+  function bind(ids, update) {
+    const refresh = () => {
+      const values = ids.map(number);
+      ids.forEach((id, i) => { get(id + '-value').value = values[i]; });
+      update(...values);
+    };
+    ids.forEach(id => get(id).addEventListener('input', refresh));
+    refresh();
+  }
+  bind(['mr-a', 'mr-b', 'mr-ab'], (a, b, d) => {
+    get('mr-result').value = `max(${a}, ${b}, ${d}) = ${Math.max(a, b, d)}`;
+  });
+  const splitEdges = [[0, 1, 1], [1, 2, 1.5], [2, 3, 8], [3, 4, 2], [4, 5, 3]];
+  const graphPoints = [[48, 80], [115, 40], [180, 95], [320, 95], [385, 40], [452, 80]];
+  bind(['split-eps'], eps => {
+    const kept = splitEdges.filter(edge => edge[2] <= eps);
+    const groups = components(graphPoints.map((_, i) => i), kept);
+    get('split-result').value = `${groups.length} components · ${splitEdges.length - kept.length} removed edges · λ = ${format(1 / eps, 3)}`;
+    get('split-plot').innerHTML = splitEdges.map(([a, b, weight]) => {
+      const [x1, y1] = graphPoints[a];
+      const [x2, y2] = graphPoints[b];
+      return `<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke-width="2"
+        ${weight > eps ? 'stroke="#d25056" stroke-dasharray="6 4"' : 'stroke="currentColor"'}/>
+        <text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 8}" text-anchor="middle">${weight}</text>`;
+    }).join('') + graphPoints.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="8" fill="${colors[groups.findIndex(group => group.includes(i))]}"/>`).join('');
+  });
+  get('st-birth').addEventListener('input', () => {
+    get('st-exit').min = get('st-birth').value;
+  });
+  bind(['st-count', 'st-birth', 'st-exit'], (count, birth, exit) => {
+    get('st-result').value = `${count} × (${exit} − ${birth}) = ${format(count * (exit - birth))}`;
+    get('st-area').setAttribute('x', 45 + birth * 43);
+    get('st-area').setAttribute('width', (exit - birth) * 43);
+    get('st-area').setAttribute('y', 133 - count);
+    get('st-area').setAttribute('height', count);
+  });
+})();
+</script>
+</body>
+</html>

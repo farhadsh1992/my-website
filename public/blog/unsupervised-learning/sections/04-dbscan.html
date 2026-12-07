@@ -1,0 +1,1762 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="DBSCAN | Aprendizagem não supervisionada" data-fa="DBSCAN | یادگیری بدون نظارت">DBSCAN | Unsupervised Learning</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+<style>
+.db-lesson .db-table { overflow-x:auto; margin-block:1rem; }
+.db-lesson table { width:100%; border-collapse:collapse; }
+.db-lesson th, .db-lesson td { text-align:start; padding:.5rem .65rem; border-bottom:1px solid var(--line); vertical-align:top; }
+.db-lesson th { background:var(--bg); }
+.db-lesson figure { margin:1rem 0; }
+.db-lesson figure svg { display:block; width:100%; max-height:30rem; height:auto; background:var(--bg); border:1px solid var(--line); border-radius:.45rem; color:var(--ink); font:12px system-ui,sans-serif; text-anchor:middle; }
+.db-lesson svg text { fill:currentColor; }
+.db-lesson figcaption { margin-top:.4rem; font-size:.9rem; }
+.db-lesson .db-panel, .db-lesson .db-flow { padding:1rem; border:1px solid var(--line); border-radius:.55rem; background:var(--surface); }
+.db-lesson .db-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
+.db-lesson .db-controls label { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
+.db-lesson .db-controls :is(button,input,select) { font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:.35rem; padding:.3rem .5rem; max-width:100%; }
+.db-lesson .db-controls button:enabled { color:var(--accent); cursor:pointer; }
+.db-lesson .db-controls button:disabled { opacity:.55; }
+.db-lesson .db-controls :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.db-lesson .db-axis { fill:none; stroke:var(--ink); }
+.db-lesson .db-grid { stroke:var(--line); }
+.db-lesson .db-radius { fill:var(--accent); fill-opacity:.12; stroke:var(--accent); stroke-dasharray:6 4; }
+.db-lesson .db-edge { fill:none; stroke:var(--ink); stroke-width:1.2; }
+.db-lesson .db-attachment { stroke-dasharray:5 4; }
+.db-lesson .db-curve { fill:none; stroke:var(--accent); stroke-width:2; }
+.db-lesson .db-status { min-height:2em; font-variant-numeric:tabular-nums; }
+.db-lesson .db-comparison { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 14rem),1fr)); gap:1rem; }
+.db-lesson pre { direction:ltr; text-align:left; overflow:auto; }
+.db-lesson math { direction:ltr; }
+</style>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#clustering" data-pt="Agrupamento" data-fa="خوشه‌بندی">Clustering</a></p><h1 data-pt="DBSCAN" data-fa="DBSCAN">DBSCAN</h1></div></header>
+  <main class="wrap lesson">
+<nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+<li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li>
+<li><a href="#intuition" data-pt="Parâmetros fundamentais" data-fa="پارامترهای اصلی">Fundamental parameters</a></li>
+<li><a href="#point-types" data-pt="Tipos de pontos" data-fa="انواع نقاط">Three types of data points</a></li>
+<li><a href="#mathematical-formulation" data-pt="Conceitos matemáticos" data-fa="مفاهیم ریاضی">Mathematical concepts of density-based clustering</a></li>
+<li><a href="#how-it-works" data-pt="Algoritmo passo a passo" data-fa="الگوریتم گام‌به‌گام">DBSCAN algorithm: step-by-step process</a></li>
+<li><a href="#interactive-demo" data-pt="Expansão interativa" data-fa="گسترش تعاملی">Interactive step-by-step DBSCAN visualization</a></li>
+<li><a href="#numerical-example" data-pt="Exemplo numérico" data-fa="مثال عددی">Numerical example</a></li>
+<li><a href="#flowchart" data-pt="Fluxograma" data-fa="نمودار جریان">DBSCAN algorithm flowchart</a></li>
+<li><a href="#pseudocode" data-pt="Pseudocódigo" data-fa="شبه‌کد">Pseudocode</a></li>
+<li><a href="#python-implementation" data-pt="Python do zero" data-fa="پایتون از پایه">Python implementation from scratch</a></li>
+<li><a href="#scikit-learn" data-pt="Implementação com scikit-learn" data-fa="پیاده‌سازی با scikit-learn">Python implementation using scikit-learn</a></li>
+<li><a href="#parameter-selection" data-pt="Seleção de parâmetros" data-fa="انتخاب پارامترها">How to select epsilon and MinPts</a></li>
+<li><a href="#simulator" data-pt="Simulador DBSCAN" data-fa="شبیه‌ساز DBSCAN">Interactive DBSCAN clustering simulator</a></li>
+<li><a href="#graph-perspective" data-pt="Perspetiva de grafos" data-fa="دیدگاه نظریهٔ گراف">DBSCAN from a graph theory perspective</a></li>
+<li><a href="#assumptions-complexity-and-hyperparameters" data-pt="Complexidade" data-fa="پیچیدگی">Time and space complexity</a></li>
+<li><a href="#algorithm-comparison" data-pt="Comparação de algoritmos" data-fa="مقایسهٔ الگوریتم‌ها">DBSCAN versus K-Means and hierarchical clustering</a></li>
+<li><a href="#advantages-and-disadvantages" data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and disadvantages</a></li>
+<li><a href="#when-to-use-it" data-pt="Quando usar" data-fa="زمان استفاده">When to use DBSCAN</a></li>
+<li><a href="#applied-example" data-pt="Aplicações" data-fa="کاربردها">Real-world applications</a></li>
+<li><a href="#digital-watermarking" data-pt="Marcas de água digitais" data-fa="واترمارک دیجیتال">Digital watermarking</a></li>
+<li><a href="#llms-rag" data-pt="LLMs, RAG e GraphRAG" data-fa="مدل‌های زبانی، RAG و GraphRAG">LLMs, RAG and GraphRAG</a></li>
+<li><a href="#variants-and-extensions" data-pt="OPTICS e HDBSCAN" data-fa="OPTICS و HDBSCAN">DBSCAN, OPTICS and HDBSCAN</a></li>
+<li><a href="#common-pitfalls" data-pt="Fluxo de trabalho e erros comuns" data-fa="روند کار و خطاهای رایج">Practical workflow and common pitfalls</a></li>
+<li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions and answers</a></li>
+<li><a href="#references" data-pt="Referências" data-fa="منابع">References and further reading</a></li>
+<li><a href="#youtube" data-pt="Vídeos no YouTube" data-fa="ویدئوهای یوتیوب">YouTube videos</a></li>
+<li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li>
+</ol></nav>
+<article class="db-lesson">
+<noscript><p>Enable JavaScript to run the plots and interactive controls.</p></noscript>
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p><strong>DBSCAN (Density-Based Spatial Clustering of Applications with
+Noise)</strong> is an unsupervised machine learning algorithm that
+groups data points based on their spatial density and identifies
+isolated observations as noise or outliers.</p>
+<p>It was introduced in 1996 by Martin Ester, Hans-Peter Kriegel, Jörg
+Sander and Xiaowei Xu.</p>
+<p>Unlike K-Means, K-Means++ and some hierarchical clustering
+approaches, DBSCAN does not require the number of clusters to be
+specified in advance.</p>
+<p>Its fundamental assumption is that a cluster is a dense region of
+data points separated from other dense regions by areas of lower
+density.</p>
+<p>DBSCAN is particularly useful for:</p>
+<ul>
+<li>Discovering clusters with arbitrary, non-spherical shapes.</li>
+<li>Detecting anomalies and outliers.</li>
+<li>Clustering spatial and geographical data.</li>
+<li>Image segmentation and point cloud analysis.</li>
+<li>Discovering patterns without knowing the number of clusters.</li>
+<li>Clustering feature vectors and embeddings.</li>
+</ul>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Parâmetros fundamentais" data-fa="پارامترهای اصلی">Fundamental parameters</span></h2>
+<p>DBSCAN has two principal hyperparameters.</p>
+<section id="epsilon-ε" class="level3">
+<h3>2.1. Epsilon (ε)</h3>
+<p>Epsilon defines the maximum distance within which two data points are
+considered neighbors.</p>
+<p>For a point
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
+its epsilon neighborhood is defined as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>N</mi><mi>ε</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>q</mi><mo>∈</mo><mi>D</mi><mo>:</mo><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo>,</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mi>ε</mi><mo stretchy="false" form="postfix">}</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{N_\varepsilon(p)=\{q\in D:d(p,q)\leq\varepsilon\}}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>:
+the complete dataset.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>:
+the selected data point.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>:
+another point in the dataset.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo>,</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d(p,q)</annotation></semantics></math>:
+distance between the points.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>:
+neighborhood radius.</li>
+</ul>
+<p>The most common distance function is Euclidean distance:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo>,</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>−</mo><msub><mi>q</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">
+d(p,q)=\sqrt{\sum_{i=1}^{n}(p_i-q_i)^2}
+</annotation></semantics></math></p>
+<p>Manhattan distance, cosine dissimilarity and other supported measures
+can define neighborhoods as well.</p>
+</section>
+<section id="minpts-minimum-samples" class="level3">
+<h3>2.2. MinPts (minimum samples)</h3>
+<p>MinPts defines the minimum number of points required inside an
+epsilon neighborhood for that region to be considered dense.</p>
+<p>A point is a core point when:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>N</mi><mi>ε</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo><mo>≥</mo><mi>M</mi><mi>i</mi><mi>n</mi><mi>P</mi><mi>t</mi><mi>s</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{|N_\varepsilon(p)|\geq MinPts}
+</annotation></semantics></math></p>
+<p>The neighborhood count includes the selected point itself.</p>
+<p>In scikit-learn, these parameters are called <code>eps</code> and
+<code>min_samples</code>.</p>
+<div class="db-panel">
+<h3>
+Interactive epsilon neighborhood
+</h3>
+<div class="db-controls">
+<label for="db-focus">Point
+<select id="db-focus"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option><option value="4">E</option><option value="5">F</option><option value="6">G</option><option value="7">H</option><option value="8">I</option><option value="9">J</option><option value="10">K</option></select></label><label for="db-radius">Epsilon
+<input id="db-radius" type="range" min="0.5" max="4" value="1.5" step="0.1" data-default="1.5"></label><label for="db-minimum">MinPts
+<input id="db-minimum" type="range" min="2" max="11" value="4" step="1" data-default="4"></label>
+</div>
+<figure>
+<svg id="db-neighborhood" viewBox="0 0 420 300" role="img" aria-label="Neighborhood of the selected observation">
+</svg>
+<figcaption>
+The dashed circle uses equal coordinate scales. Filled circles mark core
+points, hollow circles mark border points, and crosses mark noise.
+Colors identify clusters. Hover over a point for its classification.
+</figcaption>
+</figure>
+<p class="db-status" id="db-neighborhood-status" role="status">
+</p>
+</div>
+</section>
+</section>
+<section id="point-types" class="level2">
+<h2>3. <span data-pt="Tipos de pontos" data-fa="انواع نقاط">Three types of data points</span></h2>
+<p>DBSCAN classifies observations into three categories.</p>
+<p><strong>Core point</strong></p>
+<p>A point containing at least MinPts observations within its epsilon
+neighborhood, including itself.</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>N</mi><mi>ε</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo><mo>≥</mo><mi>M</mi><mi>i</mi><mi>n</mi><mi>P</mi><mi>t</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">|N_\varepsilon(p)|\geq MinPts</annotation></semantics></math></p>
+<p><strong>Border point</strong></p>
+<p>A non-core point located within the epsilon neighborhood of at least
+one core point.</p>
+<p>It belongs to a cluster but cannot independently expand it.</p>
+<p><strong>Noise point (outlier)</strong></p>
+<p>A point that is neither a core point nor a border point.</p>
+<p>In scikit-learn, noise is assigned the cluster label
+<code>-1</code>.</p>
+<div class="db-table"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Core</th>
+<th>Border</th>
+<th>Noise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sufficient neighbors</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Belongs to a cluster</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Can expand a cluster</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Within ε of a core point</td>
+<td>Not required for another core</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>4. <span data-pt="Conceitos matemáticos" data-fa="مفاهیم ریاضی">Mathematical concepts of density-based clustering</span></h2>
+<section id="direct-density-reachability" class="level3">
+<h3>4.1. Direct density-reachability</h3>
+<p>A point
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+is directly density-reachable from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+if:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>∈</mo><msub><mi>N</mi><mi>ε</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+q\in N_\varepsilon(p)
+</annotation></semantics></math></p>
+<p>and:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>N</mi><mi>ε</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo><mo>≥</mo><mi>M</mi><mi>i</mi><mi>n</mi><mi>P</mi><mi>t</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">
+|N_\varepsilon(p)|\geq MinPts
+</annotation></semantics></math></p>
+<p>In other words,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+must be a core point and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+must be inside its neighborhood.</p>
+</section>
+<section id="density-reachability" class="level3">
+<h3>4.2. Density-reachability</h3>
+<p>A point
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+is density-reachable from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+if there is a chain of points:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><msub><mi>p</mi><mn>1</mn></msub><mo>,</mo><msub><mi>p</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>p</mi><mi>n</mi></msub><mo>=</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">
+p=p_1,p_2,\ldots,p_n=q
+</annotation></semantics></math></p>
+<p>where every subsequent point is directly density-reachable from its
+predecessor.</p>
+<p>A chain of core points allows the cluster to expand beyond a single
+epsilon neighborhood. The final point can be a border point.</p>
+<p>This property allows DBSCAN to discover curved and irregularly shaped
+clusters.</p>
+</section>
+<section id="density-connectivity" class="level3">
+<h3>4.3. Density-connectivity</h3>
+<p>Two points
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+are density-connected if there exists a point
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math>
+from which both are density-reachable.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>←</mo><mi>o</mi><mo>→</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">
+p\leftarrow o\rightarrow q
+</annotation></semantics></math></p>
+<p>Density-connectivity is symmetric, whereas density-reachability is
+not necessarily symmetric.</p>
+</section>
+</section>
+<section id="how-it-works" class="level2">
+<h2>5. <span data-pt="Algoritmo passo a passo" data-fa="الگوریتم گام‌به‌گام">DBSCAN algorithm: step-by-step process</span></h2>
+<p>Suppose we have a dataset:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>n</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+D=\{x_1,x_2,\ldots,x_n\}
+</annotation></semantics></math></p>
+<p>We want to discover clusters without knowing how many clusters
+exist.</p>
+<section id="step-1-initialize-the-parameters" class="level3">
+<h3>Step 1 — Initialize the parameters</h3>
+<p>Select:</p>
+<ul>
+<li>Epsilon:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">\varepsilon=1.5</annotation></semantics></math></li>
+<li>Minimum samples:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>i</mi><mi>n</mi><mi>P</mi><mi>t</mi><mi>s</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">MinPts=4</annotation></semantics></math></li>
+<li>Distance metric: Euclidean distance.</li>
+</ul>
+<p>Initially, all data points are marked as unvisited and
+unassigned.</p>
+</section>
+<section id="step-2-select-an-unvisited-point" class="level3">
+<h3>Step 2 — Select an unvisited point</h3>
+<p>Select an arbitrary unvisited point
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+from the dataset and mark it as visited.</p>
+</section>
+<section id="step-3-find-neighboring-points" class="level3">
+<h3>Step 3 — Find neighboring points</h3>
+<p>Calculate the distance between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+and other observations.</p>
+<p>Retrieve all observations satisfying:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo>,</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mi>ε</mi></mrow><annotation encoding="application/x-tex">
+d(p,q)\leq\varepsilon
+</annotation></semantics></math></p>
+</section>
+<section id="step-4-determine-whether-the-point-is-a-core-point"
+class="level3">
+<h3>Step 4 — Determine whether the point is a core point</h3>
+<p>If:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>N</mi><mi>ε</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo><mo>≥</mo><mi>M</mi><mi>i</mi><mi>n</mi><mi>P</mi><mi>t</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">
+|N_\varepsilon(p)|\geq MinPts
+</annotation></semantics></math></p>
+<p>create a new cluster.</p>
+<p>Otherwise, temporarily mark the point as noise and continue to
+another unvisited point.</p>
+<p>A point initially marked as noise may later become a border
+point.</p>
+</section>
+<section id="step-5-expand-the-cluster" class="level3">
+<h3>Step 5 — Expand the cluster</h3>
+<p>For each neighbor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+of the core point:</p>
+<ol type="1">
+<li>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+is unvisited, mark it as visited.</li>
+<li>Calculate its epsilon neighborhood.</li>
+<li>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+is also a core point, add its neighbors to the expansion queue.</li>
+<li>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+is not assigned to a cluster, assign it to the current cluster.</li>
+<li>Continue until no additional density-reachable points can be
+added.</li>
+</ol>
+<p>This process is similar to breadth-first search (BFS) in graph
+algorithms.</p>
+</section>
+<section id="step-6-discover-additional-clusters" class="level3">
+<h3>Step 6 — Discover additional clusters</h3>
+<p>Select another unvisited point and repeat the previous steps.</p>
+<p>Whenever a new core point is discovered outside existing clusters,
+create another cluster.</p>
+</section>
+<section id="step-7-terminate-the-algorithm" class="level3">
+<h3>Step 7 — Terminate the algorithm</h3>
+<p>The algorithm terminates when all observations have been visited.</p>
+<p>The final output contains:</p>
+<ul>
+<li>Cluster assignments.</li>
+<li>Core points.</li>
+<li>Border points.</li>
+<li>Noise points.</li>
+<li>The automatically discovered number of clusters.</li>
+</ul>
+</section>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Expansão interativa" data-fa="گسترش تعاملی">Interactive step-by-step DBSCAN visualization</span></h2>
+<div class="db-panel">
+<p>
+Follow the actual execution on the eleven points in section 7. The
+highlighted circle marks the active point. Dark outlined circles are
+still unassigned.
+</p>
+<div class="db-controls">
+<button type="button" id="db-reset-trace">
+Reset
+</button>
+<button type="button" id="db-previous">
+Previous
+</button>
+<button type="button" id="db-play">
+Play
+</button>
+<button type="button" id="db-next">
+Next
+</button>
+<label for="db-step">Frame
+<input id="db-step" type="range" min="0" max="1" value="0" step="1" data-default="0"></label>
+</div>
+<figure>
+<svg id="db-trace" viewBox="0 0 420 300" role="img" aria-label="DBSCAN execution trace">
+</svg>
+<figcaption>
+Filled circles mark core points, hollow circles mark border points, and
+crosses mark noise. Colors identify clusters. Hover over a point for its
+classification.
+</figcaption>
+</figure>
+<p class="db-status" id="db-trace-status" role="status">
+</p>
+</div>
+</section>
+<section id="numerical-example" class="level2">
+<h2>7. <span data-pt="Exemplo numérico" data-fa="مثال عددی">Numerical example</span></h2>
+<p>Consider the following dataset containing 11 two-dimensional
+observations.</p>
+<div class="db-table"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>X</th>
+<th>Y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>C</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>D</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>E</td>
+<td>3.4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>F</td>
+<td>7</td>
+<td>7</td>
+</tr>
+<tr>
+<td>G</td>
+<td>7</td>
+<td>8</td>
+</tr>
+<tr>
+<td>H</td>
+<td>8</td>
+<td>7</td>
+</tr>
+<tr>
+<td>I</td>
+<td>8</td>
+<td>8</td>
+</tr>
+<tr>
+<td>J</td>
+<td>5</td>
+<td>1</td>
+</tr>
+<tr>
+<td>K</td>
+<td>10</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<p>Set:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>1.5</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>M</mi><mi>i</mi><mi>n</mi><mi>P</mi><mi>t</mi><mi>s</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">
+\varepsilon=1.5,\qquad MinPts=4
+</annotation></semantics></math></p>
+<section id="calculate-the-neighborhood-of-point-a" class="level3">
+<h3>7.1. Calculate the neighborhood of point A</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+d(A,B)=\sqrt{(1-1)^2+(1-2)^2}=1
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+d(A,C)=1
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mn>2</mn></msqrt><mo>≈</mo><mn>1.414</mn></mrow><annotation encoding="application/x-tex">
+d(A,D)=\sqrt{2}\approx1.414
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>ε</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi>C</mi><mo>,</mo><mi>D</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+N_\varepsilon(A)=\{A,B,C,D\}
+</annotation></semantics></math></p>
+<p>Since the neighborhood contains four points:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>N</mi><mi>ε</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mn>4</mn><mo>≥</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">
+|N_\varepsilon(A)|=4\geq4
+</annotation></semantics></math></p>
+<p>Point A is a core point.</p>
+</section>
+<section id="calculate-the-neighborhood-of-point-e" class="level3">
+<h3>7.2. Calculate the neighborhood of point E</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>E</mi><mo>,</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><mn>3.4</mn><mo>−</mo><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>−</mo><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mn>1.4</mn></mrow><annotation encoding="application/x-tex">
+d(E,D)=\sqrt{(3.4-2)^2+(2-2)^2}=1.4
+</annotation></semantics></math></p>
+<p>Its neighborhood is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>ε</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>D</mi><mo>,</mo><mi>E</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+N_\varepsilon(E)=\{D,E\}
+</annotation></semantics></math></p>
+<p>Since it contains fewer than four points, E is not a core point.
+However, D is a core point, so E becomes a border point.</p>
+</section>
+<section id="final-clustering-results" class="level3">
+<h3>7.3. Final clustering results</h3>
+<p>The result is two clusters with nine assigned points and two noise
+points.</p>
+<div class="db-table"><table>
+<thead>
+<tr>
+<th>Points</th>
+<th>Classification</th>
+<th>Cluster label</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A, B, C, D</td>
+<td>Core</td>
+<td>0</td>
+</tr>
+<tr>
+<td>E</td>
+<td>Border</td>
+<td>0</td>
+</tr>
+<tr>
+<td>F, G, H, I</td>
+<td>Core</td>
+<td>1</td>
+</tr>
+<tr>
+<td>J, K</td>
+<td>Noise</td>
+<td>-1</td>
+</tr>
+</tbody>
+</table></div>
+<p>Notice that DBSCAN automatically discovers two clusters without
+receiving the number of clusters as an input.</p>
+</section>
+</section>
+<section id="flowchart" class="level2">
+<h2>8. <span data-pt="Fluxograma" data-fa="نمودار جریان">DBSCAN algorithm flowchart</span></h2>
+<figure class="db-flow">
+<svg viewBox="0 0 480 312" role="img" aria-label="Flowchart from unvisited point selection through neighborhood counting, noise or expansion, and back to selection">
+<defs><marker id="db-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="currentColor"/></marker></defs>
+<g class="db-grid" fill="var(--surface)">
+<rect x="142" y="13" width="192" height="32" rx="6"/>
+<rect x="367" y="13" width="98" height="32" rx="6"/>
+<rect x="142" y="80" width="192" height="32" rx="6"/>
+<path d="M238 134 L331 163 L238 192 L145 163 Z"/>
+<rect x="14" y="224" width="152" height="34" rx="6"/>
+<rect x="306" y="224" width="160" height="34" rx="6"/> </g>
+<g class="db-edge" marker-end="url(#db-arrow)">
+<path d="M334 29 H367"/><path d="M238 45 V80"/><path d="M238 112 V134"/>
+<path d="M145 163 H90 V224"/><path d="M331 163 H386 V224"/>
+<path d="M90 258 V278 H25 V29 H142"/><path d="M386 258 V294 H8 V20 H142"/>
+</g> <text x="238" y="33">Unvisited point available?</text>
+<text x="350" y="21">No</text><text x="254" y="64">Yes</text>
+<text x="416" y="33">Return labels</text> <text x="238" y="100">Visit
+and count ε-neighbors</text> <text x="238" y="167">Count ≥
+MinPts?</text>
+<text x="112" y="155">No</text><text x="363" y="155">Yes</text>
+<text x="90" y="245">Mark provisional noise</text>
+<text x="386" y="245">Expand from core points</text>
+</svg>
+<ol>
+<li>
+Select the next unvisited point. If none remains, return the labels.
+</li>
+<li>
+Mark the point visited and count its ε-neighbors, including itself.
+</li>
+<li>
+Branch on the count.
+<ul>
+<li>
+<strong>Below MinPts.</strong> Mark provisional noise and return to
+point selection.
+</li>
+<li>
+<strong>At least MinPts.</strong> Start a cluster and enqueue the
+neighbors.
+</li>
+</ul>
+<pre><code>&lt;/li&gt;
+&lt;li&gt;Assign each queued point if it has no cluster. Enqueue new neighbors only when processing an unvisited core point.&lt;/li&gt;
+&lt;li&gt;When the queue empties, return to point selection.&lt;/li&gt;</code></pre>
+</ol>
+<figcaption>
+Expansion loops over the queue. The outer loop resumes after each
+cluster finishes.
+</figcaption>
+</figure>
+</section>
+<section id="pseudocode" class="level2">
+<h2>9. <span data-pt="Pseudocódigo" data-fa="شبه‌کد">Pseudocode</span></h2>
+<pre class="text"><code>DBSCAN(D, eps, MinPts):
+
+    cluster_id = 0
+
+    for each point p in D:
+
+        if p has been visited:
+            continue
+
+        mark p as visited
+
+        neighbors = regionQuery(D, p, eps)
+
+        if size(neighbors) &lt; MinPts:
+
+            mark p as NOISE
+
+        else:
+
+            create a new cluster
+
+            expandCluster(
+                p,
+                neighbors,
+                cluster_id,
+                eps,
+                MinPts
+            )
+
+            cluster_id = cluster_id + 1
+
+    return cluster labels</code></pre>
+<p>The cluster expansion function:</p>
+<pre class="text"><code>expandCluster(p, neighbors, cluster_id, eps, MinPts):
+
+    assign p to cluster_id
+
+    for each point q in the expanding neighbors list:
+
+        if q has not been visited:
+
+            mark q as visited
+
+            q_neighbors = regionQuery(D, q, eps)
+
+            if size(q_neighbors) &gt;= MinPts:
+
+                add new q_neighbors to neighbors
+
+        if q is unassigned or marked as NOISE:
+
+            assign q to cluster_id</code></pre>
+</section>
+<section id="python-implementation" class="level2">
+<h2>10. <span data-pt="Python do zero" data-fa="پایتون از پایه">Python implementation from scratch</span></h2>
+<p>The following implementation uses NumPy and a queue, without relying
+on scikit-learn's clustering implementation.</p>
+<pre class="python"><code>
+import numpy as np
+from collections import deque
+
+def dbscan(X, eps=0.5, min_samples=5):
+
+    X = np.asarray(X, dtype=float)
+    n_samples = len(X)
+
+    UNASSIGNED = -2
+    NOISE = -1
+
+    labels = np.full(n_samples, UNASSIGNED, dtype=int)
+    visited = np.zeros(n_samples, dtype=bool)
+
+    cluster_id = 0
+
+    def region_query(point_idx):
+        distances = np.linalg.norm(
+            X - X[point_idx], axis=1
+        )
+
+        return np.where(distances &lt;= eps)[0]
+
+    for point_idx in range(n_samples):
+
+        if visited[point_idx]:
+            continue
+
+        visited[point_idx] = True
+        neighbors = region_query(point_idx)
+
+        if len(neighbors) &lt; min_samples:
+            labels[point_idx] = NOISE
+            continue
+
+        # Create a new cluster
+        labels[point_idx] = cluster_id
+
+        queue = deque(neighbors.tolist())
+        queued = set(neighbors.tolist())
+
+        # Expand the cluster
+        while queue:
+
+            neighbor_idx = queue.popleft()
+
+            if not visited[neighbor_idx]:
+
+                visited[neighbor_idx] = True
+
+                new_neighbors = region_query(
+                    neighbor_idx
+                )
+
+                if len(new_neighbors) &gt;= min_samples:
+
+                    for idx in new_neighbors:
+
+                        if idx not in queued:
+                            queue.append(idx)
+                            queued.add(idx)
+
+            # Previously marked noise can become border
+            if labels[neighbor_idx] in (
+                UNASSIGNED, NOISE
+            ):
+                labels[neighbor_idx] = cluster_id
+
+        cluster_id += 1
+
+    return labels
+
+X = np.array([
+    [1, 1],
+    [1, 2],
+    [2, 1],
+    [2, 2],
+    [3.4, 2],
+    [7, 7],
+    [7, 8],
+    [8, 7],
+    [8, 8],
+    [5, 1],
+    [10, 3]
+])
+
+labels = dbscan(
+    X,
+    eps=1.5,
+    min_samples=4
+)
+
+print(&quot;Cluster labels:&quot;, labels)</code></pre>
+<p>Expected output:</p>
+<pre class="text"><code>Cluster labels: [0 0 0 0 0 1 1 1 1 -1 -1]</code></pre>
+<p>The implementation uses a brute-force neighborhood search, making it
+appropriate for learning but not optimal for large datasets.</p>
+</section>
+<section id="scikit-learn" class="level2">
+<h2>11. <span data-pt="Implementação com scikit-learn" data-fa="پیاده‌سازی با scikit-learn">Python implementation using scikit-learn</span></h2>
+<p>Let's generate a nonlinear dataset containing two crescent-shaped
+clusters and random noise.</p>
+<pre class="python"><code>
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.datasets import make_moons
+from sklearn.cluster import DBSCAN
+from sklearn.preprocessing import StandardScaler
+
+# 1. Generate nonlinear data
+X, y_true = make_moons(
+    n_samples=500,
+    noise=0.05,
+    random_state=42
+)
+
+# 2. Add random outliers
+rng = np.random.default_rng(42)
+
+noise = rng.uniform(
+    low=[-1.5, -1.0],
+    high=[2.5, 1.5],
+    size=(30, 2)
+)
+
+X = np.vstack([X, noise])
+
+# 3. Normalize features
+X = StandardScaler().fit_transform(X)
+
+# 4. Initialize DBSCAN
+model = DBSCAN(
+    eps=0.25,
+    min_samples=5,
+    metric=&quot;euclidean&quot;
+)
+
+# 5. Perform clustering
+labels = model.fit_predict(X)
+
+# 6. Count clusters and noise
+n_clusters = len(set(labels) - {-1})
+n_noise = np.sum(labels == -1)
+
+print(&quot;Number of clusters:&quot;, n_clusters)
+print(&quot;Number of noise points:&quot;, n_noise)
+
+# 7. Identify core and border points
+core_mask = np.zeros(len(X), dtype=bool)
+core_mask[model.core_sample_indices_] = True
+
+border_mask = (~core_mask) &amp; (labels != -1)
+noise_mask = labels == -1
+
+# 8. Visualize results
+plt.figure(figsize=(10, 6))
+
+from matplotlib.colors import Normalize
+
+cluster_colors = Normalize(vmin=0, vmax=max(n_clusters - 1, 1))
+
+plt.scatter(
+    X[core_mask, 0],
+    X[core_mask, 1],
+    c=labels[core_mask],
+    cmap=&quot;tab10&quot;,
+    norm=cluster_colors,
+    s=35,
+    label=&quot;Core points&quot;
+)
+
+plt.scatter(
+    X[border_mask, 0],
+    X[border_mask, 1],
+    c=labels[border_mask],
+    cmap=&quot;tab10&quot;,
+    norm=cluster_colors,
+    marker=&quot;^&quot;,
+    s=45,
+    label=&quot;Border points&quot;
+)
+
+plt.scatter(
+    X[noise_mask, 0],
+    X[noise_mask, 1],
+    c=&quot;black&quot;,
+    marker=&quot;x&quot;,
+    s=40,
+    label=&quot;Noise&quot;
+)
+
+plt.title(f&quot;DBSCAN: {n_clusters} clusters&quot;)
+plt.xlabel(&quot;Feature 1&quot;)
+plt.ylabel(&quot;Feature 2&quot;)
+plt.legend()
+plt.grid(alpha=0.2)
+plt.show()</code></pre>
+<p>The scikit-learn implementation provides attributes including
+<code>labels_</code>, <code>core_sample_indices_</code> and
+<code>components_</code>. It also supports custom distance metrics and
+precomputed distance matrices.</p>
+</section>
+<section id="parameter-selection" class="level2">
+<h2>12. <span data-pt="Seleção de parâmetros" data-fa="انتخاب پارامترها">How to select epsilon and MinPts</span></h2>
+<p>Parameter selection is one of the most important challenges in
+DBSCAN.</p>
+<section id="selecting-epsilon-using-the-k-distance-graph"
+class="level3">
+<h3>12.1. Selecting epsilon using the k-distance graph</h3>
+<p>A common method for selecting epsilon is the k-nearest-neighbor
+distance graph.</p>
+<p>The process is:</p>
+<ol type="1">
+<li>Select a value for MinPts.</li>
+<li>Calculate the distance from each point to its k-th neighbor,
+counting the point itself when appropriate.</li>
+<li>Sort the distances in ascending order.</li>
+<li>Plot the sorted distances.</li>
+<li>Identify the elbow or knee of the curve.</li>
+<li>Use the corresponding distance as an initial epsilon value.</li>
+</ol>
+<div class="db-panel">
+<figure>
+<svg id="db-k-distance" viewBox="0 0 420 300" role="img" aria-label="Sorted k-neighbor distances">
+</svg>
+<figcaption>
+Computed from the simulator below. Changing its dataset or MinPts
+recomputes the curve. A knee suggests a candidate epsilon and should be
+checked against the clustering.
+</figcaption>
+</figure>
+<p class="db-status" id="db-k-status" role="status">
+</p>
+</div>
+</section>
+<section id="python-implementation-1" class="level3">
+<h3>Python implementation</h3>
+<pre class="python"><code>from sklearn.datasets import make_moons
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import NearestNeighbors
+import numpy as np
+import matplotlib.pyplot as plt
+
+X, _ = make_moons(n_samples=500, noise=0.05, random_state=42)
+X = StandardScaler().fit_transform(X)
+min_samples = 5
+
+neighbors = NearestNeighbors(
+    n_neighbors=min_samples
+)
+
+neighbors.fit(X)
+
+# Passing X explicitly includes self-distance
+distances, indices = neighbors.kneighbors(X)
+
+k_distances = np.sort(distances[:, -1])
+
+plt.figure(figsize=(8, 5))
+plt.plot(k_distances)
+plt.xlabel(&quot;Sorted observations&quot;)
+plt.ylabel(&quot;k-neighbor distance&quot;)
+plt.title(&quot;DBSCAN epsilon selection&quot;)
+plt.grid(alpha=0.3)
+plt.show()</code></pre>
+</section>
+<section id="selecting-minpts" class="level3">
+<h3>12.2. Selecting MinPts</h3>
+<p>Some practical starting points are:</p>
+<div class="db-table"><table>
+<thead>
+<tr>
+<th>Dataset dimensionality</th>
+<th>Suggested initial MinPts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 dimensions</td>
+<td>4–5</td>
+</tr>
+<tr>
+<td>3 dimensions</td>
+<td>6</td>
+</tr>
+<tr>
+<td>5 dimensions</td>
+<td>10</td>
+</tr>
+<tr>
+<td>10 dimensions</td>
+<td>20</td>
+</tr>
+<tr>
+<td>50 dimensions</td>
+<td>100</td>
+</tr>
+</tbody>
+</table></div>
+<p>A commonly used heuristic is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>i</mi><mi>n</mi><mi>P</mi><mi>t</mi><mi>s</mi><mo>≥</mo><mi>d</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+MinPts\geq d+1
+</annotation></semantics></math></p>
+<p>or:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>i</mi><mi>n</mi><mi>P</mi><mi>t</mi><mi>s</mi><mo>≈</mo><mn>2</mn><mi>d</mi></mrow><annotation encoding="application/x-tex">
+MinPts\approx2d
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+is the number of features.</p>
+<p>These are starting heuristics rather than universal rules, especially
+for high-dimensional embeddings.</p>
+</section>
+</section>
+<section id="simulator" class="level2">
+<h2>13. <span data-pt="Simulador DBSCAN" data-fa="شبیه‌ساز DBSCAN">Interactive DBSCAN clustering simulator</span></h2>
+<p>The following simulator actually calculates neighborhoods, identifies
+core points and expands clusters using DBSCAN.</p>
+<p>Change epsilon, MinPts and the dataset type to observe how the
+clustering results change.</p>
+<div class="db-panel">
+<div class="db-controls">
+<label for="db-dataset">Dataset
+<select id="db-dataset" data-default="moons"><option value="moons">Two
+moons</option><option value="circles">Circles</option><option value="blobs">Blobs</option></select></label><label for="db-eps">Epsilon
+<input id="db-eps" type="range" min="5" max="80" value="21" step="1" data-default="21"></label><label for="db-minpts">MinPts
+<input id="db-minpts" type="range" min="2" max="20" value="5" step="1" data-default="5"></label><button type="button" id="db-reset-sim">Reset
+parameters</button>
+</div>
+<figure>
+<svg id="db-simulation" viewBox="0 0 420 300" role="img" aria-label="DBSCAN simulator result">
+</svg>
+<figcaption>
+Epsilon is measured in equal plot units on both axes. Filled circles
+mark core points, hollow circles mark border points, and crosses mark
+noise. Colors identify clusters. Hover over a point for its
+classification.
+</figcaption>
+</figure>
+<p class="db-status" id="db-sim-status" role="status">
+</p>
+</div>
+<section id="effects-of-changing-parameters" class="level3">
+<h3>Effects of changing parameters</h3>
+<div class="db-table"><table>
+<thead>
+<tr>
+<th>Parameter change</th>
+<th>Typical effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Epsilon too small</td>
+<td>Excessive noise and fragmented clusters</td>
+</tr>
+<tr>
+<td>Epsilon too large</td>
+<td>Different clusters merge</td>
+</tr>
+<tr>
+<td>MinPts too small</td>
+<td>Small, potentially spurious clusters</td>
+</tr>
+<tr>
+<td>MinPts too large</td>
+<td>Valid sparse clusters become noise</td>
+</tr>
+<tr>
+<td>Appropriate parameters</td>
+<td>Meaningful density-based clusters</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+</section>
+<section id="graph-perspective" class="level2">
+<h2>14. <span data-pt="Perspetiva de grafos" data-fa="دیدگاه نظریهٔ گراف">DBSCAN from a graph theory perspective</span></h2>
+<p>DBSCAN can also be understood as a graph-based clustering
+algorithm.</p>
+<p>Construct an undirected neighborhood graph:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo>,</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+G=(V,E)
+</annotation></semantics></math></p>
+<p>where:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>n</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+V=\{x_1,x_2,\ldots,x_n\}
+</annotation></semantics></math></p>
+<p>and:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>:</mo><mi>i</mi><mo>≠</mo><mi>j</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>d</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mi>ε</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+E=\{(x_i,x_j):i\neq j,\ d(x_i,x_j)\leq\varepsilon\}
+</annotation></semantics></math></p>
+<p>A core point satisfies:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">deg</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>1</mn><mo>≥</mo><mi>M</mi><mi>i</mi><mi>n</mi><mi>P</mi><mi>t</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">
+\deg(x_i)+1\geq MinPts
+</annotation></semantics></math></p>
+<p>The additional one accounts for the point itself.</p>
+<p>DBSCAN discovers connected components of the graph induced by core
+points and then attaches neighboring border points.</p>
+<figure>
+<svg id="db-graph" viewBox="0 0 420 300" role="img" aria-label="Computed core and border graph">
+</svg>
+<figcaption>
+Worked example at ε = 1.5 and MinPts = 4. Solid edges connect core
+points at distance ≤ ε. The dashed D–E edge attaches the border point. J
+and K have no edges.
+</figcaption>
+</figure>
+<p>Border points cannot bridge separate core components. When a border
+point is reachable from multiple components, the first one to reach it
+can claim it.</p>
+</section>
+<section id="assumptions-complexity-and-hyperparameters" class="level2">
+<h2>15. <span data-pt="Complexidade" data-fa="پیچیدگی">Time and space complexity</span></h2>
+<p>Let:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+be the number of observations.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+be the number of features.</li>
+</ul>
+<div class="db-table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Implementation</th>
+<th>Time complexity</th>
+<th>Space complexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Brute-force neighborhood search</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2d)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>
+auxiliary</td>
+</tr>
+<tr>
+<td>KD-tree or spatial index</td>
+<td>Often
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n\log n)</annotation></semantics></math>
+under favorable conditions</td>
+<td>Typically
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Precomputed distance matrix</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2d)</annotation></semantics></math>
+to construct</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Scikit-learn DBSCAN</td>
+<td>Data and index dependent</td>
+<td>Worst case
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>Spatial indexing is particularly effective in low-dimensional spaces.
+Its advantages may diminish in high-dimensional datasets.</p>
+<p>The original DBSCAN algorithm uses linear auxiliary memory, whereas
+scikit-learn can consume quadratic memory when neighborhoods become very
+large.</p>
+</section>
+<section id="algorithm-comparison" class="level2">
+<h2>16. <span data-pt="Comparação de algoritmos" data-fa="مقایسهٔ الگوریتم‌ها">DBSCAN versus K-Means and hierarchical clustering</span></h2>
+<div class="db-comparison">
+<figure>
+<svg id="db-means" viewBox="0 0 420 300" role="img" aria-label="K-Means on the two-moons dataset">
+</svg>
+<figcaption>
+K-Means with K = 2 assigns points by nearest centroid.
+</figcaption>
+</figure>
+<figure>
+<svg id="db-density" viewBox="0 0 420 300" role="img" aria-label="DBSCAN on the same two-moons dataset">
+</svg>
+<figcaption>
+DBSCAN with ε = 21 and MinPts = 5 follows core neighborhoods.
+</figcaption>
+</figure>
+<figure>
+<svg id="db-tree" viewBox="0 0 420 300" role="img" aria-label="Single-linkage dendrogram for A through E">
+</svg>
+<figcaption>
+Single-linkage merge height is the minimum pairwise distance between the
+groups.
+</figcaption>
+</figure>
+</div>
+<div class="db-table"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>K-Means</th>
+<th>K-Means++</th>
+<th>Hierarchical</th>
+<th>DBSCAN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Learning type</td>
+<td>Unsupervised</td>
+<td>Unsupervised</td>
+<td>Unsupervised</td>
+<td>Unsupervised</td>
+</tr>
+<tr>
+<td>Main principle</td>
+<td>Centroids</td>
+<td>Improved initialization</td>
+<td>Hierarchy</td>
+<td>Density</td>
+</tr>
+<tr>
+<td>Number of clusters required</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Not initially</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Arbitrary cluster shapes</td>
+<td>Limited</td>
+<td>Limited</td>
+<td>Linkage dependent</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Native noise detection</td>
+<td>No</td>
+<td>No</td>
+<td>Generally no</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Cluster centers</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Optional</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Random initialization</td>
+<td>Usually</td>
+<td>Yes</td>
+<td>Usually no</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Sensitive to outliers</td>
+<td>High</td>
+<td>High</td>
+<td>Linkage dependent</td>
+<td>Relatively low</td>
+</tr>
+<tr>
+<td>Different cluster densities</td>
+<td>Limited</td>
+<td>Limited</td>
+<td>Depends</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td>Dendrogram</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>K-Means++ improves the initialization of K-Means, but it does not
+solve its fundamental limitations regarding irregular cluster
+shapes.</p>
+<p>DBSCAN does not minimize the K-Means objective function:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><mo>∑</mo><mrow><mi>x</mi><mo>∈</mo><msub><mi>C</mi><mi>i</mi></msub></mrow></munder><mo stretchy="false" form="postfix">∥</mo><mi>x</mi><mo>−</mo><msub><mi>μ</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+J=\sum_{i=1}^{K}\sum_{x\in C_i}
+\|x-\mu_i\|^2
+</annotation></semantics></math></p>
+<p>Instead, it uses density-connectivity to define clusters.</p>
+</section>
+<section id="advantages-and-disadvantages" class="level2">
+<h2>17. <span data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and disadvantages</span></h2>
+<p>Advantages</p>
+<ul>
+<li>No predefined number of clusters.</li>
+<li>Discovers nonlinear cluster shapes.</li>
+<li>Identifies noise and outliers.</li>
+<li>No random centroid initialization.</li>
+<li>Supports multiple distance metrics.</li>
+<li>Effective for spatial data.</li>
+<li>Relatively simple mathematical foundation.</li>
+</ul>
+<p>Disadvantages</p>
+<ul>
+<li>Sensitive to epsilon and MinPts.</li>
+<li>Struggles when neighboring clusters have very different
+densities.</li>
+<li>Distance becomes less discriminative in high-dimensional
+spaces.</li>
+<li>Large neighborhoods can make runtime and memory costly.</li>
+<li>A border point shared by two core components can be assigned
+according to traversal order.</li>
+<li>Standard DBSCAN fits a batch and has no built-in prediction rule for
+new observations.</li>
+</ul>
+</section>
+<section id="when-to-use-it" class="level2">
+<h2>18. <span data-pt="Quando usar" data-fa="زمان استفاده">When to use DBSCAN</span></h2>
+<p>Use DBSCAN when clusters are expected to have irregular shapes, the
+number of groups is unknown, and the distance metric supports a
+meaningful approximately common density threshold. Compare OPTICS or
+HDBSCAN when a single radius fragments sparse groups or merges dense
+ones. Use centroid-based clustering when prototypes and compact
+partitions are the goal.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>19. <span data-pt="Aplicações" data-fa="کاربردها">Real-world applications</span></h2>
+<div class="db-table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Example</th>
+<th>Important choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Geospatial analysis</td>
+<td>Group recurring GPS stops or incident hotspots</td>
+<td>Use a suitable projection or a great-circle distance with compatible
+units</td>
+</tr>
+<tr>
+<td>Computer vision</td>
+<td>Group foreground pixels or detected feature locations</td>
+<td>Decide whether spatial, color or descriptor similarity defines a
+neighbor</td>
+</tr>
+<tr>
+<td>Point clouds</td>
+<td>Separate objects from isolated returns</td>
+<td>Account for sampling density that changes with sensor range</td>
+</tr>
+<tr>
+<td>Anomaly analysis</td>
+<td>Flag isolated measurements for review</td>
+<td>Validate noise labels against independent evidence</td>
+</tr>
+<tr>
+<td>Customer analytics</td>
+<td>Explore dense groups in scaled behavioral features</td>
+<td>Interpret clusters alongside held-out or downstream data</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="digital-watermarking" class="level2">
+<h2>20. <span data-pt="Marcas de água digitais" data-fa="واترمارک دیجیتال">Digital watermarking</span></h2>
+<p>A candidate application is grouping spatially consistent watermark
+feature matches. Extract stable keypoints, match descriptors to the
+reference, and cluster the resulting geometric evidence, such as
+displacement vectors within a frame. Treat scattered matches as
+candidates for rejection, then validate the selected group with
+geometric consistency and the detector's normal decoding or verification
+step. Measure detection and false-alarm rates across compression,
+cropping and scaling.</p>
+</section>
+<section id="llms-rag" class="level2">
+<h2>21. <span data-pt="LLMs, RAG e GraphRAG" data-fa="مدل‌های زبانی، RAG و GraphRAG">LLMs, RAG and GraphRAG</span></h2>
+<p>Embed chunks or queries, select a metric, and inspect neighborhood
+distances before clustering. Clusters can support near-duplicate review,
+topic summaries, or candidate groups for a retrieval index. Preserve
+access to noise points because rare chunks can still contain relevant
+evidence. In GraphRAG, embedding groups can suggest candidate
+relationships, while the entity graph and its edge semantics require
+their own validation. Compare retrieval recall and answer quality
+against the original index. A two-dimensional projection is useful for
+inspection but can distort density, so verify results in the intended
+feature space.</p>
+</section>
+<section id="variants-and-extensions" class="level2">
+<h2>22. <span data-pt="OPTICS e HDBSCAN" data-fa="OPTICS و HDBSCAN">DBSCAN, OPTICS and HDBSCAN</span></h2>
+<div class="db-table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Method</th>
+<th>Mechanism</th>
+<th>Typical output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DBSCAN</td>
+<td>Expands core neighborhoods at one epsilon</td>
+<td>Flat clusters and noise</td>
+</tr>
+<tr>
+<td>OPTICS</td>
+<td>Orders points and computes reachability distances across
+neighborhood scales</td>
+<td>Reachability plot and extractable clusters</td>
+</tr>
+<tr>
+<td>HDBSCAN</td>
+<td>Builds a density hierarchy using mutual reachability and selects
+persistent groups</td>
+<td>Flat clusters with noise, plus hierarchical or membership
+information depending on the implementation</td>
+</tr>
+</tbody>
+</table></div>
+<p>For core distances
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c_k(x)</annotation></semantics></math>,
+mutual reachability is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>m</mi><mi>r</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>c</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><msub><mi>c</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">d_{mr}(x,y)=\max\{c_k(x), c_k(y), d(x,y)\}</annotation></semantics></math>.
+HDBSCAN also uses a minimum cluster size. Check the implementation's
+convention for counting the point itself.</p>
+</section>
+<section id="common-pitfalls" class="level2"><span id="evaluating-the-result"></span>
+<h2>23. <span data-pt="Fluxo de trabalho e erros comuns" data-fa="روند کار و خطاهای رایج">Practical workflow and common pitfalls</span></h2>
+<ol type="1">
+<li>Choose features, units and a distance appropriate to the task. Fit
+preprocessing consistently.</li>
+<li>Select a starting MinPts and inspect the sorted k-distances. Try
+several epsilon values near plausible knees.</li>
+<li>Check noise fraction, cluster sizes, representative points and
+sensitivity to parameter changes or resampling.</li>
+<li>If labels exist, evaluate with a metric such as adjusted Rand index
+and explicitly decide how to treat noise. Report coverage when excluding
+noise, and interpret silhouette scores cautiously for curved
+clusters.</li>
+<li>Inspect points near density bridges and rerun with a reordered
+dataset if ambiguous borders matter.</li>
+<li>Compare alternative methods when density varies strongly. Budget
+memory before fitting very large neighborhoods.</li>
+</ol>
+<p>Common errors include excluding the selected point from the count,
+mixing units, choosing epsilon on unscaled features and applying it to
+scaled features, treating all noise as confirmed anomalies, interpreting
+numeric label IDs as ordered, and fitting in a visualization projection
+without checking the original distances.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>24. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions and answers</span></h2>
+<p><strong>Does DBSCAN require K?</strong> It discovers a cluster count
+from the metric, epsilon and MinPts.</p>
+<p><strong>What separates a border point from noise?</strong> Both are
+non-core. A border point is inside at least one core neighborhood.</p>
+<p><strong>Can initial noise later become clustered?</strong> Yes.
+Expansion from a core point can attach a previously marked observation
+as border.</p>
+<p><strong>Can a border point merge two clusters?</strong> Only chains
+of core points connect core components. A shared border may be assigned
+to whichever component reaches it first.</p>
+<p><strong>What happens as epsilon increases?</strong> Neighborhoods can
+only grow, so a point can gain core status and separate groups can merge
+as core connections appear.</p>
+<p><strong>Why is scaling important?</strong> Features with large units
+can dominate a Euclidean distance. Scaling changes the units of
+epsilon.</p>
+<p><strong>How do you choose epsilon?</strong> Use a matching k-distance
+plot as a starting point, then examine stability, coverage and domain
+suitability.</p>
+<p><strong>Can DBSCAN assign labels to new observations?</strong>
+Standard DBSCAN is a batch algorithm. A separately defined rule using
+fitted core points can attach new samples without updating the original
+clustering, or the full model can be refit.</p>
+</section>
+<section id="references" class="level2">
+<h2>25. <span data-pt="Referências" data-fa="منابع">References and further reading</span></h2>
+<ul>
+<li>Ester, Kriegel, Sander and Xu (1996), <a
+href="https://file.biolab.si/papers/1996-DBSCAN-KDD.pdf">A Density-Based
+Algorithm for Discovering Clusters in Large Spatial Databases with
+Noise</a>.</li>
+<li><a
+href="https://scikit-learn.org/stable/modules/clustering.html#dbscan">scikit-learn
+clustering guide</a> and <a
+href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.DBSCAN.html">DBSCAN
+API</a>.</li>
+<li><a
+href="https://scikit-learn.org/stable/auto_examples/cluster/plot_dbscan.html">scikit-learn
+DBSCAN example</a> and <a
+href="https://scikit-learn.org/stable/auto_examples/cluster/plot_cluster_comparison.html">clustering
+comparison on toy datasets</a>.</li>
+<li><a
+href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.OPTICS.html">OPTICS
+API</a> and <a
+href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.HDBSCAN.html">HDBSCAN
+API</a>.</li>
+</ul>
+</section>
+<section id="youtube" class="level2">
+<h2>26. <span data-pt="Vídeos no YouTube" data-fa="ویدئوهای یوتیوب">YouTube videos</span></h2>
+<ul>
+<li>StatQuest with Josh Starmer, <a
+href="https://www.youtube.com/watch?v=RDZUdRSDOok">Clustering with
+DBSCAN, Clearly Explained!!!</a>.</li>
+<li>Kilian Weinberger (Cornell CS4780), <a
+href="https://www.youtube.com/watch?v=4AW_5nYQkuc">The DBSCAN Clustering
+Algorithm Explained</a>.</li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>27. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>DBSCAN checks epsilon neighborhoods, starts clusters at core points,
+and expands through adjacent core points. It attaches reachable border
+observations and assigns label −1 to remaining noise. Choose a
+meaningful distance, use MinPts and the k-distance curve to guide an
+initial epsilon, and test whether the resulting clusters remain
+interpretable across nearby settings.</p>
+</section>
+</article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="03-hierarchical-clustering.html" rel="prev" data-pt="← Agrupamento hierárquico" data-fa="→ خوشه‌بندی سلسله‌مراتبی">← Hierarchical clustering</a>
+    <a href="05-hdbscan.html" rel="next" data-pt="HDBSCAN →" data-fa="HDBSCAN ←">HDBSCAN →</a>
+  </nav></main>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById('db-' + id);
+  const example = [[1,1],[1,2],[2,1],[2,2],[3.4,2],[7,7],[7,8],[8,7],[8,8],[5,1],[10,3]];
+  const name = i => 'ABCDEFGHIJK'[i];
+  const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const palette = ['#247bd0','#23916d','#ad583a','#a451a5','#896819','#5263c8'];
+
+  function dbscan(points, eps, minPts, record = () => {}) {
+    const neighborhoods = points.map(p => points.flatMap((q, i) => distance(p, q) <= eps ? [i] : []));
+    const core = neighborhoods.map(group => group.length >= minPts);
+    const labels = points.map(() => -2);
+    let clusters = 0;
+    for (let seed = 0; seed < points.length; seed++) {
+      if (labels[seed] !== -2) continue;
+      if (!core[seed]) {
+        labels[seed] = -1;
+        record(labels, seed, name(seed) + ' has too few neighbors and is provisionally marked as noise.');
+        continue;
+      }
+      const cluster = clusters++;
+      labels[seed] = cluster;
+      const queue = [seed];
+      const queued = new Set(queue);
+      record(labels, seed, name(seed) + ' is core and starts cluster ' + (cluster + 1) + '.');
+      for (let index = 0; index < queue.length; index++) {
+        const point = queue[index];
+        if (core[point]) {
+          for (const neighbor of neighborhoods[point]) {
+            if (queued.has(neighbor)) continue;
+            queue.push(neighbor);
+            queued.add(neighbor);
+          }
+        }
+        if (labels[point] < 0) labels[point] = cluster;
+        const message = core[point] ? ' adds its neighborhood to the queue.' : ' joins as a border point without expanding.';
+        record(labels, point, name(point) + message);
+      }
+    }
+    return { labels, core, neighborhoods, clusters };
+  }
+
+  function svg(tag, attributes, content = '') {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    element.textContent = content;
+    return element;
+  }
+
+  function scatter(target, points, {labels, core, neighborhoods}, options = {}) {
+    target.replaceChildren();
+    const scale = options.example ? 30 : 1;
+    const project = ([x, y]) => options.example ? [55 + x * scale, 270 - y * scale] : [x, y];
+    const coordinates = points.map(project);
+    if (options.example) {
+      for (let x = 1; x <= 10; x++) target.append(svg('text', {x: 55 + x * scale, y: 288}, x));
+      for (let y = 1; y <= 8; y++) target.append(svg('text', {x: 43, y: 274 - y * scale}, y));
+      target.append(svg('path', {d:'M55 14 V270 H380', class:'db-axis'}));
+    }
+    const selected = options.focus;
+    const neighbors = selected == null ? [] : neighborhoods[selected];
+    if (options.edges) {
+      neighborhoods.forEach((group, i) => group.forEach(j => {
+        if (j <= i || !(core[i] || core[j])) return;
+        const [x1, y1] = coordinates[i];
+        const [x2, y2] = coordinates[j];
+        target.append(svg('line', {x1, y1, x2, y2, class: core[i] && core[j] ? 'db-edge' : 'db-edge db-attachment'}));
+      }));
+    }
+    if (selected != null) {
+      const [cx, cy] = coordinates[selected];
+      target.append(svg('circle', {cx, cy, r: options.eps * scale, class:'db-radius'}));
+    }
+    coordinates.forEach(([x, y], i) => {
+      const label = labels[i];
+      const color = label >= 0 ? palette[label % palette.length] : 'var(--ink)';
+      const group = svg('g', {opacity: selected == null || neighbors.includes(i) ? 1 : .58});
+      const type = options.partition ? 'member' : label === -2 ? 'unassigned' : label === -1 ? 'noise' : core[i] ? 'core' : 'border';
+      group.append(svg('title', {}, (options.example ? name(i) : 'Point ' + (i + 1)) + ' · ' + type + (label >= 0 ? ' · cluster ' + (label + 1) : '')));
+      const r = options.example ? 5 : 3.6;
+      if (type === 'noise') {
+        group.append(svg('path', {d: 'M'+(x-r)+' '+(y-r)+' l'+(2*r)+' '+(2*r)+' m'+(-2*r)+' 0 l'+(2*r)+' '+(-2*r), stroke:color, 'stroke-width':1.6}));
+      } else {
+        group.append(svg('circle', {cx:x, cy:y, r, stroke:color, 'stroke-width':1.8, fill:(type === 'core' || type === 'member') ? color : 'var(--bg)'}));
+      }
+      if (options.example) group.append(svg('text', {x, y:y-9}, name(i)));
+      target.append(group);
+    });
+  }
+
+  const worked = dbscan(example, 1.5, 4);
+  scatter(byId('graph'), example, worked, {example:true, edges:true});
+  const neighborhoodControls = ['focus','radius','minimum'].map(byId);
+  function updateNeighborhood() {
+    const [focus, radius, minPts] = neighborhoodControls.map(input => Number(input.value));
+    const result = dbscan(example, radius, minPts);
+    const neighbors = result.neighborhoods[focus];
+    const kind = result.core[focus] ? 'core' : result.labels[focus] >= 0 ? 'border' : 'noise';
+    scatter(byId('neighborhood'), example, result, {example:true, focus, eps:radius});
+    byId('neighborhood-status').textContent = 'ε ' + radius.toFixed(1) + ' · MinPts ' + minPts + ' · ' +
+      name(focus) + ' is ' + kind + ' · ' + neighbors.length + ' in neighborhood (' + neighbors.map(name).join(', ') + ')';
+  }
+  neighborhoodControls.forEach(input => input.addEventListener('input', updateNeighborhood));
+  updateNeighborhood();
+
+  const frames = [{labels:example.map(() => -2), focus:null, message:'All points are unassigned.'}];
+  dbscan(example, 1.5, 4, (labels, focus, message) => frames.push({labels:[...labels], focus, message}));
+  frames.push({labels:worked.labels, focus:null, message:'Finished. Two clusters, eight core points, one border point and two noise points.'});
+  const step = byId('step');
+  const play = byId('play');
+  step.max = frames.length - 1;
+  let timer = null;
+  function showFrame() {
+    const index = Number(step.value);
+    const frame = frames[index];
+    scatter(byId('trace'), example, {...worked, labels:frame.labels}, {example:true, focus:frame.focus, eps:1.5});
+    byId('trace-status').textContent = (index + 1) + ' / ' + frames.length + ' · ' + frame.message;
+    byId('previous').disabled = index === 0;
+    byId('next').disabled = index === frames.length - 1;
+  }
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+  }
+  function seek(index) {
+    step.value = index;
+    showFrame();
+  }
+  byId('previous').addEventListener('click', () => { stop(); seek(Number(step.value) - 1); });
+  byId('next').addEventListener('click', () => { stop(); seek(Number(step.value) + 1); });
+  byId('reset-trace').addEventListener('click', () => { stop(); seek(0); });
+  step.addEventListener('input', () => { stop(); showFrame(); });
+  play.addEventListener('click', () => {
+    if (timer !== null) { stop(); return; }
+    if (step.value === step.max) seek(0);
+    play.textContent = 'Pause';
+    timer = setInterval(() => {
+      seek(Number(step.value) + 1);
+      if (step.value === step.max) stop();
+    }, 850);
+  });
+  showFrame();
+
+  function dataset(kind) {
+    let seed = 372;
+    const random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const jitter = () => (random() - .5) * 11;
+    const points = [];
+    for (let cluster = 0; cluster < (kind === 'blobs' ? 3 : 2); cluster++) {
+      for (let i = 0; i < 65; i++) {
+        let angle = i * Math.PI / 64;
+        if (kind === 'moons') {
+          const side = cluster ? -1 : 1;
+          points.push([171 + cluster * 79 + side * 79 * Math.cos(angle) + jitter(),
+            138 + cluster * 44 - side * 79 * Math.sin(angle) + jitter()]);
+        } else if (kind === 'circles') {
+          angle = i * 2 * Math.PI / 65;
+          const radius = cluster ? 105 : 49;
+          points.push([210 + radius * Math.cos(angle) + jitter(), 145 + radius * Math.sin(angle) + jitter()]);
+        } else {
+          angle = random() * 2 * Math.PI;
+          const radius = Math.sqrt(random()) * 38;
+          const [x,y] = [[112,96],[210,202],[313,99]][cluster];
+          points.push([x + radius * Math.cos(angle), y + radius * Math.sin(angle)]);
+        }
+      }
+    }
+    for (let i = 0; i < 17; i++) points.push([20 + random() * 380, 20 + random() * 250]);
+    return points;
+  }
+
+  function kDistance(points, minPts, eps) {
+    const ranks = points.map(p => points.map(q => distance(p, q)).sort((a,b) => a-b)[minPts-1]).sort((a,b) => a-b);
+    const top = Math.ceil(Math.max(eps, ranks.at(-1), 1) / 10) * 10;
+    const x = i => 55 + i * 335 / (ranks.length - 1);
+    const y = value => 235 - value * 200 / top;
+    const graph = byId('k-distance');
+    graph.replaceChildren(svg('path',{d:'M55 35 V235 H390', class:'db-axis'}));
+    for (let i = 0; i <= 4; i++) {
+      const value = top * i / 4;
+      graph.append(svg('line',{x1:55, x2:390, y1:y(value), y2:y(value), class:'db-grid'}));
+      graph.append(svg('text',{x:40, y:y(value)+4}, value));
+    }
+    graph.append(svg('line',{x1:55, x2:390, y1:y(eps), y2:y(eps), class:'db-edge db-attachment'}));
+    graph.append(svg('polyline',{points:ranks.map((value,i) => x(i)+','+y(value)).join(' '), class:'db-curve'}));
+    graph.append(svg('text',{x:223,y:267},'Observations sorted by neighbor distance'));
+    graph.append(svg('text',{x:115,y:23},'Distance (plot units)'));
+    byId('k-status').textContent = 'k = ' + minPts + ' including self · dashed line marks ε = ' + eps +
+      ' · distances range from ' + ranks[0].toFixed(1) + ' to ' + ranks.at(-1).toFixed(1) + '.';
+  }
+
+  const moons = dataset('moons');
+  const moonResult = dbscan(moons, 21, 5);
+  scatter(byId('density'), moons, moonResult);
+  let centers = [moons[0], moons[65]];
+  let partition;
+  for (let iteration = 0; iteration < 100; iteration++) {
+    partition = moons.map(p => Number(distance(p, centers[1]) < distance(p, centers[0])));
+    const updated = centers.map((center, cluster) => {
+      const members = moons.filter((_, i) => partition[i] === cluster);
+      return members.length
+        ? center.map((_, axis) => members.reduce((sum, p) => sum + p[axis], 0) / members.length)
+        : center;
+    });
+    if (updated.every((center, i) => distance(center, centers[i]) < 1e-8)) break;
+    centers = updated;
+  }
+  scatter(byId('means'), moons, {labels:partition, core:[], neighborhoods:[]}, {partition:true});
+  for (const [x, y] of centers) {
+    byId('means').append(svg('path', {d:'M'+(x-8)+' '+y+' h16 m-8 -8 v16', class:'db-edge'}));
+  }
+  const tree = byId('tree');
+  const leaves = [66,132,198,264,330];
+  const base = 247;
+  const one = base - 125;
+  const edge = base - 1.4 * 125;
+  tree.append(
+    svg('path', {d:'M45 55 V247 H367', class:'db-axis'}),
+    svg('path', {d:'M66 '+base+' V'+one+' H264 V'+base+
+      ' M132 '+base+' V'+one+' M198 '+base+' V'+one+' M165 '+one+' V'+edge+
+      ' H330 V'+base, class:'db-curve'}),
+    svg('text', {x:100,y:39}, 'Merge distance'),
+    svg('text', {x:26,y:base+4}, '0'),
+    svg('text', {x:26,y:one+4}, '1'),
+    svg('text', {x:26,y:edge+4}, '1.4'),
+    ...leaves.map((x, i) => svg('text', {x,y:269}, name(i)))
+  );
+
+  const simControls = ['dataset','eps','minpts'].map(byId);
+  function simulate() {
+    const [kind, epsilon, minimum] = simControls.map(input => input.value);
+    const eps = Number(epsilon);
+    const minPts = Number(minimum);
+    const points = dataset(kind);
+    const result = dbscan(points, eps, minPts);
+    scatter(byId('simulation'), points, result);
+    const coreCount = result.core.filter(Boolean).length;
+    const noiseCount = result.labels.filter(label => label === -1).length;
+    byId('sim-status').textContent = 'ε ' + eps + ' · MinPts ' + minPts + ' · ' + result.clusters +
+      ' clusters · ' + coreCount + ' core · ' + (points.length - coreCount - noiseCount) + ' border · ' + noiseCount + ' noise';
+    kDistance(points, minPts, eps);
+  }
+  simControls.forEach(input => input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', simulate));
+  byId('reset-sim').addEventListener('click', () => {
+    simControls.forEach(input => { input.value = input.dataset.default; });
+    simulate();
+  });
+  simulate();
+})();
+</script>
+</body>
+</html>

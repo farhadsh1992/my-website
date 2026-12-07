@@ -50,41 +50,42 @@
 
   <div class="cover-photo cover-photo--lg">
     <video
-      class="cover-img cover-img--dark cover-video"
-      data-mp4="assets/images/blog-cover/flags.mp4"
-      data-hls="assets/images/blog-cover/hls/flags.m3u8"
-      poster="assets/images/blog-cover/flags.jpg"
+      class="cover-img cover-video"
       muted loop playsinline preload="none"
-      aria-label="World flags shown one country card after another, with the flags of Iran and Portugal side by side"
-    ></video>
-    <video
-      class="cover-img cover-img--light cover-video"
-      data-mp4="assets/images/blog-cover/physics.mp4"
-      data-hls="assets/images/blog-cover/hls-light/physics.m3u8"
-      poster="assets/images/blog-cover/physics.jpg"
-      muted loop playsinline preload="none"
-      aria-label="Cards of famous physics equations, each shown with its name, year and meaning"
+      aria-label="Animated banner"
     ></video>
     <script>
-      /* Banner videos: flags in dark mode, physics equations in light mode. Only the visible
-         one is loaded and played; it switches with the theme button.
-         Safari and every iPhone/iPad browser get HLS (short separate files), because the host
-         sends whole files without byte ranges and Safari will not stream an MP4 that way.
-         Other browsers stream the MP4. "Reduce motion" keeps the still posters.
-         If autoplay is blocked (Safari "Never Auto-Play"), a play button appears and the
-         banner also starts on the first click, tap or key press. */
-      (function (box) {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      /* Banner video: three topics (flags, physics, deep learning), each with a light-mode and a
+         dark-mode version. The topic is chosen with the buttons under the banner and saved in this
+         browser; the mode follows the theme button.
+         Safari and every iPhone/iPad browser get HLS (short separate files), because the host sends
+         whole files without byte ranges and Safari will not stream an MP4 that way. Other browsers
+         stream the MP4. "Reduce motion" keeps the still poster.
+         If autoplay is blocked (Safari "Never Auto-Play"), a play button appears and the banner
+         also starts on the first click, tap or key press. */
+      (function (v) {
+        var BASE = 'assets/images/blog-cover/';
+        var TOPICS = {
+          flags: 'World flags shown one country card after another, with the flags of Iran and Portugal side by side',
+          physics: 'Cards of famous physics equations, each shown with its name, year and meaning',
+          dl: 'Cards of deep learning equations, each shown with its name and meaning'
+        };
         var root = document.documentElement;
-        var dark = box.querySelector('.cover-img--dark');
-        var light = box.querySelector('.cover-img--light');
+        var box = v.parentNode;
+        var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var apple = /^Apple/.test(navigator.vendor || '');
+        var useHls = apple && v.canPlayType('application/vnd.apple.mpegurl');
         var btn = null;
-        var visible = function () { return root.getAttribute('data-theme') === 'light' ? light : dark; };
         var gesture = ['pointerdown', 'keydown'];
+
+        var topic = function () {
+          var t = null;
+          try { t = localStorage.getItem('blog-cover'); } catch (e) {}
+          return TOPICS[t] ? t : 'flags';
+        };
         var cleanup = function () {
           if (btn) { btn.remove(); btn = null; }
-          gesture.forEach(function (e) { document.removeEventListener(e, start, true); });
+          gesture.forEach(function (e) { document.removeEventListener(e, play, true); });
         };
         var blocked = function () {
           if (btn) return;
@@ -93,23 +94,56 @@
           btn.className = 'cover-play';
           btn.setAttribute('aria-label', 'Play the banner animation');
           btn.textContent = '\u25B6';
-          btn.addEventListener('click', start);
+          btn.addEventListener('click', play);
           box.appendChild(btn);
-          gesture.forEach(function (e) { document.addEventListener(e, start, true); });
+          gesture.forEach(function (e) { document.addEventListener(e, play, true); });
         };
-        function start() {
-          var v = visible(), other = v === dark ? light : dark;
-          other.pause();
-          if (!v.getAttribute('src')) {
-            v.src = apple && v.canPlayType('application/vnd.apple.mpegurl') ? v.dataset.hls : v.dataset.mp4;
-          }
+        function play() {
           v.muted = true;
           var p = v.play();
           if (p && p.then) p.then(cleanup, blocked);
         }
-        start();
-        new MutationObserver(start).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-      })(document.currentScript.parentNode);
+        function show() {
+          var t = topic();
+          var mode = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+          var name = t + '-' + mode;
+          if (v.dataset.name === name) return;
+          v.dataset.name = name;
+          v.classList.toggle('is-light', mode === 'light');
+          v.setAttribute('aria-label', TOPICS[t]);
+          v.poster = BASE + name + '.jpg';
+          if (still) return;
+          v.src = useHls ? BASE + 'hls/' + name + '/index.m3u8' : BASE + name + '.mp4';
+          play();
+        }
+        window.blogCoverShow = show;
+        show();
+        new MutationObserver(show).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+      })(document.currentScript.previousElementSibling);
+    </script>
+    <div class="cover-picker" role="group" aria-label="Banner animation">
+      <button type="button" data-cover="flags" data-en="Flags" data-pt="Bandeiras" data-nl="Vlaggen" data-de="Flaggen" data-fr="Drapeaux" data-it="Bandiere" data-es="Banderas">Flags</button>
+      <button type="button" data-cover="physics" data-en="Physics" data-pt="Física" data-nl="Natuurkunde" data-de="Physik" data-fr="Physique" data-it="Fisica" data-es="Física">Physics</button>
+      <button type="button" data-cover="dl" title="Deep learning" data-en="DL" data-pt="DL" data-nl="DL" data-de="DL" data-fr="DL" data-it="DL" data-es="DL">DL</button>
+    </div>
+    <script>
+      (function (group) {
+        var buttons = group.querySelectorAll('button');
+        var mark = function (t) {
+          buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cover === t)); });
+        };
+        var current = 'flags';
+        try { current = localStorage.getItem('blog-cover') || 'flags'; } catch (e) {}
+        if (!group.querySelector('[data-cover="' + current + '"]')) current = 'flags';
+        mark(current);
+        buttons.forEach(function (b) {
+          b.addEventListener('click', function () {
+            try { localStorage.setItem('blog-cover', b.dataset.cover); } catch (e) {}
+            mark(b.dataset.cover);
+            if (window.blogCoverShow) window.blogCoverShow();
+          });
+        });
+      })(document.currentScript.previousElementSibling);
     </script>
   </div>
 

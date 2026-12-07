@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Perguntas 71–80: tabelas de dispersão | Entrevista de programação em Python: perguntas com respostas" data-fa="سؤال‌های ۷۱ تا ۸۰: جدول‌های درهم‌سازی | مصاحبهٔ برنامه‌نویسی پایتون: سؤال با پاسخ">Questions 71–80: Hash tables | Python Coding Interview: Questions with Answers</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../Interview/pq.css">
+  <script src="../Interview/pq.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body id="top" class="pq-page" data-pq-key="python-interview-part4-v1">
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todas as perguntas" data-fa="همهٔ سؤال‌ها">All questions</a> / <a href="../index.html#part-4" data-pt="Parte 4 · Tabelas de dispersão" data-fa="بخش ۴ · جدول‌های درهم‌سازی">Part 4 · Hash tables</a></p><h1 data-pt="Perguntas 71–80: tabelas de dispersão" data-fa="سؤال‌های ۷۱ تا ۸۰: جدول‌های درهم‌سازی">Questions 71–80: Hash tables</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#how-to-use">How to use this part</a></li><li><a href="#basics">Hash tables in Python</a></li><li><a href="#questions">Hash table questions</a></li><li><a href="#summary">Summary</a></li></ol></nav>
+  <article>
+<section id="how-to-use" class="level2 pq-panel">
+<h2>1. How to use this part</h2>
+<p>This is <strong>Part 4</strong> of the post: <strong>10 hash-table questions</strong>. A hash table (Python’s <code>dict</code> and <code>set</code>) answers “have I seen this?” and “how many times?” in O(1) on average, which turns many O(n²) loops into a single pass. Read each problem and its example, ask the clarifying questions, use the hints if you are stuck, and only then open the answer.</p>
+<p>Every answer ends with <code>assert</code> tests and was run with Python 3: paste one into CoderPad or a file and run it.</p>
+<div class="pq-toolbar" role="group" aria-label="Practice tracker">
+<div class="pq-progress"><label for="pq-progress" id="pq-count" aria-live="polite">0 of 10 practised</label><progress id="pq-progress" value="0" max="10"></progress></div>
+<div class="pq-buttons"><button type="button" id="pq-open-all">Open all answers</button><button type="button" id="pq-close-all">Close all answers</button><button type="button" id="pq-reset">Clear ticks</button></div>
+</div>
+<p class="pq-note" id="pq-storage" hidden>This browser cannot save progress. Ticks last until the page is closed.</p><div class="pq-table" tabindex="0" role="region" aria-label="Questions in this part"><table><thead><tr><th>#</th><th>Question</th><th>Level</th><th>Idea</th></tr></thead><tbody><tr><td>71</td><td><a href="#q71">Maximum Profit</a></td><td>Easy</td><td>running minimum</td></tr><tr><td>72</td><td><a href="#q72">Difference of Arrays</a></td><td>Easy</td><td>set difference</td></tr><tr><td>73</td><td><a href="#q73">Smallest Missing Integer</a></td><td>Medium</td><td>set lookup</td></tr><tr><td>74</td><td><a href="#q74">Two Sum</a></td><td>Easy</td><td>dict of indexes</td></tr><tr><td>75</td><td><a href="#q75">Boggle Board</a></td><td>Hard</td><td>trie of dicts + DFS</td></tr><tr><td>76</td><td><a href="#q76">Pairs of Songs With Total Durations Divisible by 60</a></td><td>Medium</td><td>count remainders</td></tr><tr><td>77</td><td><a href="#q77">Subarray Sum Equals K</a></td><td>Medium</td><td>prefix sums in a dict</td></tr><tr><td>78</td><td><a href="#q78">LFU Cache</a></td><td>Hard</td><td>dict + OrderedDict per frequency</td></tr><tr><td>79</td><td><a href="#q79">Insert Delete GetRandom O(1)</a></td><td>Medium</td><td>dict + list</td></tr><tr><td>80</td><td><a href="#q80">Valid Sudoku</a></td><td>Medium</td><td>set of seen keys</td></tr></tbody></table></div>
+</section>
+<section id="basics" class="level2 pq-panel">
+<h2>2. Hash tables in Python</h2>
+<p>A hash table stores each key in a slot chosen by <code>hash(key)</code>, so finding a key does not need a search. Two different keys can land in the same slot (a <em>collision</em>); Python then tries other slots, which is why the cost is O(1) <em>on average</em> and O(n) only in rare worst cases. Keys must be <em>hashable</em>: numbers, strings and tuples work; lists, sets and dicts do not (use a tuple or <code>frozenset</code> instead).</p>
+<div class="pq-table" tabindex="0" role="region" aria-label="Hash table tools"><table><thead><tr><th>Tool</th><th>Stores</th><th>Why use it</th><th>Used in</th></tr></thead><tbody><tr><td><code>dict</code></td><td>key → value</td><td>Lookup, insert and delete in O(1) on average. Keeps insertion order.</td><td>Two Sum (value → index), prefix sums (sum → count)</td></tr><tr><td><code>set</code></td><td>unique keys</td><td><code>x in s</code> in O(1) on average; <code>a - b</code>, <code>a &amp; b</code>, <code>a | b</code>.</td><td>Difference of Arrays, Valid Sudoku</td></tr><tr><td><code>Counter</code></td><td>key → count</td><td>Missing keys count as 0, so <code>c[x] += 1</code> just works.</td><td>Pairs of Songs (remainder → count)</td></tr><tr><td><code>defaultdict</code></td><td>key → default</td><td>Creates a value (list, set, dict) the first time a key is used.</td><td>LFU Cache (count → keys)</td></tr><tr><td><code>OrderedDict</code></td><td>ordered dict</td><td><code>move_to_end</code> and <code>popitem(last=False)</code> in O(1).</td><td>LRU and LFU caches</td></tr></tbody></table></div>
+<p class="pq-note"><strong>The pattern to look for:</strong> a nested loop that searches for a partner, a count or a duplicate. Replace the inner search with a lookup in a dictionary or set that you fill as you go.</p>
+</section>
+<section id="questions" class="level2 pq-group">
+<h2>3. Hash table questions</h2>
+<p class="pq-lead">From warm-ups to two design questions (LFU Cache and Insert Delete GetRandom), in the order of the list.</p>
+<section id="q71" class="level3 pq-q" data-level="easy">
+<div class="pq-q-head"><span class="pq-level">Easy</span><span class="pq-chip">running minimum</span><label class="pq-done"><input type="checkbox" data-question="71"> Practised</label></div>
+<h3><span class="pq-num">71</span> Maximum Profit</h3>
+<p>You get a list of stock prices, one per day. Buy on one day and sell on a later day. Return the largest profit you can make, or 0 if every sale would lose money.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>max_profit([7, 1, 5, 3, 6, 4])  → 5    (buy at 1, sell at 6)
+max_profit([7, 6, 4, 3, 1])     → 0</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Can I buy and sell on the same day? (Yes, which gives a profit of 0.)</li><li>Only one buy and one sell, or as many trades as I like?</li><li>Can the list be empty or have one price?</li></ul>
+<details class="pq-hints"><summary>Hints</summary><ul><li>The brute force tries every pair (buy day, sell day): O(n²).</li><li>For each day, the best buy is the cheapest price seen before it. Keep that one number as you go.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">max_profit</span>(prices):
+    cheapest = <span class="tk-bi">float</span>(<span class="tk-str">'inf'</span>)
+    best = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> price <span class="tk-kw">in</span> prices:
+        cheapest = <span class="tk-bi">min</span>(cheapest, price)      <span class="tk-com"># best day to have bought so far</span>
+        best = <span class="tk-bi">max</span>(best, price - cheapest)   <span class="tk-com"># sell today?</span>
+    <span class="tk-kw">return</span> best
+
+
+<span class="tk-kw">assert</span> max_profit([<span class="tk-num">7</span>, <span class="tk-num">1</span>, <span class="tk-num">5</span>, <span class="tk-num">3</span>, <span class="tk-num">6</span>, <span class="tk-num">4</span>]) == <span class="tk-num">5</span>
+<span class="tk-kw">assert</span> max_profit([<span class="tk-num">7</span>, <span class="tk-num">6</span>, <span class="tk-num">4</span>, <span class="tk-num">3</span>, <span class="tk-num">1</span>]) == <span class="tk-num">0</span>
+<span class="tk-kw">assert</span> max_profit([]) == <span class="tk-num">0</span>
+<span class="tk-kw">assert</span> max_profit([<span class="tk-num">5</span>]) == <span class="tk-num">0</span>
+<span class="tk-kw">assert</span> max_profit([<span class="tk-num">2</span>, <span class="tk-num">4</span>, <span class="tk-num">1</span>, <span class="tk-num">7</span>]) == <span class="tk-num">6</span>
+</code></pre></div>
+<p><strong>Why it works:</strong> Selling today gives the most profit when you bought at the lowest price before today. One pass keeps that lowest price and the best profit so far. This is the hash-table idea in its smallest form: remember what you have seen so you never look back. Here one number is enough, so a dictionary would only add cost. Say that in the interview: not every question in a hash-table list needs a hash table.</p>
+<p><strong>Complexity:</strong> O(n) time, O(1) extra space.</p>
+<p><strong>Interviewer follow-up:</strong> “You may now make as many trades as you like (but hold one share at a time).” Add up every rise: sum(max(0, b - a) for a, b in zip(prices, prices[1:])).</p>
+</div></details>
+</section>
+<section id="q72" class="level3 pq-q" data-level="easy">
+<div class="pq-q-head"><span class="pq-level">Easy</span><span class="pq-chip">set difference</span><label class="pq-done"><input type="checkbox" data-question="72"> Practised</label></div>
+<h3><span class="pq-num">72</span> Difference of Arrays</h3>
+<p>Given two lists of integers, return two lists: the distinct numbers in the first list that are not in the second, and the distinct numbers in the second list that are not in the first.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>find_difference([1, 2, 3], [2, 4, 6])
+→ [[1, 3], [4, 6]]
+
+find_difference([1, 2, 3, 3], [1, 1, 2, 2])
+→ [[3], []]</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Should each answer list contain a number only once, even if it repeats?</li><li>Does the order of the output matter? (I will return them sorted.)</li></ul>
+<details class="pq-hints"><summary>Hints</summary><ul><li>Checking “x in list” is O(n), so a loop over both lists is O(n·m).</li><li>Turn each list into a set: membership is O(1) on average, and sets have a difference operator.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">find_difference</span>(nums1, nums2):
+    a, b = <span class="tk-bi">set</span>(nums1), <span class="tk-bi">set</span>(nums2)
+    <span class="tk-kw">return</span> [<span class="tk-bi">sorted</span>(a - b), <span class="tk-bi">sorted</span>(b - a)]
+
+
+<span class="tk-kw">assert</span> find_difference([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>], [<span class="tk-num">2</span>, <span class="tk-num">4</span>, <span class="tk-num">6</span>]) == [[<span class="tk-num">1</span>, <span class="tk-num">3</span>], [<span class="tk-num">4</span>, <span class="tk-num">6</span>]]
+<span class="tk-kw">assert</span> find_difference([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>, <span class="tk-num">3</span>], [<span class="tk-num">1</span>, <span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">2</span>]) == [[<span class="tk-num">3</span>], []]
+<span class="tk-kw">assert</span> find_difference([], [<span class="tk-num">5</span>, <span class="tk-num">5</span>]) == [[], [<span class="tk-num">5</span>]]
+</code></pre></div>
+<p><strong>Why it works:</strong> A set keeps each value once and answers “is x in here?” in O(1) on average. a - b is every value of a that is not in b. Building the sets also removes the duplicates the question asks us to drop.</p>
+<p><strong>Complexity:</strong> O(n + m) to build the sets and take the differences, plus O(k log k) to sort the k values returned. O(n + m) space.</p>
+<p><strong>Interviewer follow-up:</strong> “Return the numbers in the order they first appear instead of sorted.” Loop over the original list and keep x when x not in b and you have not added it yet (a second set tracks what you added).</p>
+</div></details>
+</section>
+<section id="q73" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">set lookup</span><label class="pq-done"><input type="checkbox" data-question="73"> Practised</label></div>
+<h3><span class="pq-num">73</span> Smallest Missing Integer</h3>
+<p>Given an unsorted list of integers (it may contain negatives, zeros and duplicates), return the smallest positive integer that is not in the list.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>smallest_missing([3, 4, -1, 1])  → 2
+smallest_missing([1, 2, 0])      → 3
+smallest_missing([7, 8, 9])      → 1</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Positive means 1 or more, so 0 does not count?</li><li>Is O(n) extra memory allowed, or must it be O(1)?</li></ul>
+<details class="pq-hints"><summary>Hints</summary><ul><li>Sorting works in O(n log n). Can you avoid it?</li><li>With n numbers, the answer is at most n + 1. Put the numbers in a set and count up from 1.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">smallest_missing</span>(nums):
+    seen = <span class="tk-bi">set</span>(nums)
+    k = <span class="tk-num">1</span>
+    <span class="tk-kw">while</span> k <span class="tk-kw">in</span> seen:        <span class="tk-com"># runs at most len(nums) + 1 times</span>
+        k += <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> k
+
+
+<span class="tk-kw">assert</span> smallest_missing([<span class="tk-num">3</span>, <span class="tk-num">4</span>, -<span class="tk-num">1</span>, <span class="tk-num">1</span>]) == <span class="tk-num">2</span>
+<span class="tk-kw">assert</span> smallest_missing([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">0</span>]) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> smallest_missing([<span class="tk-num">7</span>, <span class="tk-num">8</span>, <span class="tk-num">9</span>]) == <span class="tk-num">1</span>
+<span class="tk-kw">assert</span> smallest_missing([]) == <span class="tk-num">1</span>
+<span class="tk-kw">assert</span> smallest_missing([<span class="tk-num">1</span>, <span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">2</span>]) == <span class="tk-num">3</span>
+</code></pre></div>
+<p><strong>Why it works:</strong> n numbers can fill at most the slots 1…n, so one of 1…n + 1 is always missing. The set makes each check O(1), and the while loop stops after at most n + 1 checks.</p>
+<p><strong>Complexity:</strong> O(n) time and O(n) space.</p>
+<p><strong>Interviewer follow-up:</strong> “Now use O(1) extra space.” Use the list itself as the hash table: swap each value v in 1…n to index v - 1 until every slot holds its own number, then the first index i with nums[i] != i + 1 gives i + 1 (see the code below).</p>
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">smallest_missing_in_place</span>(nums):
+    n = <span class="tk-bi">len</span>(nums)
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(n):
+        <span class="tk-com"># put nums[i] in its slot nums[i] - 1, if it belongs in 1..n</span>
+        <span class="tk-kw">while</span> <span class="tk-num">1</span> &lt;= nums[i] &lt;= n <span class="tk-kw">and</span> nums[nums[i] - <span class="tk-num">1</span>] != nums[i]:
+            j = nums[i] - <span class="tk-num">1</span>
+            nums[i], nums[j] = nums[j], nums[i]
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-bi">range</span>(n):
+        <span class="tk-kw">if</span> nums[i] != i + <span class="tk-num">1</span>:
+            <span class="tk-kw">return</span> i + <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> n + <span class="tk-num">1</span>
+
+
+<span class="tk-kw">assert</span> smallest_missing_in_place([<span class="tk-num">3</span>, <span class="tk-num">4</span>, -<span class="tk-num">1</span>, <span class="tk-num">1</span>]) == <span class="tk-num">2</span>
+<span class="tk-kw">assert</span> smallest_missing_in_place([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">0</span>]) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> smallest_missing_in_place([<span class="tk-num">7</span>, <span class="tk-num">8</span>, <span class="tk-num">9</span>]) == <span class="tk-num">1</span>
+</code></pre></div>
+</div></details>
+</section>
+<section id="q74" class="level3 pq-q" data-level="easy">
+<div class="pq-q-head"><span class="pq-level">Easy</span><span class="pq-chip">dict of indexes</span><label class="pq-done"><input type="checkbox" data-question="74"> Practised</label></div>
+<h3><span class="pq-num">74</span> Two Sum</h3>
+<p>Given a list of integers and a target, return the indexes of the two numbers that add up to the target. Exactly one answer exists, and you may not use the same element twice.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>two_sum([2, 7, 11, 15], 9)  → [0, 1]
+two_sum([3, 2, 4], 6)       → [1, 2]
+two_sum([3, 3], 6)          → [0, 1]</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Indexes or the values themselves?</li><li>Can the list contain duplicates? (Yes: [3, 3] with target 6.)</li><li>If there is no answer, what should I return?</li></ul>
+<details class="pq-hints"><summary>Hints</summary><ul><li>Brute force: check every pair, O(n²).</li><li>For each number x you need target - x. Remember the index of every number you have already passed.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">two_sum</span>(nums, target):
+    index_of = {}                       <span class="tk-com"># value -&gt; index where we saw it</span>
+    <span class="tk-kw">for</span> i, x <span class="tk-kw">in</span> <span class="tk-bi">enumerate</span>(nums):
+        need = target - x
+        <span class="tk-kw">if</span> need <span class="tk-kw">in</span> index_of:
+            <span class="tk-kw">return</span> [index_of[need], i]
+        index_of[x] = i
+    <span class="tk-kw">return</span> []
+
+
+<span class="tk-kw">assert</span> two_sum([<span class="tk-num">2</span>, <span class="tk-num">7</span>, <span class="tk-num">11</span>, <span class="tk-num">15</span>], <span class="tk-num">9</span>) == [<span class="tk-num">0</span>, <span class="tk-num">1</span>]
+<span class="tk-kw">assert</span> two_sum([<span class="tk-num">3</span>, <span class="tk-num">2</span>, <span class="tk-num">4</span>], <span class="tk-num">6</span>) == [<span class="tk-num">1</span>, <span class="tk-num">2</span>]
+<span class="tk-kw">assert</span> two_sum([<span class="tk-num">3</span>, <span class="tk-num">3</span>], <span class="tk-num">6</span>) == [<span class="tk-num">0</span>, <span class="tk-num">1</span>]
+<span class="tk-kw">assert</span> two_sum([<span class="tk-num">1</span>, <span class="tk-num">2</span>], <span class="tk-num">7</span>) == []
+</code></pre></div>
+<p><strong>Why it works:</strong> The dictionary maps each value to its index. Checking for the partner before adding x means an element is never paired with itself, and duplicates such as [3, 3] still work.</p>
+<p><strong>Complexity:</strong> O(n) time and O(n) space, against O(n²) time for the pair loop.</p>
+<p><strong>Interviewer follow-up:</strong> “Return every pair of values that sums to the target, without repeats.” Keep a set of seen values and a set of found pairs stored as (min, max) tuples.</p>
+</div></details>
+</section>
+<section id="q75" class="level3 pq-q" data-level="hard">
+<div class="pq-q-head"><span class="pq-level">Hard</span><span class="pq-chip">trie of dicts + DFS</span><label class="pq-done"><input type="checkbox" data-question="75"> Practised</label></div>
+<h3><span class="pq-num">75</span> Boggle Board</h3>
+<p>Given a grid of letters and a list of words, return every word that can be spelled by moving between neighbouring cells, including diagonals. A cell can be used only once in the same word.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>board = [["t", "h", "i", "s"],
+         ["w", "a", "t", "s"],
+         ["o", "a", "h", "g"],
+         ["f", "g", "d", "t"]]
+words = ["this", "two", "fat", "that", "dog"]
+→ ["fat", "that", "this", "two"]</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Do diagonal neighbours count? (In Boggle, yes: 8 directions.)</li><li>Can the same word be found twice? Return it once.</li><li>How big are the board and the word list?</li></ul>
+<details class="pq-hints"><summary>Hints</summary><ul><li>Searching the board once per word repeats the same paths again and again.</li><li>Store all words in a trie: nested dictionaries, one level per letter. Then one depth-first search from each cell follows the trie and stops as soon as no word starts with the letters so far.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">boggle_words</span>(board, words):
+    trie = {}
+    <span class="tk-kw">for</span> word <span class="tk-kw">in</span> words:                      <span class="tk-com"># build a trie of nested dicts</span>
+        node = trie
+        <span class="tk-kw">for</span> ch <span class="tk-kw">in</span> word:
+            node = node.setdefault(ch, {})
+        node[<span class="tk-str">'$'</span>] = word                    <span class="tk-com"># '$' marks the end of a word</span>
+
+    rows, cols = <span class="tk-bi">len</span>(board), <span class="tk-bi">len</span>(board[<span class="tk-num">0</span>]) <span class="tk-kw">if</span> board <span class="tk-kw">else</span> <span class="tk-num">0</span>
+    found = <span class="tk-bi">set</span>()
+
+    <span class="tk-kw">def</span> <span class="tk-fn">dfs</span>(r, c, node):
+        ch = board[r][c]
+        child = node.get(ch)
+        <span class="tk-kw">if</span> child <span class="tk-kw">is</span> <span class="tk-kw">None</span>:                   <span class="tk-com"># no word continues with this letter</span>
+            <span class="tk-kw">return</span>
+        <span class="tk-kw">if</span> <span class="tk-str">'$'</span> <span class="tk-kw">in</span> child:
+            found.add(child[<span class="tk-str">'$'</span>])
+        board[r][c] = <span class="tk-str">'#'</span>                   <span class="tk-com"># mark as used in this path</span>
+        <span class="tk-kw">for</span> dr <span class="tk-kw">in</span> (-<span class="tk-num">1</span>, <span class="tk-num">0</span>, <span class="tk-num">1</span>):
+            <span class="tk-kw">for</span> dc <span class="tk-kw">in</span> (-<span class="tk-num">1</span>, <span class="tk-num">0</span>, <span class="tk-num">1</span>):
+                nr, nc = r + dr, c + dc
+                <span class="tk-kw">if</span> (dr <span class="tk-kw">or</span> dc) <span class="tk-kw">and</span> <span class="tk-num">0</span> &lt;= nr &lt; rows <span class="tk-kw">and</span> <span class="tk-num">0</span> &lt;= nc &lt; cols <span class="tk-kw">and</span> board[nr][nc] != <span class="tk-str">'#'</span>:
+                    dfs(nr, nc, child)
+        board[r][c] = ch                    <span class="tk-com"># undo the mark</span>
+
+    <span class="tk-kw">for</span> r <span class="tk-kw">in</span> <span class="tk-bi">range</span>(rows):
+        <span class="tk-kw">for</span> c <span class="tk-kw">in</span> <span class="tk-bi">range</span>(cols):
+            dfs(r, c, trie)
+    <span class="tk-kw">return</span> <span class="tk-bi">sorted</span>(found)
+
+
+board = [[<span class="tk-str">"t"</span>, <span class="tk-str">"h"</span>, <span class="tk-str">"i"</span>, <span class="tk-str">"s"</span>],
+         [<span class="tk-str">"w"</span>, <span class="tk-str">"a"</span>, <span class="tk-str">"t"</span>, <span class="tk-str">"s"</span>],
+         [<span class="tk-str">"o"</span>, <span class="tk-str">"a"</span>, <span class="tk-str">"h"</span>, <span class="tk-str">"g"</span>],
+         [<span class="tk-str">"f"</span>, <span class="tk-str">"g"</span>, <span class="tk-str">"d"</span>, <span class="tk-str">"t"</span>]]
+<span class="tk-kw">assert</span> boggle_words(board, [<span class="tk-str">"this"</span>, <span class="tk-str">"two"</span>, <span class="tk-str">"fat"</span>, <span class="tk-str">"that"</span>, <span class="tk-str">"dog"</span>]) == [<span class="tk-str">"fat"</span>, <span class="tk-str">"that"</span>, <span class="tk-str">"this"</span>, <span class="tk-str">"two"</span>]
+<span class="tk-kw">assert</span> boggle_words([[<span class="tk-str">"a"</span>, <span class="tk-str">"b"</span>], [<span class="tk-str">"c"</span>, <span class="tk-str">"d"</span>]], [<span class="tk-str">"abcd"</span>, <span class="tk-str">"acdb"</span>, <span class="tk-str">"abdc"</span>, <span class="tk-str">"aa"</span>]) == [<span class="tk-str">"abcd"</span>, <span class="tk-str">"abdc"</span>, <span class="tk-str">"acdb"</span>]
+<span class="tk-kw">assert</span> boggle_words([], [<span class="tk-str">"a"</span>]) == []
+</code></pre></div>
+<p><strong>Why it works:</strong> Each trie node is a dictionary from a letter to the next node, so “does any word continue with this letter?” is one O(1) lookup. The search drops a path as soon as the trie has no child for the next letter, which prunes almost all of the board. Marking the cell with “#” stops a word from reusing it, and restoring it lets other paths use it.</p>
+<p><strong>Complexity:</strong> Building the trie is O(total letters in the words). The search is O(rows · cols · 8^L) in the worst case, where L is the longest word, but the trie cuts most paths early. Space: O(total letters) for the trie plus O(L) for the recursion.</p>
+<p><strong>Interviewer follow-up:</strong> “Make it faster when many words share a prefix and are already found.” Delete a word’s “$” after finding it and remove empty trie nodes on the way back, so later searches skip finished branches.</p>
+</div></details>
+</section>
+<section id="q76" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">count remainders</span><label class="pq-done"><input type="checkbox" data-question="76"> Practised</label></div>
+<h3><span class="pq-num">76</span> Pairs of Songs With Total Durations Divisible by 60</h3>
+<p>Given a list of song durations in seconds, count the pairs of songs (i &lt; j) whose total duration is divisible by 60.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>num_pairs([30, 20, 150, 100, 40])  → 3
+    (30, 150), (20, 100), (20, 40)
+num_pairs([60, 60, 60])            → 3</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Pairs of positions, so equal durations at different positions count separately?</li><li>Can a duration be 0 or a multiple of 60?</li></ul>
+<details class="pq-hints"><summary>Hints</summary><ul><li>Only the remainder mod 60 matters: (a + b) % 60 == 0 when the remainders add up to 0 or 60.</li><li>Count the remainders you have seen. For a song with remainder r, every earlier song with remainder (60 - r) % 60 makes a pair.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> Counter
+
+
+<span class="tk-kw">def</span> <span class="tk-fn">num_pairs</span>(times):
+    seen = Counter()                     <span class="tk-com"># remainder -&gt; how many songs so far</span>
+    pairs = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> t <span class="tk-kw">in</span> times:
+        r = t % <span class="tk-num">60</span>
+        pairs += seen[(<span class="tk-num">60</span> - r) % <span class="tk-num">60</span>]     <span class="tk-com"># (60 - 0) % 60 == 0 pairs 0 with 0</span>
+        seen[r] += <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> pairs
+
+
+<span class="tk-kw">assert</span> num_pairs([<span class="tk-num">30</span>, <span class="tk-num">20</span>, <span class="tk-num">150</span>, <span class="tk-num">100</span>, <span class="tk-num">40</span>]) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> num_pairs([<span class="tk-num">60</span>, <span class="tk-num">60</span>, <span class="tk-num">60</span>]) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> num_pairs([<span class="tk-num">10</span>, <span class="tk-num">50</span>, <span class="tk-num">90</span>, <span class="tk-num">30</span>]) == <span class="tk-num">2</span>
+<span class="tk-kw">assert</span> num_pairs([]) == <span class="tk-num">0</span>
+</code></pre></div>
+<p><strong>Why it works:</strong> This is Two Sum with remainders: for each song, look up how many earlier songs complete it to a multiple of 60, then record this song. The (60 - r) % 60 turns remainder 0 into partner 0, so songs that are already multiples of 60 pair with each other.</p>
+<p><strong>Complexity:</strong> O(n) time. O(1) space: at most 60 different remainders.</p>
+<p><strong>Interviewer follow-up:</strong> “Divisible by any k instead of 60?” Replace 60 with k: the Counter then holds at most k keys.</p>
+</div></details>
+</section>
+<section id="q77" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">prefix sums in a dict</span><label class="pq-done"><input type="checkbox" data-question="77"> Practised</label></div>
+<h3><span class="pq-num">77</span> Subarray Sum Equals K</h3>
+<p>Given a list of integers (which may be negative) and an integer k, return how many contiguous subarrays add up to k.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>subarray_sum([1, 1, 1], 2)        → 2
+subarray_sum([1, 2, 3], 3)        → 2    ([1, 2] and [3])
+subarray_sum([1, -1, 0], 0)       → 3</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Contiguous only (not any subset)?</li><li>Can numbers be negative? (Yes: that rules out a sliding window.)</li></ul>
+<details class="pq-hints"><summary>Hints</summary><ul><li>The brute force tries every start and end: O(n²) with a running sum.</li><li>If the running sum up to here is S, a subarray ending here sums to k exactly when an earlier running sum was S - k. Count earlier running sums in a dictionary.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">subarray_sum</span>(nums, k):
+    counts = {<span class="tk-num">0</span>: <span class="tk-num">1</span>}          <span class="tk-com"># running sum -&gt; how many times seen; the empty prefix is 0</span>
+    total = <span class="tk-num">0</span>
+    result = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums:
+        total += x
+        result += counts.get(total - k, <span class="tk-num">0</span>)
+        counts[total] = counts.get(total, <span class="tk-num">0</span>) + <span class="tk-num">1</span>
+    <span class="tk-kw">return</span> result
+
+
+<span class="tk-kw">assert</span> subarray_sum([<span class="tk-num">1</span>, <span class="tk-num">1</span>, <span class="tk-num">1</span>], <span class="tk-num">2</span>) == <span class="tk-num">2</span>
+<span class="tk-kw">assert</span> subarray_sum([<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>], <span class="tk-num">3</span>) == <span class="tk-num">2</span>
+<span class="tk-kw">assert</span> subarray_sum([<span class="tk-num">1</span>, -<span class="tk-num">1</span>, <span class="tk-num">0</span>], <span class="tk-num">0</span>) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> subarray_sum([], <span class="tk-num">0</span>) == <span class="tk-num">0</span>
+<span class="tk-kw">assert</span> subarray_sum([<span class="tk-num">3</span>, <span class="tk-num">4</span>, <span class="tk-num">7</span>, <span class="tk-num">2</span>, -<span class="tk-num">3</span>, <span class="tk-num">1</span>, <span class="tk-num">4</span>, <span class="tk-num">2</span>], <span class="tk-num">7</span>) == <span class="tk-num">4</span>
+</code></pre></div>
+<p><strong>Why it works:</strong> sum(nums[i:j]) = prefix[j] - prefix[i]. So the subarrays ending at j that sum to k are the earlier prefixes equal to prefix[j] - k, and the dictionary counts those in O(1). Starting with {0: 1} counts subarrays that begin at index 0. A sliding window would fail here because negative numbers break the rule that growing a window makes its sum larger.</p>
+<p><strong>Complexity:</strong> O(n) time and O(n) space.</p>
+<p><strong>Interviewer follow-up:</strong> “Return the length of the longest subarray with sum k.” Store the first index of each running sum instead of a count; the answer is the largest j - first[total - k].</p>
+</div></details>
+</section>
+<section id="q78" class="level3 pq-q" data-level="hard">
+<div class="pq-q-head"><span class="pq-level">Hard</span><span class="pq-chip">dict + OrderedDict per frequency</span><label class="pq-done"><input type="checkbox" data-question="78"> Practised</label></div>
+<h3><span class="pq-num">78</span> LFU Cache</h3>
+<p>Design a Least Frequently Used cache with a fixed capacity. get(key) returns the value or -1. put(key, value) inserts or updates. When the cache is full, evict the key used the fewest times; on a tie, evict the least recently used of those. Both operations must run in O(1) on average.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>cache = LFUCache(2)
+put(1, 1); put(2, 2)
+get(1)      → 1
+put(3, 3)   # evicts 2 (used once)
+get(2)      → -1
+get(3)      → 3
+put(4, 4)   # 1 and 3 used twice: evicts 1 (older)
+get(1)      → -1
+get(3)      → 3
+get(4)      → 4</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Does put on an existing key count as a use? (Yes.)</li><li>What should happen with capacity 0? (Store nothing.)</li></ul>
+<details class="pq-hints"><summary>Hints</summary><ul><li>You need the key with the smallest use count fast, and the oldest one among ties.</li><li>Group keys by their use count: a dict from count to an OrderedDict of keys in recent-use order. Track the smallest count that has keys.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">from</span> collections <span class="tk-kw">import</span> OrderedDict, defaultdict
+
+
+<span class="tk-kw">class</span> <span class="tk-fn">LFUCache</span>:
+    <span class="tk-kw">def</span> <span class="tk-fn">__init__</span>(self, capacity):
+        self.capacity = capacity
+        self.values = {}                        <span class="tk-com"># key -&gt; value</span>
+        self.uses = {}                          <span class="tk-com"># key -&gt; use count</span>
+        self.groups = defaultdict(OrderedDict)  <span class="tk-com"># count -&gt; keys, oldest first</span>
+        self.min_uses = <span class="tk-num">0</span>
+
+    <span class="tk-kw">def</span> <span class="tk-fn">_touch</span>(self, key):
+        n = self.uses[key]
+        <span class="tk-kw">del</span> self.groups[n][key]
+        <span class="tk-kw">if</span> <span class="tk-kw">not</span> self.groups[n]:
+            <span class="tk-kw">del</span> self.groups[n]
+            <span class="tk-kw">if</span> self.min_uses == n:
+                self.min_uses = n + <span class="tk-num">1</span>
+        self.uses[key] = n + <span class="tk-num">1</span>
+        self.groups[n + <span class="tk-num">1</span>][key] = <span class="tk-kw">None</span>          <span class="tk-com"># newest in its group</span>
+
+    <span class="tk-kw">def</span> <span class="tk-fn">get</span>(self, key):
+        <span class="tk-kw">if</span> key <span class="tk-kw">not</span> <span class="tk-kw">in</span> self.values:
+            <span class="tk-kw">return</span> -<span class="tk-num">1</span>
+        self._touch(key)
+        <span class="tk-kw">return</span> self.values[key]
+
+    <span class="tk-kw">def</span> <span class="tk-fn">put</span>(self, key, value):
+        <span class="tk-kw">if</span> self.capacity &lt;= <span class="tk-num">0</span>:
+            <span class="tk-kw">return</span>
+        <span class="tk-kw">if</span> key <span class="tk-kw">in</span> self.values:
+            self.values[key] = value
+            self._touch(key)
+            <span class="tk-kw">return</span>
+        <span class="tk-kw">if</span> <span class="tk-bi">len</span>(self.values) &gt;= self.capacity:
+            old, _ = self.groups[self.min_uses].popitem(last=<span class="tk-kw">False</span>)   <span class="tk-com"># oldest</span>
+            <span class="tk-kw">if</span> <span class="tk-kw">not</span> self.groups[self.min_uses]:
+                <span class="tk-kw">del</span> self.groups[self.min_uses]
+            <span class="tk-kw">del</span> self.values[old], self.uses[old]
+        self.values[key] = value
+        self.uses[key] = <span class="tk-num">1</span>
+        self.groups[<span class="tk-num">1</span>][key] = <span class="tk-kw">None</span>
+        self.min_uses = <span class="tk-num">1</span>
+
+
+cache = LFUCache(<span class="tk-num">2</span>)
+cache.put(<span class="tk-num">1</span>, <span class="tk-num">1</span>); cache.put(<span class="tk-num">2</span>, <span class="tk-num">2</span>)
+<span class="tk-kw">assert</span> cache.get(<span class="tk-num">1</span>) == <span class="tk-num">1</span>
+cache.put(<span class="tk-num">3</span>, <span class="tk-num">3</span>)
+<span class="tk-kw">assert</span> cache.get(<span class="tk-num">2</span>) == -<span class="tk-num">1</span>
+<span class="tk-kw">assert</span> cache.get(<span class="tk-num">3</span>) == <span class="tk-num">3</span>
+cache.put(<span class="tk-num">4</span>, <span class="tk-num">4</span>)
+<span class="tk-kw">assert</span> cache.get(<span class="tk-num">1</span>) == -<span class="tk-num">1</span>
+<span class="tk-kw">assert</span> cache.get(<span class="tk-num">3</span>) == <span class="tk-num">3</span>
+<span class="tk-kw">assert</span> cache.get(<span class="tk-num">4</span>) == <span class="tk-num">4</span>
+empty = LFUCache(<span class="tk-num">0</span>)
+empty.put(<span class="tk-num">1</span>, <span class="tk-num">1</span>)
+<span class="tk-kw">assert</span> empty.get(<span class="tk-num">1</span>) == -<span class="tk-num">1</span>
+</code></pre></div>
+<p><strong>Why it works:</strong> Three hash tables work together. values and uses answer per-key questions in O(1). groups maps a use count to an OrderedDict, which keeps keys in insertion order and can move or pop the oldest in O(1). min_uses always points at the group to evict from: it only grows by one when its group empties during a touch, and it resets to 1 when a new key arrives.</p>
+<p><strong>Complexity:</strong> get and put are O(1) on average. O(capacity) space.</p>
+<p><strong>Interviewer follow-up:</strong> “How is this different from an LRU cache?” LRU only needs one OrderedDict (move_to_end on use, popitem(last=False) to evict). LFU adds the use counts and keeps one recency order per count.</p>
+</div></details>
+</section>
+<section id="q79" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">dict + list</span><label class="pq-done"><input type="checkbox" data-question="79"> Practised</label></div>
+<h3><span class="pq-num">79</span> Insert Delete GetRandom O(1)</h3>
+<p>Design a set of integers with insert(val), remove(val) and get_random(). insert and remove return True if they changed the set. get_random returns a random element, each with the same chance. All three must run in O(1) on average.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>s = RandomizedSet()
+insert(1)     → True
+remove(2)     → False
+insert(2)     → True
+get_random()  → 1 or 2
+remove(1)     → True
+insert(2)     → False
+get_random()  → 2</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Will get_random only be called when the set is not empty?</li><li>Is a uniform random choice required, or any element?</li></ul>
+<details class="pq-hints"><summary>Hints</summary><ul><li>A set gives O(1) insert and remove, but no O(1) random choice.</li><li>A list gives O(1) random.choice. To remove from the middle in O(1), move the last element into the hole. A dict from value to index tells you where the hole is.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">import</span> random
+
+
+<span class="tk-kw">class</span> <span class="tk-fn">RandomizedSet</span>:
+    <span class="tk-kw">def</span> <span class="tk-fn">__init__</span>(self):
+        self.items = []              <span class="tk-com"># the values, for random.choice</span>
+        self.index = {}              <span class="tk-com"># value -&gt; its position in items</span>
+
+    <span class="tk-kw">def</span> <span class="tk-fn">insert</span>(self, val):
+        <span class="tk-kw">if</span> val <span class="tk-kw">in</span> self.index:
+            <span class="tk-kw">return</span> <span class="tk-kw">False</span>
+        self.index[val] = <span class="tk-bi">len</span>(self.items)
+        self.items.append(val)
+        <span class="tk-kw">return</span> <span class="tk-kw">True</span>
+
+    <span class="tk-kw">def</span> <span class="tk-fn">remove</span>(self, val):
+        <span class="tk-kw">if</span> val <span class="tk-kw">not</span> <span class="tk-kw">in</span> self.index:
+            <span class="tk-kw">return</span> <span class="tk-kw">False</span>
+        i = self.index.pop(val)
+        last = self.items.pop()
+        <span class="tk-kw">if</span> i &lt; <span class="tk-bi">len</span>(self.items):      <span class="tk-com"># val was not the last item: fill its hole</span>
+            self.items[i] = last
+            self.index[last] = i
+        <span class="tk-kw">return</span> <span class="tk-kw">True</span>
+
+    <span class="tk-kw">def</span> <span class="tk-fn">get_random</span>(self):
+        <span class="tk-kw">return</span> random.choice(self.items)
+
+
+s = RandomizedSet()
+<span class="tk-kw">assert</span> s.insert(<span class="tk-num">1</span>) <span class="tk-kw">is</span> <span class="tk-kw">True</span>
+<span class="tk-kw">assert</span> s.remove(<span class="tk-num">2</span>) <span class="tk-kw">is</span> <span class="tk-kw">False</span>
+<span class="tk-kw">assert</span> s.insert(<span class="tk-num">2</span>) <span class="tk-kw">is</span> <span class="tk-kw">True</span>
+<span class="tk-kw">assert</span> s.get_random() <span class="tk-kw">in</span> {<span class="tk-num">1</span>, <span class="tk-num">2</span>}
+<span class="tk-kw">assert</span> s.remove(<span class="tk-num">1</span>) <span class="tk-kw">is</span> <span class="tk-kw">True</span>
+<span class="tk-kw">assert</span> s.insert(<span class="tk-num">2</span>) <span class="tk-kw">is</span> <span class="tk-kw">False</span>
+<span class="tk-kw">assert</span> s.get_random() == <span class="tk-num">2</span>
+<span class="tk-kw">for</span> v <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-num">10</span>):
+    s.insert(v)
+s.remove(<span class="tk-num">5</span>); s.remove(<span class="tk-num">0</span>)
+<span class="tk-kw">assert</span> <span class="tk-bi">sorted</span>(s.items) == [<span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">3</span>, <span class="tk-num">4</span>, <span class="tk-num">6</span>, <span class="tk-num">7</span>, <span class="tk-num">8</span>, <span class="tk-num">9</span>]
+<span class="tk-kw">assert</span> <span class="tk-bi">all</span>(s.items[i] == v <span class="tk-kw">for</span> v, i <span class="tk-kw">in</span> s.index.items())
+</code></pre></div>
+<p><strong>Why it works:</strong> The list makes a uniform random pick O(1); the dict makes “where is val?” O(1). Removing swaps the last element into the removed slot, so the list never has holes and nothing shifts. Popping from the end of a Python list is O(1).</p>
+<p><strong>Complexity:</strong> insert, remove and get_random are O(1) on average. O(n) space.</p>
+<p><strong>Interviewer follow-up:</strong> “Allow duplicates (a multiset).” Map each value to a set of its indexes; remove takes any index from that set and patches the moved last element’s index set.</p>
+</div></details>
+</section>
+<section id="q80" class="level3 pq-q" data-level="medium">
+<div class="pq-q-head"><span class="pq-level">Medium</span><span class="pq-chip">set of seen keys</span><label class="pq-done"><input type="checkbox" data-question="80"> Practised</label></div>
+<h3><span class="pq-num">80</span> Valid Sudoku</h3>
+<p>Given a 9 × 9 Sudoku board with digits "1"–"9" and "." for empty cells, decide whether the filled cells are valid: no digit repeats in any row, any column or any of the nine 3 × 3 boxes. The board does not have to be solvable.</p>
+<p class="pq-label">Example</p>
+<pre class="pq-example"><code>board[0] = ["5", "3", ".", ".", "7", ".", ".", ".", "."]
+...
+is_valid_sudoku(board)        → True
+same board with board[0][0] = "8"
+(an 8 is already in column 0) → False</code></pre>
+<p class="pq-label">Clarifying questions to ask first</p>
+<ul><li>Check only the filled cells, not whether the puzzle can be solved?</li><li>Is the board always 9 × 9?</li></ul>
+<details class="pq-hints"><summary>Hints</summary><ul><li>Three separate passes (rows, columns, boxes) work but repeat the scan.</li><li>One pass: for each digit, record the facts “row r has d”, “column c has d” and “box (r // 3, c // 3) has d” in one set. A fact you have seen before means a repeat.</li></ul></details>
+<details class="pq-answer"><summary><span class="pq-show">Show answer</span><span class="pq-hide">Hide answer</span></summary>
+<div class="pq-answer-body">
+<div class="pq-code"><div class="pq-code-bar"><span>python</span></div><pre class="python"><code><span class="tk-kw">def</span> <span class="tk-fn">is_valid_sudoku</span>(board):
+    seen = <span class="tk-bi">set</span>()
+    <span class="tk-kw">for</span> r <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-num">9</span>):
+        <span class="tk-kw">for</span> c <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-num">9</span>):
+            d = board[r][c]
+            <span class="tk-kw">if</span> d == <span class="tk-str">'.'</span>:
+                <span class="tk-kw">continue</span>
+            keys = ((<span class="tk-str">'row'</span>, r, d), (<span class="tk-str">'col'</span>, c, d), (<span class="tk-str">'box'</span>, r // <span class="tk-num">3</span>, c // <span class="tk-num">3</span>, d))
+            <span class="tk-kw">if</span> <span class="tk-bi">any</span>(k <span class="tk-kw">in</span> seen <span class="tk-kw">for</span> k <span class="tk-kw">in</span> keys):
+                <span class="tk-kw">return</span> <span class="tk-kw">False</span>
+            seen.update(keys)
+    <span class="tk-kw">return</span> <span class="tk-kw">True</span>
+
+
+board = [[<span class="tk-str">"5"</span>, <span class="tk-str">"3"</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"7"</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>],
+         [<span class="tk-str">"6"</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"1"</span>, <span class="tk-str">"9"</span>, <span class="tk-str">"5"</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>],
+         [<span class="tk-str">"."</span>, <span class="tk-str">"9"</span>, <span class="tk-str">"8"</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"6"</span>, <span class="tk-str">"."</span>],
+         [<span class="tk-str">"8"</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"6"</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"3"</span>],
+         [<span class="tk-str">"4"</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"8"</span>, <span class="tk-str">"."</span>, <span class="tk-str">"3"</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"1"</span>],
+         [<span class="tk-str">"7"</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"2"</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"6"</span>],
+         [<span class="tk-str">"."</span>, <span class="tk-str">"6"</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"2"</span>, <span class="tk-str">"8"</span>, <span class="tk-str">"."</span>],
+         [<span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"4"</span>, <span class="tk-str">"1"</span>, <span class="tk-str">"9"</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"5"</span>],
+         [<span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"8"</span>, <span class="tk-str">"."</span>, <span class="tk-str">"."</span>, <span class="tk-str">"7"</span>, <span class="tk-str">"9"</span>]]
+<span class="tk-kw">assert</span> is_valid_sudoku(board) <span class="tk-kw">is</span> <span class="tk-kw">True</span>
+bad = [row[:] <span class="tk-kw">for</span> row <span class="tk-kw">in</span> board]
+bad[<span class="tk-num">0</span>][<span class="tk-num">0</span>] = <span class="tk-str">"8"</span>                     <span class="tk-com"># column 0 already has an 8</span>
+<span class="tk-kw">assert</span> is_valid_sudoku(bad) <span class="tk-kw">is</span> <span class="tk-kw">False</span>
+box = [row[:] <span class="tk-kw">for</span> row <span class="tk-kw">in</span> board]
+box[<span class="tk-num">1</span>][<span class="tk-num">1</span>] = <span class="tk-str">"9"</span>                     <span class="tk-com"># top-left box already has a 9</span>
+<span class="tk-kw">assert</span> is_valid_sudoku(box) <span class="tk-kw">is</span> <span class="tk-kw">False</span>
+<span class="tk-kw">assert</span> is_valid_sudoku([[<span class="tk-str">"."</span>] * <span class="tk-num">9</span> <span class="tk-kw">for</span> _ <span class="tk-kw">in</span> <span class="tk-bi">range</span>(<span class="tk-num">9</span>)]) <span class="tk-kw">is</span> <span class="tk-kw">True</span>
+</code></pre></div>
+<p><strong>Why it works:</strong> Tuples are hashable, so each rule becomes one key in a single set: (“row”, r, d), (“col”, c, d) and (“box”, r // 3, c // 3, d). The integer division puts the 81 cells into 9 boxes. A key already in the set means the same digit twice in that row, column or box.</p>
+<p><strong>Complexity:</strong> O(81) = O(1) for a fixed 9 × 9 board; O(n²) for an n × n board. O(n²) space for the set.</p>
+<p><strong>Interviewer follow-up:</strong> “Now solve the board.” Backtracking: keep three lists of sets (rows, columns, boxes), try digits 1–9 in the first empty cell that do not appear in its three sets, recurse, and undo on failure.</p>
+</div></details>
+</section>
+</section>
+<section id="summary" class="level2 pq-panel">
+<h2>4. Summary</h2>
+<ul>
+<li>When you see “find a pair”, “count”, “seen before” or “duplicate”, think of a <code>dict</code> or <code>set</code>.</li>
+<li>Fill the table as you go and check it <em>before</em> adding the current element, so an element is never matched with itself.</li>
+<li>Prefix sums plus a dictionary count subarrays even with negative numbers, where a sliding window fails.</li>
+<li>Design questions combine tables: a dict for “where is it?” with a list for random access, or an <code>OrderedDict</code> for order.</li>
+<li>Say the cost precisely: O(1) on <em>average</em>, and O(n) extra memory for the table.</li>
+</ul>
+<p>Back to <a href="03-fewer-loops.html">Part 3</a>, <a href="02-interview-loops.html">Part 2</a>, <a href="01-core-patterns.html">Part 1</a> or <a href="../index.html">all questions</a>.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="03-fewer-loops.html" rel="prev" data-pt="← Perguntas 46–70" data-fa="→ سؤال‌های ۴۶ تا ۷۰">← Questions 46–70</a>
+    <a href="../index.html" rel="next" data-pt="Todas as perguntas →" data-fa="همهٔ سؤال‌ها ←">All questions →</a>
+  </nav></main>
+</body>
+</html>

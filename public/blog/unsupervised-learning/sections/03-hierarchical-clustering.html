@@ -1,0 +1,1357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Agrupamento hierárquico | Aprendizagem não supervisionada" data-fa="خوشه‌بندی سلسله‌مراتبی | یادگیری بدون نظارت">Hierarchical clustering | Unsupervised Learning</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+<style>
+.hc-lesson h3 { margin-top: 1.5rem; }
+.hc-lesson .hc-table { overflow-x: auto; margin-block: 1rem; }
+.hc-lesson table { width: 100%; border-collapse: collapse; }
+.hc-lesson th, .hc-lesson td { text-align: start; padding: .5rem .65rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.hc-lesson th { background: var(--bg); }
+.hc-lesson figure { margin: 1rem 0; }
+.hc-lesson figure svg, .hc-lesson figure img { display: block; width: 100%; height: auto; background: var(--bg); border: 1px solid var(--line); border-radius: .45rem; }
+.hc-lesson figcaption { margin-top: .4rem; font-size: .9rem; }
+.hc-lesson .hc-panel { padding: 1rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); }
+.hc-lesson .hc-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.hc-lesson .hc-controls label { display: flex; align-items: center; gap: .4rem; }
+.hc-lesson .hc-controls :is(button, input, select) { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: .35rem; padding: .3rem .55rem; max-width: 100%; }
+.hc-lesson .hc-controls input { flex: 1 1 16rem; min-width: 0; }
+.hc-lesson .hc-controls button:enabled { color: var(--accent); cursor: pointer; }
+.hc-lesson .hc-controls button:disabled { opacity: .55; }
+.hc-lesson .hc-controls :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.hc-lesson svg { color: var(--ink); font: 13px system-ui, sans-serif; text-anchor: middle; }
+.hc-lesson svg text { fill: currentColor; }
+.hc-axis, .hc-branch { fill: none; stroke: var(--ink); stroke-width: 1.25; }
+.hc-branch { stroke: var(--accent); stroke-width: 2; }
+.hc-frame { fill: var(--surface); stroke: var(--line); }
+#hc-cut { stroke: light-dark(#b32935, #ff8190); stroke-width: 2; stroke-dasharray: 6 4; }
+.hc-status { display: block; min-height: 2em; }
+.hc-memory { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .75rem; }
+.hc-memory dt { font-weight: 600; }
+.hc-memory dd { margin: 0; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#clustering" data-pt="Agrupamento" data-fa="خوشه‌بندی">Clustering</a></p><h1 data-pt="Agrupamento hierárquico" data-fa="خوشه‌بندی سلسله‌مراتبی">Hierarchical clustering</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+<li><a href="#intuition" data-pt="Intuição básica" data-fa="شهود پایه">Basic intuition</a></li>
+<li><a href="#types" data-pt="Tipos de agrupamento hierárquico" data-fa="انواع خوشه‌بندی سلسله‌مراتبی">Types of hierarchical clustering</a></li>
+<li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li>
+<li><a href="#distance-metrics" data-pt="Métricas de distância" data-fa="معیارهای فاصله">Distance metrics</a></li>
+<li><a href="#linkage-methods" data-pt="Métodos de ligação" data-fa="روش‌های پیوند">Linkage methods</a></li>
+<li><a href="#numerical-example" data-pt="Exemplo numérico passo a passo" data-fa="مثال عددی گام‌به‌گام">Step-by-step numerical example</a></li>
+<li><a href="#dendrogram" data-pt="Dendrograma" data-fa="دندروگرام">Dendrogram</a></li>
+<li><a href="#linkage-matrix" data-pt="Matriz de ligação" data-fa="ماتریس پیوند">Linkage matrix</a></li>
+<li><a href="#how-it-works" data-pt="Algoritmo de agrupamento hierárquico" data-fa="الگوریتم خوشه‌بندی سلسله‌مراتبی">Hierarchical clustering algorithm</a></li>
+<li><a href="#python-implementation" data-pt="Implementação em Python do zero" data-fa="پیاده‌سازی پایتون از پایه">Python implementation from scratch</a></li>
+<li><a href="#scipy" data-pt="Implementação com SciPy" data-fa="پیاده‌سازی با SciPy">Python implementation using SciPy</a></li>
+<li><a href="#scikit-learn" data-pt="Implementação com scikit-learn" data-fa="پیاده‌سازی با scikit-learn">Python implementation using Scikit-learn</a></li>
+<li><a href="#linkage-comparison" data-pt="Comparação dos métodos de ligação" data-fa="مقایسهٔ روش‌های پیوند">Comparing different linkage methods</a></li>
+<li><a href="#assumptions-complexity-and-hyperparameters" data-pt="Complexidade computacional" data-fa="پیچیدگی محاسباتی">Computational complexity</a></li>
+<li><a href="#evaluating-the-result" data-pt="Como escolher o número de grupos" data-fa="نحوهٔ انتخاب تعداد خوشه‌ها">How to select the optimal number of clusters</a></li>
+<li><a href="#cophenetic-correlation" data-pt="Correlação cofenética" data-fa="همبستگی کوفنتیک">Cophenetic correlation coefficient</a></li>
+<li><a href="#algorithm-comparison" data-pt="Comparação com K-Means e DBSCAN" data-fa="مقایسه با K-Means و DBSCAN">Hierarchical Clustering vs K-Means vs DBSCAN</a></li>
+<li><a href="#advantages-and-disadvantages" data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and disadvantages</a></li>
+<li><a href="#when-to-use-it" data-pt="Quando usar o agrupamento hierárquico" data-fa="زمان استفاده از خوشه‌بندی سلسله‌مراتبی">When to use hierarchical clustering</a></li>
+<li><a href="#applied-example" data-pt="Aplicações no mundo real" data-fa="کاربردهای واقعی">Real-world applications</a></li>
+<li><a href="#digital-watermarking" data-pt="Marcas de água digitais" data-fa="واترمارک دیجیتال">Digital watermarking</a></li>
+<li><a href="#llms-rag-graphrag" data-pt="LLMs, RAG e GraphRAG" data-fa="مدل‌های زبانی، RAG و GraphRAG">LLMs, RAG and GraphRAG</a></li>
+<li><a href="#common-pitfalls" data-pt="Fluxo de trabalho e erros comuns" data-fa="روند کار و خطاهای رایج">Practical workflow and common pitfalls</a></li>
+<li><a href="#interview-questions" data-pt="Perguntas e respostas de entrevista" data-fa="پرسش‌ها و پاسخ‌های مصاحبه">Interview questions and answers</a></li>
+<li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li>
+<li><a href="#youtube" data-pt="Vídeos no YouTube" data-fa="ویدئوهای یوتیوب">YouTube videos</a></li>
+<li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li>
+</ol></nav>
+<article class="hc-lesson">
+<div id="introduction" class="lesson-intro"><p>Hierarchical Clustering is an <strong>unsupervised machine learning algorithm</strong> that groups similar data points into clusters by constructing a hierarchy of nested groups.</p>
+<p>Unlike K-Means and K-Means++, hierarchical clustering does not require the number of clusters to be specified before constructing the hierarchy. Instead, it builds a tree-like structure called a <strong>dendrogram</strong>, which allows us to explore relationships between data points at different levels of similarity.</p>
+<p>It is particularly useful in bioinformatics, document clustering, image analysis, customer segmentation and exploratory data analysis.</p>
+</div>
+<section id="intuition" class="level2">
+<h2>1. <span data-pt="Intuição básica" data-fa="شهود پایه">Basic intuition</span></h2>
+<p>Suppose we have six data points: A, B, C, D, E and F.</p>
+<p>Initially, each data point belongs to its own cluster. The algorithm progressively merges the most similar clusters until all data points belong to a single cluster.</p>
+<p>Bottom-up hierarchical clustering progressively merges similar observations.</p>
+<p>The main idea is that observations within a cluster should be more similar to each other than to observations in other clusters, according to a chosen distance and linkage criterion.</p>
+</section>
+<section id="types" class="level2">
+<span id="variants-and-extensions"></span><h2>2. <span data-pt="Tipos de agrupamento hierárquico" data-fa="انواع خوشه‌بندی سلسله‌مراتبی">Types of hierarchical clustering</span></h2>
+<h3 id="agglomerative-hierarchical-clustering-ahc">2.1 Agglomerative hierarchical clustering (AHC)</h3>
+<p>Agglomerative clustering is the most commonly used approach.</p>
+<ul>
+<li>Start with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> individual clusters.</li>
+<li>Calculate distances between clusters.</li>
+<li>Merge the two closest clusters.</li>
+<li>Update the distance matrix.</li>
+<li>Repeat until only one cluster remains.</li>
+</ul>
+<h3 id="divisive-hierarchical-clustering-dhc">2.2 Divisive hierarchical clustering (DHC)</h3>
+<p>Divisive clustering follows the opposite approach.</p>
+<ul>
+<li>Start with all observations in a single cluster.</li>
+<li>Divide the cluster into smaller clusters.</li>
+<li>Recursively split the resulting clusters.</li>
+<li>Continue until a stopping criterion is satisfied.</li>
+</ul>
+<div class="hc-table"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Agglomerative</th>
+<th>Divisive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Strategy</td>
+<td>Bottom-up</td>
+<td>Top-down</td>
+</tr>
+<tr>
+<td>Initial clusters</td>
+<td>N</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Main operation</td>
+<td>Merging</td>
+<td>Splitting</td>
+</tr>
+<tr>
+<td>Popularity</td>
+<td>More common</td>
+<td>Less common</td>
+</tr>
+<tr>
+<td>Computational cost</td>
+<td>Implementation-dependent</td>
+<td>Often higher</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>AGNES</td>
+<td>DIANA</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<p>Consider a dataset containing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> observations:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>N</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+X=\{x_1,x_2,\ldots,x_N\}
+</annotation></semantics></math></p>
+<p>where:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">
+x_i\in\mathbb R^d
+</annotation></semantics></math></p>
+<p>Initially, each observation forms an individual cluster:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+C_i=\{x_i\}
+</annotation></semantics></math></p>
+<p>At every iteration, agglomerative clustering selects the pair of clusters with the minimum linkage dissimilarity:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>p</mi></msub><mo>,</mo><msub><mi>C</mi><mi>q</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mrow><mi>p</mi><mo>≠</mo><mi>q</mi></mrow></munder><mi>D</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>p</mi></msub><mo>,</mo><msub><mi>C</mi><mi>q</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+(C_p,C_q)=\arg\min_{p\neq q}D(C_p,C_q)
+}
+</annotation></semantics></math></p>
+<p>The selected clusters are merged:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">new</mtext></msub><mo>=</mo><msub><mi>C</mi><mi>p</mi></msub><mo>∪</mo><msub><mi>C</mi><mi>q</mi></msub></mrow><annotation encoding="application/x-tex">
+C_{\text{new}}=C_p\cup C_q
+</annotation></semantics></math></p>
+<p>This process requires <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">N-1</annotation></semantics></math> merging operations to construct a complete hierarchy.</p>
+<p>Unlike K-Means, hierarchical clustering generally uses a greedy sequence of locally selected merges rather than optimizing a single global partition objective.</p>
+</section>
+<section id="distance-metrics" class="level2">
+<h2>4. <span data-pt="Métricas de distância" data-fa="معیارهای فاصله">Distance metrics</span></h2>
+<p>The distance metric determines how similarity between individual observations is measured.</p>
+<h3 id="euclidean-distance">Euclidean distance</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">
+d(x,y)=\sqrt{\sum_{i=1}^{d}(x_i-y_i)^2}
+</annotation></semantics></math></p>
+<h3 id="manhattan-distance">Manhattan distance</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">
+d(x,y)=\sum_{i=1}^{d}|x_i-y_i|
+</annotation></semantics></math></p>
+<h3 id="minkowski-distance">Minkowski distance</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><msup><mo stretchy="false" form="prefix">|</mo><mi>p</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>p</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+d(x,y)=\left(\sum_{i=1}^{d}|x_i-y_i|^p\right)^{1/p}
+</annotation></semantics></math></p>
+<h3 id="cosine-dissimilarity">Cosine dissimilarity</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><msup><mi>x</mi><mi>⊤</mi></msup><mi>y</mi></mrow><mrow><mo stretchy="false" form="postfix">∥</mo><mi>x</mi><mo stretchy="false" form="postfix">∥</mo><mo stretchy="false" form="postfix">∥</mo><mi>y</mi><mo stretchy="false" form="postfix">∥</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+d(x,y)=1-\frac{x^\top y}{\|x\|\|y\|}
+</annotation></semantics></math></p>
+<div class="hc-table"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Typical application</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Euclidean</td>
+<td>Continuous numerical features</td>
+</tr>
+<tr>
+<td>Manhattan</td>
+<td>High-dimensional or grid-based data</td>
+</tr>
+<tr>
+<td>Cosine</td>
+<td>Text and semantic embeddings</td>
+</tr>
+<tr>
+<td>Minkowski</td>
+<td>Generalized numerical distances</td>
+</tr>
+<tr>
+<td>Hamming</td>
+<td>Binary features</td>
+</tr>
+<tr>
+<td>Jaccard</td>
+<td>Sets and sparse binary features</td>
+</tr>
+<tr>
+<td>Mahalanobis</td>
+<td>Correlated numerical features</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="linkage-methods" class="level2">
+<h2>5. <span data-pt="Métodos de ligação" data-fa="روش‌های پیوند">Linkage methods</span></h2>
+<p>The distance metric measures distances between individual points, whereas the <strong>linkage method determines the distance between entire clusters</strong>.</p>
+<p>This is one of the most important concepts in hierarchical clustering.</p>
+<h3 id="single-linkage">5.1 Single linkage</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mi mathvariant="normal">min</mi><mrow><mi>a</mi><mo>∈</mo><mi>A</mi><mo>,</mo><mi>b</mi><mo>∈</mo><mi>B</mi></mrow></munder><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{D(A,B)=\min_{a\in A,b\in B}d(a,b)}
+</annotation></semantics></math></p>
+<p>Single linkage can discover irregularly shaped clusters but suffers from the <strong>chaining effect</strong>, where intermediate observations connect otherwise distinct clusters.</p>
+<h3 id="complete-linkage">5.2 Complete linkage</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mi mathvariant="normal">max</mi><mrow><mi>a</mi><mo>∈</mo><mi>A</mi><mo>,</mo><mi>b</mi><mo>∈</mo><mi>B</mi></mrow></munder><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{D(A,B)=\max_{a\in A,b\in B}d(a,b)}
+</annotation></semantics></math></p>
+<p>Complete linkage generally produces compact clusters but can be sensitive to outliers.</p>
+<h3 id="average-linkage">5.3 Average linkage</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false" form="prefix">|</mo><mi>A</mi><mo stretchy="false" form="prefix">|</mo><mo stretchy="false" form="prefix">|</mo><mi>B</mi><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>a</mi><mo>∈</mo><mi>A</mi></mrow></munder><munder><mo>∑</mo><mrow><mi>b</mi><mo>∈</mo><mi>B</mi></mrow></munder><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+D(A,B)=\frac{1}{|A||B|}
+\sum_{a\in A}\sum_{b\in B}d(a,b)
+}
+</annotation></semantics></math></p>
+<p>Average linkage provides a compromise between single and complete linkage.</p>
+<h3 id="centroid-linkage">5.4 Centroid linkage</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>A</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false" form="prefix">|</mo><mi>A</mi><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>a</mi><mo>∈</mo><mi>A</mi></mrow></munder><mi>a</mi></mrow><annotation encoding="application/x-tex">
+\mu_A=\frac{1}{|A|}\sum_{a\in A}a
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><msub><mi>μ</mi><mi>A</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>B</mi></msub><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{D(A,B)=\|\mu_A-\mu_B\|_2}
+</annotation></semantics></math></p>
+<p>Centroid linkage measures the Euclidean distance between cluster centers. It can produce inversions in the dendrogram, where a later merge has a lower height than an earlier merge.</p>
+<h3 id="wards-linkage">5.5 Ward’s linkage</h3>
+<p>Ward’s method merges the pair of clusters that produces the smallest increase in within-cluster sum of squared errors (SSE).</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>S</mi><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>x</mi><mo>∈</mo><mi>C</mi></mrow></munder><mo stretchy="false" form="postfix">∥</mo><mi>x</mi><mo>−</mo><msub><mi>μ</mi><mi>C</mi></msub><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+SSE(C)=\sum_{x\in C}\|x-\mu_C\|^2
+</annotation></semantics></math></p>
+<p>The merging cost is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>S</mi><mi>S</mi><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>S</mi><mi>S</mi><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>S</mi><mi>S</mi><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\Delta(A,B)=SSE(A\cup B)-SSE(A)-SSE(B)
+</annotation></semantics></math></p>
+<p>Equivalently:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="normal">Δ</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">|</mo><mi>A</mi><mo stretchy="false" form="prefix">|</mo><mo stretchy="false" form="prefix">|</mo><mi>B</mi><mo stretchy="false" form="prefix">|</mo></mrow><mrow><mo stretchy="false" form="prefix">|</mo><mi>A</mi><mo stretchy="false" form="prefix">|</mo><mi>+</mi><mo stretchy="false" form="prefix">|</mo><mi>B</mi><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><mo stretchy="false" form="postfix">∥</mo><msub><mi>μ</mi><mi>A</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>B</mi></msub><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\Delta(A,B)=
+\frac{|A||B|}{|A|+|B|}
+\|\mu_A-\mu_B\|^2
+}
+</annotation></semantics></math></p>
+<p>SciPy reports <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mn>2</mn><mi mathvariant="normal">Δ</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{2\Delta(A,B)}</annotation></semantics></math> as Ward’s linkage height. Ward’s method typically produces compact, relatively balanced clusters and requires Euclidean geometry in its standard formulation.</p>
+<div class="hc-table"><table>
+<thead>
+<tr>
+<th>Linkage</th>
+<th>Cluster characteristics</th>
+<th>Main limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single</td>
+<td>Irregular, elongated</td>
+<td>Chaining effect</td>
+</tr>
+<tr>
+<td>Complete</td>
+<td>Compact</td>
+<td>Outlier sensitivity</td>
+</tr>
+<tr>
+<td>Average</td>
+<td>Balanced compromise</td>
+<td>May miss irregular shapes</td>
+</tr>
+<tr>
+<td>Centroid</td>
+<td>Center-based</td>
+<td>Dendrogram inversions</td>
+</tr>
+<tr>
+<td>Ward</td>
+<td>Compact, low variance</td>
+<td>Prefers roughly spherical clusters</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="numerical-example" class="level2">
+<h2>6. <span data-pt="Exemplo numérico passo a passo" data-fa="مثال عددی گام‌به‌گام">Step-by-step numerical example</span></h2>
+<p>Consider six one-dimensional observations:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>7</mn><mo>,</mo><mn>12</mn><mo>,</mo><mn>13</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+X=\{1,2,5,7,12,13\}
+</annotation></semantics></math></p>
+<div class="hc-table"><table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B</td>
+<td>2</td>
+</tr>
+<tr>
+<td>C</td>
+<td>5</td>
+</tr>
+<tr>
+<td>D</td>
+<td>7</td>
+</tr>
+<tr>
+<td>E</td>
+<td>12</td>
+</tr>
+<tr>
+<td>F</td>
+<td>13</td>
+</tr>
+</tbody>
+</table></div>
+<p>We use Euclidean distance and single linkage.</p>
+<h3 id="step-1-calculate-the-distance-matrix">Step 1: Calculate the distance matrix</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">
+d(x_i,x_j)=|x_i-x_j|
+</annotation></semantics></math></p>
+<div class="hc-table"><table>
+<thead>
+<tr>
+<th></th>
+<th>A</th>
+<th>B</th>
+<th>C</th>
+<th>D</th>
+<th>E</th>
+<th>F</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>0</td>
+<td>1</td>
+<td>4</td>
+<td>6</td>
+<td>11</td>
+<td>12</td>
+</tr>
+<tr>
+<td>B</td>
+<td>1</td>
+<td>0</td>
+<td>3</td>
+<td>5</td>
+<td>10</td>
+<td>11</td>
+</tr>
+<tr>
+<td>C</td>
+<td>4</td>
+<td>3</td>
+<td>0</td>
+<td>2</td>
+<td>7</td>
+<td>8</td>
+</tr>
+<tr>
+<td>D</td>
+<td>6</td>
+<td>5</td>
+<td>2</td>
+<td>0</td>
+<td>5</td>
+<td>6</td>
+</tr>
+<tr>
+<td>E</td>
+<td>11</td>
+<td>10</td>
+<td>7</td>
+<td>5</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>F</td>
+<td>12</td>
+<td>11</td>
+<td>8</td>
+<td>6</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="step-2-merge-the-closest-clusters">Step 2: Merge the closest clusters</h3>
+<p>The minimum distance is 1. Both A–B and E–F have this distance. We choose A–B first to resolve the tie.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+C_1=\{A,B\}
+</annotation></semantics></math></p>
+<h3 id="step-3-repeat-the-merging-process">Step 3: Repeat the merging process</h3>
+<div class="hc-table"><table>
+<thead>
+<tr>
+<th>Iteration</th>
+<th>Merged clusters</th>
+<th>Distance</th>
+<th>Remaining clusters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>None</td>
+<td>—</td>
+<td>6</td>
+</tr>
+<tr>
+<td>1</td>
+<td>A, B</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>2</td>
+<td>E, F</td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td>3</td>
+<td>C, D</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>4</td>
+<td>AB, CD</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ABCD, EF</td>
+<td>5</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<div id="interactive-demo" class="hc-panel" dir="ltr">
+  <h3>Interactive clustering process</h3>
+  <div class="hc-controls">
+    <label for="hc-step">Merge iteration</label>
+    <input id="hc-step" type="range" min="0" max="5" step="1" value="0">
+    <button id="hc-previous" type="button" disabled>Previous</button>
+    <button id="hc-next" type="button">Next merge</button>
+  </div>
+  <figure><svg viewBox="0 0 460 92" role="img" aria-label="Observations placed on a number line from 1 to 13. A line joins each merged group."><g id="hc-points"></g></svg></figure>
+  <output id="hc-merge-status" for="hc-step hc-previous hc-next" class="hc-status">Iteration 0 / 5 · 6 remaining · {A} · {B} · {C} · {D} · {E} · {F}</output>
+  <noscript><p>The merge sequence is available in the table above.</p></noscript>
+</div>
+</section>
+<section id="dendrogram" class="level2">
+<h2>7. <span data-pt="Dendrograma" data-fa="دندروگرام">Dendrogram</span></h2>
+<p>A dendrogram is a tree diagram representing the hierarchical relationships between observations.</p>
+<p>Its horizontal axis represents observations, while its vertical axis represents the linkage dissimilarity at which clusters are merged.</p>
+<p>The higher two clusters merge, the more dissimilar they are according to the selected linkage criterion.</p>
+<div class="hc-panel" dir="ltr">
+  <h3>Interactive dendrogram</h3>
+  <div class="hc-controls">
+    <label for="hc-threshold">Distance threshold</label>
+    <input id="hc-threshold" type="range" min="0" max="6" step="0.1" value="2.5">
+  </div>
+  <figure>
+    <svg viewBox="0 0 460 216" role="img" aria-label="Single-linkage dendrogram with leaves A through F and linkage distance on the vertical axis.">
+      <g id="hc-tree"></g><line id="hc-cut" x1="38" x2="410" y1="114" y2="114"/>
+    </svg>
+    <figcaption>Move the dashed cut line. Merges at or below the threshold belong to the same group.</figcaption>
+  </figure>
+  <output id="hc-cut-status" for="hc-threshold" class="hc-status">Height 2.5 · 3 clusters · {A, B} · {C, D} · {E, F}</output>
+</div>
+<p>For example, cutting the dendrogram at a height of 2.5 produces three clusters:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+C_1=\{A,B\}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>C</mi><mo>,</mo><mi>D</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+C_2=\{C,D\}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>3</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>E</mi><mo>,</mo><mi>F</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+C_3=\{E,F\}
+</annotation></semantics></math></p>
+<p>This flexibility is one of the main advantages of hierarchical clustering.</p>
+</section>
+<section id="linkage-matrix" class="level2">
+<h2>8. <span data-pt="Matriz de ligação" data-fa="ماتریس پیوند">Linkage matrix</span></h2>
+<p>In SciPy, the hierarchy is represented by a linkage matrix:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+Z\in\mathbb R^{(N-1)\times4}
+</annotation></semantics></math></p>
+<p>Each row contains the identifiers of the two merged clusters, their merging distance and the resulting cluster size. <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.linkage.html">SciPy linkage documentation</a>.</p>
+<p>For our numerical example, one valid linkage matrix is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>8</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>7</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>9</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+Z=
+\begin{bmatrix}
+0&amp;1&amp;1&amp;2\\
+4&amp;5&amp;1&amp;2\\
+2&amp;3&amp;2&amp;2\\
+6&amp;8&amp;3&amp;4\\
+7&amp;9&amp;5&amp;6
+\end{bmatrix}
+</annotation></semantics></math></p>
+<div class="hc-table"><table>
+<thead>
+<tr>
+<th>Cluster 1</th>
+<th>Cluster 2</th>
+<th>Distance</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>5</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>6</td>
+<td>8</td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>7</td>
+<td>9</td>
+<td>5</td>
+<td>6</td>
+</tr>
+</tbody>
+</table></div>
+<p>The original observations have identifiers 0–5. With zero-based row indices, row <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> creates cluster <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>+</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">N+i</annotation></semantics></math>. Later rows can refer to this ID only after it has been created. The two merges at height 1 can appear in the opposite order, with all dependent cluster IDs remapped accordingly.</p>
+</section>
+<section id="how-it-works" class="level2">
+<h2>9. <span data-pt="Algoritmo de agrupamento hierárquico" data-fa="الگوریتم خوشه‌بندی سلسله‌مراتبی">Hierarchical clustering algorithm</span></h2>
+<figure>
+<svg viewBox="0 0 460 236" role="img" aria-label="Agglomerative algorithm with a loop repeating the merge and distance update until one cluster remains.">
+<rect x="30" y="12" width="300" height="28" rx="4" class="hc-frame"/><text x="180" y="31">Prepare data and calculate distances</text><path d="M180 40v15m-4 -4 4 4 4 -4" class="hc-axis"/><rect x="30" y="58" width="300" height="28" rx="4" class="hc-frame"/><text x="180" y="77">Start with singleton clusters</text><path d="M180 86v15m-4 -4 4 4 4 -4" class="hc-axis"/><rect x="30" y="104" width="300" height="28" rx="4" class="hc-frame"/><text x="180" y="123">Find and merge the closest pair</text><path d="M180 132v15m-4 -4 4 4 4 -4" class="hc-axis"/><rect x="30" y="150" width="300" height="28" rx="4" class="hc-frame"/><text x="180" y="169">Update distances and check the cluster count</text><path d="M180 178v15m-4 -4 4 4 4 -4" class="hc-axis"/><rect x="30" y="196" width="300" height="28" rx="4" class="hc-frame"/><text x="180" y="215">Build the dendrogram and select a cut</text><path d="M330 164h70v-46h-66m4 -4 -4 4 4 4" class="hc-branch"/><text x="390" y="105">Repeat if &gt; 1</text>
+</svg>
+<figcaption>
+Repeat the merge and distance update until one cluster remains. A cut through the resulting hierarchy gives a flat partition.
+</figcaption>
+</figure>
+<p>Pseudocode</p>
+<pre class="text"><code>clusters = initialize_individual_clusters(X)
+hierarchy = []
+
+while len(clusters) &gt; 1:
+
+    A, B = find_closest_clusters(clusters)
+
+    new_cluster = merge(A, B)
+    hierarchy.append((A, B, new_cluster))
+
+    clusters.remove(A)
+    clusters.remove(B)
+
+    clusters.append(new_cluster)
+
+    update_distances(clusters)
+
+return hierarchy</code></pre>
+<p>The algorithm is greedy: once two clusters have been merged, the standard agglomerative algorithm cannot reverse that decision.</p>
+</section>
+<section id="python-implementation" class="level2">
+<h2>10. <span data-pt="Implementação em Python do zero" data-fa="پیاده‌سازی پایتون از پایه">Python implementation from scratch</span></h2>
+<p>The following implementation uses NumPy and supports single, complete and average linkage.</p>
+<pre class="python"><code>import numpy as np
+
+def hierarchical_clustering(X, linkage=&quot;single&quot;):
+
+    X = np.asarray(X, dtype=float)
+
+    if X.ndim == 1:
+        X = X.reshape(-1, 1)
+
+    if X.ndim != 2 or min(X.shape) == 0 or not np.isfinite(X).all():
+        raise ValueError(&quot;Provide at least one observation with finite features&quot;)
+
+    reductions = {&quot;single&quot;: np.min, &quot;complete&quot;: np.max, &quot;average&quot;: np.mean}
+    if linkage not in reductions:
+        raise ValueError(&quot;Unsupported linkage&quot;)
+
+    n = len(X)
+
+    clusters = {i: [i] for i in range(n)}
+
+    history = []
+    next_id = n
+
+    distances = np.empty((n, n))
+    for i, observation in enumerate(X):
+        distances[i] = np.linalg.norm(X - observation, axis=1)
+
+    def cluster_distance(A, B):
+
+        values = distances[np.ix_(A, B)]
+
+        return reductions[linkage](values)
+
+    while len(clusters) &gt; 1:
+
+        ids = sorted(clusters)  # Resolve ties by the pair of cluster IDs
+
+        min_distance = float(&quot;inf&quot;)
+        best_pair = None
+
+        for i in range(len(ids)):
+
+            for j in range(i + 1, len(ids)):
+
+                a, b = ids[i], ids[j]
+
+                distance = cluster_distance(
+                    clusters[a],
+                    clusters[b]
+                )
+
+                if distance &lt; min_distance:
+
+                    min_distance = distance
+                    best_pair = (a, b)
+
+        a, b = best_pair
+
+        merged = clusters[a] + clusters[b]
+
+        history.append([
+            a,
+            b,
+            min_distance,
+            len(merged)
+        ])
+
+        del clusters[a]
+        del clusters[b]
+
+        clusters[next_id] = merged
+
+        next_id += 1
+
+    return np.asarray(history, dtype=float).reshape(-1, 4)
+
+X = [1, 2, 5, 7, 12, 13]
+
+Z = hierarchical_clustering(
+    X,
+    linkage=&quot;single&quot;
+)
+
+print(Z)</code></pre>
+<p>Expected output:</p>
+<pre class="text"><code>[[0. 1. 1. 2.]
+ [4. 5. 1. 2.]
+ [2. 3. 2. 2.]
+ [6. 8. 3. 4.]
+ [7. 9. 5. 6.]]</code></pre>
+<p>The rows match the table above. Keep each merge before rows that use its cluster ID. Sorting the result after the fact can invalidate those references. This implementation scans point-pair submatrices on each iteration and uses quadratic distance storage. It is intended for learning.</p>
+</section>
+<section id="scipy" class="level2">
+<h2>11. <span data-pt="Implementação com SciPy" data-fa="پیاده‌سازی با SciPy">Python implementation using SciPy</span></h2>
+<p>SciPy provides functions for constructing hierarchical trees, plotting dendrograms and extracting cluster assignments.</p>
+<pre class="python"><code>import numpy as np
+import matplotlib.pyplot as plt
+
+from scipy.cluster.hierarchy import (
+    linkage,
+    dendrogram,
+    fcluster
+)
+
+X = np.array([
+    [1], [2], [5],
+    [7], [12], [13]
+])
+
+# Construct hierarchy (equally close pairs can be ordered differently)
+Z = linkage(
+    X,
+    method=&quot;single&quot;,
+    metric=&quot;euclidean&quot;
+)
+
+# Visualize dendrogram
+plt.figure(figsize=(10, 5))
+
+dendrogram(
+    Z,
+    labels=[&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;, &quot;E&quot;, &quot;F&quot;]
+)
+
+plt.axhline(
+    y=2.5,
+    color=&quot;red&quot;,
+    linestyle=&quot;--&quot;
+)
+
+plt.xlabel(&quot;Observations&quot;)
+plt.ylabel(&quot;Linkage distance&quot;)
+plt.title(&quot;Hierarchical Clustering&quot;)
+
+plt.tight_layout()
+plt.show()
+
+# Extract final clusters
+labels = fcluster(
+    Z,
+    t=2.5,
+    criterion=&quot;distance&quot;
+)
+
+print(labels)  # Equal labels identify AB, CD and EF</code></pre>
+<p>Documentation: <a href="https://docs.scipy.org/doc/scipy/reference/cluster.hierarchy.html">SciPy Hierarchical Clustering</a>.</p>
+</section>
+<section id="scikit-learn" class="level2">
+<h2>12. <span data-pt="Implementação com scikit-learn" data-fa="پیاده‌سازی با scikit-learn">Python implementation using Scikit-learn</span></h2>
+<pre class="python"><code>import matplotlib.pyplot as plt
+
+from sklearn.datasets import make_blobs
+from sklearn.cluster import AgglomerativeClustering
+from sklearn.preprocessing import StandardScaler
+
+# Generate synthetic data
+X, _ = make_blobs(
+    n_samples=300,
+    centers=3,
+    cluster_std=0.65,
+    random_state=42
+)
+
+# Normalize features
+X = StandardScaler().fit_transform(X)
+
+# Create model
+model = AgglomerativeClustering(
+    n_clusters=3,
+    metric=&quot;euclidean&quot;,
+    linkage=&quot;ward&quot;
+)
+
+# Perform clustering
+labels = model.fit_predict(X)
+
+# Visualize results
+plt.scatter(
+    X[:, 0],
+    X[:, 1],
+    c=labels,
+    cmap=&quot;viridis&quot;
+)
+
+plt.title(&quot;Agglomerative Clustering&quot;)
+plt.xlabel(&quot;Feature 1&quot;)
+plt.ylabel(&quot;Feature 2&quot;)
+plt.show()</code></pre>
+<figure>
+<svg viewBox="0 0 460 220" role="img" aria-label="Three tight groups in the standardized synthetic dataset.">
+<rect x="20" y="12" width="420" height="180" class="hc-frame"/><circle cx="65.76" cy="174.12" r="2.4" fill="#c15330"/><circle cx="58.63" cy="171.59" r="2.4" fill="#c15330"/><circle cx="208.03" cy="43.39" r="2.4" fill="#646bcb"/><circle cx="385.00" cy="89.60" r="2.4" fill="#00868b"/><circle cx="37.70" cy="174.98" r="2.4" fill="#c15330"/><circle cx="404.11" cy="96.44" r="2.4" fill="#00868b"/><circle cx="196.49" cy="34.67" r="2.4" fill="#646bcb"/><circle cx="396.20" cy="98.63" r="2.4" fill="#00868b"/><circle cx="184.90" cy="37.77" r="2.4" fill="#646bcb"/><circle cx="172.24" cy="33.20" r="2.4" fill="#646bcb"/><circle cx="182.72" cy="26.71" r="2.4" fill="#646bcb"/><circle cx="395.21" cy="99.33" r="2.4" fill="#00868b"/><circle cx="197.12" cy="47.40" r="2.4" fill="#646bcb"/><circle cx="168.26" cy="39.05" r="2.4" fill="#646bcb"/><circle cx="62.36" cy="172.15" r="2.4" fill="#c15330"/><circle cx="180.93" cy="38.54" r="2.4" fill="#646bcb"/><circle cx="45.00" cy="169.24" r="2.4" fill="#c15330"/><circle cx="352.88" cy="94.56" r="2.4" fill="#00868b"/><circle cx="195.14" cy="31.51" r="2.4" fill="#646bcb"/><circle cx="203.84" cy="24.88" r="2.4" fill="#646bcb"/><circle cx="214.00" cy="41.22" r="2.4" fill="#646bcb"/><circle cx="190.54" cy="34.57" r="2.4" fill="#646bcb"/><circle cx="406.20" cy="96.37" r="2.4" fill="#00868b"/><circle cx="71.93" cy="170.70" r="2.4" fill="#c15330"/><circle cx="185.18" cy="39.29" r="2.4" fill="#646bcb"/><circle cx="83.34" cy="161.68" r="2.4" fill="#c15330"/><circle cx="63.67" cy="165.40" r="2.4" fill="#c15330"/><circle cx="374.33" cy="84.21" r="2.4" fill="#00868b"/><circle cx="388.65" cy="100.44" r="2.4" fill="#00868b"/><circle cx="177.60" cy="41.19" r="2.4" fill="#646bcb"/><circle cx="175.81" cy="39.84" r="2.4" fill="#646bcb"/><circle cx="174.38" cy="34.15" r="2.4" fill="#646bcb"/><circle cx="88.68" cy="174.15" r="2.4" fill="#c15330"/><circle cx="197.22" cy="43.53" r="2.4" fill="#646bcb"/><circle cx="47.00" cy="162.08" r="2.4" fill="#c15330"/><circle cx="197.45" cy="29.67" r="2.4" fill="#646bcb"/><circle cx="87.38" cy="174.51" r="2.4" fill="#c15330"/><circle cx="393.22" cy="98.32" r="2.4" fill="#00868b"/><circle cx="72.02" cy="175.12" r="2.4" fill="#c15330"/><circle cx="394.94" cy="85.38" r="2.4" fill="#00868b"/><circle cx="411.38" cy="99.41" r="2.4" fill="#00868b"/><circle cx="197.99" cy="37.17" r="2.4" fill="#646bcb"/><circle cx="65.26" cy="171.85" r="2.4" fill="#c15330"/><circle cx="386.83" cy="88.85" r="2.4" fill="#00868b"/><circle cx="192.79" cy="43.11" r="2.4" fill="#646bcb"/><circle cx="199.83" cy="28.42" r="2.4" fill="#646bcb"/><circle cx="75.20" cy="172.10" r="2.4" fill="#c15330"/><circle cx="380.24" cy="95.12" r="2.4" fill="#00868b"/><circle cx="79.92" cy="171.74" r="2.4" fill="#c15330"/><circle cx="417.05" cy="102.29" r="2.4" fill="#00868b"/><circle cx="390.21" cy="99.24" r="2.4" fill="#00868b"/><circle cx="73.78" cy="161.47" r="2.4" fill="#c15330"/><circle cx="80.44" cy="174.61" r="2.4" fill="#c15330"/><circle cx="219.67" cy="39.58" r="2.4" fill="#646bcb"/><circle cx="94.88" cy="169.14" r="2.4" fill="#c15330"/><circle cx="398.02" cy="74.65" r="2.4" fill="#00868b"/><circle cx="80.93" cy="171.79" r="2.4" fill="#c15330"/><circle cx="210.53" cy="34.53" r="2.4" fill="#646bcb"/><circle cx="390.88" cy="91.97" r="2.4" fill="#00868b"/><circle cx="185.22" cy="31.03" r="2.4" fill="#646bcb"/><circle cx="78.11" cy="165.32" r="2.4" fill="#c15330"/><circle cx="426.77" cy="106.16" r="2.4" fill="#00868b"/><circle cx="404.85" cy="93.90" r="2.4" fill="#00868b"/><circle cx="128.64" cy="163.43" r="2.4" fill="#c15330"/><circle cx="69.50" cy="164.23" r="2.4" fill="#c15330"/><circle cx="372.90" cy="92.90" r="2.4" fill="#00868b"/><circle cx="376.10" cy="96.73" r="2.4" fill="#00868b"/><circle cx="86.57" cy="175.61" r="2.4" fill="#c15330"/><circle cx="43.65" cy="169.81" r="2.4" fill="#c15330"/><circle cx="174.53" cy="34.20" r="2.4" fill="#646bcb"/><circle cx="412.07" cy="95.45" r="2.4" fill="#00868b"/><circle cx="92.73" cy="179.05" r="2.4" fill="#c15330"/><circle cx="61.49" cy="168.34" r="2.4" fill="#c15330"/><circle cx="201.82" cy="37.16" r="2.4" fill="#646bcb"/><circle cx="186.44" cy="44.71" r="2.4" fill="#646bcb"/><circle cx="78.73" cy="169.78" r="2.4" fill="#c15330"/><circle cx="37.18" cy="169.99" r="2.4" fill="#c15330"/><circle cx="375.38" cy="94.75" r="2.4" fill="#00868b"/><circle cx="182.74" cy="38.35" r="2.4" fill="#646bcb"/><circle cx="409.83" cy="98.12" r="2.4" fill="#00868b"/><circle cx="175.41" cy="35.06" r="2.4" fill="#646bcb"/><circle cx="192.13" cy="31.32" r="2.4" fill="#646bcb"/><circle cx="82.83" cy="174.81" r="2.4" fill="#c15330"/><circle cx="199.30" cy="31.47" r="2.4" fill="#646bcb"/><circle cx="405.76" cy="98.70" r="2.4" fill="#00868b"/><circle cx="88.77" cy="175.64" r="2.4" fill="#c15330"/><circle cx="94.68" cy="168.12" r="2.4" fill="#c15330"/><circle cx="226.57" cy="34.19" r="2.4" fill="#646bcb"/><circle cx="420.24" cy="93.37" r="2.4" fill="#00868b"/><circle cx="168.93" cy="41.86" r="2.4" fill="#646bcb"/><circle cx="44.26" cy="166.55" r="2.4" fill="#c15330"/><circle cx="192.77" cy="28.27" r="2.4" fill="#646bcb"/><circle cx="82.44" cy="167.69" r="2.4" fill="#c15330"/><circle cx="209.68" cy="34.98" r="2.4" fill="#646bcb"/><circle cx="184.00" cy="33.98" r="2.4" fill="#646bcb"/><circle cx="64.08" cy="176.01" r="2.4" fill="#c15330"/><circle cx="54.95" cy="170.28" r="2.4" fill="#c15330"/><circle cx="198.03" cy="32.52" r="2.4" fill="#646bcb"/><circle cx="60.36" cy="179.30" r="2.4" fill="#c15330"/><circle cx="81.27" cy="159.32" r="2.4" fill="#c15330"/><circle cx="380.43" cy="99.11" r="2.4" fill="#00868b"/><circle cx="199.77" cy="33.72" r="2.4" fill="#646bcb"/><circle cx="385.17" cy="98.24" r="2.4" fill="#00868b"/><circle cx="207.47" cy="41.70" r="2.4" fill="#646bcb"/><circle cx="178.50" cy="38.44" r="2.4" fill="#646bcb"/><circle cx="197.71" cy="47.15" r="2.4" fill="#646bcb"/><circle cx="199.52" cy="46.34" r="2.4" fill="#646bcb"/><circle cx="197.86" cy="34.89" r="2.4" fill="#646bcb"/><circle cx="427.13" cy="99.73" r="2.4" fill="#00868b"/><circle cx="49.07" cy="166.45" r="2.4" fill="#c15330"/><circle cx="401.06" cy="104.32" r="2.4" fill="#00868b"/><circle cx="179.49" cy="38.51" r="2.4" fill="#646bcb"/><circle cx="179.04" cy="39.49" r="2.4" fill="#646bcb"/><circle cx="194.61" cy="44.50" r="2.4" fill="#646bcb"/><circle cx="193.17" cy="42.51" r="2.4" fill="#646bcb"/><circle cx="392.40" cy="98.83" r="2.4" fill="#00868b"/><circle cx="55.49" cy="170.54" r="2.4" fill="#c15330"/><circle cx="358.42" cy="88.22" r="2.4" fill="#00868b"/><circle cx="40.68" cy="171.41" r="2.4" fill="#c15330"/><circle cx="370.99" cy="102.16" r="2.4" fill="#00868b"/><circle cx="398.10" cy="87.25" r="2.4" fill="#00868b"/><circle cx="392.85" cy="95.50" r="2.4" fill="#00868b"/><circle cx="218.34" cy="44.38" r="2.4" fill="#646bcb"/><circle cx="84.17" cy="167.81" r="2.4" fill="#c15330"/><circle cx="79.83" cy="173.57" r="2.4" fill="#c15330"/><circle cx="71.65" cy="174.69" r="2.4" fill="#c15330"/><circle cx="84.84" cy="165.39" r="2.4" fill="#c15330"/><circle cx="181.38" cy="33.45" r="2.4" fill="#646bcb"/><circle cx="92.36" cy="172.27" r="2.4" fill="#c15330"/><circle cx="64.50" cy="173.81" r="2.4" fill="#c15330"/><circle cx="212.66" cy="31.05" r="2.4" fill="#646bcb"/><circle cx="159.31" cy="36.91" r="2.4" fill="#646bcb"/><circle cx="195.04" cy="47.56" r="2.4" fill="#646bcb"/><circle cx="162.76" cy="39.82" r="2.4" fill="#646bcb"/><circle cx="167.14" cy="40.67" r="2.4" fill="#646bcb"/><circle cx="397.84" cy="90.87" r="2.4" fill="#00868b"/><circle cx="384.38" cy="102.34" r="2.4" fill="#00868b"/><circle cx="69.13" cy="174.82" r="2.4" fill="#c15330"/><circle cx="193.50" cy="38.04" r="2.4" fill="#646bcb"/><circle cx="64.79" cy="175.25" r="2.4" fill="#c15330"/><circle cx="185.07" cy="33.82" r="2.4" fill="#646bcb"/><circle cx="189.05" cy="40.86" r="2.4" fill="#646bcb"/><circle cx="110.55" cy="159.98" r="2.4" fill="#c15330"/><circle cx="194.96" cy="38.39" r="2.4" fill="#646bcb"/><circle cx="361.87" cy="98.20" r="2.4" fill="#00868b"/><circle cx="376.15" cy="91.88" r="2.4" fill="#00868b"/><circle cx="403.31" cy="92.15" r="2.4" fill="#00868b"/><circle cx="198.33" cy="32.28" r="2.4" fill="#646bcb"/><circle cx="411.57" cy="98.78" r="2.4" fill="#00868b"/><circle cx="181.33" cy="35.51" r="2.4" fill="#646bcb"/><circle cx="177.27" cy="44.43" r="2.4" fill="#646bcb"/><circle cx="108.84" cy="169.31" r="2.4" fill="#c15330"/><circle cx="393.86" cy="98.95" r="2.4" fill="#00868b"/><circle cx="46.66" cy="162.57" r="2.4" fill="#c15330"/><circle cx="198.67" cy="35.35" r="2.4" fill="#646bcb"/><circle cx="367.54" cy="97.38" r="2.4" fill="#00868b"/><circle cx="388.54" cy="97.14" r="2.4" fill="#00868b"/><circle cx="64.50" cy="172.63" r="2.4" fill="#c15330"/><circle cx="85.27" cy="178.52" r="2.4" fill="#c15330"/><circle cx="177.70" cy="35.93" r="2.4" fill="#646bcb"/><circle cx="146.86" cy="32.30" r="2.4" fill="#646bcb"/><circle cx="58.36" cy="177.01" r="2.4" fill="#c15330"/><circle cx="101.49" cy="168.88" r="2.4" fill="#c15330"/><circle cx="95.27" cy="171.72" r="2.4" fill="#c15330"/><circle cx="194.45" cy="42.97" r="2.4" fill="#646bcb"/><circle cx="89.40" cy="171.27" r="2.4" fill="#c15330"/><circle cx="380.50" cy="94.31" r="2.4" fill="#00868b"/><circle cx="194.48" cy="23.39" r="2.4" fill="#646bcb"/><circle cx="202.69" cy="35.15" r="2.4" fill="#646bcb"/><circle cx="207.87" cy="43.45" r="2.4" fill="#646bcb"/><circle cx="213.72" cy="32.68" r="2.4" fill="#646bcb"/><circle cx="177.07" cy="28.35" r="2.4" fill="#646bcb"/><circle cx="373.94" cy="98.82" r="2.4" fill="#00868b"/><circle cx="185.48" cy="32.12" r="2.4" fill="#646bcb"/><circle cx="371.42" cy="93.06" r="2.4" fill="#00868b"/><circle cx="389.30" cy="92.86" r="2.4" fill="#00868b"/><circle cx="404.37" cy="94.57" r="2.4" fill="#00868b"/><circle cx="188.71" cy="22.00" r="2.4" fill="#646bcb"/><circle cx="426.58" cy="89.96" r="2.4" fill="#00868b"/><circle cx="399.96" cy="92.16" r="2.4" fill="#00868b"/><circle cx="75.46" cy="170.35" r="2.4" fill="#c15330"/><circle cx="183.74" cy="36.16" r="2.4" fill="#646bcb"/><circle cx="62.15" cy="166.41" r="2.4" fill="#c15330"/><circle cx="417.88" cy="103.33" r="2.4" fill="#00868b"/><circle cx="399.01" cy="89.40" r="2.4" fill="#00868b"/><circle cx="30.00" cy="173.83" r="2.4" fill="#c15330"/><circle cx="394.63" cy="96.27" r="2.4" fill="#00868b"/><circle cx="219.46" cy="37.99" r="2.4" fill="#646bcb"/><circle cx="331.27" cy="101.13" r="2.4" fill="#00868b"/><circle cx="381.05" cy="94.86" r="2.4" fill="#00868b"/><circle cx="72.81" cy="164.32" r="2.4" fill="#c15330"/><circle cx="102.87" cy="177.00" r="2.4" fill="#c15330"/><circle cx="374.20" cy="97.31" r="2.4" fill="#00868b"/><circle cx="45.38" cy="168.40" r="2.4" fill="#c15330"/><circle cx="375.89" cy="94.39" r="2.4" fill="#00868b"/><circle cx="365.40" cy="85.63" r="2.4" fill="#00868b"/><circle cx="388.53" cy="101.01" r="2.4" fill="#00868b"/><circle cx="426.97" cy="92.13" r="2.4" fill="#00868b"/><circle cx="176.09" cy="32.49" r="2.4" fill="#646bcb"/><circle cx="77.16" cy="168.16" r="2.4" fill="#c15330"/><circle cx="206.53" cy="35.84" r="2.4" fill="#646bcb"/><circle cx="191.36" cy="38.40" r="2.4" fill="#646bcb"/><circle cx="374.25" cy="94.25" r="2.4" fill="#00868b"/><circle cx="378.39" cy="90.96" r="2.4" fill="#00868b"/><circle cx="207.85" cy="29.40" r="2.4" fill="#646bcb"/><circle cx="394.39" cy="87.56" r="2.4" fill="#00868b"/><circle cx="56.41" cy="166.77" r="2.4" fill="#c15330"/><circle cx="62.43" cy="175.38" r="2.4" fill="#c15330"/><circle cx="390.59" cy="92.34" r="2.4" fill="#00868b"/><circle cx="199.84" cy="40.27" r="2.4" fill="#646bcb"/><circle cx="195.18" cy="39.50" r="2.4" fill="#646bcb"/><circle cx="56.78" cy="165.78" r="2.4" fill="#c15330"/><circle cx="414.65" cy="90.36" r="2.4" fill="#00868b"/><circle cx="366.46" cy="90.59" r="2.4" fill="#00868b"/><circle cx="74.79" cy="174.02" r="2.4" fill="#c15330"/><circle cx="100.62" cy="169.10" r="2.4" fill="#c15330"/><circle cx="85.17" cy="157.18" r="2.4" fill="#c15330"/><circle cx="84.18" cy="170.61" r="2.4" fill="#c15330"/><circle cx="171.43" cy="43.93" r="2.4" fill="#646bcb"/><circle cx="69.04" cy="182.00" r="2.4" fill="#c15330"/><circle cx="88.66" cy="181.51" r="2.4" fill="#c15330"/><circle cx="351.12" cy="98.42" r="2.4" fill="#00868b"/><circle cx="60.48" cy="177.22" r="2.4" fill="#c15330"/><circle cx="50.74" cy="165.87" r="2.4" fill="#c15330"/><circle cx="193.64" cy="28.88" r="2.4" fill="#646bcb"/><circle cx="374.78" cy="96.19" r="2.4" fill="#00868b"/><circle cx="66.03" cy="167.46" r="2.4" fill="#c15330"/><circle cx="103.91" cy="164.72" r="2.4" fill="#c15330"/><circle cx="383.26" cy="91.45" r="2.4" fill="#00868b"/><circle cx="192.04" cy="34.91" r="2.4" fill="#646bcb"/><circle cx="208.02" cy="26.47" r="2.4" fill="#646bcb"/><circle cx="90.38" cy="159.14" r="2.4" fill="#c15330"/><circle cx="187.32" cy="41.12" r="2.4" fill="#646bcb"/><circle cx="52.90" cy="180.57" r="2.4" fill="#c15330"/><circle cx="389.68" cy="99.11" r="2.4" fill="#00868b"/><circle cx="400.99" cy="97.25" r="2.4" fill="#00868b"/><circle cx="62.34" cy="169.25" r="2.4" fill="#c15330"/><circle cx="388.49" cy="94.93" r="2.4" fill="#00868b"/><circle cx="103.16" cy="170.86" r="2.4" fill="#c15330"/><circle cx="72.75" cy="176.08" r="2.4" fill="#c15330"/><circle cx="79.07" cy="158.24" r="2.4" fill="#c15330"/><circle cx="394.60" cy="100.06" r="2.4" fill="#00868b"/><circle cx="409.45" cy="91.27" r="2.4" fill="#00868b"/><circle cx="204.53" cy="41.42" r="2.4" fill="#646bcb"/><circle cx="100.99" cy="166.58" r="2.4" fill="#c15330"/><circle cx="360.53" cy="98.82" r="2.4" fill="#00868b"/><circle cx="401.13" cy="97.75" r="2.4" fill="#00868b"/><circle cx="388.96" cy="95.31" r="2.4" fill="#00868b"/><circle cx="78.54" cy="174.41" r="2.4" fill="#c15330"/><circle cx="398.59" cy="96.67" r="2.4" fill="#00868b"/><circle cx="80.52" cy="172.78" r="2.4" fill="#c15330"/><circle cx="386.93" cy="93.39" r="2.4" fill="#00868b"/><circle cx="63.40" cy="174.19" r="2.4" fill="#c15330"/><circle cx="430.00" cy="105.70" r="2.4" fill="#00868b"/><circle cx="427.78" cy="99.96" r="2.4" fill="#00868b"/><circle cx="79.73" cy="170.69" r="2.4" fill="#c15330"/><circle cx="372.39" cy="95.89" r="2.4" fill="#00868b"/><circle cx="169.81" cy="35.70" r="2.4" fill="#646bcb"/><circle cx="47.65" cy="163.30" r="2.4" fill="#c15330"/><circle cx="198.62" cy="40.64" r="2.4" fill="#646bcb"/><circle cx="189.44" cy="32.89" r="2.4" fill="#646bcb"/><circle cx="211.73" cy="31.71" r="2.4" fill="#646bcb"/><circle cx="75.30" cy="174.18" r="2.4" fill="#c15330"/><circle cx="165.85" cy="36.39" r="2.4" fill="#646bcb"/><circle cx="403.53" cy="91.15" r="2.4" fill="#00868b"/><circle cx="377.11" cy="90.94" r="2.4" fill="#00868b"/><circle cx="76.06" cy="166.71" r="2.4" fill="#c15330"/><circle cx="390.11" cy="97.66" r="2.4" fill="#00868b"/><circle cx="402.15" cy="92.25" r="2.4" fill="#00868b"/><circle cx="189.99" cy="35.13" r="2.4" fill="#646bcb"/><circle cx="221.48" cy="32.60" r="2.4" fill="#646bcb"/><circle cx="390.60" cy="99.76" r="2.4" fill="#00868b"/><circle cx="380.48" cy="89.66" r="2.4" fill="#00868b"/><circle cx="398.02" cy="92.78" r="2.4" fill="#00868b"/><circle cx="75.69" cy="165.43" r="2.4" fill="#c15330"/><circle cx="91.81" cy="172.64" r="2.4" fill="#c15330"/><circle cx="69.14" cy="165.61" r="2.4" fill="#c15330"/><circle cx="173.75" cy="43.26" r="2.4" fill="#646bcb"/><circle cx="226.93" cy="35.82" r="2.4" fill="#646bcb"/><circle cx="178.36" cy="44.99" r="2.4" fill="#646bcb"/><circle cx="375.13" cy="96.85" r="2.4" fill="#00868b"/><circle cx="396.75" cy="91.36" r="2.4" fill="#00868b"/><circle cx="414.48" cy="103.36" r="2.4" fill="#00868b"/><circle cx="363.13" cy="103.21" r="2.4" fill="#00868b"/><circle cx="79.94" cy="171.76" r="2.4" fill="#c15330"/><circle cx="390.01" cy="101.42" r="2.4" fill="#00868b"/><circle cx="85.39" cy="162.08" r="2.4" fill="#c15330"/><circle cx="405.82" cy="92.03" r="2.4" fill="#00868b"/><circle cx="386.17" cy="92.37" r="2.4" fill="#00868b"/><circle cx="80.75" cy="169.68" r="2.4" fill="#c15330"/><circle cx="199.17" cy="38.86" r="2.4" fill="#646bcb"/><circle cx="380.87" cy="92.19" r="2.4" fill="#00868b"/><circle cx="409.54" cy="95.51" r="2.4" fill="#00868b"/><circle cx="189.51" cy="34.83" r="2.4" fill="#646bcb"/><circle cx="69.68" cy="174.43" r="2.4" fill="#c15330"/><circle cx="172.96" cy="34.73" r="2.4" fill="#646bcb"/><circle cx="374.13" cy="98.61" r="2.4" fill="#00868b"/><circle cx="164.84" cy="35.76" r="2.4" fill="#646bcb"/><circle cx="74.25" cy="160.40" r="2.4" fill="#c15330"/><circle cx="89.38" cy="162.15" r="2.4" fill="#c15330"/><text x="230" y="211">Standardized feature 1</text>
+</svg>
+<figcaption>
+Ward clustering on the 300 standardized samples from the scikit-learn example. Horizontal and vertical position show the two standardized features.
+</figcaption>
+</figure>
+</section>
+<section id="linkage-comparison" class="level2">
+<h2>13. <span data-pt="Comparação dos métodos de ligação" data-fa="مقایسهٔ روش‌های پیوند">Comparing different linkage methods</span></h2>
+<p>The same dataset can produce significantly different clustering results depending on the linkage method.</p>
+<figure>
+<svg viewBox="0 0 460 282" role="img" aria-label="Single, complete, average and Ward linkage on the same two-moon dataset.">
+<text x="115" y="24">Single</text><rect x="10" y="32" width="210" height="105" class="hc-frame"/><circle cx="113.95" cy="115.47" r="2.4" fill="#c15330"/><circle cx="123.41" cy="118.96" r="2.4" fill="#c15330"/><circle cx="192.31" cy="104.87" r="2.4" fill="#c15330"/><circle cx="49.01" cy="55.37" r="2.4" fill="#00868b"/><circle cx="98.08" cy="100.35" r="2.4" fill="#c15330"/><circle cx="102.86" cy="48.41" r="2.4" fill="#00868b"/><circle cx="104.40" cy="111.74" r="2.4" fill="#c15330"/><circle cx="59.37" cy="50.54" r="2.4" fill="#00868b"/><circle cx="104.31" cy="114.45" r="2.4" fill="#c15330"/><circle cx="192.12" cy="101.48" r="2.4" fill="#c15330"/><circle cx="129.98" cy="65.48" r="2.4" fill="#00868b"/><circle cx="83.08" cy="82.25" r="2.4" fill="#c15330"/><circle cx="136.43" cy="69.12" r="2.4" fill="#00868b"/><circle cx="29.99" cy="71.68" r="2.4" fill="#00868b"/><circle cx="122.14" cy="55.11" r="2.4" fill="#00868b"/><circle cx="106.36" cy="49.43" r="2.4" fill="#00868b"/><circle cx="168.10" cy="121.87" r="2.4" fill="#c15330"/><circle cx="203.51" cy="98.72" r="2.4" fill="#c15330"/><circle cx="98.22" cy="104.63" r="2.4" fill="#c15330"/><circle cx="132.51" cy="63.02" r="2.4" fill="#00868b"/><circle cx="28.44" cy="86.31" r="2.4" fill="#00868b"/><circle cx="129.24" cy="62.85" r="2.4" fill="#00868b"/><circle cx="138.53" cy="71.34" r="2.4" fill="#00868b"/><circle cx="147.59" cy="77.29" r="2.4" fill="#00868b"/><circle cx="105.69" cy="48.55" r="2.4" fill="#00868b"/><circle cx="206.97" cy="91.06" r="2.4" fill="#c15330"/><circle cx="100.28" cy="107.06" r="2.4" fill="#c15330"/><circle cx="49.47" cy="56.14" r="2.4" fill="#00868b"/><circle cx="172.84" cy="121.51" r="2.4" fill="#c15330"/><circle cx="110.23" cy="113.69" r="2.4" fill="#c15330"/><circle cx="187.17" cy="112.50" r="2.4" fill="#c15330"/><circle cx="27.60" cy="89.89" r="2.4" fill="#00868b"/><circle cx="39.61" cy="61.95" r="2.4" fill="#00868b"/><circle cx="131.83" cy="121.16" r="2.4" fill="#c15330"/><circle cx="150.17" cy="95.97" r="2.4" fill="#00868b"/><circle cx="157.01" cy="121.43" r="2.4" fill="#c15330"/><circle cx="72.55" cy="43.88" r="2.4" fill="#00868b"/><circle cx="79.65" cy="47.84" r="2.4" fill="#00868b"/><circle cx="31.48" cy="74.23" r="2.4" fill="#00868b"/><circle cx="92.10" cy="94.40" r="2.4" fill="#c15330"/><circle cx="114.64" cy="54.89" r="2.4" fill="#00868b"/><circle cx="190.16" cy="107.99" r="2.4" fill="#c15330"/><circle cx="86.64" cy="73.37" r="2.4" fill="#c15330"/><circle cx="94.90" cy="102.82" r="2.4" fill="#c15330"/><circle cx="196.43" cy="99.68" r="2.4" fill="#c15330"/><circle cx="96.23" cy="45.74" r="2.4" fill="#00868b"/><circle cx="88.67" cy="72.22" r="2.4" fill="#c15330"/><circle cx="132.26" cy="56.85" r="2.4" fill="#00868b"/><circle cx="192.33" cy="103.25" r="2.4" fill="#c15330"/><circle cx="27.98" cy="71.21" r="2.4" fill="#00868b"/><circle cx="133.54" cy="123.93" r="2.4" fill="#c15330"/><circle cx="140.63" cy="73.69" r="2.4" fill="#00868b"/><circle cx="31.81" cy="68.00" r="2.4" fill="#00868b"/><circle cx="89.38" cy="82.78" r="2.4" fill="#c15330"/><circle cx="142.46" cy="86.72" r="2.4" fill="#00868b"/><circle cx="116.56" cy="50.89" r="2.4" fill="#00868b"/><circle cx="25.96" cy="87.52" r="2.4" fill="#00868b"/><circle cx="190.45" cy="111.53" r="2.4" fill="#c15330"/><circle cx="165.41" cy="122.98" r="2.4" fill="#c15330"/><circle cx="84.02" cy="42.17" r="2.4" fill="#00868b"/><circle cx="143.33" cy="86.33" r="2.4" fill="#00868b"/><circle cx="184.82" cy="116.49" r="2.4" fill="#c15330"/><circle cx="104.18" cy="46.38" r="2.4" fill="#00868b"/><circle cx="164.90" cy="120.42" r="2.4" fill="#c15330"/><circle cx="180.07" cy="118.38" r="2.4" fill="#c15330"/><circle cx="33.25" cy="73.09" r="2.4" fill="#00868b"/><circle cx="142.61" cy="76.99" r="2.4" fill="#00868b"/><circle cx="92.70" cy="105.05" r="2.4" fill="#c15330"/><circle cx="122.28" cy="122.34" r="2.4" fill="#c15330"/><circle cx="146.65" cy="99.42" r="2.4" fill="#00868b"/><circle cx="140.59" cy="124.01" r="2.4" fill="#c15330"/><circle cx="125.23" cy="121.66" r="2.4" fill="#c15330"/><circle cx="31.93" cy="68.89" r="2.4" fill="#00868b"/><circle cx="78.64" cy="45.19" r="2.4" fill="#00868b"/><circle cx="88.53" cy="87.09" r="2.4" fill="#c15330"/><circle cx="119.03" cy="45.70" r="2.4" fill="#00868b"/><circle cx="87.82" cy="42.66" r="2.4" fill="#00868b"/><circle cx="128.74" cy="121.45" r="2.4" fill="#c15330"/><circle cx="121.70" cy="54.80" r="2.4" fill="#00868b"/><circle cx="121.56" cy="59.77" r="2.4" fill="#00868b"/><circle cx="138.53" cy="120.61" r="2.4" fill="#c15330"/><circle cx="22.85" cy="98.90" r="2.4" fill="#00868b"/><circle cx="87.37" cy="48.53" r="2.4" fill="#00868b"/><circle cx="95.92" cy="94.78" r="2.4" fill="#c15330"/><circle cx="208.86" cy="73.78" r="2.4" fill="#c15330"/><circle cx="203.81" cy="75.42" r="2.4" fill="#c15330"/><circle cx="178.27" cy="119.31" r="2.4" fill="#c15330"/><circle cx="66.54" cy="42.50" r="2.4" fill="#00868b"/><circle cx="205.84" cy="88.33" r="2.4" fill="#c15330"/><circle cx="35.29" cy="63.28" r="2.4" fill="#00868b"/><circle cx="20.00" cy="88.62" r="2.4" fill="#00868b"/><circle cx="105.26" cy="43.23" r="2.4" fill="#00868b"/><circle cx="147.63" cy="125.99" r="2.4" fill="#c15330"/><circle cx="143.26" cy="119.13" r="2.4" fill="#c15330"/><circle cx="161.23" cy="121.41" r="2.4" fill="#c15330"/><circle cx="36.74" cy="64.52" r="2.4" fill="#00868b"/><circle cx="210.00" cy="73.21" r="2.4" fill="#c15330"/><circle cx="197.22" cy="90.96" r="2.4" fill="#c15330"/><circle cx="204.81" cy="78.95" r="2.4" fill="#c15330"/><circle cx="55.72" cy="52.00" r="2.4" fill="#00868b"/><circle cx="146.77" cy="87.83" r="2.4" fill="#00868b"/><circle cx="202.11" cy="91.60" r="2.4" fill="#c15330"/><circle cx="160.16" cy="125.14" r="2.4" fill="#c15330"/><circle cx="60.87" cy="49.27" r="2.4" fill="#00868b"/><circle cx="98.85" cy="42.00" r="2.4" fill="#00868b"/><circle cx="86.27" cy="69.99" r="2.4" fill="#c15330"/><circle cx="22.23" cy="91.77" r="2.4" fill="#00868b"/><circle cx="100.14" cy="47.63" r="2.4" fill="#00868b"/><circle cx="64.61" cy="49.36" r="2.4" fill="#00868b"/><circle cx="142.55" cy="80.64" r="2.4" fill="#00868b"/><circle cx="81.04" cy="46.22" r="2.4" fill="#00868b"/><circle cx="26.55" cy="78.76" r="2.4" fill="#00868b"/><circle cx="152.90" cy="122.37" r="2.4" fill="#c15330"/><circle cx="122.63" cy="118.82" r="2.4" fill="#c15330"/><circle cx="90.40" cy="91.99" r="2.4" fill="#c15330"/><circle cx="84.96" cy="79.23" r="2.4" fill="#c15330"/><circle cx="202.93" cy="98.87" r="2.4" fill="#c15330"/><circle cx="194.01" cy="100.73" r="2.4" fill="#c15330"/><circle cx="92.50" cy="93.00" r="2.4" fill="#c15330"/><circle cx="145.81" cy="79.79" r="2.4" fill="#00868b"/><circle cx="129.11" cy="123.12" r="2.4" fill="#c15330"/><circle cx="132.95" cy="67.43" r="2.4" fill="#00868b"/><circle cx="41.37" cy="58.00" r="2.4" fill="#00868b"/><circle cx="187.89" cy="109.17" r="2.4" fill="#c15330"/><circle cx="145.13" cy="91.27" r="2.4" fill="#00868b"/><circle cx="134.79" cy="62.56" r="2.4" fill="#00868b"/><circle cx="92.13" cy="45.89" r="2.4" fill="#00868b"/><circle cx="24.31" cy="80.16" r="2.4" fill="#00868b"/><circle cx="185.89" cy="104.29" r="2.4" fill="#c15330"/><circle cx="177.38" cy="117.36" r="2.4" fill="#c15330"/><circle cx="33.92" cy="66.46" r="2.4" fill="#00868b"/><circle cx="55.26" cy="51.44" r="2.4" fill="#00868b"/><circle cx="118.80" cy="118.19" r="2.4" fill="#c15330"/><circle cx="56.33" cy="51.27" r="2.4" fill="#00868b"/><circle cx="207.11" cy="74.53" r="2.4" fill="#c15330"/><circle cx="44.20" cy="56.11" r="2.4" fill="#00868b"/><circle cx="66.19" cy="47.54" r="2.4" fill="#00868b"/><circle cx="94.65" cy="87.14" r="2.4" fill="#c15330"/><circle cx="125.34" cy="54.00" r="2.4" fill="#00868b"/><circle cx="49.17" cy="52.71" r="2.4" fill="#00868b"/><circle cx="206.74" cy="79.60" r="2.4" fill="#c15330"/><circle cx="165.43" cy="119.22" r="2.4" fill="#c15330"/><circle cx="90.94" cy="48.17" r="2.4" fill="#00868b"/><circle cx="207.22" cy="94.48" r="2.4" fill="#c15330"/><circle cx="141.42" cy="95.13" r="2.4" fill="#00868b"/><circle cx="57.53" cy="48.78" r="2.4" fill="#00868b"/><circle cx="173.75" cy="116.73" r="2.4" fill="#c15330"/><circle cx="111.19" cy="114.09" r="2.4" fill="#c15330"/><circle cx="101.80" cy="108.74" r="2.4" fill="#c15330"/><circle cx="139.05" cy="127.00" r="2.4" fill="#c15330"/><circle cx="88.58" cy="86.29" r="2.4" fill="#c15330"/><circle cx="25.75" cy="86.89" r="2.4" fill="#00868b"/><circle cx="143.64" cy="126.95" r="2.4" fill="#c15330"/><circle cx="207.96" cy="71.52" r="2.4" fill="#c15330"/><circle cx="129.04" cy="59.21" r="2.4" fill="#00868b"/><circle cx="31.06" cy="80.65" r="2.4" fill="#00868b"/><circle cx="114.45" cy="121.20" r="2.4" fill="#c15330"/><circle cx="133.69" cy="68.58" r="2.4" fill="#00868b"/><circle cx="95.08" cy="92.24" r="2.4" fill="#c15330"/><circle cx="105.05" cy="113.17" r="2.4" fill="#c15330"/><text x="345" y="24">Complete</text><rect x="240" y="32" width="210" height="105" class="hc-frame"/><circle cx="343.95" cy="115.47" r="2.4" fill="#00868b"/><circle cx="353.41" cy="118.96" r="2.4" fill="#00868b"/><circle cx="422.31" cy="104.87" r="2.4" fill="#00868b"/><circle cx="279.01" cy="55.37" r="2.4" fill="#c15330"/><circle cx="328.08" cy="100.35" r="2.4" fill="#00868b"/><circle cx="332.86" cy="48.41" r="2.4" fill="#c15330"/><circle cx="334.40" cy="111.74" r="2.4" fill="#00868b"/><circle cx="289.37" cy="50.54" r="2.4" fill="#c15330"/><circle cx="334.31" cy="114.45" r="2.4" fill="#00868b"/><circle cx="422.12" cy="101.48" r="2.4" fill="#00868b"/><circle cx="359.98" cy="65.48" r="2.4" fill="#00868b"/><circle cx="313.08" cy="82.25" r="2.4" fill="#00868b"/><circle cx="366.43" cy="69.12" r="2.4" fill="#00868b"/><circle cx="259.99" cy="71.68" r="2.4" fill="#c15330"/><circle cx="352.14" cy="55.11" r="2.4" fill="#00868b"/><circle cx="336.36" cy="49.43" r="2.4" fill="#c15330"/><circle cx="398.10" cy="121.87" r="2.4" fill="#00868b"/><circle cx="433.51" cy="98.72" r="2.4" fill="#00868b"/><circle cx="328.22" cy="104.63" r="2.4" fill="#00868b"/><circle cx="362.51" cy="63.02" r="2.4" fill="#00868b"/><circle cx="258.44" cy="86.31" r="2.4" fill="#c15330"/><circle cx="359.24" cy="62.85" r="2.4" fill="#00868b"/><circle cx="368.53" cy="71.34" r="2.4" fill="#00868b"/><circle cx="377.59" cy="77.29" r="2.4" fill="#00868b"/><circle cx="335.69" cy="48.55" r="2.4" fill="#c15330"/><circle cx="436.97" cy="91.06" r="2.4" fill="#00868b"/><circle cx="330.28" cy="107.06" r="2.4" fill="#00868b"/><circle cx="279.47" cy="56.14" r="2.4" fill="#c15330"/><circle cx="402.84" cy="121.51" r="2.4" fill="#00868b"/><circle cx="340.23" cy="113.69" r="2.4" fill="#00868b"/><circle cx="417.17" cy="112.50" r="2.4" fill="#00868b"/><circle cx="257.60" cy="89.89" r="2.4" fill="#c15330"/><circle cx="269.61" cy="61.95" r="2.4" fill="#c15330"/><circle cx="361.83" cy="121.16" r="2.4" fill="#00868b"/><circle cx="380.17" cy="95.97" r="2.4" fill="#00868b"/><circle cx="387.01" cy="121.43" r="2.4" fill="#00868b"/><circle cx="302.55" cy="43.88" r="2.4" fill="#c15330"/><circle cx="309.65" cy="47.84" r="2.4" fill="#c15330"/><circle cx="261.48" cy="74.23" r="2.4" fill="#c15330"/><circle cx="322.10" cy="94.40" r="2.4" fill="#00868b"/><circle cx="344.64" cy="54.89" r="2.4" fill="#00868b"/><circle cx="420.16" cy="107.99" r="2.4" fill="#00868b"/><circle cx="316.64" cy="73.37" r="2.4" fill="#00868b"/><circle cx="324.90" cy="102.82" r="2.4" fill="#00868b"/><circle cx="426.43" cy="99.68" r="2.4" fill="#00868b"/><circle cx="326.23" cy="45.74" r="2.4" fill="#c15330"/><circle cx="318.67" cy="72.22" r="2.4" fill="#00868b"/><circle cx="362.26" cy="56.85" r="2.4" fill="#00868b"/><circle cx="422.33" cy="103.25" r="2.4" fill="#00868b"/><circle cx="257.98" cy="71.21" r="2.4" fill="#c15330"/><circle cx="363.54" cy="123.93" r="2.4" fill="#00868b"/><circle cx="370.63" cy="73.69" r="2.4" fill="#00868b"/><circle cx="261.81" cy="68.00" r="2.4" fill="#c15330"/><circle cx="319.38" cy="82.78" r="2.4" fill="#00868b"/><circle cx="372.46" cy="86.72" r="2.4" fill="#00868b"/><circle cx="346.56" cy="50.89" r="2.4" fill="#00868b"/><circle cx="255.96" cy="87.52" r="2.4" fill="#c15330"/><circle cx="420.45" cy="111.53" r="2.4" fill="#00868b"/><circle cx="395.41" cy="122.98" r="2.4" fill="#00868b"/><circle cx="314.02" cy="42.17" r="2.4" fill="#c15330"/><circle cx="373.33" cy="86.33" r="2.4" fill="#00868b"/><circle cx="414.82" cy="116.49" r="2.4" fill="#00868b"/><circle cx="334.18" cy="46.38" r="2.4" fill="#c15330"/><circle cx="394.90" cy="120.42" r="2.4" fill="#00868b"/><circle cx="410.07" cy="118.38" r="2.4" fill="#00868b"/><circle cx="263.25" cy="73.09" r="2.4" fill="#c15330"/><circle cx="372.61" cy="76.99" r="2.4" fill="#00868b"/><circle cx="322.70" cy="105.05" r="2.4" fill="#00868b"/><circle cx="352.28" cy="122.34" r="2.4" fill="#00868b"/><circle cx="376.65" cy="99.42" r="2.4" fill="#00868b"/><circle cx="370.59" cy="124.01" r="2.4" fill="#00868b"/><circle cx="355.23" cy="121.66" r="2.4" fill="#00868b"/><circle cx="261.93" cy="68.89" r="2.4" fill="#c15330"/><circle cx="308.64" cy="45.19" r="2.4" fill="#c15330"/><circle cx="318.53" cy="87.09" r="2.4" fill="#00868b"/><circle cx="349.03" cy="45.70" r="2.4" fill="#00868b"/><circle cx="317.82" cy="42.66" r="2.4" fill="#c15330"/><circle cx="358.74" cy="121.45" r="2.4" fill="#00868b"/><circle cx="351.70" cy="54.80" r="2.4" fill="#00868b"/><circle cx="351.56" cy="59.77" r="2.4" fill="#00868b"/><circle cx="368.53" cy="120.61" r="2.4" fill="#00868b"/><circle cx="252.85" cy="98.90" r="2.4" fill="#c15330"/><circle cx="317.37" cy="48.53" r="2.4" fill="#c15330"/><circle cx="325.92" cy="94.78" r="2.4" fill="#00868b"/><circle cx="438.86" cy="73.78" r="2.4" fill="#00868b"/><circle cx="433.81" cy="75.42" r="2.4" fill="#00868b"/><circle cx="408.27" cy="119.31" r="2.4" fill="#00868b"/><circle cx="296.54" cy="42.50" r="2.4" fill="#c15330"/><circle cx="435.84" cy="88.33" r="2.4" fill="#00868b"/><circle cx="265.29" cy="63.28" r="2.4" fill="#c15330"/><circle cx="250.00" cy="88.62" r="2.4" fill="#c15330"/><circle cx="335.26" cy="43.23" r="2.4" fill="#c15330"/><circle cx="377.63" cy="125.99" r="2.4" fill="#00868b"/><circle cx="373.26" cy="119.13" r="2.4" fill="#00868b"/><circle cx="391.23" cy="121.41" r="2.4" fill="#00868b"/><circle cx="266.74" cy="64.52" r="2.4" fill="#c15330"/><circle cx="440.00" cy="73.21" r="2.4" fill="#00868b"/><circle cx="427.22" cy="90.96" r="2.4" fill="#00868b"/><circle cx="434.81" cy="78.95" r="2.4" fill="#00868b"/><circle cx="285.72" cy="52.00" r="2.4" fill="#c15330"/><circle cx="376.77" cy="87.83" r="2.4" fill="#00868b"/><circle cx="432.11" cy="91.60" r="2.4" fill="#00868b"/><circle cx="390.16" cy="125.14" r="2.4" fill="#00868b"/><circle cx="290.87" cy="49.27" r="2.4" fill="#c15330"/><circle cx="328.85" cy="42.00" r="2.4" fill="#c15330"/><circle cx="316.27" cy="69.99" r="2.4" fill="#00868b"/><circle cx="252.23" cy="91.77" r="2.4" fill="#c15330"/><circle cx="330.14" cy="47.63" r="2.4" fill="#c15330"/><circle cx="294.61" cy="49.36" r="2.4" fill="#c15330"/><circle cx="372.55" cy="80.64" r="2.4" fill="#00868b"/><circle cx="311.04" cy="46.22" r="2.4" fill="#c15330"/><circle cx="256.55" cy="78.76" r="2.4" fill="#c15330"/><circle cx="382.90" cy="122.37" r="2.4" fill="#00868b"/><circle cx="352.63" cy="118.82" r="2.4" fill="#00868b"/><circle cx="320.40" cy="91.99" r="2.4" fill="#00868b"/><circle cx="314.96" cy="79.23" r="2.4" fill="#00868b"/><circle cx="432.93" cy="98.87" r="2.4" fill="#00868b"/><circle cx="424.01" cy="100.73" r="2.4" fill="#00868b"/><circle cx="322.50" cy="93.00" r="2.4" fill="#00868b"/><circle cx="375.81" cy="79.79" r="2.4" fill="#00868b"/><circle cx="359.11" cy="123.12" r="2.4" fill="#00868b"/><circle cx="362.95" cy="67.43" r="2.4" fill="#00868b"/><circle cx="271.37" cy="58.00" r="2.4" fill="#c15330"/><circle cx="417.89" cy="109.17" r="2.4" fill="#00868b"/><circle cx="375.13" cy="91.27" r="2.4" fill="#00868b"/><circle cx="364.79" cy="62.56" r="2.4" fill="#00868b"/><circle cx="322.13" cy="45.89" r="2.4" fill="#c15330"/><circle cx="254.31" cy="80.16" r="2.4" fill="#c15330"/><circle cx="415.89" cy="104.29" r="2.4" fill="#00868b"/><circle cx="407.38" cy="117.36" r="2.4" fill="#00868b"/><circle cx="263.92" cy="66.46" r="2.4" fill="#c15330"/><circle cx="285.26" cy="51.44" r="2.4" fill="#c15330"/><circle cx="348.80" cy="118.19" r="2.4" fill="#00868b"/><circle cx="286.33" cy="51.27" r="2.4" fill="#c15330"/><circle cx="437.11" cy="74.53" r="2.4" fill="#00868b"/><circle cx="274.20" cy="56.11" r="2.4" fill="#c15330"/><circle cx="296.19" cy="47.54" r="2.4" fill="#c15330"/><circle cx="324.65" cy="87.14" r="2.4" fill="#00868b"/><circle cx="355.34" cy="54.00" r="2.4" fill="#00868b"/><circle cx="279.17" cy="52.71" r="2.4" fill="#c15330"/><circle cx="436.74" cy="79.60" r="2.4" fill="#00868b"/><circle cx="395.43" cy="119.22" r="2.4" fill="#00868b"/><circle cx="320.94" cy="48.17" r="2.4" fill="#c15330"/><circle cx="437.22" cy="94.48" r="2.4" fill="#00868b"/><circle cx="371.42" cy="95.13" r="2.4" fill="#00868b"/><circle cx="287.53" cy="48.78" r="2.4" fill="#c15330"/><circle cx="403.75" cy="116.73" r="2.4" fill="#00868b"/><circle cx="341.19" cy="114.09" r="2.4" fill="#00868b"/><circle cx="331.80" cy="108.74" r="2.4" fill="#00868b"/><circle cx="369.05" cy="127.00" r="2.4" fill="#00868b"/><circle cx="318.58" cy="86.29" r="2.4" fill="#00868b"/><circle cx="255.75" cy="86.89" r="2.4" fill="#c15330"/><circle cx="373.64" cy="126.95" r="2.4" fill="#00868b"/><circle cx="437.96" cy="71.52" r="2.4" fill="#00868b"/><circle cx="359.04" cy="59.21" r="2.4" fill="#00868b"/><circle cx="261.06" cy="80.65" r="2.4" fill="#c15330"/><circle cx="344.45" cy="121.20" r="2.4" fill="#00868b"/><circle cx="363.69" cy="68.58" r="2.4" fill="#00868b"/><circle cx="325.08" cy="92.24" r="2.4" fill="#00868b"/><circle cx="335.05" cy="113.17" r="2.4" fill="#00868b"/><text x="115" y="162">Average</text><rect x="10" y="170" width="210" height="105" class="hc-frame"/><circle cx="113.95" cy="253.47" r="2.4" fill="#00868b"/><circle cx="123.41" cy="256.96" r="2.4" fill="#00868b"/><circle cx="192.31" cy="242.87" r="2.4" fill="#00868b"/><circle cx="49.01" cy="193.37" r="2.4" fill="#c15330"/><circle cx="98.08" cy="238.35" r="2.4" fill="#00868b"/><circle cx="102.86" cy="186.41" r="2.4" fill="#c15330"/><circle cx="104.40" cy="249.74" r="2.4" fill="#00868b"/><circle cx="59.37" cy="188.54" r="2.4" fill="#c15330"/><circle cx="104.31" cy="252.45" r="2.4" fill="#00868b"/><circle cx="192.12" cy="239.48" r="2.4" fill="#00868b"/><circle cx="129.98" cy="203.48" r="2.4" fill="#00868b"/><circle cx="83.08" cy="220.25" r="2.4" fill="#00868b"/><circle cx="136.43" cy="207.12" r="2.4" fill="#00868b"/><circle cx="29.99" cy="209.68" r="2.4" fill="#c15330"/><circle cx="122.14" cy="193.11" r="2.4" fill="#00868b"/><circle cx="106.36" cy="187.43" r="2.4" fill="#c15330"/><circle cx="168.10" cy="259.87" r="2.4" fill="#00868b"/><circle cx="203.51" cy="236.72" r="2.4" fill="#00868b"/><circle cx="98.22" cy="242.63" r="2.4" fill="#00868b"/><circle cx="132.51" cy="201.02" r="2.4" fill="#00868b"/><circle cx="28.44" cy="224.31" r="2.4" fill="#c15330"/><circle cx="129.24" cy="200.85" r="2.4" fill="#00868b"/><circle cx="138.53" cy="209.34" r="2.4" fill="#00868b"/><circle cx="147.59" cy="215.29" r="2.4" fill="#00868b"/><circle cx="105.69" cy="186.55" r="2.4" fill="#c15330"/><circle cx="206.97" cy="229.06" r="2.4" fill="#00868b"/><circle cx="100.28" cy="245.06" r="2.4" fill="#00868b"/><circle cx="49.47" cy="194.14" r="2.4" fill="#c15330"/><circle cx="172.84" cy="259.51" r="2.4" fill="#00868b"/><circle cx="110.23" cy="251.69" r="2.4" fill="#00868b"/><circle cx="187.17" cy="250.50" r="2.4" fill="#00868b"/><circle cx="27.60" cy="227.89" r="2.4" fill="#c15330"/><circle cx="39.61" cy="199.95" r="2.4" fill="#c15330"/><circle cx="131.83" cy="259.16" r="2.4" fill="#00868b"/><circle cx="150.17" cy="233.97" r="2.4" fill="#00868b"/><circle cx="157.01" cy="259.43" r="2.4" fill="#00868b"/><circle cx="72.55" cy="181.88" r="2.4" fill="#c15330"/><circle cx="79.65" cy="185.84" r="2.4" fill="#c15330"/><circle cx="31.48" cy="212.23" r="2.4" fill="#c15330"/><circle cx="92.10" cy="232.40" r="2.4" fill="#00868b"/><circle cx="114.64" cy="192.89" r="2.4" fill="#00868b"/><circle cx="190.16" cy="245.99" r="2.4" fill="#00868b"/><circle cx="86.64" cy="211.37" r="2.4" fill="#00868b"/><circle cx="94.90" cy="240.82" r="2.4" fill="#00868b"/><circle cx="196.43" cy="237.68" r="2.4" fill="#00868b"/><circle cx="96.23" cy="183.74" r="2.4" fill="#c15330"/><circle cx="88.67" cy="210.22" r="2.4" fill="#00868b"/><circle cx="132.26" cy="194.85" r="2.4" fill="#00868b"/><circle cx="192.33" cy="241.25" r="2.4" fill="#00868b"/><circle cx="27.98" cy="209.21" r="2.4" fill="#c15330"/><circle cx="133.54" cy="261.93" r="2.4" fill="#00868b"/><circle cx="140.63" cy="211.69" r="2.4" fill="#00868b"/><circle cx="31.81" cy="206.00" r="2.4" fill="#c15330"/><circle cx="89.38" cy="220.78" r="2.4" fill="#00868b"/><circle cx="142.46" cy="224.72" r="2.4" fill="#00868b"/><circle cx="116.56" cy="188.89" r="2.4" fill="#00868b"/><circle cx="25.96" cy="225.52" r="2.4" fill="#c15330"/><circle cx="190.45" cy="249.53" r="2.4" fill="#00868b"/><circle cx="165.41" cy="260.98" r="2.4" fill="#00868b"/><circle cx="84.02" cy="180.17" r="2.4" fill="#c15330"/><circle cx="143.33" cy="224.33" r="2.4" fill="#00868b"/><circle cx="184.82" cy="254.49" r="2.4" fill="#00868b"/><circle cx="104.18" cy="184.38" r="2.4" fill="#c15330"/><circle cx="164.90" cy="258.42" r="2.4" fill="#00868b"/><circle cx="180.07" cy="256.38" r="2.4" fill="#00868b"/><circle cx="33.25" cy="211.09" r="2.4" fill="#c15330"/><circle cx="142.61" cy="214.99" r="2.4" fill="#00868b"/><circle cx="92.70" cy="243.05" r="2.4" fill="#00868b"/><circle cx="122.28" cy="260.34" r="2.4" fill="#00868b"/><circle cx="146.65" cy="237.42" r="2.4" fill="#00868b"/><circle cx="140.59" cy="262.01" r="2.4" fill="#00868b"/><circle cx="125.23" cy="259.66" r="2.4" fill="#00868b"/><circle cx="31.93" cy="206.89" r="2.4" fill="#c15330"/><circle cx="78.64" cy="183.19" r="2.4" fill="#c15330"/><circle cx="88.53" cy="225.09" r="2.4" fill="#00868b"/><circle cx="119.03" cy="183.70" r="2.4" fill="#00868b"/><circle cx="87.82" cy="180.66" r="2.4" fill="#c15330"/><circle cx="128.74" cy="259.45" r="2.4" fill="#00868b"/><circle cx="121.70" cy="192.80" r="2.4" fill="#00868b"/><circle cx="121.56" cy="197.77" r="2.4" fill="#00868b"/><circle cx="138.53" cy="258.61" r="2.4" fill="#00868b"/><circle cx="22.85" cy="236.90" r="2.4" fill="#c15330"/><circle cx="87.37" cy="186.53" r="2.4" fill="#c15330"/><circle cx="95.92" cy="232.78" r="2.4" fill="#00868b"/><circle cx="208.86" cy="211.78" r="2.4" fill="#00868b"/><circle cx="203.81" cy="213.42" r="2.4" fill="#00868b"/><circle cx="178.27" cy="257.31" r="2.4" fill="#00868b"/><circle cx="66.54" cy="180.50" r="2.4" fill="#c15330"/><circle cx="205.84" cy="226.33" r="2.4" fill="#00868b"/><circle cx="35.29" cy="201.28" r="2.4" fill="#c15330"/><circle cx="20.00" cy="226.62" r="2.4" fill="#c15330"/><circle cx="105.26" cy="181.23" r="2.4" fill="#c15330"/><circle cx="147.63" cy="263.99" r="2.4" fill="#00868b"/><circle cx="143.26" cy="257.13" r="2.4" fill="#00868b"/><circle cx="161.23" cy="259.41" r="2.4" fill="#00868b"/><circle cx="36.74" cy="202.52" r="2.4" fill="#c15330"/><circle cx="210.00" cy="211.21" r="2.4" fill="#00868b"/><circle cx="197.22" cy="228.96" r="2.4" fill="#00868b"/><circle cx="204.81" cy="216.95" r="2.4" fill="#00868b"/><circle cx="55.72" cy="190.00" r="2.4" fill="#c15330"/><circle cx="146.77" cy="225.83" r="2.4" fill="#00868b"/><circle cx="202.11" cy="229.60" r="2.4" fill="#00868b"/><circle cx="160.16" cy="263.14" r="2.4" fill="#00868b"/><circle cx="60.87" cy="187.27" r="2.4" fill="#c15330"/><circle cx="98.85" cy="180.00" r="2.4" fill="#c15330"/><circle cx="86.27" cy="207.99" r="2.4" fill="#00868b"/><circle cx="22.23" cy="229.77" r="2.4" fill="#c15330"/><circle cx="100.14" cy="185.63" r="2.4" fill="#c15330"/><circle cx="64.61" cy="187.36" r="2.4" fill="#c15330"/><circle cx="142.55" cy="218.64" r="2.4" fill="#00868b"/><circle cx="81.04" cy="184.22" r="2.4" fill="#c15330"/><circle cx="26.55" cy="216.76" r="2.4" fill="#c15330"/><circle cx="152.90" cy="260.37" r="2.4" fill="#00868b"/><circle cx="122.63" cy="256.82" r="2.4" fill="#00868b"/><circle cx="90.40" cy="229.99" r="2.4" fill="#00868b"/><circle cx="84.96" cy="217.23" r="2.4" fill="#00868b"/><circle cx="202.93" cy="236.87" r="2.4" fill="#00868b"/><circle cx="194.01" cy="238.73" r="2.4" fill="#00868b"/><circle cx="92.50" cy="231.00" r="2.4" fill="#00868b"/><circle cx="145.81" cy="217.79" r="2.4" fill="#00868b"/><circle cx="129.11" cy="261.12" r="2.4" fill="#00868b"/><circle cx="132.95" cy="205.43" r="2.4" fill="#00868b"/><circle cx="41.37" cy="196.00" r="2.4" fill="#c15330"/><circle cx="187.89" cy="247.17" r="2.4" fill="#00868b"/><circle cx="145.13" cy="229.27" r="2.4" fill="#00868b"/><circle cx="134.79" cy="200.56" r="2.4" fill="#00868b"/><circle cx="92.13" cy="183.89" r="2.4" fill="#c15330"/><circle cx="24.31" cy="218.16" r="2.4" fill="#c15330"/><circle cx="185.89" cy="242.29" r="2.4" fill="#00868b"/><circle cx="177.38" cy="255.36" r="2.4" fill="#00868b"/><circle cx="33.92" cy="204.46" r="2.4" fill="#c15330"/><circle cx="55.26" cy="189.44" r="2.4" fill="#c15330"/><circle cx="118.80" cy="256.19" r="2.4" fill="#00868b"/><circle cx="56.33" cy="189.27" r="2.4" fill="#c15330"/><circle cx="207.11" cy="212.53" r="2.4" fill="#00868b"/><circle cx="44.20" cy="194.11" r="2.4" fill="#c15330"/><circle cx="66.19" cy="185.54" r="2.4" fill="#c15330"/><circle cx="94.65" cy="225.14" r="2.4" fill="#00868b"/><circle cx="125.34" cy="192.00" r="2.4" fill="#00868b"/><circle cx="49.17" cy="190.71" r="2.4" fill="#c15330"/><circle cx="206.74" cy="217.60" r="2.4" fill="#00868b"/><circle cx="165.43" cy="257.22" r="2.4" fill="#00868b"/><circle cx="90.94" cy="186.17" r="2.4" fill="#c15330"/><circle cx="207.22" cy="232.48" r="2.4" fill="#00868b"/><circle cx="141.42" cy="233.13" r="2.4" fill="#00868b"/><circle cx="57.53" cy="186.78" r="2.4" fill="#c15330"/><circle cx="173.75" cy="254.73" r="2.4" fill="#00868b"/><circle cx="111.19" cy="252.09" r="2.4" fill="#00868b"/><circle cx="101.80" cy="246.74" r="2.4" fill="#00868b"/><circle cx="139.05" cy="265.00" r="2.4" fill="#00868b"/><circle cx="88.58" cy="224.29" r="2.4" fill="#00868b"/><circle cx="25.75" cy="224.89" r="2.4" fill="#c15330"/><circle cx="143.64" cy="264.95" r="2.4" fill="#00868b"/><circle cx="207.96" cy="209.52" r="2.4" fill="#00868b"/><circle cx="129.04" cy="197.21" r="2.4" fill="#00868b"/><circle cx="31.06" cy="218.65" r="2.4" fill="#c15330"/><circle cx="114.45" cy="259.20" r="2.4" fill="#00868b"/><circle cx="133.69" cy="206.58" r="2.4" fill="#00868b"/><circle cx="95.08" cy="230.24" r="2.4" fill="#00868b"/><circle cx="105.05" cy="251.17" r="2.4" fill="#00868b"/><text x="345" y="162">Ward</text><rect x="240" y="170" width="210" height="105" class="hc-frame"/><circle cx="343.95" cy="253.47" r="2.4" fill="#00868b"/><circle cx="353.41" cy="256.96" r="2.4" fill="#00868b"/><circle cx="422.31" cy="242.87" r="2.4" fill="#c15330"/><circle cx="279.01" cy="193.37" r="2.4" fill="#00868b"/><circle cx="328.08" cy="238.35" r="2.4" fill="#00868b"/><circle cx="332.86" cy="186.41" r="2.4" fill="#00868b"/><circle cx="334.40" cy="249.74" r="2.4" fill="#00868b"/><circle cx="289.37" cy="188.54" r="2.4" fill="#00868b"/><circle cx="334.31" cy="252.45" r="2.4" fill="#00868b"/><circle cx="422.12" cy="239.48" r="2.4" fill="#c15330"/><circle cx="359.98" cy="203.48" r="2.4" fill="#00868b"/><circle cx="313.08" cy="220.25" r="2.4" fill="#00868b"/><circle cx="366.43" cy="207.12" r="2.4" fill="#00868b"/><circle cx="259.99" cy="209.68" r="2.4" fill="#00868b"/><circle cx="352.14" cy="193.11" r="2.4" fill="#00868b"/><circle cx="336.36" cy="187.43" r="2.4" fill="#00868b"/><circle cx="398.10" cy="259.87" r="2.4" fill="#c15330"/><circle cx="433.51" cy="236.72" r="2.4" fill="#c15330"/><circle cx="328.22" cy="242.63" r="2.4" fill="#00868b"/><circle cx="362.51" cy="201.02" r="2.4" fill="#00868b"/><circle cx="258.44" cy="224.31" r="2.4" fill="#00868b"/><circle cx="359.24" cy="200.85" r="2.4" fill="#00868b"/><circle cx="368.53" cy="209.34" r="2.4" fill="#00868b"/><circle cx="377.59" cy="215.29" r="2.4" fill="#00868b"/><circle cx="335.69" cy="186.55" r="2.4" fill="#00868b"/><circle cx="436.97" cy="229.06" r="2.4" fill="#c15330"/><circle cx="330.28" cy="245.06" r="2.4" fill="#00868b"/><circle cx="279.47" cy="194.14" r="2.4" fill="#00868b"/><circle cx="402.84" cy="259.51" r="2.4" fill="#c15330"/><circle cx="340.23" cy="251.69" r="2.4" fill="#00868b"/><circle cx="417.17" cy="250.50" r="2.4" fill="#c15330"/><circle cx="257.60" cy="227.89" r="2.4" fill="#00868b"/><circle cx="269.61" cy="199.95" r="2.4" fill="#00868b"/><circle cx="361.83" cy="259.16" r="2.4" fill="#00868b"/><circle cx="380.17" cy="233.97" r="2.4" fill="#00868b"/><circle cx="387.01" cy="259.43" r="2.4" fill="#c15330"/><circle cx="302.55" cy="181.88" r="2.4" fill="#00868b"/><circle cx="309.65" cy="185.84" r="2.4" fill="#00868b"/><circle cx="261.48" cy="212.23" r="2.4" fill="#00868b"/><circle cx="322.10" cy="232.40" r="2.4" fill="#00868b"/><circle cx="344.64" cy="192.89" r="2.4" fill="#00868b"/><circle cx="420.16" cy="245.99" r="2.4" fill="#c15330"/><circle cx="316.64" cy="211.37" r="2.4" fill="#00868b"/><circle cx="324.90" cy="240.82" r="2.4" fill="#00868b"/><circle cx="426.43" cy="237.68" r="2.4" fill="#c15330"/><circle cx="326.23" cy="183.74" r="2.4" fill="#00868b"/><circle cx="318.67" cy="210.22" r="2.4" fill="#00868b"/><circle cx="362.26" cy="194.85" r="2.4" fill="#00868b"/><circle cx="422.33" cy="241.25" r="2.4" fill="#c15330"/><circle cx="257.98" cy="209.21" r="2.4" fill="#00868b"/><circle cx="363.54" cy="261.93" r="2.4" fill="#00868b"/><circle cx="370.63" cy="211.69" r="2.4" fill="#00868b"/><circle cx="261.81" cy="206.00" r="2.4" fill="#00868b"/><circle cx="319.38" cy="220.78" r="2.4" fill="#00868b"/><circle cx="372.46" cy="224.72" r="2.4" fill="#00868b"/><circle cx="346.56" cy="188.89" r="2.4" fill="#00868b"/><circle cx="255.96" cy="225.52" r="2.4" fill="#00868b"/><circle cx="420.45" cy="249.53" r="2.4" fill="#c15330"/><circle cx="395.41" cy="260.98" r="2.4" fill="#c15330"/><circle cx="314.02" cy="180.17" r="2.4" fill="#00868b"/><circle cx="373.33" cy="224.33" r="2.4" fill="#00868b"/><circle cx="414.82" cy="254.49" r="2.4" fill="#c15330"/><circle cx="334.18" cy="184.38" r="2.4" fill="#00868b"/><circle cx="394.90" cy="258.42" r="2.4" fill="#c15330"/><circle cx="410.07" cy="256.38" r="2.4" fill="#c15330"/><circle cx="263.25" cy="211.09" r="2.4" fill="#00868b"/><circle cx="372.61" cy="214.99" r="2.4" fill="#00868b"/><circle cx="322.70" cy="243.05" r="2.4" fill="#00868b"/><circle cx="352.28" cy="260.34" r="2.4" fill="#00868b"/><circle cx="376.65" cy="237.42" r="2.4" fill="#00868b"/><circle cx="370.59" cy="262.01" r="2.4" fill="#00868b"/><circle cx="355.23" cy="259.66" r="2.4" fill="#00868b"/><circle cx="261.93" cy="206.89" r="2.4" fill="#00868b"/><circle cx="308.64" cy="183.19" r="2.4" fill="#00868b"/><circle cx="318.53" cy="225.09" r="2.4" fill="#00868b"/><circle cx="349.03" cy="183.70" r="2.4" fill="#00868b"/><circle cx="317.82" cy="180.66" r="2.4" fill="#00868b"/><circle cx="358.74" cy="259.45" r="2.4" fill="#00868b"/><circle cx="351.70" cy="192.80" r="2.4" fill="#00868b"/><circle cx="351.56" cy="197.77" r="2.4" fill="#00868b"/><circle cx="368.53" cy="258.61" r="2.4" fill="#00868b"/><circle cx="252.85" cy="236.90" r="2.4" fill="#00868b"/><circle cx="317.37" cy="186.53" r="2.4" fill="#00868b"/><circle cx="325.92" cy="232.78" r="2.4" fill="#00868b"/><circle cx="438.86" cy="211.78" r="2.4" fill="#c15330"/><circle cx="433.81" cy="213.42" r="2.4" fill="#c15330"/><circle cx="408.27" cy="257.31" r="2.4" fill="#c15330"/><circle cx="296.54" cy="180.50" r="2.4" fill="#00868b"/><circle cx="435.84" cy="226.33" r="2.4" fill="#c15330"/><circle cx="265.29" cy="201.28" r="2.4" fill="#00868b"/><circle cx="250.00" cy="226.62" r="2.4" fill="#00868b"/><circle cx="335.26" cy="181.23" r="2.4" fill="#00868b"/><circle cx="377.63" cy="263.99" r="2.4" fill="#00868b"/><circle cx="373.26" cy="257.13" r="2.4" fill="#00868b"/><circle cx="391.23" cy="259.41" r="2.4" fill="#c15330"/><circle cx="266.74" cy="202.52" r="2.4" fill="#00868b"/><circle cx="440.00" cy="211.21" r="2.4" fill="#c15330"/><circle cx="427.22" cy="228.96" r="2.4" fill="#c15330"/><circle cx="434.81" cy="216.95" r="2.4" fill="#c15330"/><circle cx="285.72" cy="190.00" r="2.4" fill="#00868b"/><circle cx="376.77" cy="225.83" r="2.4" fill="#00868b"/><circle cx="432.11" cy="229.60" r="2.4" fill="#c15330"/><circle cx="390.16" cy="263.14" r="2.4" fill="#c15330"/><circle cx="290.87" cy="187.27" r="2.4" fill="#00868b"/><circle cx="328.85" cy="180.00" r="2.4" fill="#00868b"/><circle cx="316.27" cy="207.99" r="2.4" fill="#00868b"/><circle cx="252.23" cy="229.77" r="2.4" fill="#00868b"/><circle cx="330.14" cy="185.63" r="2.4" fill="#00868b"/><circle cx="294.61" cy="187.36" r="2.4" fill="#00868b"/><circle cx="372.55" cy="218.64" r="2.4" fill="#00868b"/><circle cx="311.04" cy="184.22" r="2.4" fill="#00868b"/><circle cx="256.55" cy="216.76" r="2.4" fill="#00868b"/><circle cx="382.90" cy="260.37" r="2.4" fill="#c15330"/><circle cx="352.63" cy="256.82" r="2.4" fill="#00868b"/><circle cx="320.40" cy="229.99" r="2.4" fill="#00868b"/><circle cx="314.96" cy="217.23" r="2.4" fill="#00868b"/><circle cx="432.93" cy="236.87" r="2.4" fill="#c15330"/><circle cx="424.01" cy="238.73" r="2.4" fill="#c15330"/><circle cx="322.50" cy="231.00" r="2.4" fill="#00868b"/><circle cx="375.81" cy="217.79" r="2.4" fill="#00868b"/><circle cx="359.11" cy="261.12" r="2.4" fill="#00868b"/><circle cx="362.95" cy="205.43" r="2.4" fill="#00868b"/><circle cx="271.37" cy="196.00" r="2.4" fill="#00868b"/><circle cx="417.89" cy="247.17" r="2.4" fill="#c15330"/><circle cx="375.13" cy="229.27" r="2.4" fill="#00868b"/><circle cx="364.79" cy="200.56" r="2.4" fill="#00868b"/><circle cx="322.13" cy="183.89" r="2.4" fill="#00868b"/><circle cx="254.31" cy="218.16" r="2.4" fill="#00868b"/><circle cx="415.89" cy="242.29" r="2.4" fill="#c15330"/><circle cx="407.38" cy="255.36" r="2.4" fill="#c15330"/><circle cx="263.92" cy="204.46" r="2.4" fill="#00868b"/><circle cx="285.26" cy="189.44" r="2.4" fill="#00868b"/><circle cx="348.80" cy="256.19" r="2.4" fill="#00868b"/><circle cx="286.33" cy="189.27" r="2.4" fill="#00868b"/><circle cx="437.11" cy="212.53" r="2.4" fill="#c15330"/><circle cx="274.20" cy="194.11" r="2.4" fill="#00868b"/><circle cx="296.19" cy="185.54" r="2.4" fill="#00868b"/><circle cx="324.65" cy="225.14" r="2.4" fill="#00868b"/><circle cx="355.34" cy="192.00" r="2.4" fill="#00868b"/><circle cx="279.17" cy="190.71" r="2.4" fill="#00868b"/><circle cx="436.74" cy="217.60" r="2.4" fill="#c15330"/><circle cx="395.43" cy="257.22" r="2.4" fill="#c15330"/><circle cx="320.94" cy="186.17" r="2.4" fill="#00868b"/><circle cx="437.22" cy="232.48" r="2.4" fill="#c15330"/><circle cx="371.42" cy="233.13" r="2.4" fill="#00868b"/><circle cx="287.53" cy="186.78" r="2.4" fill="#00868b"/><circle cx="403.75" cy="254.73" r="2.4" fill="#c15330"/><circle cx="341.19" cy="252.09" r="2.4" fill="#00868b"/><circle cx="331.80" cy="246.74" r="2.4" fill="#00868b"/><circle cx="369.05" cy="265.00" r="2.4" fill="#00868b"/><circle cx="318.58" cy="224.29" r="2.4" fill="#00868b"/><circle cx="255.75" cy="224.89" r="2.4" fill="#00868b"/><circle cx="373.64" cy="264.95" r="2.4" fill="#00868b"/><circle cx="437.96" cy="209.52" r="2.4" fill="#c15330"/><circle cx="359.04" cy="197.21" r="2.4" fill="#00868b"/><circle cx="261.06" cy="218.65" r="2.4" fill="#00868b"/><circle cx="344.45" cy="259.20" r="2.4" fill="#00868b"/><circle cx="363.69" cy="206.58" r="2.4" fill="#00868b"/><circle cx="325.08" cy="230.24" r="2.4" fill="#00868b"/><circle cx="335.05" cy="251.17" r="2.4" fill="#00868b"/>
+</svg>
+<figcaption>
+Each panel uses the same 160 noisy moon observations and a two-cluster cut. Colors indicate group membership within each panel.
+</figcaption>
+</figure>
+<p>For example, single linkage may successfully identify elongated or curved structures, while Ward’s method tends to divide observations into more compact groups.</p>
+<p>The official Scikit-learn implementation supports single, complete, average and Ward linkage. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.AgglomerativeClustering.html">scikit-learn API reference</a>.</p>
+</section>
+<section id="assumptions-complexity-and-hyperparameters" class="level2">
+<h2>14. <span data-pt="Complexidade computacional" data-fa="پیچیدگی محاسباتی">Computational complexity</span></h2>
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> represent the number of observations and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> represent the number of features.</p>
+<p>Calculating the initial pairwise Euclidean distances requires:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+O(N^2d)
+</annotation></semantics></math></p>
+<p>The number of unique pairwise distances is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mfrac><mrow><mi>N</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><mn>2</mn></mfrac></menclose><annotation encoding="application/x-tex">
+\boxed{\frac{N(N-1)}{2}}
+</annotation></semantics></math></p>
+<p>The table lists standard implementations. The naive complexity assumes an updated cluster-distance matrix. Computing the initial pairwise distances adds the feature-dependent cost above.</p>
+<div class="hc-table"><table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Time complexity</th>
+<th>Space complexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Naive hierarchical clustering</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N^3)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N^2)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Optimized single linkage</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N^2)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N^2)</annotation></semantics></math>*</td>
+</tr>
+<tr>
+<td>Optimized complete linkage</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N^2)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N^2)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Optimized average linkage</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N^2)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N^2)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Optimized Ward linkage</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N^2)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N^2)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>K-Means</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>K</mi><mi>d</mi><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(NKdT)</annotation></semantics></math></td>
+<td>Implementation-dependent</td>
+</tr>
+</tbody>
+</table></div>
+<p>Here, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math> is the number of clusters and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> is the number of K-Means iterations.</p>
+<p>*These hierarchical complexity values correspond to standard SciPy implementations. Specialized algorithms can have different memory requirements. <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.linkage.html">SciPy linkage documentation</a>.</p>
+<div class="hc-panel" dir="ltr">
+  <h3>Pairwise distance memory requirements</h3>
+  <div class="hc-controls">
+    <label for="hc-observations">Number of observations</label>
+    <input id="hc-observations" type="range" min="1000" max="100000" step="1000" value="50000">
+    <output id="hc-n" for="hc-observations">50,000</output>
+    <label for="hc-precision">Numerical precision</label>
+    <select id="hc-precision">
+      <option value="4">FP32 (4 bytes)</option>
+      <option value="8" selected>FP64 (8 bytes)</option>
+    </select>
+  </div>
+  <dl class="hc-memory">
+    <div><dt>Unique pairwise distances</dt><dd><output id="hc-pairs" for="hc-observations">1,249,975,000</output></dd></div>
+    <div><dt>Condensed matrix</dt><dd><output id="hc-condensed" for="hc-observations hc-precision">10.000 GB</output></dd></div>
+    <div><dt>Full distance matrix</dt><dd><output id="hc-full" for="hc-observations hc-precision">20.000 GB</output></dd></div>
+  </dl>
+  <p>Raw distance storage in decimal gigabytes (1 GB = 10⁹ bytes). Actual memory usage can be higher due to intermediate arrays and algorithm overhead.</p>
+</div>
+<p>This quadratic memory requirement is a major limitation when clustering millions of document embeddings or high-resolution image features.</p>
+</section>
+<section id="evaluating-the-result" class="level2">
+<h2>15. <span data-pt="Como escolher o número de grupos" data-fa="نحوهٔ انتخاب تعداد خوشه‌ها">How to select the optimal number of clusters</span></h2>
+<h3 id="dendrogram-cutting">15.1 Dendrogram cutting</h3>
+<p>Identify a large vertical gap between successive merging heights and cut the dendrogram within that gap.</p>
+<p>A large gap can indicate that relatively dissimilar groups are being combined.</p>
+<h3 id="silhouette-score">15.2 Silhouette score</h3>
+<p>For observation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>s</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{s(i)=\frac{b(i)-a(i)}
+{\max(a(i),b(i))}}
+</annotation></semantics></math></p>
+<p>where</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a(i)</annotation></semantics></math>: average distance to other observations in the same cluster.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b(i)</annotation></semantics></math>: minimum average distance to observations in another cluster.</li>
+</ul>
+<p>The score ranges from −1 to 1. In scikit-learn, singleton samples receive a silhouette value of zero. Compare partitions with at least two clusters and fewer clusters than observations.</p>
+<h3 id="other-evaluation-metrics">15.3 Other evaluation metrics</h3>
+<div class="hc-table"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Preferred value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Silhouette score</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td>Davies–Bouldin index</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td>Calinski–Harabasz index</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td>Cophenetic correlation</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td>Adjusted Rand Index (ARI)</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td>Normalized Mutual Information (NMI)</td>
+<td>Higher</td>
+</tr>
+</tbody>
+</table></div>
+<p>ARI and NMI require reference labels or a reference partition. Cophenetic correlation evaluates how faithfully the hierarchy represents original pairwise distances, rather than directly selecting the optimal number of clusters.</p>
+<h3 id="python-example">Python example</h3>
+<pre class="python"><code>from sklearn.cluster import AgglomerativeClustering
+from sklearn.metrics import silhouette_score
+from sklearn.datasets import make_blobs
+from sklearn.preprocessing import StandardScaler
+
+X, _ = make_blobs(n_samples=300, centers=3, cluster_std=0.65, random_state=42)
+X = StandardScaler().fit_transform(X)
+
+scores = {}
+
+for k in range(2, 11):
+
+    model = AgglomerativeClustering(
+        n_clusters=k,
+        linkage=&quot;ward&quot;
+    )
+
+    labels = model.fit_predict(X)
+
+    scores[k] = silhouette_score(X, labels)
+
+best_k = max(scores, key=scores.get)
+
+print(&quot;Best number of clusters:&quot;, best_k)</code></pre>
+<h3 id="example-silhouette-analysis">Example silhouette analysis</h3>
+<figure>
+<svg viewBox="0 0 460 180" role="img" aria-label="Example silhouette scores for K from 2 through 10, peaking at 0.81 for K = 3.">
+<path d="M45 20V140H418" class="hc-axis"/><text x="23" y="144">0</text><text x="23" y="84.0">0.5</text><text x="23" y="24">1</text><polyline class="hc-branch" points="45,70.40 91,42.80 137,64.40 183,78.80 229,87.20 275,93.20 321,96.80 367,102.80 413,106.40"/><circle cx="45" cy="70.40" r="3" fill="currentColor"/><text x="45" y="158">2</text><circle cx="91" cy="42.80" r="3" fill="currentColor"/><text x="91" y="158">3</text><circle cx="137" cy="64.40" r="3" fill="currentColor"/><text x="137" y="158">4</text><circle cx="183" cy="78.80" r="3" fill="currentColor"/><text x="183" y="158">5</text><circle cx="229" cy="87.20" r="3" fill="currentColor"/><text x="229" y="158">6</text><circle cx="275" cy="93.20" r="3" fill="currentColor"/><text x="275" y="158">7</text><circle cx="321" cy="96.80" r="3" fill="currentColor"/><text x="321" y="158">8</text><circle cx="367" cy="102.80" r="3" fill="currentColor"/><text x="367" y="158">9</text><circle cx="413" cy="106.40" r="3" fill="currentColor"/><text x="413" y="158">10</text><text x="230" y="176">Number of clusters</text>
+</svg>
+<figcaption>
+Illustrative silhouette scores. The vertical scale shows the average silhouette score.
+</figcaption>
+</figure>
+<p>Illustrative values: K = 3 achieves the highest silhouette score of 0.81. These are not measured benchmark results.</p>
+</section>
+<section id="cophenetic-correlation" class="level2">
+<h2>16. <span data-pt="Correlação cofenética" data-fa="همبستگی کوفنتیک">Cophenetic correlation coefficient</span></h2>
+<p>The cophenetic distance between two observations is the dendrogram height at which they first belong to the same cluster.</p>
+<p>Let:</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">d_{ij}</annotation></semantics></math> be the original distance between observations.</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">c_{ij}</annotation></semantics></math> be their cophenetic distance.</p>
+<p>The cophenetic correlation coefficient is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>c</mi></msub><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><mover><mi>c</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><msqrt><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><mover><mi>d</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><mover><mi>c</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mfrac></mrow><annotation encoding="application/x-tex">
+r_c=
+\frac{
+\sum_{i&lt;j}(d_{ij}-\bar d)(c_{ij}-\bar c)
+}{
+\sqrt{
+\sum_{i&lt;j}(d_{ij}-\bar d)^2
+\sum_{i&lt;j}(c_{ij}-\bar c)^2
+}
+}
+</annotation></semantics></math></p>
+<p>A value closer to 1 indicates that the hierarchy preserves the original distance relationships more faithfully in a correlation sense.</p>
+<pre class="python"><code>from scipy.cluster.hierarchy import linkage, cophenet
+from scipy.spatial.distance import pdist
+
+X = [[1], [2], [5], [7], [12], [13]]
+D = pdist(X)
+
+for method in [&quot;single&quot;, &quot;complete&quot;, &quot;average&quot;, &quot;ward&quot;]:
+
+    Z = linkage(X, method=method)
+
+    correlation, distances = cophenet(Z, D)
+
+    print(method, correlation)</code></pre>
+</section>
+<section id="algorithm-comparison" class="level2">
+<h2>17. <span data-pt="Comparação com K-Means e DBSCAN" data-fa="مقایسه با K-Means و DBSCAN">Hierarchical Clustering vs K-Means vs DBSCAN</span></h2>
+<figure>
+<svg viewBox="0 0 460 138" role="img" aria-label="K-means clusters and centroids, a hierarchical dendrogram, and DBSCAN clusters with noise.">
+<text x="75" y="20">K-Means</text><rect x="8" y="30" width="134" height="98" class="hc-frame"/><circle cx="24.40" cy="114.16" r="2.4" fill="#c15330"/><circle cx="119.46" cy="72.96" r="2.4" fill="#646bcb"/><circle cx="63.33" cy="46.18" r="2.4" fill="#00868b"/><circle cx="56.11" cy="45.46" r="2.4" fill="#00868b"/><circle cx="63.52" cy="52.38" r="2.4" fill="#00868b"/><circle cx="58.70" cy="48.07" r="2.4" fill="#00868b"/><circle cx="62.92" cy="44.64" r="2.4" fill="#00868b"/><circle cx="61.56" cy="46.13" r="2.4" fill="#00868b"/><circle cx="59.96" cy="48.43" r="2.4" fill="#00868b"/><circle cx="116.28" cy="70.33" r="2.4" fill="#646bcb"/><circle cx="57.17" cy="48.70" r="2.4" fill="#00868b"/><circle cx="63.54" cy="50.50" r="2.4" fill="#00868b"/><circle cx="30.84" cy="114.35" r="2.4" fill="#c15330"/><circle cx="122.42" cy="70.90" r="2.4" fill="#646bcb"/><circle cx="24.25" cy="113.05" r="2.4" fill="#c15330"/><circle cx="64.32" cy="43.13" r="2.4" fill="#00868b"/><circle cx="28.62" cy="113.00" r="2.4" fill="#c15330"/><circle cx="26.79" cy="107.99" r="2.4" fill="#c15330"/><circle cx="33.07" cy="111.73" r="2.4" fill="#c15330"/><circle cx="67.51" cy="46.11" r="2.4" fill="#00868b"/><circle cx="28.08" cy="109.87" r="2.4" fill="#c15330"/><circle cx="43.12" cy="108.95" r="2.4" fill="#c15330"/><circle cx="116.81" cy="76.43" r="2.4" fill="#646bcb"/><circle cx="56.79" cy="45.95" r="2.4" fill="#00868b"/><circle cx="23.13" cy="111.34" r="2.4" fill="#c15330"/><circle cx="28.26" cy="112.04" r="2.4" fill="#c15330"/><circle cx="59.23" cy="47.97" r="2.4" fill="#00868b"/><circle cx="62.03" cy="44.54" r="2.4" fill="#00868b"/><circle cx="125.64" cy="77.39" r="2.4" fill="#646bcb"/><circle cx="72.28" cy="45.94" r="2.4" fill="#00868b"/><circle cx="18.00" cy="110.47" r="2.4" fill="#c15330"/><circle cx="67.25" cy="46.33" r="2.4" fill="#00868b"/><circle cx="21.18" cy="112.29" r="2.4" fill="#c15330"/><circle cx="29.02" cy="106.94" r="2.4" fill="#c15330"/><circle cx="119.51" cy="77.17" r="2.4" fill="#646bcb"/><circle cx="63.69" cy="52.26" r="2.4" fill="#00868b"/><circle cx="132.00" cy="77.90" r="2.4" fill="#646bcb"/><circle cx="58.27" cy="48.05" r="2.4" fill="#00868b"/><circle cx="62.34" cy="50.00" r="2.4" fill="#00868b"/><circle cx="111.54" cy="72.28" r="2.4" fill="#646bcb"/><circle cx="123.35" cy="71.81" r="2.4" fill="#646bcb"/><circle cx="29.88" cy="111.08" r="2.4" fill="#c15330"/><circle cx="30.08" cy="109.90" r="2.4" fill="#c15330"/><circle cx="24.03" cy="114.01" r="2.4" fill="#c15330"/><circle cx="62.90" cy="52.46" r="2.4" fill="#00868b"/><circle cx="123.28" cy="73.57" r="2.4" fill="#646bcb"/><circle cx="62.44" cy="47.82" r="2.4" fill="#00868b"/><circle cx="61.11" cy="49.19" r="2.4" fill="#00868b"/><circle cx="112.57" cy="77.15" r="2.4" fill="#646bcb"/><circle cx="63.87" cy="45.01" r="2.4" fill="#00868b"/><circle cx="57.61" cy="50.94" r="2.4" fill="#00868b"/><circle cx="18.72" cy="108.53" r="2.4" fill="#c15330"/><circle cx="120.51" cy="76.63" r="2.4" fill="#646bcb"/><circle cx="57.73" cy="46.79" r="2.4" fill="#00868b"/><circle cx="35.04" cy="111.60" r="2.4" fill="#c15330"/><circle cx="31.44" cy="112.77" r="2.4" fill="#c15330"/><circle cx="65.17" cy="46.41" r="2.4" fill="#00868b"/><circle cx="57.55" cy="43.10" r="2.4" fill="#00868b"/><circle cx="115.41" cy="74.64" r="2.4" fill="#646bcb"/><circle cx="61.01" cy="40.00" r="2.4" fill="#00868b"/><circle cx="27.29" cy="112.32" r="2.4" fill="#c15330"/><circle cx="129.24" cy="79.65" r="2.4" fill="#646bcb"/><circle cx="122.32" cy="76.21" r="2.4" fill="#646bcb"/><circle cx="118.28" cy="75.52" r="2.4" fill="#646bcb"/><circle cx="116.24" cy="76.72" r="2.4" fill="#646bcb"/><circle cx="113.62" cy="71.02" r="2.4" fill="#646bcb"/><circle cx="57.25" cy="45.12" r="2.4" fill="#00868b"/><circle cx="61.80" cy="48.00" r="2.4" fill="#00868b"/><circle cx="66.71" cy="43.61" r="2.4" fill="#00868b"/><circle cx="23.41" cy="114.77" r="2.4" fill="#c15330"/><circle cx="62.94" cy="48.53" r="2.4" fill="#00868b"/><circle cx="113.94" cy="73.44" r="2.4" fill="#646bcb"/><circle cx="30.18" cy="105.90" r="2.4" fill="#c15330"/><circle cx="25.38" cy="118.00" r="2.4" fill="#c15330"/><circle cx="22.83" cy="115.67" r="2.4" fill="#c15330"/><circle cx="116.41" cy="76.17" r="2.4" fill="#646bcb"/><circle cx="118.94" cy="73.86" r="2.4" fill="#646bcb"/><circle cx="31.73" cy="106.86" r="2.4" fill="#c15330"/><circle cx="120.85" cy="77.59" r="2.4" fill="#646bcb"/><circle cx="120.50" cy="75.55" r="2.4" fill="#646bcb"/><circle cx="28.37" cy="106.42" r="2.4" fill="#c15330"/><circle cx="65.72" cy="49.47" r="2.4" fill="#00868b"/><circle cx="124.26" cy="76.93" r="2.4" fill="#646bcb"/><circle cx="123.50" cy="76.40" r="2.4" fill="#646bcb"/><circle cx="23.70" cy="114.19" r="2.4" fill="#c15330"/><circle cx="28.56" cy="112.49" r="2.4" fill="#c15330"/><circle cx="19.01" cy="108.88" r="2.4" fill="#c15330"/><circle cx="67.87" cy="44.73" r="2.4" fill="#00868b"/><circle cx="124.97" cy="73.71" r="2.4" fill="#646bcb"/><circle cx="120.98" cy="76.88" r="2.4" fill="#646bcb"/><circle cx="70.77" cy="45.17" r="2.4" fill="#00868b"/><circle cx="123.33" cy="74.50" r="2.4" fill="#646bcb"/><circle cx="25.41" cy="110.01" r="2.4" fill="#c15330"/><circle cx="57.93" cy="51.21" r="2.4" fill="#00868b"/><circle cx="128.23" cy="79.66" r="2.4" fill="#646bcb"/><circle cx="120.95" cy="78.72" r="2.4" fill="#646bcb"/><circle cx="119.80" cy="74.31" r="2.4" fill="#646bcb"/><circle cx="118.23" cy="74.22" r="2.4" fill="#646bcb"/><circle cx="25.57" cy="114.31" r="2.4" fill="#c15330"/><circle cx="53.90" cy="46.71" r="2.4" fill="#00868b"/><path d="M57.75 47.12h8m-4 -4v8" class="hc-branch"/><path d="M22.81 112.18h8m-4 -4v8" class="hc-branch"/><path d="M117.17 75.77h8m-4 -4v8" class="hc-branch"/><text x="230" y="20">Hierarchical</text><rect x="163" y="30" width="134" height="98" class="hc-frame"/><path d="M178 112V98H196V112 M212 112V83H230V112 M253 112V98H271V112 M187 98V69H221V83 M204 69V45H262V98" class="hc-branch"/><text x="385" y="20">DBSCAN</text><rect x="318" y="30" width="134" height="98" class="hc-frame"/><circle cx="379.94" cy="100.71" r="2.4" fill="#00868b"/><circle cx="385.17" cy="103.08" r="2.4" fill="#00868b"/><circle cx="423.27" cy="93.50" r="2.4" fill="#00868b"/><circle cx="344.04" cy="59.82" r="2.4" fill="#c15330"/><circle cx="371.17" cy="90.42" r="2.4" fill="#00868b"/><circle cx="373.81" cy="55.08" r="2.4" fill="#c15330"/><circle cx="374.67" cy="98.17" r="2.4" fill="#00868b"/><circle cx="349.77" cy="56.53" r="2.4" fill="#c15330"/><circle cx="374.62" cy="100.02" r="2.4" fill="#00868b"/><circle cx="423.17" cy="91.19" r="2.4" fill="#00868b"/><circle cx="388.81" cy="66.70" r="2.4" fill="#c15330"/><circle cx="362.88" cy="78.10" r="2.4" fill="#00868b"/><circle cx="392.37" cy="69.18" r="2.4" fill="#c15330"/><circle cx="333.52" cy="70.92" r="2.4" fill="#c15330"/><circle cx="384.47" cy="59.64" r="2.4" fill="#c15330"/><circle cx="375.75" cy="55.77" r="2.4" fill="#c15330"/><circle cx="409.88" cy="105.06" r="2.4" fill="#00868b"/><circle cx="429.46" cy="89.31" r="2.4" fill="#00868b"/><circle cx="371.25" cy="93.33" r="2.4" fill="#00868b"/><circle cx="390.21" cy="65.02" r="2.4" fill="#c15330"/><circle cx="332.67" cy="80.87" r="2.4" fill="#c15330"/><circle cx="388.40" cy="64.90" r="2.4" fill="#c15330"/><circle cx="393.53" cy="70.68" r="2.4" fill="#c15330"/><circle cx="398.54" cy="74.73" r="2.4" fill="#c15330"/><circle cx="375.38" cy="55.18" r="2.4" fill="#c15330"/><circle cx="431.37" cy="84.10" r="2.4" fill="#00868b"/><circle cx="372.39" cy="94.98" r="2.4" fill="#00868b"/><circle cx="344.30" cy="60.34" r="2.4" fill="#c15330"/><circle cx="412.51" cy="104.82" r="2.4" fill="#00868b"/><circle cx="377.89" cy="99.50" r="2.4" fill="#00868b"/><circle cx="420.43" cy="98.69" r="2.4" fill="#00868b"/><circle cx="332.20" cy="83.31" r="2.4" fill="#c15330"/><circle cx="338.84" cy="64.29" r="2.4" fill="#c15330"/><circle cx="389.83" cy="104.58" r="2.4" fill="#00868b"/><circle cx="399.97" cy="87.44" r="2.4" fill="#c15330"/><circle cx="403.75" cy="104.76" r="2.4" fill="#00868b"/><circle cx="357.06" cy="52.00" r="2.4" fill="#c15330"/><circle cx="360.98" cy="54.69" r="2.4" fill="#c15330"/><circle cx="334.35" cy="72.65" r="2.4" fill="#c15330"/><circle cx="367.86" cy="86.37" r="2.4" fill="#00868b"/><circle cx="380.33" cy="59.49" r="2.4" fill="#c15330"/><circle cx="422.08" cy="95.62" r="2.4" fill="#00868b"/><circle cx="364.85" cy="72.07" r="2.4" fill="#00868b"/><circle cx="369.41" cy="92.10" r="2.4" fill="#00868b"/><circle cx="425.55" cy="89.97" r="2.4" fill="#00868b"/><circle cx="370.15" cy="53.26" r="2.4" fill="#c15330"/><circle cx="365.97" cy="71.28" r="2.4" fill="#00868b"/><circle cx="390.07" cy="60.83" r="2.4" fill="#c15330"/><circle cx="423.28" cy="92.40" r="2.4" fill="#00868b"/><circle cx="332.41" cy="70.60" r="2.4" fill="#c15330"/><circle cx="390.77" cy="106.47" r="2.4" fill="#00868b"/><circle cx="394.70" cy="72.28" r="2.4" fill="#c15330"/><circle cx="334.53" cy="68.41" r="2.4" fill="#c15330"/><circle cx="366.36" cy="78.46" r="2.4" fill="#00868b"/><circle cx="395.71" cy="81.15" r="2.4" fill="#c15330"/><circle cx="381.39" cy="56.77" r="2.4" fill="#c15330"/><circle cx="331.29" cy="81.69" r="2.4" fill="#c15330"/><circle cx="422.24" cy="98.03" r="2.4" fill="#00868b"/><circle cx="408.40" cy="105.82" r="2.4" fill="#00868b"/><circle cx="363.40" cy="50.84" r="2.4" fill="#c15330"/><circle cx="396.19" cy="80.88" r="2.4" fill="#c15330"/><circle cx="419.13" cy="101.40" r="2.4" fill="#00868b"/><circle cx="374.54" cy="53.70" r="2.4" fill="#c15330"/><circle cx="408.11" cy="104.07" r="2.4" fill="#00868b"/><circle cx="416.50" cy="102.69" r="2.4" fill="#00868b"/><circle cx="335.33" cy="71.88" r="2.4" fill="#c15330"/><circle cx="395.79" cy="74.53" r="2.4" fill="#c15330"/><circle cx="368.20" cy="93.62" r="2.4" fill="#00868b"/><circle cx="384.55" cy="105.38" r="2.4" fill="#00868b"/><circle cx="398.03" cy="89.79" r="2.4" fill="#c15330"/><circle cx="394.67" cy="106.52" r="2.4" fill="#00868b"/><circle cx="386.18" cy="104.92" r="2.4" fill="#00868b"/><circle cx="334.59" cy="69.02" r="2.4" fill="#c15330"/><circle cx="360.42" cy="52.89" r="2.4" fill="#c15330"/><circle cx="365.89" cy="81.40" r="2.4" fill="#00868b"/><circle cx="382.76" cy="53.24" r="2.4" fill="#c15330"/><circle cx="365.50" cy="51.17" r="2.4" fill="#c15330"/><circle cx="388.12" cy="104.78" r="2.4" fill="#00868b"/><circle cx="384.23" cy="59.43" r="2.4" fill="#c15330"/><circle cx="384.15" cy="62.81" r="2.4" fill="#c15330"/><circle cx="393.53" cy="104.21" r="2.4" fill="#00868b"/><circle cx="329.58" cy="89.43" r="2.4" fill="#c15330"/><circle cx="365.25" cy="55.16" r="2.4" fill="#c15330"/><circle cx="369.98" cy="86.63" r="2.4" fill="#00868b"/><circle cx="432.42" cy="72.34" r="2.4" fill="#00868b"/><circle cx="429.63" cy="73.46" r="2.4" fill="#00868b"/><circle cx="415.51" cy="103.32" r="2.4" fill="#00868b"/><circle cx="353.73" cy="51.06" r="2.4" fill="#c15330"/><circle cx="430.75" cy="82.24" r="2.4" fill="#00868b"/><circle cx="336.45" cy="65.20" r="2.4" fill="#c15330"/><circle cx="328.00" cy="82.44" r="2.4" fill="#c15330"/><circle cx="375.14" cy="51.56" r="2.4" fill="#c15330"/><circle cx="398.57" cy="107.86" r="2.4" fill="#00868b"/><circle cx="396.15" cy="103.20" r="2.4" fill="#00868b"/><circle cx="406.08" cy="104.75" r="2.4" fill="#00868b"/><circle cx="337.26" cy="66.04" r="2.4" fill="#c15330"/><circle cx="433.05" cy="71.95" r="2.4" fill="#00868b"/><circle cx="425.98" cy="84.03" r="2.4" fill="#00868b"/><circle cx="430.18" cy="75.86" r="2.4" fill="#00868b"/><circle cx="347.75" cy="57.52" r="2.4" fill="#c15330"/><circle cx="398.09" cy="81.90" r="2.4" fill="#c15330"/><circle cx="428.69" cy="84.47" r="2.4" fill="#00868b"/><circle cx="405.49" cy="107.29" r="2.4" fill="#00868b"/><circle cx="350.60" cy="55.67" r="2.4" fill="#c15330"/><circle cx="371.60" cy="50.72" r="2.4" fill="#c15330"/><circle cx="364.64" cy="69.76" r="2.4" fill="#00868b"/><circle cx="329.23" cy="84.58" r="2.4" fill="#c15330"/><circle cx="372.31" cy="54.55" r="2.4" fill="#c15330"/><circle cx="352.66" cy="55.73" r="2.4" fill="#c15330"/><circle cx="395.75" cy="77.01" r="2.4" fill="#c15330"/><circle cx="361.75" cy="53.59" r="2.4" fill="#c15330"/><circle cx="331.62" cy="75.73" r="2.4" fill="#c15330"/><circle cx="401.48" cy="105.40" r="2.4" fill="#00868b"/><circle cx="384.75" cy="102.99" r="2.4" fill="#00868b"/><circle cx="366.92" cy="84.73" r="2.4" fill="#00868b"/><circle cx="363.92" cy="76.05" r="2.4" fill="#00868b"/><circle cx="429.14" cy="89.41" r="2.4" fill="#00868b"/><circle cx="424.21" cy="90.68" r="2.4" fill="#00868b"/><circle cx="368.09" cy="85.42" r="2.4" fill="#00868b"/><circle cx="397.56" cy="76.44" r="2.4" fill="#c15330"/><circle cx="388.33" cy="105.91" r="2.4" fill="#00868b"/><circle cx="390.45" cy="68.02" r="2.4" fill="#c15330"/><circle cx="339.81" cy="61.61" r="2.4" fill="#c15330"/><circle cx="420.82" cy="96.42" r="2.4" fill="#00868b"/><circle cx="397.18" cy="84.25" r="2.4" fill="#c15330"/><circle cx="391.46" cy="64.71" r="2.4" fill="#c15330"/><circle cx="367.88" cy="53.36" r="2.4" fill="#c15330"/><circle cx="330.38" cy="76.68" r="2.4" fill="#c15330"/><circle cx="419.72" cy="93.10" r="2.4" fill="#00868b"/><circle cx="415.01" cy="102.00" r="2.4" fill="#00868b"/><circle cx="335.70" cy="67.36" r="2.4" fill="#c15330"/><circle cx="347.50" cy="57.14" r="2.4" fill="#c15330"/><circle cx="382.63" cy="102.56" r="2.4" fill="#00868b"/><circle cx="348.09" cy="57.03" r="2.4" fill="#c15330"/><circle cx="431.45" cy="72.86" r="2.4" fill="#00868b"/><circle cx="341.38" cy="60.32" r="2.4" fill="#c15330"/><circle cx="353.54" cy="54.49" r="2.4" fill="#c15330"/><circle cx="369.28" cy="81.43" r="2.4" fill="#00868b"/><circle cx="386.24" cy="58.88" r="2.4" fill="#c15330"/><circle cx="344.13" cy="58.01" r="2.4" fill="#c15330"/><circle cx="431.25" cy="76.30" r="2.4" fill="#00868b"/><circle cx="408.41" cy="103.26" r="2.4" fill="#00868b"/><circle cx="367.22" cy="54.92" r="2.4" fill="#c15330"/><circle cx="431.51" cy="86.43" r="2.4" fill="#00868b"/><circle cx="395.13" cy="86.87" r="2.4" fill="#c15330"/><circle cx="348.75" cy="55.33" r="2.4" fill="#c15330"/><circle cx="413.01" cy="101.56" r="2.4" fill="#00868b"/><circle cx="378.42" cy="99.77" r="2.4" fill="#00868b"/><circle cx="373.23" cy="96.13" r="2.4" fill="#00868b"/><circle cx="393.82" cy="108.55" r="2.4" fill="#00868b"/><circle cx="365.92" cy="80.86" r="2.4" fill="#00868b"/><circle cx="331.18" cy="81.27" r="2.4" fill="#c15330"/><circle cx="396.36" cy="108.52" r="2.4" fill="#00868b"/><circle cx="431.92" cy="70.81" r="2.4" fill="#00868b"/><circle cx="388.29" cy="62.43" r="2.4" fill="#c15330"/><circle cx="334.11" cy="77.02" r="2.4" fill="#c15330"/><circle cx="380.22" cy="104.61" r="2.4" fill="#00868b"/><circle cx="390.86" cy="68.80" r="2.4" fill="#c15330"/><circle cx="369.51" cy="84.91" r="2.4" fill="#00868b"/><circle cx="375.02" cy="99.14" r="2.4" fill="#00868b"/><circle cx="417.25" cy="84.93" r="2.4" fill="currentColor"/><circle cx="427.90" cy="63.29" r="2.4" fill="currentColor"/><circle cx="331.74" cy="40.00" r="2.4" fill="currentColor"/><circle cx="415.64" cy="55.87" r="2.4" fill="currentColor"/><circle cx="336.01" cy="83.97" r="2.4" fill="#c15330"/><circle cx="366.53" cy="44.09" r="2.4" fill="#c15330"/><circle cx="400.89" cy="52.80" r="2.4" fill="currentColor"/><circle cx="375.67" cy="102.65" r="2.4" fill="#00868b"/><circle cx="389.65" cy="116.32" r="2.4" fill="currentColor"/><circle cx="424.00" cy="68.79" r="2.4" fill="#00868b"/><circle cx="415.25" cy="91.99" r="2.4" fill="#00868b"/><circle cx="442.00" cy="46.91" r="2.4" fill="currentColor"/><circle cx="417.81" cy="105.37" r="2.4" fill="#00868b"/><circle cx="378.60" cy="118.00" r="2.4" fill="currentColor"/><circle cx="339.30" cy="64.49" r="2.4" fill="#c15330"/><circle cx="413.58" cy="40.68" r="2.4" fill="currentColor"/><circle cx="360.88" cy="90.66" r="2.4" fill="currentColor"/><circle cx="378.96" cy="105.81" r="2.4" fill="#00868b"/>
+</svg>
+<figcaption>
+K-Means assigns points to centroids (+), hierarchical clustering records nested merges, and DBSCAN labels isolated points as noise (shown in the text color).
+</figcaption>
+</figure>
+<div class="hc-table"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>K-Means</th>
+<th>Hierarchical</th>
+<th>DBSCAN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Requires K beforehand</td>
+<td>Yes</td>
+<td>No, for full tree</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Produces hierarchy</td>
+<td>No</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Handles irregular shapes</td>
+<td>Poorly</td>
+<td>Linkage-dependent</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Identifies noise explicitly</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Scalability</td>
+<td>High</td>
+<td>Low–medium</td>
+<td>Medium–high</td>
+</tr>
+<tr>
+<td>Random initialization</td>
+<td>Usually</td>
+<td>Not required</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Reassigns observations</td>
+<td>Yes</td>
+<td>No, after merging</td>
+<td>Not applicable</td>
+</tr>
+<tr>
+<td>Distance flexibility</td>
+<td>Limited</td>
+<td>High</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Interpretability</td>
+<td>Medium</td>
+<td>High</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Memory efficiency</td>
+<td>Generally high</td>
+<td>Generally low</td>
+<td>Implementation-dependent</td>
+</tr>
+</tbody>
+</table></div>
+<p>K-Means++ improves the initialization of K-Means but does not fundamentally change its clustering objective.</p>
+</section>
+<section id="advantages-and-disadvantages" class="level2">
+<h2>18. <span data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and disadvantages</span></h2>
+<div class="hc-table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Advantages</th>
+<th>Disadvantages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A full tree can be explored at multiple thresholds without refitting.</td>
+<td>Standard implementations need quadratic distance storage.</td>
+</tr>
+<tr>
+<td>A dendrogram shows nested structure and merge heights.</td>
+<td>Large trees are difficult to read, and a clear cut may not exist.</td>
+</tr>
+<tr>
+<td>The choice of metric and linkage makes the method adaptable.</td>
+<td>Features, scale, outliers, ties and linkage can materially change the tree.</td>
+</tr>
+<tr>
+<td>No random centroid initialization is required.</td>
+<td>Greedy merges are irreversible, and no global partition optimum is guaranteed.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="when-to-use-it" class="level2">
+<h2>19. <span data-pt="Quando usar o agrupamento hierárquico" data-fa="زمان استفاده از خوشه‌بندی سلسله‌مراتبی">When to use hierarchical clustering</span></h2>
+<p>Use it when the nested relationships are part of the result, the data fit the distance-computation budget, and there is a meaningful notion of dissimilarity. Examples include exploratory heatmaps, document taxonomies, and grouping samples by expression profiles. Compare several cuts before choosing a flat partition. If the task calls for assigning new observations, define and validate an assignment policy or rebuild the tree. Standard agglomerative clustering has no general prediction rule.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>20. <span data-pt="Aplicações no mundo real" data-fa="کاربردهای واقعی">Real-world applications</span></h2>
+<div class="hc-table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Application</th>
+<th>Observation and representation</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bioinformatics</td>
+<td>Samples represented by normalized expression profiles</td>
+<td>Inspect branches alongside sample metadata and check for batch effects.</td>
+</tr>
+<tr>
+<td>Customer analytics</td>
+<td>Customers represented by standardized behavior features</td>
+<td>Compare broad segments with smaller subgroups and validate their stability.</td>
+</tr>
+<tr>
+<td>Image analysis</td>
+<td>Images or regions represented by texture or visual embeddings</td>
+<td>Identify families of similar images or candidate duplicates.</td>
+</tr>
+<tr>
+<td>Document collections</td>
+<td>Documents or chunks represented by TF–IDF or embeddings</td>
+<td>Browse related topics at coarse and fine levels.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="digital-watermarking" class="level2">
+<h2>21. <span data-pt="Marcas de água digitais" data-fa="واترمارک دیجیتال">Digital watermarking</span></h2>
+<p>For a grouping stage in a watermarking experiment, describe each image block with features such as variance, edge density and transform-band energy. Scale the features and build a hierarchy on a representative sample. Inspect whether a coarse cut separates smooth from textured regions and whether finer cuts reveal distinct texture families. Cluster membership can inform block selection. Evaluate imperceptibility and recovery separately under transformations such as compression and resizing.</p>
+</section>
+<section id="llms-rag-graphrag" class="level2">
+<h2>22. <span data-pt="LLMs, RAG e GraphRAG" data-fa="مدل‌های زبانی، RAG و GraphRAG">LLMs, RAG and GraphRAG</span></h2>
+<ul>
+<li><strong>LLMs and embeddings.</strong> Group prompts, outputs, or documents by semantic similarity. Inspect representative members before labeling branches.</li>
+<li><strong>RAG.</strong> Build a document hierarchy for coarse-to-fine retrieval. Retrieve candidate summaries or clusters first, then search their chunks and pass the supporting text to the model. Compare against flat retrieval on answer quality and recall. <a href="https://arxiv.org/abs/2401.18059">RAPTOR</a> is an example of a recursive clustering and summarization approach.</li>
+<li><strong>GraphRAG.</strong> Communities of entities can form nested groups for community summaries and corpus-level questions. Microsoft’s approach uses graph community detection. Hierarchical clustering over embeddings can complement it in systems that use both graph structure and semantic similarity. <a href="https://arxiv.org/abs/2404.16130">GraphRAG paper</a>.</li>
+</ul>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>23. <span data-pt="Fluxo de trabalho e erros comuns" data-fa="روند کار و خطاهای رایج">Practical workflow and common pitfalls</span></h2>
+<ol type="1">
+<li>Decide what an observation represents and remove leakage, duplicate records or invalid vectors as appropriate.</li>
+<li>Scale numerical features when their units would otherwise dominate. Check that the selected metric is meaningful for the representation.</li>
+<li>Compare linkage methods on the same input and inspect their merge heights and group memberships.</li>
+<li>Evaluate candidate cuts using internal metrics, stability under resampling and domain interpretation. Treat near-ties as a reason to compare several plausible partitions.</li>
+<li>Record the metric, linkage, threshold, preprocessing and software version so the result can be reproduced.</li>
+</ol>
+<p>Use Euclidean data with Ward. Cosine dissimilarity requires nonzero vectors. For SciPy precomputed distances, pass a condensed distance vector to <code>linkage</code>. A square matrix passed directly is interpreted as observations. Dendrogram leaf spacing is a layout choice. Read linkage height from the vertical axis.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>24. <span data-pt="Perguntas e respostas de entrevista" data-fa="پرسش‌ها و پاسخ‌های مصاحبه">Interview questions and answers</span></h2>
+<p><strong>How do agglomerative and divisive clustering differ?</strong> Agglomerative clustering starts with singleton groups and merges pairs. Divisive clustering starts with the full set and splits groups.</p>
+<p><strong>What is the difference between a metric and linkage?</strong> The metric compares observations. Linkage defines a dissimilarity for entire groups.</p>
+<p><strong>What causes chaining?</strong> With single linkage, one close pair can connect two groups even if most members are far apart.</p>
+<p><strong>What does Ward minimize?</strong> At each step it chooses the smallest increase in within-cluster SSE in Euclidean geometry.</p>
+<p><strong>How can you select a cut?</strong> Inspect large height gaps and test candidate partitions for silhouette, stability and practical interpretability.</p>
+<p><strong>How are ties handled?</strong> Implementations may choose different equally close pairs. Preserve row dependencies when comparing linkage matrices and compare partitions up to label permutation.</p>
+<p><strong>What limits scale?</strong> The number of pairwise distances grows quadratically. A condensed vector avoids mirrored entries but remains quadratic.</p>
+</section>
+<section id="references" class="level2">
+<h2>25. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<ul>
+<li>Ward, J. H. Jr. (1963). <a href="https://iv.cns.iu.edu/sw/data/ward.pdf">Hierarchical Grouping to Optimize an Objective Function</a>.</li>
+<li>Kaufman, L. and Rousseeuw, P. J. (1990). <a href="https://doi.org/10.1002/9780470316801">Finding Groups in Data: An Introduction to Cluster Analysis</a>. Includes AGNES and DIANA.</li>
+<li>Müllner, D. (2011). <a href="https://arxiv.org/abs/1109.2378">Modern hierarchical, agglomerative clustering algorithms</a>.</li>
+<li>Murtagh, F. and Contreras, P. <a href="https://arxiv.org/abs/1105.0121">Methods of Hierarchical Clustering</a>.</li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/cluster.hierarchy.html">SciPy hierarchy API</a> and <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.linkage.html">linkage matrix and algorithm documentation</a>.</li>
+<li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.AgglomerativeClustering.html">scikit-learn AgglomerativeClustering</a> and <a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_linkage_comparison.html">linkage comparison on toy datasets</a>.</li>
+</ul>
+</section>
+<section id="youtube" class="level2">
+<h2>26. <span data-pt="Vídeos no YouTube" data-fa="ویدئوهای یوتیوب">YouTube videos</span></h2>
+<ul>
+<li>StatQuest with Josh Starmer, <a href="https://www.youtube.com/watch?v=7xHsRkOdVwo">Hierarchical Clustering</a>. Introduces merges and dendrograms using a heatmap example.</li>
+<li>365 Data Science, <a href="https://www.youtube.com/watch?v=ijUMKMC4f9I">Flat and Hierarchical Clustering | The Dendrogram Explained</a>. Explains dendrogram cuts and their relationship to flat partitions.</li>
+<li>StatQuest with Josh Starmer, <a href="https://www.youtube.com/watch?v=RDZUdRSDOok">Clustering with DBSCAN, Clearly Explained!!!</a>. Shows how a density-based method groups observations and labels noise.</li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>27. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Hierarchical clustering organizes observations into nested groups. The distance metric compares observations, the linkage rule drives the greedy merges, and the dendrogram records their heights. In the six-point example, a single-linkage cut at 2.5 gives AB, CD and EF. Use domain context, stability and quantitative diagnostics to choose a cut, and budget for distance computation and storage before building a large tree.</p>
+</section>
+</article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="02-k-means-plus-plus.html" rel="prev" data-pt="← K-Means++" data-fa="→ K-Means++">← K-Means++</a>
+    <a href="04-dbscan.html" rel="next" data-pt="DBSCAN →" data-fa="DBSCAN ←">DBSCAN →</a>
+  </nav></main>
+<script>
+(() => {
+  const values = [1, 2, 5, 7, 12, 13];
+  const names = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const merges = [[0, 1, 1], [4, 5, 1], [2, 3, 2], [6, 8, 3], [7, 9, 5]];
+  const get = id => document.getElementById('hc-' + id);
+
+  function partition(count) {
+    const groups = new Map(names.map((_, index) => [index, [index]]));
+    for (const [index, [a, b]] of merges.slice(0, count).entries()) {
+      groups.set(names.length + index, [...groups.get(a), ...groups.get(b)].sort((x, y) => x - y));
+      groups.delete(a);
+      groups.delete(b);
+    }
+    return [...groups.values()].sort((a, b) => a[0] - b[0]);
+  }
+
+  const describe = groups => groups.map(group => '{' + group.map(index => names[index]).join(', ') + '}').join(' · ');
+  const colors = ['#007f87', '#b65228', '#616bd4', '#9561a2', '#477224', '#a8436b'];
+  const step = get('step');
+  const previous = get('previous');
+  const next = get('next');
+
+  function renderMerge() {
+    const count = step.valueAsNumber;
+    const groups = partition(count);
+    const x = value => 38 + (value - 1) * 32;
+    get('points').innerHTML = '<path d="M38 52H422" class="hc-axis"/>' + groups.map(group => {
+      const color = colors[group[0]];
+      const first = x(values[group[0]]);
+      const last = x(values[group.at(-1)]);
+      return '<path d="M' + first + ' 52H' + last + '" stroke="' + color + '" stroke-width="4"/>' +
+        group.map(index => {
+          const pos = x(values[index]);
+          return '<circle cx="' + pos + '" cy="52" r="6" fill="' + color + '"/>' +
+            '<text x="' + pos + '" y="35">' + names[index] + '</text>' +
+            '<text x="' + pos + '" y="77">' + values[index] + '</text>';
+        }).join('');
+    }).join('');
+    const height = count ? ' · Last merge height ' + merges[count - 1][2] : '';
+    get('merge-status').textContent = 'Iteration ' + count + ' / 5 · ' + groups.length + ' remaining · ' + describe(groups) + height;
+    previous.disabled = count === 0;
+    next.disabled = count === merges.length;
+  }
+
+  step.addEventListener('input', renderMerge);
+  previous.addEventListener('click', () => { step.stepDown(); renderMerge(); });
+  next.addEventListener('click', () => { step.stepUp(); renderMerge(); });
+  renderMerge();
+
+  const threshold = get('threshold');
+  const y = height => 174 - 24 * height;
+  const nodes = names.map((_, index) => ({x: 66 + index * 64, y: y(0)}));
+  get('tree').innerHTML = '<path d="M38 30V174H410" class="hc-axis"/>' +
+    Array.from({length: 7}, (_, height) => '<text x="25" y="' + (y(height) + 4) + '">' + height + '</text>').join('') +
+    nodes.map(({x}, index) => '<text x="' + x + '" y="195">' + names[index] + '</text>').join('') +
+    merges.map(([a, b, height]) => {
+      const left = nodes[a];
+      const right = nodes[b];
+      const top = y(height);
+      nodes.push({x: (left.x + right.x) / 2, y: top});
+      return '<path d="M' + left.x + ' ' + left.y + 'V' + top + 'H' + right.x + 'V' + right.y + '" class="hc-branch"/>';
+    }).join('');
+
+  function renderCut() {
+    const height = threshold.valueAsNumber;
+    const groups = partition(merges.filter(merge => merge[2] <= height).length);
+    get('cut').setAttribute('y1', y(height));
+    get('cut').setAttribute('y2', y(height));
+    get('cut-status').textContent = 'Height ' + height.toFixed(1) + ' · ' + groups.length + (groups.length === 1 ? ' cluster · ' : ' clusters · ') + describe(groups);
+  }
+
+  threshold.addEventListener('input', renderCut);
+  renderCut();
+
+  const observations = get('observations');
+  const bytes = get('precision');
+  const integer = new Intl.NumberFormat('en');
+  const gigabytes = new Intl.NumberFormat('en', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  function renderMemory() {
+    const n = observations.valueAsNumber;
+    const pairs = n * (n - 1) / 2;
+    const toGB = count => gigabytes.format(count * Number(bytes.value) / 1e9) + ' GB';
+    get('n').textContent = integer.format(n);
+    get('pairs').textContent = integer.format(pairs);
+    get('condensed').textContent = toGB(pairs);
+    get('full').textContent = toGB(n * n);
+  }
+  observations.addEventListener('input', renderMemory);
+  bytes.addEventListener('change', renderMemory);
+  renderMemory();
+})();
+</script>
+</body>
+</html>

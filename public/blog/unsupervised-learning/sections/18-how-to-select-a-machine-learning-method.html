@@ -1,0 +1,1566 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Como selecionar um método de aprendizagem automática para os seus dados | Aprendizagem não supervisionada" data-fa="چگونه برای داده‌هایتان یک روش یادگیری ماشین انتخاب کنیم | یادگیری بدون نظارت">How to select a machine learning method for your data | Unsupervised Learning</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+<style>
+.ms-panel, .ms-grid figure { background:var(--bg); border:1px solid var(--line); border-radius:.6rem; padding:1rem; margin:1rem 0; min-width:0 }
+.ms-grid, .ms-flow { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.8rem }
+.ms-grid figure { margin:0 }
+.ms-flow { list-style:none; padding:0 }
+.ms-flow > li { border-inline-start:.2rem solid var(--accent); padding-inline-start:.7rem }
+.ms-panel :is(button,select), .ms-controls select { font:inherit; border:1px solid var(--line); border-radius:.35rem; padding:.25rem .55rem; background:var(--surface); color:var(--ink) }
+.ms-panel button { cursor:pointer }
+.ms-panel :is(button,select,input):focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+.ms-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; margin-block:.6rem }
+.ms-controls label { display:grid; gap:.15rem }
+.ms-table { overflow:auto; margin:1rem 0 }
+.ms-table table { width:100%; border-collapse:collapse; font-size:.92rem }
+.ms-table :is(td,th) { text-align:start; padding:.5rem; border-bottom:1px solid var(--line); vertical-align:top }
+.ms-table th { background:var(--bg) }
+.ms-panel canvas, .ms-grid canvas { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:.3rem; background:var(--surface) }
+.ms-panel figcaption, .ms-grid figcaption { margin-top:.4rem }
+.ms-panel figure { margin:0; min-width:0 }
+.ms-bars { list-style:none; padding:0 }
+.ms-bars li { display:grid; grid-template-columns:minmax(7.5rem,1.1fr) minmax(2rem,2fr) minmax(4rem,auto); gap:.45rem; align-items:center; margin-bottom:.45rem }
+.ms-bars meter { width:100%; accent-color:var(--accent) }
+.ms-panel input[type=range] { width:9.5rem; max-width:100%; accent-color:var(--accent) }
+.ms-rank { margin-bottom:0 }
+.ms-panel output { font-variant-numeric:tabular-nums }
+</style>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#choosing-a-method" data-pt="Escolher um método" data-fa="انتخاب روش">Choosing a method</a></p><h1 data-pt="Como selecionar um método de aprendizagem automática para os seus dados" data-fa="چگونه برای داده‌هایتان یک روش یادگیری ماشین انتخاب کنیم">How to select a machine learning method for your data</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction">Machine learning algorithm selection flowchart</a></li><li><a href="#start-from-the-question">Identify the type of problem</a></li><li><a href="#choosing-a-clustering-method">Selecting an unsupervised learning algorithm</a></li><li><a href="#decision-guide">Interactive machine learning algorithm selector</a></li><li><a href="#know-your-data">Analyze the characteristics of your dataset</a></li><li><a href="#dataset-size">Select the algorithm based on dataset size</a></li><li><a href="#evaluating-without-labels">Select appropriate evaluation metrics</a></li><li><a href="#benchmarking">The scientific approach: benchmark multiple algorithms</a></li><li><a href="#supervised-python">Python: automatically compare supervised learning algorithms</a></li><li><a href="#python-implementation">Python: automatically compare clustering algorithms</a></li><li><a href="#multi-objective">Multi-objective model selection</a></li><li><a href="#pareto">Pareto optimality</a></li><li><a href="#references">Useful references and online resources</a></li><li><a href="#youtube">Recommended YouTube resources</a></li><li><a href="#summary">Summary</a></li></ol></nav>
+  <article lang="en" dir="ltr">
+<p>Selecting a machine learning algorithm depends on the
+<strong>objective, dataset characteristics, available labels,
+computational resources and evaluation metrics</strong>.</p>
+<p>There is no single machine learning algorithm that performs best on
+every dataset. This principle is related to the <strong>No Free Lunch
+theorem</strong>.</p>
+<section id="introduction" class="level2">
+<h2>1. Machine learning algorithm selection flowchart</h2>
+<figure class="ms-panel">
+<figcaption>
+<strong>Start with the output you need</strong>
+</figcaption>
+<ul class="ms-flow">
+<li>
+<strong>Known target → Predict</strong>
+<ul>
+<li>
+Number → Regression
+</li>
+<li>
+Class → Classification
+</li>
+<li>
+Future values → Forecasting with time-ordered validation
+</li>
+</ul>
+</li>
+<li>
+<strong>Explore without labels → Discover structure</strong>
+<ul>
+<li>
+Groups → Clustering
+</li>
+<li>
+Compact representation → Dimensionality reduction
+</li>
+<li>
+Unusual observations → Anomaly detection
+</li>
+</ul>
+</li>
+<li>
+<strong>Reward from actions → Learn a policy</strong>
+<ul>
+<li>
+Sequential decisions → Reinforcement learning
+</li>
+</ul>
+</li>
+</ul>
+</figure>
+</section>
+<section id="start-from-the-question" class="level2">
+<h2>2. Identify the type of problem</h2>
+<p><span id="supervised-or-unsupervised"></span></p>
+<div class="ms-table" tabindex="0" role="region" aria-label="Scrollable comparison table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col">Objective</th>
+<th scope="col">Learning task</th>
+<th scope="col">Recommended algorithms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Predict house prices</td>
+<td>Regression</td>
+<td>Linear Regression, XGBoost</td>
+</tr>
+<tr>
+<td>Detect spam emails</td>
+<td>Classification</td>
+<td>Naive Bayes, Logistic Regression</td>
+</tr>
+<tr>
+<td>Detect fraudulent transactions</td>
+<td>Classification or anomaly detection</td>
+<td>XGBoost, Isolation Forest</td>
+</tr>
+<tr>
+<td>Group similar customers</td>
+<td>Clustering</td>
+<td>K-Means, GMM, HDBSCAN</td>
+</tr>
+<tr>
+<td>Discover hidden patterns</td>
+<td>Unsupervised learning</td>
+<td>GMM, Hierarchical Clustering</td>
+</tr>
+<tr>
+<td>Reduce feature dimensions</td>
+<td>Dimensionality reduction</td>
+<td>PCA, Autoencoders</td>
+</tr>
+<tr>
+<td>Forecast electricity consumption</td>
+<td>Time-series forecasting</td>
+<td>ARIMA, LSTM, Transformers</td>
+</tr>
+<tr>
+<td>Recognize objects in images</td>
+<td>Computer vision</td>
+<td>CNN, Vision Transformer</td>
+</tr>
+<tr>
+<td>Understand text</td>
+<td>NLP</td>
+<td>Transformers, SVM</td>
+</tr>
+<tr>
+<td>Learn sequential decisions</td>
+<td>Reinforcement learning</td>
+<td>PPO, DQN</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="choosing-a-clustering-method" class="level2">
+<h2>3. Selecting an unsupervised learning algorithm</h2>
+<p>For clustering specifically, the geometry and distribution of your
+data are extremely important.</p>
+<p><strong>K-Means</strong></p>
+<p>Choose when clusters are approximately spherical, separated and
+similar in size. You know the number of clusters.</p>
+<hr />
+<p><strong>K-Means++</strong></p>
+<p>Choose when you want K-Means with a better initialization strategy.
+Usually preferable to naive random initialization.</p>
+<hr />
+<p><strong>Hierarchical Clustering</strong></p>
+<p>Choose when you want to discover hierarchical relationships between
+observations.</p>
+<hr />
+<p><strong>DBSCAN</strong></p>
+<p>Choose when clusters have irregular shapes, contain noise and have
+approximately similar densities.</p>
+<hr />
+<p><strong>HDBSCAN</strong></p>
+<p>Choose when the number of clusters is unknown, cluster densities vary
+and outliers exist.</p>
+<hr />
+<p><strong>Gaussian Mixture Models (GMM)</strong></p>
+<p>Choose when clusters overlap, have elliptical shapes and you need
+membership probabilities.</p>
+<hr />
+<p><strong>Expectation-Maximization (EM)</strong></p>
+<p>Choose when estimating parameters of probabilistic models with latent
+or missing variables. EM is an optimization algorithm, not a standalone
+clustering model.</p>
+<div id="ms-cluster" class="ms-panel">
+
+</div>
+<div id="ms-method-figures" class="ms-grid">
+
+</div>
+<section id="clustering-algorithm-comparison" class="level3">
+<h3>Clustering algorithm comparison</h3>
+<div class="ms-table" tabindex="0" role="region" aria-label="Scrollable comparison table"><table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col">Characteristic</th>
+<th scope="col">K-Means</th>
+<th scope="col">Hierarchical</th>
+<th scope="col">DBSCAN</th>
+<th scope="col">HDBSCAN</th>
+<th scope="col">GMM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Requires number of clusters</td>
+<td>Yes</td>
+<td>Not initially</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Spherical clusters</td>
+<td>Excellent</td>
+<td>Good</td>
+<td>Good</td>
+<td>Good</td>
+<td>Excellent</td>
+</tr>
+<tr>
+<td>Irregular shapes</td>
+<td>Poor</td>
+<td>Depends on linkage</td>
+<td>Excellent</td>
+<td>Excellent</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td>Overlapping clusters</td>
+<td>Poor</td>
+<td>Limited</td>
+<td>Limited</td>
+<td>Limited</td>
+<td>Excellent</td>
+</tr>
+<tr>
+<td>Variable density</td>
+<td>Poor</td>
+<td>Depends</td>
+<td>Poor</td>
+<td>Good</td>
+<td>Good*</td>
+</tr>
+<tr>
+<td>Outlier detection</td>
+<td>Poor</td>
+<td>Limited</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Low likelihood*</td>
+</tr>
+<tr>
+<td>Soft clustering</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Membership strengths; soft vectors depend on implementation</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Large datasets</td>
+<td>Excellent</td>
+<td>Expensive</td>
+<td>Good*</td>
+<td>Good*</td>
+<td>Good*</td>
+</tr>
+<tr>
+<td>Hierarchical structure</td>
+<td>No</td>
+<td>Yes</td>
+<td>No</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Depends on the dataset, dimensionality, model assumptions and
+implementation.</em></p>
+</section>
+</section>
+<section id="decision-guide" class="level2">
+<h2>4. Interactive machine learning algorithm selector</h2>
+<p><span id="choosing-a-dimensionality-reduction-method"></span></p>
+<p><span id="choosing-an-anomaly-detection-method"></span></p>
+<p>Select the characteristics of your dataset to receive a suggested
+starting algorithm.</p>
+<div id="ms-selector" class="ms-panel">
+
+</div>
+<p>This selector uses heuristic rules. It recommends candidates for
+experimentation, not a guaranteed optimal model.</p>
+</section>
+<section id="know-your-data" class="level2">
+<h2>5. Analyze the characteristics of your dataset</h2>
+<p>Before selecting an algorithm, perform Exploratory Data Analysis
+(EDA).</p>
+<div class="ms-table" tabindex="0" role="region" aria-label="Scrollable comparison table"><table>
+<thead>
+<tr>
+<th scope="col">Data characteristic</th>
+<th scope="col">What to investigate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number of samples</td>
+<td>Small or large dataset</td>
+</tr>
+<tr>
+<td>Number of features</td>
+<td>Low or high dimensionality</td>
+</tr>
+<tr>
+<td>Missing values</td>
+<td>Percentage and missingness patterns</td>
+</tr>
+<tr>
+<td>Feature types</td>
+<td>Numerical, categorical, text, image</td>
+</tr>
+<tr>
+<td>Data distribution</td>
+<td>Gaussian, skewed, multimodal</td>
+</tr>
+<tr>
+<td>Correlation</td>
+<td>Relationships between features</td>
+</tr>
+<tr>
+<td>Outliers</td>
+<td>Frequency and severity</td>
+</tr>
+<tr>
+<td>Class imbalance</td>
+<td>Distribution of target labels</td>
+</tr>
+<tr>
+<td>Linearity</td>
+<td>Linear or nonlinear relationships</td>
+</tr>
+<tr>
+<td>Noise</td>
+<td>Measurement errors</td>
+</tr>
+<tr>
+<td>Cluster geometry</td>
+<td>Spherical, elliptical or irregular</td>
+</tr>
+<tr>
+<td>Computational resources</td>
+<td>RAM, GPU, CPU and training time</td>
+</tr>
+</tbody>
+</table></div>
+<section id="visual-examples-of-different-data-distributions"
+class="level3">
+<h3>Visual examples of different data distributions</h3>
+<div id="ms-eda" class="ms-grid">
+
+</div>
+<p><strong>Linear relationship</strong></p>
+<p>Linear Regression</p>
+<p><strong>Nonlinear relationship</strong></p>
+<p>Random Forest, Gradient Boosting</p>
+<p><strong>Imbalanced data</strong></p>
+<p>Class-weighted models, boosting</p>
+<p><strong>Nonlinear decision boundary</strong></p>
+<p>Kernel SVM, Random Forest</p>
+<p><strong>High-dimensional data</strong></p>
+<p>PCA, regularization, feature selection</p>
+<p><strong>Data with outliers</strong></p>
+<p>Isolation Forest, robust models</p>
+</section>
+</section>
+<section id="dataset-size" class="level2">
+<h2>6. Select the algorithm based on dataset size</h2>
+<div class="ms-table" tabindex="0" role="region" aria-label="Scrollable comparison table"><table>
+<thead>
+<tr>
+<th scope="col">Algorithm</th>
+<th scope="col">Small dataset</th>
+<th scope="col">Medium dataset</th>
+<th scope="col">Large dataset</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linear Regression</td>
+<td>Excellent</td>
+<td>Excellent</td>
+<td>Excellent</td>
+</tr>
+<tr>
+<td>Logistic Regression</td>
+<td>Excellent</td>
+<td>Excellent</td>
+<td>Excellent</td>
+</tr>
+<tr>
+<td>Naive Bayes</td>
+<td>Excellent</td>
+<td>Excellent</td>
+<td>Excellent</td>
+</tr>
+<tr>
+<td>KNN</td>
+<td>Good</td>
+<td>Good</td>
+<td>Expensive inference</td>
+</tr>
+<tr>
+<td>Kernel SVM</td>
+<td>Excellent</td>
+<td>Good</td>
+<td>Expensive</td>
+</tr>
+<tr>
+<td>Decision Tree</td>
+<td>Good</td>
+<td>Good</td>
+<td>Good</td>
+</tr>
+<tr>
+<td>Random Forest</td>
+<td>Good</td>
+<td>Excellent</td>
+<td>Good</td>
+</tr>
+<tr>
+<td>Gradient Boosting</td>
+<td>Good</td>
+<td>Excellent</td>
+<td>Excellent</td>
+</tr>
+<tr>
+<td>Deep Neural Network</td>
+<td>Risk of overfitting</td>
+<td>Good</td>
+<td>Excellent</td>
+</tr>
+<tr>
+<td>K-Means</td>
+<td>Excellent</td>
+<td>Excellent</td>
+<td>Excellent</td>
+</tr>
+<tr>
+<td>Hierarchical Clustering</td>
+<td>Excellent</td>
+<td>Good</td>
+<td>Expensive</td>
+</tr>
+<tr>
+<td>GMM</td>
+<td>Good</td>
+<td>Excellent</td>
+<td>Depends on dimensions</td>
+</tr>
+<tr>
+<td>HDBSCAN</td>
+<td>Good</td>
+<td>Excellent</td>
+<td>Depends on implementation</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are general guidelines, not fixed limits. Pretrained neural
+networks, for example, can perform well even with small labeled
+datasets.</p>
+</section>
+<section id="evaluating-without-labels" class="level2">
+<h2>7. Select appropriate evaluation metrics</h2>
+<p>Choosing an algorithm without choosing an evaluation metric is
+incomplete.</p>
+<div class="ms-table" tabindex="0" role="region" aria-label="Scrollable comparison table"><table>
+<thead>
+<tr>
+<th scope="col">Task</th>
+<th scope="col">Evaluation metrics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Classification</td>
+<td>Accuracy, Precision, Recall, F1-score</td>
+</tr>
+<tr>
+<td>Imbalanced classification</td>
+<td>PR-AUC, Macro F1, Recall, MCC</td>
+</tr>
+<tr>
+<td>Regression</td>
+<td>MAE, MSE, RMSE, R²</td>
+</tr>
+<tr>
+<td>Clustering</td>
+<td>Silhouette, Davies–Bouldin, Calinski–Harabasz</td>
+</tr>
+<tr>
+<td>Clustering with ground truth</td>
+<td>ARI, NMI, V-measure</td>
+</tr>
+<tr>
+<td>Gaussian Mixture Models</td>
+<td>Log-likelihood, AIC, BIC</td>
+</tr>
+<tr>
+<td>Dimensionality reduction</td>
+<td>Reconstruction error, Trustworthiness</td>
+</tr>
+<tr>
+<td>Anomaly detection</td>
+<td>PR-AUC, ROC-AUC, Precision@K</td>
+</tr>
+<tr>
+<td>Computational efficiency</td>
+<td>Latency, RAM, VRAM, energy consumption</td>
+</tr>
+</tbody>
+</table></div>
+<section id="silhouette-score" class="level3">
+<h3>Silhouette score</h3>
+<p>One common metric for comparing clustering algorithms is the
+silhouette coefficient.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+s(i)=\frac{b(i)-a(i)}{\max(a(i),b(i))}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a(i)</annotation></semantics></math>
+is the average distance to observations in the same cluster.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b(i)</annotation></semantics></math>
+is the smallest average distance to observations in another
+cluster.</li>
+</ul>
+<p>However, silhouette scores tend to favor compact, separated clusters
+and may unfairly penalize algorithms that discover irregular cluster
+shapes.</p>
+<div id="ms-silhouette" class="ms-panel">
+
+</div>
+</section>
+</section>
+<section id="benchmarking" class="level2">
+<h2>8. The scientific approach: benchmark multiple algorithms</h2>
+<p><span id="applied-example"></span></p>
+<p><span id="common-pitfalls"></span></p>
+<p>Rather than selecting a model based only on theoretical assumptions,
+evaluate several candidates under the same experimental conditions.</p>
+<ol type="1">
+<li><strong>Collect and understand the data</strong></li>
+<li><strong>Perform exploratory data analysis</strong></li>
+<li><strong>Preprocess data and prevent data leakage</strong></li>
+<li><strong>Select evaluation metrics</strong></li>
+<li><strong>Train a simple baseline model</strong></li>
+<li><strong>Select several candidate algorithms</strong></li>
+<li><strong>Perform cross-validation and hyperparameter
+optimization</strong></li>
+<li><strong>Compare accuracy, efficiency and robustness</strong></li>
+<li><strong>Evaluate the selected model on unseen test
+data</strong></li>
+<li><strong>Deploy and monitor performance</strong></li>
+</ol>
+<section id="example-benchmark-results" class="level3">
+<h3>Example benchmark results</h3>
+<div id="ms-benchmark" class="ms-panel">
+
+</div>
+<div class="ms-table" tabindex="0" role="region" aria-label="Scrollable comparison table"><table>
+<thead>
+<tr>
+<th scope="col">Algorithm</th>
+<th scope="col">Accuracy</th>
+<th scope="col">Training time</th>
+<th scope="col">Inference time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Naive Bayes</td>
+<td>81%</td>
+<td>0.1 s</td>
+<td>0.2 ms</td>
+</tr>
+<tr>
+<td>Logistic Regression</td>
+<td>85%</td>
+<td>0.5 s</td>
+<td>0.3 ms</td>
+</tr>
+<tr>
+<td>Decision Tree</td>
+<td>83%</td>
+<td>0.8 s</td>
+<td>0.4 ms</td>
+</tr>
+<tr>
+<td>KNN</td>
+<td>87%</td>
+<td>0.1 s</td>
+<td>12 ms</td>
+</tr>
+<tr>
+<td>SVM</td>
+<td>91%</td>
+<td>15 s</td>
+<td>3 ms</td>
+</tr>
+<tr>
+<td>Random Forest</td>
+<td>93%</td>
+<td>12 s</td>
+<td>4 ms</td>
+</tr>
+<tr>
+<td>XGBoost</td>
+<td>95%</td>
+<td>25 s</td>
+<td>2 ms</td>
+</tr>
+<tr>
+<td>Neural Network</td>
+<td>94%</td>
+<td>120 s</td>
+<td>5 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>These numbers are synthetic examples, not measured benchmark
+results.</p>
+<p>Although XGBoost achieves the highest accuracy in this example,
+Logistic Regression might be preferable for a system that requires
+extremely low latency and high interpretability.</p>
+</section>
+</section>
+<section id="supervised-python" class="level2">
+<h2>9. Python: automatically compare supervised learning algorithms</h2>
+<pre class="python"><code>
+import pandas as pd
+
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import (
+    cross_validate,
+    StratifiedKFold,
+    train_test_split
+)
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+
+from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.naive_bayes import GaussianNB
+from sklearn.svm import SVC
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import (
+    RandomForestClassifier,
+    GradientBoostingClassifier
+)
+
+# Load dataset
+X, y = load_breast_cancer(return_X_y=True)
+
+# Reserve unseen test data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,
+    stratify=y,
+    random_state=42
+)
+
+models = {
+    &quot;Logistic Regression&quot;: LogisticRegression(
+        max_iter=2000
+    ),
+    &quot;Naive Bayes&quot;: GaussianNB(),
+    &quot;KNN&quot;: KNeighborsClassifier(),
+    &quot;SVM&quot;: SVC(),
+    &quot;Decision Tree&quot;: DecisionTreeClassifier(
+        random_state=42
+    ),
+    &quot;Random Forest&quot;: RandomForestClassifier(
+        random_state=42
+    ),
+    &quot;Gradient Boosting&quot;: GradientBoostingClassifier(
+        random_state=42
+    )
+}
+
+cv = StratifiedKFold(
+    n_splits=5,
+    shuffle=True,
+    random_state=42
+)
+
+results = []
+
+for name, model in models.items():
+
+    pipeline = make_pipeline(
+        StandardScaler(),
+        model
+    )
+
+    scores = cross_validate(
+        pipeline,
+        X_train,
+        y_train,
+        cv=cv,
+        scoring={
+            &quot;accuracy&quot;: &quot;accuracy&quot;,
+            &quot;f1&quot;: &quot;f1_macro&quot;
+        },
+        n_jobs=-1
+    )
+
+    results.append({
+        &quot;Model&quot;: name,
+        &quot;Accuracy&quot;: scores[&quot;test_accuracy&quot;].mean(),
+        &quot;F1&quot;: scores[&quot;test_f1&quot;].mean(),
+        &quot;F1 Std&quot;: scores[&quot;test_f1&quot;].std(),
+        &quot;Training Time&quot;: scores[&quot;fit_time&quot;].mean(),
+        &quot;Scoring Time&quot;: scores[&quot;score_time&quot;].mean()
+    })
+
+df = pd.DataFrame(results)
+
+df = df.sort_values(&quot;F1&quot;, ascending=False)
+
+print(df.to_string(index=False))
+
+# Evaluate selected model on unseen test data
+best_name = df.iloc[0][&quot;Model&quot;]
+
+best_model = make_pipeline(
+    StandardScaler(),
+    models[best_name]
+)
+
+best_model.fit(X_train, y_train)
+
+print(&quot;\nSelected model:&quot;, best_name)
+print(&quot;Test accuracy:&quot;, best_model.score(X_test, y_test))</code></pre>
+<p>Using a pipeline ensures that feature scaling is fitted independently
+within each cross-validation training fold, helping prevent data
+leakage.</p>
+</section>
+<section id="python-implementation" class="level2">
+<h2>10. Python: automatically compare clustering algorithms</h2>
+<pre class="python"><code>
+import numpy as np
+import pandas as pd
+import time
+
+from sklearn.datasets import make_blobs
+from sklearn.preprocessing import StandardScaler
+
+from sklearn.cluster import (
+    KMeans,
+    DBSCAN,
+    HDBSCAN,
+    AgglomerativeClustering
+)
+
+from sklearn.mixture import GaussianMixture
+
+from sklearn.metrics import (
+    silhouette_score,
+    davies_bouldin_score,
+    calinski_harabasz_score
+)
+
+X, _ = make_blobs(
+    n_samples=1500,
+    centers=4,
+    cluster_std=[0.5, 1.0, 0.8, 1.5],
+    random_state=42
+)
+
+X = StandardScaler().fit_transform(X)
+
+models = {
+    &quot;K-Means++&quot;: KMeans(
+        n_clusters=4,
+        init=&quot;k-means++&quot;,
+        n_init=10,
+        random_state=42
+    ),
+    &quot;Hierarchical&quot;: AgglomerativeClustering(
+        n_clusters=4
+    ),
+    &quot;DBSCAN&quot;: DBSCAN(
+        eps=0.25,
+        min_samples=10
+    ),
+    &quot;HDBSCAN&quot;: HDBSCAN(
+        min_cluster_size=30
+    ),
+    &quot;GMM (EM)&quot;: GaussianMixture(
+        n_components=4,
+        n_init=10,
+        random_state=42
+    )
+}
+
+results = []
+
+for name, model in models.items():
+
+    start = time.perf_counter()
+
+    labels = model.fit_predict(X)
+
+    elapsed = time.perf_counter() - start
+
+    # Exclude noise points for internal metrics
+    mask = labels != -1
+
+    X_valid = X[mask]
+    labels_valid = labels[mask]
+
+    n_clusters = len(np.unique(labels_valid))
+
+    result = {
+        &quot;Algorithm&quot;: name,
+        &quot;Clusters&quot;: n_clusters,
+        &quot;Noise %&quot;: 100 * (1 - mask.mean()),
+        &quot;Time (s)&quot;: elapsed
+    }
+
+    if 2 &lt;= n_clusters &lt; len(X_valid):
+
+        result[&quot;Silhouette&quot;] = silhouette_score(
+            X_valid, labels_valid
+        )
+
+        result[&quot;Davies-Bouldin&quot;] = davies_bouldin_score(
+            X_valid, labels_valid
+        )
+
+        result[&quot;Calinski-Harabasz&quot;] = calinski_harabasz_score(
+            X_valid, labels_valid
+        )
+
+    results.append(result)
+
+df = pd.DataFrame(results)
+
+print(df.to_string(index=False))</code></pre>
+<p>This example requires Scikit-learn 1.3 or later for its HDBSCAN
+implementation.</p>
+<p>When comparing density-based clustering algorithms, also consider the
+percentage of excluded noise points. An algorithm could achieve a higher
+silhouette score simply by discarding difficult observations.</p>
+</section>
+<section id="multi-objective" class="level2">
+<h2>11. Multi-objective model selection</h2>
+<p>In real-world applications, accuracy is not the only objective. You
+may want to optimize:</p>
+<ul>
+<li>Prediction quality.</li>
+<li>Inference speed.</li>
+<li>Memory consumption.</li>
+<li>Energy consumption.</li>
+<li>Interpretability.</li>
+<li>Robustness.</li>
+<li>Deployment cost.</li>
+</ul>
+<p>For example, define a weighted score using normalized metrics:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><mi>A</mi><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>w</mi><mn>3</mn></msub><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>M</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>w</mi><mn>4</mn></msub><mi>I</mi></mrow><annotation encoding="application/x-tex">
+S=
+w_1A+
+w_2(1-L)+
+w_3(1-M)+
+w_4I
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+is accuracy,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+is latency,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+is memory consumption and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math>
+is interpretability.</p>
+<section id="interactive-model-selection-calculator" class="level3">
+<h3>Interactive model selection calculator</h3>
+<div id="ms-weights" class="ms-panel">
+
+</div>
+<p>This approach is particularly useful for edge AI applications, where
+the best model must balance prediction quality with limited RAM, VRAM
+and energy consumption.</p>
+</section>
+</section>
+<section id="pareto" class="level2">
+<h2>12. Pareto optimality</h2>
+<p>Instead of combining all metrics into a single weighted score, you
+can use a Pareto frontier.</p>
+<p>A candidate dominates another when it is at least as good on every
+objective and strictly better on at least one. Pareto-optimal candidates
+are those that no other candidate dominates.</p>
+<section id="accuracy-inference-latency-and-memory" class="level3">
+<h3>Accuracy, inference latency and memory</h3>
+<div id="ms-pareto" class="ms-panel">
+
+</div>
+<p>Pareto optimization is also useful for selecting LLMs, embedding
+models, RAG architectures and agentic workflows in MAX Studio,
+particularly when benchmarking quality against latency, energy and
+memory consumption.</p>
+</section>
+</section>
+<section id="references" class="level2">
+<h2>13. Useful references and online resources</h2>
+<div class="ms-table" tabindex="0" role="region" aria-label="Scrollable comparison table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col">Resource</th>
+<th scope="col">Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scikit-learn official algorithm selection map</td>
+<td><a
+href="https://scikit-learn.org/stable/machine_learning_map.html">Choosing
+the right estimator</a></td>
+</tr>
+<tr>
+<td>Scikit-learn clustering comparison</td>
+<td><a
+href="https://scikit-learn.org/stable/modules/clustering.html">Clustering
+algorithms</a></td>
+</tr>
+<tr>
+<td>Scikit-learn model selection</td>
+<td><a
+href="https://scikit-learn.org/stable/modules/cross_validation.html">Cross-validation</a></td>
+</tr>
+<tr>
+<td>Scikit-learn evaluation metrics</td>
+<td><a
+href="https://scikit-learn.org/stable/modules/model_evaluation.html">Metrics
+documentation</a></td>
+</tr>
+<tr>
+<td>Google Machine Learning Crash Course</td>
+<td><a
+href="https://developers.google.com/machine-learning/crash-course">Online
+course</a></td>
+</tr>
+<tr>
+<td>An Introduction to Statistical Learning</td>
+<td><a href="https://www.statlearning.com/">Free textbook</a></td>
+</tr>
+<tr>
+<td>No Free Lunch Theorems for Optimization — Wolpert and Macready,
+1997</td>
+<td><a href="https://doi.org/10.1109/4235.585893">Research paper</a> ·
+<a
+href="https://www.cs.ubc.ca/~hutter/earg/papers07/00585893.pdf">University-hosted
+PDF</a></td>
+</tr>
+<tr>
+<td>A Few Useful Things to Know About Machine Learning — Pedro Domingos,
+2012</td>
+<td><a href="https://doi.org/10.1145/2347736.2347755">Research paper</a>
+· <a
+href="https://courses.cs.duke.edu/spring19/compsci527/papers/Domingos.pdf">University-hosted
+PDF</a></td>
+</tr>
+</tbody>
+</table></div>
+<section id="scikit-learn-algorithm-selection-cheat-sheet"
+class="level3">
+<h3>Scikit-learn algorithm selection cheat sheet</h3>
+<p><a
+href="https://scikit-learn.org/stable/machine_learning_map.html">Open
+the official interactive algorithm selection map</a></p>
+</section>
+</section>
+<section id="youtube" class="level2">
+<h2>14. Recommended YouTube resources</h2>
+<p><strong>StatQuest — Cross-Validation</strong></p>
+<p>Learn how to compare models reliably.</p>
+<p><a href="https://www.youtube.com/watch?v=fSytzGwwBVw">Watch on
+YouTube</a> · <a
+href="https://www.youtube.com/results?search_query=StatQuest+Cross+Validation">YouTube
+search</a></p>
+<hr />
+<p><strong>Andrew Ng — Model Selection and Bias–Variance</strong></p>
+<p>Understand underfitting, overfitting and model complexity.</p>
+<p><a
+href="https://www.youtube.com/results?search_query=Andrew+Ng+Machine+Learning+Model+Selection+Bias+Variance">YouTube
+search</a> · <a
+href="https://www.deeplearning.ai/specializations/machine-learning">Official
+course</a></p>
+<hr />
+<p><strong>Clustering Algorithm Comparison</strong></p>
+<p>Understand when different clustering algorithms are appropriate.</p>
+<p><a
+href="https://www.youtube.com/results?search_query=clustering+algorithms+comparison+KMeans+DBSCAN+HDBSCAN+GMM">YouTube</a></p>
+<p><strong>StatQuest — Bias and variance</strong></p>
+<p><a href="https://www.youtube.com/watch?v=EuBBz3bI-aA">Watch on
+YouTube</a></p>
+<p><strong>StatQuest — K-means clustering</strong></p>
+<p>Compare centroid-based clustering with the density-based behavior
+shown in this lesson.</p>
+<p><a href="https://www.youtube.com/watch?v=4b5d3muPQmA">Watch on
+YouTube</a></p>
+<p><strong>Machine Learnia — How to choose the right machine learning
+model</strong></p>
+<p><a href="https://www.youtube.com/watch?v=4mqKmTbAnHY">Watch on
+YouTube</a></p>
+<p><strong>StatQuest — DBSCAN</strong></p>
+<p><a href="https://www.youtube.com/watch?v=RDZUdRSDOok">Watch on
+YouTube</a></p>
+</section>
+<section id="summary" class="level2">
+<h2>15. Summary</h2>
+<p><span id="interview-questions"></span></p>
+<ol type="1">
+<li>Define the decision you need the model to support, check whether you
+have usable labels, and select metrics before trying models.</li>
+<li>Inspect sample size, features, missingness and the structure you
+expect to discover. For clustering, compare geometry, overlap, density
+and the amount of noise.</li>
+<li>Establish a simple baseline. Compare several candidates on the same
+splits with preprocessing inside each training fold. Use time- or
+group-aware splits where observations are dependent.</li>
+<li>Evaluate the selected model once on held-out data when available.
+For clustering, examine coverage, stability and practical usefulness
+alongside internal scores.</li>
+<li>Apply hard deployment limits first. Compare the remaining candidates
+on quality, latency and memory, then monitor performance after
+launch.</li>
+</ol>
+</section>
+</article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="12-umap.html" rel="prev" data-pt="← UMAP" data-fa="→ UMAP">← UMAP</a>
+    <a href="../index.html" rel="next" data-pt="Todos os tópicos →" data-fa="همهٔ مباحث ←">All topics →</a>
+  </nav></main>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById('ms-' + id);
+  const controls = (name, label, options) => '<label>' + label + '<select id="ms-' + name + '">' +
+    options.map(option => '<option>' + option + '</option>').join('') + '</select></label>';
+  const chart = (id, label, width = 560, height = 300) =>
+    '<canvas id="ms-' + id + '" width="' + width + '" height="' + height +
+    '" role="img" aria-label="' + label + '"></canvas>';
+  const panel = (id, html) => { byId(id).innerHTML = html; };
+  const average = values => values.reduce((total, value) => total + value, 0) / values.length;
+  const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const palette = ['#1672bd', '#dc6635', '#8654c4', '#269271'];
+  const ink = () => getComputedStyle(document.body).color;
+  const groups = labels => [...new Set(labels)].filter(label => label >= 0);
+  const color = label => label < 0 ? ink() : palette[label % palette.length];
+
+  const tasks = ['Clustering', 'Classification', 'Regression', 'Dimensionality reduction', 'Anomaly detection'];
+  const sizes = ['Small · fewer than 1,000', 'Medium · 1,000 to 100,000', 'Large · over 100,000'];
+  const signals = {
+    Clustering: ['Compact and separated', 'Irregular, similar density', 'Variable density', 'Overlapping groups', 'Nested groups'],
+    Classification: ['Sparse text', 'Approximately linear', 'Nonlinear tabular', 'Rare positive class'],
+    Regression: ['Approximately linear', 'Nonlinear tabular', 'Influential outliers'],
+    'Dimensionality reduction': ['Linear compression', 'Nonlinear visualization', 'Label-aware separation', 'Independent sources'],
+    'Anomaly detection': ['Global anomalies', 'Local density changes', 'Clean normal training set', 'Simple univariate baseline']
+  };
+  const suggestions = {
+    'Compact and separated': ['K-Means++', 'GMM and agglomerative clustering', 'Test several values of k and examine stability.'],
+    'Irregular, similar density': ['DBSCAN', 'HDBSCAN and single-linkage clustering', 'Tune the neighborhood radius and report noise coverage.'],
+    'Variable density': ['HDBSCAN', 'DBSCAN and Gaussian mixtures', 'Inspect cluster persistence and noise coverage.'],
+    'Overlapping groups': ['Gaussian mixture model', 'K-Means++ and HDBSCAN', 'Compare covariance types and membership probabilities.'],
+    'Nested groups': ['Agglomerative clustering', 'HDBSCAN and Gaussian mixtures', 'Choose linkage and inspect the dendrogram before cutting it.'],
+    'Sparse text': ['Multinomial Naive Bayes', 'Logistic regression and linear SVM', 'Use nonnegative token counts or TF–IDF.'],
+    'Nonlinear tabular': ['Histogram gradient boosting', 'Random Forest and a linear baseline', 'Use validation to tune complexity.'],
+    'Rare positive class': ['Class-weighted logistic regression', 'Class-weighted trees and boosting', 'Compare PR-AUC and choose an operating threshold.'],
+    'Influential outliers': ['Huber regression', 'Ridge regression and robust boosting', 'Inspect residuals and compare MAE.'],
+    'Linear compression': ['PCA', 'Truncated SVD and an autoencoder', 'Compare explained variance and reconstruction error.'],
+    'Nonlinear visualization': ['UMAP', 't-SNE and PCA', 'Check local-neighborhood preservation across seeds.'],
+    'Label-aware separation': ['Linear discriminant analysis', 'PCA and supervised embeddings', 'Fit using only training labels.'],
+    'Independent sources': ['FastICA', 'PCA and domain-specific source separation', 'Check component stability across seeds.'],
+    'Global anomalies': ['Isolation Forest', 'Robust statistical scoring and LOF', 'Inspect top-ranked cases and validate against known anomalies.'],
+    'Local density changes': ['Local Outlier Factor', 'Isolation Forest and One-Class SVM', 'Choose neighborhood size and distinguish novelty from outlier detection.'],
+    'Clean normal training set': ['One-Class SVM', 'Isolation Forest and robust covariance', 'Scale features and validate the false-alarm rate.'],
+    'Simple univariate baseline': ['Median and MAD', 'IQR fences and Isolation Forest', 'Inspect skew and handle zero dispersion.']
+  };
+  panel('selector', '<div class="ms-controls">' + controls('task', 'Learning objective', tasks) +
+    controls('size', 'Dataset size', sizes) + controls('signal', 'Data characteristics', signals.Clustering) +
+    '</div><div id="ms-suggestion" aria-live="polite"></div>');
+  function recommend() {
+    const task = byId('task').value;
+    const signal = byId('signal').value;
+    const large = byId('size').selectedIndex === 2;
+    let [model, alternatives, reason] = signal === 'Approximately linear'
+      ? (task === 'Regression' ? ['Ridge regression', 'Ordinary least squares and boosting', 'Inspect residuals and compare MAE.']
+        : ['Logistic regression', 'Linear SVM and Random Forest', 'Inspect class-level scores and calibration.'])
+      : suggestions[signal];
+    if (large && signal === 'Compact and separated') model = 'MiniBatch K-Means';
+    if (large && signal === 'Nested groups') {
+      model = 'HDBSCAN on a representative sample';
+      alternatives = 'Agglomerative clustering on the same sample and BIRCH';
+    }
+    if (large && signal === 'Clean normal training set') {
+      model = 'Isolation Forest';
+      alternatives = 'One-Class SVM on a sample and robust covariance';
+    }
+    if (large) reason += ' Measure memory and runtime on representative data before fitting at full scale.';
+    byId('suggestion').innerHTML = '<strong>Suggested starting algorithm</strong> · ' + model +
+      '<p><strong>Alternatives to benchmark</strong> · ' + alternatives + '</p><p>' + reason + '</p>';
+  }
+  byId('task').addEventListener('change', () => {
+    byId('signal').replaceChildren(...signals[byId('task').value].map(option => new Option(option)));
+    recommend();
+  });
+  ['size', 'signal'].forEach(id => byId(id).addEventListener('change', recommend));
+  recommend();
+
+  function randomFrom(seed) {
+    return () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+  }
+  const datasets = ['Compact blobs', 'Two moons', 'Unequal density', 'Overlapping ellipses'];
+  function sample(kind) {
+    const random = randomFrom(72);
+    const normal = () => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
+    return Array.from({length: 100}, (_, i) => {
+      const group = i < 50 ? 0 : 1;
+      const t = Math.PI * (i % 50) / 49;
+      if (kind === 1) return group
+        ? [1 - Math.cos(t) + .035 * normal(), .45 - Math.sin(t) + .035 * normal()]
+        : [Math.cos(t) + .035 * normal(), Math.sin(t) + .035 * normal()];
+      const spread = kind === 2 ? (group ? .43 : .09) : .22;
+      const x = normal(), y = normal();
+      if (i >= 96 && kind === 2) return [3 * random() - 1, 2 * random() - 1];
+      if (kind === 3) return [group * .95 + .55 * x, .42 * x + .24 * y + .25 * group];
+      return [group * 1.65 + spread * x, spread * y];
+    });
+  }
+  const nearest = (point, centers) => distance(point, centers[0]) <= distance(point, centers[1]) ? 0 : 1;
+  function lloyd(points, plus) {
+    const random = randomFrom(22);
+    const first = Math.floor(random() * points.length);
+    const remaining = points.filter((_, i) => i !== first);
+    const weights = remaining.map(point => plus ? distance(point, points[first]) ** 2 : 1);
+    let cutoff = random() * weights.reduce((sum, weight) => sum + weight, 0);
+    const next = weights.findIndex(weight => (cutoff -= weight) <= 0);
+    let centers = [points[first], remaining[next]];
+    const frames = [];
+    for (let iteration = 0; iteration < 20; iteration++) {
+      const labels = points.map(point => nearest(point, centers));
+      frames.push({labels, centers, note: 'Lloyd iteration ' + (iteration + 1)});
+      const updated = centers.map((center, group) => {
+        const members = points.filter((_, i) => labels[i] === group);
+        return members.length ? [average(members.map(p => p[0])), average(members.map(p => p[1]))] : center;
+      });
+      if (updated.every((center, i) => distance(center, centers[i]) < 1e-8)) break;
+      centers = updated;
+    }
+    return frames;
+  }
+  function densityFrames(points, epsilon) {
+    const labels = points.map(() => -2);
+    const neighbors = points.map(a => points.flatMap((b, i) => distance(a, b) <= epsilon ? [i] : []));
+    const frames = [];
+    const record = note => frames.push({labels: [...labels], note});
+    let cluster = 0;
+    for (let i = 0; i < points.length; i++) {
+      if (labels[i] !== -2) continue;
+      if (neighbors[i].length < 4) {
+        labels[i] = -1;
+        continue;
+      }
+      labels[i] = cluster;
+      const queue = new Set(neighbors[i]);
+      let steps = 0;
+      for (const index of queue) {
+        if (labels[index] === -1) labels[index] = cluster;
+        if (labels[index] !== -2) continue;
+        labels[index] = cluster;
+        if (neighbors[index].length >= 4) neighbors[index].forEach(other => queue.add(other));
+        if (++steps % 5 === 0) record('Expanding cluster ' + (cluster + 1));
+      }
+      record('Completed cluster ' + (++cluster));
+    }
+    record('Complete · ' + cluster + ' clusters');
+    return frames;
+  }
+  function renderCanvas(id) {
+    const canvas = byId(id);
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    return [ctx, canvas.width, canvas.height];
+  }
+  function plot(id, points, labels, centers = [], focus = -1, posteriors = null) {
+    const [ctx, width, height] = renderCanvas(id);
+    const bounds = [0, 1].map(axis => {
+      const values = points.map(point => point[axis]);
+      const low = Math.min(...values);
+      return [low, Math.max(...values) - low || 1];
+    });
+    const pos = point => [16 + (point[0] - bounds[0][0]) / bounds[0][1] * (width - 32),
+      height - 16 - (point[1] - bounds[1][0]) / bounds[1][1] * (height - 32)];
+    points.forEach((point, i) => {
+      const [x, y] = pos(point);
+      ctx.beginPath();
+      if (posteriors) {
+        const probability = posteriors[i];
+        const channel = (blue, orange) => Math.round(probability * blue + (1 - probability) * orange);
+        ctx.fillStyle = 'rgb(' + [channel(22, 220), channel(114, 102), channel(189, 53)].join(',') + ')';
+      } else ctx.fillStyle = color(labels[i]);
+      ctx.globalAlpha = labels[i] === -2 ? .18 : .85;
+      ctx.arc(x, y, i === focus ? 6 : 3.2, 0, 2 * Math.PI);
+      ctx.fill();
+      if (i === focus) {
+        ctx.strokeStyle = ink();
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    });
+    ctx.globalAlpha = 1;
+    centers.forEach((point, i) => {
+      const [x, y] = pos(point);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = ink();
+      ctx.fillStyle = color(i);
+      ctx.fillRect(x - 5, y - 5, 10, 10);
+      ctx.strokeRect(x - 5, y - 5, 10, 10);
+    });
+  }
+  panel('cluster', '<h3>Animated clustering comparison</h3><div class="ms-controls">' +
+    controls('dataset', 'Dataset', datasets) + controls('seed', 'Centroid initialization', ['K-Means++', 'Random']) +
+    '<label>DBSCAN radius (ε) <output id="ms-eps-value"></output><input id="ms-eps" type="range" min=".05" max=".65" step=".01"></label></div>' +
+    '<div class="ms-controls"><button id="ms-play">Play</button><button id="ms-back">Previous</button>' +
+    '<button id="ms-next">Next</button><button id="ms-reset">Reset</button></div>' +
+    '<div class="ms-grid"><figure>' + chart('lloyd', 'Synthetic data grouped by K-Means', 340, 235) +
+    '<figcaption id="ms-lloyd-caption"></figcaption></figure><figure>' + chart('density', 'Synthetic data grouped by DBSCAN', 340, 235) +
+    '<figcaption id="ms-density-caption"></figcaption></figure></div><p id="ms-frame" aria-live="polite"></p>' +
+    '<p>Both plots use the same seeded points. Squares mark K-Means centroids. In DBSCAN, dim points are unvisited and dark points are noise. Minimum neighborhood size is 4, including the point itself.</p>');
+
+  let points, centroidFrames, dbscanFrames, step, last, timer;
+  function drawClusters() {
+    const centroid = centroidFrames[Math.min(step, centroidFrames.length - 1)];
+    const density = dbscanFrames[Math.min(step, dbscanFrames.length - 1)];
+    plot('lloyd', points, centroid.labels, centroid.centers);
+    plot('density', points, density.labels);
+    byId('lloyd-caption').textContent = 'K-Means · ' + centroid.note;
+    byId('density-caption').textContent = 'DBSCAN · ' + density.note;
+    byId('frame').textContent = 'Frame ' + (step + 1) + ' of ' + (last + 1) + ' · DBSCAN noise: ' +
+      density.labels.filter(label => label === -1).length;
+    byId('back').disabled = step === 0;
+    byId('next').disabled = step === last;
+  }
+  function stop() {
+    clearInterval(timer);
+    timer = undefined;
+    byId('play').textContent = 'Play';
+  }
+  function loadClusters() {
+    stop();
+    step = 0;
+    points = sample(byId('dataset').selectedIndex);
+    byId('eps-value').textContent = byId('eps').value;
+    centroidFrames = lloyd(points, byId('seed').selectedIndex === 0);
+    dbscanFrames = densityFrames(points, +byId('eps').value);
+    last = Math.max(centroidFrames.length, dbscanFrames.length) - 1;
+    drawClusters();
+    drawSilhouette();
+  }
+  byId('dataset').addEventListener('change', () => {
+    byId('eps').value = [.25, .16, .20, .23][byId('dataset').selectedIndex];
+    loadClusters();
+  });
+  byId('eps').value = .25;
+  byId('seed').addEventListener('change', loadClusters);
+  byId('eps').addEventListener('input', loadClusters);
+  byId('play').addEventListener('click', () => {
+    if (timer !== undefined) { stop(); return; }
+    if (step === last) step = 0;
+    drawClusters();
+    byId('play').textContent = 'Pause';
+    timer = setInterval(() => {
+      step++;
+      drawClusters();
+      if (step === last) stop();
+    }, 420);
+  });
+  byId('back').addEventListener('click', () => { stop(); step--; drawClusters(); });
+  byId('next').addEventListener('click', () => { stop(); step++; drawClusters(); });
+  byId('reset').addEventListener('click', () => { stop(); step = 0; drawClusters(); });
+
+  panel('silhouette', '<h3>Inspect individual silhouette scores</h3><p>Uses the final labels for the dataset and parameters in the clustering demo. DBSCAN noise is excluded. Select an observation to inspect its distances.</p><div class="ms-controls">' +
+    controls('sil-method', 'Clustering method', ['K-Means', 'DBSCAN']) +
+    '<label>Observation<select id="ms-sil-point"></select></label></div><div class="ms-grid"><figure>' +
+    chart('sil-points', 'Sample points with the selected observation outlined', 340, 270) +
+    '<figcaption>Selected observation outlined</figcaption></figure><figure>' +
+    chart('sil-bars', 'Sorted silhouette bars by cluster. Axis runs from minus one to one.', 340, 270) +
+    '<figcaption>Silhouette coefficients by cluster</figcaption></figure></div><p id="ms-sil-result" aria-live="polite"></p>');
+  function drawSilhouette() {
+    const labels = (byId('sil-method').selectedIndex ? dbscanFrames : centroidFrames).at(-1).labels;
+    const clusterIds = groups(labels);
+    const valid = labels.flatMap((label, index) => label >= 0 ? [index] : []);
+    const picker = byId('sil-point');
+    const chosen = valid.includes(+picker.value) ? +picker.value : valid[0];
+    picker.replaceChildren(...valid.map(index => new Option('Point ' + (index + 1), index)));
+    picker.value = chosen ?? '';
+    plot('sil-points', points, labels, [], chosen);
+    const [ctx, width, height] = renderCanvas('sil-bars');
+    if (clusterIds.length < 2 || clusterIds.length >= valid.length) {
+      picker.disabled = true;
+      byId('sil-result').textContent = 'Silhouette requires at least two clusters and fewer clusters than retained observations. Retained: ' + valid.length + '/' + points.length + '.';
+      return;
+    }
+    picker.disabled = false;
+    const stats = valid.map(i => {
+      const byCluster = clusterIds.map(group => average(valid.filter(j => i !== j && labels[j] === group)
+        .map(j => distance(points[i], points[j]))));
+      const a = byCluster[clusterIds.indexOf(labels[i])];
+      const b = Math.min(...byCluster.filter((_, c) => clusterIds[c] !== labels[i]));
+      const score = Number.isNaN(a) || Math.max(a, b) === 0 ? 0 : (b - a) / Math.max(a, b);
+      return {i, a, b, score, group: labels[i]};
+    });
+    const mean = average(stats.map(item => item.score));
+    const x = value => width / 2 + value * (width / 2 - 22);
+    const h = (height - 30) / (stats.length + 2 * clusterIds.length);
+    let y = 8;
+    clusterIds.forEach(group => {
+      stats.filter(item => item.group === group).sort((a, b) => b.score - a.score).forEach(item => {
+        const end = x(item.score);
+        ctx.fillStyle = item.i === chosen ? ink() : color(group);
+        ctx.fillRect(Math.min(x(0), end), y, Math.max(1, Math.abs(end - x(0))), item.i === chosen ? Math.max(2, h) : h);
+        y += h;
+      });
+      y += 2 * h;
+    });
+    ctx.strokeStyle = ink();
+    ctx.fillStyle = ink();
+    ctx.font = '12px system-ui';
+    ctx.textAlign = 'center';
+    [-1, 0, 1].forEach(tick => ctx.fillText(tick, x(tick), height - 6));
+    ctx.beginPath(); ctx.moveTo(x(0), 5); ctx.lineTo(x(0), height - 23); ctx.stroke();
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(x(mean), 5); ctx.lineTo(x(mean), height - 23); ctx.stroke();
+    ctx.setLineDash([]);
+    const current = stats.find(item => item.i === chosen);
+    byId('sil-result').textContent = 'Point ' + (chosen + 1) + ' · a = ' +
+      (Number.isNaN(current.a) ? 'undefined (singleton)' : current.a.toFixed(3)) +
+      ' · b = ' + current.b.toFixed(3) + ' · s = ' + current.score.toFixed(3) + ' · mean (dashed) = ' +
+      mean.toFixed(3) + ' · retained ' + valid.length + '/' + points.length;
+  }
+  ['sil-method', 'sil-point'].forEach(id => byId(id).addEventListener('change', drawSilhouette));
+  loadClusters();
+
+  const fitted = {"densityPoints":[[0.2499,-0.648],[-1.2306,-0.033],[0.7431,-0.0394],[-1.1363,-0.124],[-0.7771,0.2046],[0.8525,0.4075],[0.4145,0.5461],[1.0268,-0.0909],[0.9166,0.1343],[0.7052,-0.312],[1.2888,0.29],[1.6111,-0.3036],[1.5237,0.3332],[1.2752,0.1445],[-0.8582,-0.0248],[0.8432,-0.0189],[-0.9942,-0.0206],[-1.1654,0.0614],[0.7418,-0.041],[0.7531,-0.824],[0.6088,0.0757],[1.6053,0.0556],[1.4815,0.2023],[0.7274,0.068],[0.8337,-0.2107],[-1.0885,-0.2229],[-1.2282,-0.0521],[-0.9541,0.2885],[-0.9974,0.2056],[-1.1487,0.0115],[-1.2846,0.0844],[-1.0751,0.0074],[0.7489,0.1416],[-1.1111,0.0104],[-1.162,-0.1231],[1.1946,-0.2971],[1.3013,-0.3448],[-1.2305,0.0777],[-1.1276,0.1481],[-0.9609,0.0886],[0.7257,-0.5336],[-1.0156,-0.004],[0.3034,0.0465],[-1.0606,-0.1642],[1.3293,-0.368],[1.3681,0.4503],[1.1427,-0.0172],[1.0632,0.4057],[0.6455,0.3024],[-1.045,-0.0651],[-0.9847,0.0322],[1.2129,-1.2273],[0.152,-0.3804],[0.6677,0.4703],[1.0788,-0.0543],[-0.8038,0.1172],[0.5319,-0.2055],[-1.0076,0.133],[-1.138,0.2631],[-1.042,-0.0269],[0.8721,-0.3502],[-1.0511,0.1343],[-0.8836,0.092],[1.6078,0.0282],[-1.0476,0.0714],[1.1699,0.4159],[-1.0871,0.0211],[1.5643,0.215],[-0.868,-0.2379],[-0.8551,-0.0146],[-1.0096,-0.098],[-0.9843,0.1629],[-0.9023,-0.1538],[0.0714,0.7063],[0.5778,-0.3682],[-1.2252,-0.163],[-1.1434,0.0354],[0.637,0.4634],[0.9341,0.2532],[0.9098,-0.4354],[0.6241,0.3301],[0.4542,0.5761],[0.4949,-0.0845],[-1.0547,-0.1631],[0.9286,-0.1923],[0.8446,0.2198],[-0.1886,-0.1818],[1.1322,-0.1262],[-1.0821,-0.0359],[0.2999,0.0324],[-1.1645,0.081],[-1.0123,-0.0464],[0.0051,-0.0618],[1.4963,-0.3405],[-1.065,-0.0589],[1.1165,-0.3385],[-0.9538,0.2101],[0.9247,-0.4352],[0.7244,-0.1679],[0.3948,-1.1859]],"densityLabels":[0,1,0,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,1,1,0,0,1,1,1,0,1,0,1,0,0,0,0,0,1,1,-1,0,0,0,1,0,1,1,1,0,1,1,0,1,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,1,0,0,0,0,1,0,1,1,0,0,1,0,1,0,0,-1],"mixturePoints":[[-1.0588,-0.4711],[-1.8415,-0.2909],[0.9604,1.0402],[-1.0486,-0.1679],[-0.8156,-0.2],[-1.9216,-0.4215],[-1.2819,0.2337],[-1.2367,-0.54],[-1.1308,-0.4958],[-1.7561,-0.6263],[-0.7033,-0.0399],[-2.0353,-0.8927],[-0.5564,0.2119],[-1.5369,-0.2813],[-1.4456,-0.1815],[-2.7867,-1.5975],[-0.3914,0.1559],[-1.7618,-0.1502],[-0.7335,-0.129],[-0.4105,0.7377],[-1.7562,-0.3846],[-0.4659,0.5227],[-1.1453,-0.0273],[-1.8044,-0.5535],[-1.6055,-0.4577],[-1.3777,-0.0453],[0.3343,0.9389],[-0.4627,0.1701],[-1.0575,0.5634],[-0.4376,0.8455],[0.5341,1.0929],[-1.2586,0.0318],[-1.778,-0.3001],[-0.6039,0.1289],[-1.7101,-0.6471],[0.3379,0.6101],[-0.2971,0.766],[-1.2616,0.0719],[-0.659,0.3379],[-1.484,-0.514],[-1.2666,-0.4835],[-0.6075,0.1589],[-0.0541,0.9566],[-0.5932,0.3311],[-1.5081,-0.2251],[-1.5606,-0.4894],[-0.615,0.276],[0.7593,0.8199],[0.3518,0.6768],[-1.1685,-0.5042],[1.6649,0.4465],[1.4985,0.2832],[1.7441,-0.4247],[1.723,-0.4788],[-0.1726,0.3435],[0.6911,0.6825],[1.1277,-0.5799],[0.7991,0.1824],[0.8068,0.4713],[-0.4323,1.3549],[1.9221,-0.3657],[1.1693,0.888],[0.3799,1.0033],[-0.5636,0.9549],[1.3033,-0.4467],[0.9713,-0.4135],[0.3986,0.6778],[1.9904,-1.0619],[0.9524,0.7882],[0.0592,2.6376],[0.3855,0.2776],[2.8931,-1.1204],[1.5858,-0.4063],[1.4863,-0.1771],[0.13,1.1027],[0.8633,-0.1417],[2.3038,-1.0374],[1.5108,0.8248],[1.147,0.7048],[1.1153,-0.4298],[1.6344,-0.6124],[-1.0356,1.5416],[0.0458,0.6047],[0.3048,1.0804],[1.1232,0.1764],[1.6771,-0.0204],[1.0667,-0.4114],[2.1379,-0.5475],[-0.3079,1.466],[1.1766,0.3072],[-0.0588,1.2921],[1.6422,0.362],[1.0373,1.0916],[0.5214,0.0396],[2.6037,-0.1406],[-0.5208,1.46],[1.7119,0.4946],[1.7112,-0.7666],[0.3463,0.6287],[0.9614,0.2444]],"mixtureEarly":[0.0,0.0,0.995,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.004,0.0,0.0,0.0,0.017,0.0,0.0,0.068,0.0,0.023,0.0,0.0,0.0,0.0,0.834,0.008,0.001,0.093,0.909,0.0,0.0,0.002,0.0,0.927,0.125,0.0,0.003,0.0,0.0,0.002,0.41,0.004,0.0,0.0,0.003,0.994,0.92,0.0,1.0,1.0,1.0,1.0,0.152,0.996,1.0,1.0,1.0,0.641,1.0,1.0,0.85,0.11,1.0,1.0,0.945,1.0,0.999,0.999,0.989,1.0,1.0,1.0,0.624,1.0,1.0,1.0,1.0,1.0,1.0,0.982,0.527,0.773,1.0,1.0,1.0,1.0,0.758,1.0,0.591,1.0,0.995,1.0,1.0,0.811,1.0,1.0,0.928,1.0],"mixtureLate":[0.0,0.0,0.991,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.001,0.0,0.009,0.0,0.0,0.0,0.031,0.0,0.001,0.251,0.0,0.063,0.0,0.0,0.0,0.0,0.861,0.017,0.024,0.438,0.921,0.0,0.0,0.004,0.0,0.918,0.341,0.0,0.008,0.0,0.0,0.005,0.705,0.012,0.0,0.0,0.008,0.991,0.909,0.0,1.0,1.0,1.0,1.0,0.204,0.994,1.0,1.0,1.0,0.996,1.0,1.0,0.88,0.722,1.0,1.0,0.934,1.0,0.999,1.0,0.991,1.0,1.0,1.0,0.851,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.577,0.868,1.0,1.0,1.0,1.0,0.998,1.0,0.962,1.0,0.991,1.0,1.0,1.0,1.0,1.0,0.918,1.0],"mergeX":[[35.0,35.0,45.0,45.0],[25.0,25.0,40.0,40.0],[15.0,15.0,32.5,32.5],[5.0,5.0,23.75,23.75],[55.0,55.0,65.0,65.0],[85.0,85.0,95.0,95.0],[75.0,75.0,90.0,90.0],[60.0,60.0,82.5,82.5],[135.0,135.0,145.0,145.0],[125.0,125.0,140.0,140.0],[115.0,115.0,132.5,132.5],[105.0,105.0,123.75,123.75],[71.25,71.25,114.375,114.375],[14.375,14.375,92.8125,92.8125]],"mergeY":[[0.0,0.0376,0.0376,0.0],[0.0,0.0535,0.0535,0.0376],[0.0,0.2083,0.2083,0.0535],[0.0,0.3348,0.3348,0.2083],[0.0,0.0276,0.0276,0.0],[0.0,0.1412,0.1412,0.0],[0.0,0.3081,0.3081,0.1412],[0.0276,0.9361,0.9361,0.3081],[0.0,0.1961,0.1961,0.0],[0.0,0.4616,0.4616,0.1961],[0.0,0.7156,0.7156,0.4616],[0.0,0.9422,0.9422,0.7156],[0.9361,1.7515,1.7515,0.9422],[0.3348,4.8229,4.8229,1.7515]]};
+  panel('method-figures',
+    '<figure>' + chart('tree', 'Ward dendrogram. Branch heights show merge distance.', 280, 190) +
+    '<figcaption><strong>Hierarchical clustering</strong> · A dendrogram records which observations merge and at what distance.</figcaption></figure>' +
+    '<figure>' + chart('hdb', 'HDBSCAN groups two synthetic blobs of unequal density', 280, 190) +
+    '<figcaption><strong>HDBSCAN</strong> · Two clusters with different spreads. Dark dots indicate points labeled as noise.</figcaption></figure>' +
+    '<figure>' + chart('mixture', 'Two-component Gaussian mixture posterior probabilities', 280, 190) +
+    '<figcaption><strong>GMM fitted with EM</strong> · Blue and orange are the two components. Mixed colors show uncertain membership.</figcaption>' +
+    '<div class="ms-controls">' + controls('mixture-stage', 'EM stage', ['After one iteration', 'After convergence']) + '</div></figure>');
+  function drawFitted() {
+    const [ctx, width, height] = renderCanvas('tree');
+    const maxX = Math.max(...fitted.mergeX.flat());
+    const maxY = Math.max(...fitted.mergeY.flat());
+    ctx.strokeStyle = ink();
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < fitted.mergeX.length; i++) {
+      ctx.beginPath();
+      fitted.mergeX[i].forEach((value, j) => {
+        const x = 14 + (value - 5) / (maxX - 5) * (width - 28);
+        const y = height - 14 - fitted.mergeY[i][j] / maxY * (height - 28);
+        if (j === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+    plot('hdb', fitted.densityPoints, fitted.densityLabels);
+    const probabilities = byId('mixture-stage').selectedIndex ? fitted.mixtureLate : fitted.mixtureEarly;
+    plot('mixture', fitted.mixturePoints, probabilities.map(p => p >= .5 ? 0 : 1), [], -1, probabilities);
+  }
+  byId('mixture-stage').selectedIndex = 1;
+  byId('mixture-stage').addEventListener('change', drawFitted);
+  drawFitted();
+
+  const eda = [
+    ['Linear trend', 'Linear regression', (t, r) => [t, .85 * t + .13 * r]],
+    ['Curved trend', 'Trees or gradient boosting', (t, r) => [t, (t - .5) ** 2 + .05 * r]],
+    ['Class imbalance', 'Class weighting or boosting', (t, r) => [t + (t > .91 ? -.55 : 0), .5 * r + (t > .91 ? .65 : 0), +(t > .91)]],
+    ['Nonlinear boundary', 'Kernel SVM or Random Forest', (t, r, i) => {
+      const band = i % 2, radius = .22 + .26 * band + .065 * r;
+      return [Math.cos(t * 6.28) * radius, Math.sin(t * 6.28) * radius, band];
+    }],
+    ['Correlated features', 'Inspect variance before PCA', (t, r) => [t, t + .1 * r]],
+    ['Outliers', 'Isolation Forest or robust scoring', (t, r, i) => {
+      const angle = t * 6.28, radius = i > 66 ? .75 : .26 * (r + 1);
+      return [Math.cos(angle) * radius, Math.sin(angle) * radius, +(i > 66)];
+    }]
+  ];
+  panel('eda', eda.map(([name, method], i) => '<figure>' + chart('eda-' + i, name, 240, 150) +
+    '<figcaption><strong>' + name + '</strong> · ' + method + '</figcaption></figure>').join(''));
+  function drawEda() {
+    eda.forEach(([, , generate], index) => {
+      const random = randomFrom(17);
+      const data = Array.from({length: 70}, (_, i) => generate(random(), 2 * random() - 1, i));
+      plot('eda-' + index, data, data.map(point => point[2] ?? 0));
+    });
+  }
+  drawEda();
+
+  // Accuracy, training and inference values match the lesson table.
+  // Memory and interpretability are additional illustrative inputs.
+  const models = [
+    ['Naive Bayes', 81, .1, .2, 5, 9], ['Logistic Regression', 85, .5, .3, 4, 10],
+    ['Decision Tree', 83, .8, .4, 8, 9], ['KNN', 87, .1, 12, 72, 6],
+    ['SVM', 91, 15, 3, 36, 4], ['Random Forest', 93, 12, 4, 96, 5],
+    ['XGBoost', 95, 25, 2, 54, 4], ['Neural Network', 94, 120, 5, 140, 2]
+  ].map(([name, accuracy, training, latency, memory, interpretability]) =>
+    ({name, accuracy, training, latency, memory, interpretability}));
+  const metrics = {
+    accuracy: ['Validation accuracy', '%'],
+    training: ['Training time', ' s'],
+    latency: ['Inference latency', ' ms'],
+    memory: ['Memory', ' MB'],
+    interpretability: ['Interpretability', '/10']
+  };
+  const metricKeys = Object.keys(metrics);
+  panel('benchmark', '<h3>Compare the example results</h3><div class="ms-controls">' +
+    controls('benchmark-by', 'Chart metric', metricKeys.slice(0, 4).map(key => metrics[key][0])) +
+    '</div><ul id="ms-bars" class="ms-bars"></ul>');
+  function drawBenchmark() {
+    const key = metricKeys[byId('benchmark-by').selectedIndex];
+    const max = key === 'accuracy' ? 100 : Math.max(...models.map(model => model[key]));
+    byId('bars').innerHTML = models.map(model => '<li><span>' + model.name +
+      '</span><meter aria-label="' + model.name + ' ' + metrics[key][0] + '" min="0" max="' +
+      max + '" value="' + model[key] + '"></meter><span>' + model[key] + metrics[key][1] + '</span></li>').join('');
+  }
+  byId('benchmark-by').addEventListener('change', drawBenchmark);
+  drawBenchmark();
+
+  const weightKeys = ['accuracy', 'latency', 'memory', 'interpretability'];
+  const defaults = [55, 20, 15, 10];
+  panel('weights', '<p>Weights are normalized to sum to 1. Metrics are min–max normalized across these eight illustrative candidates. Memory and interpretability values are synthetic.</p>' +
+    '<div class="ms-controls">' + weightKeys.map((key, index) =>
+      '<label>' + metrics[key][0] + ' <output id="ms-wlabel-' + key + '"></output>' +
+      '<input id="ms-w-' + key + '" type="range" min="0" max="100" value="' + defaults[index] + '"></label>').join('') +
+    '<button id="ms-wreset">Reset weights</button></div><h3>Model ranking</h3><div id="ms-ranking" aria-live="polite"></div>');
+  const limits = Object.fromEntries(weightKeys.map(key => {
+    const values = models.map(model => model[key]);
+    return [key, [Math.min(...values), Math.max(...values)]];
+  }));
+  function rank() {
+    const weights = weightKeys.map(key => +byId('w-' + key).value);
+    const total = weights.reduce((sum, value) => sum + value, 0);
+    weightKeys.forEach((key, i) => byId('wlabel-' + key).textContent =
+      weights[i] + ' (' + (total ? (100 * weights[i] / total).toFixed(1) : '0') + '%)');
+    if (!total) { byId('ranking').textContent = 'Give at least one objective a positive weight.'; return; }
+    const scores = models.map(model => [model.name, weightKeys.reduce((score, key, i) => {
+      const [lo, hi] = limits[key];
+      const value = (model[key] - lo) / (hi - lo);
+      return score + weights[i] / total * ((key === 'latency' || key === 'memory') ? 1 - value : value);
+    }, 0)]);
+    scores.sort((a, b) => b[1] - a[1]);
+    byId('ranking').innerHTML = '<ol class="ms-rank">' + scores.map(([name, score]) =>
+      '<li>' + name + ' · ' + score.toFixed(3) + '</li>').join('') + '</ol>';
+  }
+  weightKeys.forEach(key => byId('w-' + key).addEventListener('input', rank));
+  byId('wreset').addEventListener('click', () => {
+    weightKeys.forEach((key, i) => { byId('w-' + key).value = defaults[i]; });
+    rank();
+  });
+  rank();
+
+  panel('pareto', '<p>Maximize accuracy and minimize both inference latency and memory. Switch the horizontal axis to view two projections of the same three-objective frontier. The sample values are synthetic.</p>' +
+    '<div class="ms-controls">' + controls('pareto-axis', 'Horizontal axis', ['Inference latency', 'Memory']) +
+    '<label>Maximum memory (MB) <output id="ms-cap"></output><input id="ms-memory-cap" type="range" min="0" max="140" value="140"></label>' +
+    controls('pareto-model', 'Inspect candidate', models.map(model => model.name)) +
+    '</div>' + chart('pareto-plot', 'Accuracy against selected cost. Diamonds identify Pareto-optimal candidates.') +
+    '<p>◆ Pareto-optimal candidates · ● Dominated candidates</p><p id="ms-pareto-result" aria-live="polite"></p><ul id="ms-frontier"></ul>');
+  function drawPareto() {
+    const cap = +byId('memory-cap').value;
+    const active = models.filter(model => model.memory <= cap);
+    const frontier = active.filter(model => !active.some(other =>
+      other.accuracy >= model.accuracy && other.latency <= model.latency && other.memory <= model.memory &&
+      (other.accuracy > model.accuracy || other.latency < model.latency || other.memory < model.memory)));
+    const selected = models[byId('pareto-model').selectedIndex];
+    const axis = byId('pareto-axis').selectedIndex ? 'memory' : 'latency';
+    const max = Math.max(...models.map(model => model[axis]));
+    const [ctx, width, height] = renderCanvas('pareto-plot');
+    const x = value => 54 + value / max * (width - 82);
+    const y = value => height - 43 - (value - 75) / 25 * (height - 64);
+    ctx.strokeStyle = ink();
+    ctx.fillStyle = ink();
+    ctx.font = '13px system-ui';
+    ctx.textAlign = 'right';
+    [75, 80, 85, 90, 95, 100].forEach(value => ctx.fillText(value + '%', x(0) - 7, y(value) + 4));
+    ctx.textAlign = 'center';
+    [0, .25, .5, .75, 1].forEach(fraction => ctx.fillText(+(max * fraction).toFixed(2), x(max * fraction), height - 22));
+    ctx.fillText(metrics[axis][0] + ' (' + metrics[axis][1].trim() + ')', width / 2, height - 5);
+    ctx.beginPath(); ctx.moveTo(x(0), y(100)); ctx.lineTo(x(0), y(75)); ctx.lineTo(x(max), y(75)); ctx.stroke();
+    active.forEach(model => {
+      ctx.save();
+      ctx.translate(x(model[axis]), y(model.accuracy));
+      ctx.fillStyle = frontier.includes(model) ? palette[0] : palette[1];
+      ctx.beginPath();
+      if (frontier.includes(model)) {
+        ctx.moveTo(0, -7); ctx.lineTo(7, 0); ctx.lineTo(0, 7); ctx.lineTo(-7, 0); ctx.closePath();
+      } else ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
+      if (model === selected) { ctx.lineWidth = 2; ctx.stroke(); }
+      ctx.restore();
+    });
+    byId('cap').textContent = cap + ' MB';
+    const status = !active.includes(selected) ? 'above memory budget' :
+      frontier.includes(selected) ? 'Pareto-optimal' : 'dominated';
+    byId('pareto-result').textContent = selected.name + ' · ' + selected.accuracy + '% accuracy · ' +
+      selected.latency + ' ms · ' + selected.memory + ' MB · ' + status + '.';
+    byId('frontier').innerHTML = frontier.length ? frontier.map(model => '<li>' + model.name + ' · ' +
+      model.accuracy + '% · ' + model.latency + ' ms · ' + model.memory + ' MB</li>').join('') :
+      '<li>No candidate fits this memory budget.</li>';
+  }
+  ['pareto-axis', 'pareto-model'].forEach(id => byId(id).addEventListener('change', drawPareto));
+  byId('memory-cap').addEventListener('input', drawPareto);
+  drawPareto();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    drawClusters(); drawSilhouette(); drawFitted(); drawEda(); drawPareto();
+  });
+  new MutationObserver(() => {
+    drawClusters(); drawSilhouette(); drawFitted(); drawEda(); drawPareto();
+  }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+})();
+</script>
+</body>
+</html>

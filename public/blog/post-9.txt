@@ -1,0 +1,7 @@
+Deep Learning Fundamentals
+Coming later
+Link: blog/deep-learning-fundamentals/
+
+Forty-nine topics on how neural networks learn: artificial neural networks (perceptron, MLP, backpropagation, automatic differentiation, vanishing and exploding gradients, residual connections), activation functions (from sigmoid to SwiGLU), optimizers (SGD, momentum, Adam, AdamW, learning-rate schedules, mixed precision), and normalization and regularization (from batch normalization to RMSNorm, dropout, label smoothing, Mixup, CutMix, Xavier and He initialization).
+
+Each lesson follows the same path: the intuition, the mathematics, interactive demos, Python code, and when to use it. Lessons are added one by one.

@@ -1,0 +1,1350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="K-Means++ | Aprendizagem não supervisionada" data-fa="K-Means++ | یادگیری بدون نظارت">K-Means++ | Unsupervised Learning</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+<style>
+.km-lesson h3 { margin-top: 1.5rem; }
+.km-lesson .km-table { overflow-x: auto; margin-block: 1rem; }
+.km-lesson table { width: 100%; border-collapse: collapse; }
+.km-lesson th, .km-lesson td { text-align: start; padding: .5rem .65rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.km-lesson th { background: var(--bg); }
+.km-lesson caption { text-align: start; font-weight: 600; }
+.km-lesson figure { margin: 1rem 0; }
+.km-lesson figure svg, .km-lesson figure img { display: block; width: 100%; height: auto; background: var(--bg); border: 1px solid var(--line); border-radius: .45rem; }
+.km-lesson figcaption { margin-top: .4rem; font-size: .9rem; }
+.km-lesson .km-panel { padding: 1rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); }
+.km-lesson .km-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.km-lesson .km-controls label { display: flex; align-items: center; gap: .4rem; }
+.km-lesson .km-controls :is(button, input, select) { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: .35rem; padding: .3rem .55rem; max-width: 100%; }
+.km-lesson .km-controls input { flex: 1 1 16rem; min-width: 0; }
+.km-lesson .km-controls button:enabled { color: var(--accent); cursor: pointer; }
+.km-lesson .km-controls button:disabled { opacity: .55; }
+.km-lesson .km-controls :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.km-lesson .km-flow { display: flex; gap: .45rem 1.9rem; flex-wrap: wrap; padding-inline-start: 1.65rem; }
+.km-lesson .km-flow li { border: 1px solid var(--line); padding: .3rem .5rem; border-radius: .35rem; }
+</style>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#clustering" data-pt="Agrupamento" data-fa="خوشه‌بندی">Clustering</a></p><h1 data-pt="K-Means++" data-fa="K-Means++">K-Means++</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2>
+<ol>
+<li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li>
+<li><a href="#intuition" data-pt="K-Means versus K-Means++" data-fa="مقایسهٔ K-Means و K-Means++">K-Means vs. K-Means++</a></li>
+<li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li>
+<li><a href="#how-it-works" data-pt="Como funciona o K-Means++" data-fa="نحوهٔ کار K-Means++">How K-Means++ works</a></li>
+<li><a href="#numerical-example" data-pt="Exemplo numérico" data-fa="مثال عددی">Numerical example</a></li>
+<li><a href="#interactive-demo" data-pt="Simulação interativa" data-fa="شبیه‌سازی تعاملی">Interactive K-Means++ simulation</a></li>
+<li><a href="#squared-distance" data-pt="Porquê a distância ao quadrado?" data-fa="چرا فاصلهٔ مربعی؟">Why squared distance instead of distance?</a></li>
+<li><a href="#probability-calculator" data-pt="Calculadora de probabilidades" data-fa="محاسبه‌گر احتمال">Interactive probability calculator</a></li>
+<li><a href="#theoretical-guarantee" data-pt="Garantia teórica" data-fa="تضمین نظری">Theoretical guarantee</a></li>
+<li><a href="#assumptions-complexity-and-hyperparameters" data-pt="Complexidade computacional" data-fa="پیچیدگی محاسباتی">Computational complexity</a></li>
+<li><a href="#python-implementation" data-pt="Implementação em Python do zero" data-fa="پیاده‌سازی پایتون از پایه">Python implementation from scratch</a></li>
+<li><a href="#scikit-learn" data-pt="Implementação com scikit-learn" data-fa="پیاده‌سازی با scikit-learn">Implementation using Scikit-learn</a></li>
+<li><a href="#evaluating-the-result" data-pt="Comparação experimental" data-fa="مقایسهٔ تجربی">Experimental comparison</a></li>
+<li><a href="#choosing-k" data-pt="Como escolher o número de clusters" data-fa="انتخاب تعداد خوشه‌ها">How to select the number of clusters</a></li>
+<li><a href="#advantages-and-disadvantages" data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and disadvantages</a></li>
+<li><a href="#cluster-shapes" data-pt="Limitações e formas dos clusters" data-fa="محدودیت‌ها و شکل خوشه‌ها">Limitations and cluster shapes</a></li>
+<li><a href="#feature-normalization" data-pt="Normalização de variáveis" data-fa="نرمال‌سازی ویژگی‌ها">Feature normalization</a></li>
+<li><a href="#applied-example" data-pt="Aplicações no mundo real" data-fa="کاربردهای واقعی">Real-world applications</a></li>
+<li><a href="#llms-rag-and-graphrag" data-pt="Aplicações em LLMs, RAG e GraphRAG" data-fa="کاربردها در LLM، RAG و GraphRAG">Applications in LLMs, RAG and GraphRAG</a></li>
+<li><a href="#variants-and-extensions" data-pt="Algoritmos de agrupamento relacionados" data-fa="الگوریتم‌های خوشه‌بندی مرتبط">Related clustering algorithms</a></li>
+<li><a href="#common-pitfalls" data-pt="Fluxo de trabalho e erros comuns" data-fa="روند کار و خطاهای رایج">Practical workflow and common pitfalls</a></li>
+<li><a href="#interview-questions" data-pt="Perguntas e respostas de entrevista" data-fa="پرسش‌ها و پاسخ‌های مصاحبه">Interview questions and answers</a></li>
+<li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li>
+<li><a href="#youtube" data-pt="Vídeos no YouTube" data-fa="ویدئوهای یوتیوب">YouTube videos</a></li>
+<li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li>
+</ol></nav>
+  <article class="km-lesson">
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Inicialização inteligente, amostragem D², garantia de aproximação" data-fa="مقداردهی اولیهٔ هوشمند، نمونه‌گیری D²، تضمین تقریب">Smart seeding, D² sampling, approximation guarantee</span></p>
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<div lang="en" dir="ltr">
+<p><strong>K-Means++</strong> is an improved initialization algorithm
+for K-Means clustering, introduced by David Arthur and Sergei
+Vassilvitskii in 2007.</p>
+<p>It is an unsupervised machine learning technique that improves the
+selection of initial cluster centroids by encouraging them to be
+distributed across the dataset rather than selecting them uniformly at
+random.</p>
+<p>The main objectives of K-Means++ are to:</p>
+<ul>
+<li>Improve clustering quality.</li>
+<li>Reduce sensitivity to centroid initialization.</li>
+<li>Reduce the likelihood of poor local minima.</li>
+<li>Often reduce the number of iterations required for convergence.</li>
+<li>Improve the stability of clustering results.</li>
+</ul>
+<p>K-Means++ does not change the main K-Means optimization algorithm. It
+changes how the initial centroids are selected.</p>
+</div>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="K-Means versus K-Means++" data-fa="مقایسهٔ K-Means و K-Means++">K-Means vs. K-Means++</span></h2>
+<div lang="en" dir="ltr">
+<figure><svg viewBox="0 0 480 125" role="img" aria-label="Illustrative random seeds can land close together. Distance-weighted seeds often cover more of the dataset."><text x="116" y="22" text-anchor="middle" fill="var(--ink)" font-size="12">Random seeds</text><text x="360" y="22" text-anchor="middle" fill="var(--ink)" font-size="12">K-Means++ seeds</text><g transform="translate(0 42) scale(.48)"><circle cx="83.0" cy="91.0" r="3.5" fill="#2678be"/><circle cx="78.6" cy="95.1" r="3.5" fill="#2678be"/><circle cx="83.7" cy="82.5" r="3.5" fill="#2678be"/><circle cx="89.3" cy="99.2" r="3.5" fill="#2678be"/><circle cx="71.2" cy="88.9" r="3.5" fill="#2678be"/><circle cx="94.3" cy="83.8" r="3.5" fill="#2678be"/><circle cx="79.2" cy="105.2" r="3.5" fill="#2678be"/><circle cx="75.7" cy="76.9" r="3.5" fill="#2678be"/><circle cx="98.9" cy="96.8" r="3.5" fill="#2678be"/><circle cx="66.4" cy="97.9" r="3.5" fill="#2678be"/><circle cx="91.0" cy="73.8" r="3.5" fill="#2678be"/><circle cx="89.0" cy="110.0" r="3.5" fill="#2678be"/><circle cx="65.0" cy="80.6" r="3.5" fill="#2678be"/><circle cx="104.1" cy="86.4" r="3.5" fill="#2678be"/><circle cx="70.1" cy="109.4" r="3.5" fill="#2678be"/><circle cx="80.0" cy="68.0" r="3.5" fill="#2678be"/><circle cx="101.4" cy="106.5" r="3.5" fill="#2678be"/><circle cx="58.3" cy="92.0" r="3.5" fill="#2678be"/><circle cx="101.0" cy="73.0" r="3.5" fill="#2678be"/><circle cx="81.8" cy="117.1" r="3.5" fill="#2678be"/><circle cx="65.8" cy="70.4" r="3.5" fill="#2678be"/><circle cx="110.2" cy="94.7" r="3.5" fill="#2678be"/><circle cx="59.9" cy="107.1" r="3.5" fill="#2678be"/><circle cx="239.0" cy="60.0" r="3.5" fill="#dd603d"/><circle cx="234.6" cy="64.1" r="3.5" fill="#dd603d"/><circle cx="239.7" cy="51.5" r="3.5" fill="#dd603d"/><circle cx="245.3" cy="68.2" r="3.5" fill="#dd603d"/><circle cx="227.2" cy="57.9" r="3.5" fill="#dd603d"/><circle cx="250.3" cy="52.8" r="3.5" fill="#dd603d"/><circle cx="235.2" cy="74.2" r="3.5" fill="#dd603d"/><circle cx="231.7" cy="45.9" r="3.5" fill="#dd603d"/><circle cx="254.9" cy="65.8" r="3.5" fill="#dd603d"/><circle cx="222.4" cy="66.9" r="3.5" fill="#dd603d"/><circle cx="247.0" cy="42.8" r="3.5" fill="#dd603d"/><circle cx="245.0" cy="79.0" r="3.5" fill="#dd603d"/><circle cx="221.0" cy="49.6" r="3.5" fill="#dd603d"/><circle cx="260.1" cy="55.4" r="3.5" fill="#dd603d"/><circle cx="226.1" cy="78.4" r="3.5" fill="#dd603d"/><circle cx="236.0" cy="37.0" r="3.5" fill="#dd603d"/><circle cx="257.4" cy="75.5" r="3.5" fill="#dd603d"/><circle cx="214.3" cy="61.0" r="3.5" fill="#dd603d"/><circle cx="257.0" cy="42.0" r="3.5" fill="#dd603d"/><circle cx="237.8" cy="86.1" r="3.5" fill="#dd603d"/><circle cx="221.8" cy="39.4" r="3.5" fill="#dd603d"/><circle cx="266.2" cy="63.7" r="3.5" fill="#dd603d"/><circle cx="215.9" cy="76.1" r="3.5" fill="#dd603d"/><circle cx="395.0" cy="100.0" r="3.5" fill="#189b78"/><circle cx="390.6" cy="104.1" r="3.5" fill="#189b78"/><circle cx="395.7" cy="91.5" r="3.5" fill="#189b78"/><circle cx="401.3" cy="108.2" r="3.5" fill="#189b78"/><circle cx="383.2" cy="97.9" r="3.5" fill="#189b78"/><circle cx="406.3" cy="92.8" r="3.5" fill="#189b78"/><circle cx="391.2" cy="114.2" r="3.5" fill="#189b78"/><circle cx="387.7" cy="85.9" r="3.5" fill="#189b78"/><circle cx="410.9" cy="105.8" r="3.5" fill="#189b78"/><circle cx="378.4" cy="106.9" r="3.5" fill="#189b78"/><circle cx="403.0" cy="82.8" r="3.5" fill="#189b78"/><circle cx="401.0" cy="119.0" r="3.5" fill="#189b78"/><circle cx="377.0" cy="89.6" r="3.5" fill="#189b78"/><circle cx="416.1" cy="95.4" r="3.5" fill="#189b78"/><circle cx="382.1" cy="118.4" r="3.5" fill="#189b78"/><circle cx="392.0" cy="77.0" r="3.5" fill="#189b78"/><circle cx="413.4" cy="115.5" r="3.5" fill="#189b78"/><circle cx="370.3" cy="101.0" r="3.5" fill="#189b78"/><circle cx="413.0" cy="82.0" r="3.5" fill="#189b78"/><circle cx="393.8" cy="126.1" r="3.5" fill="#189b78"/><circle cx="377.8" cy="79.4" r="3.5" fill="#189b78"/><circle cx="422.2" cy="103.7" r="3.5" fill="#189b78"/><circle cx="371.9" cy="116.1" r="3.5" fill="#189b78"/><path d="M65 73l12 12m0 -12l-12 12" stroke="var(--ink)" stroke-width="3"/><path d="M86 94l12 12m0 -12l-12 12" stroke="var(--ink)" stroke-width="3"/><path d="M388 94l12 12m0 -12l-12 12" stroke="var(--ink)" stroke-width="3"/></g><g transform="translate(246 42) scale(.48)"><circle cx="83.0" cy="91.0" r="3.5" fill="#2678be"/><circle cx="78.6" cy="95.1" r="3.5" fill="#2678be"/><circle cx="83.7" cy="82.5" r="3.5" fill="#2678be"/><circle cx="89.3" cy="99.2" r="3.5" fill="#2678be"/><circle cx="71.2" cy="88.9" r="3.5" fill="#2678be"/><circle cx="94.3" cy="83.8" r="3.5" fill="#2678be"/><circle cx="79.2" cy="105.2" r="3.5" fill="#2678be"/><circle cx="75.7" cy="76.9" r="3.5" fill="#2678be"/><circle cx="98.9" cy="96.8" r="3.5" fill="#2678be"/><circle cx="66.4" cy="97.9" r="3.5" fill="#2678be"/><circle cx="91.0" cy="73.8" r="3.5" fill="#2678be"/><circle cx="89.0" cy="110.0" r="3.5" fill="#2678be"/><circle cx="65.0" cy="80.6" r="3.5" fill="#2678be"/><circle cx="104.1" cy="86.4" r="3.5" fill="#2678be"/><circle cx="70.1" cy="109.4" r="3.5" fill="#2678be"/><circle cx="80.0" cy="68.0" r="3.5" fill="#2678be"/><circle cx="101.4" cy="106.5" r="3.5" fill="#2678be"/><circle cx="58.3" cy="92.0" r="3.5" fill="#2678be"/><circle cx="101.0" cy="73.0" r="3.5" fill="#2678be"/><circle cx="81.8" cy="117.1" r="3.5" fill="#2678be"/><circle cx="65.8" cy="70.4" r="3.5" fill="#2678be"/><circle cx="110.2" cy="94.7" r="3.5" fill="#2678be"/><circle cx="59.9" cy="107.1" r="3.5" fill="#2678be"/><circle cx="239.0" cy="60.0" r="3.5" fill="#dd603d"/><circle cx="234.6" cy="64.1" r="3.5" fill="#dd603d"/><circle cx="239.7" cy="51.5" r="3.5" fill="#dd603d"/><circle cx="245.3" cy="68.2" r="3.5" fill="#dd603d"/><circle cx="227.2" cy="57.9" r="3.5" fill="#dd603d"/><circle cx="250.3" cy="52.8" r="3.5" fill="#dd603d"/><circle cx="235.2" cy="74.2" r="3.5" fill="#dd603d"/><circle cx="231.7" cy="45.9" r="3.5" fill="#dd603d"/><circle cx="254.9" cy="65.8" r="3.5" fill="#dd603d"/><circle cx="222.4" cy="66.9" r="3.5" fill="#dd603d"/><circle cx="247.0" cy="42.8" r="3.5" fill="#dd603d"/><circle cx="245.0" cy="79.0" r="3.5" fill="#dd603d"/><circle cx="221.0" cy="49.6" r="3.5" fill="#dd603d"/><circle cx="260.1" cy="55.4" r="3.5" fill="#dd603d"/><circle cx="226.1" cy="78.4" r="3.5" fill="#dd603d"/><circle cx="236.0" cy="37.0" r="3.5" fill="#dd603d"/><circle cx="257.4" cy="75.5" r="3.5" fill="#dd603d"/><circle cx="214.3" cy="61.0" r="3.5" fill="#dd603d"/><circle cx="257.0" cy="42.0" r="3.5" fill="#dd603d"/><circle cx="237.8" cy="86.1" r="3.5" fill="#dd603d"/><circle cx="221.8" cy="39.4" r="3.5" fill="#dd603d"/><circle cx="266.2" cy="63.7" r="3.5" fill="#dd603d"/><circle cx="215.9" cy="76.1" r="3.5" fill="#dd603d"/><circle cx="395.0" cy="100.0" r="3.5" fill="#189b78"/><circle cx="390.6" cy="104.1" r="3.5" fill="#189b78"/><circle cx="395.7" cy="91.5" r="3.5" fill="#189b78"/><circle cx="401.3" cy="108.2" r="3.5" fill="#189b78"/><circle cx="383.2" cy="97.9" r="3.5" fill="#189b78"/><circle cx="406.3" cy="92.8" r="3.5" fill="#189b78"/><circle cx="391.2" cy="114.2" r="3.5" fill="#189b78"/><circle cx="387.7" cy="85.9" r="3.5" fill="#189b78"/><circle cx="410.9" cy="105.8" r="3.5" fill="#189b78"/><circle cx="378.4" cy="106.9" r="3.5" fill="#189b78"/><circle cx="403.0" cy="82.8" r="3.5" fill="#189b78"/><circle cx="401.0" cy="119.0" r="3.5" fill="#189b78"/><circle cx="377.0" cy="89.6" r="3.5" fill="#189b78"/><circle cx="416.1" cy="95.4" r="3.5" fill="#189b78"/><circle cx="382.1" cy="118.4" r="3.5" fill="#189b78"/><circle cx="392.0" cy="77.0" r="3.5" fill="#189b78"/><circle cx="413.4" cy="115.5" r="3.5" fill="#189b78"/><circle cx="370.3" cy="101.0" r="3.5" fill="#189b78"/><circle cx="413.0" cy="82.0" r="3.5" fill="#189b78"/><circle cx="393.8" cy="126.1" r="3.5" fill="#189b78"/><circle cx="377.8" cy="79.4" r="3.5" fill="#189b78"/><circle cx="422.2" cy="103.7" r="3.5" fill="#189b78"/><circle cx="371.9" cy="116.1" r="3.5" fill="#189b78"/><path d="M77 85l12 12m0 -12l-12 12" stroke="var(--ink)" stroke-width="3"/><path d="M233 54l12 12m0 -12l-12 12" stroke="var(--ink)" stroke-width="3"/><path d="M389 94l12 12m0 -12l-12 12" stroke="var(--ink)" stroke-width="3"/></g></svg><figcaption>Illustrative random seeds can land close together. Distance-weighted seeds often cover more of the dataset.</figcaption></figure>
+<div class="km-table"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>K-Means</th>
+<th>K-Means++</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Learning type</td>
+<td>Unsupervised</td>
+<td>Unsupervised</td>
+</tr>
+<tr>
+<td>Initialization</td>
+<td>Random</td>
+<td>Distance-weighted sampling</td>
+</tr>
+<tr>
+<td>First centroid</td>
+<td>Random</td>
+<td>Random</td>
+</tr>
+<tr>
+<td>Remaining centroids</td>
+<td>Random</td>
+<td>Probabilistic selection</td>
+</tr>
+<tr>
+<td>Sensitivity to initialization</td>
+<td>High</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td>Convergence</td>
+<td>Variable</td>
+<td>Often fewer Lloyd iterations</td>
+</tr>
+<tr>
+<td>Clustering quality</td>
+<td>Variable</td>
+<td>Generally more reliable</td>
+</tr>
+<tr>
+<td>Initialization cost</td>
+<td>Lower</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td>Global optimum guaranteed</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Optimization objective</td>
+<td>WCSS</td>
+<td>WCSS</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div lang="en" dir="ltr">
+<p>Suppose we have a dataset containing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+observations:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>N</mi></msub><mo stretchy="false" form="postfix">}</mo><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">
+X=\{x_1,x_2,\ldots,x_N\},\quad x_i\in\mathbb R^d
+</annotation></semantics></math></p>
+<p>We want to divide these observations into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+clusters with centroids:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>c</mi><mn>1</mn></msub><mo>,</mo><msub><mi>c</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>c</mi><mi>K</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+C=\{c_1,c_2,\ldots,c_K\}
+</annotation></semantics></math></p>
+<p>Lloyd’s algorithm with either initialization seeks to minimize the
+<strong>Within-Cluster Sum of Squares (WCSS)</strong>, also known as
+inertia:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><munder><mi mathvariant="normal">min</mi><mrow><mn>1</mn><mo>≤</mo><mi>j</mi><mo>≤</mo><mi>K</mi></mrow></munder><mo stretchy="false" form="postfix">∥</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>c</mi><mi>j</mi></msub><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">
+{
+J(C)=\sum_{i=1}^{N}\min_{1\leq j\leq K}
+\|x_i-c_j\|_2^2
+}
+</annotation></semantics></math></p>
+<p>The objective is to minimize the squared Euclidean distance between
+each observation and its closest centroid.</p>
+<p>A smaller WCSS indicates more compact clusters, although it does not
+necessarily mean more meaningful clusters.</p>
+</div>
+</section>
+<section id="how-it-works" class="level2">
+<h2>4. <span data-pt="Como funciona o K-Means++" data-fa="نحوهٔ کار K-Means++">How K-Means++ works</span></h2>
+<div lang="en" dir="ltr">
+<ol class="km-flow" aria-label="Algorithm flow"><li>Draw a uniform seed</li><li>Compute nearest squared distances</li><li>Sample and repeat until K seeds</li><li>Assign to nearest centers</li><li>Update means and repeat until stable</li></ol>
+<section id="step-1-select-the-first-centroid" class="level3">
+<h3>Step 1: Select the first centroid</h3>
+<p>Select one observation uniformly at random from the dataset.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>1</mn></msub><mo>∼</mo><mrow><mi mathvariant="normal">Uniform</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+c_1\sim\operatorname{Uniform}(X)
+</annotation></semantics></math></p>
+</section>
+<section id="step-2-calculate-the-nearest-centroid-distance"
+class="level3">
+<h3>Step 2: Calculate the nearest centroid distance</h3>
+<p>For every observation, calculate its distance to the nearest already
+selected centroid.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mi mathvariant="normal">min</mi><mrow><mi>c</mi><mo>∈</mo><mi>C</mi></mrow></munder><mo stretchy="false" form="postfix">∥</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>c</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">
+D(x_i)=\min_{c\in C}\|x_i-c\|_2
+</annotation></semantics></math></p>
+</section>
+<section id="step-3-calculate-selection-probabilities" class="level3">
+<h3>Step 3: Calculate selection probabilities</h3>
+<p>The probability of selecting an observation as the next centroid is
+proportional to its squared distance from its nearest existing
+centroid.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi>D</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>j</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+{
+P(x_i)=\frac{D(x_i)^2}
+{\sum_{j=1}^{N}D(x_j)^2}
+}
+</annotation></semantics></math></p>
+<p>This is known as
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>D</mi><mn>2</mn></msup><annotation encoding="application/x-tex">D^2</annotation></semantics></math>-sampling</strong>.</p>
+<p>Observations far from existing centroids have a higher probability of
+being selected. However, the farthest observation is not necessarily
+selected.</p>
+</section>
+<section id="step-4-repeat-initialization" class="level3">
+<h3>Step 4: Repeat initialization</h3>
+<p>Repeat Steps 2 and 3 until
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+initial centroids have been selected.</p>
+</section>
+<section id="step-5-assign-observations-to-clusters" class="level3">
+<h3>Step 5: Assign observations to clusters</h3>
+<p>After initialization, perform standard K-Means clustering.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>j</mi></munder><mo stretchy="false" form="postfix">∥</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>c</mi><mi>j</mi></msub><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">
+z_i=\arg\min_j\|x_i-c_j\|_2^2
+</annotation></semantics></math></p>
+</section>
+<section id="step-6-update-centroids" class="level3">
+<h3>Step 6: Update centroids</h3>
+<p>Calculate the mean of all observations assigned to each cluster.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>j</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>S</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><msub><mi>S</mi><mi>j</mi></msub></mrow></munder><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+c_j=\frac{1}{|S_j|}\sum_{x_i\in S_j}x_i
+</annotation></semantics></math></p>
+</section>
+<section id="step-7-repeat-until-convergence" class="level3">
+<h3>Step 7: Repeat until convergence</h3>
+<p>Repeat the assignment and update steps until the centroids stabilize,
+the improvement becomes sufficiently small, or the maximum number of
+iterations is reached.</p>
+</section>
+</div>
+</section>
+<section id="numerical-example" class="level2">
+<h2>5. <span data-pt="Exemplo numérico" data-fa="مثال عددی">Numerical example</span></h2>
+<div lang="en" dir="ltr">
+<p>Consider a simple one-dimensional dataset:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>10</mn><mo>,</mo><mn>11</mn><mo>,</mo><mn>12</mn><mo>,</mo><mn>20</mn><mo>,</mo><mn>21</mn><mo>,</mo><mn>22</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+X=\{1,2,3,10,11,12,20,21,22\}
+</annotation></semantics></math></p>
+<p>Suppose we want three clusters
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">K=3</annotation></semantics></math>)
+and randomly select the first centroid:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">
+c_1=2
+</annotation></semantics></math></p>
+<p>We calculate the squared distance and selection probability for every
+observation.</p>
+<div class="km-table"><table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Distance</th>
+<th>Squared distance</th>
+<th>Probability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0.08%</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.00%</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>0.08%</td>
+</tr>
+<tr>
+<td>10</td>
+<td>8</td>
+<td>64</td>
+<td>4.80%</td>
+</tr>
+<tr>
+<td>11</td>
+<td>9</td>
+<td>81</td>
+<td>6.08%</td>
+</tr>
+<tr>
+<td>12</td>
+<td>10</td>
+<td>100</td>
+<td>7.51%</td>
+</tr>
+<tr>
+<td>20</td>
+<td>18</td>
+<td>324</td>
+<td>24.32%</td>
+</tr>
+<tr>
+<td>21</td>
+<td>19</td>
+<td>361</td>
+<td>27.10%</td>
+</tr>
+<tr>
+<td>22</td>
+<td>20</td>
+<td>400</td>
+<td>30.03%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The sum of squared distances is 1332. Each percentage is its row’s
+squared distance divided by 1332, rounded to two decimal places. The
+rounded entries sum to 100.00%.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>i</mi></munder><mi>D</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>=</mo><mn>1332</mn></mrow><annotation encoding="application/x-tex">
+\sum_i D(x_i)^2=1332
+</annotation></semantics></math></p>
+<figure><svg viewBox="0 0 480 180" role="img" aria-label="Probability of drawing each observation after selecting 2 as the first seed."><path d="M54 28V137H446" fill="none" stroke="var(--ink)"/><rect x="59.0" y="136.7" width="18" height="0.3" fill="var(--accent)"><title>1: 0.08%</title></rect><text x="68.0" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">1</text><rect x="104.5" y="137.0" width="18" height="0.0" fill="var(--accent)"><title>2: 0.00%</title></rect><text x="113.5" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">2</text><rect x="150.0" y="136.7" width="18" height="0.3" fill="var(--accent)"><title>3: 0.08%</title></rect><text x="159.0" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">3</text><rect x="195.5" y="120.6" width="18" height="16.4" fill="var(--accent)"><title>10: 4.80%</title></rect><text x="204.5" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">10</text><rect x="241.0" y="116.3" width="18" height="20.7" fill="var(--accent)"><title>11: 6.08%</title></rect><text x="250.0" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">11</text><rect x="286.5" y="111.4" width="18" height="25.6" fill="var(--accent)"><title>12: 7.51%</title></rect><text x="295.5" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">12</text><rect x="332.0" y="54.1" width="18" height="82.9" fill="var(--accent)"><title>20: 24.32%</title></rect><text x="341.0" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">20</text><rect x="377.5" y="44.7" width="18" height="92.3" fill="var(--accent)"><title>21: 27.10%</title></rect><text x="386.5" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">21</text><rect x="423.0" y="34.7" width="18" height="102.3" fill="var(--accent)"><title>22: 30.03%</title></rect><text x="432.0" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">22</text><text x="47" y="32" text-anchor="end" fill="var(--ink)" font-size="12">32</text><text x="47" y="141" text-anchor="end" fill="var(--ink)" font-size="12">0</text><text x="54" y="17" text-anchor="start" fill="var(--ink)" font-size="12">Probability (%)</text><text x="250" y="174" text-anchor="middle" fill="var(--ink)" font-size="12">Observation</text></svg><figcaption>Probability of drawing each observation after selecting 2 as the first seed.</figcaption></figure>
+<p>Suppose the second centroid selected is 21:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>2</mn><mo>,</mo><mn>21</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+C=\{2,21\}
+</annotation></semantics></math></p>
+<p>Now, distances are recalculated using the nearest of these two
+centroids. The new squared distances are 1, 0, 1, 64, 81, 81, 1, 0 and
+1, totaling 230. Points 10, 11 and 12 now account for 226/230 (98.26%)
+of the probability. If 11 is drawn next, Lloyd’s assignments and
+centroids are already stable.</p>
+<p>After initialization and K-Means optimization, we obtain:</p>
+<div class="km-table"><table>
+<thead>
+<tr>
+<th>Cluster</th>
+<th>Observations</th>
+<th>Final centroid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1, 2, 3</td>
+<td>2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>10, 11, 12</td>
+<td>11</td>
+</tr>
+<tr>
+<td>3</td>
+<td>20, 21, 22</td>
+<td>21</td>
+</tr>
+</tbody>
+</table></div>
+<p>The final WCSS is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">
+J=(1+0+1)+(1+0+1)+(1+0+1)=6
+</annotation></semantics></math></p>
+</div>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Simulação interativa" data-fa="شبیه‌سازی تعاملی">Interactive K-Means++ simulation</span></h2>
+<div lang="en" dir="ltr">
+<p>Compare both initialization methods on the same dataset. Run each
+several times and compare initial WCSS, final WCSS and iteration
+counts.</p>
+<div class="km-panel">
+  <div class="km-controls">
+    <label>Initialization <select id="km-method"><option value="plus">K-Means++</option><option value="random">Random</option></select></label>
+    <label>Clusters <select id="km-count"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+    <button id="km-start" type="button">Initialize</button>
+    <button id="km-next" type="button">Next iteration</button>
+    <button id="km-run" type="button">Run to convergence</button>
+  </div>
+  <p id="km-status" role="status"></p>
+  <figure><svg id="km-plot" viewBox="0 0 480 240" role="img" aria-label="Synthetic observations colored by nearest centroid, with crosses for centroids"></svg>
+  <figcaption>Circles are observations. Crosses are centroids. The dataset stays fixed across runs.</figcaption></figure>
+  <figure><svg id="km-history" viewBox="0 0 480 110" role="img" aria-label="WCSS by iteration"></svg>
+  <figcaption>WCSS starts at iteration 0. Each step assigns points, updates centers and measures the new WCSS.</figcaption></figure>
+  <noscript><p>Enable JavaScript to run the simulator.</p></noscript>
+</div>
+
+</div>
+</section>
+<section id="squared-distance" class="level2">
+<h2>7. <span data-pt="Porquê a distância ao quadrado?" data-fa="چرا فاصلهٔ مربعی؟">Why squared distance instead of distance?</span></h2>
+<div lang="en" dir="ltr">
+<p>Consider two observations whose distances from the nearest centroid
+are 2 and 8.</p>
+<p>Using ordinary distance:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>2</mn><mrow><mn>2</mn><mo>+</mo><mn>8</mn></mrow></mfrac><mo>=</mo><mn>20</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">
+P(A)=\frac{2}{2+8}=20\%
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>8</mn><mrow><mn>2</mn><mo>+</mo><mn>8</mn></mrow></mfrac><mo>=</mo><mn>80</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">
+P(B)=\frac{8}{2+8}=80\%
+</annotation></semantics></math></p>
+<p>Using squared distance:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>4</mn><mrow><mn>4</mn><mo>+</mo><mn>64</mn></mrow></mfrac><mo>=</mo><mn>5.88</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">
+P(A)=\frac{4}{4+64}=5.88\%
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>64</mn><mrow><mn>4</mn><mo>+</mo><mn>64</mn></mrow></mfrac><mo>=</mo><mn>94.12</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">
+P(B)=\frac{64}{4+64}=94.12\%
+</annotation></semantics></math></p>
+<p>Squaring the distance increases the preference for distant
+observations. It also directly corresponds to the squared-distance
+objective that K-Means minimizes.</p>
+</div>
+</section>
+<section id="probability-calculator" class="level2">
+<h2>8. <span data-pt="Calculadora de probabilidades" data-fa="محاسبه‌گر احتمال">Interactive probability calculator</span></h2>
+<div lang="en" dir="ltr">
+<form id="km-calculator" class="km-panel" novalidate>
+  <p><label for="km-distances">Nearest-centroid distances, separated by commas</label></p>
+  <div class="km-controls">
+    <input id="km-distances" type="text" value="1, 0, 1, 8, 9, 10, 18, 19, 20" autocomplete="off" aria-describedby="km-distance-help">
+    <button type="submit">Calculate</button>
+    <button type="reset">Reset example</button>
+  </div>
+  <p id="km-distance-help">Enter up to 100 nonnegative numbers. The starting values match the worked example.</p>
+  <p id="km-prob-status" role="status"></p>
+  <div class="km-table" id="km-results" hidden>
+    <table><thead><tr><th scope="col">Point</th><th scope="col">Distance</th><th scope="col">Squared distance</th><th scope="col">Probability</th></tr></thead><tbody id="km-prob-body"></tbody></table>
+  </div>
+  <noscript><p>Enable JavaScript to calculate new probabilities.</p></noscript>
+</form>
+
+</div>
+</section>
+<section id="theoretical-guarantee" class="level2">
+<h2>9. <span data-pt="Garantia teórica" data-fa="تضمین نظری">Theoretical guarantee</span></h2>
+<div lang="en" dir="ltr">
+<p>The <a
+href="https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf">original
+K-Means++ paper</a> proves an approximation guarantee for the
+initialization.</p>
+<p>Let:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math>:
+clustering objective after initialization.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϕ</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">T</mi></mrow></msub><annotation encoding="application/x-tex">\phi_{\mathrm{OPT}}</annotation></semantics></math>:
+globally optimal clustering objective.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>:
+number of clusters.</li>
+</ul>
+<p>Arthur and Vassilvitskii proved that:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>ϕ</mi><mo stretchy="false" form="postfix">]</mo><mo>≤</mo><mn>8</mn><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mi>K</mi><mo>+</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>ϕ</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">T</mi></mrow></msub></mrow><annotation encoding="application/x-tex">
+{
+\mathbb E[\phi]\leq
+8(\ln K+2)\phi_{\mathrm{OPT}}
+}
+</annotation></semantics></math></p>
+<p>Therefore, K-Means++ provides an expected approximation ratio of:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+O(\log K)
+</annotation></semantics></math></p>
+<p>This is an expectation over randomized initialization, not a
+guarantee that every individual run finds the global optimum.</p>
+<p>Subsequent Lloyd iterations can further reduce the objective.</p>
+<figure><svg viewBox="0 0 480 180" role="img" aria-label="The theoretical upper-bound multiplier, 8(ln K + 2)."><path d="M54 28V137H446" fill="none" stroke="var(--ink)"/><circle cx="68.0" cy="97.9" r="3" fill="var(--accent)"><title>2: 21.55</title></circle><text x="68.0" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">2</text><circle cx="79.1" cy="84.5" r="3" fill="var(--accent)"><title>5: 28.88</title></circle><circle cx="97.7" cy="74.5" r="3" fill="var(--accent)"><title>10: 34.42</title></circle><circle cx="134.9" cy="64.4" r="3" fill="var(--accent)"><title>20: 39.97</title></circle><text x="134.85714285714286" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">20</text><circle cx="172.0" cy="58.5" r="3" fill="var(--accent)"><title>30: 43.21</title></circle><circle cx="246.3" cy="51.1" r="3" fill="var(--accent)"><title>50: 47.30</title></circle><text x="246.28571428571428" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">50</text><circle cx="339.1" cy="45.2" r="3" fill="var(--accent)"><title>75: 50.54</title></circle><circle cx="432.0" cy="41.0" r="3" fill="var(--accent)"><title>100: 52.84</title></circle><text x="432.0" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">100</text><polyline points="68.0,97.9 79.1,84.5 97.7,74.5 134.9,64.4 172.0,58.5 246.3,51.1 339.1,45.2 432.0,41.0" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="47" y="32" text-anchor="end" fill="var(--ink)" font-size="12">60</text><text x="47" y="141" text-anchor="end" fill="var(--ink)" font-size="12">0</text><text x="54" y="17" text-anchor="start" fill="var(--ink)" font-size="12">Multiplier</text><text x="250" y="174" text-anchor="middle" fill="var(--ink)" font-size="12">Clusters K</text></svg><figcaption>The theoretical upper-bound multiplier, 8(ln K + 2).</figcaption></figure>
+<p>This graph represents the theoretical upper-bound multiplier, not
+experimentally measured clustering performance. Actual results are
+frequently much better than this bound.</p>
+</div>
+</section>
+<section id="assumptions-complexity-and-hyperparameters" class="level2">
+<h2>10. <span data-pt="Complexidade computacional" data-fa="پیچیدگی محاسباتی">Computational complexity</span></h2>
+<div lang="en" dir="ltr">
+<p>Let:</p>
+<div class="km-table"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></td>
+<td>Number of observations</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></td>
+<td>Number of clusters</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></td>
+<td>Number of features</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></td>
+<td>Number of optimization iterations</td>
+</tr>
+</tbody>
+</table></div>
+<div class="km-table"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Time complexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Random initialization</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Kd)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>K-Means++ initialization</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>K</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(NKd)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Cluster assignment</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>K</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(NKd)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Centroid update</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Nd)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Standard K-Means</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mi>N</mi><mi>K</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(TNKd)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Complete K-Means++</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>K</mi><mi>d</mi><mo>+</mo><mi>T</mi><mi>N</mi><mi>K</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(NKd+TNKd)</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>K-Means++ requires more computation during initialization. However,
+better starting centroids can reduce subsequent optimization
+iterations.</p>
+<p>These complexities assume an efficient implementation that maintains
+each observation’s nearest squared distance.</p>
+</div>
+</section>
+<section id="python-implementation" class="level2">
+<h2>11. <span data-pt="Implementação em Python do zero" data-fa="پیاده‌سازی پایتون از پایه">Python implementation from scratch</span></h2>
+<div lang="en" dir="ltr">
+<p>The following implementation uses NumPy and implements the original
+distance-weighted initialization algorithm.</p>
+<pre class="python"><code>import numpy as np
+
+def kmeans_plus_plus(X, k, seed=42):
+    X = np.asarray(X, dtype=float)
+    n = len(X)
+
+    if not 1 &lt;= k &lt;= n:
+        raise ValueError(&quot;k must be between 1 and n&quot;)
+
+    rng = np.random.default_rng(seed)
+
+    # Select the first centroid randomly
+    first = rng.integers(n)
+    indices = [first]
+    centroids = [X[first]]
+
+    # Initial squared distances
+    distances = np.sum((X - centroids[0]) ** 2, axis=1)
+
+    for _ in range(1, k):
+
+        total = distances.sum()
+
+        if total == 0:
+            remaining = np.setdiff1d(
+                np.arange(n), indices
+            )
+            index = rng.choice(remaining)
+        else:
+            probabilities = distances / total
+            index = rng.choice(n, p=probabilities)
+
+        indices.append(index)
+        centroids.append(X[index])
+
+        # Update nearest squared distances
+        new_distances = np.sum(
+            (X - X[index]) ** 2, axis=1
+        )
+
+        distances = np.minimum(
+            distances, new_distances
+        )
+
+    return np.array(centroids)</code></pre>
+<section id="complete-k-means-optimization" class="level3">
+<h3>Complete K-Means optimization</h3>
+<pre class="python"><code>def kmeans(X, k, max_iter=300, tol=1e-4):
+    X = np.asarray(X, dtype=float)
+    centroids = kmeans_plus_plus(X, k)
+
+    for iteration in range(max_iter):
+
+        # Calculate squared distances
+        distances = np.sum(
+            (X[:, None, :] - centroids[None, :, :]) ** 2,
+            axis=2
+        )
+
+        # Assign observations
+        labels = np.argmin(distances, axis=1)
+
+        # Update centroids
+        new_centroids = centroids.copy()
+
+        for j in range(k):
+            cluster = X[labels == j]
+
+            if len(cluster) &gt; 0:
+                new_centroids[j] = cluster.mean(axis=0)
+
+        shift = np.linalg.norm(
+            new_centroids - centroids
+        )
+
+        centroids = new_centroids
+
+        if shift &lt; tol:
+            break
+
+    # Recalculate final labels and inertia
+    distances = np.sum(
+        (X[:, None, :] - centroids[None, :, :]) ** 2,
+        axis=2
+    )
+
+    labels = np.argmin(distances, axis=1)
+    inertia = np.min(distances, axis=1).sum()
+
+    return centroids, labels, inertia
+
+X = np.array([
+    [1], [2], [3],
+    [10], [11], [12],
+    [20], [21], [22]
+])
+
+centroids, labels, inertia = kmeans(X, k=3)
+
+print(&quot;Centroids:&quot;, centroids)
+print(&quot;Labels:&quot;, labels)
+print(&quot;WCSS:&quot;, inertia)</code></pre>
+<p>This educational implementation retains the previous centroid when a
+cluster becomes empty. Production implementations may use more
+sophisticated empty-cluster handling.</p>
+</section>
+</div>
+</section>
+<section id="scikit-learn" class="level2">
+<h2>12. <span data-pt="Implementação com scikit-learn" data-fa="پیاده‌سازی با scikit-learn">Implementation using Scikit-learn</span></h2>
+<div lang="en" dir="ltr">
+<p>Scikit-learn uses K-Means++ as its default K-Means initialization
+method. The <a
+href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html">KMeans
+implementation</a> uses a greedy variant that evaluates multiple
+candidate seeds at each selection step.</p>
+<pre class="python"><code>import matplotlib.pyplot as plt
+
+from sklearn.cluster import KMeans
+from sklearn.datasets import make_blobs
+
+X, _ = make_blobs(
+    n_samples=500,
+    centers=3,
+    cluster_std=0.8,
+    random_state=42
+)
+
+model = KMeans(
+    n_clusters=3,
+    init=&quot;k-means++&quot;,
+    n_init=10,
+    max_iter=300,
+    random_state=42
+)
+
+labels = model.fit_predict(X)
+centroids = model.cluster_centers_
+
+print(&quot;Inertia:&quot;, model.inertia_)
+print(&quot;Iterations:&quot;, model.n_iter_)
+
+plt.scatter(
+    X[:, 0], X[:, 1],
+    c=labels, cmap=&quot;viridis&quot;
+)
+
+plt.scatter(
+    centroids[:, 0],
+    centroids[:, 1],
+    marker=&quot;X&quot;,
+    c=&quot;red&quot;,
+    s=200,
+    label=&quot;Centroids&quot;
+)
+
+plt.title(&quot;K-Means++ Clustering&quot;)
+plt.legend()
+plt.show()</code></pre>
+<figure><svg viewBox="0 0 480 180" role="img" aria-label="Illustrative fitted clusters. Crosses mark the means after Lloyd updates."><circle cx="83.0" cy="91.0" r="3.5" fill="#2678be"/><circle cx="78.6" cy="95.1" r="3.5" fill="#2678be"/><circle cx="83.7" cy="82.5" r="3.5" fill="#2678be"/><circle cx="89.3" cy="99.2" r="3.5" fill="#2678be"/><circle cx="71.2" cy="88.9" r="3.5" fill="#2678be"/><circle cx="94.3" cy="83.8" r="3.5" fill="#2678be"/><circle cx="79.2" cy="105.2" r="3.5" fill="#2678be"/><circle cx="75.7" cy="76.9" r="3.5" fill="#2678be"/><circle cx="98.9" cy="96.8" r="3.5" fill="#2678be"/><circle cx="66.4" cy="97.9" r="3.5" fill="#2678be"/><circle cx="91.0" cy="73.8" r="3.5" fill="#2678be"/><circle cx="89.0" cy="110.0" r="3.5" fill="#2678be"/><circle cx="65.0" cy="80.6" r="3.5" fill="#2678be"/><circle cx="104.1" cy="86.4" r="3.5" fill="#2678be"/><circle cx="70.1" cy="109.4" r="3.5" fill="#2678be"/><circle cx="80.0" cy="68.0" r="3.5" fill="#2678be"/><circle cx="101.4" cy="106.5" r="3.5" fill="#2678be"/><circle cx="58.3" cy="92.0" r="3.5" fill="#2678be"/><circle cx="101.0" cy="73.0" r="3.5" fill="#2678be"/><circle cx="81.8" cy="117.1" r="3.5" fill="#2678be"/><circle cx="65.8" cy="70.4" r="3.5" fill="#2678be"/><circle cx="110.2" cy="94.7" r="3.5" fill="#2678be"/><circle cx="59.9" cy="107.1" r="3.5" fill="#2678be"/><circle cx="239.0" cy="60.0" r="3.5" fill="#dd603d"/><circle cx="234.6" cy="64.1" r="3.5" fill="#dd603d"/><circle cx="239.7" cy="51.5" r="3.5" fill="#dd603d"/><circle cx="245.3" cy="68.2" r="3.5" fill="#dd603d"/><circle cx="227.2" cy="57.9" r="3.5" fill="#dd603d"/><circle cx="250.3" cy="52.8" r="3.5" fill="#dd603d"/><circle cx="235.2" cy="74.2" r="3.5" fill="#dd603d"/><circle cx="231.7" cy="45.9" r="3.5" fill="#dd603d"/><circle cx="254.9" cy="65.8" r="3.5" fill="#dd603d"/><circle cx="222.4" cy="66.9" r="3.5" fill="#dd603d"/><circle cx="247.0" cy="42.8" r="3.5" fill="#dd603d"/><circle cx="245.0" cy="79.0" r="3.5" fill="#dd603d"/><circle cx="221.0" cy="49.6" r="3.5" fill="#dd603d"/><circle cx="260.1" cy="55.4" r="3.5" fill="#dd603d"/><circle cx="226.1" cy="78.4" r="3.5" fill="#dd603d"/><circle cx="236.0" cy="37.0" r="3.5" fill="#dd603d"/><circle cx="257.4" cy="75.5" r="3.5" fill="#dd603d"/><circle cx="214.3" cy="61.0" r="3.5" fill="#dd603d"/><circle cx="257.0" cy="42.0" r="3.5" fill="#dd603d"/><circle cx="237.8" cy="86.1" r="3.5" fill="#dd603d"/><circle cx="221.8" cy="39.4" r="3.5" fill="#dd603d"/><circle cx="266.2" cy="63.7" r="3.5" fill="#dd603d"/><circle cx="215.9" cy="76.1" r="3.5" fill="#dd603d"/><circle cx="395.0" cy="100.0" r="3.5" fill="#189b78"/><circle cx="390.6" cy="104.1" r="3.5" fill="#189b78"/><circle cx="395.7" cy="91.5" r="3.5" fill="#189b78"/><circle cx="401.3" cy="108.2" r="3.5" fill="#189b78"/><circle cx="383.2" cy="97.9" r="3.5" fill="#189b78"/><circle cx="406.3" cy="92.8" r="3.5" fill="#189b78"/><circle cx="391.2" cy="114.2" r="3.5" fill="#189b78"/><circle cx="387.7" cy="85.9" r="3.5" fill="#189b78"/><circle cx="410.9" cy="105.8" r="3.5" fill="#189b78"/><circle cx="378.4" cy="106.9" r="3.5" fill="#189b78"/><circle cx="403.0" cy="82.8" r="3.5" fill="#189b78"/><circle cx="401.0" cy="119.0" r="3.5" fill="#189b78"/><circle cx="377.0" cy="89.6" r="3.5" fill="#189b78"/><circle cx="416.1" cy="95.4" r="3.5" fill="#189b78"/><circle cx="382.1" cy="118.4" r="3.5" fill="#189b78"/><circle cx="392.0" cy="77.0" r="3.5" fill="#189b78"/><circle cx="413.4" cy="115.5" r="3.5" fill="#189b78"/><circle cx="370.3" cy="101.0" r="3.5" fill="#189b78"/><circle cx="413.0" cy="82.0" r="3.5" fill="#189b78"/><circle cx="393.8" cy="126.1" r="3.5" fill="#189b78"/><circle cx="377.8" cy="79.4" r="3.5" fill="#189b78"/><circle cx="422.2" cy="103.7" r="3.5" fill="#189b78"/><circle cx="371.9" cy="116.1" r="3.5" fill="#189b78"/><path d="M77 85l12 12m0 -12l-12 12" stroke="var(--ink)" stroke-width="3"/><path d="M233 54l12 12m0 -12l-12 12" stroke="var(--ink)" stroke-width="3"/><path d="M389 94l12 12m0 -12l-12 12" stroke="var(--ink)" stroke-width="3"/></svg><figcaption>Illustrative fitted clusters. Crosses mark the means after Lloyd updates.</figcaption></figure>
+<section id="original-versus-greedy-k-means" class="level3">
+<h3>Original versus greedy K-Means++</h3>
+<p>To select initial centroids using the original algorithm:</p>
+<pre class="python"><code>from sklearn.cluster import kmeans_plusplus
+
+centers, indices = kmeans_plusplus(
+    X,
+    n_clusters=3,
+    random_state=42,
+    n_local_trials=1
+)</code></pre>
+<p>Setting <code>n_local_trials=1</code> disables the greedy
+candidate-selection mechanism.</p>
+</section>
+</div>
+</section>
+<section id="evaluating-the-result" class="level2">
+<h2>13. <span data-pt="Comparação experimental" data-fa="مقایسهٔ تجربی">Experimental comparison</span></h2>
+<div lang="en" dir="ltr">
+<p>The following Python code compares random initialization and
+K-Means++ over 30 independent runs.</p>
+<pre class="python"><code>import numpy as np
+import time
+
+from sklearn.cluster import KMeans
+from sklearn.datasets import make_blobs
+from sklearn.metrics import silhouette_score
+
+X, _ = make_blobs(
+    n_samples=3000,
+    centers=5,
+    cluster_std=1.5,
+    random_state=42
+)
+
+for method in [&quot;random&quot;, &quot;k-means++&quot;]:
+
+    results = []
+
+    for seed in range(30):
+
+        model = KMeans(
+            n_clusters=5,
+            init=method,
+            n_init=1,
+            random_state=seed
+        )
+
+        start = time.perf_counter()
+        labels = model.fit_predict(X)
+        runtime = time.perf_counter() - start
+
+        results.append([
+            model.inertia_,
+            model.n_iter_,
+            runtime,
+            silhouette_score(X, labels)
+        ])
+
+    results = np.array(results)
+
+    print(&quot;\nMethod:&quot;, method)
+    print(&quot;Mean WCSS:&quot;, results[:, 0].mean())
+    print(&quot;WCSS Std:&quot;, results[:, 0].std())
+    print(&quot;Mean iterations:&quot;, results[:, 1].mean())
+    print(&quot;Mean runtime:&quot;, results[:, 2].mean())
+    print(&quot;Mean silhouette:&quot;, results[:, 3].mean())</code></pre>
+<p>Using <code>n_init=1</code> for both methods isolates the effect of
+initialization.</p>
+<p>Important evaluation metrics include:</p>
+<div class="km-table"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Desired value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WCSS / Inertia</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td>Silhouette score</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td>Davies–Bouldin index</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td>Calinski–Harabasz index</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td>Number of iterations</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td>WCSS standard deviation across runs</td>
+<td>Lower</td>
+</tr>
+</tbody>
+</table></div>
+<p>Compare WCSS at a fixed cluster count and feature scale. Runtime
+varies by machine, and the silhouette score measures how well separated
+the assignments are under the chosen distance.</p>
+</div>
+</section>
+<section id="choosing-k" class="level2">
+<h2>14. <span data-pt="Como escolher o número de clusters" data-fa="انتخاب تعداد خوشه‌ها">How to select the number of clusters</span></h2>
+<div lang="en" dir="ltr">
+<p>K-Means++ improves initialization but does not automatically
+determine the optimal value of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>.</p>
+<p>Two popular techniques are the elbow method and silhouette
+analysis.</p>
+<p><strong>Elbow method</strong></p>
+<p>Look for diminishing improvements in WCSS.</p>
+<p><strong>Silhouette method</strong></p>
+<p>Look for compact, well-separated clusters.</p>
+<figure><svg viewBox="0 0 480 180" role="img" aria-label="Illustrative elbow plot. Inertia drops sharply through K = 3."><path d="M54 28V137H446" fill="none" stroke="var(--ink)"/><circle cx="68.0" cy="28.0" r="3" fill="var(--accent)"><title>1: 500.00</title></circle><text x="68.0" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">1</text><circle cx="140.8" cy="76.0" r="3" fill="var(--accent)"><title>2: 280.00</title></circle><text x="140.8" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">2</text><circle cx="213.6" cy="112.6" r="3" fill="var(--accent)"><title>3: 112.00</title></circle><text x="213.6" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">3</text><circle cx="286.4" cy="118.9" r="3" fill="var(--accent)"><title>4: 83.00</title></circle><text x="286.4" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">4</text><circle cx="359.2" cy="121.7" r="3" fill="var(--accent)"><title>5: 70.00</title></circle><text x="359.2" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">5</text><circle cx="432.0" cy="123.5" r="3" fill="var(--accent)"><title>6: 62.00</title></circle><text x="432.0" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">6</text><polyline points="68.0,28.0 140.8,76.0 213.6,112.6 286.4,118.9 359.2,121.7 432.0,123.5" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="47" y="32" text-anchor="end" fill="var(--ink)" font-size="12">500</text><text x="47" y="141" text-anchor="end" fill="var(--ink)" font-size="12">0</text><text x="54" y="17" text-anchor="start" fill="var(--ink)" font-size="12">WCSS</text><text x="250" y="174" text-anchor="middle" fill="var(--ink)" font-size="12">Clusters K</text></svg><figcaption>Illustrative elbow plot. Inertia drops sharply through K = 3.</figcaption></figure><figure><svg viewBox="0 0 480 180" role="img" aria-label="Illustrative silhouette scores. The highest value is at K = 3."><path d="M54 28V137H446" fill="none" stroke="var(--ink)"/><circle cx="68.0" cy="91.2" r="3" fill="var(--accent)"><title>2: 0.42</title></circle><text x="68.0" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">2</text><circle cx="159.0" cy="62.9" r="3" fill="var(--accent)"><title>3: 0.68</title></circle><text x="159.0" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">3</text><circle cx="250.0" cy="79.2" r="3" fill="var(--accent)"><title>4: 0.53</title></circle><text x="250.0" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">4</text><circle cx="341.0" cy="87.9" r="3" fill="var(--accent)"><title>5: 0.45</title></circle><text x="341.0" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">5</text><circle cx="432.0" cy="94.5" r="3" fill="var(--accent)"><title>6: 0.39</title></circle><text x="432.0" y="152" text-anchor="middle" fill="var(--ink)" font-size="12">6</text><polyline points="68.0,91.2 159.0,62.9 250.0,79.2 341.0,87.9 432.0,94.5" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="47" y="32" text-anchor="end" fill="var(--ink)" font-size="12">1</text><text x="47" y="141" text-anchor="end" fill="var(--ink)" font-size="12">0</text><text x="54" y="17" text-anchor="start" fill="var(--ink)" font-size="12">Silhouette</text><text x="250" y="174" text-anchor="middle" fill="var(--ink)" font-size="12">Clusters K</text></svg><figcaption>Illustrative silhouette scores. The highest value is at K = 3.</figcaption></figure>
+<p>Both illustrative examples suggest
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">K=3</annotation></semantics></math>.</p>
+<p>The silhouette coefficient is defined as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+s(i)=\frac{b(i)-a(i)}
+{\max(a(i),b(i))}
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a(i)</annotation></semantics></math>
+is the mean distance within the observation’s own cluster and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b(i)</annotation></semantics></math>
+is the smallest mean distance to another cluster.</p>
+<p>The score ranges from −1 to 1. Compare it for at least two clusters
+and fewer clusters than points.</p>
+</div>
+</section>
+<section id="advantages-and-disadvantages" class="level2">
+<h2>15. <span data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and disadvantages</span></h2>
+<div lang="en" dir="ltr">
+<div class="km-table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Advantages</th>
+<th>Disadvantages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Better centroid initialization</td>
+<td>Additional initialization cost</td>
+</tr>
+<tr>
+<td>Often faster convergence</td>
+<td>Requires specifying
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Generally lower inertia</td>
+<td>Sensitive to outliers</td>
+</tr>
+<tr>
+<td>Theoretical approximation guarantee</td>
+<td>Sensitive to feature scaling</td>
+</tr>
+<tr>
+<td>Easy to implement</td>
+<td>Still susceptible to local minima</td>
+</tr>
+<tr>
+<td>More reliable than random initialization</td>
+<td>Poor fit for some non-spherical clusters</td>
+</tr>
+<tr>
+<td>Compatible with standard K-Means</td>
+<td>Difficulties in high-dimensional spaces</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</section>
+<section id="cluster-shapes" class="level2">
+<span id="when-to-use-it"></span><h2>16. <span data-pt="Limitações e formas dos clusters" data-fa="محدودیت‌ها و شکل خوشه‌ها">Limitations and cluster shapes</span></h2>
+<div lang="en" dir="ltr">
+<p>K-Means++ improves centroid selection, but it does not solve the
+fundamental geometric limitations of K-Means.</p>
+<figure><svg viewBox="0 0 480 180" role="img" aria-label="Cluster geometry from left to right: compact, elongated and curved. Unequal densities can also cause centroid-based splits."><circle cx="83.0" cy="91.0" r="3.5" fill="#2678be"/><circle cx="78.6" cy="95.1" r="3.5" fill="#2678be"/><circle cx="83.7" cy="82.5" r="3.5" fill="#2678be"/><circle cx="89.3" cy="99.2" r="3.5" fill="#2678be"/><circle cx="71.2" cy="88.9" r="3.5" fill="#2678be"/><circle cx="94.3" cy="83.8" r="3.5" fill="#2678be"/><circle cx="79.2" cy="105.2" r="3.5" fill="#2678be"/><circle cx="75.7" cy="76.9" r="3.5" fill="#2678be"/><circle cx="98.9" cy="96.8" r="3.5" fill="#2678be"/><circle cx="66.4" cy="97.9" r="3.5" fill="#2678be"/><circle cx="91.0" cy="73.8" r="3.5" fill="#2678be"/><circle cx="89.0" cy="110.0" r="3.5" fill="#2678be"/><circle cx="65.0" cy="80.6" r="3.5" fill="#2678be"/><circle cx="104.1" cy="86.4" r="3.5" fill="#2678be"/><circle cx="70.1" cy="109.4" r="3.5" fill="#2678be"/><circle cx="80.0" cy="68.0" r="3.5" fill="#2678be"/><circle cx="101.4" cy="106.5" r="3.5" fill="#2678be"/><circle cx="58.3" cy="92.0" r="3.5" fill="#2678be"/><circle cx="101.0" cy="73.0" r="3.5" fill="#2678be"/><circle cx="81.8" cy="117.1" r="3.5" fill="#2678be"/><circle cx="65.8" cy="70.4" r="3.5" fill="#2678be"/><circle cx="110.2" cy="94.7" r="3.5" fill="#2678be"/><circle cx="59.9" cy="107.1" r="3.5" fill="#2678be"/><circle cx="182.0" cy="120.0" r="3.5" fill="#dd603d"/><circle cx="187.0" cy="121.7" r="3.5" fill="#dd603d"/><circle cx="192.0" cy="107.0" r="3.5" fill="#dd603d"/><circle cx="197.0" cy="116.6" r="3.5" fill="#dd603d"/><circle cx="202.0" cy="106.8" r="3.5" fill="#dd603d"/><circle cx="207.0" cy="101.2" r="3.5" fill="#dd603d"/><circle cx="212.0" cy="108.8" r="3.5" fill="#dd603d"/><circle cx="217.0" cy="92.8" r="3.5" fill="#dd603d"/><circle cx="222.0" cy="98.4" r="3.5" fill="#dd603d"/><circle cx="227.0" cy="95.7" r="3.5" fill="#dd603d"/><circle cx="232.0" cy="83.7" r="3.5" fill="#dd603d"/><circle cx="237.0" cy="93.7" r="3.5" fill="#dd603d"/><circle cx="242.0" cy="80.5" r="3.5" fill="#dd603d"/><circle cx="247.0" cy="79.5" r="3.5" fill="#dd603d"/><circle cx="252.0" cy="83.7" r="3.5" fill="#dd603d"/><circle cx="257.0" cy="68.1" r="3.5" fill="#dd603d"/><circle cx="262.0" cy="76.5" r="3.5" fill="#dd603d"/><circle cx="267.0" cy="69.3" r="3.5" fill="#dd603d"/><circle cx="272.0" cy="61.1" r="3.5" fill="#dd603d"/><circle cx="277.0" cy="70.0" r="3.5" fill="#dd603d"/><circle cx="282.0" cy="54.6" r="3.5" fill="#dd603d"/><circle cx="287.0" cy="57.9" r="3.5" fill="#dd603d"/><circle cx="292.0" cy="58.0" r="3.5" fill="#dd603d"/><circle cx="437.0" cy="82.0" r="3.5" fill="#189b78"/><circle cx="436.6" cy="88.1" r="3.5" fill="#189b78"/><circle cx="435.3" cy="94.1" r="3.5" fill="#189b78"/><circle cx="433.2" cy="99.9" r="3.5" fill="#189b78"/><circle cx="430.3" cy="105.2" r="3.5" fill="#189b78"/><circle cx="426.7" cy="110.2" r="3.5" fill="#189b78"/><circle cx="422.5" cy="114.5" r="3.5" fill="#189b78"/><circle cx="417.7" cy="118.2" r="3.5" fill="#189b78"/><circle cx="412.4" cy="121.1" r="3.5" fill="#189b78"/><circle cx="406.8" cy="123.3" r="3.5" fill="#189b78"/><circle cx="401.0" cy="124.6" r="3.5" fill="#189b78"/><circle cx="395.0" cy="125.0" r="3.5" fill="#189b78"/><circle cx="389.0" cy="124.6" r="3.5" fill="#189b78"/><circle cx="383.2" cy="123.3" r="3.5" fill="#189b78"/><circle cx="377.6" cy="121.1" r="3.5" fill="#189b78"/><circle cx="372.3" cy="118.2" r="3.5" fill="#189b78"/><circle cx="367.5" cy="114.5" r="3.5" fill="#189b78"/><circle cx="363.3" cy="110.2" r="3.5" fill="#189b78"/><circle cx="359.7" cy="105.2" r="3.5" fill="#189b78"/><circle cx="356.8" cy="99.9" r="3.5" fill="#189b78"/><circle cx="354.7" cy="94.1" r="3.5" fill="#189b78"/><circle cx="353.4" cy="88.1" r="3.5" fill="#189b78"/><circle cx="353.0" cy="82.0" r="3.5" fill="#189b78"/></svg><figcaption>Cluster geometry from left to right: compact, elongated and curved. Unequal densities can also cause centroid-based splits.</figcaption></figure>
+<p><strong>Spherical clusters</strong></p>
+<p>Generally suitable</p>
+<p><strong>Non-convex clusters</strong></p>
+<p>Often unsuitable</p>
+<p><strong>Elongated clusters</strong></p>
+<p>Potential difficulties</p>
+<p><strong>Unequal densities</strong></p>
+<p>Potential difficulties</p>
+<p>For complex cluster shapes, alternatives such as DBSCAN, HDBSCAN,
+spectral clustering or Gaussian mixture models may be more
+appropriate.</p>
+</div>
+</section>
+<section id="feature-normalization" class="level2">
+<h2>17. <span data-pt="Normalização de variáveis" data-fa="نرمال‌سازی ویژگی‌ها">Feature normalization</span></h2>
+<div lang="en" dir="ltr">
+<p>Because K-Means++ uses Euclidean distance, features with large
+numerical scales can dominate the initialization and optimization
+process.</p>
+<p>Standardization is often useful:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>′</mo></msup><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></mrow><annotation encoding="application/x-tex">
+x&#39;=\frac{x-\mu}{\sigma}
+</annotation></semantics></math></p>
+<pre class="python"><code>from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+model = KMeans(
+    n_clusters=3,
+    init=&quot;k-means++&quot;,
+    n_init=10,
+    random_state=42
+)
+
+labels = model.fit_predict(X_scaled)</code></pre>
+<p>Feature scaling should be selected according to the meaning and
+importance of each feature.</p>
+</div>
+</section>
+<section id="applied-example" class="level2">
+<h2>18. <span data-pt="Aplicações no mundo real" data-fa="کاربردهای واقعی">Real-world applications</span></h2>
+<div lang="en" dir="ltr">
+<figure><img width="320" height="90" alt="Original synthetic landscape (left) and its five-color quantization (right)." src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABaCAIAAABGyBi0AAAF/ElEQVR42u2d628UVRiH3wMlhLaAGkWraPyqpRTawl/Q0NQGjEIgICAKgoAXvAXQD2qiXBRrVSigQKpEMCTeQrSAgqImJu22pRfBcJGLKIkYUUABoeCHaet02x12d2bOzM55ng+bvZ3pmXPm2d+7O9uzakz1HoHoMiQni0GIMFl9FIMAgMAAEITAGAxAAgMACQwAJDAAAgMAJTQAkMAAQAIDkMAAgMDgO5evMAaU0JDBAmMwCQypsL7w9UQPzWx+gvHJdDYWVSV6aFrjAs2dUbPe38uUeMU7wyuTedpDLU9q69L5S5eZFw3qBqWxmr0Jgb1hbUFl8k+e06rJ4X8uIrBWezU7rB7ejMAesHpYZapN5rbpcPjsvwis216dDqt5H+xjelyyKv+19BrO/+Epv/t2+kI7E6TfXm0O8yFWkDD44DaBH9vyI6PghjfuWOGm+eP7nva1e3+cu8QcBRK/ekKYBCaEQTgPDAgMfBPLRIEZfyCBSeAEFOdlM8gB4vf4k8AkMJDAwHtgQGAEBqCEpoQGU1AvbD3AKLjk+duXp9fwxSML/e7b4P59mSCXLMhbkl7DqhPPksDEL0DiBH7ps4OMgnueu21Zqk1ePrZIQ8dy+vVhdgIJYQ3xKyJqyecI7MTptvutlFQiSpR1xbocMKzG/szFt6bg8NKfF+np/4AsBHbi7PEZiR7KHVqTtsN67BURtaz2ELPYK6fapsUZG3dTOu/J7jR54dClyWx5+fHF2vaif1+q9JTVTWRykg5rs1dE1CvbEDie31un2f28qsBKJKfg/1frZ25JqPGrvyzWvC/9OE/lQt1e09hBY53qdgi8YvtPzKid31qn9vTzqgJbl7kF74Ztdwhg9/YmKqrDgKrcgcAd/NoyVTn6eVWBlcjA4eFyGH89UTe0DquqLxBYROR4y30iyr3A1kYGDQ/LNLMstIf2hlBj9eaXh5ndoy1TutzzRGARuSYcUdzOTzN4bW+oHFYrd5ou8OHmKWJzzyuBlci1hcE7fLH9Cvb6tOUwOKyqdx0xeXYPNk+2CemxwNbldYXvBbiDF8xe2N0/e0OisVrzlbkC72+e3F1IXwQWUdcHF8XnDF7YXYO9gTus3v7aUIH37Znc0zSfBFYiN4wIxuG/TV3YXZu9wTqs1u0+atrUtu2Z5GCaTwJbN4eM0F1OnzFvYXfN6garsdrwjVkCtzRNkiRM80lgJXLjSK0O/3W+HXsj7LCq+faYObPb1DQxziv9AlutbtKl8SmTFnYP3F79GqvSt/Knj6w1YXZjTRNVD6+CEti6nue/xrWH7h6d9yH2RlXjLDFjWaa6xokh7NWJpunW2N9clJrJfzY+0PVCMLhogwhf1ZgR5l6larJ9d5zbqtKV+SLyYNG2qE7t940T7KEXqgS239Nrq+59TvjX424OtCm99cA4EYlwCNedGC8id7YPNOfVyq50h8DWETCzOGoaf9cwIcGxHmWBrctBxRtE5NP947pGI3oaW/aaJrBdY1W6Kt8+67OKt0dj93Y3jHc81qMvsHXPrtyT9mGJjMNd6horcOd74O5vgNc1ls3W4vBHDWOTPygrij9JcrM7G+7tMI3/o0tw3OtxOE4wZ5LvUkqbNQFVWp3fU6E5JX7V0ltiY92ninWlvORjEdkeu6dn6CWxWWMSOOekG2F89TYZq5PcoLEJrEpX5/d6WMwt8TiHN8cqvDooHY51BI4XOPuky9DLiGw0uIROwJpY2bxRHji8sb5CsTREdGtpatpwvQe2Ux0rUyLzR+1Ib9M19XcpxA3950Bpa4y6YRe4U+Mxj6To8Pr6chFR/OxARKMYdTOghLazsr7McvHR0U5F9dq6cqrljD4l42wy3mZkAseZ7PTBDOJG6+QqhB9+dwPAmAQGAAQG8Ji9fc+IkWeDKaEBSGAAQGAAoIQGIIEBgAQGABIYABAYgBIaAEhg0AK/700CAwAJDCQwIDAAUEIDkMAAQAIDAAkMgMAAkrnrcpi2KAclNAAJDAAIDACU0AAkMACQwABAAgMAAgNQQgMACQwAbvkPBPmO1wWGYs4AAAAASUVORK5CYII="><figcaption>Original synthetic landscape (left) and its five-color quantization (right).</figcaption></figure>
+<p><strong>Image compression and color quantization</strong></p>
+<p>Reduce the number of colors in an image by representing similar RGB
+values using shared centroids.</p>
+<hr />
+<figure><img width="320" height="90" alt="Original landscape (left) and false-color cluster labels based on RGB distance (right)." src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABaCAIAAABGyBi0AAAFqklEQVR42u2cW0wcVRjHv0P60tJWber98kp0ubRAffHFBwJS0sRLQ0MvbBXsVWMUDeBbHyqVFoxpCyXahmpqjQ+V+GBL05qaqNWyXHYXRZtaK0WNiq1W+6wPAzgs7DJ7OzOc+f0y2cDuzmHmm/Pb/7c7w6ryjiEBc7n87RhFMJgFOYoiACAwALghMAYDkMAAQAIDAAkMgMAAQAsNACQwAJDAACQwACAwANBCA5DAkCkOF70R76G68IvUZ77TcC3uQ23LdG+Mqj/2DYckU7xV2O7kac9GXtK2See+usxx0aCuWxqrLe8hcGboKmh3/uStUU0Of/IlAmu1V7PDattxBM4Anfntya6yfViHw2fOI7Bue3U6rHa8P8LhSZODgbbUVtz5dUO2t+30F99zgPTbq81hPsRyE4oPnEZymTcf3Jfyuvsfanth5GVqaGT8WutmO4RJYEIYOA8MCAy00L4UmPoDCUwCx+HEaBtFTofPFzd4uf4kMAkMJDDwHhgQGIEBaKFpocE38ydHCUs6y64rjSlXf9eVxmxvHqTJI/+0ubIuCUz8AgnM4mDZPdqUQul3jzZp2DZwK4Q1xC8fYs3NjeGgVSElokRZP1i3C/O7p57WcrWp+f49zodtudpE5b3AAxvG4z00emy53cakTgjrsVdE1J6T/LvZ7Fwf3hRjbMyvMnnPokmTG+9rcTLy62PN2vZidVc9hzJZdeOZ7NBhbfaKiGo9hcCxjEc32f2cU2Alklvwfxq/cm9cjff+1Kx5Xx47hMCpqztrGifQWKe6EwLv6+UbG6bxW3TjTD/nFNi6XVxw1Gu7U95ZxzFN095ZNRYu5PAaP0c2qkkbU+NmNLik8CiVNE/dqRG85jACTzAW2SCZOKnzd3SzElla2E1JDbPXPo53NOY8sIjIj5H1mS3DjejmW4li4+z1YBSTwPJDeH02hv0rErytCIcNtNdTDvs9gS+Fa7JXgOuRoBJZVvQOFhlmr3faaV8n8MVwjWR/969FgsuJYuPs9UgU+1fgkaEabbv+Rzh4+wocNtBe1x32Yws9PLROiYjeHR8PB0XkjhW000ap63o77bsEjgyuc/Gv/z5Ue+dKHDbNXhej2F8JPDhY7fru/jpUq0TdhcbG2etKFKuy/YHalSf9cHRDg9Vq2oWQSk27KHLingRXSs55KWWyw96dfY0/vrT31Z5h7HUFDRovEH98LdOFgWoPbtUvg7VW7e8pTs7kPweennohuKX4CNnrQXvtW5WsyfbdSbyuKjsQEJFnik+ZemjPD6y1h56nEth+z6xrTd/muH895tclNqU/utgqIgaH8GuP54vIodxz/nm1sis9IbA1A+pKTNP4s/61cea6yQJbt0tLjohIz3etU9UwT2PLXr8JbNdYlR0M2I96fUmvGbv3af9TCee6+QJb95zNzbOXxRiHp9T1rcCT74GnvwF+e6BiixaHT/SvcT4pq0p6HA57tv/JCdP4H404816PwzGCJcb5JiU1rB9QZR2BmQptLc1WL/1BaE36qWL9UFn6oYj0hp6YGXoOhvVNAi/KS0eYrHrrxGqHA/o2gVVZZ2DWabG9NMM5fDxUlalJmWCuI3CswAvz0gy9eZGNPm6h41UkVLFjVQYcfrevyj6lwLBemp7WW++B7XSEKpTIzlWnUxu6u2+1QlzPfw6Ussao63WBJzUufy5Jhw/3VYqI4rs+DI1i1J0HLbSdA30VlovPP5yoqe66UEm3PK9PySQ2GW/nZQLHmJzogxnENevkKnifHEoA4JcEBgAEBsgw224+Kr48G0wLDUACAwACAwAtNAAJDAAkMACQwACAwD7kX0pACw0AJDCQwEACAwAJDIDAAEALDQAkMAAJDAAkMABoSGAlLCYv4rvv5aCFBgBaaABAYACghQYggQGABAYAEhgAgREYgBYaAEhgAEiC/wDNonq89BmfKAAAAABJRU5ErkJggg=="><figcaption>Original landscape (left) and false-color cluster labels based on RGB distance (right).</figcaption></figure>
+<p><strong>Image segmentation</strong></p>
+<p>Group pixels according to color, texture, spatial information or
+learned visual features.</p>
+<hr />
+<figure><svg viewBox="0 0 480 180" role="img" aria-label="Illustrative customer groups in a two-feature space. Axes represent normalized income and spending."><circle cx="83.0" cy="91.0" r="3.5" fill="#2678be"/><circle cx="78.6" cy="95.1" r="3.5" fill="#2678be"/><circle cx="83.7" cy="82.5" r="3.5" fill="#2678be"/><circle cx="89.3" cy="99.2" r="3.5" fill="#2678be"/><circle cx="71.2" cy="88.9" r="3.5" fill="#2678be"/><circle cx="94.3" cy="83.8" r="3.5" fill="#2678be"/><circle cx="79.2" cy="105.2" r="3.5" fill="#2678be"/><circle cx="75.7" cy="76.9" r="3.5" fill="#2678be"/><circle cx="98.9" cy="96.8" r="3.5" fill="#2678be"/><circle cx="66.4" cy="97.9" r="3.5" fill="#2678be"/><circle cx="91.0" cy="73.8" r="3.5" fill="#2678be"/><circle cx="89.0" cy="110.0" r="3.5" fill="#2678be"/><circle cx="65.0" cy="80.6" r="3.5" fill="#2678be"/><circle cx="104.1" cy="86.4" r="3.5" fill="#2678be"/><circle cx="70.1" cy="109.4" r="3.5" fill="#2678be"/><circle cx="80.0" cy="68.0" r="3.5" fill="#2678be"/><circle cx="101.4" cy="106.5" r="3.5" fill="#2678be"/><circle cx="58.3" cy="92.0" r="3.5" fill="#2678be"/><circle cx="101.0" cy="73.0" r="3.5" fill="#2678be"/><circle cx="81.8" cy="117.1" r="3.5" fill="#2678be"/><circle cx="65.8" cy="70.4" r="3.5" fill="#2678be"/><circle cx="110.2" cy="94.7" r="3.5" fill="#2678be"/><circle cx="59.9" cy="107.1" r="3.5" fill="#2678be"/><circle cx="239.0" cy="60.0" r="3.5" fill="#dd603d"/><circle cx="234.6" cy="64.1" r="3.5" fill="#dd603d"/><circle cx="239.7" cy="51.5" r="3.5" fill="#dd603d"/><circle cx="245.3" cy="68.2" r="3.5" fill="#dd603d"/><circle cx="227.2" cy="57.9" r="3.5" fill="#dd603d"/><circle cx="250.3" cy="52.8" r="3.5" fill="#dd603d"/><circle cx="235.2" cy="74.2" r="3.5" fill="#dd603d"/><circle cx="231.7" cy="45.9" r="3.5" fill="#dd603d"/><circle cx="254.9" cy="65.8" r="3.5" fill="#dd603d"/><circle cx="222.4" cy="66.9" r="3.5" fill="#dd603d"/><circle cx="247.0" cy="42.8" r="3.5" fill="#dd603d"/><circle cx="245.0" cy="79.0" r="3.5" fill="#dd603d"/><circle cx="221.0" cy="49.6" r="3.5" fill="#dd603d"/><circle cx="260.1" cy="55.4" r="3.5" fill="#dd603d"/><circle cx="226.1" cy="78.4" r="3.5" fill="#dd603d"/><circle cx="236.0" cy="37.0" r="3.5" fill="#dd603d"/><circle cx="257.4" cy="75.5" r="3.5" fill="#dd603d"/><circle cx="214.3" cy="61.0" r="3.5" fill="#dd603d"/><circle cx="257.0" cy="42.0" r="3.5" fill="#dd603d"/><circle cx="237.8" cy="86.1" r="3.5" fill="#dd603d"/><circle cx="221.8" cy="39.4" r="3.5" fill="#dd603d"/><circle cx="266.2" cy="63.7" r="3.5" fill="#dd603d"/><circle cx="215.9" cy="76.1" r="3.5" fill="#dd603d"/><circle cx="395.0" cy="100.0" r="3.5" fill="#189b78"/><circle cx="390.6" cy="104.1" r="3.5" fill="#189b78"/><circle cx="395.7" cy="91.5" r="3.5" fill="#189b78"/><circle cx="401.3" cy="108.2" r="3.5" fill="#189b78"/><circle cx="383.2" cy="97.9" r="3.5" fill="#189b78"/><circle cx="406.3" cy="92.8" r="3.5" fill="#189b78"/><circle cx="391.2" cy="114.2" r="3.5" fill="#189b78"/><circle cx="387.7" cy="85.9" r="3.5" fill="#189b78"/><circle cx="410.9" cy="105.8" r="3.5" fill="#189b78"/><circle cx="378.4" cy="106.9" r="3.5" fill="#189b78"/><circle cx="403.0" cy="82.8" r="3.5" fill="#189b78"/><circle cx="401.0" cy="119.0" r="3.5" fill="#189b78"/><circle cx="377.0" cy="89.6" r="3.5" fill="#189b78"/><circle cx="416.1" cy="95.4" r="3.5" fill="#189b78"/><circle cx="382.1" cy="118.4" r="3.5" fill="#189b78"/><circle cx="392.0" cy="77.0" r="3.5" fill="#189b78"/><circle cx="413.4" cy="115.5" r="3.5" fill="#189b78"/><circle cx="370.3" cy="101.0" r="3.5" fill="#189b78"/><circle cx="413.0" cy="82.0" r="3.5" fill="#189b78"/><circle cx="393.8" cy="126.1" r="3.5" fill="#189b78"/><circle cx="377.8" cy="79.4" r="3.5" fill="#189b78"/><circle cx="422.2" cy="103.7" r="3.5" fill="#189b78"/><circle cx="371.9" cy="116.1" r="3.5" fill="#189b78"/><path d="M77 85l12 12m0 -12l-12 12" stroke="var(--ink)" stroke-width="3"/><path d="M233 54l12 12m0 -12l-12 12" stroke="var(--ink)" stroke-width="3"/><path d="M389 94l12 12m0 -12l-12 12" stroke="var(--ink)" stroke-width="3"/><text x="240" y="166" text-anchor="middle" fill="var(--ink)" font-size="12">Normalized income</text><text x="8" y="24" text-anchor="start" fill="var(--ink)" font-size="12">Spending</text></svg><figcaption>Illustrative customer groups in a two-feature space. Axes represent normalized income and spending.</figcaption></figure>
+<p><strong>Customer segmentation</strong></p>
+<p>Discover customer groups based on purchasing behavior, income and
+other characteristics.</p>
+<hr />
+<figure><svg viewBox="0 0 480 180" role="img" aria-label="Illustrative two-dimensional projection of document embeddings. Each point represents a document."><circle cx="83.0" cy="91.0" r="3.5" fill="#2678be"/><circle cx="78.6" cy="95.1" r="3.5" fill="#2678be"/><circle cx="83.7" cy="82.5" r="3.5" fill="#2678be"/><circle cx="89.3" cy="99.2" r="3.5" fill="#2678be"/><circle cx="71.2" cy="88.9" r="3.5" fill="#2678be"/><circle cx="94.3" cy="83.8" r="3.5" fill="#2678be"/><circle cx="79.2" cy="105.2" r="3.5" fill="#2678be"/><circle cx="75.7" cy="76.9" r="3.5" fill="#2678be"/><circle cx="98.9" cy="96.8" r="3.5" fill="#2678be"/><circle cx="66.4" cy="97.9" r="3.5" fill="#2678be"/><circle cx="91.0" cy="73.8" r="3.5" fill="#2678be"/><circle cx="89.0" cy="110.0" r="3.5" fill="#2678be"/><circle cx="65.0" cy="80.6" r="3.5" fill="#2678be"/><circle cx="104.1" cy="86.4" r="3.5" fill="#2678be"/><circle cx="70.1" cy="109.4" r="3.5" fill="#2678be"/><circle cx="80.0" cy="68.0" r="3.5" fill="#2678be"/><circle cx="101.4" cy="106.5" r="3.5" fill="#2678be"/><circle cx="58.3" cy="92.0" r="3.5" fill="#2678be"/><circle cx="101.0" cy="73.0" r="3.5" fill="#2678be"/><circle cx="81.8" cy="117.1" r="3.5" fill="#2678be"/><circle cx="65.8" cy="70.4" r="3.5" fill="#2678be"/><circle cx="110.2" cy="94.7" r="3.5" fill="#2678be"/><circle cx="59.9" cy="107.1" r="3.5" fill="#2678be"/><circle cx="239.0" cy="60.0" r="3.5" fill="#dd603d"/><circle cx="234.6" cy="64.1" r="3.5" fill="#dd603d"/><circle cx="239.7" cy="51.5" r="3.5" fill="#dd603d"/><circle cx="245.3" cy="68.2" r="3.5" fill="#dd603d"/><circle cx="227.2" cy="57.9" r="3.5" fill="#dd603d"/><circle cx="250.3" cy="52.8" r="3.5" fill="#dd603d"/><circle cx="235.2" cy="74.2" r="3.5" fill="#dd603d"/><circle cx="231.7" cy="45.9" r="3.5" fill="#dd603d"/><circle cx="254.9" cy="65.8" r="3.5" fill="#dd603d"/><circle cx="222.4" cy="66.9" r="3.5" fill="#dd603d"/><circle cx="247.0" cy="42.8" r="3.5" fill="#dd603d"/><circle cx="245.0" cy="79.0" r="3.5" fill="#dd603d"/><circle cx="221.0" cy="49.6" r="3.5" fill="#dd603d"/><circle cx="260.1" cy="55.4" r="3.5" fill="#dd603d"/><circle cx="226.1" cy="78.4" r="3.5" fill="#dd603d"/><circle cx="236.0" cy="37.0" r="3.5" fill="#dd603d"/><circle cx="257.4" cy="75.5" r="3.5" fill="#dd603d"/><circle cx="214.3" cy="61.0" r="3.5" fill="#dd603d"/><circle cx="257.0" cy="42.0" r="3.5" fill="#dd603d"/><circle cx="237.8" cy="86.1" r="3.5" fill="#dd603d"/><circle cx="221.8" cy="39.4" r="3.5" fill="#dd603d"/><circle cx="266.2" cy="63.7" r="3.5" fill="#dd603d"/><circle cx="215.9" cy="76.1" r="3.5" fill="#dd603d"/><circle cx="395.0" cy="100.0" r="3.5" fill="#189b78"/><circle cx="390.6" cy="104.1" r="3.5" fill="#189b78"/><circle cx="395.7" cy="91.5" r="3.5" fill="#189b78"/><circle cx="401.3" cy="108.2" r="3.5" fill="#189b78"/><circle cx="383.2" cy="97.9" r="3.5" fill="#189b78"/><circle cx="406.3" cy="92.8" r="3.5" fill="#189b78"/><circle cx="391.2" cy="114.2" r="3.5" fill="#189b78"/><circle cx="387.7" cy="85.9" r="3.5" fill="#189b78"/><circle cx="410.9" cy="105.8" r="3.5" fill="#189b78"/><circle cx="378.4" cy="106.9" r="3.5" fill="#189b78"/><circle cx="403.0" cy="82.8" r="3.5" fill="#189b78"/><circle cx="401.0" cy="119.0" r="3.5" fill="#189b78"/><circle cx="377.0" cy="89.6" r="3.5" fill="#189b78"/><circle cx="416.1" cy="95.4" r="3.5" fill="#189b78"/><circle cx="382.1" cy="118.4" r="3.5" fill="#189b78"/><circle cx="392.0" cy="77.0" r="3.5" fill="#189b78"/><circle cx="413.4" cy="115.5" r="3.5" fill="#189b78"/><circle cx="370.3" cy="101.0" r="3.5" fill="#189b78"/><circle cx="413.0" cy="82.0" r="3.5" fill="#189b78"/><circle cx="393.8" cy="126.1" r="3.5" fill="#189b78"/><circle cx="377.8" cy="79.4" r="3.5" fill="#189b78"/><circle cx="422.2" cy="103.7" r="3.5" fill="#189b78"/><circle cx="371.9" cy="116.1" r="3.5" fill="#189b78"/></svg><figcaption>Illustrative two-dimensional projection of document embeddings. Each point represents a document.</figcaption></figure>
+<p><strong>Document and embedding clustering</strong></p>
+<p>Organize large collections of documents into groups according to
+semantic similarity.</p>
+<p>Other applications include anomaly detection, vector quantization,
+prototype learning and exploratory data analysis.</p>
+</div>
+</section>
+<section id="llms-rag-and-graphrag" class="level2">
+<h2>19. <span data-pt="Aplicações em LLMs, RAG e GraphRAG" data-fa="کاربردها در LLM، RAG و GraphRAG">Applications in LLMs, RAG and GraphRAG</span></h2>
+<div lang="en" dir="ltr">
+<p>K-Means++ can also be useful in modern retrieval systems, including
+experiments in MAX Studio.</p>
+<div class="km-table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Application</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Semantic document clustering</td>
+<td>Group related document embeddings</td>
+</tr>
+<tr>
+<td>Query routing</td>
+<td>Route queries toward relevant document groups</td>
+</tr>
+<tr>
+<td>Hierarchical RAG</td>
+<td>Build groups of related text chunks</td>
+</tr>
+<tr>
+<td>Vector database indexing</td>
+<td>Train coarse quantizers for IVF-style indexes</td>
+</tr>
+<tr>
+<td>Dataset analysis</td>
+<td>Identify semantic categories and redundancy</td>
+</tr>
+<tr>
+<td>GraphRAG</td>
+<td>Explore clusters of semantically similar nodes</td>
+</tr>
+<tr>
+<td>Embedding compression</td>
+<td>Learn representative vector prototypes</td>
+</tr>
+</tbody>
+</table></div>
+<p>For example, BGE-M3 embeddings could be clustered using K-Means++ to
+explore cluster-aware retrieval before passing selected documents to an
+LLM.</p>
+<p>For high-dimensional text embeddings, consider L2 normalization or
+spherical K-Means when cosine similarity is more appropriate.
+Cluster-based retrieval should also be benchmarked against ordinary
+dense retrieval because restricting the search to selected clusters may
+reduce recall.</p>
+</div>
+</section>
+<section id="variants-and-extensions" class="level2">
+<h2>20. <span data-pt="Algoritmos de agrupamento relacionados" data-fa="الگوریتم‌های خوشه‌بندی مرتبط">Related clustering algorithms</span></h2>
+<div lang="en" dir="ltr">
+<div class="km-table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Main characteristic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K-Means</td>
+<td>Centroid-based clustering</td>
+</tr>
+<tr>
+<td>K-Means++</td>
+<td>Improved centroid initialization</td>
+</tr>
+<tr>
+<td>Mini-batch K-Means</td>
+<td>Updates centers using small batches for large datasets</td>
+</tr>
+<tr>
+<td>K-Means∥</td>
+<td>Parallel seeding with fewer full passes over the data</td>
+</tr>
+<tr>
+<td>DBSCAN and HDBSCAN</td>
+<td>Density-based groups and noise detection</td>
+</tr>
+<tr>
+<td>Agglomerative clustering</td>
+<td>Builds a hierarchy by merging groups</td>
+</tr>
+<tr>
+<td>Gaussian mixture models</td>
+<td>Soft assignments under a probabilistic model</td>
+</tr>
+<tr>
+<td>Spectral clustering</td>
+<td>Uses a similarity graph to separate complex shapes</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>21. <span data-pt="Fluxo de trabalho e erros comuns" data-fa="روند کار و خطاهای رایج">Practical workflow and common pitfalls</span></h2>
+<div lang="en" dir="ltr">
+<ol type="1">
+<li>Choose features and a distance representation that match the
+problem. Inspect scales, duplicates and extreme observations.</li>
+<li>Try several values of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+and multiple independent starts. Record inertia, silhouette and
+stability across starts.</li>
+<li>Inspect sample assignments and centroids in the original feature
+space.</li>
+<li>For large data, compare mini-batch fitting or parallel seeding. For
+retrieval, check recall and latency against a baseline.</li>
+</ol>
+<p>A strong seed cannot correct a poor feature representation. To
+reproduce an experiment, record the seed, preprocessing, library
+version, initialization method and number of starts.</p>
+</div>
+</section>
+<section id="interview-questions" class="level2">
+<h2>22. <span data-pt="Perguntas e respostas de entrevista" data-fa="پرسش‌ها و پاسخ‌های مصاحبه">Interview questions and answers</span></h2>
+<div lang="en" dir="ltr">
+<p><strong>How does K-Means++ choose the first center?</strong> It draws
+an observation uniformly at random.</p>
+<p><strong>How does it choose the next center?</strong> Each observation
+receives weight equal to its squared distance to its nearest selected
+center.</p>
+<p><strong>Does K-Means++ change Lloyd’s algorithm?</strong> Lloyd’s
+assignment and mean-update steps are the same for both initialization
+methods.</p>
+<p><strong>Can an outlier become a seed?</strong> Yes. Its large squared
+distance can give it a high sampling weight.</p>
+<p><strong>Does it guarantee optimal clustering?</strong> Its original
+guarantee bounds expected seeding cost by a logarithmic factor times the
+optimal cost. Individual runs can settle in local optima.</p>
+<p><strong>What happens when all remaining weights are zero?</strong>
+Every observation already coincides with a seed. All distances are zero,
+so the probability formula is undefined. An implementation can choose
+any remaining observation if it must return exactly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+seeds.</p>
+<p><strong>How do you compare it with random initialization?</strong>
+Hold the data and optimization settings fixed, set one start per trial,
+and compare the distributions of initial and final WCSS, iteration
+counts and runtime over independent seeds.</p>
+</div>
+</section>
+<section id="references" class="level2">
+<h2>23. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<div lang="en" dir="ltr">
+<ul>
+<li>Arthur, D., and Vassilvitskii, S. (2007). <a
+href="https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf">K-Means++:
+The Advantages of Careful Seeding</a>, SODA, pp. 1027–1035.</li>
+<li>Bahmani, B., Moseley, B., Vattani, A., Kumar, R., and Vassilvitskii,
+S. (2012). <a
+href="https://research.google/pubs/scalable-k-means/">Scalable
+K-Means++</a>.</li>
+<li>Scikit-learn API documentation for <a
+href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html">KMeans</a>
+and <a
+href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.kmeans_plusplus.html">kmeans_plusplus</a>.</li>
+<li>Scikit-learn worked examples on <a
+href="https://scikit-learn.org/stable/auto_examples/cluster/plot_kmeans_assumptions.html">K-Means
+assumptions</a> and <a
+href="https://scikit-learn.org/stable/auto_examples/cluster/plot_kmeans_silhouette_analysis.html">silhouette
+analysis</a>.</li>
+</ul>
+</div>
+</section>
+<section id="youtube" class="level2">
+<h2>24. <span data-pt="Vídeos no YouTube" data-fa="ویدئوهای یوتیوب">YouTube videos</span></h2>
+<div lang="en" dir="ltr">
+<ul>
+<li><a href="https://www.youtube.com/watch?v=4b5d3muPQmA">StatQuest:
+K-means clustering</a> walks through assignments and centroid
+updates.</li>
+<li><a href="https://www.youtube.com/watch?v=BIQDlmZDuf8">Simplest
+K-Means++ Demo</a> illustrates how distance-weighted initialization
+spreads the seeds.</li>
+</ul>
+</div>
+</section>
+<section id="summary" class="level2">
+<h2>25. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<div lang="en" dir="ltr">
+<p>K-Means++ starts with a uniform draw and uses squared distances to
+select each subsequent seed. Lloyd’s algorithm then alternates assigning
+points and updating centroids against the same WCSS objective. In the
+worked example, the first draw leaves a seeding cost of 1332 and the
+final three clusters have a combined WCSS of 6.</p>
+</div>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="../index.html" rel="prev" data-pt="← Todos os tópicos" data-fa="→ همهٔ مباحث">← All topics</a>
+    <a href="03-hierarchical-clustering.html" rel="next" data-pt="Agrupamento hierárquico →" data-fa="خوشه‌بندی سلسله‌مراتبی ←">Hierarchical clustering →</a>
+  </nav></main>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const number = new Intl.NumberFormat('en', { maximumSignificantDigits: 9 });
+  const form = byId('km-calculator');
+  const input = byId('km-distances');
+
+  function calculate() {
+    const tokens = input.value.trim().split(/[,\s]+/);
+    const distances = tokens.map(Number);
+    const squares = distances.map(distance => distance ** 2);
+    const total = squares.reduce((sum, weight) => sum + weight, 0);
+    const valid = tokens.length <= 100 && tokens.every((token, i) =>
+      /^\+?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(token) &&
+      Number.isFinite(distances[i]) && (distances[i] === 0 || squares[i] > 0)
+    ) && Number.isFinite(total);
+    input.setAttribute('aria-invalid', String(!valid));
+    byId('km-results').hidden = !valid;
+    byId('km-prob-status').textContent = valid
+      ? 'Total squared distance: ' + number.format(total) +
+        (total === 0 ? '. All weights are zero, so the sampling probabilities are undefined.' : '.')
+      : 'Enter 1 to 100 nonnegative numbers whose squared distances can be represented.';
+    const rows = valid ? distances.map((distance, i) => {
+      const row = document.createElement('tr');
+      const probability = total > 0 ? (squares[i] / total * 100).toFixed(2) + '%' : '—';
+      for (const value of [i + 1, number.format(distance), number.format(squares[i]), probability]) {
+        row.insertCell().textContent = value;
+      }
+      return row;
+    }) : [];
+    byId('km-prob-body').replaceChildren(...rows);
+  }
+  form.addEventListener('submit', event => { event.preventDefault(); calculate(); });
+  form.addEventListener('reset', () => setTimeout(calculate, 0));
+  calculate();
+
+  const method = byId('km-method');
+  const count = byId('km-count');
+  const next = byId('km-next');
+  const run = byId('km-run');
+  const palette = ['#2678be', '#dd603d', '#189b78', '#a764c7', '#b48b18', '#59758d'];
+  const points = [[95, 78], [238, 174], [374, 82]].flatMap(([x, y], group) =>
+    Array.from({ length: 28 }, (_, i) => {
+      const angle = i * 2.399963 + group;
+      const radius = 6.4 * Math.sqrt(i);
+      return [x + Math.cos(angle) * radius * 1.15, y + Math.sin(angle) * radius];
+    })
+  );
+  const squared = ([x, y], [a, b]) => (x - a) ** 2 + (y - b) ** 2;
+  let centers, history, converged;
+  const maxSteps = 100;
+
+  function assign() {
+    return points.map(point => {
+      let label = 0;
+      let distance = squared(point, centers[0]);
+      for (let i = 1; i < centers.length; i++) {
+        const candidate = squared(point, centers[i]);
+        if (candidate < distance) {
+          label = i;
+          distance = candidate;
+        }
+      }
+      return { label, distance };
+    });
+  }
+
+  function chart(svg, tag, attributes, content) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    if (content !== undefined) element.textContent = content;
+    svg.append(element);
+  }
+
+  function render() {
+    const assignments = assign();
+    const plot = byId('km-plot');
+    plot.replaceChildren();
+    points.forEach(([cx, cy], i) => chart(plot, 'circle', {
+      cx, cy, r: 4, fill: palette[assignments[i].label], stroke: 'var(--surface)'
+    }));
+    centers.forEach(([x, y], i) => {
+      const d = 'M ' + (x - 6) + ' ' + (y - 6) + ' l 12 12 m 0 -12 l -12 12';
+      chart(plot, 'path', { d, stroke: 'var(--ink)', 'stroke-width': 7 });
+      chart(plot, 'path', { d, stroke: palette[i], 'stroke-width': 4 });
+    });
+    const trace = byId('km-history');
+    trace.replaceChildren();
+    const top = 14, bottom = 78, left = 80, right = 455;
+    const maximum = Math.max(history[0], 1);
+    chart(trace, 'path', { d: 'M 80 14 V 78 H 455', stroke: 'var(--line)', fill: 'none' });
+    chart(trace, 'text', { x: 74, y: 19, 'text-anchor': 'end', fill: 'var(--ink)', 'font-size': 12 }, number.format(history[0]));
+    chart(trace, 'text', { x: 74, y: 81, 'text-anchor': 'end', fill: 'var(--ink)', 'font-size': 12 }, '0');
+    chart(trace, 'text', { x: left, y: 98, 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 12 }, '0');
+    const marks = history.map((value, i) => [
+      left + i / Math.max(1, history.length - 1) * (right - left),
+      bottom - value / maximum * (bottom - top)
+    ]);
+    if (history.length > 1) {
+      chart(trace, 'text', { x: right, y: 98, 'text-anchor': 'end', fill: 'var(--ink)', 'font-size': 12 }, history.length - 1);
+    }
+    chart(trace, 'polyline', { points: marks.map(mark => mark.join(',')).join(' '), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2 });
+    marks.forEach(([cx, cy]) => chart(trace, 'circle', { cx, cy, r: 2.5, fill: 'var(--accent)' }));
+    const current = number.format(history.at(-1));
+    const iteration = history.length - 1;
+    const limited = iteration === maxSteps;
+    byId('km-status').textContent = 'Iteration ' + iteration +
+      ' · WCSS: ' + current + ' · Initial WCSS: ' + number.format(history[0]) +
+      (converged ? ' · Converged' : limited ? ' · Iteration limit reached' : '');
+    trace.setAttribute('aria-label', 'WCSS from ' + number.format(history[0]) + ' to ' + current + ' over ' + iteration + ' iterations');
+    next.disabled = run.disabled = converged || limited;
+  }
+
+  function initialize() {
+    const available = points.slice();
+    centers = [available.splice(Math.floor(Math.random() * available.length), 1)[0]];
+    while (centers.length < Number(count.value)) {
+      let index = Math.floor(Math.random() * available.length);
+      if (method.value === 'plus') {
+        const weights = available.map(point => Math.min(...centers.map(center => squared(point, center))));
+        let target = Math.random() * weights.reduce((sum, weight) => sum + weight, 0);
+        const sampled = weights.findIndex(weight => (target -= weight) < 0);
+        if (sampled !== -1) index = sampled;
+      }
+      centers.push(available.splice(index, 1)[0]);
+    }
+    converged = false;
+    history = [assign().reduce((sum, item) => sum + item.distance, 0)];
+    render();
+  }
+
+  function step() {
+    const sums = centers.map(() => [0, 0, 0]);
+    assign().forEach(({ label }, i) => {
+      sums[label][0] += points[i][0];
+      sums[label][1] += points[i][1];
+      sums[label][2]++;
+    });
+    const updated = sums.map(([x, y, n], i) => n ? [x / n, y / n] : centers[i]);
+    converged = updated.every((center, i) => squared(center, centers[i]) < 1e-12);
+    centers = updated;
+    history.push(assign().reduce((sum, item) => sum + item.distance, 0));
+  }
+
+  byId('km-start').addEventListener('click', initialize);
+  method.addEventListener('change', initialize);
+  count.addEventListener('change', initialize);
+  next.addEventListener('click', () => { step(); render(); });
+  run.addEventListener('click', () => {
+    while (!converged && history.length <= maxSteps) step();
+    render();
+  });
+  initialize();
+})();
+</script>
+</body>
+</html>
