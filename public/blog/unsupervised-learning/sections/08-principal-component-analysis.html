@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Análise de componentes principais (PCA) | Aprendizagem não supervisionada" data-fa="تحلیل مؤلفه‌های اصلی (PCA) | یادگیری بدون نظارت">Principal Component Analysis (PCA) | Unsupervised Learning</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+<style>
+.pca-math,.pca-table,.pca-source pre { overflow-x:auto; margin:1rem 0; }
+.pca-math { padding:.65rem; }
+.pca-table table { width:100%; border-collapse:collapse; }
+.pca-table :is(th,td) { text-align:start; padding:.45rem .65rem; border-bottom:1px solid var(--line); }
+.pca-chart,.pca-demo,.pca-source { margin:1rem 0; }
+.pca-demo { padding:1rem; border:1px solid var(--line); border-radius:.75rem; background:var(--bg); }
+.pca-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:.65rem; align-items:center; }
+.pca-controls :is(input,select) { width:100%; min-width:0; accent-color:var(--accent); }
+.pca-controls :is(input[type=number],select),.pca-buttons button { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:.4rem; padding:.3rem .6rem; }
+.pca-buttons { display:flex; flex-wrap:wrap; gap:.6rem; margin:.7rem 0; }
+.pca-demo :focus-visible,.pca-math:focus-visible,.pca-table:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.pca-buttons button:enabled,.pca-source summary { cursor:pointer; }
+.pca-buttons button:disabled { opacity:.55; }
+.pca-chart svg,.pca-demo svg { display:block; width:100%; height:auto; max-width:35rem; margin:.6rem auto; font:14px system-ui,sans-serif; }
+.pca-chart svg text,.pca-demo svg text { fill:currentColor; }
+.pca-chart figcaption,.pca-images figcaption { margin-top:.4rem; }
+.pca-grid { stroke:currentColor; opacity:.3; stroke-dasharray:4 4; }
+.pca-axis { stroke:#198756; stroke-width:2.5; }
+.pca-data { fill:#3885da; background:#3885da; }
+.pca-score { fill:#198756; background:#198756; }
+.pca-target { stroke:#d36d31; stroke-width:2; stroke-dasharray:7 4; }
+.pca-key { display:inline-block; width:.65em; height:.65em; border-radius:50%; }
+.pca-stats,.pca-images { display:flex; flex-wrap:wrap; gap:.65rem; }
+.pca-stats > div,.pca-images > figure { flex:1 1 8rem; margin:0; border:1px solid var(--line); border-radius:.4rem; padding:.5rem .65rem; }
+.pca-stats dd { margin:0; font-weight:650; font-variant-numeric:tabular-nums; }
+.pca-demo meter { display:block; width:100%; }
+.pca-images img { display:block; width:100%; height:auto; max-width:12rem; margin:auto; }
+.pca-images figcaption { text-align:center; }
+@media(max-width:420px) { .pca-demo { padding:.6rem; } .pca-controls { grid-template-columns:minmax(0,1fr); gap:.4rem; } }
+</style>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#dimensionality-reduction" data-pt="Redução de dimensionalidade" data-fa="کاهش ابعاد">Dimensionality reduction</a></p><h1 data-pt="Análise de componentes principais (PCA)" data-fa="تحلیل مؤلفه‌های اصلی (PCA)">Principal Component Analysis (PCA)</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+<li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Fundamental idea of PCA</a></li>
+<li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Geometric intuition</a></li>
+<li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive PCA visualization</a></li>
+<li><a href="#why-do-we-need-pca">Why do we need PCA?</a></li>
+<li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li>
+<li><a href="#how-it-works" data-pt="Como funciona" data-fa="نحوهٔ کار">PCA algorithm: step-by-step process</a></li>
+<li><a href="#step-1-data-standardization">Step 1 — Data standardization</a></li>
+<li><a href="#step-2-mean-centering">Step 2 — Mean centering</a></li>
+<li><a href="#step-3-calculate-the-covariance-matrix">Step 3 — Calculate the covariance matrix</a></li>
+<li><a href="#step-4-eigenvalues-and-eigenvectors">Step 4 — Eigenvalues and eigenvectors</a></li>
+<li><a href="#step-5-sort-principal-components">Step 5 — Sort principal components</a></li>
+<li><a href="#step-6-select-the-number-of-principal-components">Step 6 — Select the number of principal components</a></li>
+<li><a href="#step-7-project-data-into-the-new-space">Step 7 — Project data into the new space</a></li>
+<li><a href="#animated-pca-process">Animated PCA process</a></li>
+<li><a href="#pca-as-an-optimization-problem">PCA as an optimization problem</a></li>
+<li><a href="#pca-and-reconstruction-error">PCA and reconstruction error</a></li>
+<li><a href="#pca-for-image-compression">PCA for image compression</a></li>
+<li><a href="#pca-and-singular-value-decomposition-svd">PCA and Singular Value Decomposition (SVD)</a></li>
+<li><a href="#scree-plot">Scree plot</a></li>
+<li><a href="#pca-whitening">PCA whitening</a></li>
+<li><a href="#pca-versus-feature-selection">PCA versus feature selection</a></li>
+<li><a href="#variants-and-extensions" data-pt="Variantes e extensões" data-fa="گونه‌ها و توسعه‌ها">Different types of PCA</a></li>
+<li><a href="#kernel-pca">Kernel PCA</a></li>
+<li><a href="#incremental-pca">Incremental PCA</a></li>
+<li><a href="#randomized-pca">Randomized PCA</a></li>
+<li><a href="#sparse-and-robust-pca">Sparse and robust PCA</a></li>
+<li><a href="#probabilistic-pca">Probabilistic PCA</a></li>
+<li><a href="#pca-compared-with-other-methods">PCA compared with other methods</a></li>
+<li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">NumPy implementation from scratch</a></li>
+<li><a href="#scikit-learn-implementation">Scikit-learn implementation</a></li>
+<li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Visualizing Iris in two dimensions</a></li>
+<li><a href="#image-reconstruction-in-python">Image reconstruction in Python</a></li>
+<li><a href="#interpreting-loadings-and-scores">Interpreting loadings and scores</a></li>
+<li><a href="#assumptions-complexity-and-hyperparameters" data-pt="Pressupostos, complexidade e hiperparâmetros" data-fa="فرض‌ها، پیچیدگی و ابرپارامترها">Computational complexity</a></li>
+<li><a href="#advantages-and-disadvantages" data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and limitations</a></li>
+<li><a href="#when-to-use-it" data-pt="Quando usar" data-fa="چه زمانی استفاده کنیم">When to use PCA</a></li>
+<li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li>
+<li><a href="#pca-for-rag-and-vector-search">PCA for RAG and vector search</a></li>
+<li><a href="#evaluating-the-result" data-pt="Avaliar o resultado" data-fa="ارزیابی نتیجه">Evaluating a PCA pipeline</a></li>
+<li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li>
+<li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and YouTube lessons</a></li>
+<li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li>
+</ol></nav>
+<article>
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Variância, vetores próprios, SVD, variância explicada" data-fa="واریانس، بردارهای ویژه، SVD، واریانس توضیح‌داده‌شده">Variance, eigenvectors, SVD, explained variance</span></p>
+<p>Principal Component Analysis transforms potentially correlated features into uncorrelated components ordered by variance. It supports dimensionality reduction, feature extraction, compression, noise reduction, and visualization.</p>
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Fundamental idea of PCA</span></h2>
+<p>Suppose we have a dataset with 100 features. Some of these features may contain redundant or highly correlated information.</p>
+<p>Instead of processing all 100 features, PCA might represent the dataset using only 10 principal components while retaining 95% of its original variance.</p>
+<p>Unlike feature selection, PCA does not simply select existing features. It constructs new features through linear combinations of the original features.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Geometric intuition</span></h2>
+<p>Consider a two-dimensional dataset containing two highly correlated variables, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math>.</p>
+<p>Most of the information is distributed along a diagonal direction. PCA identifies this direction as the first principal component (PC1).</p>
+<ul>
+<li><strong>PC1:</strong> Direction containing the maximum variance.</li>
+<li><strong>PC2:</strong> Direction containing the maximum remaining variance, perpendicular to PC1.</li>
+<li><strong>PC3:</strong> Direction containing the maximum remaining variance, perpendicular to PC1 and PC2.</li>
+<li><strong>PCn:</strong> The final principal component, containing the smallest variance.</li>
+</ul>
+<figure class="pca-chart" data-chart="geometry"><svg id="pca-geometry" viewBox="0 0 560 260" role="img" aria-label="A narrow diagonal cloud follows PC1 and PC2 crosses it at a right angle"><path d="M56 130H504 M280 28V231" class="pca-grid"/><line x1="109" y1="225" x2="451" y2="35" class="pca-axis"/><line x1="230" y1="40" x2="330" y2="220" class="pca-target"/><text x="452" y="32">PC1</text><text x="333" y="233">PC2</text><circle cx="142" cy="203" r="5" class="pca-data"/><circle cx="168" cy="175" r="5" class="pca-data"/><circle cx="199" cy="183" r="5" class="pca-data"/><circle cx="224" cy="159" r="5" class="pca-data"/><circle cx="250" cy="160" r="5" class="pca-data"/><circle cx="258" cy="130" r="5" class="pca-data"/><circle cx="285" cy="133" r="5" class="pca-data"/><circle cx="301" cy="106" r="5" class="pca-data"/><circle cx="325" cy="116" r="5" class="pca-data"/><circle cx="352" cy="84" r="5" class="pca-data"/><circle cx="369" cy="89" r="5" class="pca-data"/><circle cx="397" cy="67" r="5" class="pca-data"/><circle cx="418" cy="43" r="5" class="pca-data"/></svg><figcaption>The long axis captures most of the spread. PC2 measures the smaller spread across it.</figcaption></figure>
+<p>By retaining only PC1, we can transform this two-dimensional dataset into a one-dimensional dataset.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>3. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive PCA visualization</span></h2>
+<p>Rotate the projection axis or increase perpendicular noise. The simulator uses the current centered samples. Find optimal PC1 solves their two-dimensional covariance eigenproblem. Retained variance is projected variance divided by total variance.</p>
+<div class="pca-demo" data-demo="projection" role="group" aria-label="Exact PCA projection simulator">
+<svg id="pca-projection-plot" viewBox="0 0 560 260" role="img" aria-label="Centered observations, projections, and perpendicular residuals"></svg><p><span class="pca-key pca-data"></span> Original data · <span class="pca-key pca-score"></span> Projected data · Dashed lines show residuals and the perpendicular axis.</p><div class="pca-controls"><label for="pca-angle">Projection angle <output id="pca-angle-value" for="pca-angle">0</output></label><input id="pca-angle" type="range" min="-90" max="90" step="0.1" value="0">
+<label for="pca-noise">Data noise <output id="pca-noise-value" for="pca-noise">22</output></label><input id="pca-noise" type="range" min="0" max="90" step="1" value="22"></div><div class="pca-buttons"><button type="button" id="pca-optimal">Find optimal PC1</button><button type="button" id="pca-reset">Reset</button></div><dl class="pca-stats" aria-live="polite"><div><dt>Variance retained</dt><dd><output id="pca-kept">—</output></dd></div><div><dt>Variance lost</dt><dd><output id="pca-lost">—</output></dd></div></dl><meter id="pca-variance-meter" aria-label="Retained variance" min="0" max="100"></meter>
+</div>
+</section>
+<section id="why-do-we-need-pca" class="level2">
+<h2>4. <span>Why do we need PCA?</span></h2>
+<div class="pca-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>PCA solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>High-dimensional data</td>
+<td>Reduces the number of dimensions</td>
+</tr>
+<tr>
+<td>Correlated features</td>
+<td>Produces uncorrelated components</td>
+</tr>
+<tr>
+<td>Redundant information</td>
+<td>Removes redundant dimensions</td>
+</tr>
+<tr>
+<td>High computational cost</td>
+<td>Reduces downstream computation</td>
+</tr>
+<tr>
+<td>Data visualization</td>
+<td>Projects data into 2D or 3D</td>
+</tr>
+<tr>
+<td>Noise</td>
+<td>Can remove low-variance noise</td>
+</tr>
+<tr>
+<td>Multicollinearity</td>
+<td>Produces orthogonal feature directions</td>
+</tr>
+<tr>
+<td>Curse of dimensionality</td>
+<td>Reduces the effective feature space</td>
+</tr>
+<tr>
+<td>Large storage requirements</td>
+<td>Enables lossy data compression</td>
+</tr>
+</tbody>
+</table></div>
+<p>However, high variance does not necessarily mean high importance for a particular prediction task.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>5. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<p>Consider a dataset:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>n</mi><mo>×</mo><mi>d</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+X\in\mathbb R^{n\times d}
+</annotation></semantics></math></div>
+<p>Where:</p>
+<div class="pca-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></td>
+<td>Number of samples</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></td>
+<td>Number of original features</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></td>
+<td>Number of retained components</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math></td>
+<td>Original data matrix</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>c</mi></msub><annotation encoding="application/x-tex">X_c</annotation></semantics></math></td>
+<td>Centered data matrix</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></td>
+<td>Covariance matrix</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math></td>
+<td>Principal component matrix</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math></td>
+<td>Transformed dataset</td>
+</tr>
+</tbody>
+</table></div>
+<p>The original data matrix is:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>11</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>12</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>⋯</mi></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mrow><mn>1</mn><mi>d</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>21</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>22</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>⋯</mi></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mrow><mn>2</mn><mi>d</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd><mtd columnalign="center" style="text-align: center"><mo>⋱</mo></mtd><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mrow><mi>n</mi><mn>1</mn></mrow></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mrow><mi>n</mi><mn>2</mn></mrow></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>⋯</mi></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mrow><mi>n</mi><mi>d</mi></mrow></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+X=
+\begin{bmatrix}
+x_{11}&amp;x_{12}&amp;\cdots&amp;x_{1d}\\
+x_{21}&amp;x_{22}&amp;\cdots&amp;x_{2d}\\
+\vdots&amp;\vdots&amp;\ddots&amp;\vdots\\
+x_{n1}&amp;x_{n2}&amp;\cdots&amp;x_{nd}
+\end{bmatrix}
+</annotation></semantics></math></div>
+<p>PCA finds a transformation:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>Z</mi><mo>=</mo><msub><mi>X</mi><mi>c</mi></msub><mi>W</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{Z=X_cW}
+</annotation></semantics></math></div>
+<p>Where:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>d</mi><mo>×</mo><mi>k</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+W\in\mathbb R^{d\times k}
+</annotation></semantics></math></div>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>n</mi><mo>×</mo><mi>k</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+Z\in\mathbb R^{n\times k}
+</annotation></semantics></math></div>
+<p>Normally:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&lt;</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">
+k&lt;d
+</annotation></semantics></math></div>
+<p>Therefore, PCA transforms the original <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>-dimensional space into a lower-dimensional <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-dimensional space.</p>
+</section>
+<section id="how-it-works" class="level2">
+<h2>6. <span data-pt="Como funciona" data-fa="نحوهٔ کار">PCA algorithm: step-by-step process</span></h2>
+<p>The classical covariance-based PCA algorithm consists of seven main steps.</p>
+</section>
+<section id="step-1-data-standardization" class="level2">
+<h2>7. <span>Step 1 — Data standardization</span></h2>
+<p>Suppose the original dataset contains features measured in different units.</p>
+<div class="pca-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Sample</th>
+<th>Height (cm)</th>
+<th>Weight (kg)</th>
+<th>Annual salary (€)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>170</td>
+<td>65</td>
+<td>30,000</td>
+</tr>
+<tr>
+<td>2</td>
+<td>180</td>
+<td>80</td>
+<td>45,000</td>
+</tr>
+<tr>
+<td>3</td>
+<td>175</td>
+<td>72</td>
+<td>38,000</td>
+</tr>
+<tr>
+<td>4</td>
+<td>190</td>
+<td>90</td>
+<td>60,000</td>
+</tr>
+</tbody>
+</table></div>
+<p>Salary has a much larger numerical scale than height or weight. Without appropriate scaling, salary may dominate the principal components.</p>
+<p>Standardization is performed using:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msubsup><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow><mo>′</mo></msubsup><mo>=</mo><mfrac><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>μ</mi><mi>j</mi></msub></mrow><msub><mi>σ</mi><mi>j</mi></msub></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{x&#39;_{ij}=\frac{x_{ij}-\mu_j}{\sigma_j}}
+</annotation></semantics></math></div>
+<p>Where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\mu_j</annotation></semantics></math> is the mean of feature <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\sigma_j</annotation></semantics></math> is its standard deviation.</p>
+<figure class="pca-chart" data-chart="scales"><svg id="pca-scales" viewBox="0 0 560 260" role="img" aria-label="Before scaling, salary has the greatest numerical spread. After scaling, all three sample features have unit variance."><text x="20" y="26">Original units</text><text x="296" y="26">Standardized units</text><text x="20" y="73">Height</text><rect x="88" y="60" width="24" height="15" rx="3" class="pca-data"/><text x="20" y="120">Weight</text><rect x="88" y="107" width="36" height="15" rx="3" class="pca-data"/><text x="20" y="167">Salary</text><rect x="88" y="154" width="154" height="15" rx="3" class="pca-data"/><text x="296" y="73">Height</text><rect x="364" y="60" width="108" height="15" rx="3" class="pca-data"/><text x="296" y="120">Weight</text><rect x="364" y="107" width="108" height="15" rx="3" class="pca-data"/><text x="296" y="167">Salary</text><rect x="364" y="154" width="108" height="15" rx="3" class="pca-data"/></svg><figcaption>Schematic comparison of feature spread. After standardization, each feature has unit variance under the chosen convention.</figcaption></figure>
+<p><strong>Before standardization</strong></p>
+<p>One feature dominates due to its scale.</p>
+<p><strong>After standardization</strong></p>
+<p>Features have comparable variance.</p>
+<p><strong>Important:</strong> Mean centering is fundamental to classical PCA. Scaling to unit variance is optional and depends on whether the original feature scales are meaningful.</p>
+</section>
+<section id="step-2-mean-centering" class="level2">
+<h2>8. <span>Step 2 — Mean centering</span></h2>
+<p>Calculate the mean vector:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+\mu=\frac{1}{n}\sum_{i=1}^{n}x_i
+</annotation></semantics></math></div>
+<p>Subtract the mean from each sample:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>=</mo><mi>X</mi><mo>−</mo><mn mathvariant="bold">𝟏</mn><msup><mi>μ</mi><mi>T</mi></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{X_c=X-\mathbf 1\mu^T}
+</annotation></semantics></math></div>
+<p>Consider the following dataset:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>8</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>7</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+X=
+\begin{bmatrix}
+2&amp;1\\
+4&amp;3\\
+6&amp;5\\
+8&amp;7
+\end{bmatrix}
+</annotation></semantics></math></div>
+<p>The mean is:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mu=
+\begin{bmatrix}
+5&amp;4
+\end{bmatrix}
+</annotation></semantics></math></div>
+<p>The centered dataset becomes:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+X_c=
+\begin{bmatrix}
+-3&amp;-3\\
+-1&amp;-1\\
+1&amp;1\\
+3&amp;3
+\end{bmatrix}
+</annotation></semantics></math></div>
+<p>The mean of each centered feature is now zero.</p>
+</section>
+<section id="step-3-calculate-the-covariance-matrix" class="level2">
+<h2>9. <span>Step 3 — Calculate the covariance matrix</span></h2>
+<p>Covariance measures how two variables change together.</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\operatorname{Cov}(X,Y)=
+\frac{1}{n-1}
+\sum_{i=1}^{n}(x_i-\bar x)(y_i-\bar y)
+</annotation></semantics></math></div>
+<p>The covariance matrix is:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>C</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><msubsup><mi>X</mi><mi>c</mi><mi>T</mi></msubsup><msub><mi>X</mi><mi>c</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{C=\frac{1}{n-1}X_c^TX_c}
+</annotation></semantics></math></div>
+<p>For a three-dimensional dataset:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>σ</mi><mn>12</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>σ</mi><mn>13</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>σ</mi><mn>21</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>σ</mi><mn>23</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>σ</mi><mn>31</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>σ</mi><mn>32</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msubsup><mi>σ</mi><mn>3</mn><mn>2</mn></msubsup></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+C=
+\begin{bmatrix}
+\sigma_1^2&amp;\sigma_{12}&amp;\sigma_{13}\\
+\sigma_{21}&amp;\sigma_2^2&amp;\sigma_{23}\\
+\sigma_{31}&amp;\sigma_{32}&amp;\sigma_3^2
+\end{bmatrix}
+</annotation></semantics></math></div>
+<p>The diagonal elements represent individual feature variances. The off-diagonal elements represent covariance between features.</p>
+<p>For our numerical example:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>20</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>20</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>20</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>20</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+C=
+\frac{1}{3}
+\begin{bmatrix}
+20&amp;20\\
+20&amp;20
+\end{bmatrix}
+</annotation></semantics></math></div>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>6.667</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>6.667</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>6.667</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>6.667</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+C=
+\begin{bmatrix}
+6.667&amp;6.667\\
+6.667&amp;6.667
+\end{bmatrix}
+</annotation></semantics></math></div>
+<p>The two features are perfectly positively correlated.</p>
+</section>
+<section id="step-4-eigenvalues-and-eigenvectors" class="level2">
+<h2>10. <span>Step 4 — Eigenvalues and eigenvectors</span></h2>
+<p>PCA performs eigenvalue decomposition on the covariance matrix:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>C</mi><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><msub><mi>λ</mi><mi>i</mi></msub><msub><mi>v</mi><mi>i</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{Cv_i=\lambda_i v_i}
+</annotation></semantics></math></div>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>i</mi></msub><annotation encoding="application/x-tex">v_i</annotation></semantics></math> is an eigenvector representing a principal direction.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\lambda_i</annotation></semantics></math> is an eigenvalue representing the variance along that direction.</li>
+</ul>
+<p>The eigenvalues are calculated by solving:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">det</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo>−</mo><mi>λ</mi><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+\det(C-\lambda I)=0
+</annotation></semantics></math></div>
+<p>For our example:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>40</mn><mn>3</mn></mfrac><mo>≈</mo><mn>13.333</mn></mrow><annotation encoding="application/x-tex">
+\lambda_1=\frac{40}{3}\approx13.333
+</annotation></semantics></math></div>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+\lambda_2=0
+</annotation></semantics></math></div>
+<p>The corresponding normalized eigenvectors are:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+v_1=
+\frac{1}{\sqrt 2}
+\begin{bmatrix}
+1\\1
+\end{bmatrix}
+</annotation></semantics></math></div>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>2</mn></msub><mo>=</mo><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+v_2=
+\frac{1}{\sqrt 2}
+\begin{bmatrix}
+1\\-1
+\end{bmatrix}
+</annotation></semantics></math></div>
+<p>PC1 contains all the variance. PC2 contains no variance, so we can remove it without losing information in this example.</p>
+</section>
+<section id="step-5-sort-principal-components" class="level2">
+<h2>11. <span>Step 5 — Sort principal components</span></h2>
+<p>Sort eigenvalues in descending order:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>≥</mo><msub><mi>λ</mi><mn>2</mn></msub><mo>≥</mo><mi>⋯</mi><mo>≥</mo><msub><mi>λ</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">
+\lambda_1\geq\lambda_2\geq\cdots\geq\lambda_d
+</annotation></semantics></math></div>
+<p>Suppose we obtain the following eigenvalues for a five-dimensional dataset.</p>
+<figure class="pca-chart" data-chart="eigen-plot"><svg id="pca-eigen-plot" viewBox="0 0 560 260" role="img" aria-label="Five components explain 52, 25, 13, 7 and 3 percent of variance"></svg><figcaption>The five component shares corresponding to the eigenvalues in the table.</figcaption></figure>
+<div class="pca-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Eigenvalue</th>
+<th>Explained variance</th>
+<th>Cumulative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC1</td>
+<td>5.2</td>
+<td>52%</td>
+<td>52%</td>
+</tr>
+<tr>
+<td>PC2</td>
+<td>2.5</td>
+<td>25%</td>
+<td>77%</td>
+</tr>
+<tr>
+<td>PC3</td>
+<td>1.3</td>
+<td>13%</td>
+<td>90%</td>
+</tr>
+<tr>
+<td>PC4</td>
+<td>0.7</td>
+<td>7%</td>
+<td>97%</td>
+</tr>
+<tr>
+<td>PC5</td>
+<td>0.3</td>
+<td>3%</td>
+<td>100%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first three principal components preserve 90% of the total variance.</p>
+</section>
+<section id="step-6-select-the-number-of-principal-components" class="level2">
+<h2>12. <span>Step 6 — Select the number of principal components</span></h2>
+<p>The explained variance ratio of component <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> is:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><mfrac><msub><mi>λ</mi><mi>i</mi></msub><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msub><mi>λ</mi><mi>j</mi></msub></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+r_i=\frac{\lambda_i}{\sum_{j=1}^{d}\lambda_j}
+}
+</annotation></semantics></math></div>
+<p>The cumulative explained variance is:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>R</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>λ</mi><mi>i</mi></msub></mrow><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msub><mi>λ</mi><mi>j</mi></msub></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+R_k=\frac{\sum_{i=1}^{k}\lambda_i}
+{\sum_{j=1}^{d}\lambda_j}
+}
+</annotation></semantics></math></div>
+<h3 id="interactive-explained-variance-calculator">Interactive explained variance calculator</h3>
+<div class="pca-demo" data-demo="variance" role="group" aria-label="Explained variance calculator">
+<svg id="pca-variance-plot" viewBox="0 0 560 260" role="img" aria-label="Individual variance bars, cumulative variance line and dashed target"></svg><p>Blue bars show individual shares. The green line shows the cumulative share. The orange dashes mark the target.</p><div class="pca-controls"><label for="pca-target">Target explained variance <output id="pca-target-value" for="pca-target">95</output></label><input id="pca-target" type="range" min="40" max="100" step="1" value="95"></div><dl class="pca-stats" aria-live="polite"><div><dt>Minimum components</dt><dd><output id="pca-component-count">—</output></dd></div><div><dt>Variance retained</dt><dd><output id="pca-target-retained">—</output></dd></div><div><dt>Dimensions removed</dt><dd><output id="pca-removed">—</output></dd></div></dl><p>Illustrative component shares (%) are 40, 22, 13, 8, 6, 4, 3, 2, 1, and 1. They sum to 100%.</p>
+</div>
+<p>Common variance retention thresholds are 90%, 95%, and 99%. The optimal threshold should also consider downstream task performance.</p>
+</section>
+<section id="step-7-project-data-into-the-new-space" class="level2">
+<h2>13. <span>Step 7 — Project data into the new space</span></h2>
+<p>Construct the projection matrix using the selected eigenvectors:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>k</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>v</mi><mn>1</mn></msub><mo>,</mo><msub><mi>v</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>v</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+W_k=[v_1,v_2,\ldots,v_k]
+</annotation></semantics></math></div>
+<p>Project the centered dataset:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>Z</mi><mo>=</mo><msub><mi>X</mi><mi>c</mi></msub><msub><mi>W</mi><mi>k</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{Z=X_cW_k}
+</annotation></semantics></math></div>
+<p>For our previous numerical example, retain only PC1:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mn>1</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0.7071</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.7071</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+W_1=
+\begin{bmatrix}
+0.7071\\
+0.7071
+\end{bmatrix}
+</annotation></semantics></math></div>
+<p>Then:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0.7071</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.7071</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+Z=
+\begin{bmatrix}
+-3&amp;-3\\
+-1&amp;-1\\
+1&amp;1\\
+3&amp;3
+\end{bmatrix}
+\begin{bmatrix}
+0.7071\\
+0.7071
+\end{bmatrix}
+</annotation></semantics></math></div>
+<p>The transformed dataset is:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>Z</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>4.2426</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1.4142</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1.4142</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>4.2426</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+Z=
+\begin{bmatrix}
+-4.2426\\
+-1.4142\\
+1.4142\\
+4.2426
+\end{bmatrix}
+}
+</annotation></semantics></math></div>
+<p>We have reduced two dimensions to one dimension while preserving 100% of the variance.</p>
+<hr />
+</section>
+<section id="animated-pca-process" class="level2">
+<h2>14. <span>Animated PCA process</span></h2>
+<p>The following animation demonstrates the geometric transformation from original data to a one-dimensional representation.</p>
+<h3 id="pca-step-by-step-animation">PCA step-by-step animation</h3>
+<div class="pca-demo" data-demo="animation" role="group" aria-label="Illustrative PCA animation">
+<p>The animation uses a predetermined axis and synthetic points. The projection simulator in section 3 computes the exact sample PCA direction.</p><svg id="pca-animation-plot" viewBox="0 0 560 260" role="img" aria-label="Schematic PCA centering, coordinate rotation and projection"></svg><p><output id="pca-stage" aria-live="polite"></output></p><div class="pca-buttons"><button type="button" id="pca-prev">Previous</button><button type="button" id="pca-play">Play animation</button><button type="button" id="pca-next">Next</button></div>
+</div>
+<details class="pca-source"><summary>Original illustrative animation source</summary>
+<pre class="html"><code>
+&lt;div style=&quot;font-family:system-ui;color:inherit;padding:8px&quot;&gt;
+&lt;svg id=&quot;stage&quot; viewBox=&quot;0 0 560 300&quot; style=&quot;width:100%;display:block&quot;&gt;&lt;/svg&gt;
+&lt;div id=&quot;desc&quot; style=&quot;text-align:center;font-size:13px;min-height:42px;padding:8px&quot;&gt;&lt;/div&gt;
+&lt;div style=&quot;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap&quot;&gt;
+&lt;button id=&quot;prev&quot; style=&quot;padding:8px 14px;border:1px solid #9996;border-radius:8px;background:transparent;color:inherit&quot;&gt;Previous&lt;/button&gt;
+&lt;button id=&quot;play&quot; style=&quot;padding:8px 18px;border:0;border-radius:8px;background:#2563eb;color:white&quot;&gt;Play animation&lt;/button&gt;
+&lt;button id=&quot;next&quot; style=&quot;padding:8px 14px;border:1px solid #9996;border-radius:8px;background:transparent;color:inherit&quot;&gt;Next&lt;/button&gt;
+&lt;/div&gt;
+&lt;script&gt;
+const svg=document.getElementById(&#39;stage&#39;);
+const pts=Array.from({length:42},(_,i)=&gt;{let a=((i*73)%181-90)*1.7,b=Math.sin(i*12.7)*24;return [a*.819-b*.574,a*.574+b*.819]});
+const titles=[&#39;1. Original dataset&#39;,&#39;2. Mean centering&#39;,&#39;3. Identify principal directions&#39;,&#39;4. Rotate coordinate system&#39;,&#39;5. Project onto PC1&#39;,&#39;6. One-dimensional representation&#39;];
+const descriptions=[&#39;Original features contain correlated information.&#39;,&#39;Subtract the mean to move the data around the origin.&#39;,&#39;Find the directions of maximum and minimum variance.&#39;,&#39;Express samples in the principal component coordinate system.&#39;,&#39;Remove the second component by orthogonal projection.&#39;,&#39;Retain the first principal component as the new feature.&#39;];
+let step=0,progress=0,playing=false,last=0;
+function pos(p,j){let [x,y]=p;if(j===0)return [x+55,y-25];if(j&lt;=2)return [x,y];let u=x*.819+y*.574,v=-x*.574+y*.819;return [u,j===3?v:0]}
+function render(t=1,from=step){
+let a=step&gt;=2&amp;&amp;step&lt;4?35:0;
+let r=a*Math.PI/180;
+let h=`&lt;text x=&quot;280&quot; y=&quot;22&quot; text-anchor=&quot;middle&quot; font-size=&quot;15&quot; font-weight=&quot;600&quot; fill=&quot;currentColor&quot;&gt;${titles[step]}&lt;/text&gt;`;
+h+=`&lt;path d=&quot;M40 155 H520 M280 40 V270&quot; stroke=&quot;currentColor&quot; opacity=&quot;.15&quot;/&gt;`;
+if(step&gt;=2){h+=`&lt;line x1=&quot;${280-210*Math.cos(r)}&quot; y1=&quot;${155+210*Math.sin(r)}&quot; x2=&quot;${280+210*Math.cos(r)}&quot; y2=&quot;${155-210*Math.sin(r)}&quot; stroke=&quot;#10b981&quot; stroke-width=&quot;2.5&quot;/&gt;&lt;text x=&quot;493&quot; y=&quot;${step&lt;4?45:145}&quot; font-size=&quot;12&quot; fill=&quot;#10b981&quot;&gt;PC1&lt;/text&gt;`;if(step&lt;5)h+=`&lt;line x1=&quot;${280-105*Math.sin(r)}&quot; y1=&quot;${155-105*Math.cos(r)}&quot; x2=&quot;${280+105*Math.sin(r)}&quot; y2=&quot;${155+105*Math.cos(r)}&quot; stroke=&quot;#f59e0b&quot; stroke-width=&quot;2&quot; stroke-dasharray=&quot;5 4&quot;/&gt;`;}
+pts.forEach(p=&gt;{let b=pos(p,step),o=pos(p,from),x=o[0]+(b[0]-o[0])*t,y=o[1]+(b[1]-o[1])*t;if(step===4){let q=pos(p,3);h+=`&lt;line x1=&quot;${280+q[0]}&quot; y1=&quot;${155-q[1]}&quot; x2=&quot;${280+b[0]}&quot; y2=&quot;155&quot; stroke=&quot;#94a3b8&quot; opacity=&quot;.3&quot;/&gt;`;}h+=`&lt;circle cx=&quot;${280+x}&quot; cy=&quot;${155-y}&quot; r=&quot;3.8&quot; fill=&quot;${step&gt;=4?&#39;#10b981&#39;:&#39;#3b82f6&#39;}&quot; opacity=&quot;.8&quot;/&gt;`;});
+h+=`&lt;text x=&quot;280&quot; y=&quot;291&quot; text-anchor=&quot;middle&quot; font-size=&quot;11&quot; fill=&quot;currentColor&quot; opacity=&quot;.65&quot;&gt;Step ${step+1} of 6&lt;/text&gt;`;
+svg.innerHTML=h;document.getElementById(&#39;desc&#39;).textContent=descriptions[step];
+}
+function move(n){let old=step;step=(n+6)%6;let start=performance.now();function frame(now){let t=Math.min(1,(now-start)/650);render(t*t*(3-2*t),old);if(t&lt;1)requestAnimationFrame(frame)}requestAnimationFrame(frame)}
+document.getElementById(&#39;next&#39;).onclick=()=&gt;move(step+1);
+document.getElementById(&#39;prev&#39;).onclick=()=&gt;move(step-1);
+document.getElementById(&#39;play&#39;).onclick=()=&gt;{playing=!playing;document.getElementById(&#39;play&#39;).textContent=playing?&#39;Pause&#39;:&#39;Play animation&#39;;last=performance.now();if(playing)requestAnimationFrame(loop)};
+function loop(now){if(!playing)return;if(now-last&gt;1800){move(step+1);last=now}requestAnimationFrame(loop)}
+render();
+&lt;/script&gt;
+&lt;/div&gt;
+</code></pre>
+</details>
+</section>
+<section id="pca-as-an-optimization-problem" class="level2">
+<h2>15. <span>PCA as an optimization problem</span></h2>
+<p>PCA can be formulated as a constrained optimization problem.</p>
+<p>Consider a unit projection vector:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">
+w\in\mathbb R^d
+</annotation></semantics></math></div>
+<p>The projected data is:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><msub><mi>X</mi><mi>c</mi></msub><mi>w</mi></mrow><annotation encoding="application/x-tex">
+z=X_cw
+</annotation></semantics></math></div>
+<p>The variance of the projected data is:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>w</mi><mi>T</mi></msup><mi>C</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(z)=w^TCw
+</annotation></semantics></math></div>
+<p>We want to maximize this variance:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><munder><mi mathvariant="normal">max</mi><mi>w</mi></munder><msup><mi>w</mi><mi>T</mi></msup><mi>C</mi><mi>w</mi><mspace width="1.0em"></mspace><mtext mathvariant="normal">subject to</mtext><mspace width="1.0em"></mspace><msup><mi>w</mi><mi>T</mi></msup><mi>w</mi><mo>=</mo><mn>1</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\max_w w^TCw
+\quad\text{subject to}\quad w^Tw=1
+}
+</annotation></semantics></math></div>
+<p>The unit-length constraint prevents the variance from increasing arbitrarily by simply increasing the magnitude of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>.</p>
+<h3 id="lagrange-multiplier-formulation">Lagrange multiplier formulation</h3>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>w</mi><mi>T</mi></msup><mi>C</mi><mi>w</mi><mo>−</mo><mi>λ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>w</mi><mi>T</mi></msup><mi>w</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\mathcal L(w,\lambda)=
+w^TCw-\lambda(w^Tw-1)
+</annotation></semantics></math></div>
+<p>Calculate the derivative:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mi>C</mi><mi>w</mi><mo>−</mo><mn>2</mn><mi>λ</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">
+\frac{\partial\mathcal L}{\partial w}
+=2Cw-2\lambda w
+</annotation></semantics></math></div>
+<p>Set the derivative to zero:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mi>w</mi><mo>=</mo><mi>λ</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">
+Cw=\lambda w
+</annotation></semantics></math></div>
+<p>This is exactly the eigenvalue equation.</p>
+<p>Furthermore:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>w</mi><mi>T</mi></msup><mi>C</mi><mi>w</mi><mo>=</mo><mi>λ</mi><msup><mi>w</mi><mi>T</mi></msup><mi>w</mi><mo>=</mo><mi>λ</mi></mrow><annotation encoding="application/x-tex">
+w^TCw=\lambda w^Tw=\lambda
+</annotation></semantics></math></div>
+<p>Therefore, maximizing the projected variance is equivalent to selecting the eigenvector associated with the largest eigenvalue.</p>
+<p>For multiple principal components:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><munder><mi mathvariant="normal">max</mi><mrow><msup><mi>W</mi><mi>T</mi></msup><mi>W</mi><mo>=</mo><mi>I</mi></mrow></munder><mrow><mi mathvariant="normal">Tr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>W</mi><mi>T</mi></msup><mi>C</mi><mi>W</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\max_{W^TW=I}
+\operatorname{Tr}(W^TCW)
+}
+</annotation></semantics></math></div>
+</section>
+<section id="pca-and-reconstruction-error" class="level2">
+<h2>16. <span>PCA and reconstruction error</span></h2>
+<p>PCA has another equivalent interpretation: finding the lower-dimensional linear subspace that minimizes squared reconstruction error.</p>
+<p>After dimensionality reduction:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><msub><mi>X</mi><mi>c</mi></msub><msub><mi>W</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">
+Z=X_cW_k
+</annotation></semantics></math></div>
+<p>We reconstruct the original data:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>X</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>Z</mi><msubsup><mi>W</mi><mi>k</mi><mi>T</mi></msubsup><mo>+</mo><mn mathvariant="bold">𝟏</mn><msup><mi>μ</mi><mi>T</mi></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\hat X=ZW_k^T+\mathbf1\mu^T}
+</annotation></semantics></math></div>
+<p>The reconstruction error is:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mi>X</mi><mo>−</mo><mover><mi>X</mi><mo accent="true">̂</mo></mover><msubsup><mo stretchy="false" form="postfix">∥</mo><mi>F</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">
+E=\|X-\hat X\|_F^2
+</annotation></semantics></math></div>
+<p>The optimization problem becomes:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><munder><mi mathvariant="normal">min</mi><mrow><msup><mi>W</mi><mi>T</mi></msup><mi>W</mi><mo>=</mo><mi>I</mi></mrow></munder><mo stretchy="false" form="postfix">∥</mo><msub><mi>X</mi><mi>c</mi></msub><mo>−</mo><msub><mi>X</mi><mi>c</mi></msub><mi>W</mi><msup><mi>W</mi><mi>T</mi></msup><msubsup><mo stretchy="false" form="postfix">∥</mo><mi>F</mi><mn>2</mn></msubsup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\min_{W^TW=I}
+\|X_c-X_cWW^T\|_F^2
+}
+</annotation></semantics></math></div>
+<p>For covariance-based PCA:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mi>d</mi></munderover><msub><mi>λ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+E=(n-1)\sum_{i=k+1}^{d}\lambda_i
+</annotation></semantics></math></div>
+<p>Therefore, discarded eigenvalues determine the total squared reconstruction error.</p>
+<p>Maximizing retained variance and minimizing squared reconstruction error are mathematically equivalent for classical PCA.</p>
+</section>
+<section id="pca-for-image-compression" class="level2">
+<h2>17. <span>PCA for image compression</span></h2>
+<p>An image can be represented as a matrix of pixel intensities. PCA or closely related truncated SVD techniques can approximate the image using fewer components.</p>
+<p>For a grayscale image:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mn>512</mn><mo>×</mo><mn>512</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+X\in\mathbb R^{512\times512}
+</annotation></semantics></math></div>
+<p>The original image contains:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>512</mn><mo>×</mo><mn>512</mn><mo>=</mo><mn>262</mn><mo>,</mo><mn>144</mn></mrow><annotation encoding="application/x-tex">
+512\times512=262,144
+</annotation></semantics></math></div>
+<p>pixel values.</p>
+<p>Using a rank-20 truncated SVD representation:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>≈</mo><msub><mi>U</mi><mn>20</mn></msub><msub><mi mathvariant="normal">Σ</mi><mn>20</mn></msub><msubsup><mi>V</mi><mn>20</mn><mi>T</mi></msubsup></mrow><annotation encoding="application/x-tex">
+X\approx U_{20}\Sigma_{20}V_{20}^T
+</annotation></semantics></math></div>
+<p>The number of stored scalar values becomes:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>512</mn><mo stretchy="false" form="prefix">(</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>20</mn><mo>+</mo><mn>20</mn><mo stretchy="false" form="prefix">(</mo><mn>512</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>20</mn><mo>,</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">
+512(20)+20+20(512)=20,500
+</annotation></semantics></math></div>
+<p>This corresponds to approximately 92.18% fewer stored scalar values, excluding metadata and differences in numerical precision.</p>
+<h3 id="image-compression-calculator">Image compression calculator</h3>
+<div class="pca-images"><figure><img width="64" height="64" src="data:image/png;base64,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" alt="Synthetic grayscale pattern reconstructed with 9 singular components"><figcaption>Original synthetic image</figcaption></figure><figure><img width="64" height="64" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAAAAACPAi4CAAADKklEQVR4nK2XW1daMRCF55eWqmipF1C0WqtULRZBLlJEiuKP7d57zjmJLNfyYToPvsj3ZZIzmST2ilitVi/Pz8u/i8XTfPZn+jAZDe/7d79vf91c/by8OP9++u24fdhq7u/tfm3sbNfrW5sbG59rtdonhBW8C57mjx8JvsAgQWGw1ariS8FkPBoO+r1ccNI+ajUP9ktBZajV7IUBPPEPk/HwnoJuKTij4LB1kFLY2pQCYc8M4YnXDCi4puAHBZpDMhQKhC0Jk36aZ/yAS5AEXISjzLCzLQckm7ZYECYNPOO1BC7QImQGKOSApF63OeMRtPCc7ybBWW6QAg5IEDabEQVMmnjBrwsKAxV0QEJNo2EEH8hOxuMRRgee851OboACWTQPIIFljyIbM0aI4ZA0Rr/rIX/ySUADZnFyjCzoQCJNehB27zFA9PtOCxfvAhmkcAcSOaJHYWA8ej2yhLuOk6eABlecSQILPR5tE+PRFUoYNHDwEsAABRyQSAOPB2xWEEVcK66unCYvgxyyuKgI+qz67Xp03sTle0Gp8c+7/30reHcMDm5MIyXlSV5U1orVrHyCacKcvmEdyiXh8hQ+t8jgtIMkuNTlsuMLWLv8IPw4sklDBw0UECcsEgw/ePnx+1bUA0sDFUKPJFLAAAF44YRJot5YdkUFmuqRhYn6pMcdVNAgAXniokmi6ln82gW2u6tdgd1BDx3Ig1nAUAnAY3SMTZok9p724HRq3JLcmhRBgkSgyAw5P8DYozHZ6ZQtgK3A1BXQHaihAwo3rAmcBw6aKHqQepGxLaE7USJFZkiCnCdOGH2Q7dDQF9EdKYGjkRmYgguYQMbPRC8W6MXoyKbeTAkcmYEpJAETyHjRy6VOBNPpUCgqA1Og4JyCGwqYQOId15lkOp+kqAxMgYLTUnBLARNIPHGdiobzsTJUKWgOuUAzSAmUPE5mCmSQAIaPBFoACpz/P4LYFMKLGP6M4UIKl3J4M4W3c7ihhFtauKmG23r4YAkfbeHDNXy8hy8Y4StO+JIVvuaFL5rhq274sh2+7ocfHOEnT/jRFX72hR+e4adv+PEdff7/A8iT0GoOIYN6AAAAAElFTkSuQmCC" alt="Synthetic grayscale pattern reconstructed with 2 singular components"><figcaption>Rank 2</figcaption></figure><figure><img width="64" height="64" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAAAAACPAi4CAAAJ4ElEQVR4nFVXZ3Nb1xG9/01WoYplixLFAhIdRO+9994LUUmQYJNIiVSznSZPEjsejzJOPInzf3J27wOj7CfOEHve1rPniv/89q9/fPrx++/evDgcdSrZeMjrtJl3TUaTadditTtcbo/H6/V43C6n3Wa1mHfJzBarzeHEv7xen/jt37/+8vMPH7+9JoBqLhH2uez4HfzNFhsBAIH9HXb4M4BZ+Y/H6/P5xa///OXTT3/54zdX5wCo5ZORgMdJnzJb8Bk7fQdG7vL7AKYAyN/r8wcCQfH3Tz//9NePv3v36mw+6taLmXjY73Hh5zC73eFwsinuJpORUjMjAZfH6w+EwuGI+NuPP/z54+8/XF+cHIx6jXIuFQsHvB4XnJZmV7yNRoPBAIRdC/n7AqFINBaPi+8//ukP3314c3m+2B/1W9ViNhWPhAI+r4cCB8rS26DX63Q6vcFoMlvt8A+Go/FkKp0W337z4f2bq8vzk8PZqN9pVIq5dDIWCQcZg2KHO7x1Wg1MCwSTxeaEfySeTGdz+YK4ev3q8uLF2fHRwXQ06Lbq1VIhm07Go+GgH5k4bJZdkwHe6p3t7Z0dtVZn3LU63OSfyuaL5UpFnJ6enBwvDuf708lor99pNWqVUj5LUQRRTbvVbNRrNTvbqq2tLdX2jkZvNNuc3mAkkc4Vy9V6oyH292ez2XQ6mYxHw71Br9tu1qvlYi6TpGJiJEwGrXpbtbm5sbG5pdrR6k1Wh8cfjsO/Um+22h0xINtTbDDodykIIKTjkaDXZTMbdertrc2N9XUAbKt1RrPd5QvFUuTf6nR7fdFsNlsAwp99xur3gFAt5TMJADituwbtjor8AYAADLuUQDSZLZB/rz/YE6VyuVKtNZrAYIg+ZVErFwAQ8DgsJp1mGQD7W7kAmUK51mz3+nvDociiF8VSpdZotTkKAmjUSvk0RtJtVzKAIX7l+/DPl6qNVrc3IIAkpoEaUq1TEL0el7FSzCajSgZq6gA3wGRB/sEo++PX3T7VTsRi8UQqkysQAmrRabfIP5dSAtDLCVBrZf8CYfS/QP4tpWwigolmBKRRbzSbjTr1gPw9DgSg06jVao10R/tiSXwe+fK3umQiFL5BQDWr1Uq5mKchYH8MkZbml8aP3bNL96W1RIgQsBYZzHWxVCoW8tlUIhr0udlfp6Xx37XY3Wg+mlemYuPbSBW5Nhr1ugSI0WKhH7lsNp2KR0N+j5NmUPrL4f1f79EpalULyVaxCyFiBSAkkilYMhHDMntdyuc1Ws6eZi+dL9db3cFwBBvu9XnkK6ViUQIAAdwQj8eiYbi7HTYzVlCjQfV01HtfKJ4pVJvdwWgym+3PpuPhoNemrSvkcwBgBLZwCDvsdtos5K7eofVF8x3eUCxTrLZ6w8n+/PCQFne8BwAsPlImAMWCRCJup52LT93H8NDyuAPRVAH+o+nB0eL4+Phovj8Z9gkgn8tkRFBaIOD3+4iCZPTwV6m21Zg+q9MXTmTLje4Q/senoA/mHpCXAuBn8/m8zGA262f+MgBPIJpGAP3R7HBxcnZ2dooQZqNBhzYujxS8ZB6Pwv1EYPolgWmogi4KoFTvDMb7h8cnpwrAmNiPipgXLjKmfvAv0S91T83zy/yHAJK5MgHM5kfHJ7DF4cEMVewQdZVKwg6jK2Llw6XQt5YHEATucBN9YQTafe7B0WJxhDbMqJEdGqWaMEujm2eiy0PXgw4IHSA79idE61uutbr94Xi6f3AwPzigSRgRf9I8C8PSjIqZPj9/gVCU+Bv7iyHGGI4n0ykzMCgYHAwCExo+GAhZp9fz4TIrx5uPH+2Z5BuFsoiERqMxbCJNqGDEGGp5dvhyOt0enz9Itw8bkpZ7SsxZp1UkIhoiEgw1EpqL9Q0w/iZzlpbrZne6vX5cPumcoR3N5fL5fIFRasxle1gKlHSBwRRrsOeS9DE32HwnH84EXz54FdBrjHyGjG5hCfekg4JSU0/Pzs/F06dPnz1be06sTYOnHL4kGAofhIFjAJDGosOSzJ417CUAFqfnL15eiCerq4BYW9/Y2iaAJXGCupBznTgDS5dJJbHqtPXxFDe1N5wC4MXF5Sux+v8ATNxJJm5QXwu0xcc2RUQTCoZCEdBqodLoDCYHCoCSwjqloDdK8ktl6XKi4BgVupQ4+AnceyxsIEjMSuSA3To+AwIV8TkXUSVPh1ueTlweor+bSwmeBgBkFSmDXKne5uVCFcTGJh8ulYrpR7m9+EaDLo+8tfLQgCux9RiuaCKdpyS4EcdiRzFMkg5joBw/ImB5umhp6khCIihJUBnacjmEnsWTnGXeP5YP+VKt2eHjSQjEHYwA4gpgQuN8IeQPBG+ilHCKAvPS/aRPdPF/cPigv0QAZ4P9cEhiyTRfUzRKfCblpLylFUYZKQTc/9GYrwDXIY1eEkSIdgzXMIsdKYITfaQrFSVrJhHpDbCEqLe7vMCAGHTbshcyiACHQbckkRDLawBFZ7XAJItwJymE0WQyBQTuQHOJQO0kIvXB/H4IjIQUhW6KwgqB7aRt4Ea0ewBgBiEF2Kwp80CfYw4lg8TJsK4M+Ehj20mgu2kd0qgC3cLxlGQgIyALFm8+Ol5mhT4F1hW7klgCw0hIY59kDgQAKQmEQY/mgbQXPUn4eEH7bAqSBIywlNh4RoDKGKAhc8A9nU3GFEJlKd6gvVSb62vPnj4VcuFpX6nActZoVFiJUR+YvZY5FDOJsN9l29Wrt9afrX791eMvKQJSJShEglc+ciOayiTl+sR/rINx0euIIB7yOS1GjWr92ZPHjx7cvy8kZ+WAANZhSzGPspSmjWQaVia6hPdI0OMw63c21548fnj/3t07Anx3Y0v6XHJwcymB+5/pV7/bZtJurz/96tH9e3dufyGga9Jp4l72I6EGJms0GiyhoadIzUn1WMU+JGN4FlIGz1cfP1y5e/uLWyQ0WWHlWSiS/uuSXoViZUccrxaLxxv5B/mJEiKDByt3bt+6JeRqpEg/Ls8XGWXNWqzJYqys9DqMR6HVpJMlkBF4qe1EMnRAByNQBHTQfH4gpRS/YMgbxE6j4qcnhEG7vSEBqAa4gl5oUAA0WEQsWESQjpmNeQGWtB6lSfPQG0avURHAI2rCbUHr54WMyleavdH+0cn5y4vLy4uX5yeLOSkh2kH5CAOhSQlmwBRurK1+9ejByr27dwXekXaXP5LMV1qDyfzk/OL11fX11euLFydH++OBfAfynPuZNqCh9NqdrXUAfPnw/sq9e8JgpFdIOJGrtvdmR2cXr6/fvnv39vr1xdniYEIA6J18ioIy4L9rpDcMAL6mQVxZEfSShJSUAIvzy6u379+/f0dP0eP5ZI/354YD6BVKIu5zgP8CbkrQm46hFyIAAAAASUVORK5CYII=" alt="Synthetic grayscale pattern reconstructed with 5 singular components"><figcaption>Rank 5</figcaption></figure></div><div class="pca-demo" data-demo="image" role="group" aria-label="Rank-based image storage calculator">
+<div class="pca-controls"><label for="pca-size">Image dimensions</label><select id="pca-size"><option value="256">256 × 256</option><option value="512" selected>512 × 512</option><option value="1024">1024 × 1024</option><option value="2048">2048 × 2048</option></select>
+<label for="pca-rank">Retained rank <output id="pca-rank-value" for="pca-rank">20</output></label><input id="pca-rank" type="range" min="1" max="128" step="1" value="20"></div><dl class="pca-stats" aria-live="polite"><div><dt>Original scalars</dt><dd><output id="pca-image-original">—</output></dd></div><div><dt>Compressed scalars</dt><dd><output id="pca-image-compressed">—</output></dd></div><div><dt>Storage reduction</dt><dd><output id="pca-image-reduction">—</output></dd></div><div><dt>Compression ratio</dt><dd><output id="pca-image-ratio">—</output></dd></div></dl><meter id="pca-image-meter" aria-label="Compressed scalar count"></meter><p>Storage uses rank × (height + width + 1) scalars. Negative reduction means the factors contain more scalars than the original. The examples above show a fixed synthetic test image.</p>
+</div>
+<p>The visual quality depends on the singular value distribution of the image, not just the compression ratio.</p>
+</section>
+<section id="pca-and-singular-value-decomposition-svd" class="level2">
+<h2>18. <span>PCA and Singular Value Decomposition (SVD)</span></h2>
+<p>In practice, PCA is frequently implemented using Singular Value Decomposition rather than explicitly calculating the covariance matrix.</p>
+<p>Given centered data:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>T</mi></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{X_c=U\Sigma V^T}
+</annotation></semantics></math></div>
+<p>Where:</p>
+<div class="pca-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Matrix</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math></td>
+<td>Left singular vectors</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math></td>
+<td>Singular values</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math></td>
+<td>Right singular vectors</td>
+</tr>
+</tbody>
+</table></div>
+<p>The covariance matrix becomes:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><msubsup><mi>X</mi><mi>c</mi><mi>T</mi></msubsup><msub><mi>X</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">
+C=\frac{1}{n-1}X_c^TX_c
+</annotation></semantics></math></div>
+<p>Substituting SVD:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mi>V</mi><msup><mi mathvariant="normal">Σ</mi><mn>2</mn></msup><msup><mi>V</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">
+C=\frac{1}{n-1}V\Sigma^2V^T
+</annotation></semantics></math></div>
+<p>Therefore:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>λ</mi><mi>i</mi></msub><mo>=</mo><mfrac><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\lambda_i=\frac{\sigma_i^2}{n-1}}
+</annotation></semantics></math></div>
+<p>The right singular vectors are the principal component directions.</p>
+<p>The transformed data can be calculated directly:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>Z</mi><mo>=</mo><msub><mi>U</mi><mi>k</mi></msub><msub><mi mathvariant="normal">Σ</mi><mi>k</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{Z=U_k\Sigma_k}
+</annotation></semantics></math></div>
+<h3 id="eigenvalue-decomposition-versus-svd">Eigenvalue decomposition versus SVD</h3>
+<div class="pca-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Eigenvalue decomposition</th>
+<th>SVD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input</td>
+<td>Covariance matrix</td>
+<td>Centered data</td>
+</tr>
+<tr>
+<td>Matrix type</td>
+<td>Square symmetric</td>
+<td>Rectangular</td>
+</tr>
+<tr>
+<td>Numerical stability</td>
+<td>Generally lower</td>
+<td>Generally higher</td>
+</tr>
+<tr>
+<td>Covariance calculation</td>
+<td>Required</td>
+<td>Not required</td>
+</tr>
+<tr>
+<td>Principal directions</td>
+<td>Eigenvectors</td>
+<td>Right singular vectors</td>
+</tr>
+<tr>
+<td>Practical PCA</td>
+<td>Classical formulation</td>
+<td>Common implementation</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="scree-plot" class="level2">
+<h2>19. <span>Scree plot</span></h2>
+<p>A scree plot displays the eigenvalues or explained variance ratios of the principal components in descending order.</p>
+<p>The elbow indicates a region after which additional principal components provide diminishing returns.</p>
+<figure class="pca-chart" data-chart="scree-plot"><svg id="pca-scree-plot" viewBox="0 0 560 260" role="img" aria-label="Ten component shares in decreasing order, from 40 percent to 1 percent"></svg><figcaption>Illustrative scree plot using the same ten-component spectrum as the calculator.</figcaption></figure>
+<p>Other component selection methods include cumulative explained variance, cross-validation, parallel analysis, and reconstruction error thresholds.</p>
+</section>
+<section id="pca-whitening" class="level2">
+<h2>20. <span>PCA whitening</span></h2>
+<p>Standard PCA produces uncorrelated principal components with different variances.</p>
+<p>PCA whitening additionally transforms each component to have unit variance.</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>Z</mi><mtext mathvariant="normal">white</mtext></msub><mo>=</mo><msub><mi>X</mi><mi>c</mi></msub><msub><mi>V</mi><mi>k</mi></msub><msubsup><mi mathvariant="normal">Λ</mi><mi>k</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+Z_{\text{white}}=X_cV_k\Lambda_k^{-1/2}
+}
+</annotation></semantics></math></div>
+<p>Where:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Λ</mi><mi>k</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">diag</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>λ</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>λ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\Lambda_k=
+\operatorname{diag}(\lambda_1,\ldots,\lambda_k)
+</annotation></semantics></math></div>
+<p>For positive retained eigenvalues:</p>
+<div class="pca-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>Z</mi><mtext mathvariant="normal">white</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Cov}(Z_{\text{white}})=I
+</annotation></semantics></math></div>
+<p>Whitening can be useful for signal processing and independent component analysis. However, dividing by small eigenvalues can amplify noise.</p>
+</section>
+<section id="pca-versus-feature-selection" class="level2">
+<h2>21. <span>PCA versus feature selection</span></h2>
+<div class="pca-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Feature selection</th>
+<th>PCA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original features preserved</td>
+<td>Yes</td>
+<td>Generally no</td>
+</tr>
+<tr>
+<td>Creates new features</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Interpretability</td>
+<td>Higher</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td>Removes correlation</td>
+<td>Not guaranteed</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Transformation</td>
+<td>Subset selection</td>
+<td>Linear projection</td>
+</tr>
+<tr>
+<td>Uses labels</td>
+<td>Optional</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="variants-and-extensions" class="level2">
+<h2>22. <span data-pt="Variantes e extensões" data-fa="گونه‌ها و توسعه‌ها">Different types of PCA</span></h2>
+<div class="pca-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Method</th>
+<th>Description</th>
+<th>Main application</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Classical PCA</td>
+<td>Linear orthogonal projection</td>
+<td>General dimensionality reduction</td>
+</tr>
+<tr>
+<td>Kernel PCA</td>
+<td>Nonlinear kernel transformation</td>
+<td>Nonlinear structures</td>
+</tr>
+<tr>
+<td>Incremental PCA</td>
+<td>Processes data in batches</td>
+<td>Large datasets</td>
+</tr>
+<tr>
+<td>Randomized PCA</td>
+<td>Approximate randomized SVD</td>
+<td>High-dimensional data</td>
+</tr>
+<tr>
+<td>Sparse PCA</td>
+<td>Encourages sparse component loadings</td>
+<td>Interpretability</td>
+</tr>
+<tr>
+<td>Robust PCA</td>
+<td>Separates low-rank and sparse structures</td>
+<td>Outlier removal</td>
+</tr>
+<tr>
+<td>Probabilistic PCA</td>
+<td>Latent Gaussian probabilistic model</td>
+<td>Statistical modeling</td>
+</tr>
+<tr>
+<td>Functional PCA</td>
+<td>Operates on functional observations</td>
+<td>Curves and time series</td>
+</tr>
+<tr>
+<td>Tensor PCA</td>
+<td>Extends PCA-like methods to tensors</td>
+<td>Multidimensional signals</td>
+</tr>
+<tr>
+<td>Local PCA</td>
+<td>Learns local linear subspaces</td>
+<td>Manifold learning</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="kernel-pca" class="level2">
+<h2>23. <span>Kernel PCA</span></h2>
+<p>Kernel PCA applies PCA in an implicit feature space. The kernel evaluates inner products <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>k</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">⟨</mo><mi>ϕ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>ϕ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">K_{ij}=k(x_i,x_j)=\langle\phi(x_i),\phi(x_j)\rangle</annotation></semantics></math>. Center the Gram matrix using <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mi>I</mi><mo>−</mo><mn mathvariant="bold">𝟏</mn><msup><mn mathvariant="bold">𝟏</mn><mi>T</mi></msup><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">H=I-\mathbf1\mathbf1^T/n</annotation></semantics></math> and eigendecompose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mi>K</mi><mi>H</mi></mrow><annotation encoding="application/x-tex">HKH</annotation></semantics></math>. An RBF kernel can reveal nonlinear structure, such as concentric rings. Its bandwidth controls what counts as local. Fit it on training data and use the same kernel centering for new samples. The Gram matrix requires <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math> storage.</p>
+</section>
+<section id="incremental-pca" class="level2">
+<h2>24. <span>Incremental PCA</span></h2>
+<p>Incremental PCA processes batches and updates a low-rank basis and running mean. It is useful when the dataset will not fit in memory. Batch size affects throughput and approximation accuracy. Scikit-learn’s IncrementalPCA requires the first batch to contain at least as many rows as retained components.</p>
+</section>
+<section id="randomized-pca" class="level2">
+<h2>25. <span>Randomized PCA</span></h2>
+<p>Randomized SVD sketches the range of the centered matrix using random test vectors, forms an orthonormal basis for the sketch, and solves a smaller SVD. Oversampling and power iterations can improve accuracy when singular values decay slowly. Set a random seed for reproducibility.</p>
+</section>
+<section id="sparse-and-robust-pca" class="level2">
+<h2>26. <span>Sparse and robust PCA</span></h2>
+<p>Sparse PCA encourages component weights to be zero so each component depends on fewer features. Its components need not be orthogonal. Robust PCA formulations such as principal component pursuit model <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mi>L</mi><mo>+</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">X=L+S</annotation></semantics></math>, with a low-rank matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> and sparse corruptions <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>. Recovery depends on assumptions about both terms.</p>
+</section>
+<section id="probabilistic-pca" class="level2">
+<h2>27. <span>Probabilistic PCA</span></h2>
+<p>Probabilistic PCA models <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>μ</mi><mo>+</mo><mi>W</mi><mi>z</mi><mo>+</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">x=\mu+Wz+\epsilon</annotation></semantics></math>, with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>∼</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">z\sim\mathcal N(0,I)</annotation></semantics></math> and isotropic Gaussian noise <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>∼</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mi>I</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\epsilon\sim\mathcal N(0,\sigma^2 I)</annotation></semantics></math>. The maximum-likelihood loading matrix spans the principal subspace under the model. The generative formulation also gives a likelihood and a posterior for the latent variables.</p>
+</section>
+<section id="pca-compared-with-other-methods" class="level2">
+<h2>28. <span>PCA compared with other methods</span></h2>
+<div class="pca-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Method</th>
+<th>Information used</th>
+<th>Typical goal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PCA</td>
+<td>Global variance</td>
+<td>Linear compression and reconstruction</td>
+</tr>
+<tr>
+<td>LDA</td>
+<td>Class labels</td>
+<td>Supervised class separation</td>
+</tr>
+<tr>
+<td>ICA</td>
+<td>Statistical independence</td>
+<td>Source separation</td>
+</tr>
+<tr>
+<td>t-SNE or UMAP</td>
+<td>Neighborhood structure</td>
+<td>Exploratory visualization</td>
+</tr>
+<tr>
+<td>Autoencoder</td>
+<td>Learned reconstruction objective</td>
+<td>Nonlinear encoding and decoding</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="python-implementation" class="level2">
+<h2>29. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">NumPy implementation from scratch</span></h2>
+<p>Use the numerical example from sections 8–13. The direction sign is arbitrary, so the code fixes it for display.</p>
+<pre class="python"><code>import numpy as np
+
+X = np.array([[2, 1], [4, 3], [6, 5], [8, 7]], dtype=float)
+mean = X.mean(axis=0)
+Xc = X - mean
+C = Xc.T @ Xc / (len(X) - 1)
+
+values, vectors = np.linalg.eigh(C)
+order = np.argsort(values)[::-1]
+values = np.maximum(values[order], 0)
+W = vectors[:, order[:1]]
+if W[np.argmax(np.abs(W[:, 0])), 0] &lt; 0:
+    W[:, 0] *= -1
+
+Z = Xc @ W
+reconstructed = Z @ W.T + mean
+print(values)                # [13.33333333  0.        ]
+print(values / values.sum()) # [1. 0.]
+print(Z.ravel().round(4))    # [-4.2426 -1.4142  1.4142  4.2426]
+assert np.allclose(reconstructed, X)</code></pre>
+</section>
+<section id="scikit-learn-implementation" class="level2">
+<h2>30. <span>Scikit-learn implementation</span></h2>
+<p>Fit the standardizer and PCA on training rows. The pipeline applies the same transforms to held-out rows. This example chooses the smallest component count that reaches the variance target on the training data.</p>
+<pre class="python"><code>from sklearn.datasets import load_iris
+from sklearn.decomposition import PCA
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_iris(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, stratify=y, random_state=42
+)
+pipeline = make_pipeline(StandardScaler(), PCA(n_components=0.95, svd_solver=&quot;full&quot;))
+Z_train = pipeline.fit_transform(X_train)
+Z_test = pipeline.transform(X_test)
+pca = pipeline.named_steps[&quot;pca&quot;]
+print(pca.n_components_, pca.explained_variance_ratio_.sum())
+X_test_reconstructed = pipeline.inverse_transform(Z_test)</code></pre>
+</section>
+<section id="applied-example" class="level2">
+<h2>31. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Visualizing Iris in two dimensions</span></h2>
+<p>Using the train/test split from section 30, fit a two-component projection to the training set. Color the test points using labels only after fitting. A visually separated cluster can suggest structure, but a 2D scatter plot alone gives no classification performance estimate.</p>
+<pre class="python"><code>import matplotlib.pyplot as plt
+
+visualizer = make_pipeline(StandardScaler(), PCA(n_components=2))
+visualizer.fit(X_train)
+scores = visualizer.transform(X_test)
+for label, name in enumerate(load_iris().target_names):
+    points = scores[y_test == label]
+    plt.scatter(points[:, 0], points[:, 1], label=name)
+plt.xlabel(&quot;PC1 score&quot;)
+plt.ylabel(&quot;PC2 score&quot;)
+plt.legend()
+plt.tight_layout()
+plt.show()</code></pre>
+</section>
+<section id="image-reconstruction-in-python" class="level2">
+<h2>32. <span>Image reconstruction in Python</span></h2>
+<p>For a 2D grayscale image array, apply truncated SVD directly to each pixel matrix. This matches the scalar-count model in section 17.</p>
+<pre class="python"><code>import numpy as np
+
+def reconstruct_grayscale(image, rank):
+    pixels = np.asarray(image, dtype=float)
+    if pixels.ndim != 2 or not 1 &lt;= rank &lt;= min(pixels.shape):
+        raise ValueError(&quot;Provide a grayscale matrix and a valid rank&quot;)
+    u, s, vt = np.linalg.svd(pixels, full_matrices=False)
+    return (u[:, :rank] * s[:rank]) @ vt[:rank, :]</code></pre>
+</section>
+<section id="interpreting-loadings-and-scores" class="level2">
+<h2>33. <span>Interpreting loadings and scores</span></h2>
+<p>Each column of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> contains direction coefficients. Each row of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math> contains the observation’s component scores. For standardized features, feature–component correlations equal the direction coefficients scaled by the square root of the corresponding eigenvalue when sample standard deviations were used. A direction and its negation are equivalent. Nearly tied eigenvalues can make individual directions unstable even when the subspace is stable.</p>
+</section>
+<section id="assumptions-complexity-and-hyperparameters" class="level2">
+<h2>34. <span data-pt="Pressupostos, complexidade e hiperparâmetros" data-fa="فرض‌ها، پیچیدگی و ابرپارامترها">Computational complexity</span></h2>
+<div class="pca-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Dense time cost</th>
+<th>Main storage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Center data</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(nd)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(nd)</annotation></semantics></math> for a materialized copy</td>
+</tr>
+<tr>
+<td>Build covariance</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><msup><mi>d</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(nd^2)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>d</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(d^2)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Full covariance eigendecomposition</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>d</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(d^3)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>d</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(d^2)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Thin direct SVD</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mi>d</mi><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>,</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(nd\min(n,d))</annotation></semantics></math></td>
+<td>Depends on which factors are retained</td>
+</tr>
+<tr>
+<td>Project one sample</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(dk)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(dk)</annotation></semantics></math> for the basis</td>
+</tr>
+</tbody>
+</table></div>
+<p>For wide matrices, direct or truncated SVD can avoid constructing the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">d\times d</annotation></semantics></math> covariance. Sparse inputs may require methods that center implicitly or use an explicitly uncentered factorization.</p>
+</section>
+<section id="advantages-and-disadvantages" class="level2">
+<h2>35. <span data-pt="Vantagens e desvantagens" data-fa="مزایا و معایب">Advantages and limitations</span></h2>
+<div class="pca-table" tabindex="0" role="region" aria-label="Lesson table"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Advantage</th>
+<th>Limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compact linear representation</td>
+<td>Misses nonlinear structure</td>
+</tr>
+<tr>
+<td>Orthogonal directions and uncorrelated scores</td>
+<td>Component meaning can be hard to explain</td>
+</tr>
+<tr>
+<td>Optimal squared-error linear reconstruction at fixed rank</td>
+<td>Sensitive to outliers and feature scales</td>
+</tr>
+<tr>
+<td>Useful for visualization and denoising</td>
+<td>Low-variance directions can contain predictive signal</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="when-to-use-it" class="level2">
+<h2>36. <span data-pt="Quando usar" data-fa="چه زمانی استفاده کنیم">When to use PCA</span></h2>
+<p>PCA is a good candidate for redundant continuous measurements and tasks where linear reconstruction or decorrelation is useful. Compare centered and standardized pipelines when units differ. Use held-out reconstruction error or downstream metrics to decide whether compression is beneficial.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>37. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<ul>
+<li>Fit preprocessing and PCA inside each training fold to prevent data leakage.</li>
+<li>Inspect outliers and missing values before fitting. Consider robust alternatives when appropriate.</li>
+<li>Retain small components when validation shows they matter.</li>
+<li>Transform new samples using the training mean, scales, and basis.</li>
+<li>Treat whitening and unit-variance feature scaling as distinct operations.</li>
+</ul>
+</section>
+<section id="pca-for-rag-and-vector-search" class="level2">
+<h2>38. <span>PCA for RAG and vector search</span></h2>
+<p>A retrieval system can train PCA on representative embeddings, project stored vectors, and apply the same fitted transform to query vectors. For cosine search, evaluate whether normalizing projected vectors improves retrieval. Compare recall@k or nDCG on labeled queries and measure end-to-end latency. Centering and truncation can change angles and nearest-neighbor rankings.</p>
+<div class="pca-demo" data-demo="rag" role="group" aria-label="RAG vector storage calculator">
+<div class="pca-controls"><label for="pca-vectors">Number of vectors</label><input id="pca-vectors" type="number" min="1" max="1000000000" step="1" value="1000000" required>
+<label for="pca-original-dim">Original dimensions</label><input id="pca-original-dim" type="number" min="1" max="65536" step="1" value="1536" required>
+<label for="pca-retained-dim">Retained dimensions</label><input id="pca-retained-dim" type="number" min="1" max="65536" step="1" value="256" required>
+<label for="pca-bytes">Bytes per scalar</label><input id="pca-bytes" type="number" min="1" max="16" step="1" value="4" required></div><p id="pca-rag-error" role="status"></p><dl class="pca-stats" aria-live="polite"><div><dt>Original vectors</dt><dd><output id="pca-rag-original">—</output></dd></div><div><dt>Projected vectors</dt><dd><output id="pca-rag-compressed">—</output></dd></div><div><dt>Payload reduction</dt><dd><output id="pca-rag-saved">—</output></dd></div><div><dt>Basis and mean</dt><dd><output id="pca-rag-model">—</output></dd></div></dl><p>Payload is vector count × dimensions × bytes per scalar. GB uses 10<sup>9</sup> bytes. The basis and mean use the same precision in this estimate. Index, metadata, replication, and any separate feature scaler add overhead.</p>
+</div>
+</section>
+<section id="evaluating-the-result" class="level2">
+<h2>39. <span data-pt="Avaliar o resultado" data-fa="ارزیابی نتیجه">Evaluating a PCA pipeline</span></h2>
+<p>Measure cumulative variance on the fitted data, held-out reconstruction error, and whatever downstream quality matters. For retrieval, sweep retained dimension and plot recall against measured memory and latency. For classification, compare cross-validated performance at several <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> values with a full-feature baseline.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>40. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<ol type="1">
+<li><strong>Why center?</strong> Centering makes the covariance reflect spread around the mean and lets the reconstructed affine space pass through that mean.</li>
+<li><strong>Why are scores uncorrelated?</strong> The basis diagonalizes the covariance, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mi>T</mi></msup><mi>C</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">W^TCW</annotation></semantics></math> is diagonal.</li>
+<li><strong>What does PC1 maximize?</strong> Sample variance along a unit direction.</li>
+<li><strong>How many nonzero components can exist?</strong> At most <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\min(n-1,d)</annotation></semantics></math> for centered data.</li>
+<li><strong>How do you choose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>?</strong> Start with a variance or error target and validate the choice against the task.</li>
+</ol>
+</section>
+<section id="references" class="level2">
+<h2>41. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and YouTube lessons</span></h2>
+<ul>
+<li>Jolliffe and Cadima (2016), <a href="https://doi.org/10.1098/rsta.2015.0202">Principal component analysis: a review and recent developments</a>.</li>
+<li>Schölkopf, Smola, and Müller (1998), <a href="https://doi.org/10.1162/089976698300017467">Nonlinear component analysis as a kernel eigenvalue problem</a>.</li>
+<li>Tipping and Bishop (1999), <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/bishop-ppca-jrss.pdf">Probabilistic principal component analysis</a>.</li>
+<li>Scikit-learn, <a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">PCA API</a>.</li>
+<li>StatQuest, <a href="https://www.youtube.com/watch?v=FgakZw6K1QQ">PCA step by step</a>.</li>
+<li>Luis Serrano, <a href="https://www.youtube.com/watch?v=g-Hb26agBFg">Principal Component Analysis</a>.</li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>42. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Center the features, choose scaling where appropriate, find the orthogonal directions of greatest variance, and retain enough directions for the intended task. Project with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><msub><mi>X</mi><mi>c</mi></msub><msub><mi>W</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">Z=X_cW_k</annotation></semantics></math> and recover the rank-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> approximation with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>X</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>Z</mi><msubsup><mi>W</mi><mi>k</mi><mi>T</mi></msubsup><mo>+</mo><mn mathvariant="bold">𝟏</mn><msup><mi>μ</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\hat X=ZW_k^T+\mathbf1\mu^T</annotation></semantics></math>. The discarded eigenvalues quantify squared reconstruction loss. Validate the method against the outcomes you care about.</p>
+</section>
+</article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="07-expectation-maximization.html" rel="prev" data-pt="← Expectativa-Maximização (EM)" data-fa="→ بیشینه‌سازی امید ریاضی (EM)">← Expectation-Maximization (EM)</a>
+    <a href="09-linear-discriminant-analysis.html" rel="next" data-pt="Análise discriminante linear (LDA) →" data-fa="تحلیل تشخیصی خطی (LDA) ←">Linear Discriminant Analysis (LDA) →</a>
+  </nav></main>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById('pca-' + id);
+  const write = (id, value) => { byId(id).textContent = value; };
+  const number = id => byId(id).valueAsNumber;
+  const on = (id, event, action) => byId(id).addEventListener(event, action);
+  const percent = value => value.toFixed(2) + '%';
+  const format = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
+  const line = (x1, y1, x2, y2, style) =>
+    '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" class="' + style + '"/>';
+  const dot = (x, y, radius, style) =>
+    '<circle cx="' + x + '" cy="' + y + '" r="' + radius + '" class="' + style + '"/>';
+  const label = (x, y, value) =>
+    '<text x="' + x + '" y="' + y + '">' + value + '</text>';
+  const axes = line(32, 130, 528, 130, 'pca-grid') + line(280, 18, 280, 242, 'pca-grid');
+  const points = Array.from({ length: 42 }, (_, i) => {
+    const t = (i - 20.5) * 0.075;
+    return [t, Math.sin(i * 2.71) * 0.68 + Math.cos(i * 1.37) * 0.32];
+  });
+
+  function projection(optimize = false) {
+    const noise = number('noise');
+    const theta = 32 * Math.PI / 180;
+    const raw = points.map(([t, jitter]) => {
+      const offset = noise * jitter / 58;
+      return [t * Math.cos(theta) - offset * Math.sin(theta),
+        t * Math.sin(theta) + offset * Math.cos(theta)];
+    });
+    const [mx, my] = [0, 1].map(j => raw.reduce((sum, p) => sum + p[j], 0) / raw.length);
+    const centered = raw.map(([x, y]) => [x - mx, y - my]);
+    let xx = 0, yy = 0, xy = 0;
+    for (const [x, y] of centered) {
+      xx += x * x;
+      yy += y * y;
+      xy += x * y;
+    }
+    const optimum = Math.atan2(2 * xy, xx - yy) / 2;
+    if (optimize) byId('angle').value = (optimum * 180 / Math.PI).toFixed(1);
+    const degrees = optimize ? optimum * 180 / Math.PI : number('angle');
+    const angle = degrees * Math.PI / 180;
+    const u = Math.cos(angle), v = Math.sin(angle);
+    const retained = Math.max(0, Math.min(100, 100 * (xx * u * u + 2 * xy * u * v + yy * v * v) / (xx + yy)));
+    const px = x => 280 + x * 64;
+    const py = y => 130 - y * 64;
+    const direction = (x, y, style) => line(px(-1.65 * x), py(-1.65 * y), px(1.65 * x), py(1.65 * y), style);
+    let drawing = axes + direction(u, v, 'pca-axis') + direction(-v, u, 'pca-grid');
+    for (const [x, y] of centered) {
+      const score = x * u + y * v;
+      const tx = px(score * u), ty = py(score * v);
+      drawing += line(px(x), py(y), tx, ty, 'pca-grid');
+      drawing += dot(px(x), py(y), 3.6, 'pca-data') + dot(tx, ty, 2.7, 'pca-score');
+    }
+    byId('projection-plot').innerHTML = drawing;
+    write('angle-value', degrees.toFixed(1) + '°');
+    write('noise-value', noise);
+    write('kept', percent(retained));
+    write('lost', percent(100 - retained));
+    byId('variance-meter').value = retained;
+  }
+
+  for (const id of ['angle', 'noise']) on(id, 'input', () => projection());
+  on('optimal', 'click', () => projection(true));
+  on('reset', 'click', () => {
+    byId('angle').value = 0;
+    byId('noise').value = 22;
+    projection();
+  });
+
+  // One fixed illustrative spectrum is shared by the calculator and scree plot.
+  const spectrum = [40, 22, 13, 8, 6, 4, 3, 2, 1, 1];
+  const cumulative = spectrum.map((_, i) => spectrum.slice(0, i + 1).reduce((a, b) => a + b, 0));
+  function spectrumPlot(id, values, totals, target) {
+    const x = i => 66 + 47 * i;
+    const y = value => 222 - 1.92 * value;
+    let drawing = '';
+    for (const tick of [0, 25, 50, 75, 100]) {
+      drawing += label(8, y(tick) + 4, tick + '%') + line(49, y(tick), 520, y(tick), 'pca-grid');
+    }
+    if (target !== undefined) drawing += line(49, y(target), 520, y(target), 'pca-target');
+    values.forEach((value, i) => {
+      drawing += '<rect class="pca-data" x="' + (x(i) - 12) + '" y="' + y(value) +
+        '" width="24" height="' + (222 - y(value)) + '"><title>PC' + (i + 1) + ': ' + value + '%</title></rect>';
+      drawing += label(x(i) - 12, 244, i + 1);
+    });
+    totals.forEach((total, i) => {
+      if (i) drawing += line(x(i - 1), y(totals[i - 1]), x(i), y(total), 'pca-axis');
+      drawing += dot(x(i), y(total), 4, 'pca-score');
+    });
+    byId(id).innerHTML = drawing;
+  }
+
+  function variance() {
+    const target = number('target');
+    const count = cumulative.findIndex(value => value >= target) + 1;
+    spectrumPlot('variance-plot', spectrum, cumulative, target);
+    write('target-value', target + '%');
+    write('component-count', count + ' / ' + spectrum.length);
+    write('target-retained', cumulative[count - 1] + '%');
+    write('removed', (100 - 10 * count) + '%');
+  }
+  on('target', 'input', variance);
+
+  const steps = [
+    'Observe the original point cloud.',
+    'Center the cloud by subtracting its mean.',
+    'Show a schematic principal direction and its perpendicular.',
+    'Rotate the coordinates so the schematic direction is horizontal.',
+    'Drop each point perpendicularly onto the schematic direction.',
+    'Read the signed coordinate along the line as a one-dimensional score.'
+  ];
+  const tilt = 0.57;
+  const direction = [Math.cos(tilt), Math.sin(tilt)];
+  let step = 0;
+  let timer = null;
+
+  function animation() {
+    const px = x => 280 + x * 76;
+    const py = y => 130 - y * 76;
+    const [u, v] = direction;
+    let drawing = step >= 3 ? line(110, 130, 450, 130, 'pca-axis') : axes;
+    if (step === 2) {
+      drawing += line(px(-2 * u), py(-2 * v), px(2 * u), py(2 * v), 'pca-axis');
+      drawing += line(px(-v), py(u), px(v), py(-u), 'pca-grid');
+    }
+    for (const [t, jitter] of points.filter((_, i) => i % 2 === 0)) {
+      const x = t * u - 0.42 * jitter * v;
+      const y = t * v + 0.42 * jitter * u;
+      if (step >= 3) {
+        const offset = py(0.42 * jitter);
+        if (step < 5) drawing += dot(px(t), offset, 4, 'pca-data');
+        if (step === 4) drawing += line(px(t), offset, px(t), 130, 'pca-grid');
+        if (step >= 4) drawing += dot(px(t), 130, 4, 'pca-score');
+      } else {
+        drawing += dot(px(x + (step === 0 ? 0.75 : 0)), py(y + (step === 0 ? 0.45 : 0)), 4, 'pca-data');
+      }
+    }
+    const stage = byId('animation-plot');
+    stage.innerHTML = drawing;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      stage.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 280 });
+    }
+    write('stage', (step + 1) + ' / ' + steps.length + ' · ' + steps[step]);
+    byId('prev').disabled = step === 0;
+    byId('next').disabled = step === steps.length - 1;
+  }
+
+  function pause() {
+    clearInterval(timer);
+    timer = null;
+    write('play', 'Play animation');
+  }
+  on('prev', 'click', () => { pause(); step = Math.max(0, step - 1); animation(); });
+  on('next', 'click', () => { pause(); step = Math.min(steps.length - 1, step + 1); animation(); });
+  on('play', 'click', () => {
+    if (timer !== null) {
+      pause();
+      return;
+    }
+    if (step === steps.length - 1) step = 0;
+    animation();
+    write('play', 'Pause');
+    timer = setInterval(() => {
+      step += 1;
+      animation();
+      if (step === steps.length - 1) pause();
+    }, 1400);
+  });
+
+  function imageStorage() {
+    const size = Number(byId('size').value);
+    const rank = number('rank');
+    const original = size * size;
+    const compressed = rank * (2 * size + 1);
+    write('rank-value', rank);
+    write('image-original', format.format(original));
+    write('image-compressed', format.format(compressed));
+    write('image-reduction', percent(100 * (1 - compressed / original)));
+    write('image-ratio', (original / compressed).toFixed(2) + ':1');
+    byId('image-meter').max = Math.max(original, compressed);
+    byId('image-meter').value = compressed;
+  }
+
+  function ragStorage() {
+    const ids = ['vectors', 'original-dim', 'retained-dim', 'bytes'];
+    const valid = ids.every(id => byId(id).validity.valid);
+    const [count, original, retained, bytes] = ids.map(number);
+    const fields = ['rag-original', 'rag-compressed', 'rag-saved', 'rag-model'];
+    write('rag-error', valid && retained <= original ? '' : 'Enter whole numbers in range and keep retained dimensions at or below original dimensions.');
+    if (!valid || retained > original) {
+      fields.forEach(id => write(id, '—'));
+      return;
+    }
+    const payload = dim => {
+      const total = count * dim * bytes;
+      const units = ['bytes', 'KB', 'MB', 'GB', 'TB', 'PB'];
+      const unit = Math.floor(Math.log10(total) / 3);
+      return format.format(total / 1000 ** unit) + ' ' + units[unit];
+    };
+    write(fields[0], payload(original));
+    write(fields[1], payload(retained));
+    write(fields[2], percent(100 * (1 - retained / original)));
+    write(fields[3], format.format(original * (retained + 1) * bytes) + ' bytes');
+  }
+
+  on('size', 'change', imageStorage);
+  on('rank', 'input', imageStorage);
+  for (const id of ['vectors', 'original-dim', 'retained-dim', 'bytes']) on(id, 'input', ragStorage);
+  projection();
+  variance();
+  spectrumPlot('scree-plot', spectrum, []);
+  spectrumPlot('eigen-plot', [52, 25, 13, 7, 3], []);
+  animation();
+  imageStorage();
+  ragStorage();
+})();
+</script>
+</body>
+</html>
