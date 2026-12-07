@@ -264,6 +264,24 @@ body {
   background: #141a24;
 }
 
+.cover-video.cover-img--light { background: #ffffff; }
+
+/* Shown only when the browser blocks the banner from playing by itself. */
+.cover-play {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(255 255 255 / .5);
+  border-radius: 50%;
+  background: rgb(0 0 0 / .55);
+  color: #fff;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.cover-play:hover, .cover-play:focus-visible { background: rgb(0 0 0 / .8); outline: 2px solid #fff; outline-offset: 2px; }
+
 :root[data-theme="light"] .cover-img--dark {
   display: none;
 }

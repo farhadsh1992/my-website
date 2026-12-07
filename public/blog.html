@@ -50,28 +50,66 @@
 
   <div class="cover-photo cover-photo--lg">
     <video
-      class="cover-img cover-video"
-      data-src="assets/images/blog-cover-flags.mp4"
-      poster="assets/images/blog-cover-flags.jpg"
-      muted loop playsinline
-      aria-label="Rows of world flags scrolling past, with the flags of Iran and Portugal side by side in the middle"
+      class="cover-img cover-img--dark cover-video"
+      data-mp4="assets/images/blog-cover/flags.mp4"
+      data-hls="assets/images/blog-cover/hls/flags.m3u8"
+      poster="assets/images/blog-cover/flags.jpg"
+      muted loop playsinline preload="none"
+      aria-label="World flags shown one country card after another, with the flags of Iran and Portugal side by side"
+    ></video>
+    <video
+      class="cover-img cover-img--light cover-video"
+      data-mp4="assets/images/blog-cover/physics.mp4"
+      data-hls="assets/images/blog-cover/hls-light/physics.m3u8"
+      poster="assets/images/blog-cover/physics.jpg"
+      muted loop playsinline preload="none"
+      aria-label="Cards of famous physics equations, each shown with its name, year and meaning"
     ></video>
     <script>
-      /* The host answers video requests with the whole file (no byte ranges), which Safari
-         refuses to play. Download the small file first and play it from memory instead.
-         With "reduce motion" on, keep the still poster. */
-      (function (v) {
+      /* Banner videos: flags in dark mode, physics equations in light mode. Only the visible
+         one is loaded and played; it switches with the theme button.
+         Safari and every iPhone/iPad browser get HLS (short separate files), because the host
+         sends whole files without byte ranges and Safari will not stream an MP4 that way.
+         Other browsers stream the MP4. "Reduce motion" keeps the still posters.
+         If autoplay is blocked (Safari "Never Auto-Play"), a play button appears and the
+         banner also starts on the first click, tap or key press. */
+      (function (box) {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        fetch(v.dataset.src)
-          .then(function (r) { if (!r.ok) throw r.status; return r.blob(); })
-          .then(function (b) {
-            v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' }));
-            v.muted = true;
-            var p = v.play();
-            if (p && p.catch) p.catch(function () {});
-          })
-          .catch(function () {});
-      })(document.currentScript.previousElementSibling);
+        var root = document.documentElement;
+        var dark = box.querySelector('.cover-img--dark');
+        var light = box.querySelector('.cover-img--light');
+        var apple = /^Apple/.test(navigator.vendor || '');
+        var btn = null;
+        var visible = function () { return root.getAttribute('data-theme') === 'light' ? light : dark; };
+        var gesture = ['pointerdown', 'keydown'];
+        var cleanup = function () {
+          if (btn) { btn.remove(); btn = null; }
+          gesture.forEach(function (e) { document.removeEventListener(e, start, true); });
+        };
+        var blocked = function () {
+          if (btn) return;
+          btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cover-play';
+          btn.setAttribute('aria-label', 'Play the banner animation');
+          btn.textContent = '\u25B6';
+          btn.addEventListener('click', start);
+          box.appendChild(btn);
+          gesture.forEach(function (e) { document.addEventListener(e, start, true); });
+        };
+        function start() {
+          var v = visible(), other = v === dark ? light : dark;
+          other.pause();
+          if (!v.getAttribute('src')) {
+            v.src = apple && v.canPlayType('application/vnd.apple.mpegurl') ? v.dataset.hls : v.dataset.mp4;
+          }
+          v.muted = true;
+          var p = v.play();
+          if (p && p.then) p.then(cleanup, blocked);
+        }
+        start();
+        new MutationObserver(start).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+      })(document.currentScript.parentNode);
     </script>
   </div>
 
