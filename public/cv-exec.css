@@ -74,7 +74,7 @@ body.cv-exec .cv-header { background: var(--x-hero); color: var(--x-hero-ink); p
 body.cv-exec .profile-row { display: grid; grid-template-columns: minmax(0, 1fr) clamp(130px, 19cqi, 230px); gap: clamp(18px, 4cqi, 50px); align-items: center; margin: 0; }
 body.cv-exec .profile-info { grid-column: 1; grid-row: 1; min-width: 0; text-align: start; align-items: flex-start; }
 body.cv-exec .avatar-frame {
-  --frame-padding: clamp(5px, 1cqi, 10px);
+  --frame-padding: 0px;
   --frame-radius: clamp(16px, 3cqi, 30px);
   --x-glow: #9cc8ff;
   grid-column: 2; grid-row: 1; min-width: 0;
@@ -294,3 +294,4 @@ body.cv-old-mobile .cv-stage, body.cv-old-mobile .cv-content, body.cv-old-mobile
 body.cv-old-mobile .cv-content > .cv-sidebar, body.cv-old-mobile .cv-accent { display: none; }
 body.cv-old-mobile .cv-sidebar-mobile .download-btn { font-family: inherit; background: transparent; cursor: pointer; }
 body.cv-old-mobile .cv-sidebar-mobile .sidebar-name { font-weight: 700; }
+body.cv-old-mobile .sidebar-profile .avatar { border: 0; }
