@@ -115,6 +115,22 @@
       cardImage: 'assets/images/projects/t801/card.jpg'
     },
     {
+      id: 't802',
+      title: 'T-802',
+      category: 'personal',
+      shortDescription: 'An Active Hybrid RAG assistant app for Mac and iPhone that works with your own files, the web and local LLMs.',
+      affiliation: 'Personal Project',
+      descriptionHtml: '<p><strong>T-802</strong> takes <strong>T-801</strong>, the assistant on this website, and turns it into an installable app for macOS and iPhone, with Linux, Windows and Android builds from the same code. It keeps the website\'s look and its hybrid search, and it ships with the website\'s knowledge built in. You can then add your own knowledge base: PDFs, spreadsheets, Word files, code, notes and pictures (read with OCR) go into one local <strong>SQLite</strong> database with multilingual embeddings, and every spreadsheet sheet also becomes a real SQL table.</p>' +
+        '<p>It is an <strong>Active RAG</strong> agent. When the local knowledge is not enough, T-802 rewrites the question and also searches the internet, files on the device, <strong>MCP servers</strong> and your tables (text-to-SQL). It ranks every source together and checks its own answer before replying. An intent router sends each request to the right place: direct model work such as translation, the RAG agent for questions, or tool agents for tasks like reminders, documents, links, calendar and mail. Anything that sends or deletes waits for your approval, and a live workflow graph shows every step.</p>' +
+        '<p>The models are your choice and can stay on the device: <strong>Apple Intelligence</strong> (Foundation Models), <strong>MLX</strong> models on Apple silicon, Ollama, OpenAI-compatible servers such as llama.cpp, or WebGPU models in the app. It also has voice chat with on-device Whisper, a mode where T-802 speaks for you in a conversation (English, Portuguese or Farsi), chat history with pinned chats, and signed automatic updates from GitHub.</p>',
+      tech: ['Tauri 2', 'Rust', 'Swift', 'JavaScript', 'Active RAG', 'AI Agents', 'MCP', 'MLX', 'Apple Foundation Models', 'SQLite'],
+      links: [
+        { label: 'The website version: AI Twin page', url: 'ai-twin.html' }
+      ],
+      image: 'assets/images/projects/t802/cover.jpg',
+      cardImage: 'assets/images/projects/t802/card.jpg'
+    },
+    {
       id: 'maziar',
       title: 'Maziar',
       category: 'personal',
