@@ -67,7 +67,7 @@
           <p class="specialty" data-en="Deep Learning · Computer Vision · Robust Digital Watermarking · Generative AI · Agentic AI · Edge AI" data-pt="Deep Learning · Visão Computacional · Marca de Água Digital Robusta · IA Generativa · IA Agêntica · Edge AI" data-nl="Deep Learning · Computervisie · Robuuste digitale watermerken · Generatieve AI · Agentische AI · Edge AI" data-de="Deep Learning · Computer Vision · Robuste digitale Wasserzeichen · Generative KI · Agentische KI · Edge AI" data-fr="Deep Learning · Vision par ordinateur · Tatouage numérique robuste · IA générative · IA agentique · Edge AI" data-it="Deep Learning · Visione artificiale · Watermarking digitale robusto · IA generativa · IA agentica · Edge AI" data-es="Deep Learning · Visión por computador · Marca de agua digital robusta · IA generativa · IA agéntica · Edge AI">Deep Learning · Computer Vision · Robust Digital Watermarking · Generative AI · Agentic AI · Edge AI</p>
           <p class="tagline"><span class="status-dot"></span>Available for work</p>
           <div class="download-buttons">
-            <a href="assets/resume.pdf" class="download-btn" download data-en="Download CV (PDF)" data-pt="Descarregar CV (PDF)" data-nl="Download CV (PDF)" data-de="Lebenslauf herunterladen (PDF)" data-fr="Télécharger le CV (PDF)" data-it="Scarica CV (PDF)" data-es="Descargar CV (PDF)">Download CV (PDF)</a>
+            <button type="button" id="cv-print" class="download-btn" title="Opens the print window: choose “Save as PDF” to download" data-en="Download CV" data-pt="Descarregar CV" data-nl="Download CV" data-de="Lebenslauf herunterladen" data-fr="Télécharger le CV" data-it="Scarica CV" data-es="Descargar CV">Download CV</button>
           </div>
         </div>
       </div>
@@ -615,6 +615,30 @@
         });
       });
       show();
+    })();
+  </script>
+  <script>
+    document.getElementById('cv-print').addEventListener('click', () => window.print());
+    // highlight the section in view in the sticky section bar
+    (() => {
+      const nav = document.querySelector('.section-nav');
+      const links = [...nav.querySelectorAll('a[href^="#"]')];
+      const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        const nb = nav.getBoundingClientRect();
+        document.documentElement.style.setProperty('--cv-nav-h', Math.round(nb.height) + 'px');
+        const line = nb.bottom + 48;
+        let cur = null;
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = secs[secs.length - 1];
+        else for (const s of secs) if (s.getBoundingClientRect().top <= line) cur = s;
+        links.forEach(a => a.classList.toggle('active', !!cur && a.getAttribute('href') === '#' + cur.id));
+      };
+      const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+      addEventListener('scroll', onScroll, { passive: true });
+      addEventListener('resize', onScroll);
+      update();
     })();
   </script>
 </body>

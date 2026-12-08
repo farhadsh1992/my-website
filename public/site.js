@@ -81,7 +81,8 @@
     }
 
     var sectionNav = document.querySelector('.section-nav');
-    if (sectionNav) {
+    // the CV page (body.cv-exec) runs its own scroll tracking in cv.html
+    if (sectionNav && !document.body.classList.contains('cv-exec')) {
       var navLinks = Array.prototype.slice.call(sectionNav.querySelectorAll('a[href^="#"]'));
       var sections = navLinks
         .map(function (link) {

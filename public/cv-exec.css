@@ -144,15 +144,20 @@ body.cv-exec .cv-header .download-btn { color: var(--x-hero-ink); }
 
 /* section bar */
 body.cv-exec .section-nav {
-  position: static; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .45rem;
+  position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .45rem;
   margin: 0; padding: .35rem var(--pad); border: 0; border-bottom: 1px solid var(--x-line); border-radius: 0;
-  background: var(--x-surface); box-shadow: none; backdrop-filter: none;
+  background: var(--x-surface); box-shadow: 0 6px 14px -12px #0008; backdrop-filter: none;
 }
 body.cv-exec .section-nav a {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 .55rem; border-radius: 0;
   background: transparent; color: var(--x-accent); font-size: .9rem; font-weight: 700; text-decoration: none;
 }
-body.cv-exec .section-nav a:hover, body.cv-exec .section-nav a.active { text-decoration: underline; background: transparent; color: var(--x-accent); }
+body.cv-exec .section-nav a { position: relative; transition: color .2s ease, background-color .2s ease; }
+body.cv-exec .section-nav a:hover { text-decoration: underline; background: transparent; color: var(--x-accent); }
+/* the section in view is highlighted: tinted background and a bar underneath */
+body.cv-exec .section-nav a.active { text-decoration: none; color: var(--x-ink); background: color-mix(in srgb, var(--x-accent) 16%, transparent); }
+body.cv-exec .section-nav a.active::after { content: ""; position: absolute; left: .4rem; right: .4rem; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--x-accent); }
+body.cv-exec .cv-section, body.cv-exec .career > * { scroll-margin-top: calc(var(--cv-nav-h, 56px) + 16px); }
 body.cv-exec .cv-accent { margin-inline-start: auto; display: inline-flex; gap: .3rem; align-items: center; }
 body.cv-exec .cv-accent button {
   width: 1.6rem; height: 1.6rem; border-radius: 50%; padding: 0; cursor: pointer;
@@ -225,6 +230,17 @@ body.cv-exec .cv .download-btn--sm { min-height: 38px; font-size: .82rem; margin
 
 @page { margin: 14mm 15mm; }
 @media print {
+  html:has(body.cv-exec) { background: #fff !important; color-scheme: light !important; }
+  /* print always uses black-on-white, whatever the theme or accent on screen */
+  html body.cv-exec, html[data-theme] body.cv-exec, html[data-cv-accent] body.cv-exec {
+    --x-app-bg: #fff !important; --x-page: #fff !important; --x-surface: #fff !important;
+    --x-ink: #000 !important; --x-muted: #333 !important; --x-accent: #222 !important; --x-line: #aaa !important;
+    --x-hero: #fff !important; --x-hero-ink: #000 !important; --x-hero-muted: #222 !important;
+  }
+  body.cv-exec .cv * { color: inherit; }
+  body.cv-exec .cv a { color: #1a3d6b !important; }
+  body.cv-exec .cv .specialty { opacity: 1; }
+  body.cv-exec .status-dot { animation: none; background: #2e9e5e; box-shadow: none; }
   body.cv-exec .site-nav, body.cv-exec .section-nav, body.cv-exec .download-buttons, body.cv-exec .avatar-frame,
   body.cv-exec .t801-launcher, body.cv-exec [class*="t801"] { display: none !important; }
   body.cv-exec, body.cv-exec .cv { background: white !important; color: black !important; font: 10pt/1.35 system-ui, sans-serif; }
