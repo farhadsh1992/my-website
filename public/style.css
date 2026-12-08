@@ -2390,3 +2390,77 @@ body {
   .twin-workspace { grid-template-columns: minmax(0, 1fr); }
   .twin-trace { display: none; }
 }
+
+/* T-802 popup: the app's RAG workflow graph (t802-graph.js) instead of a picture */
+.page-cv .project-modal-dialog--wide {
+  width: min(1040px, 94vw);
+}
+
+.page-cv .project-modal-media--graph {
+  aspect-ratio: auto;
+  padding: 1.25rem 1.25rem 0.5rem;
+  background: #141923;
+}
+
+:root[data-theme="light"] .page-cv .project-modal-media--graph {
+  background: #ffffff;
+}
+
+.wf-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-right: 2.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.wf-head strong { color: var(--fg); font-size: 1.05rem; }
+.wf-head span { color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
+
+.wf-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+:root[data-theme="light"] .wf-wrap { background: #f5f6f8; }
+
+.wf-svg {
+  display: block;
+  width: 100%;
+  min-width: 760px;
+  height: auto;
+  font-family: inherit;
+}
+
+.wf-group { fill: none; stroke: var(--hairline); stroke-dasharray: 5 5; }
+.wf-group--active { stroke: #7c3aed; opacity: 0.7; }
+.wf-group--agents { stroke: #0e9f6e; opacity: 0.7; }
+.wf-group-label { fill: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+.wf-edge { fill: none; stroke: var(--hairline); stroke-width: 2; transition: stroke 0.2s; }
+.wf-edge.is-dashed { stroke-dasharray: 6 5; }
+.wf-edge.is-on { stroke: var(--accent); stroke-width: 2.5; }
+.wf-arrowhead { fill: var(--hairline); }
+.wf-arrowhead.is-on { fill: var(--accent); }
+.wf-edge-label { fill: var(--muted); font-size: 10.5px; font-style: italic; }
+.wf-node { cursor: pointer; }
+.wf-node:focus { outline: none; }
+.wf-node rect { fill: var(--bg); stroke: var(--hairline); stroke-width: 1.5; transition: fill 0.2s, stroke 0.2s; }
+.wf-node:hover rect, .wf-node:focus-visible rect { stroke: var(--accent); }
+.wf-node.is-selected rect { stroke: var(--accent); stroke-width: 2.5; fill: color-mix(in srgb, var(--accent) 14%, var(--bg)); }
+.wf-label { fill: var(--fg); font-size: 14px; font-weight: 700; }
+.wf-sub { fill: var(--muted); font-size: 10.5px; }
+
+.wf-info {
+  margin: 0.75rem 0 0.5rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  min-height: 4.2rem;
+  font-size: 0.9rem;
+}
+
+.wf-info strong { display: block; color: var(--fg); margin-bottom: 0.2rem; }
+.page-cv .project-modal-media--graph .wf-info p { margin: 0; color: var(--muted); line-height: 1.55; }
+.wf-info .wf-hint { font-style: italic; }

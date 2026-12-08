@@ -17,6 +17,9 @@
   // always falls back to "video"/"image"/"gradient". Optional
   // "descriptionHtml" (raw HTML, e.g. multiple <p> and a <a> link) replaces
   // plain "description" in the modal when a richer write-up is needed.
+  // Optional "graph" shows an interactive diagram instead of the modal media
+  // (only 't802-workflow' exists: t802-graph.js, the T-802 app's RAG workflow;
+  // clicking a node explains it) and widens the popup.
   // The grid and the popup are both built from this array automatically.
   // ---------------------------------------------------------------------
   var PROJECTS = [
@@ -127,7 +130,7 @@
       links: [
         { label: 'The website version: AI Twin page', url: 'ai-twin.html' }
       ],
-      image: 'assets/images/projects/t802/cover.jpg',
+      graph: 't802-workflow',
       cardImage: 'assets/images/projects/t802/card.jpg'
     },
     {
@@ -286,7 +289,12 @@
     media.innerHTML = '';
     media.style.backgroundImage = '';
     media.style.background = '';
-    if (project.video) {
+    var dialog = modal.querySelector('.project-modal-dialog');
+    media.classList.toggle('project-modal-media--graph', !!project.graph);
+    if (dialog) dialog.classList.toggle('project-modal-dialog--wide', !!project.graph);
+    if (project.graph && window.T802Graph) {
+      window.T802Graph.render(media);
+    } else if (project.video) {
       var modalVideo = document.createElement('video');
       modalVideo.className = 'project-modal-video';
       modalVideo.src = project.video;
