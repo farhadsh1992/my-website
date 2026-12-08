@@ -1,4 +1,4 @@
-/* Colour (white / orange / blue / green), mode (light / dark) and language (English / Portuguese / Farsi) switcher.
+/* Colour (white / red / orange / blue / green), mode (light / dark) and language (English / Portuguese / Farsi) switcher.
    The colours a collection offers come from <html data-themes="orange blue green"> (first = default);
    without that attribute the page offers Blue and Green, with Blue as the default. Until the reader picks Light or Dark, the mode follows the system
    setting (and changes with it); the choice is then saved.
@@ -13,7 +13,7 @@
    so English text and formulas are not mirrored. */
 (() => {
   'use strict';
-  const ALL_THEMES = ['white', 'orange', 'blue', 'green'];
+  const ALL_THEMES = ['white', 'red', 'orange', 'blue', 'green'];
   const MODES = ['light', 'dark'];
   const LANGS = ['en', 'pt', 'fa'];
   const root = document.documentElement;
@@ -49,6 +49,7 @@
     dark: { en: 'Dark', pt: 'Escuro', fa: 'تیره' },
     green: { en: 'Green', pt: 'Verde', fa: 'سبز' },
     blue: { en: 'Blue', pt: 'Azul', fa: 'آبی' },
+    red: { en: 'Red', pt: 'Vermelho', fa: 'قرمز' },
     orange: { en: 'Orange', pt: 'Laranja', fa: 'نارنجی' },
     white: { en: 'White', pt: 'Branco', fa: 'سفید' },
     language: { en: 'Language', pt: 'Idioma', fa: 'زبان' },

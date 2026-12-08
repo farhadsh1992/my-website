@@ -1,0 +1,7 @@
+Probability Theory
+Coming at Christmas
+Link: blog/probability-theory/
+
+Sixty lessons on probability for machine learning and AI: the fundamentals, conditional probability and Bayes’ theorem, random variables and expectation; the main distributions from Bernoulli and Binomial to Beta, Gamma, the multivariate Gaussian and Gaussian mixtures; the law of large numbers, the central limit theorem and distribution fitting; probability in deep learning, RAG and digital watermarking; and the advanced side: probability spaces, moment-generating functions, inequalities, MLE and MAP, Bayesian inference, Monte Carlo, Markov chains, MCMC, graphical models and variational inference.
+
+Each lesson covers the intuition, the mathematics step by step, interactive demos, Python code and where the idea shows up in real machine learning work. Lessons are added one by one.

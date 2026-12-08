@@ -1,4 +1,4 @@
-/* Colour + mode + language bar (see ui.js). ui.js always sets data-theme (white | orange | blue | green) and
+/* Colour + mode + language bar (see ui.js). ui.js always sets data-theme (white | red | orange | blue | green) and
    data-mode (light | dark) on <html>; Blue is the default. These rules are more specific than the
    :root / prefers-color-scheme defaults in style.css and side-menu.css, so the reader's choice wins. */
 
@@ -33,6 +33,22 @@ html[data-theme="green"][data-mode="dark"] {
   --sm-bg: #1d312d; --sm-ink: #e6f4ee; --sm-muted: #a9c4ba; --sm-line: #48635a; --sm-accent: #8be1cb;
   --sm-hover: #243b36; --sm-active-bg: #2c4a43; --sm-head: #0f2924;
   --muted: #a9c4ba; --panel: #243c36; --soft: #29443e; --grid: #354c46;
+}
+/* ---- Red, light: Christmas red #9C2007 (Probability Theory's default) ---- */
+html[data-theme="red"][data-mode="light"] {
+  --head: #9c2007; --head-link: #ffd88a; --head-soft: #fbe3d9;
+  --bg: #fbf7f2; --ink: #2b1714; --surface: #fffdfb; --line: #ead3cc; --accent: #9c2007;
+  --sm-bg: #fffdfb; --sm-ink: #2b1714; --sm-muted: #7a524b; --sm-line: #ead3cc; --sm-accent: #9c2007;
+  --sm-hover: #fcefea; --sm-active-bg: #f8ddd4; --sm-head: #9c2007;
+  --muted: #7a524b; --panel: #fbf1ed; --soft: #f6e3dd; --grid: #f1e1dc;
+}
+/* ---- Red, dark ---- */
+html[data-theme="red"][data-mode="dark"] {
+  --head: #5c1204; --head-link: #f3c969; --head-soft: #f5d8cd;
+  --bg: #1a0f0d; --ink: #f7ebe7; --surface: #261512; --line: #5c3530; --accent: #ff8a73;
+  --sm-bg: #261512; --sm-ink: #f7ebe7; --sm-muted: #c9a39b; --sm-line: #5c3530; --sm-accent: #ff8a73;
+  --sm-hover: #311b17; --sm-active-bg: #44231d; --sm-head: #3d0b02;
+  --muted: #c9a39b; --panel: #2e1916; --soft: #3a1f1b; --grid: #43271f;
 }
 /* ---- Orange, light ---- */
 html[data-theme="orange"][data-mode="light"] {
@@ -111,6 +127,7 @@ html body > header a, html .bv-lesson .bv-header a { color: var(--head-link); }
 .ui-dot-green { background: #1f7a66; }
 .ui-dot-blue { background: #3f74b8; }
 .ui-dot-orange { background: #d9731f; }
+.ui-dot-red { background: #9c2007; }
 .ui-dot-white { background: #fffef9; }
 .ui-bar .ui-group button[aria-pressed="true"] .ui-dot-white { border-color: #8a96a6; }
 .ui-icon { font-size: .9rem; line-height: 1; }

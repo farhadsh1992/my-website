@@ -1,0 +1,141 @@
+/* Colour + mode + language bar (see ui.js). ui.js always sets data-theme (white | red | orange | blue | green) and
+   data-mode (light | dark) on <html>; Blue is the default. These rules are more specific than the
+   :root / prefers-color-scheme defaults in style.css and side-menu.css, so the reader's choice wins. */
+
+/* ---- Blue, light (default) ---- */
+:root, html[data-theme="blue"][data-mode="light"] {
+  --head: #163357; --head-link: #a4c8f3; --head-soft: #d6e3f3;
+  --bg: #f4f6f9; --ink: #1b2a3a; --surface: #fffefc; --line: #c9d3df; --accent: #284e7c;
+  --sm-bg: #fffefc; --sm-ink: #1b2a3a; --sm-muted: #5a6b80; --sm-line: #c9d3df; --sm-accent: #284e7c;
+  --sm-hover: #eef3f9; --sm-active-bg: #dde7f3; --sm-head: #163357;
+  --muted: #5a6b80; --panel: #f2f3f4; --soft: #e7ebee; --grid: #e1e6ec;
+}
+/* ---- Blue, dark ---- */
+html[data-theme="blue"][data-mode="dark"] {
+  --head: #0f1d31; --head-link: #a4c8f3; --head-soft: #d6e3f3;
+  --bg: #0f1823; --ink: #e3ebf5; --surface: #172434; --line: #3a4d66; --accent: #a4c8f3;
+  --sm-bg: #172434; --sm-ink: #e3ebf5; --sm-muted: #a9b8cc; --sm-line: #3a4d66; --sm-accent: #a4c8f3;
+  --sm-hover: #1e2e42; --sm-active-bg: #263a54; --sm-head: #0b1420;
+  --muted: #a9b8cc; --panel: #1f2e3f; --soft: #273649; --grid: #2a3b50;
+}
+/* ---- Green, light ---- */
+html[data-theme="green"][data-mode="light"] {
+  --head: #173c34; --head-link: #a7ebd8; --head-soft: #d3ebe3;
+  --bg: #f7f6f1; --ink: #1c302c; --surface: #fffefa; --line: #c9d6cd; --accent: #006a59;
+  --sm-bg: #fffefa; --sm-ink: #1c302c; --sm-muted: #557068; --sm-line: #c9d6cd; --sm-accent: #006a59;
+  --sm-hover: #eef5f1; --sm-active-bg: #dcefe7; --sm-head: #173c34;
+  --muted: #557068; --panel: #f0f5f0; --soft: #e3eee8; --grid: #e1e8e1;
+}
+/* ---- Green, dark ---- */
+html[data-theme="green"][data-mode="dark"] {
+  --head: #173c34; --head-link: #a7ebd8; --head-soft: #d3ebe3;
+  --bg: #142220; --ink: #e6f4ee; --surface: #1d312d; --line: #48635a; --accent: #8be1cb;
+  --sm-bg: #1d312d; --sm-ink: #e6f4ee; --sm-muted: #a9c4ba; --sm-line: #48635a; --sm-accent: #8be1cb;
+  --sm-hover: #243b36; --sm-active-bg: #2c4a43; --sm-head: #0f2924;
+  --muted: #a9c4ba; --panel: #243c36; --soft: #29443e; --grid: #354c46;
+}
+/* ---- Red, light: Christmas red #9C2007 (Probability Theory's default) ---- */
+html[data-theme="red"][data-mode="light"] {
+  --head: #9c2007; --head-link: #ffd88a; --head-soft: #fbe3d9;
+  --bg: #fbf7f2; --ink: #2b1714; --surface: #fffdfb; --line: #ead3cc; --accent: #9c2007;
+  --sm-bg: #fffdfb; --sm-ink: #2b1714; --sm-muted: #7a524b; --sm-line: #ead3cc; --sm-accent: #9c2007;
+  --sm-hover: #fcefea; --sm-active-bg: #f8ddd4; --sm-head: #9c2007;
+  --muted: #7a524b; --panel: #fbf1ed; --soft: #f6e3dd; --grid: #f1e1dc;
+}
+/* ---- Red, dark ---- */
+html[data-theme="red"][data-mode="dark"] {
+  --head: #5c1204; --head-link: #f3c969; --head-soft: #f5d8cd;
+  --bg: #1a0f0d; --ink: #f7ebe7; --surface: #261512; --line: #5c3530; --accent: #ff8a73;
+  --sm-bg: #261512; --sm-ink: #f7ebe7; --sm-muted: #c9a39b; --sm-line: #5c3530; --sm-accent: #ff8a73;
+  --sm-hover: #311b17; --sm-active-bg: #44231d; --sm-head: #3d0b02;
+  --muted: #c9a39b; --panel: #2e1916; --soft: #3a1f1b; --grid: #43271f;
+}
+/* ---- Orange, light ---- */
+html[data-theme="orange"][data-mode="light"] {
+  --head: #4a230b; --head-link: #ffc08a; --head-soft: #f5dcc6;
+  --bg: #faf6f1; --ink: #2e2219; --surface: #fffdfa; --line: #e3d3c3; --accent: #b4530f;
+  --sm-bg: #fffdfa; --sm-ink: #2e2219; --sm-muted: #7a6352; --sm-line: #e3d3c3; --sm-accent: #b4530f;
+  --sm-hover: #fbf0e5; --sm-active-bg: #f6e0cb; --sm-head: #4a230b;
+  --muted: #7a6352; --panel: #faf3ec; --soft: #f7eae0; --grid: #f0e6dc;
+}
+/* ---- Orange, dark ---- */
+html[data-theme="orange"][data-mode="dark"] {
+  --head: #2a1407; --head-link: #ffb877; --head-soft: #f0d6c0;
+  --bg: #1a120c; --ink: #f5e9df; --surface: #251a12; --line: #5a4434; --accent: #ffa45c;
+  --sm-bg: #251a12; --sm-ink: #f5e9df; --sm-muted: #c9ae98; --sm-line: #5a4434; --sm-accent: #ffa45c;
+  --sm-hover: #2f2117; --sm-active-bg: #3d2a1c; --sm-head: #1f0f05;
+  --muted: #c9ae98; --panel: #322216; --soft: #3d291a; --grid: #423125;
+}
+/* ---- White, light: white pages, dark navy header (Mathematical Foundations' original look) ---- */
+html[data-theme="white"][data-mode="light"] {
+  --head: #101b28; --head-link: #a4c8f3; --head-soft: #c5cfdc; --head-rule: #709ed7;
+  --bg: #f5f4ec; --ink: #17202b; --surface: #fffef9; --line: #cbd0d7; --accent: #163357; --accent-2: #284e7c;
+  --muted: #404b59; --panel: #eff3f7; --soft: #e8edf4; --grid: #e1e6ed;
+  --sm-bg: #fffef9; --sm-ink: #17202b; --sm-muted: #404b59; --sm-line: #cbd0d7; --sm-accent: #163357;
+  --sm-hover: #eff3f7; --sm-active-bg: #dde7f3; --sm-head: #101b28;
+}
+/* ---- White, dark ---- */
+html[data-theme="white"][data-mode="dark"] {
+  --head: #0a121c; --head-link: #a4c8f3; --head-soft: #c5cfdc; --head-rule: #709ed7;
+  --bg: #0e1620; --ink: #e6ecf3; --surface: #16212e; --line: #34465c; --accent: #a4c8f3; --accent-2: #a4c8f3;
+  --muted: #a9b6c6; --panel: #1b2838; --soft: #203043; --grid: #2a3a4e;
+  --sm-bg: #16212e; --sm-ink: #e6ecf3; --sm-muted: #a9b6c6; --sm-line: #34465c; --sm-accent: #a4c8f3;
+  --sm-hover: #1d2b3c; --sm-active-bg: #263a52; --sm-head: #0a121c;
+}
+html[data-mode="light"] { color-scheme: light; }
+html[data-mode="dark"] { color-scheme: dark; }
+/* side-menu.css darkens the "Back to top" hover text by system setting; follow the chosen mode instead */
+html[data-mode="light"] .sm-top:hover { color: #fffefa !important; }
+html[data-mode="dark"] .sm-top:hover { color: #0f2924 !important; }
+
+html body > header, html .bv-lesson .bv-header { background: var(--head); }
+html body > header a, html .bv-lesson .bv-header a { color: var(--head-link); }
+
+/* ---- The bar ---- */
+.ui-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .5rem;
+  padding: .75rem clamp(1rem, 3vw, 1.6rem) 0;
+  font: 600 .78rem/1 system-ui, sans-serif;
+}
+.ui-group {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgb(255 255 255 / .28);
+  border-radius: 999px;
+  background: rgb(0 0 0 / .16);
+}
+.ui-group button {
+  display: inline-flex;
+  align-items: center;
+  gap: .38rem;
+  padding: .42rem .72rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fffefa;
+  font: inherit;
+  cursor: pointer;
+}
+.ui-group button:hover { background: rgb(255 255 255 / .12); }
+.ui-group button[aria-pressed="true"] { background: #fffefa; color: var(--head); }
+.ui-group button:focus-visible { outline: 2px solid var(--head-link); outline-offset: 2px; }
+.ui-dot { width: .72rem; height: .72rem; border-radius: 50%; border: 1px solid rgb(255 255 255 / .7); }
+.ui-dot-green { background: #1f7a66; }
+.ui-dot-blue { background: #3f74b8; }
+.ui-dot-orange { background: #d9731f; }
+.ui-dot-red { background: #9c2007; }
+.ui-dot-white { background: #fffef9; }
+.ui-bar .ui-group button[aria-pressed="true"] .ui-dot-white { border-color: #8a96a6; }
+.ui-icon { font-size: .9rem; line-height: 1; }
+.ui-group button[aria-pressed="true"] .ui-dot { border-color: transparent; }
+
+/* ---- Farsi / right-to-left ---- */
+html[lang="fa"] body { font-family: Vazirmatn, "Noto Sans Arabic", "Geeza Pro", Tahoma, system-ui, sans-serif; }
+html[lang="fa"] :is(header, .groups, .overview, .toc, .chapter-nav, .bv-chapter) :is(h1, h2),
+html[lang="fa"] main article:not([lang="en"]) :is(h2, h3) { font-family: inherit; font-weight: 700; letter-spacing: 0; }
+html[dir="rtl"] th { text-align: right; }
+html[lang="fa"] :is(main article, nav[aria-label="Lesson contents"], .sm-list)[lang="en"] { font-family: system-ui, sans-serif; }

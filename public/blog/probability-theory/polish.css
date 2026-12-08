@@ -1,0 +1,243 @@
+/* Probability Theory: this collection's own look, layered on the shared style.css / ui.css.
+   Uses only the theme variables (--bg, --ink, --surface, --line, --accent, --head, --head-link,
+   --head-soft), so it works in every colour and mode. Red adds a Christmas style (see the end of this file). */
+
+:root { --pr-radius: 1.1rem; --pr-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 12px 32px -18px rgb(0 0 0 / .35); }
+html[data-mode="dark"] { --pr-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 14px 36px -18px rgb(0 0 0 / .8); }
+
+/* ---- Header: deep gradient, soft glow and a faint dot grid ---- */
+body > header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(48rem 26rem at 88% -12%, color-mix(in srgb, var(--head-link) 30%, transparent), transparent 62%),
+    radial-gradient(36rem 22rem at -8% 120%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 60%),
+    linear-gradient(155deg, var(--head), color-mix(in srgb, var(--head) 72%, #000));
+}
+body > header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(color-mix(in srgb, var(--head-link) 30%, transparent) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(100deg, transparent 35%, #000 95%);
+  mask-image: linear-gradient(100deg, transparent 35%, #000 95%);
+  pointer-events: none;
+}
+header h1 { letter-spacing: -.025em; }
+header .eyebrow {
+  display: inline-block;
+  padding: .3rem .8rem;
+  border: 1px solid color-mix(in srgb, var(--head-link) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--head-link) 10%, transparent);
+  color: var(--head-link);
+  font-size: .78rem;
+  font-weight: 650;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+html[lang="fa"] header .eyebrow { letter-spacing: 0; text-transform: none; }
+.author-photo { box-shadow: 0 0 0 6px color-mix(in srgb, var(--head-link) 14%, transparent), 0 14px 34px rgb(0 0 0 / .35); }
+
+/* ---- Cards ---- */
+.group, article, .toc {
+  border-radius: var(--pr-radius);
+  border-color: color-mix(in srgb, var(--line) 75%, transparent);
+  box-shadow: var(--pr-shadow);
+}
+.groups { gap: 1.25rem; }
+.groups .group {
+  position: relative;
+  overflow: hidden;
+  padding-top: 1.6rem;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.groups .group::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 20%, transparent));
+}
+.groups .group:nth-child(2)::before { background: linear-gradient(90deg, #269a75, color-mix(in srgb, #269a75 20%, transparent)); }
+.groups .group:nth-child(3)::before { background: linear-gradient(90deg, #dc8034, color-mix(in srgb, #dc8034 20%, transparent)); }
+/* in Orange the first stripe is already orange, so the third one turns blue */
+html[data-theme="orange"] .groups .group:nth-child(3)::before { background: linear-gradient(90deg, #4285d4, color-mix(in srgb, #4285d4 20%, transparent)); }
+.groups .group:hover { transform: translateY(-3px); }
+.group h2 { letter-spacing: -.01em; }
+
+/* topic rows */
+.group ol { padding-inline-start: 1.6rem; }
+.group li { padding: .45rem .6rem; margin-inline-start: -.6rem; border-radius: .7rem; transition: background-color .2s ease; }
+.group li + li { margin-top: .25rem; }
+.group li:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.group li::marker { color: var(--accent); font-weight: 700; }
+.group li a { font-weight: 600; text-decoration: none; }
+.group li a:hover { text-decoration: underline; }
+.badge { padding: .12rem .6rem; letter-spacing: .04em; }
+
+/* ---- "Loss at a glance" ---- */
+.pr-glance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 1.5rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  background:
+    radial-gradient(30rem 16rem at 100% 0, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+    var(--surface);
+}
+.pr-glance h2 { margin: 0 0 .6rem; font-size: 1.6rem; }
+.pr-glance p { margin: 0 0 .9rem; }
+.pr-plot { width: 100%; height: auto; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: .9rem; }
+.pr-slider { display: flex; align-items: center; gap: .6rem; font-weight: 650; }
+.pr-slider input { flex: 1; accent-color: #dc8034; }
+.pr-slider output { min-width: 2.2em; font-variant-numeric: tabular-nums; color: #dc8034; }
+.pr-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .9rem 0; padding: 0; list-style: none; font-size: .9rem; }
+.pr-legend i { display: inline-block; width: 1.4rem; height: .3rem; margin-inline-end: .4rem; border-radius: 999px; background: var(--c); vertical-align: middle; }
+.pr-goal { padding: .7rem .9rem; border-inline-start: 3px solid var(--accent); border-radius: .5rem; background: color-mix(in srgb, var(--accent) 7%, transparent); font-size: .92rem; }
+@media (max-width: 760px) { .pr-glance { grid-template-columns: 1fr; } }
+
+/* ---- Table ---- */
+.overview { margin-top: 1.25rem; }
+.overview table { border-collapse: separate; border-spacing: 0; }
+.overview th { color: color-mix(in srgb, var(--ink) 65%, transparent); font-size: .75rem; letter-spacing: .07em; text-transform: uppercase; }
+html[lang="fa"] .overview th { letter-spacing: 0; text-transform: none; }
+.overview tbody tr { transition: background-color .2s ease; }
+.overview tbody tr:nth-child(even) { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+.overview tbody tr:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.overview td:first-child { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---- Lesson pages ---- */
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+article h2 { letter-spacing: -.01em; }
+.chapter-nav a {
+  padding: .55rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--pr-shadow);
+  transition: border-color .2s ease, transform .2s ease;
+}
+.chapter-nav a:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .groups .group, .group li, .overview tbody tr, .chapter-nav a { transition: none; }
+  .groups .group:hover, .chapter-nav a:hover { transform: none; }
+}
+
+/* ---- Distributions at a glance: controls ---- */
+.pr-controls { display: grid; gap: .6rem; margin: .8rem 0; }
+.pr-controls label { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.pr-controls select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; padding: .3rem .5rem; }
+.pr-controls input[type="range"] { flex: 1; min-width: 8rem; accent-color: var(--accent); }
+.pr-controls output, .pr-stats output { font-variant-numeric: tabular-nums; font-weight: 600; }
+.pr-stats { margin: .2rem 0 .6rem; }
+
+/* ---- Chart colours (index "Distributions at a glance") ---- */
+.pr-bar { fill: #4285d4; }
+.pr-area { fill: #dc8034; fill-opacity: .16; stroke: none; }
+.pr-curve { fill: none; stroke: #dc8034; stroke-width: 3; stroke-linejoin: round; }
+.pr-mean { stroke: #269a75; stroke-width: 2; stroke-dasharray: 5 4; }
+
+/* =====================================================================
+   Red colour: Christmas style (#9C2007). Only applies while Red is chosen.
+   ===================================================================== */
+html[data-theme="red"] { --xm-red: #9c2007; --xm-green: #1f6b45; --xm-gold: #e0ad3c; --xm-snow: #fffaf3; }
+html[data-theme="red"][data-mode="dark"] { --xm-red: #ff8a73; --xm-green: #4fbf87; --xm-gold: #f3c969; }
+
+/* header: warm red gradient with a gold glow, falling snow and a string of lights */
+html[data-theme="red"] body > header {
+  padding-bottom: 1.4rem;
+  background:
+    radial-gradient(44rem 24rem at 88% -10%, rgb(255 216 138 / .28), transparent 62%),
+    radial-gradient(34rem 20rem at -6% 120%, rgb(31 107 69 / .45), transparent 60%),
+    linear-gradient(155deg, var(--head), color-mix(in srgb, var(--head) 62%, #000));
+}
+html[data-theme="red"] body > header::after {
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / .9) 1.4px, transparent 2px),
+    radial-gradient(circle, rgb(255 255 255 / .55) 1px, transparent 1.6px),
+    radial-gradient(circle, rgb(255 255 255 / .75) 2.2px, transparent 2.8px);
+  background-size: 120px 120px, 70px 70px, 190px 190px;
+  background-position: 0 0, 35px 20px, 80px 60px;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+  animation: xm-snow 18s linear infinite;
+}
+@keyframes xm-snow {
+  to { background-position: 30px 120px, 70px 160px, 100px 250px; }
+}
+html[data-theme="red"] body > header::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 26px;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(5px 7px at 12px 15px, #ff4b3a 95%, transparent) 0 0 / 96px 26px repeat-x,
+    radial-gradient(5px 7px at 36px 17px, #ffd23f 95%, transparent) 0 0 / 96px 26px repeat-x,
+    radial-gradient(5px 7px at 60px 15px, #3fd27a 95%, transparent) 0 0 / 96px 26px repeat-x,
+    radial-gradient(5px 7px at 84px 17px, #4fa8ff 95%, transparent) 0 0 / 96px 26px repeat-x,
+    radial-gradient(60px 10px at 48px 4px, transparent 88%, rgb(20 40 25 / .9) 90%, transparent 97%) 0 0 / 48px 26px repeat-x;
+  filter: drop-shadow(0 0 4px rgb(255 220 150 / .55));
+}
+html[data-theme="red"] header .eyebrow {
+  border-color: color-mix(in srgb, var(--head-link) 70%, transparent);
+  background: rgb(255 216 138 / .12);
+}
+html[data-theme="red"] header .eyebrow::before { content: "❄ "; }
+html[data-theme="red"] .author-photo {
+  border-color: var(--head-link);
+  box-shadow: 0 0 0 6px rgb(255 216 138 / .22), 0 0 0 10px rgb(31 107 69 / .55), 0 14px 34px rgb(0 0 0 / .4);
+}
+
+/* cards: candy-cane, pine and gold stripes; a faint snowflake in the corner */
+html[data-theme="red"] .groups .group::before {
+  height: 6px;
+  background: repeating-linear-gradient(135deg, var(--xm-red) 0 10px, var(--xm-snow) 10px 20px);
+}
+html[data-theme="red"] .groups .group:nth-child(3n+2)::before {
+  background: repeating-linear-gradient(135deg, var(--xm-green) 0 10px, var(--xm-snow) 10px 20px);
+}
+html[data-theme="red"] .groups .group:nth-child(3n)::before {
+  background: repeating-linear-gradient(135deg, var(--xm-gold) 0 10px, var(--xm-snow) 10px 20px);
+}
+html[data-theme="red"] .groups .group::after,
+html[data-theme="red"] .pr-glance::after {
+  content: "❄";
+  position: absolute;
+  inset-block-start: .6rem;
+  inset-inline-end: .9rem;
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--accent);
+  opacity: .08;
+  pointer-events: none;
+}
+html[data-theme="red"] .pr-glance { position: relative; overflow: hidden; }
+html[data-theme="red"] .group li::marker { color: var(--xm-red); }
+html[data-theme="red"] .pr-goal { border-inline-start-color: var(--xm-green); background: color-mix(in srgb, var(--xm-green) 8%, transparent); }
+html[data-theme="red"] .overview tbody tr:nth-child(even) { background: color-mix(in srgb, var(--xm-green) 5%, transparent); }
+html[data-theme="red"] .badge-muted { border-color: color-mix(in srgb, var(--xm-gold) 70%, transparent); }
+
+/* chart: red bars, pine-green curve, gold mean line */
+html[data-theme="red"] .pr-bar { fill: var(--xm-red); }
+html[data-theme="red"] .pr-area { fill: var(--xm-green); }
+html[data-theme="red"] .pr-curve { stroke: var(--xm-green); }
+html[data-theme="red"] .pr-mean { stroke: var(--xm-gold); stroke-width: 2.5; }
+html[data-theme="red"] .pr-controls input[type="range"] { accent-color: var(--xm-red); }
+
+/* lesson pages: a garland line under the header and red/green chapter links */
+html[data-theme="red"] .chapter-nav a:hover { border-color: var(--xm-green); }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="red"] body > header::after { animation: none; }
+}

@@ -16,6 +16,61 @@
   <script src="../ui.js"></script>
 <link rel="stylesheet" href="/t801.css">
 <script src="/t801.js" defer></script>
+<style>
+  .pt-copy { margin-inline-start: .4em; vertical-align: middle; }
+  .pt-copy, .pt-demo button, .pt-demo input, .pt-copy-dialog textarea {
+    font: inherit;
+    color: var(--ink);
+  }
+  .pt-copy, .pt-demo button {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: .35rem;
+    cursor: pointer;
+    padding: .15rem .45rem;
+  }
+  .pt-copy { font-size: .75rem; white-space: nowrap; }
+  .pt-copy:focus-visible, .pt-demo :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .pt-display { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+  .pt-display math { max-width: 100%; }
+  .pt-copy-feedback {
+    position: fixed;
+    inset: auto 1rem 1rem auto;
+    z-index: 20;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: .4rem;
+    padding: .4rem .8rem;
+  }
+  .pt-copy-feedback:empty {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    padding: 0;
+  }
+  .pt-copy-dialog { color: var(--ink); background: var(--surface); width: min(36rem, 90vw); }
+  .pt-copy-dialog textarea { display: block; width: 100%; margin-block: .5rem; background: var(--bg); }
+  .pt-demo { margin-block: 1rem; }
+  .pt-demo .pt-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .25rem 1rem; }
+  .pt-demo label { display: block; }
+  .pt-demo output { font-variant-numeric: tabular-nums; }
+  .pt-demo svg { width: min(100%, 40rem); height: auto; display: block; margin-inline: auto; overflow: visible; }
+  .pt-demo svg text { fill: currentColor; font: 14px system-ui, sans-serif; }
+  .pt-demo .pt-series { stroke: var(--accent); fill: none; stroke-width: 3; }
+  .pt-demo .pt-bars, .pt-demo .pt-area { fill: var(--accent); }
+  .pt-demo .pt-area { opacity: .24; }
+  .pt-demo .pt-axis { stroke: currentColor; opacity: .6; }
+  .pt-demo .pt-series:nth-of-type(2) { stroke-dasharray: 8 4; }
+  .pt-demo .pt-series:nth-of-type(3) { stroke-dasharray: 2 4; }
+  .pt-demo .pt-marker { stroke: currentColor; stroke-dasharray: 4 3; }
+  #probability-theory svg { max-width: 100%; }
+  #probability-theory pre { overflow: auto; padding: 1rem; background: var(--mf-soft); color: var(--ink); }
+  #probability-theory table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+  #probability-theory th, #probability-theory td { border: 1px solid var(--line); padding: .35rem .65rem; }
+  .pt-lesson-toc { columns: 2 16rem; }
+</style>
 </head>
 <body>
   <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#probability-and-statistics" data-pt="Probabilidade e estatística" data-fa="احتمال و آمار">Probability and statistics</a></p>
@@ -28,6 +83,24 @@
       <li><a href="#pd-cdf">Cumulative distribution functions</a></li>
       <li><a href="#pd-common">Common distributions</a></li>
       <li><a href="#pd-ml">Applications in machine learning</a></li>
+      <li><a href="#pt-probability-theory-and-probability-distributions">Probability Theory and Probability Distributions</a></li>
+      <li><a href="#pt-fundamental-concepts-of-probability-theory">Fundamental concepts of probability theory</a></li>
+      <li><a href="#pt-conditional-joint-and-marginal-probability">Conditional, joint and marginal probability</a></li>
+      <li><a href="#pt-random-variables">Random variables</a></li>
+      <li><a href="#pt-probability-distributions">Probability distributions</a></li>
+      <li><a href="#pt-discrete-vs.-continuous-distributions">Discrete vs. continuous distributions</a></li>
+      <li><a href="#pt-pmf-pdf-and-cdf">PMF, PDF and CDF</a></li>
+      <li><a href="#pt-expected-value">Expected value</a></li>
+      <li><a href="#pt-variance-and-standard-deviation">Variance and standard deviation</a></li>
+      <li><a href="#pt-overview-of-probability-distributions">Overview of probability distributions</a></li>
+      <li><a href="#pt-bernoulli-distribution">Bernoulli distribution</a></li>
+      <li><a href="#pt-binomial-distribution">Binomial distribution</a></li>
+      <li><a href="#pt-poisson-distribution">Poisson distribution</a></li>
+      <li><a href="#pt-normal-distribution-gaussian-distribution">Normal distribution (Gaussian distribution)</a></li>
+      <li><a href="#pt-uniform-distribution">Uniform distribution</a></li>
+      <li><a href="#pt-hypergeometric-distribution">Hypergeometric distribution</a></li>
+      <li><a href="#pt-geometric-distribution">Geometric distribution</a></li>
+      <li><a href="#pt-further-reading-and-videos">Further reading and videos</a></li>
     </ol></nav>
     <article id="probability-distributions" class="lesson-article">
 <div class="pd-lesson">
@@ -46,7 +119,7 @@
     <section class="pd-card level2" id="pd-discrete">
       <h2>2. Discrete distributions</h2>
       <p>The probability mass function (PMF) gives the probability of each exact outcome. Every mass is between zero and one, and summing over the possible outcomes gives one.</p>
-      <div class="pd-formula">p(x) = P(X = x), &nbsp; 0 ≤ p(x) ≤ 1, &nbsp; ∑<sub>x</sub> p(x) = 1</div>
+      <div class="pd-formula"><span data-latex="p(x)=P(X=x),\quad 0\le p(x)\le 1,\quad \sum_x p(x)=1">p(x) = P(X = x), &nbsp; 0 ≤ p(x) ≤ 1, &nbsp; ∑<sub>x</sub> p(x) = 1</span></div>
       <section class="level3" id="pd-five-fair-coin-tosses"><h3>Five fair coin tosses</h3>
       <p>Let X be the number of heads. There are 32 equally likely toss sequences, and 10 of them contain exactly three heads.</p>
       <table>
@@ -62,12 +135,12 @@
       </section><section class="level3" id="pd-explore-the-binomial-distribution"><h3>Explore the binomial distribution</h3>
       <p>The binomial distribution counts successes in n independent trials with the same success probability p. The binomial coefficient counts the ways to place k successes among n trials.</p>
       <div class="pd-formula">
-        <math aria-label="P of X equals k is n choose k times p to the k times one minus p to the n minus k">
+        <math data-latex="P(X=k)=\binom{n}{k}p^k(1-p)^{n-k}" aria-label="P of X equals k is n choose k times p to the k times one minus p to the n minus k">
           <mrow><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo>)</mo><mo>=</mo>
           <mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>)</mo><msup><mi>p</mi><mi>k</mi></msup>
           <msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup></mrow>
         </math>
-        <span> &nbsp; E[X] = np</span>
+        <span> &nbsp; <span data-latex="E[X]=np">E[X] = np</span></span>
       </div>
       <form class="pd-demo" data-pd-demo="binomial" hidden="">
         <div class="pd-controls">
@@ -83,11 +156,11 @@
     <section class="pd-card level2" id="pd-continuous">
       <h2>3. Continuous distributions</h2>
       <p>The probability density function (PDF) is nonnegative, and its total area is one. Integrating between two bounds gives the probability of falling in that interval. A single exact value has zero probability because a point has zero area. Density is measured per unit of x and can exceed one.</p>
-      <div class="pd-formula">f(x) ≥ 0, &nbsp; ∫<sub>−∞</sub><sup>∞</sup> f(x) dx = 1<br>P(a ≤ X ≤ b) = ∫<sub>a</sub><sup>b</sup> f(x) dx, &nbsp; P(X = x) = 0</div>
+      <div class="pd-formula"><span data-latex="f(x)\ge 0,\quad\int_{-\infty}^{\infty}f(x)\,dx=1">f(x) ≥ 0, &nbsp; ∫<sub>−∞</sub><sup>∞</sup> f(x) dx = 1</span><br><span data-latex="P(a\le X\le b)=\int_a^b f(x)\,dx,\quad P(X=x)=0">P(a ≤ X ≤ b) = ∫<sub>a</sub><sup>b</sup> f(x) dx, &nbsp; P(X = x) = 0</span></div>
       <section class="level3" id="pd-explore-the-gaussian-distribution"><h3>Explore the Gaussian distribution</h3>
       <p>The Gaussian, or normal, distribution is symmetric around its mean μ. The standard deviation σ controls its spread. The graph rescales to keep the curve visible as σ changes.</p>
       <div class="pd-formula">
-        <math aria-label="Gaussian density is one over sigma times the square root of two pi, times e raised to negative x minus mu squared over two sigma squared">
+        <math data-latex="f(x)=\frac{1}{\sigma\sqrt{2\pi}}\exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)" aria-label="Gaussian density is one over sigma times the square root of two pi, times e raised to negative x minus mu squared over two sigma squared">
           <mrow><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo>
           <mfrac><mn>1</mn><mrow><mi>σ</mi><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt></mrow></mfrac>
           <msup><mi>e</mi><mrow><mo>−</mo><mfrac><msup><mrow><mo>(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo>)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac></mrow></msup></mrow>
@@ -109,10 +182,10 @@
     <section class="pd-card level2" id="pd-cdf">
       <h2>4. Cumulative distribution functions</h2>
       <p>The cumulative distribution function (CDF) gives the probability that X is at or below x. It rises from zero toward one, jumping at discrete outcomes and rising continuously for distributions with a density. The charts follow the parameters above.</p>
-      <div class="pd-formula">F(x) = P(X ≤ x)<br>Discrete &nbsp; F(x) = ∑<sub>t ≤ x</sub> p(t)<br>Continuous &nbsp; F(x) = ∫<sub>−∞</sub><sup>x</sup> f(t) dt</div>
+      <div class="pd-formula"><span data-latex="F(x)=P(X\le x)">F(x) = P(X ≤ x)</span><br>Discrete &nbsp; <span data-latex="F(x)=\sum_{t\le x}p(t)">F(x) = ∑<sub>t ≤ x</sub> p(t)</span><br>Continuous &nbsp; <span data-latex="F(x)=\int_{-\infty}^{x}f(t)\,dt">F(x) = ∫<sub>−∞</sub><sup>x</sup> f(t) dt</span></div>
       <div class="pd-grid pd-charts">
         <figure><canvas data-chart="binomial-cdf" role="img" aria-label="Binomial CDF"></canvas><figcaption>The binomial CDF jumps by the PMF at every integer outcome.</figcaption></figure>
-        <figure><canvas data-chart="gaussian-cdf" role="img" aria-label="Gaussian CDF"></canvas><figcaption>The Gaussian interval probability equals F(b) − F(a).</figcaption></figure>
+        <figure><canvas data-chart="gaussian-cdf" role="img" aria-label="Gaussian CDF"></canvas><figcaption>The Gaussian interval probability equals <span data-latex="F(b)-F(a)">F(b) − F(a)</span>.</figcaption></figure>
       </div>
       <table>
         <caption>How PMF, PDF, and CDF compare</caption>
@@ -161,7 +234,7 @@
       <section class="level3" id="pd-illustrative-next-token-probabilities"><h3>Illustrative next-token probabilities</h3>
       <p>Softmax converts a model’s scores, called logits, into probabilities that sum to one. Here z<sub>i</sub> is token i’s logit and V is the vocabulary size.</p>
       <div class="pd-formula">
-        <math aria-label="P of X equals i is e to the logit z i divided by the sum of e to the logit z j over all vocabulary tokens">
+        <math data-latex="P(X=i)=\frac{e^{z_i}}{\sum_{j=1}^{V} e^{z_j}}" aria-label="P of X equals i is e to the logit z i divided by the sum of e to the logit z j over all vocabulary tokens">
           <mrow><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>i</mi><mo>)</mo><mo>=</mo>
           <mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>i</mi></msub></msup>
           <mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>V</mi></munderover><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></mrow>
@@ -178,11 +251,1449 @@
     </section></section>
 </div>
 </div>
+    <div id="probability-theory">
+<section id="pt-probability-theory-and-probability-distributions" class="level2">
+<h2>7. Probability Theory and Probability Distributions</h2>
+<p>Probability theory is the branch of mathematics that studies uncertainty, random events, random variables, and the likelihood of different outcomes.</p>
+<p>It is one of the most important mathematical foundations of <strong>Machine Learning, Deep Learning, Statistics, Bayesian Inference, Generative AI, Information Theory and Reinforcement Learning</strong>.</p>
+</section>
+<section id="pt-fundamental-concepts-of-probability-theory" class="level2">
+<h2>8. Fundamental concepts of probability theory</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Notation</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Random experiment</td>
+<td>—</td>
+<td>A process with an uncertain outcome</td>
+</tr>
+<tr>
+<td>Sample space</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math></td>
+<td>Set of all possible outcomes</td>
+</tr>
+<tr>
+<td>Outcome</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math></td>
+<td>One possible result</td>
+</tr>
+<tr>
+<td>Event</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></td>
+<td>Subset of the sample space</td>
+</tr>
+<tr>
+<td>Probability</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(A)</annotation></semantics></math></td>
+<td>Likelihood of an event</td>
+</tr>
+<tr>
+<td>Random variable</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math></td>
+<td>Numerical representation of an outcome</td>
+</tr>
+<tr>
+<td>Expected value</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">E[X]</annotation></semantics></math></td>
+<td>Theoretical average</td>
+</tr>
+<tr>
+<td>Variance</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Var}(X)</annotation></semantics></math></td>
+<td>Expected squared deviation from the mean</td>
+</tr>
+<tr>
+<td>Standard deviation</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math></td>
+<td>Square root of variance</td>
+</tr>
+<tr>
+<td>Conditional probability</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>∣</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(A\mid B)</annotation></semantics></math></td>
+<td>Probability of A given B</td>
+</tr>
+<tr>
+<td>Joint probability</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(A,B)</annotation></semantics></math></td>
+<td>Probability of A and B occurring</td>
+</tr>
+<tr>
+<td>Marginal probability</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(A)</annotation></semantics></math></td>
+<td>Probability regardless of other variables</td>
+</tr>
+</tbody>
+</table>
+<section id="pt-sample-space" class="level3">
+<h3>8.1. Sample space</h3>
+<p>Consider rolling a six-sided die.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+\Omega=\{1,2,3,4,5,6\}
+</annotation></semantics></math></p>
+<p>Define event <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> as rolling an even number.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+A=\{2,4,6\}
+</annotation></semantics></math></p>
+<p>For a fair die:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">|</mo><mi>A</mi><mo stretchy="false" form="prefix">|</mo></mrow><mrow><mo stretchy="false" form="prefix">|</mo><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><mo>=</mo><mfrac><mn>3</mn><mn>6</mn></mfrac><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">
+P(A)=\frac{|A|}{|\Omega|}=\frac{3}{6}=0.5
+</annotation></semantics></math></p>
+</section>
+<section id="pt-sample-space-of-a-fair-die" class="level3">
+<h3>Sample space of a fair die</h3>
+<div class="demo pt-demo" data-pt-demo="die"><h5>Fair die outcomes</h5><noscript>Enable JavaScript to use this graph.</noscript></div>
+</section>
+<section id="pt-axioms-of-probability" class="level3">
+<h3>8.2. Axioms of probability</h3>
+<p>The three Kolmogorov axioms are:</p>
+<p><strong>Non-negativity</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+P(A)\geq 0
+</annotation></semantics></math></p>
+<p><strong>Normalization</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+P(\Omega)=1
+</annotation></semantics></math></p>
+<p><strong>Countable additivity</strong></p>
+<p>For mutually exclusive events:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><munderover><mo>⋃</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mo accent="false">∞</mo></munderover><msub><mi>A</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mo accent="false">∞</mo></munderover><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>A</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P\left(\bigcup_{i=1}^{\infty}A_i\right)
+=\sum_{i=1}^{\infty}P(A_i)
+</annotation></semantics></math></p>
+<p>Other important rules follow from these axioms.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Complement</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>A</mi><mi>c</mi></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(A^c)=1-P(A)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Union</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(A\cup B)=P(A)+P(B)-P(A\cap B)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Independent events</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(A\cap B)=P(A)P(B)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Conditional probability</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>∣</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.222em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P(A\mid B)=P(A\cap B)/P(B),\ P(B)&gt;0</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="pt-conditional-joint-and-marginal-probability" class="level2">
+<h2>9. Conditional, joint and marginal probability</h2>
+<p>These three concepts are fundamental to understanding probability distributions and probabilistic machine learning.</p>
+<svg role="img" aria-label="Venn diagram showing the intersection of A and B" viewBox="0 0 340 210" width="420" xmlns="http://www.w3.org/2000/svg">
+<rect x="10" y="10" width="320" height="180" rx="10" fill="none" stroke="#94a3b8" stroke-dasharray="5 4" /><text x="22" y="30" font-size="12" fill="currentColor">Sample space Ω</text><circle cx="130" cy="104" r="67" fill="#3b82f6" fill-opacity=".30" stroke="#3b82f6" /><circle cx="210" cy="104" r="67" fill="#f59e0b" fill-opacity=".30" stroke="#d97706" /><text x="99" y="91" fill="currentColor" font-size="16" font-weight="bold">A</text><text x="238" y="91" fill="currentColor" font-size="16" font-weight="bold">B</text><text x="170" y="110" text-anchor="middle" fill="currentColor" font-size="13">A ∩ B</text><text x="170" y="205" text-anchor="middle" font-size="11" fill="currentColor">Intersection represents joint probability</text>
+</svg>
+<section id="pt-joint-probability" class="level3">
+<h3>9.1. Joint probability</h3>
+<p>The probability that two events occur together.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P(A,B)=P(A\cap B)
+</annotation></semantics></math></p>
+<p>In machine learning, a joint distribution can represent the relationship between features and labels:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P(X,Y)
+</annotation></semantics></math></p>
+</section>
+<section id="pt-marginal-probability" class="level3">
+<h3>9.2. Marginal probability</h3>
+<p>The probability of one variable regardless of the values of another variable.</p>
+<p>For discrete variables:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>y</mi></munder><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo>,</mo><mi>Y</mi><mo>=</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P(X=x)=\sum_y P(X=x,Y=y)
+</annotation></semantics></math></p>
+<p>For continuous variables:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mo>∫</mo><mrow><mi>−</mi><mi>∞</mi></mrow><mi>∞</mi></msubsup><msub><mi>f</mi><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">
+f_X(x)=\int_{-\infty}^{\infty}f_{X,Y}(x,y)\,dy
+</annotation></semantics></math></p>
+</section>
+<section id="pt-conditional-probability" class="level3">
+<h3>9.3. Conditional probability</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>∣</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{P(A\mid B)=\frac{P(A\cap B)}{P(B)}}
+</annotation></semantics></math></p>
+<p>Where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P(B)&gt;0</annotation></semantics></math>.</p>
+<p>For example, an image classifier estimates:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>=</mo><mtext mathvariant="normal">cat</mtext><mo>∣</mo><mi>X</mi><mo>=</mo><mtext mathvariant="normal">image</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P(Y=\text{cat}\mid X=\text{image})
+</annotation></semantics></math></p>
+<p>An autoregressive LLM estimates:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P(x_t\mid x_1,x_2,\ldots,x_{t-1})
+</annotation></semantics></math></p>
+<p>Both are applications of conditional probability.</p>
+</section>
+<section id="pt-bayes-theorem" class="level3">
+<h3>9.4. Bayes’ theorem</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>∣</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo>∣</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{P(A\mid B)=\frac{P(B\mid A)P(A)}{P(B)}}
+</annotation></semantics></math></p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(A)</annotation></semantics></math></td>
+<td>Prior probability</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo>∣</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(B\mid A)</annotation></semantics></math></td>
+<td>Likelihood</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(B)</annotation></semantics></math></td>
+<td>Evidence</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>∣</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(A\mid B)</annotation></semantics></math></td>
+<td>Posterior probability</td>
+</tr>
+</tbody>
+</table>
+<p>Bayes’ theorem allows a model to update its beliefs after observing new evidence.</p>
+<p>Applications include Naive Bayes, Bayesian neural networks, medical diagnosis, spam detection and probabilistic inference.</p>
+</section>
+</section>
+<section id="pt-random-variables" class="level2">
+<h2>10. Random variables</h2>
+<p>A random variable is a mathematical function that maps outcomes of a random experiment to numerical values.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>:</mo><mi mathvariant="normal">Ω</mi><mo>→</mo><mi mathvariant="double-struck">ℝ</mi></mrow><annotation encoding="application/x-tex">
+X:\Omega\rightarrow\mathbb R
+</annotation></semantics></math></p>
+<p>For example, toss three coins and define <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> as the number of heads.</p>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>X</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TTT</td>
+<td>0</td>
+</tr>
+<tr>
+<td>HTT</td>
+<td>1</td>
+</tr>
+<tr>
+<td>THT</td>
+<td>1</td>
+</tr>
+<tr>
+<td>TTH</td>
+<td>1</td>
+</tr>
+<tr>
+<td>HHT</td>
+<td>2</td>
+</tr>
+<tr>
+<td>HTH</td>
+<td>2</td>
+</tr>
+<tr>
+<td>THH</td>
+<td>2</td>
+</tr>
+<tr>
+<td>HHH</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p>The corresponding probability distribution is:</p>
+<div class="demo pt-demo" data-pt-demo="coins"><h5>Number of heads in three fair tosses</h5><noscript>Enable JavaScript to use this graph.</noscript></div>
+<p>The random variable has four possible values, even though the experiment has eight possible outcomes.</p>
+</section>
+<section id="pt-probability-distributions" class="level2">
+<h2>11. Probability distributions</h2>
+<p>A probability distribution describes how probabilities are assigned to the possible values of a random variable.</p>
+<p>It tells us:</p>
+<ul>
+<li>Which outcomes are possible.</li>
+<li>How likely each outcome is.</li>
+<li>Where the data is concentrated.</li>
+<li>How much uncertainty exists.</li>
+<li>How frequently extreme observations occur.</li>
+<li>Whether the data is symmetric, skewed or multimodal.</li>
+</ul>
+<p>Probability distributions allow ML algorithms to model data, noise, predictions, uncertainty and latent representations.</p>
+</section>
+<section id="pt-discrete-vs.-continuous-distributions" class="level2">
+<h2>12. Discrete vs. continuous distributions</h2>
+<p><strong>Discrete distribution</strong></p>
+<p>Separate, countable outcomes. Each value has a probability mass.</p>
+<p><strong>Continuous distribution</strong></p>
+<svg role="img" aria-label="Area under a density curve between a and b" viewBox="0 0 180 140" width="420" xmlns="http://www.w3.org/2000/svg">
+<path d="M20 10 V115 H172" fill="none" stroke="currentColor" stroke-opacity=".6" /><path d="M65 115 L65 57 Q90 -4 115 57 L115 115 Z" fill="#10b981" opacity=".3" /><path d="M22 114 C48 114 57 88 65 57 C78 4 102 4 115 57 C123 88 137 114 170 114" fill="none" stroke="#10b981" stroke-width="2.5" /><text x="65" y="129" font-size="10" fill="currentColor" text-anchor="middle">a</text><text x="115" y="129" font-size="10" fill="currentColor" text-anchor="middle">b</text>
+</svg>
+<p>Probabilities correspond to areas under a density curve.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>Discrete</th>
+<th>Continuous</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Values</td>
+<td>Countable</td>
+<td>Continuous range</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>Emails, heads, defects</td>
+<td>Height, temperature, time</td>
+</tr>
+<tr>
+<td>Function</td>
+<td>PMF</td>
+<td>PDF</td>
+</tr>
+<tr>
+<td>Exact value</td>
+<td>Can have positive probability</td>
+<td>Zero probability for an absolutely continuous variable</td>
+</tr>
+<tr>
+<td>Total probability</td>
+<td>Sum equals 1</td>
+<td>Integral equals 1</td>
+</tr>
+<tr>
+<td>Expected value</td>
+<td>Summation</td>
+<td>Integration</td>
+</tr>
+<tr>
+<td>Examples of distributions</td>
+<td>Binomial, Poisson, Geometric</td>
+<td>Normal, Uniform, Exponential</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="pt-pmf-pdf-and-cdf" class="level2">
+<h2>13. PMF, PDF and CDF</h2>
+<section id="pt-probability-mass-function-pmf" class="level3">
+<h3>13.1. Probability Mass Function (PMF)</h3>
+<p>Used for discrete random variables.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+p_X(x)=P(X=x)
+</annotation></semantics></math></p>
+<p>Properties:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><munder><mo>∑</mo><mi>x</mi></munder><msub><mi>p</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+p_X(x)\geq0,\qquad \sum_xp_X(x)=1
+</annotation></semantics></math></p>
+<p>For example:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">
+P(X=3)=0.25
+</annotation></semantics></math></p>
+<p>This means there is a 25% probability of observing exactly 3.</p>
+</section>
+<section id="pt-probability-density-function-pdf" class="level3">
+<h3>13.2. Probability Density Function (PDF)</h3>
+<p>Used for absolutely continuous random variables.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>≤</mo><mi>X</mi><mo>≤</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><msub><mi>f</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">
+P(a\leq X\leq b)=\int_a^b f_X(x)\,dx
+</annotation></semantics></math></p>
+<p>Properties:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+f_X(x)\geq0
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mrow><mi>−</mi><mi>∞</mi></mrow><mi>∞</mi></msubsup><msub><mi>f</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+\int_{-\infty}^{\infty}f_X(x)\,dx=1
+</annotation></semantics></math></p>
+<p>A PDF value is a density, not a probability. It can even be greater than 1.</p>
+</section>
+<section id="pt-cumulative-distribution-function-cdf" class="level3">
+<h3>13.3. Cumulative Distribution Function (CDF)</h3>
+<p>Used for both discrete and continuous variables.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>≤</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+F_X(x)=P(X\leq x)
+</annotation></semantics></math></p>
+<p>For continuous distributions:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mo>∫</mo><mrow><mi>−</mi><mi>∞</mi></mrow><mi>x</mi></msubsup><msub><mi>f</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">
+F_X(x)=\int_{-\infty}^{x}f_X(t)\,dt
+</annotation></semantics></math></p>
+<p>And where differentiable:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>d</mi><msub><mi>F</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+f_X(x)=\frac{dF_X(x)}{dx}
+</annotation></semantics></math></p>
+</section>
+<section id="pt-interactive-pdf-and-cdf-relationship" class="level3">
+<h3>Interactive PDF and CDF relationship</h3>
+<div class="demo pt-demo" data-pt-demo="cdf"><h5>Standard normal density and cumulative probability</h5><noscript>Enable JavaScript to use this graph.</noscript></div>
+</section>
+</section>
+<section id="pt-expected-value" class="level2">
+<h2>14. Expected value</h2>
+<p>The expected value represents the theoretical long-run average of a random variable.</p>
+<section id="pt-discrete-random-variable" class="level3">
+<h3>Discrete random variable</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>E</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>x</mi><mi>i</mi></msub><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{E[X]=\sum_i x_iP(X=x_i)}
+</annotation></semantics></math></p>
+</section>
+<section id="pt-continuous-random-variable" class="level3">
+<h3>Continuous random variable</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>E</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msubsup><mo>∫</mo><mrow><mi>−</mi><mi>∞</mi></mrow><mi>∞</mi></msubsup><mi>x</mi><msub><mi>f</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{E[X]=\int_{-\infty}^{\infty}xf_X(x)\,dx}
+</annotation></semantics></math></p>
+<section id="pt-numerical-example" class="level4">
+<h4>Numerical example</h4>
+<table>
+<thead>
+<tr>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math></th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(X=x)</annotation></semantics></math></th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">xP(X=x)</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0.1</td>
+<td>0.0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0.2</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.4</td>
+<td>0.8</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.3</td>
+<td>0.9</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>1.0</td>
+<td>1.9</td>
+</tr>
+</tbody>
+</table>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>0</mn><mo>+</mo><mn>0.2</mn><mo>+</mo><mn>0.8</mn><mo>+</mo><mn>0.9</mn><mo>=</mo><menclose notation="box"><mn>1.9</mn></menclose></mrow><annotation encoding="application/x-tex">
+E[X]=0+0.2+0.8+0.9=\boxed{1.9}
+</annotation></semantics></math></p>
+<p>The expected value does not necessarily need to be a possible individual outcome.</p>
+</section>
+<section id="pt-applications-in-ml-and-dl" class="level4">
+<h4>Applications in ML and DL</h4>
+<p>Expected risk:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>∼</mo><mi>P</mi></mrow></msub><mo stretchy="false" form="prefix">[</mo><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+R(\theta)=\mathbb E_{(X,Y)\sim P}
+[\mathcal L(f_\theta(X),Y)]
+</annotation></semantics></math></p>
+<p>Reinforcement learning objective:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>τ</mi><mo>∼</mo><msub><mi>π</mi><mi>θ</mi></msub></mrow></msub><mrow><mo stretchy="true" form="prefix">[</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mi>T</mi></munderover><msup><mi>γ</mi><mi>t</mi></msup><msub><mi>r</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+J(\theta)=\mathbb E_{\tau\sim\pi_\theta}
+\left[\sum_{t=0}^{T}\gamma^tr_t\right]
+</annotation></semantics></math></p>
+<p>Variational autoencoders, Monte Carlo sampling and diffusion models also make extensive use of expectations.</p>
+</section>
+</section>
+</section>
+<section id="pt-variance-and-standard-deviation" class="level2">
+<h2>15. Variance and standard deviation</h2>
+<p>Variance measures the dispersion of a random variable around its expected value.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>E</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\operatorname{Var}(X)=E[(X-\mu)^2]}
+</annotation></semantics></math></p>
+<p>An equivalent expression is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>E</mi><mo stretchy="false" form="prefix">[</mo><msup><mi>X</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>−</mo><mi>E</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><msup><mo stretchy="false" form="postfix">]</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(X)=E[X^2]-E[X]^2
+</annotation></semantics></math></p>
+<p>Standard deviation:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><msqrt><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow></msqrt></mrow><annotation encoding="application/x-tex">
+\sigma=\sqrt{\operatorname{Var}(X)}
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>0.5</mn><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt></mrow></mfrac><msup><mi>e</mi><mrow><mi>−</mi><msup><mi>x</mi><mn>2</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mn>0.5</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">y=\frac{1}{0.5\sqrt{2\pi}}e^{-x^2/(2(0.5)^2)}</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt></mfrac><msup><mi>e</mi><mrow><mi>−</mi><msup><mi>x</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">y=\frac{1}{\sqrt{2\pi}}e^{-x^2/2}</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt></mrow></mfrac><msup><mi>e</mi><mrow><mi>−</mi><msup><mi>x</mi><mn>2</mn></msup><mi>/</mi><mn>8</mn></mrow></msup></mrow><annotation encoding="application/x-tex">y=\frac{1}{2\sqrt{2\pi}}e^{-x^2/8}</annotation></semantics></math></p>
+<p>All three normal distributions have the same mean, but different standard deviations: 0.5, 1 and 2. Increasing variance makes the distribution wider and less concentrated around its mean.</p>
+<div class="demo pt-demo" data-pt-demo="variance"><h5>Normal densities with equal means</h5><noscript>Enable JavaScript to use this graph.</noscript></div>
+</section>
+<section id="pt-overview-of-probability-distributions" class="level2">
+<h2>16. Overview of probability distributions</h2>
+<p>The following sections cover discrete counts, sampling without replacement, and continuous measurements.</p>
+</section>
+<section id="pt-bernoulli-distribution" class="level2">
+<h2>17. Bernoulli distribution</h2>
+<p>Before studying the binomial distribution, it is important to understand the Bernoulli distribution.</p>
+<p>It models a single experiment with two possible outcomes: success or failure.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∼</mo><mrow><mi mathvariant="normal">Bernoulli</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+X\sim\operatorname{Bernoulli}(p)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>p</mi><mi>x</mi></msup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mn>1</mn><mo>−</mo><mi>x</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+P(X=x)=p^x(1-p)^{1-x}
+</annotation></semantics></math></p>
+<p>Where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">x\in\{0,1\}</annotation></semantics></math>.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parameters</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Support</td>
+<td>0, 1</td>
+</tr>
+<tr>
+<td>Mean</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Variance</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(1-p)</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>Examples include binary classification, a correct or incorrect prediction, coin tossing and whether a customer purchases a product.</p>
+<p>In deep learning, binary cross-entropy is the negative log-likelihood associated with a Bernoulli model:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mi>−</mi><mo stretchy="false" form="prefix">[</mo><mi>y</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\mathcal L=-[y\log(p)+(1-y)\log(1-p)]
+</annotation></semantics></math></p>
+<div class="demo pt-demo" data-pt-demo="bernoulli"><h5>Bernoulli mass</h5><noscript>Enable JavaScript to use this graph.</noscript></div>
+</section>
+<section id="pt-binomial-distribution" class="level2">
+<h2>18. Binomial distribution</h2>
+<section id="pt-definition" class="level3">
+<h3>18.1. Definition</h3>
+<p>The binomial distribution describes the number of successes in a fixed number of independent Bernoulli trials with a constant probability of success.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∼</mo><mrow><mi mathvariant="normal">Binomial</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>,</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+X\sim\operatorname{Binomial}(n,p)
+</annotation></semantics></math></p>
+</section>
+<section id="pt-probability-mass-function" class="level3">
+<h3>18.2. Probability mass function</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>p</mi><mi>k</mi></msup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+P(X=k)=\binom nkp^k(1-p)^{n-k}
+}
+</annotation></semantics></math></p>
+<p>Where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></td>
+<td>Number of trials</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></td>
+<td>Number of successes</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></td>
+<td>Probability of success</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">1-p</annotation></semantics></math></td>
+<td>Probability of failure</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\binom nk</annotation></semantics></math></td>
+<td>Number of possible arrangements</td>
+</tr>
+</tbody>
+</table>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>n</mi><mi>!</mi></mrow><mrow><mi>k</mi><mi>!</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mi>!</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\binom nk=\frac{n!}{k!(n-k)!}
+</annotation></semantics></math></p>
+</section>
+<section id="pt-mean-and-variance" class="level3">
+<h3>18.3. Mean and variance</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>n</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">
+E[X]=np
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>n</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(X)=np(1-p)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><msqrt><mrow><mi>n</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow></msqrt></mrow><annotation encoding="application/x-tex">
+\sigma=\sqrt{np(1-p)}
+</annotation></semantics></math></p>
+</section>
+<section id="pt-interactive-visualization" class="level3">
+<h3>18.4. Interactive visualization</h3>
+<div class="demo pt-demo" data-pt-demo="binomial"><h5>Binomial mass</h5><noscript>Enable JavaScript to use this graph.</noscript></div>
+</section>
+<section id="pt-numerical-example-1" class="level3">
+<h3>18.5. Numerical example</h3>
+<p>Suppose we toss a fair coin 10 times. What is the probability of obtaining exactly 6 heads?</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>10</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>k</mi><mo>=</mo><mn>6</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>p</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">
+n=10,\quad k=6,\quad p=0.5
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>10</mn><mn>6</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0.5</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>6</mn></msup><mo stretchy="false" form="prefix">(</mo><mn>0.5</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">
+P(X=6)=\binom{10}{6}(0.5)^6(0.5)^4
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>210</mn><mo>×</mo><mn>0.0009765625</mn></mrow><annotation encoding="application/x-tex">
+=210\times0.0009765625
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>20.51</mn><mi>%</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{P(X=6)\approx20.51\%}
+</annotation></semantics></math></p>
+</section>
+<section id="pt-python-implementation" class="level3">
+<h3>18.6. Python implementation</h3>
+<pre class="python"><code>from scipy.stats import binom
+import numpy as np
+import matplotlib.pyplot as plt
+
+n = 10
+p = 0.5
+
+x = np.arange(n + 1)
+probabilities = binom.pmf(x, n, p)
+
+plt.bar(x, probabilities)
+plt.xlabel(&quot;Number of successes&quot;)
+plt.ylabel(&quot;Probability&quot;)
+plt.title(&quot;Binomial Distribution&quot;)
+plt.show()
+
+print(&quot;P(X=6):&quot;, binom.pmf(6, n, p))
+print(&quot;Mean:&quot;, binom.mean(n, p))
+print(&quot;Variance:&quot;, binom.var(n, p))</code></pre>
+</section>
+<section id="pt-applications-in-ml-and-dl-1" class="level3">
+<h3>18.7. Applications in ML and DL</h3>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model evaluation</td>
+<td>Number of correct predictions</td>
+</tr>
+<tr>
+<td>Digital watermarking</td>
+<td>Number of correctly decoded bits</td>
+</tr>
+<tr>
+<td>A/B testing</td>
+<td>Number of successful conversions</td>
+</tr>
+<tr>
+<td>Reliability analysis</td>
+<td>Number of successful operations</td>
+</tr>
+<tr>
+<td>Classification</td>
+<td>Aggregation of independent binary outcomes</td>
+</tr>
+<tr>
+<td>Confidence intervals</td>
+<td>Estimating classification accuracy</td>
+</tr>
+</tbody>
+</table>
+<p>For example, if a watermark contains 100 bits and each bit is independently decoded correctly with probability 0.98, then the number of correctly decoded bits can be modeled as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∼</mo><mrow><mi mathvariant="normal">Binomial</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>100</mn><mo>,</mo><mn>0.98</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+X\sim\operatorname{Binomial}(100,0.98)
+</annotation></semantics></math></p>
+<p>The expected number of correctly decoded bits is 98. In practice, correlated decoding errors may violate the independence assumption.</p>
+</section>
+</section>
+<section id="pt-poisson-distribution" class="level2">
+<h2>19. Poisson distribution</h2>
+<section id="pt-definition-1" class="level3">
+<h3>19.1. Definition</h3>
+<p>The Poisson distribution models the number of events occurring within a fixed interval of time, space, area or volume, under assumptions such as independent occurrences and a constant event rate.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∼</mo><mrow><mi mathvariant="normal">Poisson</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+X\sim\operatorname{Poisson}(\lambda)
+</annotation></semantics></math></p>
+<p>Examples include the number of emails received per hour, requests arriving at an AI server, defects on a printed document and customers entering a shop.</p>
+</section>
+<section id="pt-probability-mass-function-1" class="level3">
+<h3>19.2. Probability mass function</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msup><mi>λ</mi><mi>k</mi></msup><msup><mi>e</mi><mrow><mi>−</mi><mi>λ</mi></mrow></msup></mrow><mrow><mi>k</mi><mi>!</mi></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+P(X=k)=\frac{\lambda^ke^{-\lambda}}{k!}
+}
+</annotation></semantics></math></p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></td>
+<td>Number of observed events</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></td>
+<td>Expected number of events per interval</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math></td>
+<td>Euler’s number, approximately 2.71828</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="pt-mean-and-variance-1" class="level3">
+<h3>19.3. Mean and variance</h3>
+<p>An important property of the Poisson distribution is that its mean and variance are equal.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>λ</mi></mrow><annotation encoding="application/x-tex">
+E[X]=\lambda
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>λ</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(X)=\lambda
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><msqrt><mi>λ</mi></msqrt></mrow><annotation encoding="application/x-tex">
+\sigma=\sqrt{\lambda}
+</annotation></semantics></math></p>
+</section>
+<section id="pt-interactive-visualization-1" class="level3">
+<h3>19.4. Interactive visualization</h3>
+<div class="demo pt-demo" data-pt-demo="poisson"><h5>Poisson mass</h5><noscript>Enable JavaScript to use this graph.</noscript></div>
+</section>
+<section id="pt-numerical-example-2" class="level3">
+<h3>19.5. Numerical example</h3>
+<p>An AI server receives an average of four requests per minute.</p>
+<p>What is the probability that it receives exactly three requests during the next minute?</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>4</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>k</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">
+\lambda=4,\qquad k=3
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msup><mn>4</mn><mn>3</mn></msup><msup><mi>e</mi><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><mrow><mn>3</mn><mi>!</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+P(X=3)=\frac{4^3e^{-4}}{3!}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>19.54</mn><mi>%</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{P(X=3)\approx19.54\%}
+</annotation></semantics></math></p>
+</section>
+<section id="pt-python-implementation-1" class="level3">
+<h3>19.6. Python implementation</h3>
+<pre class="python"><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import poisson
+
+lam = 4
+x = np.arange(0, 20)
+
+plt.bar(x, poisson.pmf(x, lam))
+plt.xlabel(&quot;Number of events&quot;)
+plt.ylabel(&quot;Probability&quot;)
+plt.title(&quot;Poisson Distribution&quot;)
+plt.show()
+
+print(poisson.pmf(3, lam))</code></pre>
+</section>
+<section id="pt-applications-in-ml-and-dl-2" class="level3">
+<h3>19.7. Applications in ML and DL</h3>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Poisson regression</td>
+<td>Predicting count data</td>
+</tr>
+<tr>
+<td>Computer vision</td>
+<td>Photon and shot noise modeling</td>
+</tr>
+<tr>
+<td>Anomaly detection</td>
+<td>Detecting unusual event counts</td>
+</tr>
+<tr>
+<td>NLP</td>
+<td>Modeling word counts in certain statistical models</td>
+</tr>
+<tr>
+<td>AI infrastructure</td>
+<td>Modeling incoming requests</td>
+</tr>
+<tr>
+<td>Predictive maintenance</td>
+<td>Modeling failure counts</td>
+</tr>
+<tr>
+<td>Healthcare</td>
+<td>Modeling disease incidence</td>
+</tr>
+</tbody>
+</table>
+<p>Poisson negative log-likelihood is used when a neural network predicts an event rate:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><mi>λ</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>λ</mi><mo>−</mo><mi>y</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>λ</mi><mo>+</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mi>!</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\mathcal L(\lambda,y)=\lambda-y\log\lambda+\log(y!)
+</annotation></semantics></math></p>
+</section>
+</section>
+<section id="pt-normal-distribution-gaussian-distribution" class="level2">
+<h2>20. Normal distribution (Gaussian distribution)</h2>
+<section id="pt-definition-2" class="level3">
+<h3>20.1. Definition</h3>
+<p>The normal distribution is a continuous, symmetric, bell-shaped probability distribution.</p>
+<p>It is one of the most widely used distributions in statistics, machine learning and deep learning.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∼</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+X\sim\mathcal N(\mu,\sigma^2)
+</annotation></semantics></math></p>
+</section>
+<section id="pt-probability-density-function" class="level3">
+<h3>20.2. Probability density function</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>σ</mi><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt></mrow></mfrac><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+f(x)=\frac{1}{\sigma\sqrt{2\pi}}
+\exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)
+}
+</annotation></semantics></math></p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math></td>
+<td>Mean, center of distribution</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math></td>
+<td>Variance</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math></td>
+<td>Standard deviation</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></td>
+<td>Observed value</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="pt-interactive-gaussian-distribution" class="level3">
+<h3>20.3. Interactive Gaussian distribution</h3>
+<div class="demo pt-demo" data-pt-demo="normal"><h5>Normal density</h5><noscript>Enable JavaScript to use this graph.</noscript></div>
+</section>
+<section id="pt-the-689599.7-rule" class="level3">
+<h3>20.4. The 68–95–99.7 rule</h3>
+<table>
+<thead>
+<tr>
+<th>Interval</th>
+<th>Probability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>±</mo><mi>σ</mi></mrow><annotation encoding="application/x-tex">\mu\pm\sigma</annotation></semantics></math></td>
+<td>68.27%</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>±</mo><mn>2</mn><mi>σ</mi></mrow><annotation encoding="application/x-tex">\mu\pm2\sigma</annotation></semantics></math></td>
+<td>95.45%</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>±</mo><mn>3</mn><mi>σ</mi></mrow><annotation encoding="application/x-tex">\mu\pm3\sigma</annotation></semantics></math></td>
+<td>99.73%</td>
+</tr>
+</tbody>
+</table>
+<p>This rule is specific to normally distributed data.</p>
+</section>
+<section id="pt-standard-normal-distribution-and-z-score" class="level3">
+<h3>20.5. Standard normal distribution and Z-score</h3>
+<p>The standard normal distribution has:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>∼</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+Z\sim\mathcal N(0,1)
+</annotation></semantics></math></p>
+<p>A normal random variable can be standardized using:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><mfrac><mrow><mi>X</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></mrow><annotation encoding="application/x-tex">
+Z=\frac{X-\mu}{\sigma}
+</annotation></semantics></math></p>
+<div class="demo pt-demo" data-pt-demo="zscore"><h5>Standardize an observation</h5><noscript>Enable JavaScript to use this graph.</noscript></div>
+<p>Standardization is widely used in preprocessing, anomaly detection and statistical analysis. Standardizing arbitrary data does not necessarily make it normally distributed.</p>
+</section>
+<section id="pt-python-implementation-2" class="level3">
+<h3>20.6. Python implementation</h3>
+<pre class="python"><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import norm
+
+mu = 0
+sigma = 1
+
+x = np.linspace(-4, 4, 1000)
+y = norm.pdf(x, mu, sigma)
+
+plt.plot(x, y)
+plt.fill_between(x, y, alpha=0.2)
+plt.xlabel(&quot;X&quot;)
+plt.ylabel(&quot;Probability density&quot;)
+plt.title(&quot;Normal Distribution&quot;)
+plt.show()
+
+probability = norm.cdf(2) - norm.cdf(-2)
+print(probability)</code></pre>
+</section>
+<section id="pt-applications-in-machine-learning-and-deep-learning" class="level3">
+<h3>20.7. Applications in machine learning and deep learning</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Application</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linear regression</td>
+<td>Modeling Gaussian residuals</td>
+</tr>
+<tr>
+<td>Gaussian Naive Bayes</td>
+<td>Class-conditional feature distributions</td>
+</tr>
+<tr>
+<td>Gaussian Mixture Models</td>
+<td>Probabilistic clustering</td>
+</tr>
+<tr>
+<td>PCA</td>
+<td>Covariance-based analysis; Gaussian assumptions are not required for ordinary PCA</td>
+</tr>
+<tr>
+<td>Variational autoencoders</td>
+<td>Latent distributions</td>
+</tr>
+<tr>
+<td>Diffusion models</td>
+<td>Gaussian noise</td>
+</tr>
+<tr>
+<td>Neural networks</td>
+<td>Weight initialization</td>
+</tr>
+<tr>
+<td>Bayesian neural networks</td>
+<td>Prior and posterior approximations</td>
+</tr>
+<tr>
+<td>Computer vision</td>
+<td>Gaussian noise modeling</td>
+</tr>
+<tr>
+<td>Anomaly detection</td>
+<td>Identifying unlikely observations</td>
+</tr>
+<tr>
+<td>Kalman filters</td>
+<td>State estimation</td>
+</tr>
+</tbody>
+</table>
+<section id="pt-gaussian-distribution-and-mse-loss" class="level4">
+<h4>Gaussian distribution and MSE loss</h4>
+<p>Assume:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">
+y=f_\theta(x)+\epsilon
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>∼</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\epsilon\sim\mathcal N(0,\sigma^2)
+</annotation></semantics></math></p>
+<p>Then:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>;</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+f(y\mid x,\theta)=
+\mathcal N(y;f_\theta(x),\sigma^2)
+</annotation></semantics></math></p>
+<p>Maximizing the Gaussian likelihood with fixed variance is equivalent to minimizing the sum of squared errors.</p>
+<p>This explains the probabilistic foundation of Mean Squared Error.</p>
+</section>
+</section>
+</section>
+<section id="pt-uniform-distribution" class="level2">
+<h2>21. Uniform distribution</h2>
+<section id="pt-definition-3" class="level3">
+<h3>21.1. Definition</h3>
+<p>The uniform distribution represents outcomes with equal probability mass in the discrete case, or constant probability density in the continuous case.</p>
+<section id="pt-discrete-uniform-distribution" class="level4">
+<h4>Discrete uniform distribution</h4>
+<p>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> equally likely outcomes:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac></mrow><annotation encoding="application/x-tex">
+P(X=x_i)=\frac1n
+</annotation></semantics></math></p>
+<p>A fair six-sided die is an example.</p>
+</section>
+<section id="pt-continuous-uniform-distribution" class="level4">
+<h4>Continuous uniform distribution</h4>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∼</mo><mi>U</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+X\sim U(a,b)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mfrac><mn>1</mn><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow></mfrac><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>a</mi><mo>≤</mo><mi>x</mi><mo>≤</mo><mi>b</mi></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">otherwise</mtext></mtd></mtr></mtable></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+f(x)=
+\begin{cases}
+\frac{1}{b-a},&amp;a\leq x\leq b\\
+0,&amp;\text{otherwise}
+\end{cases}
+}
+</annotation></semantics></math></p>
+</section>
+</section>
+<section id="pt-mean-and-variance-2" class="level3">
+<h3>21.2. Mean and variance</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">
+E[X]=\frac{a+b}{2}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mn>12</mn></mfrac></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(X)=\frac{(b-a)^2}{12}
+</annotation></semantics></math></p>
+<section id="pt-uniform-interval-explorer" class="level4">
+<h4>Uniform interval explorer</h4>
+<div class="demo pt-demo" data-pt-demo="uniform"><h5>Uniform density and interval probability</h5><noscript>Enable JavaScript to use this graph.</noscript></div>
+<p>A bus arrives at a uniformly distributed time within the next ten minutes. The chance of waiting between two and five minutes is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>5</mn><mo>−</mo><mn>2</mn></mrow><mn>10</mn></mfrac><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">\frac{5-2}{10}=0.3</annotation></semantics></math>.</p>
+</section>
+</section>
+</section>
+<section id="pt-hypergeometric-distribution" class="level2">
+<h2>22. Hypergeometric distribution</h2>
+<p>Draw <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> items without replacement from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> items, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math> of which are successes. The number <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> of successes has support <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>n</mi><mo>+</mo><mi>K</mi><mo>−</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mi>k</mi><mo>≤</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>,</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\max(0,n+K-N)\le k\le\min(n,K)</annotation></semantics></math>.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>K</mi><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mrow><mi>N</mi><mo>−</mo><mi>K</mi></mrow><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>N</mi><mi>n</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+P(X=k)=\frac{\binom Kk\binom{N-K}{n-k}}{\binom Nn}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>n</mi><mfrac><mi>K</mi><mi>N</mi></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>n</mi><mfrac><mi>K</mi><mi>N</mi></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mi>K</mi><mi>N</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mfrac><mrow><mi>N</mi><mo>−</mo><mi>n</mi></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mi>N</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+E[X]=n\frac K N,\qquad
+\operatorname{Var}(X)=n\frac K N\left(1-\frac K N\right)\frac{N-n}{N-1},\quad N&gt;1
+</annotation></semantics></math></p>
+<p>The finite-population factor reduces the variance because draws without replacement are dependent. For five cards drawn from a 52-card deck containing four aces, the chance of exactly one ace is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>4</mn><mn>1</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>48</mn><mn>4</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>52</mn><mn>5</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mfrac><mo>≈</mo><mn>0.2995</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P(X=1)=\frac{\binom41\binom{48}4}{\binom{52}5}\approx 0.2995.
+</annotation></semantics></math></p>
+<div class="demo pt-demo" data-pt-demo="hyper"><h5>Hypergeometric mass</h5><noscript>Enable JavaScript to use this graph.</noscript></div>
+</section>
+<section id="pt-geometric-distribution" class="level2">
+<h2>23. Geometric distribution</h2>
+<p>If independent trials have constant success probability <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>, the trial on which the first success occurs is geometrically distributed. This convention starts the support at one. Some references count the failures before the first success instead.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup><mi>p</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mi>…</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>E</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mfrac><mn>1</mn><mi>p</mi></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow><msup><mi>p</mi><mn>2</mn></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P(X=k)=(1-p)^{k-1}p,\quad k=1,2,\ldots,\qquad
+E[X]=\frac1p,\qquad \operatorname{Var}(X)=\frac{1-p}{p^2}.
+</annotation></semantics></math></p>
+<p>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">p=0.25</annotation></semantics></math>, the probability of first succeeding on the third attempt is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0.75</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mn>0.25</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.140625</mn></mrow><annotation encoding="application/x-tex">(0.75)^2(0.25)=0.140625</annotation></semantics></math>.</p>
+<div class="demo pt-demo" data-pt-demo="geometric"><h5>Geometric mass</h5><noscript>Enable JavaScript to use this graph.</noscript></div>
+<section id="pt-compare-distributions-in-python" class="level4">
+<h4>Compare distributions in Python</h4>
+<pre class="python"><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import geom, hypergeom, norm, uniform
+
+fig, axes = plt.subplots(2, 2, constrained_layout=True)
+x = np.linspace(-4, 4, 201)
+axes[0, 0].plot(x, norm.pdf(x))
+axes[0, 0].set_title(&quot;Standard normal density&quot;)
+x = np.linspace(0, 10, 201)
+axes[0, 1].plot(x, uniform.pdf(x, loc=0, scale=10))
+axes[0, 1].set_title(&quot;Uniform density on [0, 10]&quot;)
+k = np.arange(5)
+axes[1, 0].bar(k, hypergeom.pmf(k, 52, 4, 5))
+axes[1, 0].set_title(&quot;Aces in a five-card hand&quot;)
+k = np.arange(1, 17)
+axes[1, 1].bar(k, geom.pmf(k, 0.25))
+axes[1, 1].set_title(&quot;Trial of first success&quot;)
+plt.show()</code></pre>
+</section>
+</section>
+<section id="pt-further-reading-and-videos" class="level2">
+<h2>24. Further reading and videos</h2>
+<ul>
+<li><a href="https://towardsdatascience.com/understanding-and-choosing-the-right-probability-distributions-with-examples-5051b59b5211/">Probability distributions and examples</a></li>
+<li><a href="https://www.youtube.com/watch?v=-7QG2itL1u4">Probability distributions video 1</a></li>
+<li><a href="https://www.youtube.com/watch?v=wgFrCIG9KFk">Probability distributions video 2</a></li>
+<li><a href="https://www.youtube.com/watch?v=ejA2rio1tRY">Probability theory video</a></li>
+</ul>
+</section>
+    </div>
     </article>
     <nav class="chapter-nav" aria-label="Lesson navigation">
       <a href="12-bayes-theorem.html" rel="prev" data-pt="← Teorema de Bayes" data-fa="→ قضیهٔ بیز">← Bayes’ theorem</a>
       <a href="16-expectation-variance-and-standard-deviation.html" rel="next" data-pt="Esperança, variância e desvio padrão →" data-fa="امید ریاضی، واریانس و انحراف معیار ←">Expectation, variance and standard deviation →</a>
     </nav>
   </main>
+<script>
+(() => {
+  'use strict';
+  const article = document.getElementById('probability-distributions');
+  const element = (tag, text) => {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const button = (text, action) => {
+    const node = element('button', text);
+    node.type = 'button';
+    node.addEventListener('click', action);
+    return node;
+  };
+  const feedback = element('div');
+  feedback.className = 'pt-copy-feedback';
+  feedback.setAttribute('role', 'status');
+  article.append(feedback);
+
+  const dialog = element('dialog');
+  dialog.className = 'pt-copy-dialog';
+  dialog.setAttribute('aria-label', 'Copy LaTeX manually');
+  const label = element('label', 'Select and copy the LaTeX source');
+  const field = element('textarea');
+  field.readOnly = true;
+  field.rows = 4;
+  label.append(field);
+  dialog.append(label, button('Close', () => dialog.close()));
+  article.append(dialog);
+
+  let feedbackTimer;
+  async function copy(source, control) {
+    try {
+      await navigator.clipboard.writeText(source);
+      feedback.textContent = 'LaTeX copied.';
+    } catch {
+      field.value = source;
+      dialog.showModal();
+      field.select();
+      dialog.addEventListener('close', () => control.focus(), { once: true });
+      feedback.textContent = 'LaTeX source selected for manual copying.';
+    }
+    clearTimeout(feedbackTimer);
+    feedbackTimer = setTimeout(() => { feedback.textContent = ''; }, 2500);
+  }
+
+  function addCopy(parent, getSource, reference = null) {
+    const control = button('Copy LaTeX', () => copy(getSource(), control));
+    control.className = 'pt-copy';
+    parent.insertBefore(control, reference);
+  }
+
+  article.querySelectorAll('math').forEach(math => {
+    const source = math.querySelector('annotation[encoding="application/x-tex"]');
+    if (!source) return;
+    if (math.getAttribute('display') === 'block') {
+      const row = element('span');
+      row.className = 'pt-display';
+      math.before(row);
+      row.append(math);
+    }
+    addCopy(math.parentElement, () => source.textContent, math.nextSibling);
+  });
+  article.querySelectorAll('[data-latex]').forEach(node => {
+    if (node.classList.contains('formula')) addCopy(node, () => node.dataset.latex);
+    else addCopy(node.parentElement, () => node.dataset.latex, node.nextSibling);
+  });
+  // Copy the same events shown by the original distribution explorers.
+  const binomial = article.querySelector('[data-pd-demo="binomial"]');
+  const gaussian = article.querySelector('[data-pd-demo="gaussian"]');
+  const insertResultCopy = (form, source) => {
+    const output = form.querySelector('output');
+    addCopy(form, source, output.nextSibling);
+  };
+  insertResultCopy(binomial, () => {
+    const { n, p, k } = binomial.elements;
+    return [
+      'P(X=' + k.value + ')=\\binom{' + n.value + '}{' + k.value + '}',
+      '(' + p.value + ')^{' + k.value + '}(1-' + p.value + ')^{' + (n.value - k.value) + '}',
+      ',\\quad E[X]=' + n.value + '\\cdot ' + p.value
+    ].join('');
+  });
+  insertResultCopy(gaussian, () => {
+    const { mu, sigma, a, b } = gaussian.elements;
+    return 'P(' + a.value + '\\le X\\le ' + b.value + ')=' +
+      '\\Phi\\left(\\frac{' + b.value + '-(' + mu.value + ')}{' + sigma.value + '}\\right)' +
+      '-\\Phi\\left(\\frac{' + a.value + '-(' + mu.value + ')}{' + sigma.value + '}\\right)';
+  });
+
+  const range = (start, end, size) => Array.from(
+    { length: size }, (_, i) => start + (end - start) * i / (size - 1)
+  );
+  const integers = (start, end) => Array.from({ length: end - start + 1 }, (_, i) => start + i);
+  const choose = (n, k) => {
+    if (k < 0 || k > n) return 0;
+    let value = 1;
+    for (let i = 1; i <= Math.min(k, n - k); i++) value *= (n - i + 1) / i;
+    return value;
+  };
+  const normal = (x, mean, sd) => Math.exp(-0.5 * ((x - mean) / sd) ** 2) / (sd * Math.sqrt(2 * Math.PI));
+  // Integrate over the lower tail using composite Simpson quadrature.
+  function cdf(x) {
+    const start = -10;
+    const count = 240;
+    const step = (x - start) / count;
+    let sum = normal(start, 0, 1) + normal(x, 0, 1);
+    for (let i = 1; i < count; i++) sum += (i % 2 ? 4 : 2) * normal(start + step * i, 0, 1);
+    return sum * step / 3;
+  }
+  const percent = value => (100 * value).toFixed(2) + '%';
+  const number = value => Number(value.toFixed(3)).toString();
+  const bars = (xs, fn, summary) => ({ xs, lines: [xs.map(fn)], bars: true, summary });
+  const density = (xs, functions, summary, area, marker) => ({
+    xs, lines: functions.map(fn => xs.map(fn)), summary, area, marker
+  });
+  const demos = {
+    die: {
+      controls: [['Even outcomes weight', 0, 100, 1, 50]],
+      model: weight => bars(integers(1, 6), x => (x % 2 ? 1 - weight / 100 : weight / 100) / 3,
+        'Probability of an even roll: ' + percent(weight / 100) + '. The fair die uses 50%.')
+    },
+    coins: {
+      controls: [['Heads probability (%)', 0, 100, 1, 50]],
+      model: p => bars(integers(0, 3), k => choose(3, k) * (p / 100) ** k * (1 - p / 100) ** (3 - k),
+        'Expected heads: ' + number(3 * p / 100) + '.')
+    },
+    cdf: {
+      controls: [['Threshold x', -3, 3, 0.1, 0]],
+      model: x => density(range(-4, 4, 161), [v => normal(v, 0, 1)],
+        'Cumulative probability through ' + number(x) + ': ' + percent(cdf(x)) + '.', [-4, x], x)
+    },
+    variance: {
+      controls: [['Comparison standard deviation', 0.5, 2.5, 0.1, 2]],
+      model: sd => density(range(-8, 8, 161), [0.5, 1, sd].map(s => x => normal(x, 0, s)),
+        'Solid: σ = 0.5. Dashed: σ = 1. Dotted: σ = ' + number(sd) + '.')
+    },
+    bernoulli: {
+      controls: [['Success probability (%)', 0, 100, 1, 50]],
+      model: p => bars([0, 1], x => x ? p / 100 : 1 - p / 100,
+        'Expected value: ' + number(p / 100) + '.')
+    },
+    binomial: {
+      controls: [['Trials', 1, 50, 1, 10], ['Success probability (%)', 0, 100, 1, 50]],
+      model: (n, p) => {
+        p /= 100;
+        return bars(integers(0, n), k => choose(n, k) * p ** k * (1 - p) ** (n - k),
+          'Mean: ' + number(n * p) + '. Variance: ' + number(n * p * (1 - p)) + '.');
+      }
+    },
+    poisson: {
+      controls: [['Event rate λ', 1, 12, 0.5, 4]],
+      model: rate => {
+        let mass = Math.exp(-rate);
+        const xs = integers(0, 30);
+        const ys = xs.map(k => k === 0 ? mass : (mass *= rate / k));
+        return bars(xs, x => ys[x], 'Mean and variance: ' + number(rate) +
+          '. Probability of exactly three events: ' + percent(ys[3]) + '.');
+      }
+    },
+    normal: {
+      controls: [['Mean μ', -3, 3, 0.1, 0], ['Standard deviation σ', 0.5, 2.5, 0.1, 1]],
+      model: (mean, sd) => density(range(-13, 13, 261), [x => normal(x, mean, sd)],
+        'Mean: ' + number(mean) + '. Variance: ' + number(sd ** 2) + '.', [mean - sd, mean + sd], mean)
+    },
+    zscore: {
+      controls: [['Observation x', -5, 5, 0.1, 1.2], ['Mean μ', -3, 3, 0.1, 0], ['Standard deviation σ', 0.5, 2.5, 0.1, 1]],
+      model: (x, mean, sd) => density(range(-13, 13, 261), [v => normal(v, mean, sd)],
+        'The observation is ' + number((x - mean) / sd) + ' standard deviations from the mean.', undefined, x)
+    },
+    uniform: {
+      controls: [['Lower bound a', -5, 1, 0.5, 0], ['Upper bound b', 2, 12, 0.5, 10]],
+      model: (a, b) => ({
+        ...density([-6, a, a, b, b, 13], [x => 1 / (b - a)],
+          'Mean: ' + number((a + b) / 2) + '. Variance: ' + number((b - a) ** 2 / 12) + '.',
+          [Math.max(a, 2), Math.min(b, 5)]),
+        lines: [[0, 0, 1 / (b - a), 1 / (b - a), 0, 0]],
+        shadeHeight: 1 / (b - a),
+        summary: 'Probability between 2 and 5: ' +
+          percent(Math.max(0, Math.min(b, 5) - Math.max(a, 2)) / (b - a)) +
+          '. Mean: ' + number((a + b) / 2) + '. Variance: ' + number((b - a) ** 2 / 12) + '.'
+      })
+    },
+    hyper: {
+      controls: [['Aces in the deck', 0, 52, 1, 4], ['Cards drawn', 1, 20, 1, 5]],
+      model: (aces, draws) => bars(integers(0, draws),
+        k => choose(aces, k) * choose(52 - aces, draws - k) / choose(52, draws),
+        'Expected aces: ' + number(draws * aces / 52) + '.')
+    },
+    geometric: {
+      controls: [['Success probability (%)', 5, 100, 1, 25]],
+      model: p => bars(integers(1, 40), k => (1 - p / 100) ** (k - 1) * (p / 100),
+        'Expected trials: ' + number(100 / p) + '. Probability after trial 40: ' + percent((1 - p / 100) ** 40) + '.')
+    }
+  };
+
+  function svgNode(tag, attrs, text) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function chart(svg, data) {
+    const { xs, lines, bars: discrete, area, marker, shadeHeight } = data;
+    const maxY = Math.max(...lines.flat()) * 1.08;
+    const xmin = xs[0] - (discrete ? 0.5 : 0);
+    const xmax = xs.at(-1) + (discrete ? 0.5 : 0);
+    const left = 60, right = 610, top = 22, bottom = 205;
+    const px = x => left + (x - xmin) / (xmax - xmin) * (right - left);
+    const py = y => bottom - y / maxY * (bottom - top);
+    const points = pairs => pairs.map(([x, y]) => px(x) + ',' + py(y)).join(' ');
+    svg.replaceChildren(
+      svgNode('path', { d: 'M60 22V205H610', class: 'pt-axis', fill: 'none' }),
+      svgNode('text', { x: 54, y: 27, 'text-anchor': 'end' }, number(maxY)),
+      svgNode('text', { x: 54, y: bottom, 'text-anchor': 'end' }, '0')
+    );
+    const ticks = discrete ? xs.filter((_, i) => i % Math.ceil(xs.length / 9) === 0) : range(xmin, xmax, 5);
+    for (const x of ticks) {
+      svg.append(svgNode('text', { x: px(x), y: 228, 'text-anchor': 'middle' }, number(x)));
+    }
+    if (area && area[1] > area[0]) {
+      const [a, b] = area;
+      const series = xs.map((x, i) => [x, lines[0][i]]).filter(([x]) => x >= a && x <= b);
+      const outline = shadeHeight ? [[a, shadeHeight], [b, shadeHeight]] : series;
+      svg.append(svgNode('polygon', { points: points([[a, 0], ...outline, [b, 0]]), class: 'pt-area' }));
+    }
+    if (marker !== undefined) {
+      svg.append(svgNode('line', { x1: px(marker), x2: px(marker), y1: top, y2: bottom, class: 'pt-marker' }));
+    }
+    if (discrete) {
+      const width = (right - left) / xs.length * 0.75;
+      xs.forEach((x, i) => {
+        const mass = lines[0][i];
+        const rect = svgNode('rect', { x: px(x) - width / 2, y: py(mass), width, height: bottom - py(mass), class: 'pt-bars' });
+        rect.append(svgNode('title', {}, number(x) + ': ' + percent(mass)));
+        svg.append(rect);
+      });
+    } else {
+      for (const line of lines) svg.append(svgNode('polyline', { points: points(xs.map((x, i) => [x, line[i]])), class: 'pt-series' }));
+    }
+  }
+
+  function mount(panel) {
+    const key = panel.dataset.ptDemo;
+    const { controls, model } = demos[key];
+    const group = element('div');
+    group.className = 'pt-controls';
+    const inputs = controls.map(([name, min, max, step, value]) => {
+      const label = element('label', name + ' ');
+      const output = element('span', String(value));
+      output.setAttribute('aria-hidden', 'true');
+      const input = element('input');
+      Object.assign(input, { type: 'range', min, max, step, value, defaultValue: value });
+      input.setAttribute('aria-label', name);
+      label.append(output, input);
+      group.append(label);
+      input.addEventListener('input', () => { output.textContent = input.value; });
+      return input;
+    });
+    const graph = svgNode('svg', { viewBox: '0 0 640 242', role: 'img', 'aria-label': panel.querySelector('h5').textContent });
+    const summary = element('p');
+    summary.setAttribute('role', 'status');
+    const data = element('details');
+    data.append(element('summary', 'Chart values'));
+    const values = element('p');
+    data.append(values);
+    function render() {
+      const current = model(...inputs.map(input => +input.value));
+      chart(graph, current);
+      summary.textContent = current.summary;
+      const indices = current.bars ? current.xs.map((_, i) => i) :
+        Array.from({ length: 5 }, (_, i) => Math.round(i * (current.xs.length - 1) / 4));
+      values.textContent = indices.map(i => number(current.xs[i]) + ': ' +
+        current.lines.map(line => current.bars ? percent(line[i]) : number(line[i])).join(' / ')).join(' · ');
+    }
+    const reset = button('Reset graph', () => {
+      inputs.forEach(input => {
+        input.value = input.defaultValue;
+        input.previousElementSibling.textContent = input.value;
+      });
+      render();
+    });
+    panel.append(group, reset, graph, summary, data);
+    group.addEventListener('input', render);
+    if (key === 'die') {
+      const rolls = element('p', 'Roll the die to observe a single outcome.');
+      rolls.setAttribute('role', 'status');
+      let animation;
+      const roll = () => {
+        const even = Math.random() < Number(inputs[0].value) / 100;
+        return 2 * Math.floor(Math.random() * 3) + (even ? 2 : 1);
+      };
+      panel.append(button('Roll die', () => {
+        clearInterval(animation);
+        const finish = () => { rolls.textContent = 'Rolled ' + roll() + '.'; };
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          finish();
+          return;
+        }
+        let frames = 0;
+        animation = setInterval(() => {
+          if (++frames < 6) {
+            rolls.textContent = 'Rolling… ' + roll();
+            return;
+          }
+          clearInterval(animation);
+          finish();
+        }, 75);
+      }), rolls);
+    }
+    render();
+  }
+  article.querySelectorAll('[data-pt-demo]').forEach(mount);
+})();
+</script>
 </body>
 </html>
