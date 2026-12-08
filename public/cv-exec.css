@@ -139,7 +139,29 @@ body.cv-exec .cv .download-btn {
   font-weight: 650; font-size: .88rem; text-decoration: none; color: var(--x-accent); box-shadow: none;
 }
 body.cv-exec .cv .download-btn:hover { text-decoration: underline; background: transparent; transform: none; }
-body.cv-exec .cv .download-btn::before, body.cv-exec .cv .download-btn::after { content: none; }
+/* the same travelling light as around the photo, on every button of the page */
+body.cv-exec .cv .download-btn { position: relative; --x-btn-glow: var(--x-accent); }
+body.cv-exec .cv-header .download-btn { --x-btn-glow: var(--x-glow-hero, #9cc8ff); }
+html[data-cv-accent="red"] body.cv-exec .cv-header .download-btn { --x-btn-glow: #ffad99; }
+body.cv-exec .cv .download-btn::after { content: none; }
+body.cv-exec .cv .download-btn::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 6px;
+  padding: 2px;
+  background: conic-gradient(from var(--x-angle), transparent 0%, transparent 75%, var(--x-btn-glow) 92%, #fff 96%, var(--x-btn-glow) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: .7;
+  pointer-events: none;
+  transition: opacity .25s ease;
+  animation: cv-x-spin 3.5s linear infinite;
+}
+html[data-theme="light"] body.cv-exec .career .download-btn::before { background: conic-gradient(from var(--x-angle), transparent 0%, transparent 75%, var(--x-btn-glow) 92%, color-mix(in srgb, var(--x-btn-glow) 40%, #fff) 96%, var(--x-btn-glow) 100%); }
+body.cv-exec .cv .download-btn:hover::before, body.cv-exec .cv .download-btn:focus-visible::before { opacity: 1; animation-duration: 1.8s; }
+@media (prefers-reduced-motion: reduce) { body.cv-exec .cv .download-btn::before { animation: none; } }
 body.cv-exec .cv-header .download-btn { color: var(--x-hero-ink); }
 
 /* section bar */
@@ -242,6 +264,7 @@ body.cv-exec .cv .download-btn--sm { min-height: 38px; font-size: .82rem; margin
   body.cv-exec .cv .specialty { opacity: 1; }
   body.cv-exec .status-dot { animation: none; background: #2e9e5e; box-shadow: none; }
   body.cv-exec .site-nav, body.cv-exec .section-nav, body.cv-exec .download-buttons, body.cv-exec .avatar-frame,
+  body.cv-exec .cv .download-btn::before,
   body.cv-exec .t801-launcher, body.cv-exec [class*="t801"] { display: none !important; }
   body.cv-exec, body.cv-exec .cv { background: white !important; color: black !important; font: 10pt/1.35 system-ui, sans-serif; }
   body.cv-exec .cv-stage { width: 100%; margin: 0; box-shadow: none; container: none; --x-line: #aaa; --x-muted: #333; --x-accent: #222; }
@@ -262,3 +285,12 @@ body.cv-exec .section-nav a, body.cv-exec .section-nav a:link, body.cv-exec .sec
 body.cv-exec .cv h2, body.cv-exec .cv h3, body.cv-exec .sidebar-label { text-transform: none; }
 body.cv-exec .sidebar-list li { margin: 0; }
 body.cv-exec .sidebar-content { display: block; line-height: 1.4; }
+
+/* ---- Phones: the old CV design ----
+   Under 640px cv.html swaps body.cv-exec for body.page-cv.cv-old-mobile, so style.css's
+   old .page-cv rules draw the page. These lines only adapt them to the new markup. */
+body.cv-exec .cv-sidebar-mobile { display: none; }
+body.cv-old-mobile .cv-stage, body.cv-old-mobile .cv-content, body.cv-old-mobile .career { display: block; min-width: 0; }
+body.cv-old-mobile .cv-content > .cv-sidebar, body.cv-old-mobile .cv-accent { display: none; }
+body.cv-old-mobile .cv-sidebar-mobile .download-btn { font-family: inherit; background: transparent; cursor: pointer; }
+body.cv-old-mobile .cv-sidebar-mobile .sidebar-name { font-weight: 700; }

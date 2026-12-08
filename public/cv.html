@@ -29,7 +29,19 @@
 <link rel="stylesheet" href="/t801.css">
 <script src="/t801.js" defer></script>
 </head>
-<body class="cv-page cv-exec">
+<body class="cv-page cv-exec" data-own-spy>
+  <script>
+    // Phones (640px and narrower) get the old CV design (style.css .page-cv rules);
+    // wider screens get the executive design (cv-exec.css). Printing always uses the executive one.
+    (() => {
+      const mq = matchMedia('(max-width: 640px)'), b = document.body;
+      const set = phone => { b.classList.toggle('page-cv', phone); b.classList.toggle('cv-exec', !phone); b.classList.toggle('cv-old-mobile', phone); };
+      set(mq.matches);
+      mq.addEventListener('change', e => set(e.matches));
+      addEventListener('beforeprint', () => set(false));
+      addEventListener('afterprint', () => set(mq.matches));
+    })();
+  </script>
   <header class="site-nav">
     <a href="index.html" class="site-logo" data-en="Farhad Shadmand" data-pt="Farhad Shadmand" data-nl="Farhad Shadmand" data-de="Farhad Shadmand" data-fr="Farhad Shadmand" data-it="Farhad Shadmand" data-es="Farhad Shadmand">Farhad Shadmand</a>
     <nav class="site-nav-links">
@@ -67,11 +79,74 @@
           <p class="specialty" data-en="Deep Learning · Computer Vision · Robust Digital Watermarking · Generative AI · Agentic AI · Edge AI" data-pt="Deep Learning · Visão Computacional · Marca de Água Digital Robusta · IA Generativa · IA Agêntica · Edge AI" data-nl="Deep Learning · Computervisie · Robuuste digitale watermerken · Generatieve AI · Agentische AI · Edge AI" data-de="Deep Learning · Computer Vision · Robuste digitale Wasserzeichen · Generative KI · Agentische KI · Edge AI" data-fr="Deep Learning · Vision par ordinateur · Tatouage numérique robuste · IA générative · IA agentique · Edge AI" data-it="Deep Learning · Visione artificiale · Watermarking digitale robusto · IA generativa · IA agentica · Edge AI" data-es="Deep Learning · Visión por computador · Marca de agua digital robusta · IA generativa · IA agéntica · Edge AI">Deep Learning · Computer Vision · Robust Digital Watermarking · Generative AI · Agentic AI · Edge AI</p>
           <p class="tagline"><span class="status-dot"></span>Available for work</p>
           <div class="download-buttons">
-            <button type="button" id="cv-print" class="download-btn" title="Opens the print window: choose “Save as PDF” to download" data-en="Download CV" data-pt="Descarregar CV" data-nl="Download CV" data-de="Lebenslauf herunterladen" data-fr="Télécharger le CV" data-it="Scarica CV" data-es="Descargar CV">Download CV</button>
+            <button type="button" id="cv-print" class="download-btn js-cv-print" title="Opens the print window: choose “Save as PDF” to download" data-en="Download CV" data-pt="Descarregar CV" data-nl="Download CV" data-de="Lebenslauf herunterladen" data-fr="Télécharger le CV" data-it="Scarica CV" data-es="Descargar CV">Download CV</button>
           </div>
         </div>
       </div>
     </header>
+
+    <!-- phone-only profile card (old CV phone design); shown when the page switches to page-cv under 640px -->
+    <aside class="cv-sidebar-mobile" aria-label="Profile">
+      <div class="sidebar-profile">
+        <div class="avatar-frame">
+          <div class="avatar">
+            <span class="avatar-fallback">FS</span>
+            <img
+              class="avatar-img"
+              src="assets/images/profile.png"
+              alt="Farhad Shadmand"
+              onerror="this.style.display='none'"
+              onload="this.previousElementSibling.style.display='none'"
+            >
+          </div>
+        </div>
+        <p class="sidebar-name">Farhad Shadmand</p>
+        <div class="sidebar-tags">
+          <span class="sidebar-tag" data-en="AI Research Scientist | Machine Learning Engineer" data-pt="Cientista de Investigação em IA | Engenheiro de Machine Learning" data-nl="AI-onderzoekswetenschapper | Machine Learning Engineer" data-de="KI-Forschungswissenschaftler | Machine-Learning-Ingenieur" data-fr="Chercheur scientifique en IA | Ingénieur en Machine Learning" data-it="Ricercatore scientifico in IA | Ingegnere di Machine Learning" data-es="Científico investigador en IA | Ingeniero de Machine Learning">AI Research Scientist | Machine Learning Engineer</span>
+          <span class="sidebar-tag sidebar-tag--status"><span class="status-dot"></span>Available for work</span>
+        </div>
+        <div class="download-buttons">
+          <button type="button" class="download-btn js-cv-print" title="Opens the print window: choose “Save as PDF” to download" data-en="Download CV" data-pt="Descarregar CV" data-nl="Download CV" data-de="Lebenslauf herunterladen" data-fr="Télécharger le CV" data-it="Scarica CV" data-es="Descargar CV">Download CV</button>
+        </div>
+      </div>
+
+      <hr class="sidebar-divider">
+
+      <ul class="sidebar-list">
+        <li>
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>
+          <div class="sidebar-content">
+            <span class="sidebar-label" data-en="Email" data-pt="Email" data-nl="E-mail" data-de="E-Mail" data-fr="E-mail" data-it="Email" data-es="Correo electrónico">Email</span>
+            <a href="mailto:farhadsh1992@gmail.com">farhadsh1992@gmail.com</a>
+          </div>
+        </li>
+        <li>
+          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <div class="sidebar-content">
+            <span class="sidebar-label" data-en="Citizenship" data-pt="Nacionalidade" data-nl="Nationaliteit" data-de="Staatsangehörigkeit" data-fr="Nationalité" data-it="Cittadinanza" data-es="Nacionalidad">Citizenship</span>
+            <span>Portugal</span>
+          </div>
+        </li>
+      </ul>
+
+      <div class="sidebar-socials">
+        <a class="sidebar-social" href="https://www.github.com/farhadsh1992/" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        </a>
+        <a class="sidebar-social" href="https://www.linkedin.com/in/farhadsh1992/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+        </a>
+        <a class="sidebar-social" href="https://orcid.org/0000-0003-4399-4845" target="_blank" rel="noopener noreferrer" aria-label="ORCID">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="8.5" y1="8" x2="8.5" y2="8.01"/><line x1="8.5" y1="10.5" x2="8.5" y2="16"/><path d="M11.5 10.5h1.8a3 3 0 0 1 0 6h-1.8v-6z"/></svg>
+        </a>
+        <a class="sidebar-social" href="https://www.researchgate.net/profile/Farhad-Shadmand-2" target="_blank" rel="noopener noreferrer" aria-label="ResearchGate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16V8h2.2a2.4 2.4 0 0 1 0 4.8H8"/><path d="M10.5 12.8 14 16"/><path d="M16 8v8"/></svg>
+        </a>
+        <a class="sidebar-social" href="https://scholar.google.com/citations?user=Vts1zwQAAAAJ" target="_blank" rel="noopener noreferrer" aria-label="Google Scholar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="M6 10.5V16c0 1.5 2.5 3 6 3s6-1.5 6-3v-5.5"/><path d="M22 8v6"/></svg>
+        </a>
+      </div>
+    </aside>
 
     <nav class="section-nav">
           <a href="#about" data-en="About me" data-pt="Sobre" data-nl="Over mij" data-de="Über mich" data-fr="À propos" data-it="Chi sono" data-es="Sobre mí">About me</a>
@@ -618,7 +693,7 @@
     })();
   </script>
   <script>
-    document.getElementById('cv-print').addEventListener('click', () => window.print());
+    document.querySelectorAll('.js-cv-print').forEach(b => b.addEventListener('click', () => window.print()));
     // highlight the section in view in the sticky section bar
     (() => {
       const nav = document.querySelector('.section-nav');
@@ -628,7 +703,7 @@
       const update = () => {
         ticking = false;
         const nb = nav.getBoundingClientRect();
-        document.documentElement.style.setProperty('--cv-nav-h', Math.round(nb.height) + 'px');
+        document.documentElement.style.setProperty('--cv-nav-h', Math.round(nb.height + (parseFloat(getComputedStyle(nav).top) || 0)) + 'px');
         const line = nb.bottom + 48;
         let cur = null;
         if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = secs[secs.length - 1];
