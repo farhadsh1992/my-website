@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-themes="white blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Gradiente, jacobiana e hessiana | Fundamentos matemáticos" data-fa="گرادیان، ژاکوبین و هسین | مبانی ریاضی">Gradient, Jacobian and Hessian | Mathematical Foundations</title>
+  <meta name="description" content="Gradient, Jacobian and Hessian: First and second derivatives in many dimensions. Part of Mathematical Foundations, study notes on the math behind machine learning.">
+  <link rel="icon" type="image/png" href="../../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../content.css">
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#calculus-and-optimization" data-pt="Cálculo e otimização" data-fa="حسابان و بهینه‌سازی">Calculus and optimization</a></p>
+    <h1 data-pt="Gradiente, jacobiana e hessiana" data-fa="گرادیان، ژاکوبین و هسین">Gradient, Jacobian and Hessian</h1></div></header>
+  <main class="wrap lesson">
+    <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#worked-example">Worked example</a></li>
+      <li><a href="#python">Python</a></li>
+      <li><a href="#interview-question">Interview question</a></li>
+    </ol></nav>
+    <article id="gradient-jacobian-and-hessian">
+<section id="introduction" class="level2"><h2>1. Introduction</h2><p>The gradient is a vector of first partials for a scalar output. The Jacobian collects first partials by output row for vector-valued functions. The Hessian collects scalar second partials and is symmetric when the second partials are continuous. Gradient and Hessian give the linear and quadratic terms of a local approximation.</p><div class="formula"><div>∇f = (∂ᵢf)ᵢ</div><div>Jᵢⱼ = ∂Fᵢ/∂xⱼ</div><div>Hᵢⱼ = ∂²f/∂xᵢ∂xⱼ</div><div>f(x+d) ≈ f(x)+∇f(x)ᵀd+½dᵀHd</div></div><figure><img src="../assets/gradient-jacobian-and-hessian.svg" width="520" height="205" alt="The gradient is normal to a level curve and points uphill." loading="lazy"><figcaption>The gradient is normal to a level curve and points uphill.</figcaption></figure></section><section class="level2" id="worked-example"><h2>2. Worked example</h2><p>For f=x²+xy+2y², ∇f=(2x+y,x+4y) and H=[[2,1],[1,4]]. At (1,2), the gradient is (4,9). For F=(f,x−y), the Jacobian there has rows (4,9) and (1,−1). The positive leading principal minors 2 and 7 make H positive definite.</p></section><section class="level2" id="python"><h2>3. Python</h2><pre><code>x, y = 1, 2
+gradient = (2*x+y, x+4*y)
+print(gradient, [gradient, (1, -1)])
+print([[2, 1], [1, 4]])</code></pre></section><section class="level2" id="interview-question"><h2>4. Interview question</h2><details><summary>What can an indefinite Hessian tell you at a stationary point?</summary><p>Positive and negative curvature directions imply a saddle.</p></details></section>
+    </article>
+    <nav class="chapter-nav" aria-label="Lesson navigation">
+      <a href="27-chain-rule.html" rel="prev" data-pt="← Regra da cadeia" data-fa="→ قاعدهٔ زنجیره‌ای">← Chain rule</a>
+      <a href="29-convex-and-non-convex-functions.html" rel="next" data-pt="Funções convexas e não convexas →" data-fa="توابع محدب و نامحدب ←">Convex and non-convex functions →</a>
+    </nav>
+  </main>
+</body>
+</html>

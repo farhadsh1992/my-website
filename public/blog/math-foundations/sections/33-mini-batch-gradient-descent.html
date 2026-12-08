@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-themes="white blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Descida do gradiente em mini-lotes | Fundamentos matemáticos" data-fa="گرادیان کاهشی دسته‌کوچک | مبانی ریاضی">Mini-batch gradient descent | Mathematical Foundations</title>
+  <meta name="description" content="Mini-batch gradient descent: Batches, noise vs speed, GPUs. Part of Mathematical Foundations, study notes on the math behind machine learning.">
+  <link rel="icon" type="image/png" href="../../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../content.css">
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#calculus-and-optimization" data-pt="Cálculo e otimização" data-fa="حسابان و بهینه‌سازی">Calculus and optimization</a></p>
+    <h1 data-pt="Descida do gradiente em mini-lotes" data-fa="گرادیان کاهشی دسته‌کوچک">Mini-batch gradient descent</h1></div></header>
+  <main class="wrap lesson">
+    <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#worked-example">Worked example</a></li>
+      <li><a href="#python">Python</a></li>
+      <li><a href="#interview-question">Interview question</a></li>
+    </ol></nav>
+    <article id="mini-batch-gradient-descent">
+<section id="introduction" class="level2"><h2>1. Introduction</h2><p>A mini-batch update uses the average gradient across a subset of training examples. It typically reduces gradient noise compared with one-example SGD and allows vectorized computation. For independent draws with finite variance, averaging B samples divides gradient variance by B. Random reshuffling and correlated data change that calculation.</p><div class="formula"><div>gᴮ(w) = (1/|B|)Σᵢ∈ᴮ ∇ℓᵢ(w)</div><div>wₜ₊₁ = wₜ − ηgᴮ(wₜ)</div></div><figure><img src="../assets/mini-batch-gradient-descent.svg" width="520" height="205" alt="Later batches compute gradients at the updated weight." loading="lazy"><figcaption>Later batches compute gradients at the updated weight.</figcaption></figure></section><section class="level2" id="worked-example"><h2>2. Worked example</h2><p>For squared losses with targets [1,3,5,7], begin at w=0 with η=¼. Batch [1,3] has mean gradient −4, giving w=1. Batch [5,7] then has mean gradient −10, giving w=3.5. A single full-batch update would give w=2. Later batches see updated weights.</p></section><section class="level2" id="python"><h2>3. Python</h2><pre><code>w, data, size = 0, [1, 3, 5, 7], 2
+for i in range(0, len(data), size):
+    batch = data[i:i+size]
+    gradient = sum(2*(w-y) for y in batch)/len(batch)
+    w -= .25*gradient
+    print(w)</code></pre></section><section class="level2" id="interview-question"><h2>4. Interview question</h2><details><summary>Why divide by the actual batch size?</summary><p>A mean keeps the gradient scale comparable when the last batch has fewer examples.</p></details></section>
+    </article>
+    <nav class="chapter-nav" aria-label="Lesson navigation">
+      <a href="32-stochastic-gradient-descent.html" rel="prev" data-pt="← Descida do gradiente estocástica" data-fa="→ گرادیان کاهشی تصادفی">← Stochastic gradient descent</a>
+      <a href="34-constrained-optimization.html" rel="next" data-pt="Otimização com restrições →" data-fa="بهینه‌سازی مقید ←">Constrained optimization →</a>
+    </nav>
+  </main>
+</body>
+</html>

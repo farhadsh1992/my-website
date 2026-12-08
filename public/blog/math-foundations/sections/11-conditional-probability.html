@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-themes="white blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Probabilidade condicional | Fundamentos matemáticos" data-fa="احتمال شرطی | مبانی ریاضی">Conditional probability | Mathematical Foundations</title>
+  <meta name="description" content="Conditional probability: P(A | B), restricting the sample space, an interactive grid. Part of Mathematical Foundations, study notes on the math behind machine learning.">
+  <link rel="icon" type="image/png" href="../../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../content.css">
+  <script src="../script.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#probability-and-statistics" data-pt="Probabilidade e estatística" data-fa="احتمال و آمار">Probability and statistics</a></p>
+    <h1 data-pt="Probabilidade condicional" data-fa="احتمال شرطی">Conditional probability</h1></div></header>
+  <main class="wrap lesson">
+    <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#try-it">Try it</a></li>
+    </ol></nav>
+    <article id="conditional-probability">
+<section id="introduction" class="level2"><h2>1. Introduction</h2>
+  
+  <p>See how knowing that B happened changes which outcomes you count.</p>
+  <div class="formula">P(A | B) = <span class="probability-fraction"><span>P(A ∩ B)</span><span>P(B)</span></span></div>
+  <p>A ∩ B means A and B both happen. Among the outcomes in B, count how many also belong to A.</p>
+  </section><section class="level2" id="try-it"><h2>2. Try it</h2><div class="demo probability-demo">
+    <form aria-label="Conditional probability controls">
+      <div class="control"><label for="conditional-size-b">Outcomes in B<span id="conditional-size-b-value"></span></label><input id="conditional-size-b" type="range" min="0" max="100" value="40"></div>
+      <div class="control"><label for="conditional-overlap">Outcomes in both A and B<span id="conditional-overlap-value"></span></label><input id="conditional-overlap" type="range" min="0" max="40" value="15"></div>
+      <div class="control"><label class="toggle"><input id="conditional-focus-b" type="checkbox" checked=""> Highlight outcomes in B</label></div>
+      <button type="reset">Reset example</button>
+    </form>
+    <div>
+      <h4>100 equally likely outcomes</h4>
+      <figure>
+        <div class="outcome-grid" id="conditional-grid" aria-hidden="true"></div>
+        <ul class="legend">
+          <li><span aria-hidden="true" class="swatch both"></span>Both A and B</li>
+          <li><span aria-hidden="true" class="swatch b-only"></span>B only</li>
+          <li><span aria-hidden="true" class="swatch a-only"></span>A only</li>
+          <li><span aria-hidden="true" class="swatch neither"></span>Neither</li>
+        </ul>
+        <figcaption id="conditional-counts"></figcaption>
+      </figure>
+      <p class="result" id="conditional-result" aria-live="polite"></p>
+    </div>
+    <noscript>Enable JavaScript to use this demonstration.</noscript>
+  </div>
+</section>
+    </article>
+    <nav class="chapter-nav" aria-label="Lesson navigation">
+      <a href="07-matrix-norms-l1-l2-and-frobenius.html" rel="prev" data-pt="← Normas de matrizes: L1, L2 e Frobenius" data-fa="→ نرم‌های ماتریس: L1، L2 و فروبنیوس">← Matrix norms: L1, L2 and Frobenius</a>
+      <a href="12-bayes-theorem.html" rel="next" data-pt="Teorema de Bayes →" data-fa="قضیهٔ بیز ←">Bayes’ theorem →</a>
+    </nav>
+  </main>
+</body>
+</html>

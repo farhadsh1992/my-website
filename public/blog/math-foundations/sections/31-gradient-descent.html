@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-themes="white blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Descida do gradiente | Fundamentos matemáticos" data-fa="گرادیان کاهشی | مبانی ریاضی">Gradient descent | Mathematical Foundations</title>
+  <meta name="description" content="Gradient descent: Learning rate, convergence, an interactive demo. Part of Mathematical Foundations, study notes on the math behind machine learning.">
+  <link rel="icon" type="image/png" href="../../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../content.css">
+  <script src="../script.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#calculus-and-optimization" data-pt="Cálculo e otimização" data-fa="حسابان و بهینه‌سازی">Calculus and optimization</a></p>
+    <h1 data-pt="Descida do gradiente" data-fa="گرادیان کاهشی">Gradient descent</h1></div></header>
+  <main class="wrap lesson">
+    <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#worked-example">Worked example</a></li>
+      <li><a href="#try-it">Try it</a></li>
+      <li><a href="#python">Python</a></li>
+      <li><a href="#interview-question">Interview question</a></li>
+    </ol></nav>
+    <article id="gradient-descent">
+<section id="introduction" class="level2"><h2>1. Introduction</h2><p>Full-batch gradient descent computes the gradient of the mean loss over the whole dataset. The learning rate η scales the update. A small rate can make progress slow. A large rate can cause oscillation or divergence. On smooth objectives, the gradient provides a locally valid descent direction whenever it is nonzero.</p><div class="formula"><div>L(w) = (1/N)Σᵢ ℓᵢ(w)</div><div>wₜ₊₁ = wₜ − η∇L(wₜ)</div></div><figure><img src="../assets/gradient-descent.svg" width="520" height="205" alt="Full-batch iterates approach the quadratic minimum." loading="lazy"><figcaption>Full-batch iterates approach the quadratic minimum.</figcaption></figure></section><section class="level2" id="worked-example"><h2>2. Worked example</h2><p>For f(w)=(w−3)², w₀=0 and η=0.25, the gradient starts at −6. The iterates are 1.5, 2.25 and 2.625. The error contracts by |1−2η| each step. This quadratic converges for 0&lt;η&lt;1, with alternating errors when η&gt;½.</p></section><section class="level2" id="try-it"><h2>3. Try it</h2><section class="demo" data-demo="descent"><label>Learning rate η <span data-value="rate">0.25</span><input type="range" name="rate" min="0.05" max="1.15" step="0.05" value="0.25"></label><label>Number of updates <span data-value="count">5</span><input type="range" name="count" min="1" max="10" step="1" value="5"></label><svg viewBox="0 0 520 230" role="img"></svg><output aria-live="polite"></output><noscript>Enable JavaScript to use this demonstration.</noscript></section></section><section class="level2" id="python"><h2>4. Python</h2><pre><code>w, rate = 0, .25
+for step in range(3):
+    w -= rate * 2*(w-3)
+    print(w)</code></pre></section><section class="level2" id="interview-question"><h2>5. Interview question</h2><details><summary>How do feature scales affect gradient descent?</summary><p>Poorly scaled features can stretch the loss contours, forcing smaller stable steps and slowing progress along shallow directions.</p></details></section>
+    </article>
+    <nav class="chapter-nav" aria-label="Lesson navigation">
+      <a href="30-local-and-global-minima.html" rel="prev" data-pt="← Mínimos locais e globais" data-fa="→ کمینه‌های محلی و سراسری">← Local and global minima</a>
+      <a href="32-stochastic-gradient-descent.html" rel="next" data-pt="Descida do gradiente estocástica →" data-fa="گرادیان کاهشی تصادفی ←">Stochastic gradient descent →</a>
+    </nav>
+  </main>
+</body>
+</html>

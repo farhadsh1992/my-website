@@ -1,0 +1,127 @@
+/* Mathematical Foundations: content styles for the topic pages (formulas, figures, demos, code) and the
+   White theme's header rule. Layout comes from the shared style.css / side-menu.css, colours from ui.css
+   (White · Blue · Green, Light or Dark). Use only theme variables here and in lessons/*.css. */
+html {
+  /* Extra shades the lessons use. The White theme sets exact values in ui.css; the others mix them. */
+  --mf-bg: var(--bg); --mf-ink: var(--ink); --mf-surface: var(--surface); --mf-line: var(--line); --mf-accent: var(--accent);
+  --mf-accent-2: var(--accent-2, var(--accent));
+  --mf-muted: var(--muted, color-mix(in srgb, var(--ink) 74%, var(--bg)));
+  --mf-panel: var(--panel, color-mix(in srgb, var(--accent) 6%, var(--surface)));
+  --mf-soft: var(--soft, color-mix(in srgb, var(--accent) 11%, var(--surface)));
+  --mf-grid: var(--grid, color-mix(in srgb, var(--line) 55%, var(--surface)));
+  --mf-active: color-mix(in srgb, var(--accent) 15%, var(--surface));
+  --mf-head-rule: var(--head-rule, var(--head-link));
+  --mf-warn: color-mix(in srgb, #bf6d22 82%, var(--ink));
+}
+
+/* White theme: the original look, a dark navy header with a light-blue rule under it. */
+html[data-theme="white"] body > header { border-bottom: 5px solid var(--mf-head-rule); }
+
+/* Topic pages */
+article { overflow-wrap: break-word; }
+article section.level2 { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+article > :first-child.level2, article > div > :first-child.level2 { margin-top: 0; padding-top: 0; border-top: 0; }
+article section.level2 > h2 { scroll-margin-top: 1rem; }
+article section.level3 > h3 { font: 500 1.3rem/1.25 Georgia, serif; margin: 1.6rem 0 .5rem; }
+article h4 { font-size: 1rem; margin: 1.3rem 0 .3rem; }
+article [id] { scroll-margin-top: 1rem; }
+.lesson-intro { font-size: 1.08rem; color: var(--mf-muted); }
+figure { margin: 1rem 0; }
+figure img, .demo svg { display: block; width: 100%; max-width: 520px; height: auto; border-radius: 12px; }
+figcaption { font-size: .84rem; color: var(--mf-muted); margin-top: .5rem; }
+.formula { border-left: 3px solid var(--mf-accent-2); padding: .6rem .9rem; background: var(--mf-soft); font: 1.05rem/1.75 Georgia, serif; overflow-wrap: anywhere; }
+article pre { margin: .45rem 0; padding: .85rem 1rem; overflow: auto; background: #101b28; color: #dde8f5; border-radius: 10px; border: 1px solid var(--line); }
+article details { padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 10px; }
+article details p { margin-bottom: .2rem; }
+.demo { border: 1px solid var(--line); border-radius: 12px; padding: .85rem 1rem; background: var(--mf-panel); }
+.demo h4 { margin: 0 0 .55rem; }
+.demo label { display: block; max-width: 520px; font-size: .9rem; }
+.demo label span { float: right; font-variant-numeric: tabular-nums; }
+.demo input { display: block; width: 100%; margin: .3rem 0 .75rem; accent-color: var(--accent); }
+.demo output { display: block; margin-top: .6rem; font-variant-numeric: tabular-nums; }
+
+.probability-fraction {
+  display: inline-grid;
+  vertical-align: middle;
+  text-align: center;
+}
+.probability-fraction > span { padding-inline: .3em; }
+.probability-fraction > span:first-child { border-bottom: 1px solid currentColor; }
+.probability-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.probability-demo .control { margin-bottom: .85rem; }
+.probability-demo label { font-weight: 650; }
+.probability-demo .toggle { display: flex; align-items: center; gap: .45rem; }
+.probability-demo input[type="checkbox"] { width: auto; margin: 0; }
+.probability-demo button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: .35rem .7rem;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.probability-demo button:hover { border-color: var(--accent); }
+.probability-demo figure { margin: .55rem 0; }
+.probability-demo .outcome-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: .22rem;
+  max-width: 20rem;
+}
+.probability-demo .cell { aspect-ratio: 1; border-radius: 3px; }
+.probability-demo .both, .probability-demo .first { background: var(--accent); }
+.probability-demo .b-only, .probability-demo .second { background: #709ed7; }
+.probability-demo .a-only { background: #ffca89; }
+.probability-demo .neither, .probability-demo .bar { background: var(--line); }
+.probability-demo .dim { opacity: .25; }
+.probability-demo .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .85rem;
+  padding: 0;
+  margin: .55rem 0;
+  list-style: none;
+  font-size: .84rem;
+}
+.probability-demo .swatch {
+  display: inline-block;
+  width: .85em;
+  height: .85em;
+  margin-right: .4em;
+  border-radius: 3px;
+  border: 1px solid var(--mf-muted);
+}
+.probability-demo .bar {
+  display: flex;
+  height: 1.25rem;
+  overflow: hidden;
+  border-radius: 5px;
+}
+.probability-demo .track { margin: .65rem 0 .25rem; font-size: .9rem; }
+.probability-demo .result {
+  margin: .85rem 0 0;
+  padding: .55rem .7rem;
+  background: var(--surface);
+  border-radius: 8px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 820px) {
+  .probability-demo { grid-template-columns: minmax(0, 1fr); }
+}
+
+
+/* Inline SVG figures: the navy they were drawn in follows the theme, and unfilled text follows the text colour. */
+article svg [fill="#163357"] { fill: var(--accent); }
+article svg [stroke="#163357"] { stroke: var(--accent); }
+article svg text:not([fill]) { fill: currentColor; }
+@media (max-width: 420px) {
+  article { padding: 1rem; }
+  .demo { padding: .75rem; }
+}

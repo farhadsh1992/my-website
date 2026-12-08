@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-themes="white blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Teorema de Bayes | Fundamentos matemáticos" data-fa="قضیهٔ بیز | مبانی ریاضی">Bayes’ theorem | Mathematical Foundations</title>
+  <meta name="description" content="Bayes’ theorem: Prior, likelihood, evidence, posterior. Part of Mathematical Foundations, study notes on the math behind machine learning.">
+  <link rel="icon" type="image/png" href="../../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../content.css">
+  <script src="../script.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#probability-and-statistics" data-pt="Probabilidade e estatística" data-fa="احتمال و آمار">Probability and statistics</a></p>
+    <h1 data-pt="Teorema de Bayes" data-fa="قضیهٔ بیز">Bayes’ theorem</h1></div></header>
+  <main class="wrap lesson">
+    <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#try-it">Try it</a></li>
+    </ol></nav>
+    <article id="bayes-theorem">
+<section id="introduction" class="level2"><h2>1. Introduction</h2>
+  
+  <p>See how an observation changes the probability of two possible sources.</p>
+  <div class="formula">P(A | B) = <span class="probability-fraction"><span>P(B | A) P(A)</span><span>P(B)</span></span></div>
+  <p>Read P(A | B) as “the probability of A given B.” In the example below, A is the observation and b₁ and b₂ are the two possible sources.</p>
+  <div class="formula">P(b<sub>j</sub> | A) = <span class="probability-fraction"><span>P(A | b<sub>j</sub>) P(b<sub>j</sub>)</span><span>∑<sub>k</sub> P(A | b<sub>k</sub>) P(b<sub>k</sub>)</span></span></div>
+  <p>The denominator adds up the contributions from all mutually exclusive and exhaustive sources.</p>
+  </section><section class="level2" id="try-it"><h2>2. Try it</h2><div class="demo probability-demo">
+    <form aria-label="Bayes' theorem controls">
+      <div class="control"><label for="bayes-prior">Prior probability of b₁<span id="bayes-prior-value"></span></label><input id="bayes-prior" type="range" min="0" max="100" value="20"></div>
+      <div class="control"><label for="bayes-likelihood-one">Probability of A given b₁<span id="bayes-likelihood-one-value"></span></label><input id="bayes-likelihood-one" type="range" min="0" max="100" value="75"></div>
+      <div class="control"><label for="bayes-likelihood-two">Probability of A given b₂<span id="bayes-likelihood-two-value"></span></label><input id="bayes-likelihood-two" type="range" min="0" max="100" value="25"></div>
+      <button type="reset">Reset example</button>
+    </form>
+    <div>
+      <h4>Before and after observing A</h4>
+      <figure>
+        <ul class="legend">
+          <li><span aria-hidden="true" class="swatch first"></span>Source b₁</li>
+          <li><span aria-hidden="true" class="swatch second"></span>Source b₂</li>
+        </ul>
+        <p class="track" id="bayes-prior-label"></p>
+        <div class="bar" id="bayes-prior-bar" aria-hidden="true"><span class="first"></span><span class="second"></span></div>
+        <p class="track" id="bayes-evidence-label"></p>
+        <div class="bar" id="bayes-evidence-bar" aria-hidden="true"><span class="first"></span><span class="second"></span></div>
+        <p class="track" id="bayes-posterior-label"></p>
+        <div class="bar" id="bayes-posterior-bar" aria-hidden="true"><span class="first"></span><span class="second"></span></div>
+        <figcaption>The gray part of the middle bar represents outcomes where A does not occur.</figcaption>
+      </figure>
+      <p class="result" id="bayes-result" aria-live="polite"></p>
+    </div>
+    <noscript>Enable JavaScript to use this demonstration.</noscript>
+  </div>
+</section>
+    </article>
+    <nav class="chapter-nav" aria-label="Lesson navigation">
+      <a href="11-conditional-probability.html" rel="prev" data-pt="← Probabilidade condicional" data-fa="→ احتمال شرطی">← Conditional probability</a>
+      <a href="14-probability-distributions.html" rel="next" data-pt="Distribuições de probabilidade →" data-fa="توزیع‌های احتمال ←">Probability distributions →</a>
+    </nav>
+  </main>
+</body>
+</html>

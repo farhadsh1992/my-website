@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-themes="white blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Mínimos locais e globais | Fundamentos matemáticos" data-fa="کمینه‌های محلی و سراسری | مبانی ریاضی">Local and global minima | Mathematical Foundations</title>
+  <meta name="description" content="Local and global minima: Stationary points, saddle points, loss landscapes. Part of Mathematical Foundations, study notes on the math behind machine learning.">
+  <link rel="icon" type="image/png" href="../../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../content.css">
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#calculus-and-optimization" data-pt="Cálculo e otimização" data-fa="حسابان و بهینه‌سازی">Calculus and optimization</a></p>
+    <h1 data-pt="Mínimos locais e globais" data-fa="کمینه‌های محلی و سراسری">Local and global minima</h1></div></header>
+  <main class="wrap lesson">
+    <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#worked-example">Worked example</a></li>
+      <li><a href="#python">Python</a></li>
+      <li><a href="#interview-question">Interview question</a></li>
+    </ol></nav>
+    <article id="local-and-global-minima">
+<section id="introduction" class="level2"><h2>1. Introduction</h2><p>A local minimum beats all sufficiently nearby feasible points. A global minimum beats every feasible point. At a differentiable interior minimum the gradient vanishes. At a stationary point, positive definite curvature implies a strict local minimum, while zero curvature can leave the test inconclusive.</p><div class="formula"><div>Local: f(x*) ≤ f(x) for feasible x near x*</div><div>Global: f(x*) ≤ f(x) for every feasible x</div></div><figure><img src="../assets/local-and-global-minima.svg" width="520" height="205" alt="The left well is local. The deeper right well is global. The vertical scale is shifted by 32." loading="lazy"><figcaption>The left well is local. The deeper right well is global. The vertical scale is shifted by 32.</figcaption></figure></section><section class="level2" id="worked-example"><h2>2. Worked example</h2><p>For f(x)=3x⁴−4x³−12x², f′(x)=12x(x−2)(x+1). The stationary points are −1, 0 and 2. The second derivatives there are 36, −24 and 72. Both −1 and 2 are local minima. Their values are −5 and −32, respectively. Since f tends to positive infinity at both ends, 2 is global.</p></section><section class="level2" id="python"><h2>3. Python</h2><pre><code>def f(x):
+    return 3*x**4-4*x**3-12*x*x
+
+for x in [-1, 0, 2]:
+    print(x, f(x), 36*x*x-24*x-24)</code></pre></section><section class="level2" id="interview-question"><h2>4. Interview question</h2><details><summary>Can a global minimum be nonunique?</summary><p>Yes. For (x²−1)², both −1 and 1 attain the global value zero.</p></details></section>
+    </article>
+    <nav class="chapter-nav" aria-label="Lesson navigation">
+      <a href="29-convex-and-non-convex-functions.html" rel="prev" data-pt="← Funções convexas e não convexas" data-fa="→ توابع محدب و نامحدب">← Convex and non-convex functions</a>
+      <a href="31-gradient-descent.html" rel="next" data-pt="Descida do gradiente →" data-fa="گرادیان کاهشی ←">Gradient descent →</a>
+    </nav>
+  </main>
+</body>
+</html>

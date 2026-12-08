@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-themes="white blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Condições KKT | Fundamentos matemáticos" data-fa="شرایط KKT | مبانی ریاضی">KKT conditions | Mathematical Foundations</title>
+  <meta name="description" content="KKT conditions: Optimality with inequality constraints, SVMs. Part of Mathematical Foundations, study notes on the math behind machine learning.">
+  <link rel="icon" type="image/png" href="../../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../content.css">
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#related-sections" data-pt="Seções relacionadas" data-fa="بخش‌های مرتبط">Related sections</a></p>
+    <h1 data-pt="Condições KKT" data-fa="شرایط KKT">KKT conditions</h1></div></header>
+  <main class="wrap lesson">
+    <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#worked-example">Worked example</a></li>
+      <li><a href="#python">Python</a></li>
+      <li><a href="#interview-question">Interview question</a></li>
+    </ol></nav>
+    <article id="kkt-conditions">
+<section id="introduction" class="level2"><h2>1. Introduction</h2><p>Karush–Kuhn–Tucker conditions extend Lagrange stationarity to inequalities. Using gᵢ≤0 for minimization, their multipliers μᵢ are nonnegative. Equality multipliers are unrestricted. A constraint qualification is needed for necessity at a local optimum. For differentiable convex objectives and inequalities with affine equalities, satisfying KKT is sufficient for a global optimum. Slater’s condition provides a common route to strong duality in convex problems.</p><div class="formula"><div>ℒ=f+Σᵢ μᵢgᵢ+Σⱼ λⱼhⱼ</div><div>∇ₓℒ=0</div><div>gᵢ≤0, hⱼ=0</div><div>μᵢ≥0</div><div>μᵢgᵢ=0</div></div><figure><img src="../assets/kkt-conditions.svg" width="520" height="205" alt="The shaded feasible half-line starts at x = 5, where the minimum is attained." loading="lazy"><figcaption>The shaded feasible half-line starts at x = 5, where the minimum is attained.</figcaption></figure></section><section class="level2" id="worked-example"><h2>2. Worked example</h2><p>For min (x−3)² subject to c−x≤0, stationarity is 2(x−3)−μ=0. At c=5, x*=5 and μ=4 satisfy both feasibility conditions and complementary slackness. At c=2, x*=3 and μ=0. Positive μ implies an active constraint. With c=3 the constraint is active and μ=0.</p></section><section class="level2" id="python"><h2>3. Python</h2><pre><code>for c in [2, 3, 5]:
+    x = max(3, c)
+    mu = 2*(x-3)
+    assert c-x &lt;= 0 and mu &gt;= 0 and mu*(c-x) == 0
+    print(c, x, mu)</code></pre></section><section class="level2" id="interview-question"><h2>4. Interview question</h2><details><summary>What does complementary slackness imply for an inactive constraint?</summary><p>If gᵢ(x*)&lt;0, its multiplier must be zero. In a hard-margin SVM, any training point with positive multiplier must lie on its margin.</p></details></section>
+    </article>
+    <nav class="chapter-nav" aria-label="Lesson navigation">
+      <a href="36-batch-step-and-epoch.html" rel="prev" data-pt="← Lote, passo e época" data-fa="→ دسته، گام و دوره">← Batch, step and epoch</a>
+      <a href="../index.html" rel="next" data-pt="Todos os tópicos →" data-fa="همهٔ مباحث ←">All topics →</a>
+    </nav>
+  </main>
+</body>
+</html>

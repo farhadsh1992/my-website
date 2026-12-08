@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-themes="white blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Multiplicadores de Lagrange | Fundamentos matemáticos" data-fa="ضرایب لاگرانژ | مبانی ریاضی">Lagrange multipliers | Mathematical Foundations</title>
+  <meta name="description" content="Lagrange multipliers: The Lagrangian, aligned gradients, an interactive demo. Part of Mathematical Foundations, study notes on the math behind machine learning.">
+  <link rel="icon" type="image/png" href="../../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../content.css">
+  <script src="../script.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#calculus-and-optimization" data-pt="Cálculo e otimização" data-fa="حسابان و بهینه‌سازی">Calculus and optimization</a></p>
+    <h1 data-pt="Multiplicadores de Lagrange" data-fa="ضرایب لاگرانژ">Lagrange multipliers</h1></div></header>
+  <main class="wrap lesson">
+    <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#worked-example">Worked example</a></li>
+      <li><a href="#try-it">Try it</a></li>
+      <li><a href="#python">Python</a></li>
+      <li><a href="#interview-question">Interview question</a></li>
+    </ol></nav>
+    <article id="lagrange-multipliers">
+<section id="introduction" class="level2"><h2>1. Introduction</h2><p>For a smooth equality constraint with nonzero gradient, the feasible tangent is perpendicular to the constraint gradient. At a local constrained optimum the objective has zero directional derivative along that tangent. This yields stationarity of the Lagrangian in x and feasibility from differentiation in λ. For multiple equalities under a full-rank constraint Jacobian, the objective gradient lies in the span of their normals.</p><div class="formula"><div>ℒ(x,λ)=f(x)+λh(x)</div><div>∇f(x)+λ∇h(x)=0</div><div>h(x)=0</div></div><figure><img src="../assets/lagrange-multipliers.svg" width="520" height="205" alt="An objective contour touches the equality line at the feasible optimum." loading="lazy"><figcaption>An objective contour touches the equality line at the feasible optimum.</figcaption></figure></section><section class="level2" id="worked-example"><h2>2. Worked example</h2><p>Minimize x²+y² with x+y=6. Stationarity gives 2x+λ=2y+λ=0, so x=y. Feasibility gives x=y=3, λ=−6 and objective 18. Substitution gives 2(x−3)²+18, confirming the global minimum. For x+y=c, the value is c²/2 and its derivative is c=−λ. In PCA, the unit-norm constraint on a direction leads to an eigenvector equation.</p></section><section class="level2" id="try-it"><h2>3. Try it</h2><section class="demo" data-demo="equality"><label>Right-hand side c <span data-value="c">6</span><input type="range" name="c" min="0" max="8" step="0.1" value="6"></label><svg viewBox="0 0 520 230" role="img"></svg><output aria-live="polite"></output><noscript>Enable JavaScript to use this demonstration.</noscript></section></section><section class="level2" id="python"><h2>4. Python</h2><pre><code>c = 6
+x = y = c/2
+multiplier = -2*x
+print(x, y, multiplier, x*x+y*y)</code></pre></section><section class="level2" id="interview-question"><h2>5. Interview question</h2><details><summary>What does the dual function measure?</summary><p>For minimization, infₓ ℒ(x,λ) is a lower bound on the primal optimum. Maximizing over λ gives the tightest bound available through those multipliers.</p></details></section>
+    </article>
+    <nav class="chapter-nav" aria-label="Lesson navigation">
+      <a href="34-constrained-optimization.html" rel="prev" data-pt="← Otimização com restrições" data-fa="→ بهینه‌سازی مقید">← Constrained optimization</a>
+      <a href="36-batch-step-and-epoch.html" rel="next" data-pt="Lote, passo e época →" data-fa="دسته، گام و دوره ←">Batch, step and epoch →</a>
+    </nav>
+  </main>
+</body>
+</html>

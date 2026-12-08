@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" data-themes="white blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Distribuições de probabilidade | Fundamentos matemáticos" data-fa="توزیع‌های احتمال | مبانی ریاضی">Probability distributions | Mathematical Foundations</title>
+  <meta name="description" content="Probability distributions: PMF, PDF, CDF, interactive distributions. Part of Mathematical Foundations, study notes on the math behind machine learning.">
+  <link rel="icon" type="image/png" href="../../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../content.css">
+  <link rel="stylesheet" href="../lessons/probability-distributions.css">
+  <script src="../lessons/probability-distributions.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#probability-and-statistics" data-pt="Probabilidade e estatística" data-fa="احتمال و آمار">Probability and statistics</a></p>
+    <h1 data-pt="Distribuições de probabilidade" data-fa="توزیع‌های احتمال">Probability distributions</h1></div></header>
+  <main class="wrap lesson">
+    <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+      <li><a href="#pd-what-is-a-probability-distribution">What is a probability distribution?</a></li>
+      <li><a href="#pd-discrete">Discrete distributions</a></li>
+      <li><a href="#pd-continuous">Continuous distributions</a></li>
+      <li><a href="#pd-cdf">Cumulative distribution functions</a></li>
+      <li><a href="#pd-common">Common distributions</a></li>
+      <li><a href="#pd-ml">Applications in machine learning</a></li>
+    </ol></nav>
+    <article id="probability-distributions" class="lesson-article">
+<div class="pd-lesson">
+<p class="lesson-intro">Model uncertainty by counting outcomes, measuring area, and tracking how probability accumulates.</p>
+
+<div class="pd-content">
+    <section class="pd-card pd-overview level2" id="pd-what-is-a-probability-distribution">
+      <h2>1. What is a probability distribution?</h2>
+      <p>A probability distribution describes the possible values of a random variable and how probability is spread across those values. It helps us model uncertainty, make predictions, and draw conclusions from data.</p>
+      <div class="pd-grid">
+        <div><h5>Count outcomes</h5><p>A discrete variable has countable values. For the number of emails received today, you can ask for the probability of exactly three.</p></div>
+        <div><h5>Measure intervals</h5><p>A continuous variable represents values such as height, temperature, or waiting time. The probability of waiting between two and five minutes is the area under its density curve over that interval.</p></div>
+      </div>
+      <a href="https://www.youtube.com/watch?v=-7QG2itL1u4">Watch Random Variables and Probability Distributions on YouTube</a>
+    </section>
+    <section class="pd-card level2" id="pd-discrete">
+      <h2>2. Discrete distributions</h2>
+      <p>The probability mass function (PMF) gives the probability of each exact outcome. Every mass is between zero and one, and summing over the possible outcomes gives one.</p>
+      <div class="pd-formula">p(x) = P(X = x), &nbsp; 0 ≤ p(x) ≤ 1, &nbsp; ∑<sub>x</sub> p(x) = 1</div>
+      <section class="level3" id="pd-five-fair-coin-tosses"><h3>Five fair coin tosses</h3>
+      <p>Let X be the number of heads. There are 32 equally likely toss sequences, and 10 of them contain exactly three heads.</p>
+      <table>
+        <caption>Probability of each head count</caption>
+        <thead><tr><th scope="col">Heads</th><th scope="col">Probability</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">0</th><td>3.125%</td></tr><tr><th scope="row">1</th><td>15.625%</td></tr>
+          <tr><th scope="row">2</th><td>31.250%</td></tr><tr><th scope="row">3</th><td>31.250%</td></tr>
+          <tr><th scope="row">4</th><td>15.625%</td></tr><tr><th scope="row">5</th><td>3.125%</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">Total</th><td>100%</td></tr></tfoot>
+      </table>
+      </section><section class="level3" id="pd-explore-the-binomial-distribution"><h3>Explore the binomial distribution</h3>
+      <p>The binomial distribution counts successes in n independent trials with the same success probability p. The binomial coefficient counts the ways to place k successes among n trials.</p>
+      <div class="pd-formula">
+        <math aria-label="P of X equals k is n choose k times p to the k times one minus p to the n minus k">
+          <mrow><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo>)</mo><mo>=</mo>
+          <mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>)</mo><msup><mi>p</mi><mi>k</mi></msup>
+          <msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup></mrow>
+        </math>
+        <span> &nbsp; E[X] = np</span>
+      </div>
+      <form class="pd-demo" data-pd-demo="binomial" hidden="">
+        <div class="pd-controls">
+          <label>Trials (n) <span data-value="n"></span><input name="n" type="range" min="1" max="20" value="5"></label>
+          <label>Probability of heads (p) <span data-value="p"></span><input name="p" type="range" min="0.05" max="0.95" step="0.05" value="0.50"></label>
+          <label>Selected heads (k) <span data-value="k"></span><input name="k" type="range" min="0" max="5" value="3"></label>
+        </div>
+        <canvas data-chart="binomial" role="img"></canvas>
+        <output></output>
+        <button type="reset">Reset binomial parameters</button>
+      </form>
+    </section></section>
+    <section class="pd-card level2" id="pd-continuous">
+      <h2>3. Continuous distributions</h2>
+      <p>The probability density function (PDF) is nonnegative, and its total area is one. Integrating between two bounds gives the probability of falling in that interval. A single exact value has zero probability because a point has zero area. Density is measured per unit of x and can exceed one.</p>
+      <div class="pd-formula">f(x) ≥ 0, &nbsp; ∫<sub>−∞</sub><sup>∞</sup> f(x) dx = 1<br>P(a ≤ X ≤ b) = ∫<sub>a</sub><sup>b</sup> f(x) dx, &nbsp; P(X = x) = 0</div>
+      <section class="level3" id="pd-explore-the-gaussian-distribution"><h3>Explore the Gaussian distribution</h3>
+      <p>The Gaussian, or normal, distribution is symmetric around its mean μ. The standard deviation σ controls its spread. The graph rescales to keep the curve visible as σ changes.</p>
+      <div class="pd-formula">
+        <math aria-label="Gaussian density is one over sigma times the square root of two pi, times e raised to negative x minus mu squared over two sigma squared">
+          <mrow><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo>
+          <mfrac><mn>1</mn><mrow><mi>σ</mi><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt></mrow></mfrac>
+          <msup><mi>e</mi><mrow><mo>−</mo><mfrac><msup><mrow><mo>(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo>)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac></mrow></msup></mrow>
+        </math>
+      </div>
+      <form class="pd-demo" data-pd-demo="gaussian" hidden="">
+        <div class="pd-controls">
+          <label>Mean (μ) <span data-value="mu"></span><input name="mu" type="range" min="0" max="10" step=".5" value="5"></label>
+          <label>Standard deviation (σ) <span data-value="sigma"></span><input name="sigma" type="range" min=".5" max="3" step=".1" value="1"></label>
+          <label>Lower bound (a) <span data-value="a"></span><input name="a" type="range" min="-5" max="15" step=".5" value="4"></label>
+          <label>Upper bound (b) <span data-value="b"></span><input name="b" type="range" min="-5" max="15" step=".5" value="6"></label>
+        </div>
+        <canvas data-chart="gaussian" role="img"></canvas>
+        <output></output>
+        <button type="reset">Reset Gaussian parameters</button>
+      </form>
+      <noscript><p>Enable JavaScript to use the interactive charts. For the default Gaussian (μ = 5, σ = 1), P(4 ≤ X ≤ 6) ≈ 68.27%.</p></noscript>
+    </section></section>
+    <section class="pd-card level2" id="pd-cdf">
+      <h2>4. Cumulative distribution functions</h2>
+      <p>The cumulative distribution function (CDF) gives the probability that X is at or below x. It rises from zero toward one, jumping at discrete outcomes and rising continuously for distributions with a density. The charts follow the parameters above.</p>
+      <div class="pd-formula">F(x) = P(X ≤ x)<br>Discrete &nbsp; F(x) = ∑<sub>t ≤ x</sub> p(t)<br>Continuous &nbsp; F(x) = ∫<sub>−∞</sub><sup>x</sup> f(t) dt</div>
+      <div class="pd-grid pd-charts">
+        <figure><canvas data-chart="binomial-cdf" role="img" aria-label="Binomial CDF"></canvas><figcaption>The binomial CDF jumps by the PMF at every integer outcome.</figcaption></figure>
+        <figure><canvas data-chart="gaussian-cdf" role="img" aria-label="Gaussian CDF"></canvas><figcaption>The Gaussian interval probability equals F(b) − F(a).</figcaption></figure>
+      </div>
+      <table>
+        <caption>How PMF, PDF, and CDF compare</caption>
+        <thead><tr><th scope="col">Function</th><th scope="col">Applies to</th><th scope="col">What you read</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">PMF</th><td>Discrete</td><td>Bar height is exact-outcome probability. The masses sum to 1.</td></tr>
+          <tr><th scope="row">PDF</th><td>Continuous</td><td>Curve height is density. The total area is 1, and a single point has zero area.</td></tr>
+          <tr><th scope="row">CDF</th><td>Both</td><td>Height is the accumulated probability up to and including x.</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="pd-card level2" id="pd-common">
+      <h2>5. Common distributions</h2>
+      <div class="pd-grid pd-charts">
+        <figure><canvas data-chart="bernoulli" role="img" aria-label="Bernoulli PMF with mass 0.65 at zero and 0.35 at one"></canvas><figcaption><strong>Bernoulli</strong> models one success-or-failure trial.</figcaption></figure>
+        <figure><canvas data-chart="poisson" role="img" aria-label="Poisson PMF with rate 4, concentrated around 3 and 4"></canvas><figcaption><strong>Poisson</strong> models event counts in a fixed interval at a constant rate with independent increments. The chart shows counts 0–12 at rate 4.</figcaption></figure>
+        <figure><canvas data-chart="uniform" role="img" aria-label="Uniform density equal to one fourth between zero and four and zero outside that interval"></canvas><figcaption><strong>Uniform</strong> gives equal probability to equal-length intervals within its range.</figcaption></figure>
+        <figure><canvas data-chart="exponential" role="img" aria-label="Exponential density starting at one half and decaying toward zero"></canvas><figcaption><strong>Exponential</strong> models the waiting time to the next event in a Poisson process.</figcaption></figure>
+      </div>
+      <dl class="pd-reference">
+        <div><dt>Binomial</dt><dd>Successes in a fixed number of independent trials with constant p.</dd></div>
+        <div><dt>Geometric</dt><dd>Trials up to and including the first success under the same assumptions.</dd></div>
+        <div><dt>Categorical</dt><dd>One outcome drawn from a finite set of named categories.</dd></div>
+        <div><dt>Gaussian</dt><dd>A symmetric bell-shaped density for quantities such as measurement noise.</dd></div>
+        <div><dt>Beta</dt><dd>A flexible density on [0, 1], often used as a prior for an unknown probability.</dd></div>
+        <div><dt>Gamma</dt><dd>A positive-valued distribution that includes the waiting time until several arrivals in a Poisson process.</dd></div>
+      </dl>
+    </section>
+    <section class="pd-card level2" id="pd-ml">
+      <h2>6. Applications in machine learning</h2>
+      <table>
+        <thead><tr><th scope="col">Application</th><th scope="col">Distribution or role</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Binary classification</th><td>Bernoulli over two labels</td></tr>
+          <tr><th scope="row">Multiclass classification</th><td>Categorical over classes</td></tr>
+          <tr><th scope="row">Count regression</th><td>Poisson for event counts</td></tr>
+          <tr><th scope="row">Regression with Gaussian noise</th><td>Gaussian likelihood for continuous targets</td></tr>
+          <tr><th scope="row">Weight initialization</th><td>Gaussian or uniform draws</td></tr>
+          <tr><th scope="row">Variational autoencoders</th><td>Often a Gaussian latent prior and approximate posterior</td></tr>
+          <tr><th scope="row">Diffusion models</th><td>Gaussian noise in many continuous diffusion models</td></tr>
+          <tr><th scope="row">Bayesian learning</th><td>Prior and posterior distributions over unknowns</td></tr>
+          <tr><th scope="row">LLM next-token prediction</th><td>Categorical over vocabulary tokens</td></tr>
+          <tr><th scope="row">Uncertainty estimation</th><td>Predictive distributions over possible outcomes</td></tr>
+        </tbody>
+      </table>
+      <section class="level3" id="pd-illustrative-next-token-probabilities"><h3>Illustrative next-token probabilities</h3>
+      <p>Softmax converts a model’s scores, called logits, into probabilities that sum to one. Here z<sub>i</sub> is token i’s logit and V is the vocabulary size.</p>
+      <div class="pd-formula">
+        <math aria-label="P of X equals i is e to the logit z i divided by the sum of e to the logit z j over all vocabulary tokens">
+          <mrow><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>i</mi><mo>)</mo><mo>=</mo>
+          <mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>i</mi></msub></msup>
+          <mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>V</mi></munderover><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></mrow>
+        </math>
+      </div>
+      <figure class="pd-demo">
+        <blockquote>The capital of Portugal is …</blockquote>
+        <div class="pd-token"><span>“ Lisbon”</span><meter aria-label="Lisbon" min="0" max="100" value="92">92%</meter><span>92%</span></div>
+        <div class="pd-token"><span>“ Porto”</span><meter aria-label="Porto" min="0" max="100" value="3">3%</meter><span>3%</span></div>
+        <div class="pd-token"><span>“ Madrid”</span><meter aria-label="Madrid" min="0" max="100" value="1">1%</meter><span>1%</span></div>
+        <div class="pd-token"><span>Other tokens</span><meter aria-label="Other tokens combined" min="0" max="100" value="4">4%</meter><span>4%</span></div>
+        <figcaption>Fictional example with 100% total probability. Actual token boundaries depend on the tokenizer. “Other tokens” combines the remaining vocabulary mass.</figcaption>
+      </figure>
+    </section></section>
+</div>
+</div>
+    </article>
+    <nav class="chapter-nav" aria-label="Lesson navigation">
+      <a href="12-bayes-theorem.html" rel="prev" data-pt="← Teorema de Bayes" data-fa="→ قضیهٔ بیز">← Bayes’ theorem</a>
+      <a href="16-expectation-variance-and-standard-deviation.html" rel="next" data-pt="Esperança, variância e desvio padrão →" data-fa="امید ریاضی، واریانس و انحراف معیار ←">Expectation, variance and standard deviation →</a>
+    </nav>
+  </main>
+</body>
+</html>

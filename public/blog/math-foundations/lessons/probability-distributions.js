@@ -197,6 +197,7 @@
     };
     render();
     new ResizeObserver(render).observe(lesson);
+    window.addEventListener('ui:change', render);   // colour or Light/Dark changed (ui.js)
   }
 
   document.querySelectorAll('.pd-lesson').forEach(init);

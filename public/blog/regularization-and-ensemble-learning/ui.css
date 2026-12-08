@@ -1,4 +1,4 @@
-/* Colour + mode + language bar (see ui.js). ui.js always sets data-theme (blue | green) and
+/* Colour + mode + language bar (see ui.js). ui.js always sets data-theme (white | orange | blue | green) and
    data-mode (light | dark) on <html>; Blue is the default. These rules are more specific than the
    :root / prefers-color-scheme defaults in style.css and side-menu.css, so the reader's choice wins. */
 
@@ -8,6 +8,7 @@
   --bg: #f4f6f9; --ink: #1b2a3a; --surface: #fffefc; --line: #c9d3df; --accent: #284e7c;
   --sm-bg: #fffefc; --sm-ink: #1b2a3a; --sm-muted: #5a6b80; --sm-line: #c9d3df; --sm-accent: #284e7c;
   --sm-hover: #eef3f9; --sm-active-bg: #dde7f3; --sm-head: #163357;
+  --muted: #5a6b80; --panel: #f2f3f4; --soft: #e7ebee; --grid: #e1e6ec;
 }
 /* ---- Blue, dark ---- */
 html[data-theme="blue"][data-mode="dark"] {
@@ -15,6 +16,7 @@ html[data-theme="blue"][data-mode="dark"] {
   --bg: #0f1823; --ink: #e3ebf5; --surface: #172434; --line: #3a4d66; --accent: #a4c8f3;
   --sm-bg: #172434; --sm-ink: #e3ebf5; --sm-muted: #a9b8cc; --sm-line: #3a4d66; --sm-accent: #a4c8f3;
   --sm-hover: #1e2e42; --sm-active-bg: #263a54; --sm-head: #0b1420;
+  --muted: #a9b8cc; --panel: #1f2e3f; --soft: #273649; --grid: #2a3b50;
 }
 /* ---- Green, light ---- */
 html[data-theme="green"][data-mode="light"] {
@@ -22,6 +24,7 @@ html[data-theme="green"][data-mode="light"] {
   --bg: #f7f6f1; --ink: #1c302c; --surface: #fffefa; --line: #c9d6cd; --accent: #006a59;
   --sm-bg: #fffefa; --sm-ink: #1c302c; --sm-muted: #557068; --sm-line: #c9d6cd; --sm-accent: #006a59;
   --sm-hover: #eef5f1; --sm-active-bg: #dcefe7; --sm-head: #173c34;
+  --muted: #557068; --panel: #f0f5f0; --soft: #e3eee8; --grid: #e1e8e1;
 }
 /* ---- Green, dark ---- */
 html[data-theme="green"][data-mode="dark"] {
@@ -29,6 +32,7 @@ html[data-theme="green"][data-mode="dark"] {
   --bg: #142220; --ink: #e6f4ee; --surface: #1d312d; --line: #48635a; --accent: #8be1cb;
   --sm-bg: #1d312d; --sm-ink: #e6f4ee; --sm-muted: #a9c4ba; --sm-line: #48635a; --sm-accent: #8be1cb;
   --sm-hover: #243b36; --sm-active-bg: #2c4a43; --sm-head: #0f2924;
+  --muted: #a9c4ba; --panel: #243c36; --soft: #29443e; --grid: #354c46;
 }
 /* ---- Orange, light ---- */
 html[data-theme="orange"][data-mode="light"] {
@@ -36,6 +40,7 @@ html[data-theme="orange"][data-mode="light"] {
   --bg: #faf6f1; --ink: #2e2219; --surface: #fffdfa; --line: #e3d3c3; --accent: #b4530f;
   --sm-bg: #fffdfa; --sm-ink: #2e2219; --sm-muted: #7a6352; --sm-line: #e3d3c3; --sm-accent: #b4530f;
   --sm-hover: #fbf0e5; --sm-active-bg: #f6e0cb; --sm-head: #4a230b;
+  --muted: #7a6352; --panel: #faf3ec; --soft: #f7eae0; --grid: #f0e6dc;
 }
 /* ---- Orange, dark ---- */
 html[data-theme="orange"][data-mode="dark"] {
@@ -43,6 +48,23 @@ html[data-theme="orange"][data-mode="dark"] {
   --bg: #1a120c; --ink: #f5e9df; --surface: #251a12; --line: #5a4434; --accent: #ffa45c;
   --sm-bg: #251a12; --sm-ink: #f5e9df; --sm-muted: #c9ae98; --sm-line: #5a4434; --sm-accent: #ffa45c;
   --sm-hover: #2f2117; --sm-active-bg: #3d2a1c; --sm-head: #1f0f05;
+  --muted: #c9ae98; --panel: #322216; --soft: #3d291a; --grid: #423125;
+}
+/* ---- White, light: white pages, dark navy header (Mathematical Foundations' original look) ---- */
+html[data-theme="white"][data-mode="light"] {
+  --head: #101b28; --head-link: #a4c8f3; --head-soft: #c5cfdc; --head-rule: #709ed7;
+  --bg: #f5f4ec; --ink: #17202b; --surface: #fffef9; --line: #cbd0d7; --accent: #163357; --accent-2: #284e7c;
+  --muted: #404b59; --panel: #eff3f7; --soft: #e8edf4; --grid: #e1e6ed;
+  --sm-bg: #fffef9; --sm-ink: #17202b; --sm-muted: #404b59; --sm-line: #cbd0d7; --sm-accent: #163357;
+  --sm-hover: #eff3f7; --sm-active-bg: #dde7f3; --sm-head: #101b28;
+}
+/* ---- White, dark ---- */
+html[data-theme="white"][data-mode="dark"] {
+  --head: #0a121c; --head-link: #a4c8f3; --head-soft: #c5cfdc; --head-rule: #709ed7;
+  --bg: #0e1620; --ink: #e6ecf3; --surface: #16212e; --line: #34465c; --accent: #a4c8f3; --accent-2: #a4c8f3;
+  --muted: #a9b6c6; --panel: #1b2838; --soft: #203043; --grid: #2a3a4e;
+  --sm-bg: #16212e; --sm-ink: #e6ecf3; --sm-muted: #a9b6c6; --sm-line: #34465c; --sm-accent: #a4c8f3;
+  --sm-hover: #1d2b3c; --sm-active-bg: #263a52; --sm-head: #0a121c;
 }
 html[data-mode="light"] { color-scheme: light; }
 html[data-mode="dark"] { color-scheme: dark; }
@@ -89,6 +111,8 @@ html body > header a, html .bv-lesson .bv-header a { color: var(--head-link); }
 .ui-dot-green { background: #1f7a66; }
 .ui-dot-blue { background: #3f74b8; }
 .ui-dot-orange { background: #d9731f; }
+.ui-dot-white { background: #fffef9; }
+.ui-bar .ui-group button[aria-pressed="true"] .ui-dot-white { border-color: #8a96a6; }
 .ui-icon { font-size: .9rem; line-height: 1; }
 .ui-group button[aria-pressed="true"] .ui-dot { border-color: transparent; }
 

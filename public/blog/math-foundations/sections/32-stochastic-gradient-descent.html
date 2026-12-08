@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-themes="white blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Descida do gradiente estocástica | Fundamentos matemáticos" data-fa="گرادیان کاهشی تصادفی | مبانی ریاضی">Stochastic gradient descent | Mathematical Foundations</title>
+  <meta name="description" content="Stochastic gradient descent: One example per step, noisy updates. Part of Mathematical Foundations, study notes on the math behind machine learning.">
+  <link rel="icon" type="image/png" href="../../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../content.css">
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#calculus-and-optimization" data-pt="Cálculo e otimização" data-fa="حسابان و بهینه‌سازی">Calculus and optimization</a></p>
+    <h1 data-pt="Descida do gradiente estocástica" data-fa="گرادیان کاهشی تصادفی">Stochastic gradient descent</h1></div></header>
+  <main class="wrap lesson">
+    <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#worked-example">Worked example</a></li>
+      <li><a href="#python">Python</a></li>
+      <li><a href="#interview-question">Interview question</a></li>
+    </ol></nav>
+    <article id="stochastic-gradient-descent">
+<section id="introduction" class="level2"><h2>1. Introduction</h2><p>In its one-example form, SGD draws a training example and updates from its gradient. Uniform independent draws yield an unbiased estimator of the mean empirical gradient at a fixed parameter value. The individual updates can increase full-data loss. The noise depends on the sample and the current parameters.</p><div class="formula"><div>wₜ₊₁ = wₜ − η∇ℓᵢ(wₜ)</div><div>Eᵢ[∇ℓᵢ(w)] = ∇L(w)</div></div><figure><img src="../assets/stochastic-gradient-descent.svg" width="520" height="205" alt="Individual examples can move SGD in either direction." loading="lazy"><figcaption>Individual examples can move SGD in either direction.</figcaption></figure></section><section class="level2" id="worked-example"><h2>2. Worked example</h2><p>For targets 1 and 5 with loss ℓ(w)=(w−y)², at w=0 and η=¼, one update lands at 0.5 or 2.5. Their average is 1.5, matching one full-batch update. At w=3 the mean gradient is zero, but individual gradients are ±4, so a fixed step can keep moving.</p></section><section class="level2" id="python"><h2>3. Python</h2><pre><code>from random import Random
+rng = Random(7)
+w = 0
+for _ in range(5):
+    y = rng.choice([1, 5])
+    w -= .25 * 2*(w-y)
+    print(w)</code></pre></section><section class="level2" id="interview-question"><h2>4. Interview question</h2><details><summary>Why shuffle training examples?</summary><p>Shuffling reduces systematic ordering effects when adjacent examples share labels or other structure.</p></details></section>
+    </article>
+    <nav class="chapter-nav" aria-label="Lesson navigation">
+      <a href="31-gradient-descent.html" rel="prev" data-pt="← Descida do gradiente" data-fa="→ گرادیان کاهشی">← Gradient descent</a>
+      <a href="33-mini-batch-gradient-descent.html" rel="next" data-pt="Descida do gradiente em mini-lotes →" data-fa="گرادیان کاهشی دسته‌کوچک ←">Mini-batch gradient descent →</a>
+    </nav>
+  </main>
+</body>
+</html>

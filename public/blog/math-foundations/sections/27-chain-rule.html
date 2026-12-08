@@ -1,0 +1,1182 @@
+<!doctype html>
+<html lang="en" data-themes="white blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Regra da cadeia | Fundamentos matemáticos" data-fa="قاعدهٔ زنجیره‌ای | مبانی ریاضی">Chain rule | Mathematical Foundations</title>
+  <meta name="description" content="Chain rule: Composite functions, computational graphs, backpropagation. Part of Mathematical Foundations, study notes on the math behind machine learning.">
+  <link rel="icon" type="image/png" href="../../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../content.css">
+  <link rel="stylesheet" href="../lessons/chain-rule.css">
+  <script src="../lessons/chain-rule.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#calculus-and-optimization" data-pt="Cálculo e otimização" data-fa="حسابان و بهینه‌سازی">Calculus and optimization</a></p>
+    <h1 data-pt="Regra da cadeia" data-fa="قاعدهٔ زنجیره‌ای">Chain rule</h1></div></header>
+  <main class="wrap lesson">
+    <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+      <li><a href="#cr-1">Mathematical definition</a></li>
+      <li><a href="#cr-2">Numerical example</a></li>
+      <li><a href="#cr-3">Interactive chain rule visualization</a></li>
+      <li><a href="#cr-4">Geometric interpretation</a></li>
+      <li><a href="#cr-5">Why does the chain rule multiply derivatives?</a></li>
+      <li><a href="#cr-6">Chain rule with multiple functions</a></li>
+      <li><a href="#cr-7">Manual Python implementation</a></li>
+      <li><a href="#cr-8">Automatic differentiation using PyTorch</a></li>
+      <li><a href="#cr-9">Chain rule in neural networks</a></li>
+      <li><a href="#cr-10">Interactive neural network and backpropagation simulator</a></li>
+      <li><a href="#cr-11">Neural network implementation using PyTorch</a></li>
+      <li><a href="#cr-12">Chain rule and gradient descent</a></li>
+      <li><a href="#cr-13">Multivariable chain rule</a></li>
+      <li><a href="#cr-14">Vector and matrix chain rule</a></li>
+      <li><a href="#cr-15">Chain rule in a fully connected neural network layer</a></li>
+      <li><a href="#cr-16">Activation functions and their derivatives</a></li>
+      <li><a href="#cr-17">Vanishing and exploding gradients</a></li>
+      <li><a href="#cr-18">Chain rule and residual connections</a></li>
+      <li><a href="#cr-19">Chain rule in Transformer and LLM training</a></li>
+      <li><a href="#cr-20">Chain rule in LoRA fine-tuning</a></li>
+      <li><a href="#cr-21">Forward-mode vs. reverse-mode automatic differentiation</a></li>
+      <li><a href="#cr-22">Numerical gradient checking</a></li>
+      <li><a href="#cr-23">Common mistakes</a></li>
+      <li><a href="#cr-24">Mathematical summary</a></li>
+    </ol></nav>
+    <article id="chain-rule" class="lesson-article">
+<div class="chain-rule" data-chain-rule="">
+<div class="cr-intro"><p>The <strong>chain rule</strong> is a fundamental rule in calculus
+used to calculate the derivative of a composite function — a function
+that contains one or more other functions.</p>
+<p>In machine learning and deep learning, the chain rule is the
+mathematical foundation of <strong>backpropagation</strong>, allowing
+neural networks to calculate how each trainable parameter contributes to
+the final loss.</p>
+
+<div class="cr-actions"><a class="cr-primary" href="#cr-3">Explore the tangent plot</a><a href="#cr-10">Open the training simulator</a></div></div>
+
+<div class="cr-content"><section id="cr-1" class="level2"><h2>1. Mathematical definition</h2><p>Suppose we have two functions:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+u=g(x)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+y=f(u)
+</annotation></semantics></math></p>
+<p>The composite function is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+y=f(g(x))
+</annotation></semantics></math></p>
+<p>According to the chain rule:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>u</mi></mrow></mfrac><mo>×</mo><mfrac><mrow><mi>d</mi><mi>u</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\frac{dy}{dx}=
+\frac{dy}{du}\times\frac{du}{dx}
+}
+</annotation></semantics></math></p>
+<p>Alternatively, using function notation:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo>∘</mo><mi>g</mi><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><msup><mi>g</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+(f\circ g)'(x)=f'(g(x))g'(x)
+}
+</annotation></semantics></math></p>
+<p>The chain rule allows us to calculate a complex derivative by
+multiplying simpler local derivatives.</p>
+<div class="cr-flow">
+<b>Input x</b><span aria-hidden="true">→</span><b>Inner u =
+g(x)</b><span aria-hidden="true">→</span><b>Output y = f(u)</b>
+</div>
+<div class="cr-flow">
+<b>Output sensitivity</b><span aria-hidden="true">→</span><b>Multiply by
+f′(u)</b><span aria-hidden="true">→</span><b>Multiply by g′(x)</b>
+</div>
+</section><section id="cr-2" class="level2"><h2>2. Numerical example</h2><p>Consider the composite function:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mi>x</mi><mo>+</mo><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+y=(3x+2)^2
+</annotation></semantics></math></p>
+<section class="level3" id="cr-step-1-identify-the-inner-and-outer-functions"><h3>Step 1: Identify the inner and outer functions</h3>
+<p>Inner function:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>3</mn><mi>x</mi><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">
+u=3x+2
+</annotation></semantics></math></p>
+<p>Outer function:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><msup><mi>u</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+y=u^2
+</annotation></semantics></math></p>
+</section><section class="level3" id="cr-step-2-calculate-local-derivatives"><h3>Step 2: Calculate local derivatives</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>u</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">
+\frac{du}{dx}=3
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>u</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mi>u</mi></mrow><annotation encoding="application/x-tex">
+\frac{dy}{du}=2u
+</annotation></semantics></math></p>
+</section><section class="level3" id="cr-step-3-apply-the-chain-rule"><h3>Step 3: Apply the chain rule</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>u</mi></mrow></mfrac><mfrac><mrow><mi>d</mi><mi>u</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\frac{dy}{dx}=
+\frac{dy}{du}\frac{du}{dx}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>2</mn><mi>u</mi><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">
+=2u\times3
+</annotation></semantics></math></p>
+<p>Substitute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>3</mn><mi>x</mi><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">u=3x+2</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mn>6</mn><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mi>x</mi><mo>+</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>18</mn><mi>x</mi><mo>+</mo><mn>12</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\frac{dy}{dx}=6(3x+2)=18x+12}
+</annotation></semantics></math></p>
+</section><section class="level3" id="cr-step-4-evaluate-at-x-2"><h3>Step 4: Evaluate at x = 2</h3>
+<p>Forward calculation:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>3</mn><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>2</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">
+u=3(2)+2=8
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><msup><mn>8</mn><mn>2</mn></msup><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">
+y=8^2=64
+</annotation></semantics></math></p>
+<p>Backward calculation:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>u</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">
+\frac{dy}{du}=2(8)=16
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>u</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">
+\frac{du}{dx}=3
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mn>16</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>48</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\frac{dy}{dx}=16\times3=48}
+</annotation></semantics></math></p>
+</section></section><section id="cr-3" class="level2"><h2>3. Interactive chain rule visualization</h2><p>Change the input
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+and the parameters
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+to explore the composite function:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>a</mi><mi>x</mi><mo>+</mo><mi>b</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>y</mi><mo>=</mo><msup><mi>u</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+u=ax+b,\qquad y=u^2
+</annotation></semantics></math></p>
+<div class="cr-lab" data-lab="composite">
+<div class="cr-controls">
+<label>Input
+x<input name="x" type="range" min="-5" max="5" step="0.1" value="2"></label><label>Coefficient
+a<input name="a" type="range" min="-5" max="5" step="0.1" value="3"></label><label>Bias
+b<input name="b" type="range" min="-5" max="5" step="0.1" value="2"></label>
+</div>
+<div class="cr-actions">
+<button type="button" data-action="reset">
+Reset example
+</button>
+</div>
+<p data-result="" aria-live="polite">
+</p>
+<div data-chart="curve">
+
+</div>
+</div>
+</section><section id="cr-4" class="level2"><h2>4. Geometric interpretation</h2><p>A derivative represents the instantaneous rate of change of a
+function.</p>
+<p>For our composite function:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mi>x</mi><mo>+</mo><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+y=(3x+2)^2
+</annotation></semantics></math></p>
+<p>The derivative is the slope of the tangent line:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>y</mi><mo>′</mo></msup><mo>=</mo><mn>18</mn><mi>x</mi><mo>+</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">
+y'=18x+12
+</annotation></semantics></math></p>
+<div class="cr-lab" data-lab="tangent">
+<div class="cr-controls">
+<label>Position
+x<input name="x" type="range" min="-3" max="3" step="0.05" value="2"></label>
+</div>
+<div class="cr-actions">
+
+</div>
+<p data-result="" aria-live="polite">
+</p>
+<div data-chart="curve">
+
+</div>
+</div>
+<p>When the gradient is positive, the function is locally increasing.
+When it is negative, the function is locally decreasing. At the minimum
+of this quadratic function, the gradient equals zero.</p>
+</section><section id="cr-5" class="level2"><h2>5. Why does the chain rule multiply derivatives?</h2><p>Imagine a small change in the input:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">
+\Delta x
+</annotation></semantics></math></p>
+<p>This causes an approximate change in the intermediate variable:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi><mo>≈</mo><mfrac><mrow><mi>d</mi><mi>u</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">
+\Delta u\approx\frac{du}{dx}\Delta x
+</annotation></semantics></math></p>
+<p>The intermediate change causes a change in the output:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>y</mi><mo>≈</mo><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>u</mi></mrow></mfrac><mi mathvariant="normal">Δ</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">
+\Delta y\approx\frac{dy}{du}\Delta u
+</annotation></semantics></math></p>
+<p>Substituting the first expression into the second:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>y</mi><mo>≈</mo><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>u</mi></mrow></mfrac><mfrac><mrow><mi>d</mi><mi>u</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">
+\Delta y\approx
+\frac{dy}{du}
+\frac{du}{dx}\Delta x
+</annotation></semantics></math></p>
+<p>Taking the derivative limit gives:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>u</mi></mrow></mfrac><mfrac><mrow><mi>d</mi><mi>u</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\frac{dy}{dx}=
+\frac{dy}{du}\frac{du}{dx}
+}
+</annotation></semantics></math></p>
+<p>For our example, a small input change of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.01</mn><annotation encoding="application/x-tex">0.01</annotation></semantics></math>
+is amplified by the first function by a factor of 3, then by the second
+function by a local factor of 16.</p>
+<p>Δx</p>
+<p><strong>0.01</strong></p>
+<p>× 3</p>
+<p>Δu</p>
+<p><strong>0.03</strong></p>
+<p>× 16</p>
+<p>Δy ≈</p>
+<p><strong>0.48</strong></p>
+<hr>
+<p>Actual output change: 8.03² − 8² = 0.4809. The derivative-based
+approximation is 0.48.</p>
+</section><section id="cr-6" class="level2"><h2>6. Chain rule with multiple functions</h2><p>The chain rule can be extended to any number of nested differentiable
+functions.</p>
+<p>Suppose:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>v</mi><mo>=</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>y</mi><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+u=g(x),\qquad v=h(u),\qquad y=f(v)
+</annotation></semantics></math></p>
+<p>Then:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>v</mi></mrow></mfrac><mfrac><mrow><mi>d</mi><mi>v</mi></mrow><mrow><mi>d</mi><mi>u</mi></mrow></mfrac><mfrac><mrow><mi>d</mi><mi>u</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\frac{dy}{dx}=
+\frac{dy}{dv}
+\frac{dv}{du}
+\frac{du}{dx}
+}
+</annotation></semantics></math></p>
+<section class="level3" id="cr-example"><h3>Example</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mi>x</mi><mo>+</mo><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+y=\sin((3x+2)^2)
+</annotation></semantics></math></p>
+<p>Define:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>3</mn><mi>x</mi><mo>+</mo><mn>2</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>v</mi><mo>=</mo><msup><mi>u</mi><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>y</mi><mo>=</mo><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+u=3x+2,\qquad v=u^2,\qquad y=\sin(v)
+</annotation></semantics></math></p>
+<p>Calculate the local derivatives:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>u</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">
+\frac{du}{dx}=3
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>v</mi></mrow><mrow><mi>d</mi><mi>u</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mi>u</mi></mrow><annotation encoding="application/x-tex">
+\frac{dv}{du}=2u
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>v</mi></mrow></mfrac><mo>=</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\frac{dy}{dv}=\cos(v)
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mn>6</mn><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mi>x</mi><mo>+</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mi>x</mi><mo>+</mo><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\frac{dy}{dx}=
+6(3x+2)\cos((3x+2)^2)
+}
+</annotation></semantics></math></p>
+</section></section><section id="cr-7" class="level2"><h2>7. Manual Python implementation</h2><p>We can implement forward propagation and backward differentiation
+without using a machine learning library.</p>
+<pre class="python"><code>def forward(x):
+    u = 3 * x + 2
+    y = u ** 2
+
+    return u, y
+
+def backward(x):
+    u, y = forward(x)
+
+    # Local derivatives
+    dy_du = 2 * u
+    du_dx = 3
+
+    # Apply the chain rule
+    dy_dx = dy_du * du_dx
+
+    return dy_dx
+
+x = 2
+
+print("Output:", forward(x)[1])
+print("Gradient:", backward(x))</code></pre>
+<p>Output:</p>
+<pre class="text"><code>Output: 64
+Gradient: 48</code></pre>
+<p>The <code>forward()</code> function calculates the intermediate and
+final values. The <code>backward()</code> function calculates the local
+derivatives and multiplies them using the chain rule.</p>
+</section><section id="cr-8" class="level2"><h2>8. Automatic differentiation using PyTorch</h2><p>Modern deep learning frameworks automatically calculate gradients
+using computational graphs and automatic differentiation.</p>
+<pre class="python"><code>import torch
+
+x = torch.tensor(2.0, requires_grad=True)
+
+# Forward propagation
+u = 3 * x + 2
+y = u ** 2
+
+# Backward propagation
+y.backward()
+
+print("Output:", y.item())
+print("Gradient:", x.grad.item())</code></pre>
+<p>Output:</p>
+<pre class="text"><code>Output: 64.0
+Gradient: 48.0</code></pre>
+<table>
+<thead>
+<tr>
+<th>PyTorch operation</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>requires_grad=True</code></td>
+<td>Enables gradient tracking</td>
+</tr>
+<tr>
+<td><code>u = 3 * x + 2</code></td>
+<td>Creates intermediate computation</td>
+</tr>
+<tr>
+<td><code>y = u ** 2</code></td>
+<td>Calculates the final output</td>
+</tr>
+<tr>
+<td><code>y.backward()</code></td>
+<td>Performs reverse-mode automatic differentiation</td>
+</tr>
+<tr>
+<td><code>x.grad</code></td>
+<td>Stores the calculated gradient</td>
+</tr>
+</tbody>
+</table>
+<p>PyTorch constructs a computational graph during forward propagation
+and traverses it backward to calculate the gradients.</p>
+</section><section id="cr-9" class="level2"><h2>9. Chain rule in neural networks</h2><p>Consider a simple neural network containing two trainable
+weights:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><mi>x</mi></mrow><annotation encoding="application/x-tex">
+h=w_1x
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>w</mi><mn>2</mn></msub><mi>h</mi></mrow><annotation encoding="application/x-tex">
+\hat y=w_2h
+</annotation></semantics></math></p>
+<p>The squared error loss is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>y</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+\mathcal L=(\hat y-y)^2
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+is the ground-truth target and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat y</annotation></semantics></math>
+is the model prediction.</p>
+<p>Forward propagation calculates the prediction and loss.
+Backpropagation calculates gradients with respect to the trainable
+weights.</p>
+<section class="level3" id="cr-forward-propagation"><h3>Forward propagation</h3>
+<p>Suppose:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>w</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>w</mi><mn>2</mn></msub><mo>=</mo><mn>2</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>y</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">
+x=2,\quad w_1=1,\quad w_2=2,\quad y=5
+</annotation></semantics></math></p>
+<p>Calculate the hidden representation:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><mi>x</mi><mo>=</mo><mn>1</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">
+h=w_1x=1\times2=2
+</annotation></semantics></math></p>
+<p>Calculate the prediction:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>w</mi><mn>2</mn></msub><mi>h</mi><mo>=</mo><mn>2</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">
+\hat y=w_2h=2\times2=4
+</annotation></semantics></math></p>
+<p>Calculate the loss:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>−</mo><mn>5</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>=</mo><mn>1</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mathcal L=(4-5)^2=1}
+</annotation></semantics></math></p>
+</section><section class="level3" id="cr-backpropagation-gradient-of-the-loss"><h3>Backpropagation: gradient of the loss</h3>
+<p>First, calculate the derivative of the loss with respect to the
+prediction:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><mover><mi>y</mi><mo accent="true">̂</mo></mover></mrow></mfrac><mo>=</mo><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\frac{\partial\mathcal L}{\partial\hat y}
+=2(\hat y-y)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>−</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">
+=2(4-5)=-2
+</annotation></semantics></math></p>
+</section><section class="level3" id="cr-gradient-with-respect-to-the-second-weight"><h3>Gradient with respect to the second weight</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><msub><mi>w</mi><mn>2</mn></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><mover><mi>y</mi><mo accent="true">̂</mo></mover></mrow></mfrac><mfrac><mrow><mi>∂</mi><mover><mi>y</mi><mo accent="true">̂</mo></mover></mrow><mrow><mi>∂</mi><msub><mi>w</mi><mn>2</mn></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\frac{\partial\mathcal L}{\partial w_2}
+=
+\frac{\partial\mathcal L}{\partial\hat y}
+\frac{\partial\hat y}{\partial w_2}
+</annotation></semantics></math></p>
+<p>Since:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mover><mi>y</mi><mo accent="true">̂</mo></mover></mrow><mrow><mi>∂</mi><msub><mi>w</mi><mn>2</mn></msub></mrow></mfrac><mo>=</mo><mi>h</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">
+\frac{\partial\hat y}{\partial w_2}=h=2
+</annotation></semantics></math></p>
+<p>We obtain:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><msub><mi>w</mi><mn>2</mn></msub></mrow></mfrac><mo>=</mo><mi>−</mi><mn>2</mn><mo>×</mo><mn>2</mn><mo>=</mo><mi>−</mi><mn>4</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\frac{\partial\mathcal L}{\partial w_2}
+=-2\times2=-4
+}
+</annotation></semantics></math></p>
+</section><section class="level3" id="cr-gradient-with-respect-to-the-first-weight"><h3>Gradient with respect to the first weight</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><msub><mi>w</mi><mn>1</mn></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><mover><mi>y</mi><mo accent="true">̂</mo></mover></mrow></mfrac><mfrac><mrow><mi>∂</mi><mover><mi>y</mi><mo accent="true">̂</mo></mover></mrow><mrow><mi>∂</mi><mi>h</mi></mrow></mfrac><mfrac><mrow><mi>∂</mi><mi>h</mi></mrow><mrow><mi>∂</mi><msub><mi>w</mi><mn>1</mn></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\frac{\partial\mathcal L}{\partial w_1}
+=
+\frac{\partial\mathcal L}{\partial\hat y}
+\frac{\partial\hat y}{\partial h}
+\frac{\partial h}{\partial w_1}
+</annotation></semantics></math></p>
+<p>The local derivatives are:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mover><mi>y</mi><mo accent="true">̂</mo></mover></mrow><mrow><mi>∂</mi><mi>h</mi></mrow></mfrac><mo>=</mo><msub><mi>w</mi><mn>2</mn></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">
+\frac{\partial\hat y}{\partial h}=w_2=2
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>h</mi></mrow><mrow><mi>∂</mi><msub><mi>w</mi><mn>1</mn></msub></mrow></mfrac><mo>=</mo><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">
+\frac{\partial h}{\partial w_1}=x=2
+</annotation></semantics></math></p>
+<p>Therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><msub><mi>w</mi><mn>1</mn></msub></mrow></mfrac><mo>=</mo><mi>−</mi><mn>2</mn><mo>×</mo><mn>2</mn><mo>×</mo><mn>2</mn><mo>=</mo><mi>−</mi><mn>8</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\frac{\partial\mathcal L}{\partial w_1}
+=-2\times2\times2=-8
+}
+</annotation></semantics></math></p>
+<p>Loss</p>
+<p><strong>1</strong></p>
+<p>Gradient w₁</p>
+<p><strong>−8</strong></p>
+<p>Gradient w₂</p>
+<p><strong>−4</strong></p>
+</section></section><section id="cr-10" class="level2"><h2>10. Interactive neural network and backpropagation simulator</h2><p>Adjust the input, target, weights, and learning rate. You can also
+perform gradient descent steps to observe how the weights and loss
+change.</p>
+<div class="cr-lab" data-lab="network">
+<div class="cr-controls">
+<label>Input
+x<input name="x" type="range" min="-3" max="3" step="0.1" value="2"></label><label>Target
+y<input name="target" type="range" min="-10" max="10" step="0.1" value="5"></label><label>Weight
+w₁<input name="w1" type="number" step="any" value="1"></label><label>Weight
+w₂<input name="w2" type="number" step="any" value="2"></label><label>Learning
+rate
+η<input name="rate" type="range" min="0.001" max="0.1" step="0.001" value="0.01"></label>
+</div>
+<div class="cr-actions">
+<button type="button" data-action="step">
+Take one step
+</button>
+<button type="button" data-action="run">
+Take ten steps
+</button>
+<button type="button" data-action="reset">
+Reset network
+</button>
+</div>
+<p data-result="" aria-live="polite">
+</p>
+<div data-chart="loss">
+
+</div>
+<div data-chart="gradients">
+
+</div>
+</div>
+<p>A sufficiently small learning rate generally reduces the loss
+locally. Large learning rates may cause oscillation or divergence.</p>
+</section><section id="cr-11" class="level2"><h2>11. Neural network implementation using PyTorch</h2><pre class="python"><code>import torch
+
+x = torch.tensor(2.0)
+target = torch.tensor(5.0)
+
+# Trainable parameters
+w1 = torch.tensor(1.0, requires_grad=True)
+w2 = torch.tensor(2.0, requires_grad=True)
+
+# Forward propagation
+h = w1 * x
+prediction = w2 * h
+
+# Loss function
+loss = (prediction - target) ** 2
+
+# Backpropagation
+loss.backward()
+
+print("Prediction:", prediction.item())
+print("Loss:", loss.item())
+print("Gradient w1:", w1.grad.item())
+print("Gradient w2:", w2.grad.item())</code></pre>
+<p>Output:</p>
+<pre class="text"><code>Prediction: 4.0
+Loss: 1.0
+Gradient w1: -8.0
+Gradient w2: -4.0</code></pre>
+<p>PyTorch automatically applies the chain rule to calculate the partial
+derivatives of the loss with respect to both weights.</p>
+</section><section id="cr-12" class="level2"><h2>12. Chain rule and gradient descent</h2><p>Backpropagation calculates the gradients, while gradient descent uses
+those gradients to update the trainable parameters.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>w</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>=</mo><msub><mi>w</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>−</mo><mi>η</mi><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+w_{\mathrm{new}}=
+w_{\mathrm{old}}-
+\eta\frac{\partial\mathcal L}{\partial w}
+}
+</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
+is the learning rate.</p>
+<p>For a learning rate of 0.01:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>w</mi><mn>1</mn><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msubsup><mo>=</mo><mn>1</mn><mo>−</mo><mn>0.01</mn><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>8</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1.08</mn></mrow><annotation encoding="application/x-tex">
+w_1^{\mathrm{new}}=1-0.01(-8)=1.08
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>w</mi><mn>2</mn><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msubsup><mo>=</mo><mn>2</mn><mo>−</mo><mn>0.01</mn><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>4</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2.04</mn></mrow><annotation encoding="application/x-tex">
+w_2^{\mathrm{new}}=2-0.01(-4)=2.04
+</annotation></semantics></math></p>
+<p>The new prediction is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>2.04</mn><mo>×</mo><mn>1.08</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>4.4064</mn></mrow><annotation encoding="application/x-tex">
+\hat y=2.04\times1.08\times2=4.4064
+</annotation></semantics></math></p>
+<p>The new loss is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>4.4064</mn><mo>−</mo><mn>5</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>=</mo><mn>0.35236096</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mathcal L=(4.4064-5)^2=0.35236096}
+</annotation></semantics></math></p>
+<p>Loss reduction after one gradient descent step</p>
+<p><strong>64.76%</strong></p>
+<section class="level3" id="cr-complete-pytorch-training-loop"><h3>Complete PyTorch training loop</h3>
+<pre class="python"><code>import torch
+
+x = torch.tensor(2.0)
+target = torch.tensor(5.0)
+
+w1 = torch.tensor(1.0, requires_grad=True)
+w2 = torch.tensor(2.0, requires_grad=True)
+
+optimizer = torch.optim.SGD(
+    [w1, w2],
+    lr=0.01
+)
+
+for epoch in range(20):
+
+    # Clear previous gradients
+    optimizer.zero_grad()
+
+    # Forward propagation
+    h = w1 * x
+    prediction = w2 * h
+
+    # Calculate loss
+    loss = (prediction - target) ** 2
+
+    # Backpropagation
+    loss.backward()
+
+    # Update parameters
+    optimizer.step()
+
+    print(
+        f"Epoch {epoch + 1:02d} | "
+        f"Loss: {loss.item():.6f}"
+    )</code></pre>
+<p>The complete training process consists of four main operations:</p>
+<div class="cr-flow">
+<b>Forward pass</b><span aria-hidden="true">→</span><b>Calculate
+loss</b><span aria-hidden="true">→</span><b>Backpropagate</b><span aria-hidden="true">→</span><b>Update weights</b>
+</div>
+<p>Repeat for the next training iteration.</p>
+</section></section><section id="cr-13" class="level2"><h2>13. Multivariable chain rule</h2><p>In more complex neural networks, a variable may influence the output
+through multiple computational paths.</p>
+<p>Suppose:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+z=f(u,v)
+</annotation></semantics></math></p>
+<p>Where:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>v</mi><mo>=</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+u=g(x),\qquad v=h(x)
+</annotation></semantics></math></p>
+<p>Then:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>d</mi><mi>z</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>∂</mi><mi>z</mi></mrow><mrow><mi>∂</mi><mi>u</mi></mrow></mfrac><mfrac><mrow><mi>d</mi><mi>u</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>+</mo><mfrac><mrow><mi>∂</mi><mi>z</mi></mrow><mrow><mi>∂</mi><mi>v</mi></mrow></mfrac><mfrac><mrow><mi>d</mi><mi>v</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\frac{dz}{dx}
+=
+\frac{\partial z}{\partial u}\frac{du}{dx}
++
+\frac{\partial z}{\partial v}\frac{dv}{dx}
+}
+</annotation></semantics></math></p>
+<section class="level3" id="cr-numerical-example"><h3>Numerical example</h3>
+<p>Consider:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>v</mi><mo>=</mo><mn>3</mn><mi>x</mi></mrow><annotation encoding="application/x-tex">
+u=x^2,\qquad v=3x
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>u</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">
+z=uv
+</annotation></semantics></math></p>
+<p>The local derivatives are:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>z</mi></mrow><mrow><mi>∂</mi><mi>u</mi></mrow></mfrac><mo>=</mo><mi>v</mi><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mrow><mi>∂</mi><mi>z</mi></mrow><mrow><mi>∂</mi><mi>v</mi></mrow></mfrac><mo>=</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">
+\frac{\partial z}{\partial u}=v,\qquad
+\frac{\partial z}{\partial v}=u
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>u</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mi>x</mi><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mrow><mi>d</mi><mi>v</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">
+\frac{du}{dx}=2x,\qquad
+\frac{dv}{dx}=3
+</annotation></semantics></math></p>
+<p>Applying the multivariable chain rule:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>z</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\frac{dz}{dx}=v(2x)+u(3)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>3</mn><mi>x</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>3</mn><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+=3x(2x)+3x^2
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>d</mi><mi>z</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mn>9</mn><msup><mi>x</mi><mn>2</mn></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\frac{dz}{dx}=9x^2}
+</annotation></semantics></math></p>
+<p>At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x=2</annotation></semantics></math>,
+the derivative equals 36.</p>
+<p><strong>Important principle:</strong> Multiply local derivatives
+along each computational path, and add gradient contributions from
+different paths.</p>
+<p>This is especially important in neural networks with residual
+connections, branching architectures, shared weights, and attention
+mechanisms.</p>
+</section></section><section id="cr-14" class="level2"><h2>14. Vector and matrix chain rule</h2><p>In deep learning, inputs, outputs, and parameters are usually
+vectors, matrices, or tensors rather than scalars.</p>
+<p>Suppose:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">
+\mathbf{x}\in\mathbb R^n
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒖</mi><mo>=</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>m</mi></msup></mrow><annotation encoding="application/x-tex">
+\mathbf{u}=g(\mathbf{x})\in\mathbb R^m
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒚</mi><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒖</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">
+\mathbf{y}=f(\mathbf{u})\in\mathbb R^k
+</annotation></semantics></math></p>
+<p>The Jacobian chain rule is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>J</mi><mrow><mi mathvariant="bold-italic">𝒚</mi><mo>,</mo><mi mathvariant="bold-italic">𝒙</mi></mrow></msub><mo>=</mo><msub><mi>J</mi><mrow><mi mathvariant="bold-italic">𝒚</mi><mo>,</mo><mi mathvariant="bold-italic">𝒖</mi></mrow></msub><msub><mi>J</mi><mrow><mi mathvariant="bold-italic">𝒖</mi><mo>,</mo><mi mathvariant="bold-italic">𝒙</mi></mrow></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+J_{\mathbf y,\mathbf x}
+=
+J_{\mathbf y,\mathbf u}
+J_{\mathbf u,\mathbf x}
+}
+</annotation></semantics></math></p>
+<table>
+<thead>
+<tr>
+<th>Jacobian</th>
+<th>Dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mrow><mi mathvariant="bold-italic">𝒚</mi><mo>,</mo><mi mathvariant="bold-italic">𝒖</mi></mrow></msub><annotation encoding="application/x-tex">J_{\mathbf y,\mathbf u}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>×</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">k\times m</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mrow><mi mathvariant="bold-italic">𝒖</mi><mo>,</mo><mi mathvariant="bold-italic">𝒙</mi></mrow></msub><annotation encoding="application/x-tex">J_{\mathbf u,\mathbf x}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">m\times n</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mrow><mi mathvariant="bold-italic">𝒚</mi><mo>,</mo><mi mathvariant="bold-italic">𝒙</mi></mrow></msub><annotation encoding="application/x-tex">J_{\mathbf y,\mathbf x}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">k\times n</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>For a scalar loss and column-vector gradient convention:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>∇</mi><mi mathvariant="bold-italic">𝒙</mi></msub><mi mathvariant="script">ℒ</mi><mo>=</mo><msubsup><mi>J</mi><mrow><mi mathvariant="bold-italic">𝒖</mi><mo>,</mo><mi mathvariant="bold-italic">𝒙</mi></mrow><mi>⊤</mi></msubsup><msub><mi>∇</mi><mi mathvariant="bold-italic">𝒖</mi></msub><mi mathvariant="script">ℒ</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\nabla_{\mathbf x}\mathcal L=
+J_{\mathbf u,\mathbf x}^{\top}
+\nabla_{\mathbf u}\mathcal L
+}
+</annotation></semantics></math></p>
+<p>Modern deep learning frameworks generally compute vector–Jacobian
+products during backpropagation rather than explicitly constructing
+every full Jacobian matrix. This is much more efficient for large neural
+networks.</p>
+</section><section id="cr-15" class="level2"><h2>15. Chain rule in a fully connected neural network layer</h2><p>A standard neural network layer is defined as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒛</mi><mo>=</mo><mi>W</mi><mi mathvariant="bold-italic">𝒙</mi><mo>+</mo><mi mathvariant="bold-italic">𝒃</mi></mrow><annotation encoding="application/x-tex">
+\mathbf z=W\mathbf x+\mathbf b
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒉</mi><mo>=</mo><mi>ϕ</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒛</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\mathbf h=\phi(\mathbf z)
+</annotation></semantics></math></p>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>:
+trainable weight matrix.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒃</mi><annotation encoding="application/x-tex">\mathbf b</annotation></semantics></math>:
+trainable bias vector.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math>:
+element-wise activation function.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒉</mi><annotation encoding="application/x-tex">\mathbf h</annotation></semantics></math>:
+output activation vector.</li>
+</ul>
+<p>Given the incoming gradient:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒈</mi><mi>h</mi></msub><mo>=</mo><msub><mi>∇</mi><mi mathvariant="bold-italic">𝒉</mi></msub><mi mathvariant="script">ℒ</mi></mrow><annotation encoding="application/x-tex">
+\mathbf g_h=\nabla_{\mathbf h}\mathcal L
+</annotation></semantics></math></p>
+<p>The gradient through the activation function is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi mathvariant="bold-italic">𝒈</mi><mi>z</mi></msub><mo>=</mo><msub><mi mathvariant="bold-italic">𝒈</mi><mi>h</mi></msub><mo>⊙</mo><msup><mi>ϕ</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒛</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathbf g_z=
+\mathbf g_h\odot\phi'(\mathbf z)
+}
+</annotation></semantics></math></p>
+<p>The gradients with respect to the layer parameters are:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>∇</mi><mi>W</mi></msub><mi mathvariant="script">ℒ</mi><mo>=</mo><msub><mi mathvariant="bold-italic">𝒈</mi><mi>z</mi></msub><msup><mi mathvariant="bold-italic">𝒙</mi><mi>⊤</mi></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\nabla_W\mathcal L=\mathbf g_z\mathbf x^\top
+}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>∇</mi><mi mathvariant="bold-italic">𝒃</mi></msub><mi mathvariant="script">ℒ</mi><mo>=</mo><msub><mi mathvariant="bold-italic">𝒈</mi><mi>z</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\nabla_{\mathbf b}\mathcal L=\mathbf g_z
+}
+</annotation></semantics></math></p>
+<p>The gradient propagated to the previous layer is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>∇</mi><mi mathvariant="bold-italic">𝒙</mi></msub><mi mathvariant="script">ℒ</mi><mo>=</mo><msup><mi>W</mi><mi>⊤</mi></msup><msub><mi mathvariant="bold-italic">𝒈</mi><mi>z</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\nabla_{\mathbf x}\mathcal L=W^\top\mathbf g_z
+}
+</annotation></semantics></math></p>
+<p>These equations apply to a single observation with column-vector
+notation.</p>
+</section><section id="cr-16" class="level2"><h2>16. Activation functions and their derivatives</h2><p>Activation functions play an important role in the chain rule because
+their derivatives directly affect the gradients propagated through
+neural network layers.</p>
+<table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr>
+<th>Activation</th>
+<th>Function</th>
+<th>Derivative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linear</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>ReLU</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\max(0,x)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&gt;0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&lt;0</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Sigmoid</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sigma(x)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sigma(x)(1-\sigma(x))</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Tanh</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">tanh</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tanh(x)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mrow><mi mathvariant="normal">tanh</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1-\tanh^2(x)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Leaky ReLU</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mi>x</mi><mo>,</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\max(\alpha x,x)</annotation></semantics></math>,
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>α</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0&lt;\alpha&lt;1</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&lt;0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&gt;0</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>SiLU</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">x\sigma(x)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>x</mi><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sigma(x)+x\sigma(x)(1-\sigma(x))</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>ReLU and Leaky ReLU are not differentiable at zero for their usual
+parameter choices. Deep learning frameworks use a defined gradient
+convention at that point.</p>
+<div class="cr-lab" data-lab="activation">
+<label>Activation
+<select name="activation"><option>Linear</option><option>ReLU</option><option>Sigmoid</option><option>Tanh</option><option>Leaky
+ReLU</option><option>SiLU</option></select></label>
+<p data-result="" aria-live="polite">
+</p>
+<div data-chart="activation">
+
+</div>
+</div>
+</section><section id="cr-17" class="level2"><h2>17. Vanishing and exploding gradients</h2><p>The chain rule explains why training very deep neural networks can be
+challenging.</p>
+<p>Consider a simplified network containing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+sequential layers:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><msub><mi>h</mi><mi>L</mi></msub></mrow></mfrac><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>L</mi></munderover><mfrac><mrow><mi>∂</mi><msub><mi>h</mi><mi>i</mi></msub></mrow><mrow><mi>∂</mi><msub><mi>h</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\frac{\partial\mathcal L}{\partial x}
+=
+\frac{\partial\mathcal L}{\partial h_L}
+\prod_{i=1}^{L}
+\frac{\partial h_i}{\partial h_{i-1}}
+</annotation></semantics></math></p>
+<section class="level3" id="cr-vanishing-gradients"><h3>Vanishing gradients</h3>
+<p>If the local derivatives repeatedly have magnitudes smaller than one,
+the gradient can become extremely small.</p>
+<p>For example:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.5</mn><mn>20</mn></msup><mo>≈</mo><mn>0.000000954</mn></mrow><annotation encoding="application/x-tex">
+0.5^{20}\approx0.000000954
+</annotation></semantics></math></p>
+</section><section class="level3" id="cr-exploding-gradients"><h3>Exploding gradients</h3>
+<p>If the local derivatives repeatedly have magnitudes greater than one,
+the gradient can become extremely large.</p>
+<p>For example:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>1.5</mn><mn>20</mn></msup><mo>≈</mo><mn>3325.26</mn></mrow><annotation encoding="application/x-tex">
+1.5^{20}\approx3325.26
+</annotation></semantics></math></p>
+</section><section class="level3" id="cr-interactive-gradient-propagation"><h3>Interactive gradient propagation</h3>
+<div class="cr-lab" data-lab="propagation">
+<div class="cr-controls">
+<label>Number of
+layers<input name="layers" type="range" min="1" max="100" step="1" value="20"></label><label>Local
+derivative
+magnitude<input name="factor" type="range" min="0.1" max="2" step="0.05" value="0.5"></label>
+</div>
+<div class="cr-actions">
+<button type="button" data-action="vanish">
+Vanishing
+</button>
+<button type="button" data-action="stable">
+Stable
+</button>
+<button type="button" data-action="explode">
+Exploding
+</button>
+</div>
+<p data-result="" aria-live="polite">
+</p>
+<div data-chart="propagation">
+
+</div>
+</div>
+<p>This simplified example assumes identical scalar derivatives. Real
+networks involve products of Jacobians and contributions from multiple
+paths.</p>
+<p>Common techniques for improving gradient propagation include:</p>
+<table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Xavier initialization</td>
+<td>Helps preserve activation and gradient scales</td>
+</tr>
+<tr>
+<td>He initialization</td>
+<td>Supports networks using ReLU-like activations</td>
+</tr>
+<tr>
+<td>Residual connections</td>
+<td>Provide shorter gradient propagation paths</td>
+</tr>
+<tr>
+<td>Layer Normalization</td>
+<td>Helps stabilize intermediate activations</td>
+</tr>
+<tr>
+<td>Gradient clipping</td>
+<td>Limits excessively large gradients</td>
+</tr>
+<tr>
+<td>LSTM and GRU</td>
+<td>Improve gradient propagation in recurrent networks</td>
+</tr>
+<tr>
+<td>Appropriate activation functions</td>
+<td>Reduce saturation-related gradient problems</td>
+</tr>
+</tbody>
+</table>
+</section></section><section id="cr-18" class="level2"><h2>18. Chain rule and residual connections</h2><p>Residual connections are widely used in ResNets and Transformer-based
+LLMs.</p>
+<p>A residual block can be represented as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+y=x+F(x)
+</annotation></semantics></math></p>
+<p>Its derivative is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mn>1</mn><mo>+</mo><msup><mi>F</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\frac{dy}{dx}=1+F'(x)
+}
+</annotation></semantics></math></p>
+<svg viewBox="0 0 340 185" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect x="10" y="70" width="60" height="42" rx="6" fill="#648cdb" fill-opacity=".12" stroke="#648cdb"></rect><text x="40" y="96" font-size="16" text-anchor="middle" fill="currentColor">x</text><rect x="120" y="70" width="85" height="42" rx="6" fill="#648cdb" fill-opacity=".12" stroke="#648cdb"></rect><text x="162" y="96" font-size="15" text-anchor="middle" fill="currentColor">F(x)</text><circle cx="250" cy="91" r="17" stroke="#163357" fill="#163357" fill-opacity=".1"></circle><text x="250" y="97" font-size="19" text-anchor="middle" fill="currentColor">+</text><path d="M70 91 H120 M205 91 H233 M267 91 H330" stroke="#648cdb" stroke-width="2"></path><path d="M85 91 V25 H250 V74" stroke="#163357" stroke-width="2" fill="none"></path><path d="M250 74 l-4 -7 h8 Z" fill="#163357"></path><text x="165" y="17" font-size="11" text-anchor="middle" fill="#163357">Identity
+shortcut</text><text x="320" y="82" font-size="13" fill="currentColor">y</text><text x="170" y="145" font-size="12" text-anchor="middle" fill="currentColor">Gradient
+= 1 +
+F′(x)</text><text x="170" y="169" font-size="10" text-anchor="middle" fill="currentColor">Identity
+path + transformed path</text>
+</svg>
+<p>For vector-valued residual blocks:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>J</mi><mi>y</mi></msub><mo>=</mo><mi>I</mi><mo>+</mo><msub><mi>J</mi><mi>F</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+J_y=I+J_F
+}
+</annotation></semantics></math></p>
+<p>The identity connection provides a direct path for gradients to
+propagate. It helps mitigate vanishing gradients, although it does not
+guarantee that gradients will always remain stable.</p>
+</section><section id="cr-19" class="level2"><h2>19. Chain rule in Transformer and LLM training</h2><p>A Transformer contains many differentiable operations, including
+attention, linear projections, normalization, feed-forward networks, and
+residual connections.</p>
+<div class="cr-flow">
+<b>Tokens</b><span aria-hidden="true">→</span><b>Embeddings</b><span aria-hidden="true">→</span><b>Attention</b><span aria-hidden="true">→</span><b>Feed-forward</b><span aria-hidden="true">→</span><b>Logits</b><span aria-hidden="true">→</span><b>Loss</b>
+</div>
+<div class="cr-flow">
+<b>Loss gradient</b><span aria-hidden="true">→</span><b>Output
+head</b><span aria-hidden="true">→</span><b>Transformer blocks</b><span aria-hidden="true">→</span><b>Embeddings</b>
+</div>
+<p>Illustrative Transformer architecture. The placement of normalization
+varies between architectures.</p>
+<p>For scaled dot-product attention:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mi mathvariant="normal">softmax</mi><mo>⁡</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi>⊤</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">
+A=
+\operatorname{softmax}
+\left(\frac{QK^\top}{\sqrt{d_k}}\right)V
+</annotation></semantics></math></p>
+<p>During training, the chain rule allows the loss gradient to propagate
+through:</p>
+<ul>
+<li>The output value aggregation.</li>
+<li>The softmax attention probabilities.</li>
+<li>The query–key similarity scores.</li>
+<li>The query, key, and value projection matrices.</li>
+<li>Earlier Transformer layers.</li>
+</ul>
+<p>For an LLM with parameters
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>,
+the training objective is typically next-token cross-entropy:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mi>T</mi></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\mathcal L=
+-\frac1T\sum_{t=1}^{T}
+\log P_\theta(x_t\mid x_{&lt;t})
+</annotation></semantics></math></p>
+<p>Backpropagation calculates:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>∇</mi><mi>θ</mi></msub><mi mathvariant="script">ℒ</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\nabla_\theta\mathcal L}
+</annotation></semantics></math></p>
+<p>The optimizer uses these gradients to update the trainable model
+parameters.</p>
+<p>For two attention scores
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">s=(0,\log 3)</annotation></semantics></math>
+and scalar values
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>6</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">V=(2,6)^\top</annotation></semantics></math>,
+the softmax weights are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>3</mn><mi>/</mi><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1/4,3/4)</annotation></semantics></math>
+and the attention output is 5. Its score gradient has entries
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>V</mi><mi>i</mi></msub><mo>−</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_i(V_i-5)</annotation></semantics></math>,
+giving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.75</mn><mo>,</mo><mn>0.75</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-0.75,0.75)</annotation></semantics></math>.</p>
+</section><section id="cr-20" class="level2"><h2>20. Chain rule in LoRA fine-tuning</h2><p>Low-Rank Adaptation (LoRA) freezes the original weight matrix and
+trains two smaller matrices.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mo>′</mo></msup><mo>=</mo><mi>W</mi><mo>+</mo><mfrac><mi>α</mi><mi>r</mi></mfrac><mi>B</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">
+W'=W+\frac{\alpha}{r}BA
+</annotation></semantics></math></p>
+<p>Where:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+W\in\mathbb R^{m\times n}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>m</mi><mo>×</mo><mi>r</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+B\in\mathbb R^{m\times r}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>r</mi><mo>×</mo><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+A\in\mathbb R^{r\times n}
+</annotation></semantics></math></p>
+<p>The low-rank update is scaled by α/r. The original weights remain
+frozen.</p>
+<p>Define:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><msub><mi>∇</mi><msup><mi>W</mi><mo>′</mo></msup></msub><mi mathvariant="script">ℒ</mi></mrow><annotation encoding="application/x-tex">
+G=\nabla_{W'}\mathcal L
+</annotation></semantics></math></p>
+<p>The chain rule gives:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>∇</mi><mi>B</mi></msub><mi mathvariant="script">ℒ</mi><mo>=</mo><mfrac><mi>α</mi><mi>r</mi></mfrac><mi>G</mi><msup><mi>A</mi><mi>⊤</mi></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\nabla_B\mathcal L=
+\frac{\alpha}{r}GA^\top
+}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>∇</mi><mi>A</mi></msub><mi mathvariant="script">ℒ</mi><mo>=</mo><mfrac><mi>α</mi><mi>r</mi></mfrac><msup><mi>B</mi><mi>⊤</mi></msup><mi>G</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\nabla_A\mathcal L=
+\frac{\alpha}{r}B^\top G
+}
+</annotation></semantics></math></p>
+<p>Although the original weights are frozen, gradients may still need to
+propagate through their operations to reach other trainable
+components.</p>
+<p>This is the mathematical basis for gradient computation in
+parameter-efficient fine-tuning methods such as LoRA and QLoRA.</p>
+<p>For a rank-one example with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>2</mn><msup><mo stretchy="false" form="postfix">]</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">B=[1,2]^\top</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">A=[3,4]</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>/</mi><mi>r</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\alpha/r=2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><msub><mi>I</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">G=I_2</annotation></semantics></math>,
+the gradients are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∇</mi><mi>B</mi></msub><mi mathvariant="script">ℒ</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>6</mn><mo>,</mo><mn>8</mn><msup><mo stretchy="false" form="postfix">]</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\nabla_B\mathcal L=[6,8]^\top</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∇</mi><mi>A</mi></msub><mi mathvariant="script">ℒ</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\nabla_A\mathcal L=[2,4]</annotation></semantics></math>.</p>
+</section><section id="cr-21" class="level2"><h2>21. Forward-mode vs. reverse-mode automatic differentiation</h2><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>Forward mode</th>
+<th>Reverse mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direction</td>
+<td>Inputs to outputs</td>
+<td>Outputs to inputs</td>
+</tr>
+<tr>
+<td>Main operation</td>
+<td>Jacobian–vector product</td>
+<td>Vector–Jacobian product</td>
+</tr>
+<tr>
+<td>Efficient when</td>
+<td>Few inputs, many outputs</td>
+<td>Many inputs, few outputs</td>
+</tr>
+<tr>
+<td>Neural network training</td>
+<td>Less commonly used</td>
+<td>Standard approach</td>
+</tr>
+<tr>
+<td>Scalar loss with millions of parameters</td>
+<td>Generally inefficient for full gradient</td>
+<td>Efficient for full gradient</td>
+</tr>
+</tbody>
+</table>
+<p>Backpropagation applies reverse-mode automatic differentiation to a
+scalar loss. Forward mode propagates an input tangent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+to produce
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">Jv</annotation></semantics></math>.
+Reverse mode propagates an output cotangent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+to produce
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>J</mi><mi>⊤</mi></msup><mi>g</mi></mrow><annotation encoding="application/x-tex">J^\top g</annotation></semantics></math>.</p>
+</section><section id="cr-22" class="level2"><h2>22. Numerical gradient checking</h2><p>A centered finite difference estimates a derivative using two forward
+evaluations.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mfrac><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>ε</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>ε</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mn>2</mn><mi>ε</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+f'(x)\approx \frac{f(x+\varepsilon)-f(x-\varepsilon)}{2\varepsilon}.
+</annotation></semantics></math></p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mi>x</mi><mo>+</mo><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">f(x)=(3x+2)^2</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x=2</annotation></semantics></math>,
+the estimate approaches 48. A very small
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>
+can cause cancellation in floating-point arithmetic. Perform checks away
+from nondifferentiable points.</p>
+<pre class="python"><code>def f(x):
+    return (3 * x + 2) ** 2
+
+x = 2.0
+epsilon = 1e-5
+numerical = (f(x + epsilon) - f(x - epsilon)) / (2 * epsilon)
+analytical = 18 * x + 12
+
+assert abs(numerical - analytical) &lt; 1e-7
+print(f"Numerical: {numerical:.8f}, analytical: {analytical}")</code></pre>
+<p>PyTorch can check the same operation using double precision.</p>
+<pre class="python"><code>import torch
+
+x = torch.tensor(2.0, dtype=torch.float64, requires_grad=True)
+assert torch.autograd.gradcheck(lambda t: (3 * t + 2) ** 2, (x,))</code></pre>
+</section><section id="cr-23" class="level2"><h2>23. Common mistakes</h2><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Correct approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Evaluating the outer derivative at the original input</td>
+<td>Evaluate it at the inner function’s output</td>
+</tr>
+<tr>
+<td>Missing a branch</td>
+<td>Sum the contributions from all paths</td>
+</tr>
+<tr>
+<td>Reversing the Jacobian product</td>
+<td>Check the dimensions and compositional order</td>
+</tr>
+<tr>
+<td>Accumulating gradients across optimizer steps</td>
+<td>Clear gradients before the next backward pass</td>
+</tr>
+<tr>
+<td>Checking at a kink</td>
+<td>Use smooth points for centered finite differences</td>
+</tr>
+</tbody>
+</table>
+</section><section id="cr-24" class="level2"><h2>24. Mathematical summary</h2><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo>∘</mo><mi>g</mi><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><msup><mi>g</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mrow><mi>d</mi><mi>z</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mfrac><mrow><mi>∂</mi><mi>z</mi></mrow><mrow><mi>∂</mi><msub><mi>u</mi><mi>i</mi></msub></mrow></mfrac><mfrac><mrow><mi>d</mi><msub><mi>u</mi><mi>i</mi></msub></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(f\circ g)'(x)=f'(g(x))g'(x),\qquad
+\frac{dz}{dx}=\sum_i \frac{\partial z}{\partial u_i}\frac{du_i}{dx}.
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mrow><mi>f</mi><mo>∘</mo><mi>g</mi></mrow></msub><mo>=</mo><msub><mi>J</mi><mi>f</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><msub><mi>J</mi><mi>g</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>∇</mi><mi>x</mi></msub><mi mathvariant="script">ℒ</mi><mo>=</mo><msub><mi>J</mi><mi>g</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><msub><mi>∇</mi><mi>u</mi></msub><mi mathvariant="script">ℒ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+J_{f\circ g}=J_f(g(x))J_g(x),\qquad
+\nabla_x\mathcal L=J_g(x)^\top\nabla_u\mathcal L.
+</annotation></semantics></math></p>
+<p>Forward propagation evaluates each operation. Backpropagation
+multiplies local derivatives along each path and adds contributions at
+shared inputs. Gradient descent then subtracts the learning-rate-scaled
+gradient from the parameters.</p>
+</section></div>
+</div>
+    </article>
+    <nav class="chapter-nav" aria-label="Lesson navigation">
+      <a href="26-derivatives-and-partial-derivatives.html" rel="prev" data-pt="← Derivadas e derivadas parciais" data-fa="→ مشتق و مشتق جزئی">← Derivatives and partial derivatives</a>
+      <a href="28-gradient-jacobian-and-hessian.html" rel="next" data-pt="Gradiente, jacobiana e hessiana →" data-fa="گرادیان، ژاکوبین و هسین ←">Gradient, Jacobian and Hessian →</a>
+    </nav>
+  </main>
+</body>
+</html>

@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="en" data-themes="white blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Divergência KL | Fundamentos matemáticos" data-fa="واگرایی KL | مبانی ریاضی">KL divergence | Mathematical Foundations</title>
+  <meta name="description" content="KL divergence: Comparing distributions; Part II covers entropy and cross-entropy. Part of Mathematical Foundations, study notes on the math behind machine learning.">
+  <link rel="icon" type="image/png" href="../../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../content.css">
+  <link rel="stylesheet" href="../lessons/kl-entropy.css">
+  <script src="../lessons/kl-entropy.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#probability-and-statistics" data-pt="Probabilidade e estatística" data-fa="احتمال و آمار">Probability and statistics</a></p>
+    <h1 data-pt="Divergência KL" data-fa="واگرایی KL">KL divergence</h1></div></header>
+  <main class="wrap lesson">
+    <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+      <li><a href="#kl-part-i-kullbackleibler-divergence">Part I — Kullback–Leibler Divergence</a></li>
+      <li><a href="#entropy-and-cross-entropy">Part II — Entropy</a></li>
+      <li><a href="#kl-part-iii-cross-entropy">Part III — Cross-Entropy</a></li>
+      <li><a href="#kl-part-iv-applications-in-machine-learning-and-deep-learning">Part IV — Applications in Machine Learning and Deep Learning</a></li>
+      <li><a href="#kl-part-v-implementation-and-practice">Part V — Implementation and practice</a></li>
+    </ol></nav>
+    <article id="kl-divergence" class="lesson-article">
+<div class="kl-lesson" data-kl-lesson="">
+
+<div class="kl-content">
+<p>Kullback–Leibler (KL) divergence, entropy, and cross-entropy are fundamental concepts in information theory, probability, machine learning, and deep learning.</p>
+<p>They help us quantify uncertainty, measure differences between probability distributions, and design loss functions for training neural networks, generative models, and large language models (LLMs).</p>
+<p><strong>Video learning resources:</strong></p>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=SxGYPqCgJWM">KL Divergence — Video 1</a></li>
+<li><a href="https://www.youtube.com/watch?v=tXE23653JrU">KL Divergence — Video 2</a></li>
+<li><a href="https://www.youtube.com/shorts/pyQfX3eBtm8">KL Divergence — Short explanation</a></li>
+</ul>
+<section class="level2" id="kl-part-i-kullbackleibler-divergence"><h2>1. Part I — Kullback–Leibler Divergence</h2>
+<section class="level3" id="kl-what-is-kl-divergence"><h3>1. What is KL divergence?</h3>
+<p><strong>Kullback–Leibler divergence</strong> measures how different one probability distribution is from another, using one distribution as the reference.</p>
+<p>Imagine that we have two probability distributions:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(x)</annotation></semantics></math>: the true, target, or reference probability distribution.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Q(x)</annotation></semantics></math>: the estimated or predicted probability distribution produced by a model.</li>
+</ul>
+<p>KL divergence measures the expected additional information required when we use <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> to represent observations generated according to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>, instead of using <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math> itself.</p>
+<div class="lab" data-lab="intro">
+
+</div>
+<p>KL divergence quantifies the discrepancy between the distributions. It is not simply the geometric area between their curves.</p>
+</section><section class="level3" id="kl-mathematical-definition"><h3>2. Mathematical definition</h3>
+<h6 id="kl-discrete-probability-distributions">Discrete probability distributions</h6>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>x</mi></munder><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+D_{\mathrm{KL}}(P\|Q)=
+\sum_x P(x)\log\frac{P(x)}{Q(x)}
+}
+</annotation></semantics></math></div>
+<h6 id="kl-continuous-probability-distributions">Continuous probability distributions</h6>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mo>∫</mo><mrow><mi>−</mi><mi>∞</mi></mrow><mrow><mi>+</mi><mi>∞</mi></mrow></msubsup><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+D_{\mathrm{KL}}(P\|Q)=
+\int_{-\infty}^{+\infty}
+p(x)\log\frac{p(x)}{q(x)}\,dx
+}
+</annotation></semantics></math></div>
+<h6 id="kl-expectation-notation">Expectation notation</h6>
+<p>KL divergence can also be expressed as an expectation:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>x</mi><mo>∼</mo><mi>P</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">log</mi><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+D_{\mathrm{KL}}(P\|Q)=
+\mathbb{E}_{x\sim P}
+\left[\log\frac{P(x)}{Q(x)}\right]
+}
+</annotation></semantics></math></div>
+<p>Notice that the expectation is calculated with respect to the reference distribution <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>, not <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>.</p>
+<p>The logarithm determines the measurement unit:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Logarithm</th>
+<th>Information unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log_2(x)</annotation></semantics></math></td>
+<td>Bits</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ln(x)</annotation></semantics></math></td>
+<td>Nats</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log_{10}(x)</annotation></semantics></math></td>
+<td>Hartleys</td>
+</tr>
+</tbody>
+</table></div>
+<p>Natural logarithms are commonly used in machine learning and deep learning.</p>
+</section><section class="level3" id="kl-numerical-example"><h3>3. Numerical example</h3>
+<p>Suppose we have three possible classes:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Reference <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(x)</annotation></semantics></math></th>
+<th>Prediction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Q(x)</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>0.5</td>
+<td>0.4</td>
+</tr>
+<tr>
+<td>B</td>
+<td>0.3</td>
+<td>0.4</td>
+</tr>
+<tr>
+<td>C</td>
+<td>0.2</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>1.0</td>
+<td>1.0</td>
+</tr>
+</tbody>
+</table></div>
+<div class="lab" data-lab="worked">
+
+</div>
+<p>Calculate KL divergence:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.5</mn><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mfrac><mn>0.5</mn><mn>0.4</mn></mfrac><mo>+</mo><mn>0.3</mn><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mfrac><mn>0.3</mn><mn>0.4</mn></mfrac><mo>+</mo><mn>0.2</mn><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mfrac><mn>0.2</mn><mn>0.2</mn></mfrac></mrow><annotation encoding="application/x-tex">
+D_{\mathrm{KL}}(P\|Q)=
+0.5\ln\frac{0.5}{0.4}
++0.3\ln\frac{0.3}{0.4}
++0.2\ln\frac{0.2}{0.2}
+</annotation></semantics></math></div>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Log ratio</th>
+<th>Weighted contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>0.22314</td>
+<td>0.11157</td>
+</tr>
+<tr>
+<td>B</td>
+<td>−0.28768</td>
+<td>−0.08630</td>
+</tr>
+<tr>
+<td>C</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Therefore:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0.02527</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{D_{\mathrm{KL}}(P\|Q)\approx0.02527}
+</annotation></semantics></math></div>
+<p>The KL divergence is small because the predicted distribution is relatively close to the reference distribution.</p>
+<p>Individual terms can be negative, but the total KL divergence cannot be negative.</p>
+</section><section class="level3" id="kl-mathematical-properties-of-kl-divergence"><h3>4. Mathematical properties of KL divergence</h3>
+<h6 id="kl-non-negativity">Non-negativity</h6>
+<p>According to Gibbs’ inequality:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>0</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{D_{\mathrm{KL}}(P\|Q)\geq0}
+</annotation></semantics></math></div>
+<h6 id="kl-identical-distributions">Identical distributions</h6>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{D_{\mathrm{KL}}(P\|Q)=0}
+</annotation></semantics></math></div>
+<p>if and only if the distributions are equal almost everywhere.</p>
+<h6 id="kl-asymmetry">Asymmetry</h6>
+<p>KL divergence is not symmetric:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>≠</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">∥</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+D_{\mathrm{KL}}(P\|Q)
+\neq
+D_{\mathrm{KL}}(Q\|P)
+}
+</annotation></semantics></math></div>
+<p>In general, exchanging the reference and predicted distributions produces different results.</p>
+<h6 id="kl-zero-probabilities">Zero probabilities</h6>
+<p>If:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+P(x)&gt;0,\qquad Q(x)=0
+</annotation></semantics></math></div>
+<p>then:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>+</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">
+D_{\mathrm{KL}}(P\|Q)=+\infty
+</annotation></semantics></math></div>
+<p>This happens because the model assigns zero probability to an event that can actually occur.</p>
+<p>When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P(x)=0</annotation></semantics></math>, its contribution to discrete KL divergence is defined as zero.</p>
+<p>KL divergence is therefore a divergence measure rather than a mathematical distance metric: it is asymmetric and does not generally satisfy the triangle inequality.</p>
+</section><section class="level3" id="kl-interactive-kl-divergence-calculator"><h3>5. Interactive KL divergence calculator</h3>
+<p>Adjust the predicted distribution <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> and observe how KL divergence changes relative to the fixed reference distribution.</p>
+<p>Fixed reference distribution: P = [0.5, 0.3, 0.2]. Prediction weights are automatically normalized.</p>
+<div class="lab" data-lab="discrete">
+
+</div>
+<p>All information values are measured in nats. If every weight is zero, the calculator uses a uniform distribution.</p>
+</section><section class="level3" id="kl-kl-divergence-between-gaussian-distributions"><h3>6. KL divergence between Gaussian distributions</h3>
+<p>Suppose:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mi>P</mi></msub><mo>,</mo><msubsup><mi>σ</mi><mi>P</mi><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P=\mathcal{N}(\mu_P,\sigma_P^2)
+</annotation></semantics></math></div>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mi>Q</mi></msub><mo>,</mo><msubsup><mi>σ</mi><mi>Q</mi><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+Q=\mathcal{N}(\mu_Q,\sigma_Q^2)
+</annotation></semantics></math></div>
+<p>For positive standard deviations, their KL divergence has a closed-form solution:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mfrac><msub><mi>σ</mi><mi>Q</mi></msub><msub><mi>σ</mi><mi>P</mi></msub></mfrac><mo>+</mo><mfrac><mrow><msubsup><mi>σ</mi><mi>P</mi><mn>2</mn></msubsup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mi>P</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>Q</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><msubsup><mi>σ</mi><mi>Q</mi><mn>2</mn></msubsup></mrow></mfrac><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+D_{\mathrm{KL}}(P\|Q)=
+\ln\frac{\sigma_Q}{\sigma_P}
++
+\frac{\sigma_P^2+(\mu_P-\mu_Q)^2}
+{2\sigma_Q^2}
+-\frac12
+}
+</annotation></semantics></math></div>
+<h6 id="kl-interactive-gaussian-kl-divergence">Interactive Gaussian KL divergence</h6>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P=\mathcal{N}(0,1)
+</annotation></semantics></math></div>
+<div class="lab" data-lab="gaussian">
+
+</div>
+<p>The divergence increases when the predicted distribution’s mean or variance differs from the reference distribution, holding the other parameters fixed in appropriate comparisons.</p>
+</section><section class="level3" id="kl-forward-kl-vs.-reverse-kl-divergence"><h3>7. Forward KL vs. reverse KL divergence</h3>
+<p>When approximating a complex, multimodal target distribution with a simpler distribution, the direction of KL divergence can influence the resulting approximation.</p>
+<div class="lab" data-lab="modes">
+
+</div>
+<div class="table-scroll"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr>
+<th>Forward KL</th>
+<th>Reverse KL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">‖</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D_{\mathrm{KL}}(P\Vert Q)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">‖</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D_{\mathrm{KL}}(Q\Vert P)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Penalizes missing probability mass from P</td>
+<td>Penalizes placing probability mass where P is small</td>
+</tr>
+<tr>
+<td>Often mass-covering</td>
+<td>Often mode-seeking</td>
+</tr>
+<tr>
+<td>Common in maximum likelihood</td>
+<td>Common in variational inference</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are typical tendencies under restricted approximation families, not universal guarantees.</p>
+</section></section><section class="level2" id="entropy-and-cross-entropy"><h2>2. Part II — Entropy</h2>
+<section class="level3" id="kl-what-is-entropy"><h3>8. What is entropy?</h3>
+<p><strong>Entropy</strong> measures the average uncertainty or information content of a probability distribution.</p>
+<p>A highly predictable event has low entropy. An unpredictable event has high entropy.</p>
+<p>The information associated with observing an individual event is called <strong>self-information</strong> or surprisal:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>I</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{I(x)=-\log P(x)}
+</annotation></semantics></math></div>
+<p>Rare events provide more information than common events.</p>
+<p>Entropy is the expectation of self-information:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>x</mi><mo>∼</mo><mi>P</mi></mrow></msub><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+H(P)=\mathbb{E}_{x\sim P}[-\log P(x)]
+</annotation></semantics></math></div>
+<h6 id="kl-discrete-shannon-entropy">Discrete Shannon entropy</h6>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>p</mi><mi>i</mi></msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><msub><mi>p</mi><mi>i</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+H(P)=-\sum_{i=1}^{N}p_i\log p_i
+}
+</annotation></semantics></math></div>
+<p>Where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>i</mi></msub><annotation encoding="application/x-tex">p_i</annotation></semantics></math> is the probability of outcome <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> is the number of possible outcomes.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">H(P)</annotation></semantics></math> is the entropy of the distribution.</li>
+</ul>
+</section><section class="level3" id="kl-low-entropy-vs.-high-entropy"><h3>9. Low entropy vs. high entropy</h3>
+<p>For a discrete distribution with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> possible outcomes:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mn>0</mn><mo>≤</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>N</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{0\leq H(P)\leq\log N}
+</annotation></semantics></math></div>
+<p>The maximum entropy occurs when all outcomes have equal probability:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac></mrow><annotation encoding="application/x-tex">
+p_i=\frac1N
+</annotation></semantics></math></div>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi mathvariant="normal">max</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">
+H_{\max}(P)=\log N
+</annotation></semantics></math></div>
+</section><section class="level3" id="kl-binary-entropy"><h3>10. Binary entropy</h3>
+<p>Consider a coin with probability <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> of heads and probability <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">1-p</annotation></semantics></math> of tails.</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mi>p</mi><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>p</mi><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+H(p)=-p\log_2p-(1-p)\log_2(1-p)
+}
+</annotation></semantics></math></div>
+<h6 id="kl-interactive-binary-entropy-visualization">Interactive binary entropy visualization</h6>
+<div class="lab" data-lab="coin">
+
+</div>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Probability of heads</th>
+<th>Entropy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.0</td>
+<td>0 bits</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>0.469 bits</td>
+</tr>
+<tr>
+<td>0.25</td>
+<td>0.811 bits</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>1 bit</td>
+</tr>
+<tr>
+<td>0.75</td>
+<td>0.811 bits</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>0.469 bits</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>0 bits</td>
+</tr>
+</tbody>
+</table></div>
+<p>Entropy is maximized when the coin is fair because the outcome is most uncertain.</p>
+</section><section class="level3" id="kl-continuous-entropy"><h3>11. Continuous entropy</h3>
+<p>For continuous probability distributions, we use <strong>differential entropy</strong>:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mo>∫</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+h(p)=-\int p(x)\log p(x)\,dx
+}
+</annotation></semantics></math></div>
+<p>For a Gaussian distribution:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∼</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+X\sim\mathcal{N}(\mu,\sigma^2)
+</annotation></semantics></math></div>
+<p>Its differential entropy is:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>π</mi><mi>e</mi><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+h(X)=\frac12\ln(2\pi e\sigma^2)
+}
+</annotation></semantics></math></div>
+<p>Unlike discrete entropy, differential entropy can be negative and depends on the measurement scale.</p>
+</section></section><section class="level2" id="kl-part-iii-cross-entropy"><h2>3. Part III — Cross-Entropy</h2>
+<section class="level3" id="kl-what-is-cross-entropy"><h3>12. What is cross-entropy?</h3>
+<p><strong>Cross-entropy</strong> measures the expected information required to represent observations generated from distribution <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math> using probabilities assigned by distribution <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>.</p>
+<p>Unlike entropy, cross-entropy involves two probability distributions:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>: the true or target probability distribution.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>: the predicted probability distribution.</li>
+</ul>
+<h6 id="kl-discrete-cross-entropy">Discrete cross-entropy</h6>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><munder><mo>∑</mo><mi>x</mi></munder><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+H(P,Q)=-\sum_x P(x)\log Q(x)
+}
+</annotation></semantics></math></div>
+<h6 id="kl-continuous-cross-entropy">Continuous cross-entropy</h6>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo>,</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mo>∫</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+H(p,q)=-\int p(x)\log q(x)\,dx
+}
+</annotation></semantics></math></div>
+<h6 id="kl-numerical-example-1">Numerical example</h6>
+<p>Using the previous distributions:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>0.5</mn><mo>,</mo><mn>0.3</mn><mo>,</mo><mn>0.2</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+P=[0.5,0.3,0.2]
+</annotation></semantics></math></div>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>0.4</mn><mo>,</mo><mn>0.4</mn><mo>,</mo><mn>0.2</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+Q=[0.4,0.4,0.2]
+</annotation></semantics></math></div>
+<p>The cross-entropy is:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>0.5</mn><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0.4</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>0.3</mn><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0.4</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>0.2</mn><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0.2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+H(P,Q)=
+-0.5\ln(0.4)
+-0.3\ln(0.4)
+-0.2\ln(0.2)
+</annotation></semantics></math></div>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>1.05492</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{H(P,Q)\approx1.05492}
+</annotation></semantics></math></div>
+<p>The entropy of the reference distribution is:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>0.5</mn><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0.5</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>0.3</mn><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0.3</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>0.2</mn><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0.2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+H(P)=
+-0.5\ln(0.5)
+-0.3\ln(0.3)
+-0.2\ln(0.2)
+</annotation></semantics></math></div>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>1.02965</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{H(P)\approx1.02965}
+</annotation></semantics></math></div>
+<p>The difference between these two quantities is the KL divergence.</p>
+</section><section class="level3" id="kl-relationship-between-entropy-cross-entropy-and-kl-divergence"><h3>13. Relationship between entropy, cross-entropy, and KL divergence</h3>
+<p>This is one of the most important relationships in information theory and machine learning.</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>x</mi></munder><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+D_{\mathrm{KL}}(P\|Q)
+=\sum_xP(x)\log\frac{P(x)}{Q(x)}
+</annotation></semantics></math></div>
+<p>Expanding the logarithm:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><munder><mo>∑</mo><mi>x</mi></munder><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><munder><mo>∑</mo><mi>x</mi></munder><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+=\sum_xP(x)\log P(x)
+-\sum_xP(x)\log Q(x)
+</annotation></semantics></math></div>
+<p>Therefore:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+D_{\mathrm{KL}}(P\|Q)=H(P,Q)-H(P)
+}
+</annotation></semantics></math></div>
+<p>Equivalently:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+H(P,Q)=H(P)+D_{\mathrm{KL}}(P\|Q)
+}
+</annotation></semantics></math></div>
+<svg role="img" aria-label="Cross-entropy equals entropy plus KL divergence" viewBox="0 0 340 190" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect x="20" y="25" width="300" height="46" rx="5" fill="#648cdb" fill-opacity=".15" stroke="#648cdb"></rect><text x="170" y="44" text-anchor="middle" font-size="13" font-weight="bold" fill="currentColor">Cross-entropy H(P,Q)</text><text x="170" y="61" text-anchor="middle" font-size="12" fill="currentColor">1.05492 nats</text><text x="170" y="95" font-size="20" text-anchor="middle" fill="currentColor">=</text><rect x="20" y="108" width="140" height="54" rx="5" fill="#163357" fill-opacity=".13" stroke="#163357"></rect><text x="90" y="129" font-size="12" text-anchor="middle" fill="currentColor">Entropy H(P)</text><text x="90" y="148" font-size="13" font-weight="bold" text-anchor="middle" fill="#163357">1.02965</text><text x="170" y="141" font-size="20" text-anchor="middle" fill="currentColor">+</text><rect x="180" y="108" width="140" height="54" rx="5" fill="#dc9236" fill-opacity=".13" stroke="#dc9236"></rect><text x="250" y="129" font-size="12" text-anchor="middle" fill="currentColor">KL divergence</text><text x="250" y="148" font-size="13" font-weight="bold" text-anchor="middle" fill="#dc9236">0.02527</text><text x="170" y="182" font-size="10" text-anchor="middle" fill="currentColor">Intrinsic uncertainty + distribution mismatch</text>
+</svg>
+<p>Conceptual decomposition; the boxes are not drawn proportionally to the numerical values.</p>
+<p>Because KL divergence is non-negative:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{H(P,Q)\geq H(P)}
+</annotation></semantics></math></div>
+<p>If the reference distribution is fixed, minimizing cross-entropy is equivalent to minimizing forward KL divergence:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">arg</mi><mo>⁡</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>Q</mi></munder><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo>,</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>⁡</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>Q</mi></munder><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\arg\min_Q H(P,Q)
+=
+\arg\min_Q D_{\mathrm{KL}}(P\|Q)
+}
+</annotation></semantics></math></div>
+<p>This explains why cross-entropy is widely used as a training loss in machine learning.</p>
+</section><section class="level3" id="kl-binary-cross-entropy-bce"><h3>14. Binary cross-entropy (BCE)</h3>
+<p>Binary cross-entropy is commonly used for binary classification and multilabel classification.</p>
+<p>For a binary target <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">y\in\{0,1\}</annotation></semantics></math> and predicted probability <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat y</annotation></semantics></math>:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">E</mi></mrow></msub><mo>=</mo><mi>−</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>y</mi><mi mathvariant="normal">log</mi><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mi mathvariant="normal">log</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathcal{L}_{\mathrm{BCE}}
+=
+-\left[
+y\log\hat y+
+(1-y)\log(1-\hat y)
+\right]
+}
+</annotation></semantics></math></div>
+<p>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> observations:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">E</mi></mrow></msub><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>y</mi><mi>i</mi></msub><mi mathvariant="normal">log</mi><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mi mathvariant="normal">log</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mathcal{L}_{\mathrm{BCE}}
+=
+-\frac1N\sum_{i=1}^{N}
+\left[
+y_i\log\hat y_i+
+(1-y_i)\log(1-\hat y_i)
+\right]
+</annotation></semantics></math></div>
+<h6 id="kl-interactive-binary-cross-entropy-loss">Interactive binary cross-entropy loss</h6>
+<div class="lab" data-lab="bce">
+
+</div>
+<p>When the true class is 1:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Predicted probability</th>
+<th>BCE loss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.99</td>
+<td>0.0101</td>
+</tr>
+<tr>
+<td>0.90</td>
+<td>0.1054</td>
+</tr>
+<tr>
+<td>0.50</td>
+<td>0.6931</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>2.3026</td>
+</tr>
+<tr>
+<td>0.01</td>
+<td>4.6052</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cross-entropy strongly penalizes confident incorrect predictions.</p>
+</section><section class="level3" id="kl-categorical-cross-entropy"><h3>15. Categorical cross-entropy</h3>
+<p>Categorical cross-entropy is commonly used for multiclass classification.</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">E</mi></mrow></msub><mo>=</mo><mi>−</mi><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>C</mi></munderover><msub><mi>y</mi><mi>i</mi></msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathcal{L}_{\mathrm{CE}}
+=
+-\sum_{i=1}^{C}y_i\log\hat y_i
+}
+</annotation></semantics></math></div>
+<p>Where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math> is the number of classes.</p>
+<p>Suppose the correct class is Dog:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+P=[0,1,0]
+</annotation></semantics></math></div>
+<p>And the model predicts:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>0.2</mn><mo>,</mo><mn>0.7</mn><mo>,</mo><mn>0.1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+Q=[0.2,0.7,0.1]
+</annotation></semantics></math></div>
+<div class="lab" data-lab="categorical">
+
+</div>
+<p>The loss is:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mi>−</mi><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0.2</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>1</mn><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0.7</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>0</mn><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0.1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\mathcal{L}
+=-[0\ln(0.2)+1\ln(0.7)+0\ln(0.1)]
+</annotation></semantics></math></div>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mi>−</mi><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0.7</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0.35667</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mathcal{L}=-\ln(0.7)\approx0.35667}
+</annotation></semantics></math></div>
+<p>For one-hot encoded labels, cross-entropy simplifies to the negative logarithm of the predicted probability of the correct class.</p>
+</section></section><section class="level2" id="kl-part-iv-applications-in-machine-learning-and-deep-learning"><h2>4. Part IV — Applications in Machine Learning and Deep Learning</h2>
+<section class="level3" id="kl-softmax-and-cross-entropy"><h3>16. Softmax and cross-entropy</h3>
+<p>Neural networks often produce unnormalized outputs called <strong>logits</strong>.</p>
+<p>The softmax function converts logits into a probability distribution:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>q</mi><mi>i</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>i</mi></msub></msup><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>C</mi></munderover><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+q_i=\frac{e^{z_i}}{\sum_{j=1}^{C}e^{z_j}}
+}
+</annotation></semantics></math></div>
+<p>The resulting probabilities are used to calculate categorical cross-entropy.</p>
+<svg role="img" aria-label="Logits flow through softmax to probabilities and cross-entropy loss" viewBox="0 0 340 300" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect x="85" y="10" width="170" height="42" rx="6" fill="#648cdb" fill-opacity=".12" stroke="#648cdb"></rect><text x="170" y="27" text-anchor="middle" font-size="12" font-weight="bold" fill="currentColor">Neural network logits</text><text x="170" y="43" text-anchor="middle" font-size="12" fill="currentColor">[1.0, 3.0, 0.0]</text><path d="M170 52 V72 l-4 -6 m4 6 l4 -6" stroke="currentColor" fill="none"></path><rect x="110" y="76" width="120" height="34" rx="6" fill="#dc9236" fill-opacity=".12" stroke="#dc9236"></rect><text x="170" y="97" font-size="13" text-anchor="middle" fill="currentColor">Softmax</text><path d="M170 110 V130 l-4 -6 m4 6 l4 -6" stroke="currentColor" fill="none"></path><rect x="65" y="134" width="210" height="44" rx="6" fill="#648cdb" fill-opacity=".12" stroke="#648cdb"></rect><text x="170" y="151" font-size="12" text-anchor="middle" font-weight="bold" fill="currentColor">Predicted probabilities</text><text x="170" y="168" font-size="12" text-anchor="middle" fill="currentColor">[0.1142, 0.8438, 0.0420]</text><path d="M170 178 V211 M285 195 H220 V211" stroke="currentColor" fill="none"></path><text x="285" y="190" font-size="10" text-anchor="middle" fill="currentColor">Label: [0,1,0]</text><rect x="80" y="211" width="180" height="35" rx="6" fill="#163357" fill-opacity=".12" stroke="#163357"></rect><text x="170" y="233" text-anchor="middle" font-size="13" fill="currentColor">Cross-entropy loss</text><path d="M170 246 V266" stroke="currentColor"></path><text x="170" y="284" font-size="13" font-weight="bold" text-anchor="middle" fill="#163357">Loss ≈ 0.16985</text>
+</svg>
+<p>For softmax combined with categorical cross-entropy, the gradient with respect to each logit has a particularly simple form:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>∂</mi><mi mathvariant="script">ℒ</mi></mrow><mrow><mi>∂</mi><msub><mi>z</mi><mi>i</mi></msub></mrow></mfrac><mo>=</mo><msub><mi>q</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\frac{\partial\mathcal{L}}{\partial z_i}=q_i-y_i
+}
+</annotation></semantics></math></div>
+<p>This formula is fundamental to training classification networks and language models.</p>
+</section><section class="level3" id="kl-cross-entropy-in-large-language-models"><h3>17. Cross-entropy in large language models</h3>
+<p>Autoregressive LLMs are typically trained to predict the next token in a sequence.</p>
+<p>Consider the following text:</p>
+<p><strong>The capital of Portugal is …</strong></p>
+<p>Suppose the model produces this illustrative probability distribution:</p>
+<p>Illustrative token probabilities, not actual output from a particular LLM.</p>
+<p>Assuming Lisbon is the correct target token:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mi>−</mi><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0.85</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\mathcal{L}=-\ln(0.85)
+</annotation></semantics></math></div>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="script">ℒ</mi><mo>≈</mo><mn>0.16252</mn></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\mathcal{L}\approx0.16252}
+</annotation></semantics></math></div>
+<p>For a sequence of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> target tokens:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow></msub><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mi>T</mi></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathcal{L}_{\mathrm{LM}}
+=
+-\frac1T\sum_{t=1}^{T}
+\log P_\theta(x_t\mid x_{&lt;t})
+}
+</annotation></semantics></math></div>
+<p>During training, the model learns to assign higher probabilities to the correct next tokens.</p>
+</section><section class="level3" id="kl-cross-entropy-and-perplexity"><h3>18. Cross-entropy and perplexity</h3>
+<p>Perplexity is a common metric for evaluating language models.</p>
+<p>When cross-entropy is measured in nats:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">PPL</mi><mo>⁡</mo></mrow><mo>=</mo><msup><mi>e</mi><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">E</mi></mrow></msub></msup></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\operatorname{PPL}=e^{\mathcal{L}_{\mathrm{CE}}}}
+</annotation></semantics></math></div>
+<p>When measured in bits:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">PPL</mi><mo>⁡</mo></mrow><mo>=</mo><msup><mn>2</mn><msub><mi>H</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">s</mi></mrow></msub></msup></mrow><annotation encoding="application/x-tex">
+\operatorname{PPL}=2^{H_{\mathrm{bits}}}
+</annotation></semantics></math></div>
+<p>Lower perplexity indicates that a model assigns higher probabilities to the observed target tokens on average.</p>
+<div class="lab" data-lab="ppl">
+
+</div>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Cross-entropy (nats)</th>
+<th>Perplexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5</td>
+<td>1.65</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>2.72</td>
+</tr>
+<tr>
+<td>2.0</td>
+<td>7.39</td>
+</tr>
+<tr>
+<td>3.0</td>
+<td>20.09</td>
+</tr>
+<tr>
+<td>4.0</td>
+<td>54.60</td>
+</tr>
+<tr>
+<td>5.0</td>
+<td>148.41</td>
+</tr>
+</tbody>
+</table></div>
+<p>Perplexity comparisons should use consistent tokenization, datasets, and evaluation procedures. Lower perplexity does not necessarily imply better reasoning or instruction-following performance.</p>
+</section><section class="level3" id="kl-kl-divergence-in-knowledge-distillation"><h3>19. KL divergence in knowledge distillation</h3>
+<p>Knowledge distillation transfers information from a larger teacher model to a smaller student model.</p>
+<p>Instead of learning only from hard labels, the student learns from the teacher’s complete probability distribution.</p>
+<p>The distillation loss is often defined as:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">D</mi></mrow></msub><mo>=</mo><msup><mi>T</mi><mn>2</mn></msup><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>P</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo stretchy="false" form="postfix">∥</mo><msubsup><mi>P</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\mathcal{L}_{\mathrm{KD}}
+=
+T^2D_{\mathrm{KL}}
+(P_{\mathrm{teacher}}^{(T)}
+\|P_{\mathrm{student}}^{(T)})
+</annotation></semantics></math></div>
+<p>Where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> is the softmax temperature:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msubsup><mi>p</mi><mi>i</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>i</mi></msub><mi>/</mi><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><munder><mo>∑</mo><mi>j</mi></munder><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>j</mi></msub><mi>/</mi><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+p_i^{(T)}=
+\frac{\exp(z_i/T)}
+{\sum_j\exp(z_j/T)}
+}
+</annotation></semantics></math></div>
+<p>Higher temperatures produce softer probability distributions.</p>
+<h6 id="kl-interactive-temperature-visualization">Interactive temperature visualization</h6>
+<div class="lab" data-lab="temp">
+
+</div>
+<p>A combined distillation objective may use both ground-truth labels and teacher predictions:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">E</mi></mrow></msub><mo>+</mo><mi>α</mi><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">D</mi></mrow></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathcal{L}=
+(1-\alpha)\mathcal{L}_{\mathrm{CE}}
++\alpha\mathcal{L}_{\mathrm{KD}}
+}
+</annotation></semantics></math></div>
+<p>This is particularly relevant to compressing larger LLMs into smaller models suitable for local and Edge AI inference.</p>
+</section><section class="level3" id="kl-kl-divergence-in-variational-autoencoders-vaes"><h3>20. KL divergence in Variational Autoencoders (VAEs)</h3>
+<p>Variational Autoencoders use KL divergence to regularize their latent probability distributions.</p>
+<p>The encoder estimates:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mrow><mi mathvariant="normal">diag</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+q_\phi(z|x)
+=
+\mathcal{N}(\mu,\operatorname{diag}(\sigma^2))
+</annotation></semantics></math></div>
+<p>The prior is commonly:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+p(z)=\mathcal{N}(0,I)
+</annotation></semantics></math></div>
+<p>The negative evidence lower bound (negative ELBO) is:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi mathvariant="script">ℒ</mi><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">E</mi></mrow></msub><mo>=</mo><mi>−</mi><msub><mi mathvariant="double-struck">𝔼</mi><mrow><msub><mi>q</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>+</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>q</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">∥</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\mathcal{L}_{\mathrm{VAE}}=
+-\mathbb{E}_{q_\phi(z|x)}
+[\log p_\theta(x|z)]
++
+D_{\mathrm{KL}}(q_\phi(z|x)\|p(z))
+}
+</annotation></semantics></math></div>
+<p>For a diagonal Gaussian posterior and a standard normal prior:</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>μ</mi><mi>j</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mi>j</mi><mn>2</mn></msubsup><mo>−</mo><mi mathvariant="normal">ln</mi><msubsup><mi>σ</mi><mi>j</mi><mn>2</mn></msubsup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+D_{\mathrm{KL}}=
+\frac12\sum_{j=1}^{d}
+\left(
+\mu_j^2+\sigma_j^2
+-\ln\sigma_j^2-1
+\right)
+}
+</annotation></semantics></math></div>
+<p>The reconstruction term encourages accurate reconstruction, while the KL term encourages a structured latent space.</p>
+</section><section class="level3" id="kl-other-important-applications"><h3>21. Other important applications</h3>
+<div class="table-scroll"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr>
+<th>Application</th>
+<th>Role of information-theoretic measures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Image classification</td>
+<td>Cross-entropy classification loss</td>
+</tr>
+<tr>
+<td>Image segmentation</td>
+<td>Pixel-wise cross-entropy</td>
+</tr>
+<tr>
+<td>LLM pretraining</td>
+<td>Next-token cross-entropy</td>
+</tr>
+<tr>
+<td>Knowledge distillation</td>
+<td>KL divergence between teacher and student</td>
+</tr>
+<tr>
+<td>Reinforcement learning</td>
+<td>Entropy bonuses and KL policy regularization</td>
+</tr>
+<tr>
+<td>RLHF</td>
+<td>KL penalties relative to a reference policy</td>
+</tr>
+<tr>
+<td>Variational inference</td>
+<td>Approximation of posterior distributions</td>
+</tr>
+<tr>
+<td>Diffusion models</td>
+<td>KL terms in variational training objectives</td>
+</tr>
+<tr>
+<td>Decision trees</td>
+<td>Entropy and information gain</td>
+</tr>
+<tr>
+<td>Model quantization</td>
+<td>Distribution matching and calibration objectives</td>
+</tr>
+<tr>
+<td>RAG benchmarking</td>
+<td>Comparing answer or retrieval-score distributions</td>
+</tr>
+</tbody>
+</table></div>
+</section></section><section class="level2" id="kl-part-v-implementation-and-practice"><h2>5. Part V — Implementation and practice</h2>
+<section class="level3" id="kl-discrete-measures-in-python"><h3>22. Discrete measures in Python</h3>
+<p>Use natural logarithms for nats. Skip outcomes with zero reference mass and return infinity if the prediction assigns zero mass to an outcome that can occur.</p>
+<div class="sourceCode" id="kl-cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="kl-cb1-1"><a href="#kl-cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> inf, log</span>
+<span id="kl-cb1-2"><a href="#kl-cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="kl-cb1-3"><a href="#kl-cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> measures(p, q):</span>
+<span id="kl-cb1-4"><a href="#kl-cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(p) <span class="op">!=</span> <span class="bu">len</span>(q) <span class="kw">or</span> <span class="kw">not</span> p:</span>
+<span id="kl-cb1-5"><a href="#kl-cb1-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"Use vectors on the same nonempty support"</span>)</span>
+<span id="kl-cb1-6"><a href="#kl-cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">any</span>(<span class="kw">not</span> <span class="dv">0</span> <span class="op">&lt;=</span> x <span class="op">&lt;=</span> <span class="dv">1</span> <span class="cf">for</span> x <span class="kw">in</span> [<span class="op">*</span>p, <span class="op">*</span>q]):</span>
+<span id="kl-cb1-7"><a href="#kl-cb1-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"Use probabilities between zero and one"</span>)</span>
+<span id="kl-cb1-8"><a href="#kl-cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">any</span>(<span class="bu">abs</span>(<span class="bu">sum</span>(v) <span class="op">-</span> <span class="dv">1</span>) <span class="op">&gt;</span> <span class="fl">1e-9</span> <span class="cf">for</span> v <span class="kw">in</span> (p, q)):</span>
+<span id="kl-cb1-9"><a href="#kl-cb1-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"Each distribution must sum to one"</span>)</span>
+<span id="kl-cb1-10"><a href="#kl-cb1-10" aria-hidden="true" tabindex="-1"></a>    entropy <span class="op">=</span> <span class="op">-</span><span class="bu">sum</span>(x <span class="op">*</span> log(x) <span class="cf">for</span> x <span class="kw">in</span> p <span class="cf">if</span> x <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="kl-cb1-11"><a href="#kl-cb1-11" aria-hidden="true" tabindex="-1"></a>    cross <span class="op">=</span> <span class="op">-</span><span class="bu">sum</span>(x <span class="op">*</span> log(y) <span class="cf">if</span> y <span class="op">&gt;</span> <span class="dv">0</span> <span class="cf">else</span> <span class="op">-</span>inf</span>
+<span id="kl-cb1-12"><a href="#kl-cb1-12" aria-hidden="true" tabindex="-1"></a>                 <span class="cf">for</span> x, y <span class="kw">in</span> <span class="bu">zip</span>(p, q) <span class="cf">if</span> x <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="kl-cb1-13"><a href="#kl-cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> entropy, cross, cross <span class="op">-</span> entropy</span>
+<span id="kl-cb1-14"><a href="#kl-cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="kl-cb1-15"><a href="#kl-cb1-15" aria-hidden="true" tabindex="-1"></a>p, q <span class="op">=</span> [<span class="fl">0.5</span>, <span class="fl">0.3</span>, <span class="fl">0.2</span>], [<span class="fl">0.4</span>, <span class="fl">0.4</span>, <span class="fl">0.2</span>]</span>
+<span id="kl-cb1-16"><a href="#kl-cb1-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="op">*</span>(<span class="bu">round</span>(x, <span class="dv">6</span>) <span class="cf">for</span> x <span class="kw">in</span> measures(p, q)))</span>
+<span id="kl-cb1-17"><a href="#kl-cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co"># 1.029653 1.054920 0.025267</span></span>
+<span id="kl-cb1-18"><a href="#kl-cb1-18" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> measures([<span class="dv">1</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="dv">1</span>])[<span class="dv">2</span>] <span class="op">==</span> inf</span></code></pre></div>
+</section><section class="level3" id="kl-gaussian-kl-in-python"><h3>23. Gaussian KL in Python</h3>
+<p>For a fixed predicted spread, moving the predicted mean away from the reference adds a quadratic penalty. Changing the spread affects both terms in the formula from section 6.</p>
+<div class="sourceCode" id="kl-cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="kl-cb2-1"><a href="#kl-cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> isclose, log</span>
+<span id="kl-cb2-2"><a href="#kl-cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="kl-cb2-3"><a href="#kl-cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> gaussian_kl(mu_p, sigma_p, mu_q, sigma_q):</span>
+<span id="kl-cb2-4"><a href="#kl-cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">min</span>(sigma_p, sigma_q) <span class="op">&lt;=</span> <span class="dv">0</span>:</span>
+<span id="kl-cb2-5"><a href="#kl-cb2-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"Standard deviations must be positive"</span>)</span>
+<span id="kl-cb2-6"><a href="#kl-cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (log(sigma_q <span class="op">/</span> sigma_p)</span>
+<span id="kl-cb2-7"><a href="#kl-cb2-7" aria-hidden="true" tabindex="-1"></a>            <span class="op">+</span> (sigma_p<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> (mu_p <span class="op">-</span> mu_q)<span class="op">**</span><span class="dv">2</span>) <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> sigma_q<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="kl-cb2-8"><a href="#kl-cb2-8" aria-hidden="true" tabindex="-1"></a>            <span class="op">-</span> <span class="fl">0.5</span>)</span>
+<span id="kl-cb2-9"><a href="#kl-cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="kl-cb2-10"><a href="#kl-cb2-10" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(gaussian_kl(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>), <span class="fl">0.5</span>)</span>
+<span id="kl-cb2-11"><a href="#kl-cb2-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(gaussian_kl(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">2</span>), <span class="dv">6</span>))  <span class="co"># 0.318147</span></span>
+<span id="kl-cb2-12"><a href="#kl-cb2-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(gaussian_kl(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">1</span>), <span class="dv">6</span>))  <span class="co"># 0.806853</span></span></code></pre></div>
+</section><section class="level3" id="kl-stable-cross-entropy-from-logits"><h3>24. Stable cross-entropy from logits</h3>
+<p>For a target class <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>, compute the loss as log-sum-exp minus the target logit. Subtract the largest logit before exponentiation to avoid overflow. Work in shifted logits throughout to avoid subtracting two large, nearly equal numbers.</p>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><munder><mo>∑</mo><mi>j</mi></munder><msup><mi>e</mi><mrow><msub><mi>z</mi><mi>j</mi></msub><mo>−</mo><mi>m</mi></mrow></msup><mo>−</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>−</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>m</mi><mo>=</mo><munder><mi mathvariant="normal">max</mi><mi>j</mi></munder><msub><mi>z</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">
+\mathcal L=\ln\sum_j e^{z_j-m}-(z_k-m),\qquad m=\max_j z_j
+</annotation></semantics></math></div>
+<div class="sourceCode" id="kl-cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="kl-cb3-1"><a href="#kl-cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> exp, isclose, log</span>
+<span id="kl-cb3-2"><a href="#kl-cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="kl-cb3-3"><a href="#kl-cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cross_entropy(logits, target):</span>
+<span id="kl-cb3-4"><a href="#kl-cb3-4" aria-hidden="true" tabindex="-1"></a>    largest <span class="op">=</span> <span class="bu">max</span>(logits)</span>
+<span id="kl-cb3-5"><a href="#kl-cb3-5" aria-hidden="true" tabindex="-1"></a>    shifted <span class="op">=</span> [value <span class="op">-</span> largest <span class="cf">for</span> value <span class="kw">in</span> logits]</span>
+<span id="kl-cb3-6"><a href="#kl-cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> log(<span class="bu">sum</span>(exp(value) <span class="cf">for</span> value <span class="kw">in</span> shifted)) <span class="op">-</span> shifted[target]</span>
+<span id="kl-cb3-7"><a href="#kl-cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="kl-cb3-8"><a href="#kl-cb3-8" aria-hidden="true" tabindex="-1"></a>loss <span class="op">=</span> cross_entropy([<span class="dv">1000</span>, <span class="dv">999</span>, <span class="dv">998</span>], <span class="dv">0</span>)</span>
+<span id="kl-cb3-9"><a href="#kl-cb3-9" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> isclose(loss, cross_entropy([<span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">0</span>], <span class="dv">0</span>))</span>
+<span id="kl-cb3-10"><a href="#kl-cb3-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(loss, <span class="dv">6</span>))  <span class="co"># 0.407606</span></span></code></pre></div>
+</section><section class="level3" id="kl-binary-and-multiclass-loss-in-pytorch"><h3>25. Binary and multiclass loss in PyTorch</h3>
+<p>Use binary cross-entropy with logits for one binary output or independent multilabel outputs. Use categorical cross-entropy for mutually exclusive classes represented by a vector of logits. In both examples, the loss computes the probability transformation internally.</p>
+<div class="sourceCode" id="kl-cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="kl-cb4-1"><a href="#kl-cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="kl-cb4-2"><a href="#kl-cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch.nn <span class="im">import</span> functional <span class="im">as</span> F</span>
+<span id="kl-cb4-3"><a href="#kl-cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="kl-cb4-4"><a href="#kl-cb4-4" aria-hidden="true" tabindex="-1"></a>binary <span class="op">=</span> F.binary_cross_entropy_with_logits(</span>
+<span id="kl-cb4-5"><a href="#kl-cb4-5" aria-hidden="true" tabindex="-1"></a>    torch.tensor([<span class="fl">2.0</span>, <span class="op">-</span><span class="fl">1.0</span>]), torch.tensor([<span class="fl">1.0</span>, <span class="fl">0.0</span>])</span>
+<span id="kl-cb4-6"><a href="#kl-cb4-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="kl-cb4-7"><a href="#kl-cb4-7" aria-hidden="true" tabindex="-1"></a>multiclass <span class="op">=</span> F.cross_entropy(</span>
+<span id="kl-cb4-8"><a href="#kl-cb4-8" aria-hidden="true" tabindex="-1"></a>    torch.tensor([[<span class="fl">2.0</span>, <span class="fl">1.0</span>, <span class="fl">0.0</span>]]), torch.tensor([<span class="dv">0</span>])</span>
+<span id="kl-cb4-9"><a href="#kl-cb4-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="kl-cb4-10"><a href="#kl-cb4-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(binary.item(), <span class="dv">6</span>), <span class="bu">round</span>(multiclass.item(), <span class="dv">6</span>))</span>
+<span id="kl-cb4-11"><a href="#kl-cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 0.220095 0.407606</span></span></code></pre></div>
+</section><section class="level3" id="kl-common-mistakes-and-edge-cases"><h3>26. Common mistakes and edge cases</h3>
+<ul>
+<li>Align both distributions to the same outcome order and check their totals before computing any measure.</li>
+<li>Report log units. Divide nats by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mn>2</mn></mrow><annotation encoding="application/x-tex">\ln 2</annotation></semantics></math> to obtain bits.</li>
+<li>Use <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mn>0</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">0\ln 0=0</annotation></semantics></math> in entropy. A positive reference probability paired with zero predicted probability gives infinite cross-entropy and forward KL. Smoothing changes the distributions being measured.</li>
+<li>Keep the order of the KL arguments explicit. Swapping them changes the averaging distribution.</li>
+<li>A single term in a KL sum can be negative even though the full sum is nonnegative.</li>
+</ul>
+</section><section class="level3" id="kl-practice-problems"><h3>27. Practice problems</h3>
+<p>Try these by hand and use the calculators to check your answers.</p>
+<ol type="1">
+<li>For a coin with probability 0.1 of heads, find the entropy in bits.</li>
+<li>With the reference distribution from section 5, set the prediction weights to 1, 1, 0. Which direction of KL is infinite?</li>
+<li>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math> be standard normal and let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> have mean 2 and standard deviation 1. Find the forward and reverse KL.</li>
+<li>A language model achieves average cross-entropy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mn>4</mn></mrow><annotation encoding="application/x-tex">\ln 4</annotation></semantics></math> nats per token. Find its perplexity.</li>
+</ol>
+<details>
+<summary>
+Show answers
+</summary>
+<ol>
+<li>
+About 0.469 bits.
+</li>
+<li>
+Forward KL is infinite because Q assigns zero mass to the third outcome. Reverse KL is finite because P is positive on all three outcomes.
+</li>
+<li>
+Both are 2 nats because the variances agree and the squared mean difference is 4.
+</li>
+<li>
+4, since exp(ln 4) = 4.
+</li>
+</ol>
+</details>
+</section><section class="level3" id="kl-summary-and-formula-reference"><h3>28. Summary and formula reference</h3>
+<div class="table-scroll"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>What it measures</th>
+<th>Discrete formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entropy</td>
+<td>Average surprisal under the reference</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>p</mi><mi>i</mi></msub><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><msub><mi>p</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">-\sum_i p_i\ln p_i</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Cross-entropy</td>
+<td>Average surprisal when predictions score reference outcomes</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>p</mi><mi>i</mi></msub><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><msub><mi>q</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">-\sum_i p_i\ln q_i</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Forward KL</td>
+<td>Extra average surprisal from using the prediction</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>p</mi><mi>i</mi></msub><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>i</mi></msub><mi>/</mi><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sum_i p_i\ln(p_i/q_i)</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>For fixed <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>, minimizing cross-entropy over <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> also minimizes forward KL because the entropy of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math> is constant. When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">P=Q</annotation></semantics></math>, the two entropy values coincide and KL is zero.</p>
+
+  </section></section></div>
+</div>
+    </article>
+    <nav class="chapter-nav" aria-label="Lesson navigation">
+      <a href="17-covariance-and-correlation.html" rel="prev" data-pt="← Covariância e correlação" data-fa="→ کوواریانس و همبستگی">← Covariance and correlation</a>
+      <a href="26-derivatives-and-partial-derivatives.html" rel="next" data-pt="Derivadas e derivadas parciais →" data-fa="مشتق و مشتق جزئی ←">Derivatives and partial derivatives →</a>
+    </nav>
+  </main>
+</body>
+</html>

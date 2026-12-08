@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-themes="white blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Lote, passo e época | Fundamentos matemáticos" data-fa="دسته، گام و دوره | مبانی ریاضی">Batch, step and epoch | Mathematical Foundations</title>
+  <meta name="description" content="Batch, step and epoch: The vocabulary of the training loop. Part of Mathematical Foundations, study notes on the math behind machine learning.">
+  <link rel="icon" type="image/png" href="../../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../content.css">
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#related-sections" data-pt="Seções relacionadas" data-fa="بخش‌های مرتبط">Related sections</a></p>
+    <h1 data-pt="Lote, passo e época" data-fa="دسته، گام و دوره">Batch, step and epoch</h1></div></header>
+  <main class="wrap lesson">
+    <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#worked-example">Worked example</a></li>
+      <li><a href="#python">Python</a></li>
+      <li><a href="#interview-question">Interview question</a></li>
+    </ol></nav>
+    <article id="batch-step-and-epoch">
+<section id="introduction" class="level2"><h2>1. Introduction</h2><p>A batch is the group of examples used to estimate one gradient in ordinary mini-batch training. A step is one optimizer update. An epoch is one pass through the training dataset. With gradient accumulation, several batches can contribute to one optimizer step.</p><div class="formula"><div>Steps per epoch = ⌈N/B⌉ when retaining the remainder</div><div>Steps per epoch = ⌊N/B⌋ when dropping it</div></div><figure><img src="../assets/batch-step-and-epoch.svg" width="520" height="205" alt="One epoch over 100 examples, retaining the final partial batch." loading="lazy"><figcaption>One epoch over 100 examples, retaining the final partial batch.</figcaption></figure></section><section class="level2" id="worked-example"><h2>2. Worked example</h2><p>For N=100 and B=32, the batches contain 32, 32, 32 and 4 examples. Keeping the last batch gives 4 steps per epoch and 12 steps in 3 epochs. Dropping it gives 3 steps per epoch.</p></section><section class="level2" id="python"><h2>3. Python</h2><pre><code>from math import ceil
+n, batch_size, epochs = 100, 32, 3
+sizes = [min(batch_size, n-i) for i in range(0, n, batch_size)]
+print(sizes, epochs*ceil(n/batch_size))</code></pre></section><section class="level2" id="interview-question"><h2>4. Interview question</h2><details><summary>Can two runs with the same epoch count have different step counts?</summary><p>Yes. Changing batch size, dropping remainders or accumulating gradients changes how often the optimizer updates.</p></details></section>
+    </article>
+    <nav class="chapter-nav" aria-label="Lesson navigation">
+      <a href="35-lagrange-multipliers.html" rel="prev" data-pt="← Multiplicadores de Lagrange" data-fa="→ ضرایب لاگرانژ">← Lagrange multipliers</a>
+      <a href="37-kkt-conditions.html" rel="next" data-pt="Condições KKT →" data-fa="شرایط KKT ←">KKT conditions →</a>
+    </nav>
+  </main>
+</body>
+</html>

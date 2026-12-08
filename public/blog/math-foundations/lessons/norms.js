@@ -214,6 +214,7 @@ for (const lesson of document.querySelectorAll('[data-norms-lesson]')) {
   });
 
   new ResizeObserver(renderPlots).observe(lesson, { box: 'content-box' });
+  window.addEventListener('ui:change', renderPlots);   // colour or Light/Dark changed (ui.js)
   calculateMatrix();
   renderPlots();
 }

@@ -1,4 +1,5 @@
 "use strict";
+// Demos of the short topic pages (data-demo charts, conditional probability, Bayes). Each part runs only if its elements are on the page.
 
 const mint = "#659fe5";
 const amber = "#ffca89";
@@ -128,6 +129,8 @@ for (const demo of document.querySelectorAll("[data-demo]")) {
   update();
 }
 
+// The one-page layout had a Contents menu with a scroll spy; topic pages use the shared side menu instead.
+if (document.querySelector(".menu")) {
 const contents = document.querySelector(".menu");
 const compact = matchMedia("(max-width: 720px)");
 function adjustContents(event) {
@@ -178,6 +181,7 @@ addEventListener("scroll", () => {
 addEventListener("resize", markCurrentTopic);
 addEventListener("hashchange", () => requestAnimationFrame(markCurrentTopic));
 markCurrentTopic();
+}
 
 function initConditionalProbability() {
   const get = id => document.getElementById(`conditional-${id}`);
@@ -219,7 +223,7 @@ function initConditionalProbability() {
   render();
 }
 
-initConditionalProbability();
+if (document.querySelector("#conditional-probability form")) initConditionalProbability();
 
 function initBayesTheorem() {
   const get = id => document.getElementById(`bayes-${id}`);
@@ -266,4 +270,4 @@ function initBayesTheorem() {
   render();
 }
 
-initBayesTheorem();
+if (document.querySelector("#bayes-theorem form")) initBayesTheorem();

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-themes="white blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Derivadas e derivadas parciais | Fundamentos matemáticos" data-fa="مشتق و مشتق جزئی | مبانی ریاضی">Derivatives and partial derivatives | Mathematical Foundations</title>
+  <meta name="description" content="Derivatives and partial derivatives: Rates of change, one variable at a time. Part of Mathematical Foundations, study notes on the math behind machine learning.">
+  <link rel="icon" type="image/png" href="../../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../content.css">
+  <script src="../script.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#calculus-and-optimization" data-pt="Cálculo e otimização" data-fa="حسابان و بهینه‌سازی">Calculus and optimization</a></p>
+    <h1 data-pt="Derivadas e derivadas parciais" data-fa="مشتق و مشتق جزئی">Derivatives and partial derivatives</h1></div></header>
+  <main class="wrap lesson">
+    <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#worked-example">Worked example</a></li>
+      <li><a href="#try-it">Try it</a></li>
+      <li><a href="#python">Python</a></li>
+      <li><a href="#interview-question">Interview question</a></li>
+    </ol></nav>
+    <article id="derivatives-and-partial-derivatives">
+<section id="introduction" class="level2"><h2>1. Introduction</h2><p>A derivative gives the limiting rate of change. A partial derivative varies one coordinate and holds the rest fixed. The sign gives the direction of local change and the magnitude gives the slope per unit of input. Partial derivatives alone do not guarantee total differentiability.</p><div class="formula"><div>f′(x) = limₕ→₀ [f(x+h)−f(x)]/h</div><div>∂f/∂x = limₕ→₀ [f(x+h,y)−f(x,y)]/h</div></div><figure><img src="../assets/derivatives-and-partial-derivatives.svg" width="520" height="205" alt="The tangent to x² at x = 2 has slope 4." loading="lazy"><figcaption>The tangent to x² at x = 2 has slope 4.</figcaption></figure></section><section class="level2" id="worked-example"><h2>2. Worked example</h2><p>For f(x,y)=x²y+3y, ∂f/∂x=2xy and ∂f/∂y=x²+3. At (2,1) those slopes are 4 and 7. The local linear prediction for a change (0.01,−0.02) is 4(0.01)+7(−0.02)=−0.10.</p></section><section class="level2" id="try-it"><h2>3. Try it</h2><section class="demo" data-demo="tangent"><label>Point of tangency x <span data-value="x">1</span><input type="range" name="x" min="-2" max="2" step="0.1" value="1"></label><svg viewBox="0 0 520 230" role="img"></svg><output aria-live="polite"></output><noscript>Enable JavaScript to use this demonstration.</noscript></section></section><section class="level2" id="python"><h2>4. Python</h2><pre><code>def f(x, y):
+    return x*x*y + 3*y
+
+x, y, h = 2, 1, 1e-5
+print((f(x+h, y)-f(x-h, y))/(2*h))
+print((f(x, y+h)-f(x, y-h))/(2*h))</code></pre></section><section class="level2" id="interview-question"><h2>5. Interview question</h2><details><summary>How can you check an analytic partial derivative?</summary><p>Use a centered finite difference along its coordinate and compare over several small step sizes to account for truncation and rounding.</p></details></section>
+    </article>
+    <nav class="chapter-nav" aria-label="Lesson navigation">
+      <a href="23-kl-divergence.html" rel="prev" data-pt="← Divergência KL" data-fa="→ واگرایی KL">← KL divergence</a>
+      <a href="27-chain-rule.html" rel="next" data-pt="Regra da cadeia →" data-fa="قاعدهٔ زنجیره‌ای ←">Chain rule →</a>
+    </nav>
+  </main>
+</body>
+</html>

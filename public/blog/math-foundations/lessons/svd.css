@@ -1,12 +1,12 @@
-/* Singular Value Decomposition lesson — embedded in the math-foundations page, page palette (light only). */
+/* Singular Value Decomposition lesson — embedded in the math-foundations page, page theme variables (White/Blue/Green, Light/Dark; see ../content.css). */
 .svd-lab {
-  --bg: #fffef9;
-  --panel: #eff3f7;
-  --ink: #17202b;
-  --muted: #404b59;
-  --rule: #cbd0d7;
-  --accent: #284e7c;
-  --soft: #e8edf4;
+  --bg: var(--mf-surface);
+  --panel: var(--mf-panel);
+  --ink: var(--mf-ink);
+  --muted: var(--mf-muted);
+  --rule: var(--mf-line);
+  --accent: var(--mf-accent-2);
+  --soft: var(--mf-soft);
   --signal: #bf6d22;
   --chart-muted: #a9b4c2;
   color: var(--ink);
@@ -27,7 +27,7 @@
 .svd-lab .svd-toc ol { columns: 2; column-gap: 2rem; padding-inline-start: 1.45rem; margin: .6rem 0 .2rem; }
 .svd-lab .svd-toc li { margin-bottom: .3rem; break-inside: avoid; font-size: .9rem; }
 .svd-lab .svd-section { padding: 1.6rem 0 1.2rem; border-top: 1px solid var(--rule); }
-.svd-lab .svd-section-number { color: #fff; background: var(--accent); font: 700 .8rem/1 system-ui; padding: .3rem .5rem; border-radius: 999px; margin-right: .45rem; vertical-align: middle; }
+.svd-lab .svd-section-number { color: var(--mf-surface); background: var(--accent); font: 700 .8rem/1 system-ui; padding: .3rem .5rem; border-radius: 999px; margin-right: .45rem; vertical-align: middle; }
 .svd-lab .math.display { display: block; max-width: 100%; overflow-x: auto; padding: .55rem .25rem; }
 .svd-lab math { font-size: 1.12em; }
 .svd-lab math[display="block"] { overflow-x: auto; max-width: 100%; }
@@ -60,9 +60,9 @@
 .svd-lab input, .svd-lab button, .svd-lab select { font: inherit; }
 .svd-lab .svd-widget input, .svd-lab .svd-widget select { display: block; width: 100%; min-width: 0; margin: .35rem 0 0; }
 .svd-lab input[type="number"], .svd-lab select, .svd-lab button { border: 1px solid var(--rule); background: var(--bg); color: var(--ink); padding: .35rem .6rem; border-radius: 8px; }
-.svd-lab button { cursor: pointer; justify-self: start; color: #163357; }
-.svd-lab button:hover { border-color: #163357; }
-.svd-lab input[type="range"] { accent-color: #163357; }
+.svd-lab button { cursor: pointer; justify-self: start; color: var(--mf-accent); }
+.svd-lab button:hover { border-color: var(--mf-accent); }
+.svd-lab input[type="range"] { accent-color: var(--mf-accent); }
 .svd-lab output, .svd-lab [data-result] { font-variant-numeric: tabular-nums; }
 .svd-lab output { color: var(--accent); float: right; }
 .svd-lab [data-result] { background: var(--bg); border-radius: 8px; padding: .7rem .85rem; white-space: pre-line; font-weight: 650; }
@@ -70,7 +70,7 @@
 .svd-lab .svd-bar { display: grid; grid-template-rows: 1fr auto; height: 9rem; font-size: .75rem; text-align: center; align-items: end; }
 .svd-lab .svd-bar i, .svd-lab .svd-comparison i { display: block; background: var(--chart-muted); border-radius: .25rem; }
 .svd-lab .svd-bar i { height: var(--size); }
-.svd-lab .svd-bar[data-kept] i, .svd-lab .svd-comparison i { background: #163357; }
+.svd-lab .svd-bar[data-kept] i, .svd-lab .svd-comparison i { background: var(--mf-accent); }
 .svd-lab .svd-comparison { display: grid; gap: .45rem; font-size: .85rem; }
 .svd-lab .svd-comparison > div > div { background: var(--soft); border-radius: .25rem; }
 .svd-lab .svd-comparison i { height: .55rem; width: var(--size, 0%); }

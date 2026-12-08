@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-themes="white blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Funções convexas e não convexas | Fundamentos matemáticos" data-fa="توابع محدب و نامحدب | مبانی ریاضی">Convex and non-convex functions | Mathematical Foundations</title>
+  <meta name="description" content="Convex and non-convex functions: Bowls, saddles, why convexity helps. Part of Mathematical Foundations, study notes on the math behind machine learning.">
+  <link rel="icon" type="image/png" href="../../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../content.css">
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#calculus-and-optimization" data-pt="Cálculo e otimização" data-fa="حسابان و بهینه‌سازی">Calculus and optimization</a></p>
+    <h1 data-pt="Funções convexas e não convexas" data-fa="توابع محدب و نامحدب">Convex and non-convex functions</h1></div></header>
+  <main class="wrap lesson">
+    <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#worked-example">Worked example</a></li>
+      <li><a href="#python">Python</a></li>
+      <li><a href="#interview-question">Interview question</a></li>
+    </ol></nav>
+    <article id="convex-and-non-convex-functions">
+<section id="introduction" class="level2"><h2>1. Introduction</h2><p>A convex function lies on or below every chord between two domain points, on a convex domain. For a twice continuously differentiable function on an open convex domain, convexity is equivalent to a positive semidefinite Hessian everywhere. Strict convexity gives at most one minimizer. Neural network objectives are generally nonconvex in their parameters.</p><div class="formula"><div>f(tx+(1−t)y) ≤ t f(x)+(1−t)f(y), 0 ≤ t ≤ 1</div></div><figure><img src="../assets/convex-and-non-convex-functions.svg" width="520" height="205" alt="The convex parabola (amber) and the nonconvex double well (green)." loading="lazy"><figcaption>The convex parabola (amber) and the nonconvex double well (green).</figcaption></figure></section><section class="level2" id="worked-example"><h2>2. Worked example</h2><p>For f(x)=x², x=−1, y=1 and t=½ give 0≤1. For g(x)=(x²−1)² the same chord gives 1≤0, which fails. The latter has curvature g″(0)=−4 and two wells at ±1.</p></section><section class="level2" id="python"><h2>3. Python</h2><pre><code>for f in [lambda x: x*x, lambda x: (x*x-1)**2]:
+    print(f(0), (f(-1)+f(1))/2)</code></pre></section><section class="level2" id="interview-question"><h2>4. Interview question</h2><details><summary>Does convexity guarantee a minimizer exists?</summary><p>No. The convex function exp(x) on the real line approaches its infimum 0 as x tends to negative infinity.</p></details></section>
+    </article>
+    <nav class="chapter-nav" aria-label="Lesson navigation">
+      <a href="28-gradient-jacobian-and-hessian.html" rel="prev" data-pt="← Gradiente, jacobiana e hessiana" data-fa="→ گرادیان، ژاکوبین و هسین">← Gradient, Jacobian and Hessian</a>
+      <a href="30-local-and-global-minima.html" rel="next" data-pt="Mínimos locais e globais →" data-fa="کمینه‌های محلی و سراسری ←">Local and global minima →</a>
+    </nav>
+  </main>
+</body>
+</html>

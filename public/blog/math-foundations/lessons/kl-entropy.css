@@ -1,7 +1,7 @@
-/* KL divergence, entropy and cross-entropy lesson — embedded in the math-foundations page, page palette (light only). */
+/* KL divergence, entropy and cross-entropy lesson — embedded in the math-foundations page, page theme variables (White/Blue/Green, Light/Dark; see ../content.css). */
 .kl-lesson {
-  --bg: #eff3f7; --surface: #fffef9; --soft: #e8edf4; --text: #17202b; --muted: #404b59;
-  --line: #cbd0d7; --accent: #284e7c; --chart-a: #3f74b8; --chart-b: #bf6d22;
+  --bg: var(--mf-panel); --surface: var(--mf-surface); --soft: var(--mf-soft); --text: var(--mf-ink); --muted: var(--mf-muted);
+  --line: var(--mf-line); --accent: var(--mf-accent-2); --chart-a: #3f74b8; --chart-b: #bf6d22;
   color: var(--text);
 }
 .kl-lesson *, .kl-lesson *::before, .kl-lesson *::after { box-sizing: border-box; }
@@ -12,12 +12,12 @@
 .kl-lesson .kl-toc ol { columns: 2 14rem; column-gap: 2rem; padding-inline-start: 1.6rem; margin: .6rem 0 .2rem; }
 .kl-lesson .kl-toc li { margin-bottom: .3rem; break-inside: avoid; font-size: .9rem; }
 .kl-content > p:first-child { font-size: 1.08rem; color: var(--muted); }
-.kl-content h4 { font: 400 clamp(1.6rem, 3.2vw, 2.3rem)/1.12 Georgia, serif; color: #163357; margin: 2.4rem 0 1rem; padding-top: 1.4rem; border-top: 2px solid #709ed7; letter-spacing: -.025em; }
+.kl-content h4 { font: 400 clamp(1.6rem, 3.2vw, 2.3rem)/1.12 Georgia, serif; color: var(--mf-accent); margin: 2.4rem 0 1rem; padding-top: 1.4rem; border-top: 2px solid #709ed7; letter-spacing: -.025em; }
 .kl-content h5 { font: 400 clamp(1.3rem, 2.6vw, 1.7rem)/1.2 Georgia, serif; margin: 2rem 0 .6rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
 .kl-content h4 + h5 { border-top: 0; padding-top: 0; margin-top: 1rem; }
 .kl-content h6 { font-size: 1rem; margin: 1.4rem 0 .4rem; }
 .kl-lesson math { font-size: 1.1em; }
-.kl-lesson .math-scroll { overflow-x: auto; padding: .6rem .9rem; margin: .7rem 0; background: var(--soft); border-left: 3px solid #39577c; }
+.kl-lesson .math-scroll { overflow-x: auto; padding: .6rem .9rem; margin: .7rem 0; background: var(--soft); border-left: 3px solid var(--mf-accent-2); }
 .kl-lesson math[display="block"] { width: max-content; min-width: 100%; }
 .kl-lesson .table-scroll { overflow-x: auto; }
 .kl-lesson table { width: 100%; border-collapse: collapse; margin: .7rem 0 1.1rem; font-size: .94rem; }
@@ -32,24 +32,24 @@
 .kl-lesson .lab-controls { display: grid; gap: .75rem; }
 .kl-lesson .lab label { display: grid; gap: .35rem; font-weight: 650; font-size: .92rem; }
 .kl-lesson .input-value { margin-left: .5rem; color: var(--accent); font-variant-numeric: tabular-nums; }
-.kl-lesson input[type=range] { width: 100%; margin: 0; accent-color: #163357; }
+.kl-lesson input[type=range] { width: 100%; margin: 0; accent-color: var(--mf-accent); }
 .kl-lesson .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.kl-lesson button { font: inherit; color: #163357; background: var(--surface); padding: .35rem .7rem; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
-.kl-lesson button:hover { border-color: #163357; }
+.kl-lesson button { font: inherit; color: var(--mf-accent); background: var(--surface); padding: .35rem .7rem; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.kl-lesson button:hover { border-color: var(--mf-accent); }
 .kl-lesson .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .6rem; margin: 1rem 0 .6rem; }
 .kl-lesson .results div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .45rem .65rem; }
 .kl-lesson .results span, .kl-lesson .results strong { display: block; }
 .kl-lesson .results span { color: var(--muted); font-size: .84rem; }
-.kl-lesson .results strong { font: 400 1.3rem Georgia, serif; color: #163357; font-variant-numeric: tabular-nums; }
+.kl-lesson .results strong { font: 400 1.3rem Georgia, serif; color: var(--mf-accent); font-variant-numeric: tabular-nums; }
 .kl-lesson .lab svg { width: 100%; display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
 .kl-lesson .lab svg text { fill: var(--muted); font-size: 16px; }
-.kl-lesson .gridline { stroke: #e1e6ed; }
+.kl-lesson .gridline { stroke: var(--mf-grid); }
 .kl-lesson .color-0 { --series: var(--chart-a); }
 .kl-lesson .color-1 { --series: var(--chart-b); }
 .kl-lesson .bar { fill: var(--series); }
 .kl-lesson .curve { fill: none; stroke: var(--series); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .kl-lesson .color-1.curve { stroke-dasharray: 6 4; }
-.kl-lesson .cursor { fill: #163357; }
+.kl-lesson .cursor { fill: var(--mf-accent); }
 .kl-lesson .legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding: 0; margin: .4rem 0 0; list-style: none; font-size: .85rem; }
 .kl-lesson .legend li::before { content: ''; display: inline-block; margin-right: .4rem; width: .65rem; height: .65rem; border-radius: 50%; background: var(--series); }
 .kl-lesson summary { cursor: pointer; }

@@ -1,12 +1,12 @@
-/* Expectation, variance and standard deviation lesson — embedded in the math-foundations page, page palette (light only). */
+/* Expectation, variance and standard deviation lesson — embedded in the math-foundations page, page theme variables (White/Blue/Green, Light/Dark; see ../content.css). */
 .ev-lesson {
-  --surface: #fffef9; --panel: #eff3f7; --soft: #e8edf4;
-  --ink: #17202b; --muted: #404b59; --line: #cbd0d7;
-  --accent: #3f74b8; --second: #bf6d22; --third: #163357;
+  --surface: var(--mf-surface); --panel: var(--mf-panel); --soft: var(--mf-soft);
+  --ink: var(--mf-ink); --muted: var(--mf-muted); --line: var(--mf-line);
+  --accent: #3f74b8; --second: #bf6d22; --third: var(--mf-accent);
   color: var(--ink);
 }
 .ev-lesson *, .ev-lesson *::before, .ev-lesson *::after { box-sizing: border-box; }
-.ev-lesson a { color: #284e7c; text-underline-offset: .2em; }
+.ev-lesson a { color: var(--mf-accent-2); text-underline-offset: .2em; }
 .ev-lesson .ev-intro p { max-width: 65ch; }
 .ev-lesson .ev-intro p:first-child { font-size: 1.08rem; color: var(--muted); }
 .ev-lesson .ev-toc { border: 1px solid var(--line); border-radius: 10px; padding: .6rem .9rem; margin: 1rem 0 1.5rem; background: var(--panel); }
@@ -52,7 +52,7 @@
 .ev-lesson input { max-width: 100%; }
 .ev-lesson input[type=range] { display: block; width: 100%; margin: .35rem 0; accent-color: var(--third); }
 .ev-widget label { display: block; font-weight: 650; font-size: .92rem; }
-.ev-widget label output { float: right; color: #284e7c; }
+.ev-widget label output { float: right; color: var(--mf-accent-2); }
 .ev-widget output { font-variant-numeric: tabular-nums; }
 .ev-widget .ev-table { overflow-x: auto; }
 .ev-widget input[type=number] { width: 7ch; min-width: 5rem; }

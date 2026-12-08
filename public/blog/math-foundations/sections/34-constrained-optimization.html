@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-themes="white blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Otimização com restrições | Fundamentos matemáticos" data-fa="بهینه‌سازی مقید | مبانی ریاضی">Constrained optimization | Mathematical Foundations</title>
+  <meta name="description" content="Constrained optimization: Feasible sets, equality and inequality constraints. Part of Mathematical Foundations, study notes on the math behind machine learning.">
+  <link rel="icon" type="image/png" href="../../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../content.css">
+  <script src="../script.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#calculus-and-optimization" data-pt="Cálculo e otimização" data-fa="حسابان و بهینه‌سازی">Calculus and optimization</a></p>
+    <h1 data-pt="Otimização com restrições" data-fa="بهینه‌سازی مقید">Constrained optimization</h1></div></header>
+  <main class="wrap lesson">
+    <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#worked-example">Worked example</a></li>
+      <li><a href="#try-it">Try it</a></li>
+      <li><a href="#python">Python</a></li>
+      <li><a href="#interview-question">Interview question</a></li>
+    </ol></nav>
+    <article id="constrained-optimization">
+<section id="introduction" class="level2"><h2>1. Introduction</h2><p>The feasible set contains points that satisfy every equality and inequality. A constraint can put the solution at a boundary even when the objective gradient there is nonzero. Projected gradient descent takes an ordinary descent step and then projects it back onto the feasible set. SVM margin requirements and probability simplexes are common ML examples.</p><div class="formula"><div>min f(x) subject to gᵢ(x) ≤ 0 and hⱼ(x) = 0</div><div>xₜ₊₁ = Π𝒞(xₜ − η∇f(xₜ))</div></div><figure><img src="../assets/constrained-optimization.svg" width="520" height="205" alt="The shaded feasible half-line starts at x = 5, where the minimum is attained." loading="lazy"><figcaption>The shaded feasible half-line starts at x = 5, where the minimum is attained.</figcaption></figure></section><section class="level2" id="worked-example"><h2>2. Worked example</h2><p>Minimize (x−3)² with x≥5. The unconstrained minimum 3 is infeasible. On [5,∞) the function increases, so x*=5 and f(x*)=4. With a variable lower bound c, the solution is max(3,c).</p></section><section class="level2" id="try-it"><h2>3. Try it</h2><section class="demo" data-demo="bound"><label>Lower bound c <span data-value="c">5</span><input type="range" name="c" min="0" max="6" step="0.1" value="5"></label><svg viewBox="0 0 520 230" role="img"></svg><output aria-live="polite"></output><noscript>Enable JavaScript to use this demonstration.</noscript></section></section><section class="level2" id="python"><h2>4. Python</h2><pre><code>c, x, rate = 5, 8, .25
+for _ in range(4):
+    x = max(c, x-rate*2*(x-3))
+    print(x, (x-3)**2)</code></pre></section><section class="level2" id="interview-question"><h2>5. Interview question</h2><details><summary>When is an inequality active?</summary><p>When it holds with equality at the point being considered. At c=3 the bound is active even though its multiplier is zero.</p></details></section>
+    </article>
+    <nav class="chapter-nav" aria-label="Lesson navigation">
+      <a href="33-mini-batch-gradient-descent.html" rel="prev" data-pt="← Descida do gradiente em mini-lotes" data-fa="→ گرادیان کاهشی دسته‌کوچک">← Mini-batch gradient descent</a>
+      <a href="35-lagrange-multipliers.html" rel="next" data-pt="Multiplicadores de Lagrange →" data-fa="ضرایب لاگرانژ ←">Lagrange multipliers →</a>
+    </nav>
+  </main>
+</body>
+</html>

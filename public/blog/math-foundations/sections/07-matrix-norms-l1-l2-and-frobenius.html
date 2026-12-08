@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" data-themes="white blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Normas de matrizes: L1, L2 e Frobenius | Fundamentos matemáticos" data-fa="نرم‌های ماتریس: L1، L2 و فروبنیوس | مبانی ریاضی">Matrix norms: L1, L2 and Frobenius | Mathematical Foundations</title>
+  <meta name="description" content="Matrix norms: L1, L2 and Frobenius: Vector and matrix size, unit balls, regularization. Part of Mathematical Foundations, study notes on the math behind machine learning.">
+  <link rel="icon" type="image/png" href="../../../assets/images/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../content.css">
+  <link rel="stylesheet" href="../lessons/norms.css">
+  <script src="../lessons/norms.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#linear-algebra" data-pt="Álgebra linear" data-fa="جبر خطی">Linear algebra</a></p>
+    <h1 data-pt="Normas de matrizes: L1, L2 e Frobenius" data-fa="نرم‌های ماتریس: L1، L2 و فروبنیوس">Matrix norms: L1, L2 and Frobenius</h1></div></header>
+  <main class="wrap lesson">
+    <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol>
+      <li><a href="#norms-vectors">Two ways to measure a vector</a></li>
+      <li><a href="#norms-balls">How Lp changes the unit ball</a></li>
+      <li><a href="#norms-matrix">Frobenius norm</a></li>
+      <li><a href="#norms-regularization">Regularization and model weights</a></li>
+      <li><a href="#norms-comparison">Norms at a glance</a></li>
+    </ol></nav>
+    <article id="matrix-norms-l1-l2-and-frobenius" class="lesson-article">
+<div class="norms-lesson" data-norms-lesson="">
+<p class="lesson-intro">A norm measures the size of a vector or matrix. Use norms to measure distances, compare model weights, and quantify reconstruction error.</p>
+
+    <section id="norms-vectors" class="level2">
+      <h2>1. Two ways to measure a vector</h2>
+      <div class="definitions">
+        <div><h5>L1 · Manhattan norm</h5>
+          <p>Sum the absolute values of the components. Think of walking along city blocks, moving only horizontally or vertically.</p>
+          <p class="equation"><math aria-label="L1 norm equals the sum of absolute component values"><mrow><mo>‖</mo><mi>x</mi><msub><mo>‖</mo><mn>1</mn></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>|</mo></mrow></math></p>
+          <p><strong>Example.</strong> For <i>x</i> = (−3, 4), |−3| + |4| = <strong>7</strong>.</p>
+          <p>Used in Lasso, sparse representations, mean absolute error, and nearest-neighbor search.</p>
+        </div>
+        <div><h5>L2 · Euclidean norm</h5>
+          <p>Square each component, add the squares, and take the square root. The Pythagorean theorem gives the straight-line length.</p>
+          <p class="equation"><math aria-label="L2 norm equals the square root of the sum of squared components"><mrow><mo>‖</mo><mi>x</mi><msub><mo>‖</mo><mn>2</mn></msub><mo>=</mo><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt></mrow></math></p>
+          <p><strong>Example.</strong> For the same vector, √(9 + 16) = <strong>5</strong>.</p>
+          <p>Used in Euclidean clustering, embedding normalization, and gradient clipping.</p>
+        </div>
+      </div>
+      <div class="lab split">
+        <div>
+          <h5>Compare the paths</h5>
+          <label class="slider">Horizontal x₁ <output data-value="x">−3</output><input data-input="x" type="range" min="-5" max="5" step=".5" value="-3"></label>
+          <label class="slider">Vertical x₂ <output data-value="y">4</output><input data-input="y" type="range" min="-5" max="5" step=".5" value="4"></label>
+          <div class="readouts" aria-live="polite">
+            <div class="l1">L1 <strong data-value="l1">7</strong><small data-value="l1-detail">|−3| + |4|</small></div>
+            <div class="l2">L2 <strong data-value="l2">5</strong><small data-value="l2-detail">√((−3)² + (4)²)</small></div>
+          </div>
+          <button type="button" data-reset="vector">Reset vector</button>
+        </div>
+        <figure><canvas data-plot="vector" role="img" aria-label="Distance paths for the selected vector"></canvas>
+          <figcaption><span class="l1">Dashed · Manhattan</span><span class="l2">Solid · Euclidean</span></figcaption></figure>
+      </div>
+      <p>For a vector with <i>n</i> components, ‖x‖₂ ≤ ‖x‖₁ ≤ √<i>n</i> ‖x‖₂. To measure distance between two points, take the norm of their difference.</p>
+    </section>
+    <section id="norms-balls" class="level2">
+      <h2>2. How Lp changes the unit ball</h2>
+      <p>A unit ball contains every vector whose norm is at most 1. In two dimensions, L1 gives a diamond and L2 gives a disk. As <i>p</i> grows, the shape approaches the square of the maximum norm.</p>
+      <p class="equation"><math aria-label="Lp norm equals the pth root of the sum of absolute components raised to p"><mrow><mo>‖</mo><mi>x</mi><msub><mo>‖</mo><mi>p</mi></msub><mo>=</mo><msup><mrow><mo>(</mo><msub><mo>∑</mo><mi>i</mi></msub><msup><mrow><mo>|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>|</mo></mrow><mi>p</mi></msup><mo>)</mo></mrow><mrow><mn>1</mn><mo>/</mo><mi>p</mi></mrow></msup><mo>,</mo><mspace width="1em"></mspace><mn>1</mn><mo>≤</mo><mi>p</mi><mo>&lt;</mo><mi>∞</mi></mrow></math></p>
+      <div class="lab split">
+        <div><h5>Explore the boundary</h5>
+          <label>Exponent <i>p</i> <select data-input="p"><option value="1">1 · Manhattan</option><option value="2">2 · Euclidean</option><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="Infinity">∞ · Maximum</option></select></label>
+          <p class="equation" data-value="ball-rule" aria-live="polite">|x₁| + |x₂| ≤ 1</p>
+          <p>The dashed diamond and dotted circle mark the L1 and L2 boundaries.</p>
+        </div>
+        <figure><canvas data-plot="ball" role="img" aria-label="Lp unit ball with L1 and L2 reference boundaries"></canvas></figure>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Lp examples">
+        <table><caption>Common Lp norms</caption><thead><tr><th scope="col">p</th><th scope="col">Norm</th><th scope="col">Formula</th></tr></thead>
+          <tbody><tr><th scope="row">1</th><td>Manhattan</td><td>∑ᵢ |xᵢ|</td></tr><tr><th scope="row">2</th><td>Euclidean</td><td>√(∑ᵢ xᵢ²)</td></tr><tr><th scope="row">3</th><td>L3</td><td>∛(∑ᵢ |xᵢ|³)</td></tr><tr><th scope="row">∞</th><td>Maximum</td><td>maxᵢ |xᵢ|</td></tr></tbody></table>
+      </div>
+    </section>
+    <section id="norms-matrix" class="level2">
+      <h2>3. Frobenius norm</h2>
+      <p>Flatten a real matrix into a vector and take its L2 norm. Each entry aᵢⱼ contributes its square, regardless of its position.</p>
+      <p class="equation"><math aria-label="Frobenius norm equals the square root of the double sum of squared matrix entries"><mrow><mo>‖</mo><mi>A</mi><msub><mo>‖</mo><mi>F</mi></msub><mo>=</mo><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msubsup><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow></msqrt></mrow></math></p>
+      <p>For the diagonal matrix below, flattening gives (3, 0, 0, 4), with length √(9 + 0 + 0 + 16) = <strong>5</strong>. Equivalently, ‖A‖<sub>F</sub> = √(tr(AᵀA)) = √(∑ᵢ σᵢ²), where σᵢ are the singular values.</p>
+      <div class="lab split">
+        <div><h5>Edit a 2 × 2 matrix</h5>
+          <div class="matrix">
+            <input type="number" step="any" value="3" aria-label="Row 1, column 1" data-matrix="">
+            <input type="number" step="any" value="0" aria-label="Row 1, column 2" data-matrix="">
+            <input type="number" step="any" value="0" aria-label="Row 2, column 1" data-matrix="">
+            <input type="number" step="any" value="4" aria-label="Row 2, column 2" data-matrix="">
+          </div>
+          <button type="button" data-reset="matrix">Reset matrix</button>
+        </div>
+        <div aria-live="polite">
+          <p class="equation" data-value="matrix-detail">√(9 + 0 + 0 + 16)</p>
+          <div class="readouts"><div>Sum of squares <strong data-value="sum">25</strong></div><div>Frobenius norm <strong data-value="frobenius">5</strong></div></div>
+        </div>
+      </div>
+      <p>Use this norm to compare matrices, evaluate low-rank approximations, or measure image reconstruction error. In model compression, the squared reconstruction error ‖W − Ŵ‖<sub>F</sub>² measures how much the quantized weights Ŵ differ from the original weights W.</p>
+    </section>
+    <section id="norms-regularization" class="level2">
+      <h2>4. Regularization and model weights</h2>
+      <p>Regularization adds a penalty to the training loss to control model complexity. L1 adds λ∑ᵢ |wᵢ|. Ridge-style L2 adds λ∑ᵢ wᵢ², the <strong>squared</strong> L2 norm. The strength λ is nonnegative.</p>
+      <div class="lab">
+        <h5>From penalty to weight shrinkage</h5>
+        <label class="slider">Regularization strength λ <output data-value="lambda">0.6</output><input data-input="lambda" type="range" min="0" max="2" step=".05" value=".6"></label>
+        <div class="plot-pair">
+          <figure><canvas data-plot="penalty" role="img" aria-label="L1 and squared L2 penalties for one weight"></canvas>
+            <figcaption><span class="l1">Dashed · λ|w|</span><span class="l2">Solid · λw²</span></figcaption></figure>
+          <figure><canvas data-plot="weights" role="img" aria-label="Original and regularized example weights"></canvas>
+            <figcaption><span>Gray · Original</span><span class="l1">L1</span><span class="l2">L2</span></figcaption></figure>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Regularized weight values">
+          <table><caption>Example neural-network weights</caption><thead><tr><th scope="col">Weight</th><th scope="col">Original</th><th scope="col">L1</th><th scope="col">L2</th></tr></thead><tbody data-weight-rows=""></tbody></table>
+        </div>
+        <p>For this example, each weight starts at <i>a</i> and minimizes ½(w − a)² plus its penalty. L1 gives sign(a) max(|a| − λ, 0), while L2 gives a/(1 + 2λ). L1’s sharp corner at zero allows exact zeros. L2 shrinks the weights smoothly. Real training outcomes depend on the loss and data.</p>
+      </div>
+    </section>
+    <section id="norms-comparison" class="level2">
+      <h2>5. Norms at a glance</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Norm comparison">
+        <table><caption>Comparison of L1, L2, and Frobenius</caption>
+          <thead><tr><th scope="col">Property</th><th scope="col">L1</th><th scope="col">L2</th><th scope="col">Frobenius</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Input</th><td>Vector</td><td>Vector</td><td>Matrix</td></tr>
+            <tr><th scope="row">Calculation</th><td>Sum of absolute values</td><td>Square root of sum of squares</td><td>Square root of sum of all entry squares</td></tr>
+            <tr><th scope="row">Geometry</th><td>Manhattan length</td><td>Euclidean length</td><td>Euclidean length of the flattened matrix</td></tr>
+            <tr><th scope="row">Differentiability</th><td>Nondifferentiable when a component is zero</td><td>Nondifferentiable at the zero vector</td><td>Nondifferentiable at the zero matrix</td></tr>
+            <tr><th scope="row">Applications</th><td>Lasso, MAE, feature selection</td><td>Ridge, embeddings, gradient clipping</td><td>SVD, matrix approximation, quantization</td></tr>
+            <tr><th scope="row">Worked result</th><td>7</td><td>5</td><td>5</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+</div>
+    </article>
+    <nav class="chapter-nav" aria-label="Lesson navigation">
+      <a href="06-singular-value-decomposition-svd.html" rel="prev" data-pt="← Decomposição em valores singulares (SVD)" data-fa="→ تجزیهٔ مقادیر منفرد (SVD)">← Singular Value Decomposition (SVD)</a>
+      <a href="11-conditional-probability.html" rel="next" data-pt="Probabilidade condicional →" data-fa="احتمال شرطی ←">Conditional probability →</a>
+    </nav>
+  </main>
+</body>
+</html>
