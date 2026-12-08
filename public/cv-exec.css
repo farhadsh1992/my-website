@@ -1,0 +1,248 @@
+/* CV page: "professional executive" design (from ~/Documents/Programming/professional-executive-cv).
+   Everything is scoped to body.cv-exec, so the shared style.css rules for other pages are untouched.
+   Colours use their own --x-* variables so the site header keeps the site's palette.
+   Modes follow the site theme (html[data-theme="light"] or dark by default);
+   the accent (blue default, red #701705) comes from html[data-cv-accent], set by the switch in the section bar. */
+
+body.cv-exec {
+  --x-app-bg: #0c111a;
+  --x-page: #111b29;
+  --x-surface: #1a2a3e;
+  --x-ink: #f0f5fc;
+  --x-muted: #b9c9dd;
+  --x-accent: #a7d0ff;
+  --x-line: #3a506b;
+  --x-hero: #18395f;
+  --x-hero-ink: #fff;
+  --x-hero-muted: #e6effc;
+  background: var(--x-app-bg);
+}
+html[data-cv-accent="red"] body.cv-exec {
+  --x-accent: #ffad99;
+  --x-hero: #701705;
+  --x-hero-muted: #fff2ec;
+  --x-surface: #30232a;
+  --x-line: #63434a;
+}
+html[data-theme="light"] body.cv-exec {
+  --x-app-bg: #e6ecf2;
+  --x-page: #fdfefd;
+  --x-surface: #edf2f8;
+  --x-ink: #172335;
+  --x-muted: #4a5b71;
+  --x-accent: #244e78;
+  --x-line: #cfdae7;
+  --x-hero: #152c4b;
+}
+html[data-theme="light"][data-cv-accent="red"] body.cv-exec {
+  --x-accent: #701705;
+  --x-hero: #701705;
+  --x-hero-muted: #fff2ec;
+  --x-surface: #f9eeea;
+  --x-line: #e9cfc5;
+}
+
+body.cv-exec .cv-stage {
+  container: cv / inline-size;
+  width: min(100% - 2 * clamp(10px, 3vw, 32px), 1200px);
+  margin: clamp(10px, 3vw, 32px) auto 0;
+  box-shadow: 0 20px 60px #0000002e, 0 0 0 1px #0000001a;
+  --pad: clamp(20px, 5cqi, 60px);
+  --radius: 0px;
+}
+body.cv-exec .cv {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: var(--x-page);
+  color: var(--x-ink);
+  font: 16px/1.55 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+body.cv-exec .cv a { color: var(--x-accent); text-underline-offset: .2em; }
+body.cv-exec .cv a:hover { text-decoration-thickness: 2px; }
+body.cv-exec .cv p { margin: 0 0 .85rem; color: inherit; line-height: 1.55; }
+body.cv-exec .cv h1, body.cv-exec .cv h2, body.cv-exec .cv h3 { margin: 0; line-height: 1.14; font-family: system-ui, sans-serif; }
+body.cv-exec .cv h1 { font-size: clamp(2.15rem, 5.6cqi, 4.6rem); letter-spacing: -.045em; font-weight: 760; color: var(--x-hero-ink); }
+body.cv-exec .cv h2 { font-size: 1.45rem; letter-spacing: -.035em; font-weight: 750; margin-bottom: 1.1rem; color: var(--x-accent); padding: 0; border: 0; }
+body.cv-exec .cv h2::before, body.cv-exec .cv h2::after { content: none; }
+body.cv-exec .cv h3 { font-size: 1.04rem; line-height: 1.35; color: var(--x-ink); }
+
+/* header band */
+body.cv-exec .cv-header { background: var(--x-hero); color: var(--x-hero-ink); padding: clamp(28px, 4.7cqi, 58px) var(--pad); margin: 0; border: 0; border-radius: 0; text-align: start; }
+body.cv-exec .profile-row { display: grid; grid-template-columns: minmax(0, 1fr) clamp(130px, 19cqi, 230px); gap: clamp(18px, 4cqi, 50px); align-items: center; margin: 0; }
+body.cv-exec .profile-info { grid-column: 1; grid-row: 1; min-width: 0; text-align: start; align-items: flex-start; }
+body.cv-exec .avatar-frame {
+  --frame-padding: clamp(5px, 1cqi, 10px);
+  --frame-radius: clamp(16px, 3cqi, 30px);
+  --x-glow: #9cc8ff;
+  grid-column: 2; grid-row: 1; min-width: 0;
+  position: relative; border-radius: var(--frame-radius);
+}
+html[data-cv-accent="red"] body.cv-exec .avatar-frame { --x-glow: #ffad99; }
+/* the light that travels around the photo (as on the old CV page) */
+@property --x-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+body.cv-exec .avatar-frame::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: calc(var(--frame-radius) + 5px);
+  padding: 3px;
+  background: conic-gradient(from var(--x-angle), transparent 0%, transparent 75%, var(--x-glow) 92%, #fff 96%, var(--x-glow) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: .75;
+  pointer-events: none;
+  transition: opacity .25s ease;
+  animation: cv-x-spin 3.5s linear infinite;
+}
+body.cv-exec .avatar-frame:hover::before { opacity: 1; animation-duration: 1.8s; }
+@keyframes cv-x-spin { to { --x-angle: 360deg; } }
+@media (prefers-reduced-motion: reduce) { body.cv-exec .avatar-frame::before { animation: none; } }
+body.cv-exec .avatar {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+  padding: var(--frame-padding);
+  border: 1px solid #e8ddff8c;
+  border-radius: var(--frame-radius);
+  background: linear-gradient(145deg, #f1e7ff42, #c4a4ff15 58%, #b681ff36);
+  box-shadow: 0 0 36px #ad83ef66, inset 0 1px 0 #ffffff35;
+  overflow: visible;
+}
+body.cv-exec .avatar-img {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+  border-radius: calc(var(--frame-radius) - var(--frame-padding) - 1px);
+}
+body.cv-exec .title-row { margin-top: .75rem; display: flex; gap: .5rem 1.1rem; flex-wrap: wrap; align-items: center; justify-content: flex-start; }
+body.cv-exec .cv .title { color: var(--x-hero-ink); font-weight: 700; letter-spacing: -.01em; line-height: 1.25; font-size: clamp(1.1rem, 2.3cqi, 1.5rem); margin: 0; overflow-wrap: anywhere; }
+body.cv-exec .cv .specialty { margin: .55rem 0 0; max-width: 64ch; color: var(--x-hero-muted); opacity: .85; font-weight: 400; font-size: clamp(.86rem, 1.5cqi, 1rem); line-height: 1.5; letter-spacing: .01em; overflow-wrap: anywhere; }
+body.cv-exec .cv .tagline { display: inline-flex; gap: .45rem; align-items: center; margin: 0; color: var(--x-hero-muted); font-size: .86rem; }
+body.cv-exec .cv .tagline { margin-top: .6rem; }
+body.cv-exec .status-dot { width: .8em; height: .8em; border-radius: 50%; display: inline-block; flex: none; background: #5fe39a; box-shadow: 0 0 0 0 #5fe39a99; animation: cv-x-blink 1.6s ease-in-out infinite; }
+@keyframes cv-x-blink {
+  0%, 100% { opacity: 1; box-shadow: 0 0 6px 1px #5fe39acc, 0 0 0 0 #5fe39a80; }
+  50% { opacity: .35; box-shadow: 0 0 0 0 #5fe39a00, 0 0 0 6px #5fe39a00; }
+}
+@media (prefers-reduced-motion: reduce) { body.cv-exec .status-dot { animation: none; } }
+body.cv-exec .download-buttons { margin-top: 1.3rem; display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-start; }
+body.cv-exec .cv .download-btn {
+  display: inline-flex; min-height: 44px; align-items: center; padding: .48rem .78rem;
+  border: 1px solid currentColor; border-radius: 4px; background: transparent;
+  font-weight: 650; font-size: .88rem; text-decoration: none; color: var(--x-accent); box-shadow: none;
+}
+body.cv-exec .cv .download-btn:hover { text-decoration: underline; background: transparent; transform: none; }
+body.cv-exec .cv .download-btn::before, body.cv-exec .cv .download-btn::after { content: none; }
+body.cv-exec .cv-header .download-btn { color: var(--x-hero-ink); }
+
+/* section bar */
+body.cv-exec .section-nav {
+  position: static; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .45rem;
+  margin: 0; padding: .35rem var(--pad); border: 0; border-bottom: 1px solid var(--x-line); border-radius: 0;
+  background: var(--x-surface); box-shadow: none; backdrop-filter: none;
+}
+body.cv-exec .section-nav a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 .55rem; border-radius: 0;
+  background: transparent; color: var(--x-accent); font-size: .9rem; font-weight: 700; text-decoration: none;
+}
+body.cv-exec .section-nav a:hover, body.cv-exec .section-nav a.active { text-decoration: underline; background: transparent; color: var(--x-accent); }
+body.cv-exec .cv-accent { margin-inline-start: auto; display: inline-flex; gap: .3rem; align-items: center; }
+body.cv-exec .cv-accent button {
+  width: 1.6rem; height: 1.6rem; border-radius: 50%; padding: 0; cursor: pointer;
+  border: 2px solid var(--x-line); background: var(--c);
+}
+body.cv-exec .cv-accent button[aria-pressed="true"] { border-color: var(--x-ink); box-shadow: 0 0 0 2px var(--x-surface) inset; }
+body.cv-exec .cv-accent button:focus-visible { outline: 3px solid #2878d1; outline-offset: 2px; }
+
+/* content grid */
+body.cv-exec .cv-content {
+  padding: clamp(24px, 4.2cqi, 52px) var(--pad) clamp(32px, 5cqi, 64px);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(175px, 26%); gap: clamp(22px, 4cqi, 50px); align-items: start;
+}
+body.cv-exec .cv-content > *, body.cv-exec .career > * { min-width: 0; }
+body.cv-exec .cv-section { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+body.cv-exec .cv-section[id] { scroll-margin-block: 5rem; }
+body.cv-exec .cv-sidebar {
+  position: static; background: var(--x-surface); border: 1px solid var(--x-line); border-top: 3px solid var(--x-accent);
+  border-radius: 0; padding: clamp(14px, 2.1cqi, 26px); box-shadow: none; width: auto; margin: 0;
+}
+body.cv-exec .cv-sidebar h2 { font-size: 1.55rem; }
+body.cv-exec .sidebar-list, body.cv-exec .cv-focus-list, body.cv-exec .skills, body.cv-exec #languages ul { list-style: none; margin: 0; padding: 0; }
+body.cv-exec .sidebar-list { display: grid; gap: .68rem; }
+body.cv-exec .sidebar-list li { display: flex; gap: .58rem; align-items: baseline; font-size: .87rem; padding: 0; border: 0; color: var(--x-ink); }
+body.cv-exec .sidebar-icon { width: 1rem; height: 1rem; align-self: start; margin-top: .18rem; flex: none; color: var(--x-accent); }
+body.cv-exec .sidebar-label { display: block; font-size: .77rem; color: var(--x-muted); font-weight: 700; letter-spacing: 0; text-transform: none; }
+
+/* about: focus areas */
+body.cv-exec .cv-focus { margin-top: 1.25rem; padding: 0; border: 0; background: transparent; }
+body.cv-exec .cv-focus h3, body.cv-exec .skill-group h3 { margin-bottom: .6rem; font-size: 1.04rem; letter-spacing: 0; text-transform: none; color: var(--x-ink); }
+body.cv-exec .cv-focus-list, body.cv-exec .skills { display: flex; flex-wrap: wrap; gap: .36rem; }
+body.cv-exec .cv-focus-list li, body.cv-exec .skills li {
+  margin: 0; background: var(--x-surface); color: var(--x-accent); border: 1px solid var(--x-line);
+  border-radius: 30px; padding: .22rem .63rem; font-size: .82rem; font-weight: 620;
+}
+
+/* career column */
+body.cv-exec .career { grid-column: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(22px, 4cqi, 50px); }
+body.cv-exec .career > section { border-top: 1px solid var(--x-line); padding-block-start: 1.15rem; }
+body.cv-exec .cv-entry { padding: .95rem 0; margin: 0; border: 0; border-top: 1px solid var(--x-line); border-radius: 0; background: transparent; box-shadow: none; }
+body.cv-exec .cv-entry:first-of-type { border-top: 0; padding-top: 0; }
+body.cv-exec .cv-entry-head { display: flex; align-items: flex-start; gap: .35rem .75rem; flex-wrap: wrap; margin-bottom: .45rem; }
+body.cv-exec .cv-entry-head h3, body.cv-exec .cv-entry-title-group { flex: 1 1 13rem; min-width: 0; }
+body.cv-exec .cv-entry-title-row { display: flex; flex-wrap: wrap; gap: .15rem .65rem; align-items: baseline; margin-top: .3rem; }
+body.cv-exec .cv .cv-org { margin: 0; font-weight: 650; }
+body.cv-exec .cv .cv-meta, body.cv-exec .pub-venue { color: var(--x-muted); }
+body.cv-exec .cv-dates { font-size: .8rem; font-weight: 700; color: var(--x-accent); background: var(--x-surface); padding: .2rem .55rem; border-radius: 0; white-space: nowrap; }
+body.cv-exec .cv-entry ul, body.cv-exec .pub-list { margin: .4rem 0 .85rem; padding-inline-start: 1.3rem; }
+body.cv-exec .cv-entry li, body.cv-exec .pub-list li { color: var(--x-ink); }
+body.cv-exec .cv-entry li + li, body.cv-exec .pub-list li + li { margin-block-start: .4rem; }
+body.cv-exec .cv-org-logo { display: block; width: 38px; height: 38px; object-fit: contain; background: #fff; padding: 3px; border-radius: 5px; }
+body.cv-exec .skill-group + .skill-group { margin-top: 1rem; }
+body.cv-exec #languages li { display: flex; align-items: center; gap: .55rem; margin-block: .4rem; color: var(--x-ink); }
+body.cv-exec .lang-flag { width: 1.45rem; height: 1.1rem; object-fit: contain; flex: none; }
+body.cv-exec .cv .download-btn--sm { min-height: 38px; font-size: .82rem; margin-top: .2rem; }
+
+@container cv (min-width: 720px) {
+  body.cv-exec .cv-sidebar { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 5rem; }
+}
+@container cv (max-width: 719px) {
+  body.cv-exec .cv-content, body.cv-exec .career { grid-template-columns: minmax(0, 1fr); }
+  body.cv-exec .sidebar-list { grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); }
+}
+@container cv (max-width: 460px) {
+  body.cv-exec .profile-row { display: flex; flex-direction: column; align-items: flex-start; gap: .85rem; }
+  body.cv-exec .avatar { width: 88px; }
+  body.cv-exec .section-nav { gap: 0; }
+  body.cv-exec .section-nav a { padding-inline: .45rem; font-size: .84rem; }
+}
+
+@page { margin: 14mm 15mm; }
+@media print {
+  body.cv-exec .site-nav, body.cv-exec .section-nav, body.cv-exec .download-buttons, body.cv-exec .avatar-frame,
+  body.cv-exec .t801-launcher, body.cv-exec [class*="t801"] { display: none !important; }
+  body.cv-exec, body.cv-exec .cv { background: white !important; color: black !important; font: 10pt/1.35 system-ui, sans-serif; }
+  body.cv-exec .cv-stage { width: 100%; margin: 0; box-shadow: none; container: none; --x-line: #aaa; --x-muted: #333; --x-accent: #222; }
+  body.cv-exec .cv-header, body.cv-exec .cv-content, body.cv-exec .cv-sidebar, body.cv-exec .cv-section, body.cv-exec .career {
+    display: block !important; background: white !important; color: black !important; position: static !important; padding: 0; border: 0;
+  }
+  body.cv-exec .cv .title, body.cv-exec .cv .specialty, body.cv-exec .cv .tagline, body.cv-exec .cv h1, body.cv-exec .cv h2 { color: black !important; }
+  body.cv-exec .cv h1 { font: 700 26pt/1.1 system-ui, sans-serif !important; }
+  body.cv-exec .cv h2 { font: 700 15pt/1.2 system-ui, sans-serif !important; margin: 13pt 0 5pt; border-bottom: 1px solid #999; padding-bottom: 3pt; break-after: avoid; }
+  body.cv-exec .cv-entry { padding: 5pt 0 !important; }
+  body.cv-exec .cv-focus-list li, body.cv-exec .skills li, body.cv-exec .cv-dates { background: white; padding: 0 .25em; color: black; }
+  body.cv-exec .sidebar-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.cv-exec .pub-list li { break-inside: avoid; }
+}
+
+/* neutralise the older shared CV rules in style.css (boxes, capitals, spacing) */
+body.cv-exec .section-nav a, body.cv-exec .section-nav a:link, body.cv-exec .section-nav a:visited { border: 0; box-shadow: none; }
+body.cv-exec .cv h2, body.cv-exec .cv h3, body.cv-exec .sidebar-label { text-transform: none; }
+body.cv-exec .sidebar-list li { margin: 0; }
+body.cv-exec .sidebar-content { display: block; line-height: 1.4; }

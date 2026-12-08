@@ -2464,3 +2464,39 @@ body {
 .wf-info strong { display: block; color: var(--fg); margin-bottom: 0.2rem; }
 .page-cv .project-modal-media--graph .wf-info p { margin: 0; color: var(--muted); line-height: 1.55; }
 .wf-info .wf-hint { font-style: italic; }
+
+/* CV, About me: small "Focus areas" box with topic chips */
+.page-cv .cv-section p + p { margin-top: 0.85rem; }
+.page-cv .cv-focus {
+  margin-top: 1.25rem;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--chip-bg);
+}
+.page-cv .cv-focus h3 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.page-cv .cv-focus-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.page-cv .cv-focus-list li {
+  margin: 0;
+  padding: 0.28rem 0.75rem;
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--accent);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  color: var(--fg);
+  background: var(--bg);
+}
