@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farhad Shadmand — Researcher</title>
+  <meta name="description" content="Research by Farhad Shadmand: digital watermarking, information hiding and facial biometrics — papers, thesis and team collaborations.">
+  <link rel="canonical" href="https://farhadshad.com/researcher">
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+  <meta property="og:title" content="Farhad Shadmand — Researcher">
+  <meta property="og:description" content="Research by Farhad Shadmand: digital watermarking, information hiding and facial biometrics — papers, thesis and team collaborations.">
+  <meta property="og:image" content="https://farhadshad.com/assets/images/og-preview.jpg">
+  <meta property="og:url" content="https://farhadshad.com/researcher">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="portfolio.css">
+  <script>
+    (function () {
+      var theme = localStorage.getItem('theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+    // Style and colour, chosen in the private /panel/researcher and stored on Cloudflare (worker/site_settings.js);
+    // the last values seen are cached so the page does not flash the defaults.
+    (function () {
+      var STYLES = ['arctic', 'signature', 'journal', 'bento', 'cinema', 'atlas', 'swiss', 'masonry'];
+      var COLORS = ['own', 'darkblue', 'lightblue', 'wine', 'black', 'white'];
+      var root = document.documentElement, cached = null, color = null;
+      try { cached = localStorage.getItem('researcher-style-live'); color = localStorage.getItem('researcher-color-live'); } catch (e) {}
+      root.setAttribute('data-portfolio-style', STYLES.indexOf(cached) >= 0 ? cached : 'arctic');
+      root.setAttribute('data-portfolio-color', COLORS.indexOf(color) >= 0 ? color : 'own');
+      fetch('/api/settings/researcher', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || window.SITE_PANEL_PREVIEW) return;
+          if (STYLES.indexOf(d.style) >= 0) {
+            try { localStorage.setItem('researcher-style-live', d.style); } catch (e) {}
+            root.setAttribute('data-portfolio-style', d.style);
+          }
+          if (COLORS.indexOf(d.color) >= 0) {
+            try { localStorage.setItem('researcher-color-live', d.color); } catch (e) {}
+            root.setAttribute('data-portfolio-color', d.color);
+          }
+        })
+        .catch(function () {});
+    })();
+  </script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body class="pf-page">
+  <header class="site-nav">
+    <a href="index.html" class="site-logo" data-en="Farhad Shadmand" data-pt="Farhad Shadmand" data-nl="Farhad Shadmand" data-de="Farhad Shadmand" data-fr="Farhad Shadmand" data-it="Farhad Shadmand" data-es="Farhad Shadmand">Farhad Shadmand</a>
+    <nav class="site-nav-links">
+      <button type="button" class="nav-burger" aria-expanded="false" aria-controls="site-menu" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="site-menu" id="site-menu">
+        <a href="cv.html" data-en="CV" data-pt="CV" data-nl="CV" data-de="Lebenslauf" data-fr="CV" data-it="CV" data-es="CV">CV</a>
+        <a href="my-projects.html" data-en="My Projects" data-pt="Meus Projetos" data-nl="Mijn Projecten" data-de="Meine Projekte" data-fr="Mes Projets" data-it="I Miei Progetti" data-es="Mis Proyectos">My Projects</a>
+        <a class="active" href="researcher.html" data-gate="researcher" data-en="Researcher" data-pt="Investigador" data-nl="Onderzoeker" data-de="Forscher" data-fr="Chercheur" data-it="Ricercatore" data-es="Investigador">Researcher</a>
+        <a href="image-gallery.html" data-gate="image-gallery" data-en="Image Gallery" data-pt="Galeria de Imagens" data-nl="Fotogalerij" data-de="Bildergalerie" data-fr="Galerie d&#x27;images" data-it="Galleria di immagini" data-es="Galería de imágenes">Image Gallery</a>
+        <a href="blog.html" data-en="Blog" data-pt="Blog" data-nl="Blog" data-de="Blog" data-fr="Blog" data-it="Blog" data-es="Blog">Blog</a>
+        <a href="ai-twin.html" data-en="AI Twin" data-pt="Gémeo IA" data-nl="AI-tweeling" data-de="KI-Zwilling" data-fr="Jumeau IA" data-it="Gemello IA" data-es="Gemelo IA">AI Twin</a>
+      </div>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark and light mode">🌙</button>
+      <select id="lang-select" class="icon-btn lang-select" aria-label="Switch language">
+        <option value="en">EN</option>
+        <option value="pt">PT</option>
+        <option value="nl">NL</option>
+        <option value="de">DE</option>
+        <option value="fr">FR</option>
+        <option value="it">IT</option>
+        <option value="es">ES</option>
+      </select>
+    </nav>
+  </header>
+
+  <main class="pf-stage">
+    <article class="portfolio" data-page="researcher">
+      <section class="port-hero research-hero">
+        <div class="port-copy">
+          <p class="port-kicker"><span>Farhad Shadmand, Ph.D. · </span><span data-en="University of Coimbra" data-pt="Universidade de Coimbra" data-nl="Universiteit van Coimbra" data-de="Universität Coimbra" data-fr="Université de Coimbra" data-it="Università di Coimbra" data-es="Universidad de Coimbra">University of Coimbra</span></p>
+          <h1><span data-en="Research" data-pt="Projetos de" data-nl="Mijn" data-de="Meine" data-fr="Projets de" data-it="Progetti di" data-es="Proyectos de">Research</span> <em data-en="projects." data-pt="investigação." data-nl="onderzoek." data-de="Forschung." data-fr="recherche." data-it="ricerca." data-es="investigación.">projects.</em></h1>
+          <p class="port-deck" data-en="My work in digital watermarking, information hiding and facial biometrics, from published methods to team collaborations." data-pt="O meu trabalho em marca de água digital, ocultação de informação e biometria facial, de métodos publicados a colaborações em equipa." data-nl="Mijn werk in digitale watermerken, informatieverberging en gezichtsbiometrie, van gepubliceerde methoden tot samenwerkingen in teams." data-de="Meine Arbeit zu digitalen Wasserzeichen, Informationsverbergung und Gesichtsbiometrie – von veröffentlichten Methoden bis zu Teamkooperationen." data-fr="Mes travaux en tatouage numérique, dissimulation d&#x27;information et biométrie faciale, des méthodes publiées aux collaborations d&#x27;équipe." data-it="Il mio lavoro su watermarking digitale, occultamento delle informazioni e biometria facciale, dai metodi pubblicati alle collaborazioni di gruppo." data-es="Mi trabajo en marcas de agua digitales, ocultación de información y biometría facial, desde métodos publicados hasta colaboraciones en equipo.">My work in digital watermarking, information hiding and facial biometrics, from published methods to team collaborations.</p>
+          <div class="port-actions">
+            <a class="port-cta" href="#research"><span data-en="View research table" data-pt="Ver tabela de investigação" data-nl="Bekijk de onderzoekstabel" data-de="Forschungstabelle ansehen" data-fr="Voir le tableau des recherches" data-it="Vedi la tabella delle ricerche" data-es="Ver tabla de investigación">View research table</span> <span aria-hidden="true">↓</span></a>
+            <a class="port-cta" href="https://scholar.google.com/citations?user=Vts1zwQAAAAJ" target="_blank" rel="noopener">Google Scholar <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <figure class="port-art is-portrait"><img src="assets/images/researcher-portrait.webp" alt="Portrait of Farhad Shadmand" width="540" height="517"></figure>
+      </section>
+      <section class="port-section port-research" id="research">
+        <div class="port-section-head"><h2 data-en="Papers &amp; collaborations" data-pt="Artigos e colaborações" data-nl="Artikelen en samenwerkingen" data-de="Publikationen und Kooperationen" data-fr="Articles et collaborations" data-it="Articoli e collaborazioni" data-es="Artículos y colaboraciones">Papers &amp; collaborations</h2><a class="port-tertiary" href="https://orcid.org/0000-0003-4399-4845" target="_blank" rel="noopener">ORCID ↗</a></div>
+        <div class="port-table-tools">
+          <label class="port-search"><span data-en="Search research" data-pt="Pesquisar" data-nl="Zoeken" data-de="Suchen" data-fr="Rechercher" data-it="Cerca" data-es="Buscar">Search research</span><input type="search" data-research-search placeholder="e.g. watermarking" autocomplete="off"></label>
+          <div class="port-filters" role="group" aria-label="Filter research">
+          <button type="button" data-research-filter="All" aria-pressed="true"><span data-en="All" data-pt="Tudo" data-nl="Alles" data-de="Alle" data-fr="Tout" data-it="Tutti" data-es="Todo">All</span></button>
+          <button type="button" data-research-filter="Publications" aria-pressed="false"><span data-en="Publications" data-pt="Publicações" data-nl="Publicaties" data-de="Publikationen" data-fr="Publications" data-it="Pubblicazioni" data-es="Publicaciones">Publications</span></button>
+          <button type="button" data-research-filter="Collaborations" aria-pressed="false"><span data-en="Collaborations" data-pt="Colaborações" data-nl="Samenwerkingen" data-de="Kooperationen" data-fr="Collaborations" data-it="Collaborazioni" data-es="Colaboraciones">Collaborations</span></button>
+          <button type="button" data-research-filter="Thesis" aria-pressed="false"><span data-en="Thesis" data-pt="Tese" data-nl="Proefschrift" data-de="Dissertation" data-fr="Thèse" data-it="Tesi" data-es="Tesis">Thesis</span></button>
+          </div>
+        </div>
+        <p class="port-results" role="status"><span data-count>11</span> <span data-en="entries" data-pt="entradas" data-nl="items" data-de="Einträge" data-fr="entrées" data-it="voci" data-es="entradas">entries</span></p>
+        <table class="port-table" aria-label="Research projects and contributions">
+          <thead><tr><th scope="col"><span data-en="Research" data-pt="Investigação" data-nl="Onderzoek" data-de="Forschung" data-fr="Recherche" data-it="Ricerca" data-es="Investigación">Research</span></th><th scope="col"><span data-en="Problem" data-pt="Problema" data-nl="Probleem" data-de="Problem" data-fr="Problème" data-it="Problema" data-es="Problema">Problem</span></th><th scope="col"><span data-en="Method" data-pt="Método" data-nl="Methode" data-de="Methode" data-fr="Méthode" data-it="Metodo" data-es="Método">Method</span></th><th scope="col"><span data-en="My contribution" data-pt="O meu contributo" data-nl="Mijn bijdrage" data-de="Mein Beitrag" data-fr="Ma contribution" data-it="Il mio contributo" data-es="Mi contribución">My contribution</span></th><th scope="col"><span data-en="Outcome" data-pt="Resultado" data-nl="Resultaat" data-de="Ergebnis" data-fr="Résultat" data-it="Risultato" data-es="Resultado">Outcome</span></th></tr></thead>
+          <tbody>
+          <tr data-research-type="Publications">
+            <th scope="row"><strong>DocSafe</strong><span class="port-research-meta">2026 · IEEE Access</span><a href="https://doi.org/10.1109/ACCESS.2026.3680290" target="_blank" rel="noopener" aria-label="Paper for DocSafe">Paper ↗</a></th>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Problem" data-pt="Problema" data-nl="Probleem" data-de="Problem" data-fr="Problème" data-it="Problema" data-es="Problema">Problem</span>Recover hidden information from small, low-resolution printed images.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Method" data-pt="Método" data-nl="Methode" data-de="Methode" data-fr="Méthode" data-it="Metodo" data-es="Método">Method</span>Uses frequency decomposition and covariance alignment to guide where and how a message is embedded.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="My contribution" data-pt="O meu contributo" data-nl="Mijn bijdrage" data-de="Mein Beitrag" data-fr="Ma contribution" data-it="Il mio contributo" data-es="Mi contribución">My contribution</span>First author. Developed and evaluated the print-proof steganography framework with my co-authors.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Outcome" data-pt="Resultado" data-nl="Resultaat" data-de="Ergebnis" data-fr="Résultat" data-it="Risultato" data-es="Resultado">Outcome</span>The paper reports embedding up to 256 bits and evaluating recovery through physical and digital distortions.</td>
+          </tr>
+          <tr data-research-type="Thesis">
+            <th scope="row"><strong>Ph.D. research</strong><span class="port-research-meta">2026 · University of Coimbra</span><a href="cv.html" aria-label="CV for Ph.D. research">CV ↗</a></th>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Problem" data-pt="Problema" data-nl="Probleem" data-de="Problem" data-fr="Problème" data-it="Problema" data-es="Problema">Problem</span>Keep embedded messages recoverable when visual media are printed or displayed on screens and then recaptured.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Method" data-pt="Método" data-nl="Methode" data-de="Methode" data-fr="Méthode" data-it="Metodo" data-es="Método">Method</span>Designed deep learning encoder–decoder models and evaluated how media transformations affect visual quality and decoding.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="My contribution" data-pt="O meu contributo" data-nl="Mijn bijdrage" data-de="Mein Beitrag" data-fr="Ma contribution" data-it="Il mio contributo" data-es="Mi contribución">My contribution</span>Doctoral researcher. Designed, trained and evaluated models for watermarking and information hiding.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Outcome" data-pt="Resultado" data-nl="Resultaat" data-de="Ergebnis" data-fr="Résultat" data-it="Risultato" data-es="Resultado">Outcome</span>Completed a dissertation on robust deep learning for information hiding in printed and screened media.</td>
+          </tr>
+          <tr data-research-type="Publications">
+            <th scope="row"><strong>RiemStega</strong><span class="port-research-meta">2025 · WACV</span><a href="https://openaccess.thecvf.com/content/WACV2025/papers/Cruz_RiemStega_Covariance-Based_Loss_for_Print-Proof_Transmission_of_Data_in_Images_WACV_2025_paper.pdf" target="_blank" rel="noopener" aria-label="Paper for RiemStega">Paper ↗</a></th>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Problem" data-pt="Problema" data-nl="Probleem" data-de="Problem" data-fr="Problème" data-it="Problema" data-es="Problema">Problem</span>Train image steganography models to remain robust across a print-and-recapture pipeline.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Method" data-pt="Método" data-nl="Methode" data-de="Methode" data-fr="Méthode" data-it="Metodo" data-es="Método">Method</span>Compares covariance matrices of image features using geometry-aware distances in the training loss.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="My contribution" data-pt="O meu contributo" data-nl="Mijn bijdrage" data-de="Mein Beitrag" data-fr="Ma contribution" data-it="Il mio contributo" data-es="Mi contribución">My contribution</span>Co-author on the study of covariance-based training for print-proof data transmission.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Outcome" data-pt="Resultado" data-nl="Resultaat" data-de="Ergebnis" data-fr="Résultat" data-it="Risultato" data-es="Resultado">Outcome</span>Evaluated the loss on physical print-and-capture experiments and reported recovery and image-quality trade-offs.</td>
+          </tr>
+          <tr data-research-type="Publications">
+            <th scope="row"><strong>StylePuncher</strong><span class="port-research-meta">2025 · ICPRAM</span><a href="https://www.scitepress.org/Link.aspx?doi=10.5220%2F0013190800003905" target="_blank" rel="noopener" aria-label="Paper for StylePuncher">Paper ↗</a></th>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Problem" data-pt="Problema" data-nl="Probleem" data-de="Problem" data-fr="Problème" data-it="Problema" data-es="Problema">Problem</span>Embed a machine-readable two-dimensional code into an image while preserving its style.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Method" data-pt="Método" data-nl="Methode" data-de="Methode" data-fr="Méthode" data-it="Metodo" data-es="Método">Method</span>Uses a lightweight deep learning pipeline informed by style transfer to encode and decode a binary message.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="My contribution" data-pt="O meu contributo" data-nl="Mijn bijdrage" data-de="Mein Beitrag" data-fr="Ma contribution" data-it="Il mio contributo" data-es="Mi contribución">My contribution</span>First author. Developed the StylePuncher method with my co-authors.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Outcome" data-pt="Resultado" data-nl="Resultaat" data-de="Ergebnis" data-fr="Résultat" data-it="Risultato" data-es="Resultado">Outcome</span>Demonstrated image-based QR encoding and recovery with a lightweight architecture.</td>
+          </tr>
+          <tr data-research-type="Publications">
+            <th scope="row"><strong>StampOne</strong><span class="port-research-meta">2024 · CVPR Workshops</span><a href="https://openaccess.thecvf.com/content/CVPR2024W/WMF/html/Shadmand_StampOne_Addressing_Frequency_Balance_in_Printer-proof_Steganography_CVPRW_2024_paper.html" aria-label="Paper for StampOne">Paper ↗</a></th>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Problem" data-pt="Problema" data-nl="Probleem" data-de="Problem" data-fr="Problème" data-it="Problema" data-es="Problema">Problem</span>Recover embedded bits from small prints after frequency content changes during printing and capture.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Method" data-pt="Método" data-nl="Methode" data-de="Methode" data-fr="Méthode" data-it="Metodo" data-es="Método">Method</span>Studies the balance of image frequencies and uses frequency-aware preprocessing with U-shaped networks.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="My contribution" data-pt="O meu contributo" data-nl="Mijn bijdrage" data-de="Mein Beitrag" data-fr="Ma contribution" data-it="Il mio contributo" data-es="Mi contribución">My contribution</span>First author. Designed and evaluated the frequency-aware steganography approach with my co-authors.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Outcome" data-pt="Resultado" data-nl="Resultaat" data-de="Ergebnis" data-fr="Résultat" data-it="Risultato" data-es="Resultado">Outcome</span>Reported experiments on print resilience and smaller printed marks. The project includes a public implementation.</td>
+          </tr>
+          <tr data-research-type="Publications">
+            <th scope="row"><strong>YLFW</strong><span class="port-research-meta">2024 · IEEE FG</span><a href="https://arxiv.org/abs/2301.05776" target="_blank" rel="noopener" aria-label="Paper for YLFW">Paper ↗</a></th>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Problem" data-pt="Problema" data-nl="Probleem" data-de="Problem" data-fr="Problème" data-it="Problema" data-es="Problema">Problem</span>Evaluate face recognition on children’s images, an age group with limited benchmark coverage.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Method" data-pt="Método" data-nl="Methode" data-de="Methode" data-fr="Méthode" data-it="Metodo" data-es="Método">Method</span>Assembles a labeled face dataset and evaluates recognition on unconstrained images of children.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="My contribution" data-pt="O meu contributo" data-nl="Mijn bijdrage" data-de="Mein Beitrag" data-fr="Ma contribution" data-it="Il mio contributo" data-es="Mi contribución">My contribution</span>Co-author on the dataset and evaluation study.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Outcome" data-pt="Resultado" data-nl="Resultaat" data-de="Ergebnis" data-fr="Résultat" data-it="Risultato" data-es="Resultado">Outcome</span>Released Young Labeled Faces in the Wild and reported baseline recognition results.</td>
+          </tr>
+          <tr data-research-type="Publications">
+            <th scope="row"><strong>MorDeephy</strong><span class="port-research-meta">2023 · ICPRAM</span><a href="https://arxiv.org/abs/2208.03110" target="_blank" rel="noopener" aria-label="Paper for MorDeephy">Paper ↗</a></th>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Problem" data-pt="Problema" data-nl="Probleem" data-de="Problem" data-fr="Problème" data-it="Problema" data-es="Problema">Problem</span>Detect morphed face images that can match more than one person and compromise ID document checks.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Method" data-pt="Método" data-nl="Methode" data-de="Methode" data-fr="Méthode" data-it="Metodo" data-es="Método">Method</span>Uses deep facial features for joint face recognition and single-image morph detection in a fused classification scheme.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="My contribution" data-pt="O meu contributo" data-nl="Mijn bijdrage" data-de="Mein Beitrag" data-fr="Ma contribution" data-it="Il mio contributo" data-es="Mi contribución">My contribution</span>Co-author on the face morphing detection study.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Outcome" data-pt="Resultado" data-nl="Resultaat" data-de="Ergebnis" data-fr="Résultat" data-it="Risultato" data-es="Resultado">Outcome</span>Introduced a public benchmark and evaluated detection in previously unseen scenarios.</td>
+          </tr>
+          <tr data-research-type="Publications">
+            <th scope="row"><strong>CodeFace</strong><span class="port-research-meta">2021 · IEEE Access</span><a href="https://ieeexplore.ieee.org/document/9634021/" target="_blank" rel="noopener" aria-label="Paper for CodeFace">Paper ↗</a></th>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Problem" data-pt="Problema" data-nl="Probleem" data-de="Problem" data-fr="Problème" data-it="Problema" data-es="Problema">Problem</span>Verify portrait integrity after an ID document is printed and photographed.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Method" data-pt="Método" data-nl="Methode" data-de="Methode" data-fr="Méthode" data-it="Metodo" data-es="Método">Method</span>Trains a deep encoder–decoder to hide data in a face portrait and recover it from a captured print.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="My contribution" data-pt="O meu contributo" data-nl="Mijn bijdrage" data-de="Mein Beitrag" data-fr="Ma contribution" data-it="Il mio contributo" data-es="Mi contribución">My contribution</span>First author. Designed, prototyped, trained and tested the deep learning model.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Outcome" data-pt="Resultado" data-nl="Resultaat" data-de="Ergebnis" data-fr="Résultat" data-it="Risultato" data-es="Resultado">Outcome</span>Published a printer-proof method for face portraits and developed a prototype for document verification.</td>
+          </tr>
+          <tr data-research-type="Collaborations">
+            <th scope="row"><strong>FACING</strong><span class="port-research-meta">VisTeam · ISR Coimbra · INCM</span><a href="https://isr.uc.pt/projects/facing" target="_blank" rel="noopener" aria-label="Project for FACING">Project ↗</a></th>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Problem" data-pt="Problema" data-nl="Probleem" data-de="Problem" data-fr="Problème" data-it="Problema" data-es="Problema">Problem</span>Evaluate facial-image tools used in identity and travel document workflows.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Method" data-pt="Método" data-nl="Methode" data-de="Methode" data-fr="Méthode" data-it="Metodo" data-es="Método">Method</span>The project covers face verification and identification, photo compliance, background segmentation and liveness.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="My contribution" data-pt="O meu contributo" data-nl="Mijn bijdrage" data-de="Mein Beitrag" data-fr="Ma contribution" data-it="Il mio contributo" data-es="Mi contribución">My contribution</span>Contributed as a VisTeam researcher working in computer vision and facial biometrics.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Outcome" data-pt="Resultado" data-nl="Resultaat" data-de="Ergebnis" data-fr="Résultat" data-it="Risultato" data-es="Resultado">Outcome</span>The team evaluated facial-image tools for INCM under practical enrollment and verification conditions.</td>
+          </tr>
+          <tr data-research-type="Collaborations">
+            <th scope="row"><strong>VISUAL-ID</strong><span class="port-research-meta">VisTeam · ISR Coimbra · INCM</span><a href="https://visteam.isr.uc.pt/projects/visual-id-unique-visual-identities-in-graphics-images-and-faces-2/" target="_blank" rel="noopener" aria-label="Project for VISUAL-ID">Project ↗</a></th>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Problem" data-pt="Problema" data-nl="Probleem" data-de="Problem" data-fr="Problème" data-it="Problema" data-es="Problema">Problem</span>Make products and identity documents easier to authenticate with everyday cameras.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Method" data-pt="Método" data-nl="Methode" data-de="Methode" data-fr="Méthode" data-it="Metodo" data-es="Método">Method</span>Uses image-based identifiers, visual security features and mobile computer vision.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="My contribution" data-pt="O meu contributo" data-nl="Mijn bijdrage" data-de="Mein Beitrag" data-fr="Ma contribution" data-it="Il mio contributo" data-es="Mi contribución">My contribution</span>Contributed as a VisTeam researcher to the visual identification and authentication project.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Outcome" data-pt="Resultado" data-nl="Resultaat" data-de="Ergebnis" data-fr="Résultat" data-it="Risultato" data-es="Resultado">Outcome</span>The project developed approaches for mobile validation of printed identifiers and document imagery.</td>
+          </tr>
+          <tr data-research-type="Collaborations">
+            <th scope="row"><strong>TruIM</strong><span class="port-research-meta">VisTeam · ISR Coimbra · Trulyt Technologies</span><a href="https://visteam.isr.uc.pt/projects/truim-trust-image-understanding/" target="_blank" rel="noopener" aria-label="Project for TruIM">Project ↗</a></th>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Problem" data-pt="Problema" data-nl="Probleem" data-de="Problem" data-fr="Problème" data-it="Problema" data-es="Problema">Problem</span>Authenticate physical objects such as printed products and fabrics in photographs.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Method" data-pt="Método" data-nl="Methode" data-de="Methode" data-fr="Méthode" data-it="Metodo" data-es="Método">Method</span>Embeds a steganographic signature in a printed pattern that can be checked in a captured image.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="My contribution" data-pt="O meu contributo" data-nl="Mijn bijdrage" data-de="Mein Beitrag" data-fr="Ma contribution" data-it="Il mio contributo" data-es="Mi contribución">My contribution</span>Contributed as a VisTeam researcher to the image authentication project.</td>
+            <td><span class="port-cell-label" aria-hidden="true" data-en="Outcome" data-pt="Resultado" data-nl="Resultaat" data-de="Ergebnis" data-fr="Résultat" data-it="Risultato" data-es="Resultado">Outcome</span>The project investigated verification of printed signatures for certified images.</td>
+          </tr>
+          </tbody>
+        </table>
+        <p class="port-empty" data-research-empty hidden data-en="No research matches this search." data-pt="Nenhuma investigação corresponde a esta pesquisa." data-nl="Geen onderzoek komt overeen met deze zoekopdracht." data-de="Keine Forschung passt zu dieser Suche." data-fr="Aucune recherche ne correspond à cette requête." data-it="Nessun risultato per questa ricerca." data-es="Ninguna investigación coincide con esta búsqueda.">No research matches this search.</p>
+      </section>
+      <footer class="port-foot"><span>Farhad Shadmand · Coimbra, Portugal</span><a href="index.html">farhadshad.com ↗</a></footer>
+    </article>
+  </main>
+
+  <script src="site.js"></script>
+  <script src="portfolio.js"></script>
+</body>
+</html>

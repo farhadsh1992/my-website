@@ -2,7 +2,8 @@
    Everything is scoped to body.cv-exec, so the shared style.css rules for other pages are untouched.
    Colours use their own --x-* variables so the site header keeps the site's palette.
    Modes follow the site theme (html[data-theme="light"] or dark by default);
-   the colour style comes from html[data-cv-accent] (blue default, red, dune, avengers, christmas, newyear);
+   the colour style comes from html[data-cv-accent] (blue default, red, dune, avengers, christmas, newyear,
+   and each of them with the cinema header: blue-cinema, red-cinema, …; `|=` matches "red" and "red-cinema");
    it is chosen in the private /panel/cv page and read by cv.html from /api/settings/cv (worker/). */
 
 body.cv-exec {
@@ -19,7 +20,7 @@ body.cv-exec {
   --x-glow-hero: #9cc8ff;
   background: var(--x-app-bg);
 }
-html[data-cv-accent="red"] body.cv-exec {
+html[data-cv-accent|="red"] body.cv-exec {
   --x-glow-hero: #ffad99;
   --x-accent: #ffad99;
   --x-hero: #701705;
@@ -37,7 +38,7 @@ html[data-theme="light"] body.cv-exec {
   --x-line: #cfdae7;
   --x-hero: #152c4b;
 }
-html[data-theme="light"][data-cv-accent="red"] body.cv-exec {
+html[data-theme="light"][data-cv-accent|="red"] body.cv-exec {
   --x-accent: #701705;
   --x-hero: #701705;
   --x-hero-muted: #fff2ec;
@@ -327,7 +328,7 @@ body.cv-exec .section-nav a.active { box-shadow: 0 1px 2px #0000001a, inset 0 1p
 }
 
 /* ---- Colour styles chosen in /panel/cv (blue and red are defined at the top) ---- */
-html[data-cv-accent="dune"] body.cv-exec {
+html[data-cv-accent|="dune"] body.cv-exec {
   --x-app-bg: #0e0a07;
   --x-page: #1a140f;
   --x-surface: #2e241b;
@@ -339,7 +340,7 @@ html[data-cv-accent="dune"] body.cv-exec {
   --x-hero-muted: #fbe9d2;
   --x-glow-hero: #ffcf8a;
 }
-html[data-theme="light"][data-cv-accent="dune"] body.cv-exec {
+html[data-theme="light"][data-cv-accent|="dune"] body.cv-exec {
   --x-app-bg: #efe6da;
   --x-page: #fffdf9;
   --x-surface: #f7efe4;
@@ -350,7 +351,7 @@ html[data-theme="light"][data-cv-accent="dune"] body.cv-exec {
   --x-hero: #5b3519;
   --x-hero-muted: #fbe9d2;
 }
-html[data-cv-accent="avengers"] body.cv-exec {
+html[data-cv-accent|="avengers"] body.cv-exec {
   --x-app-bg: #080c0a;
   --x-page: #0f1613;
   --x-surface: #18231e;
@@ -362,7 +363,7 @@ html[data-cv-accent="avengers"] body.cv-exec {
   --x-hero-muted: #e3f5ea;
   --x-glow-hero: #7dffaa;
 }
-html[data-theme="light"][data-cv-accent="avengers"] body.cv-exec {
+html[data-theme="light"][data-cv-accent|="avengers"] body.cv-exec {
   --x-app-bg: #e3ebe6;
   --x-page: #fcfefd;
   --x-surface: #ecf3ef;
@@ -373,7 +374,7 @@ html[data-theme="light"][data-cv-accent="avengers"] body.cv-exec {
   --x-hero: #16231d;
   --x-hero-muted: #e3f5ea;
 }
-html[data-cv-accent="christmas"] body.cv-exec {
+html[data-cv-accent|="christmas"] body.cv-exec {
   --x-app-bg: #0f0a0b;
   --x-page: #1a1214;
   --x-surface: #2a1b1d;
@@ -385,7 +386,7 @@ html[data-cv-accent="christmas"] body.cv-exec {
   --x-hero-muted: #fff0ec;
   --x-glow-hero: #ffd6d0;
 }
-html[data-theme="light"][data-cv-accent="christmas"] body.cv-exec {
+html[data-theme="light"][data-cv-accent|="christmas"] body.cv-exec {
   --x-app-bg: #eef3ee;
   --x-page: #fffefd;
   --x-surface: #f8ecea;
@@ -396,7 +397,7 @@ html[data-theme="light"][data-cv-accent="christmas"] body.cv-exec {
   --x-hero: #8b1515;
   --x-hero-muted: #fff0ec;
 }
-html[data-cv-accent="newyear"] body.cv-exec {
+html[data-cv-accent|="newyear"] body.cv-exec {
   --x-app-bg: #060918;
   --x-page: #0c1128;
   --x-surface: #151b38;
@@ -408,7 +409,7 @@ html[data-cv-accent="newyear"] body.cv-exec {
   --x-hero-muted: #e9ecff;
   --x-glow-hero: #ffe08a;
 }
-html[data-theme="light"][data-cv-accent="newyear"] body.cv-exec {
+html[data-theme="light"][data-cv-accent|="newyear"] body.cv-exec {
   --x-app-bg: #ebe7dc;
   --x-page: #fffdf7;
   --x-surface: #f4f1e6;
@@ -426,7 +427,7 @@ body.cv-exec .cv-header > * { position: relative; z-index: 1; }
 body.cv-exec .cv-header::after { content: none; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 
 /* Dune: Part Three: desert dusk, two suns, dark dunes */
-html[data-cv-accent="dune"] body.cv-exec .cv-header::after {
+html[data-cv-accent|="dune"] body.cv-exec .cv-header::after {
   content: "";
   background:
     radial-gradient(circle at 80% 20%, #ffe0a6cc 0 3.2%, #ffcf8a40 3.6%, transparent 9%),
@@ -436,7 +437,7 @@ html[data-cv-accent="dune"] body.cv-exec .cv-header::after {
     linear-gradient(180deg, #e08a3a33, transparent 55%);
 }
 /* Avengers: Doomsday: dark steel, green glow, scan lines, metal sheen */
-html[data-cv-accent="avengers"] body.cv-exec .cv-header::after {
+html[data-cv-accent|="avengers"] body.cv-exec .cv-header::after {
   content: "";
   background:
     linear-gradient(115deg, transparent 38%, #ffffff14 48%, transparent 58%),
@@ -444,9 +445,9 @@ html[data-cv-accent="avengers"] body.cv-exec .cv-header::after {
     radial-gradient(circle at 10% 0%, #6b7a7240, transparent 45%),
     repeating-linear-gradient(0deg, #ffffff08 0 1px, transparent 1px 4px);
 }
-html[data-cv-accent="avengers"] body.cv-exec .cv h1 { background: linear-gradient(180deg, #ffffff, #b9c7bf); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html[data-cv-accent|="avengers"] body.cv-exec .cv h1 { background: linear-gradient(180deg, #ffffff, #b9c7bf); -webkit-background-clip: text; background-clip: text; color: transparent; }
 /* Christmas: falling snow, candy-cane stripe */
-html[data-cv-accent="christmas"] body.cv-exec .cv-header::after {
+html[data-cv-accent|="christmas"] body.cv-exec .cv-header::after {
   content: "";
   background:
     radial-gradient(circle, #ffffffd9 1.3px, transparent 1.8px),
@@ -457,11 +458,11 @@ html[data-cv-accent="christmas"] body.cv-exec .cv-header::after {
   animation: cv-x-snow 24s linear infinite;
 }
 @keyframes cv-x-snow { to { background-position: 46px 460px, 42px 297px, 0 0; } }
-html[data-cv-accent="christmas"] body.cv-exec .cv-header { border-bottom: 6px solid transparent; border-image: repeating-linear-gradient(45deg, #c8102e 0 10px, #fff 10px 20px, #1f7a45 20px 30px, #fff 30px 40px) 6; }
-html[data-cv-accent="christmas"] body.cv-exec .section-nav a.active::after { background: repeating-linear-gradient(45deg, #c8102e 0 5px, #fff 5px 10px); }
-html[data-cv-accent="christmas"] body.cv-exec .cv-sidebar { border-top-color: #1f7a45; }
+html[data-cv-accent|="christmas"] body.cv-exec .cv-header { border-bottom: 6px solid transparent; border-image: repeating-linear-gradient(45deg, #c8102e 0 10px, #fff 10px 20px, #1f7a45 20px 30px, #fff 30px 40px) 6; }
+html[data-cv-accent|="christmas"] body.cv-exec .section-nav a.active::after { background: repeating-linear-gradient(45deg, #c8102e 0 5px, #fff 5px 10px); }
+html[data-cv-accent|="christmas"] body.cv-exec .cv-sidebar { border-top-color: #1f7a45; }
 /* New Year: midnight, gold sparkles and a firework burst */
-html[data-cv-accent="newyear"] body.cv-exec .cv-header::after {
+html[data-cv-accent|="newyear"] body.cv-exec .cv-header::after {
   content: "";
   background:
     radial-gradient(circle, #f5c451 1.1px, transparent 1.6px),
@@ -474,7 +475,7 @@ html[data-cv-accent="newyear"] body.cv-exec .cv-header::after {
   animation: cv-x-twinkle 3.2s ease-in-out infinite alternate;
 }
 @keyframes cv-x-twinkle { from { opacity: .7; } to { opacity: 1; } }
-html[data-cv-accent="newyear"] body.cv-exec .cv h1 { background: linear-gradient(180deg, #fff6d8, #f5c451 85%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html[data-cv-accent|="newyear"] body.cv-exec .cv h1 { background: linear-gradient(180deg, #fff6d8, #f5c451 85%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @media (prefers-reduced-motion: reduce) { body.cv-exec .cv-header::after { animation: none !important; } }
 @media print {
   body.cv-exec .cv-header::after { content: none !important; }
@@ -601,3 +602,125 @@ body.cv-exec .cv-hl-now { outline-width: 3px; box-shadow: 0 0 0 6px color-mix(in
 body.cv-exec .proj-group + .proj-group { margin-top: .9rem; }
 body.cv-exec .proj-group h3 { margin-top: .2rem; }
 body.cv-exec .proj-list .pub-venue { display: inline; margin: 0; }
+
+/* ---- Cinema header (html[data-cv-accent="<colour>-cinema"]): any colour style with a cinema header ----
+   After ~/Documents/VisTeamPro/Farhad-CV-Cinema-Header.html: large portrait on the right of a dark band,
+   serif name with the surname in italic accent, "Curriculum vitae" kicker, filled Download button and the
+   profile links beside it. The rest of the page is the colour style (its rules match through |=); the
+   header takes its colours from the --cin-* variables below. The colour's own header decoration (snow,
+   suns, sparkles: ::after) is drawn behind the portrait; ::before is the dark overlay that keeps the text
+   readable. The portrait and kicker are in cv.html for every style and hidden unless a cinema style is on. */
+html[data-cv-accent$="-cinema"] body.cv-exec {
+  --cin-deep: #0b1524; --cin-deep2: #172b43; --cin-g1: #4d79a5; --cin-g2: #315a86; --cin-hero: #18395f;
+  --cin-accent: #a7d0ff; --cin-btn-ink: #132c48; --cin-btn-hover: #cbe4ff; --cin-ink: #f4f8ff; --cin-muted: #e6effc;
+}
+html[data-cv-accent="red-cinema"] body.cv-exec {
+  --cin-deep: #1c0703; --cin-deep2: #3d1209; --cin-g1: #b4553b; --cin-g2: #93321c; --cin-hero: #701705;
+  --cin-accent: #ffad99; --cin-btn-ink: #4a0f03; --cin-btn-hover: #ffd2c6; --cin-ink: #fff8f5; --cin-muted: #fff2ec;
+}
+html[data-cv-accent="dune-cinema"] body.cv-exec {
+  --cin-deep: #170d06; --cin-deep2: #3a2412; --cin-g1: #b8743a; --cin-g2: #8a5228; --cin-hero: #5b3519;
+  --cin-accent: #f2b766; --cin-btn-ink: #3a2108; --cin-btn-hover: #ffd9a0; --cin-ink: #fff8ee; --cin-muted: #fbe9d2;
+}
+html[data-cv-accent="avengers-cinema"] body.cv-exec {
+  --cin-deep: #070d0a; --cin-deep2: #16261e; --cin-g1: #3f7a5a; --cin-g2: #2a5340; --cin-hero: #16231d;
+  --cin-accent: #8ef0b0; --cin-btn-ink: #0d2a1a; --cin-btn-hover: #c2ffd8; --cin-ink: #f2fbf5; --cin-muted: #e3f5ea;
+}
+html[data-cv-accent="christmas-cinema"] body.cv-exec {
+  --cin-deep: #1f0505; --cin-deep2: #4a0d0d; --cin-g1: #c24040; --cin-g2: #a02222; --cin-hero: #8b1515;
+  --cin-accent: #ffb0a6; --cin-btn-ink: #4a0808; --cin-btn-hover: #ffd0c9; --cin-ink: #fff8f6; --cin-muted: #fff0ec;
+}
+html[data-cv-accent="newyear-cinema"] body.cv-exec {
+  --cin-deep: #05081c; --cin-deep2: #141c4a; --cin-g1: #3a4590; --cin-g2: #232c6b; --cin-hero: #0b1233;
+  --cin-accent: #f5c451; --cin-btn-ink: #2a1f05; --cin-btn-hover: #ffe08a; --cin-ink: #fffaf0; --cin-muted: #e9ecff;
+}
+body.cv-exec .cinema-portrait, body.cv-exec .cinema-kicker { display: none; }
+html[data-cv-accent$="-cinema"] body.cv-exec .cv-header {
+  display: grid; align-items: center; min-height: clamp(460px, 52cqi, 640px); overflow: hidden;
+  padding: clamp(35px, 5cqi, 76px) var(--pad); box-shadow: none; color: var(--cin-ink);
+  background: radial-gradient(ellipse at 79% 44%, var(--cin-g1) 0%, var(--cin-g2) 26%, var(--cin-hero) 48%, transparent 73%), linear-gradient(115deg, var(--cin-deep) 44%, var(--cin-deep2));
+}
+html[data-cv-accent$="-cinema"] body.cv-exec .cv-header::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(89deg, var(--cin-deep) 1%, color-mix(in srgb, var(--cin-deep) 93%, transparent) 29%, color-mix(in srgb, var(--cin-deep) 37%, transparent) 53%, transparent 70%), linear-gradient(0deg, color-mix(in srgb, var(--cin-deep) 72%, transparent), transparent 26%);
+}
+html[data-cv-accent$="-cinema"] body.cv-exec .cv-header::after { z-index: -1; }
+/* New Year: keep the sparkles, drop the dark vignette that would hide the header glow */
+html[data-cv-accent="newyear-cinema"] body.cv-exec .cv-header::after {
+  background: radial-gradient(circle, #f5c451 1.1px, transparent 1.6px), radial-gradient(circle, #ffffffb3 .8px, transparent 1.3px), radial-gradient(ellipse at 50% 120%, #3b2a7a66, transparent 60%);
+  background-size: 53px 53px, 31px 31px, 100% 100%; background-position: 0 0, 11px 17px, 0 0;
+}
+html[data-cv-accent$="-cinema"] body.cv-exec .cv-header > .cinema-portrait { display: block; position: absolute; z-index: 0; inset: 0 0 0 44%; margin: 0; overflow: hidden; }
+html[data-cv-accent$="-cinema"] body.cv-exec .cinema-portrait img {
+  display: block; position: absolute; width: 100%; height: calc(100% - 30px); inset: auto -1% 0 auto;
+  object-fit: contain; object-position: center bottom; filter: saturate(.91) drop-shadow(-21px 12px 36px color-mix(in srgb, var(--cin-deep) 66%, transparent));
+}
+html[data-cv-accent$="-cinema"] body.cv-exec .cv-header > .profile-row { z-index: 2; display: block; width: min(60%, 710px); }
+html[data-cv-accent$="-cinema"] body.cv-exec .avatar-frame { display: none; }
+html[data-cv-accent$="-cinema"] body.cv-exec .profile-info { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 16px; }
+html[data-cv-accent$="-cinema"] body.cv-exec .profile-info > * { grid-column: 1 / -1; }
+html[data-cv-accent$="-cinema"] body.cv-exec .cinema-kicker {
+  display: inline-flex; justify-self: start; align-items: center; gap: 11px; margin: 0 0 clamp(13px, 2.4cqi, 29px);
+  color: var(--cin-accent); font-size: 11px; line-height: 1.4; font-weight: 720; letter-spacing: .17em; text-transform: uppercase;
+}
+html[data-cv-accent$="-cinema"] body.cv-exec .cinema-kicker::before { content: ""; width: 28px; height: 1px; background: currentColor; }
+html[data-cv-accent$="-cinema"] body.cv-exec .cv h1 {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: clamp(64px, 9.5cqi, 126px);
+  line-height: .87; font-weight: 500; letter-spacing: -.065em; margin-left: -.05em; color: var(--cin-ink); background: none; -webkit-background-clip: border-box; background-clip: border-box;
+}
+html[data-cv-accent$="-cinema"] body.cv-exec .cv-surname { display: block; color: var(--cin-accent); font-style: italic; }
+html[data-cv-accent$="-cinema"] body.cv-exec .title-row { margin-top: clamp(13px, 2.5cqi, 29px); }
+html[data-cv-accent$="-cinema"] body.cv-exec .cv .title { color: var(--cin-ink); font-size: clamp(15px, 1.75cqi, 21px); font-weight: 650; letter-spacing: -.019em; line-height: 1.38; max-width: 48ch; }
+html[data-cv-accent$="-cinema"] body.cv-exec .cv .specialty { margin-top: 9px; color: var(--cin-muted); opacity: 1; font-size: clamp(12px, 1.3cqi, 15px); line-height: 1.58; max-width: 57ch; text-wrap: pretty; }
+html[data-cv-accent$="-cinema"] body.cv-exec .cv .tagline { justify-self: start; margin-top: 13px; color: var(--cin-muted); font-size: 12px; font-weight: 530; }
+html[data-cv-accent$="-cinema"] body.cv-exec .download-buttons { grid-column: 1; margin-top: 22px; }
+html[data-cv-accent$="-cinema"] body.cv-exec .cv-header .download-btn {
+  gap: 12px; min-height: 43px; padding: 7px 12px; border: 1px solid var(--cin-accent); border-radius: 3px;
+  background: var(--cin-accent); color: var(--cin-btn-ink); font-size: 13px; font-weight: 750; text-decoration: none;
+}
+html[data-cv-accent$="-cinema"] body.cv-exec .cv-header .download-btn::before { content: none; }
+html[data-cv-accent$="-cinema"] body.cv-exec .cv-header .download-btn::after { content: "↓"; font-size: 19px; line-height: 1; }
+html[data-cv-accent$="-cinema"] body.cv-exec .cv-header .download-btn:hover { background: var(--cin-btn-hover); border-color: var(--cin-btn-hover); }
+html[data-cv-accent$="-cinema"] body.cv-exec .profile-links { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 22px; }
+html[data-cv-accent$="-cinema"] body.cv-exec .profile-links a {
+  display: inline-grid; place-items: center; width: 35px; height: 35px; border: 1px solid #d5e8ff54; border-radius: 50%; color: var(--cin-ink);
+}
+html[data-cv-accent$="-cinema"] body.cv-exec .profile-links a:hover { color: var(--cin-accent); border-color: var(--cin-accent); }
+html[data-cv-accent$="-cinema"] body.cv-exec .profile-links svg { width: 15px; height: 15px; }
+@container cv (max-width: 850px) {
+  html[data-cv-accent$="-cinema"] body.cv-exec .cv-header > .profile-row { width: min(66%, 550px); }
+  html[data-cv-accent$="-cinema"] body.cv-exec .cv-header > .cinema-portrait { inset-inline-start: 40%; }
+}
+/* phones (body.cv-m): portrait on top, the text under it */
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .cv-header {
+  display: block; min-height: 0; padding: 0; border-radius: 16px;
+  background: radial-gradient(ellipse at 54% 17%, var(--cin-g1) 0%, var(--cin-g2) 19%, var(--cin-hero) 39%, var(--cin-deep) 69%);
+}
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .cv-header::before { bottom: auto; height: clamp(225px, 61vw, 380px); background: linear-gradient(0deg, var(--cin-deep) 0%, color-mix(in srgb, var(--cin-deep) 79%, transparent) 12%, transparent 58%); }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .cv-header > .cinema-portrait { position: relative; inset: auto; height: clamp(225px, 61vw, 380px); }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .cinema-portrait img { height: calc(100% - 10px); inset-inline-end: 0; }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .cv-header > .profile-row { width: 100%; margin-top: -35px; padding: 0 18px 22px; }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .profile-info { display: grid; grid-template-columns: minmax(0, 1fr); }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .profile-info > * { grid-column: 1; grid-row: auto; }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .cinema-kicker { margin-bottom: 12px; }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .cv h1 { align-self: start; font-size: clamp(45px, 13vw, 69px); line-height: .87; letter-spacing: -.065em; }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .title-row { margin-top: 14px; }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .cv .title { font-size: 15px; }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .cv .specialty { margin-top: 8px; font-size: 12.5px; }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .cv .tagline { margin-top: 12px; }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .download-buttons { justify-content: flex-start; margin-top: 15px; }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .profile-links { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin-top: 12px; }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .profile-links a { width: auto; height: auto; min-height: 44px; border: 0; border-radius: 0; background: #ffffff19; }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .profile-links a:first-child { border-radius: 10px 0 0 10px; }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .profile-links a:last-child { border-radius: 0 10px 10px 0; }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .profile-links a + a { border-inline-start: 1px solid #ffffff27; }
+html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .profile-links svg { width: 20px; height: 20px; }
+@media print {
+  html[data-cv-accent$="-cinema"] body.cv-exec .cinema-portrait, html[data-cv-accent$="-cinema"] body.cv-exec .cinema-kicker,
+  html[data-cv-accent$="-cinema"] body.cv-exec .profile-links { display: none !important; }
+  html[data-cv-accent$="-cinema"] body.cv-exec .cv-header { min-height: 0; background: #fff !important; }
+  html[data-cv-accent$="-cinema"] body.cv-exec .cv-header::before { content: none !important; }
+  html[data-cv-accent$="-cinema"] body.cv-exec .cv-header > .profile-row { width: auto; }
+  html[data-cv-accent$="-cinema"] body.cv-exec .profile-info { display: block; }
+  html[data-cv-accent$="-cinema"] body.cv-exec .cv-surname { display: inline; color: inherit; font-style: normal; }
+}

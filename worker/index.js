@@ -5,7 +5,13 @@
 //   /api/panel/session          keeps a panel login open / sets the auto-lock time (worker/session.js)
 //   /cv_panel                   old address, redirects to /panel/cv
 //   /api/cv-settings            old name of /api/settings/cv
-import { pageId } from './pages.js';
+//   /api/pages                  which hideable pages are public (site.js hides menu links to the others)
+//   /researcher, /image-gallery pages the panel can hide: 404 until switched on in their panel
+//   /api/gallery, /api/gallery/upload, /gallery-img/<id>   Image Gallery photos edited in the panel (worker/gallery.js)
+//   /api/research               Researcher table rows edited in the panel (worker/research.js)
+import { pageId, TOGGLED } from './pages.js';
+import * as gallery from './gallery.js';
+import * as research from './research.js';
 import * as panel from './panel.js';
 import * as settings from './site_settings.js';
 import * as session from './session.js';
@@ -16,6 +22,14 @@ function pick(mod, method) {
   return null;
 }
 const notAllowed = () => new Response('Method not allowed', { status: 405, headers: { allow: 'GET, POST' } });
+// The site has no 404.html: a small page in the site's colours with a link home.
+function hiddenPage(request, env) {
+  const body = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<meta name="robots" content="noindex"><title>Page not found — Farhad Shadmand</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;' +
+    'background:#0c111a;color:#f0f5fc;font:16px/1.5 system-ui,sans-serif;text-align:center}a{color:#a7d0ff}</style></head><body><main>' +
+    '<h1>Page not found</h1><p>This page is not available.</p><p><a href="/">farhadshad.com</a></p></main></body></html>';
+  return new Response(request.method === 'HEAD' ? null : body, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+}
 const notFound = () => new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
 
 export default {
@@ -38,6 +52,31 @@ export default {
     if (path === '/api/panel/session') {
       const handler = pick(session, request.method);
       return handler ? handler({ request, env, ctx }) : notAllowed();
+    }
+
+    if (path === '/api/pages') return settings.onRequestPages({ env });
+
+    if (path === '/api/research') {
+      const handler = pick(research, request.method);
+      return handler ? handler({ request, env, ctx }) : notAllowed();
+    }
+
+    if (path === '/api/gallery' || path === '/api/gallery/upload') {
+      const upload = path.endsWith('/upload');
+      if (request.method === 'POST') return gallery.onRequestPost({ request, env, upload });
+      if (!upload && (request.method === 'GET' || request.method === 'HEAD')) return gallery.onRequestGet({ request, env });
+      return notAllowed();
+    }
+    m = path.match(/^\/gallery-img\/([^/]+)$/);
+    if (m) return request.method === 'GET' || request.method === 'HEAD' ? gallery.serveImage({ env, id: m[1] }) : notAllowed();
+
+    // A page the panel can hide: not found while hidden; when shown, never cached long, so hiding it works at once.
+    if (TOGGLED[path]) {
+      if (!(await settings.isVisible(env, TOGGLED[path]))) return hiddenPage(request, env);
+      const res = await env.ASSETS.fetch(request);
+      const out = new Response(res.body, res);
+      out.headers.set('cache-control', 'no-cache');
+      return out;
     }
 
     m = path.match(/^\/api\/settings\/([a-z0-9-]+)$/) || (path === '/api/cv-settings' && [path, 'cv']);

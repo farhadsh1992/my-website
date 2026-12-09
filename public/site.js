@@ -19,6 +19,29 @@
     btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
   }
 
+  // Menu links to pages the private panel can hide (a[data-gate="<page>"]: Researcher, Image Gallery) stay
+  // hidden (style.css) until /api/pages says the page is public; the last answer is cached so they do not
+  // flash. In the panel (window.SITE_PANEL_PREVIEW) they are always shown, to reach those panels.
+  function openGates(map) {
+    document.querySelectorAll('a[data-gate]').forEach(function (a) {
+      a.classList.toggle('gate-open', !!window.SITE_PANEL_PREVIEW || !!(map && map[a.getAttribute('data-gate')]));
+    });
+  }
+  function gates() {
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem('site-pages-live') || 'null'); } catch (e) {}
+    openGates(cached);
+    fetch('/api/pages', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (map) {
+        if (!map) return;
+        try { localStorage.setItem('site-pages-live', JSON.stringify(map)); } catch (e) {}
+        openGates(map);
+      })
+      .catch(function () {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', gates); else gates();
+
   document.addEventListener('DOMContentLoaded', function () {
     // Phone top bar: the page links fold into a three-line menu (.nav-burger + .site-menu; styles in style.css,
     // and in cv-exec.css for the CV page).

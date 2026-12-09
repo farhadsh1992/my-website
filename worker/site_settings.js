@@ -2,7 +2,10 @@
 // POST /api/settings/<page>  { style }     sets the page's default style        (needs a /panel login session)
 //                            { schedule }  replaces the scheduled periods       (needs a /panel login session)
 //                            { focus }     CV only: parts added to/removed from focus-area highlights (KV "focus:<page>")
+//                            { visible }   pages with `toggle`: true shows the page to the public (KV "visible:<page>" = "on")
+//                            { color }     pages with `colors`: the colour palette (KV "color:<page>")
 //                            { download }  CV only: 'page' or 'pdf', what the Download CV button gives (KV "download:<page>")
+// GET  /api/pages            -> { "<page>": true|false } for the pages with `toggle` (public: site.js hides menu links)
 // /api/cv-settings is kept as another name for /api/settings/cv.
 //
 // `style` is what visitors see today: the style of the first scheduled period that contains today
@@ -59,11 +62,31 @@ async function readState(env, id) {
     state.download = downloads.includes(saved) ? saved : downloads[0];
     state.downloads = downloads;
   }
+  if (PAGES[id].toggle) state.visible = await isVisible(env, id);
+  const colors = PAGES[id].colors;
+  if (colors) {
+    const saved = env.CV_SETTINGS ? await env.CV_SETTINGS.get('color:' + id) : null;
+    state.color = colors.includes(saved) ? saved : colors[0];
+    state.colors = colors;
+  }
   if (PAGES[id].focus) {
     const saved = env.CV_SETTINGS ? await env.CV_SETTINGS.get('focus:' + id, 'json') : null;
     state.focus = cleanFocus(saved) || {};
   }
   return state;
+}
+
+// Pages with `toggle` are hidden until switched on in the panel.
+export async function isVisible(env, id) {
+  if (!PAGES[id] || !PAGES[id].toggle) return true;
+  return !!env.CV_SETTINGS && (await env.CV_SETTINGS.get('visible:' + id)) === 'on';
+}
+
+export async function onRequestPages({ env }) {
+  const ids = Object.keys(PAGES).filter((id) => PAGES[id].toggle);
+  const out = {};
+  await Promise.all(ids.map(async (id) => { out[id] = await isVisible(env, id); }));
+  return json(out);
 }
 
 // { "<focus area>": { add: [part ids], remove: [part ids] } }: the CV's highlight changes made in the panel.
@@ -105,6 +128,16 @@ export async function onRequestPost({ request, env, page }) {
     if (!focus) return json({ error: 'Bad focus changes.' }, 400);
     await env.CV_SETTINGS.put('focus:' + page, JSON.stringify(focus));
   }
+  if ('visible' in body) {
+    if (!PAGES[page].toggle) return json({ error: 'This page cannot be hidden.' }, 400);
+    if (typeof body.visible !== 'boolean') return json({ error: 'visible must be true or false.' }, 400);
+    await env.CV_SETTINGS.put('visible:' + page, body.visible ? 'on' : 'off');
+  }
+  if ('color' in body) {
+    const colors = PAGES[page].colors || [];
+    if (!colors.includes(body.color)) return json({ error: 'Unknown colour.' }, 400);
+    await env.CV_SETTINGS.put('color:' + page, body.color);
+  }
   if ('download' in body) {
     const downloads = PAGES[page].downloads || [];
     if (!downloads.includes(body.download)) return json({ error: 'Unknown download choice.' }, 400);
@@ -119,6 +152,6 @@ export async function onRequestPost({ request, env, page }) {
     if (!schedule) return json({ error: 'Bad schedule: each period needs a style and a start date on or before the end date (at most ' + MAX_PERIODS + ').' }, 400);
     await env.CV_SETTINGS.put('schedule:' + page, JSON.stringify(schedule));
   }
-  if (!('style' in body) && !('schedule' in body) && !('download' in body) && !('focus' in body)) return json({ error: 'Nothing to save.' }, 400);
+  if (!['style', 'schedule', 'download', 'focus', 'visible', 'color'].some((k) => k in body)) return json({ error: 'Nothing to save.' }, 400);
   return json({ ok: true, ...(await readState(env, page)) });
 }

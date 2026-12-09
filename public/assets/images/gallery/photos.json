@@ -1,0 +1,50 @@
+[
+  {
+    "src": "assets/images/gallery/sample-1.webp",
+    "album": "Teams",
+    "caption": "Courtyard group portrait",
+    "alt": "Five fictional colleagues posing in a stone university courtyard",
+    "year": "",
+    "sample": true
+  },
+  {
+    "src": "assets/images/gallery/sample-2.webp",
+    "album": "Lab",
+    "caption": "Reviewing a prototype",
+    "alt": "Two fictional researchers examining a prototype at a workbench",
+    "year": "",
+    "sample": true
+  },
+  {
+    "src": "assets/images/gallery/sample-3.webp",
+    "album": "Events",
+    "caption": "Conference talk",
+    "alt": "A conference audience facing a speaker and a softly lit screen",
+    "year": "",
+    "sample": true
+  },
+  {
+    "src": "assets/images/gallery/sample-4.webp",
+    "album": "Teams",
+    "caption": "Whiteboard session",
+    "alt": "Three fictional colleagues collaborating by a whiteboard",
+    "year": "",
+    "sample": true
+  },
+  {
+    "src": "assets/images/gallery/sample-5.webp",
+    "album": "Lab",
+    "caption": "Camera and color target",
+    "alt": "An overhead view of camera equipment, a color target and a notebook",
+    "year": "",
+    "sample": true
+  },
+  {
+    "src": "assets/images/gallery/sample-6.webp",
+    "album": "Events",
+    "caption": "Between sessions",
+    "alt": "Four fictional attendees talking in a sunny campus colonnade",
+    "year": "",
+    "sample": true
+  }
+]

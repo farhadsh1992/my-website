@@ -74,7 +74,7 @@ function notSetUp() {
 }
 
 function indexPage(minutes) {
-  const blurb = { cv: 'Colour style and schedule', blog: 'Colour style and schedule', home: 'The start page', 'my-projects': 'Project cards', 'ai-twin': 'T-801 chat' };
+  const blurb = { cv: 'Colour style and schedule', blog: 'Colour style and schedule', home: 'The start page', 'my-projects': 'Project cards', 'ai-twin': 'T-801 chat', researcher: 'Research table', 'image-gallery': 'Photo gallery' };
   const items = Object.entries(PAGES).map(([id, p]) =>
     `<li><a class="box" href="/panel/${id}"><b>${esc(p.title)}</b><span>${esc(blurb[id] || '')}</span>` +
     `<small>${p.styles.length ? p.styles.length + ' colour styles' : 'no styles yet'}</small><em>/panel/${id}</em></a></li>`).join('');
@@ -104,7 +104,7 @@ export async function onRequestGet({ request, env, id }) {
   // Serve the real page and add the panel to it. <base href="/"> keeps the page's relative links working.
   const cfg = PAGES[id];
   const live = await env.ASSETS.fetch(new Request(new URL(cfg.path, url), { headers: { accept: 'text/html' } }));
-  const boot = { page: id, path: cfg.path, title: cfg.title, attr: cfg.attr, styles: cfg.styles, pages: Object.fromEntries(Object.entries(PAGES).map(([k, p]) => [k, p.title])), paths: Object.fromEntries(Object.entries(PAGES).map(([k, p]) => [k, p.path])), lockMinutes: minutes, lockChoices: LOCK_CHOICES };
+  const boot = { page: id, path: cfg.path, title: cfg.title, attr: cfg.attr, colorAttr: cfg.colorAttr || null, gallery: !!cfg.gallery, research: !!cfg.research, styles: cfg.styles, pages: Object.fromEntries(Object.entries(PAGES).map(([k, p]) => [k, p.title])), paths: Object.fromEntries(Object.entries(PAGES).map(([k, p]) => [k, p.path])), lockMinutes: minutes, lockChoices: LOCK_CHOICES };
   const out = new HTMLRewriter()
     .on('head', {
       element(el) {

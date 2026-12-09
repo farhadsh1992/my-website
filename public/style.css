@@ -2538,3 +2538,24 @@ body.blog-tl { --menu-bg: var(--b-panel); --menu-ink: var(--b-ink); --menu-line:
   body:not(.cv-exec) .site-nav-links .site-menu a.active { color: var(--menu-accent); background: color-mix(in srgb, var(--menu-accent) 14%, transparent); }
 }
 @keyframes site-menu-in { from { opacity: 0; transform: translateY(-6px); } }
+
+/* Six menu links (CV, My Projects, Researcher, Image Gallery, Blog, AI Twin): keep each label on one line and
+   tighten the top bar between the phone menu (≤640px) and full desktop width. */
+@media (min-width: 641px) {
+  .site-nav-links .site-menu a { white-space: nowrap; }
+  .site-logo { white-space: nowrap; }
+}
+@media (min-width: 641px) and (max-width: 940px) {
+  .site-nav { gap: .6rem; padding-inline: 1rem; }
+  .site-nav-links { gap: .7rem; }
+  .site-nav-links .site-menu { gap: .7rem; }
+  .site-nav-links a, .site-nav-links a:link, .site-nav-links a:visited { font-size: .8rem; }
+  .site-logo, .site-logo:link, .site-logo:visited { font-size: .9rem; }
+}
+@media (min-width: 641px) and (max-width: 760px) {
+  .site-logo { display: none; }
+  .site-nav-links { margin-inline-start: auto; }
+}
+
+/* Menu links to pages the panel can hide (Researcher, Image Gallery): hidden until site.js finds them public. */
+a[data-gate]:not(.gate-open) { display: none !important; }

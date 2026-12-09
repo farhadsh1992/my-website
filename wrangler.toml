@@ -5,7 +5,11 @@ main = "worker/index.js"
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/panel", "/panel/*", "/cv_panel", "/cv_panel.html", "/api/*"]
+run_worker_first = ["/panel", "/panel/*", "/cv_panel", "/cv_panel.html", "/api/*",
+  # pages the panel can hide (worker/pages.js `toggle`)
+  "/researcher", "/researcher.html", "/researcher/", "/image-gallery", "/image-gallery.html", "/image-gallery/",
+  # Image Gallery photos uploaded in /panel/image-gallery (worker/gallery.js)
+  "/gallery-img/*"]
 
 # KV store for the /panel settings (styles, schedules, Download CV choice, focus highlights) and panel logins.
 [[kv_namespaces]]

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farhad Shadmand — Image Gallery</title>
+  <meta name="description" content="Photos from Farhad Shadmand’s research teams, projects and events.">
+  <link rel="canonical" href="https://farhadshad.com/image-gallery">
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+  <meta property="og:title" content="Farhad Shadmand — Image Gallery">
+  <meta property="og:description" content="Photos from Farhad Shadmand’s research teams, projects and events.">
+  <meta property="og:image" content="https://farhadshad.com/assets/images/og-preview.jpg">
+  <meta property="og:url" content="https://farhadshad.com/image-gallery">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="portfolio.css">
+  <script>
+    (function () {
+      var theme = localStorage.getItem('theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+    // Style and colour, chosen in the private /panel/image-gallery and stored on Cloudflare (worker/site_settings.js);
+    // the last values seen are cached so the page does not flash the defaults.
+    (function () {
+      var STYLES = ['cinema', 'signature', 'journal', 'bento', 'atlas', 'swiss', 'masonry', 'arctic'];
+      var COLORS = ['own', 'darkblue', 'lightblue', 'wine', 'black', 'white'];
+      var root = document.documentElement, cached = null, color = null;
+      try { cached = localStorage.getItem('image-gallery-style-live'); color = localStorage.getItem('image-gallery-color-live'); } catch (e) {}
+      root.setAttribute('data-portfolio-style', STYLES.indexOf(cached) >= 0 ? cached : 'cinema');
+      root.setAttribute('data-portfolio-color', COLORS.indexOf(color) >= 0 ? color : 'own');
+      fetch('/api/settings/image-gallery', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || window.SITE_PANEL_PREVIEW) return;
+          if (STYLES.indexOf(d.style) >= 0) {
+            try { localStorage.setItem('image-gallery-style-live', d.style); } catch (e) {}
+            root.setAttribute('data-portfolio-style', d.style);
+          }
+          if (COLORS.indexOf(d.color) >= 0) {
+            try { localStorage.setItem('image-gallery-color-live', d.color); } catch (e) {}
+            root.setAttribute('data-portfolio-color', d.color);
+          }
+        })
+        .catch(function () {});
+    })();
+  </script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<body class="pf-page">
+  <header class="site-nav">
+    <a href="index.html" class="site-logo" data-en="Farhad Shadmand" data-pt="Farhad Shadmand" data-nl="Farhad Shadmand" data-de="Farhad Shadmand" data-fr="Farhad Shadmand" data-it="Farhad Shadmand" data-es="Farhad Shadmand">Farhad Shadmand</a>
+    <nav class="site-nav-links">
+      <button type="button" class="nav-burger" aria-expanded="false" aria-controls="site-menu" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="site-menu" id="site-menu">
+        <a href="cv.html" data-en="CV" data-pt="CV" data-nl="CV" data-de="Lebenslauf" data-fr="CV" data-it="CV" data-es="CV">CV</a>
+        <a href="my-projects.html" data-en="My Projects" data-pt="Meus Projetos" data-nl="Mijn Projecten" data-de="Meine Projekte" data-fr="Mes Projets" data-it="I Miei Progetti" data-es="Mis Proyectos">My Projects</a>
+        <a href="researcher.html" data-gate="researcher" data-en="Researcher" data-pt="Investigador" data-nl="Onderzoeker" data-de="Forscher" data-fr="Chercheur" data-it="Ricercatore" data-es="Investigador">Researcher</a>
+        <a class="active" href="image-gallery.html" data-gate="image-gallery" data-en="Image Gallery" data-pt="Galeria de Imagens" data-nl="Fotogalerij" data-de="Bildergalerie" data-fr="Galerie d&#x27;images" data-it="Galleria di immagini" data-es="Galería de imágenes">Image Gallery</a>
+        <a href="blog.html" data-en="Blog" data-pt="Blog" data-nl="Blog" data-de="Blog" data-fr="Blog" data-it="Blog" data-es="Blog">Blog</a>
+        <a href="ai-twin.html" data-en="AI Twin" data-pt="Gémeo IA" data-nl="AI-tweeling" data-de="KI-Zwilling" data-fr="Jumeau IA" data-it="Gemello IA" data-es="Gemelo IA">AI Twin</a>
+      </div>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark and light mode">🌙</button>
+      <select id="lang-select" class="icon-btn lang-select" aria-label="Switch language">
+        <option value="en">EN</option>
+        <option value="pt">PT</option>
+        <option value="nl">NL</option>
+        <option value="de">DE</option>
+        <option value="fr">FR</option>
+        <option value="it">IT</option>
+        <option value="es">ES</option>
+      </select>
+    </nav>
+  </header>
+
+  <main class="pf-stage">
+    <article class="portfolio" data-page="image-gallery">
+      <section class="port-hero team-hero">
+        <div class="port-copy">
+          <p class="port-kicker" data-en="Image Gallery" data-pt="Galeria de Imagens" data-nl="Fotogalerij" data-de="Bildergalerie" data-fr="Galerie d&#x27;images" data-it="Galleria di immagini" data-es="Galería de imágenes">Image Gallery</p>
+          <h1><span data-en="People and" data-pt="Pessoas e" data-nl="Mensen en" data-de="Menschen und" data-fr="Personnes et" data-it="Persone e" data-es="Personas y">People and</span> <em data-en="projects." data-pt="projetos." data-nl="projecten." data-de="Projekte." data-fr="projets." data-it="progetti." data-es="proyectos.">projects.</em></h1>
+          <p class="port-deck" data-en="Photos from my research teams, projects and events." data-pt="Fotografias das minhas equipas de investigação, projetos e eventos." data-nl="Foto&#x27;s van mijn onderzoeksteams, projecten en evenementen." data-de="Fotos aus meinen Forschungsteams, Projekten und Veranstaltungen." data-fr="Photos de mes équipes de recherche, projets et événements." data-it="Foto dei miei gruppi di ricerca, progetti ed eventi." data-es="Fotos de mis equipos de investigación, proyectos y eventos.">Photos from my research teams, projects and events.</p>
+          <div class="port-actions" data-browse hidden><a class="port-cta" href="#photos"><span data-en="Browse photos" data-pt="Ver fotografias" data-nl="Bekijk foto&#x27;s" data-de="Fotos ansehen" data-fr="Voir les photos" data-it="Sfoglia le foto" data-es="Ver fotos">Browse photos</span> <span aria-hidden="true">↓</span></a></div>
+        </div>
+        <figure class="port-art is-team-cover" data-cover hidden><img src="data:," alt=""><figcaption></figcaption></figure>
+      </section>
+      <section class="port-section port-team" id="photos">
+        <div class="port-section-head">
+          <h2 data-en="Photo collection" data-pt="Coleção de fotografias" data-nl="Fotocollectie" data-de="Fotosammlung" data-fr="Collection de photos" data-it="Raccolta di foto" data-es="Colección de fotos">Photo collection</h2>
+          <label class="port-team-filter" data-team-filter-box hidden><span data-en="Album" data-pt="Álbum" data-nl="Album" data-de="Album" data-fr="Album" data-it="Album" data-es="Álbum">Album</span><select data-team-filter>
+            <option value="" data-en="All albums" data-pt="Todos os álbuns" data-nl="Alle albums" data-de="Alle Alben" data-fr="Tous les albums" data-it="Tutti gli album" data-es="Todos los álbumes">All albums</option>
+          </select></label>
+        </div>
+        <p class="port-sample-note" data-sample-note hidden data-en="Sample images for now — my own photos will replace them." data-pt="Imagens de exemplo por agora — as minhas fotografias vão substituí-las." data-nl="Voorlopig voorbeeldafbeeldingen — mijn eigen foto&#x27;s komen ervoor in de plaats." data-de="Vorerst Beispielbilder – meine eigenen Fotos ersetzen sie bald." data-fr="Images d&#x27;exemple pour l&#x27;instant — mes propres photos les remplaceront." data-it="Per ora immagini di esempio: le mie foto le sostituiranno." data-es="Por ahora, imágenes de ejemplo; mis propias fotos las sustituirán.">Sample images for now — my own photos will replace them.</p>
+        <div class="port-photo-grid" data-photo-grid></div>
+        <div class="port-empty" data-photo-empty hidden><p data-en="Photos will appear here." data-pt="As fotografias vão aparecer aqui." data-nl="Foto&#x27;s verschijnen hier." data-de="Fotos erscheinen hier." data-fr="Les photos apparaîtront ici." data-it="Le foto appariranno qui." data-es="Las fotos aparecerán aquí.">Photos will appear here.</p></div>
+        <dialog class="port-lightbox" aria-labelledby="box-title">
+          <div class="port-box-top">
+            <span class="port-item-meta" data-box-year></span>
+            <button type="button" data-box-close autofocus data-en="Close" data-pt="Fechar" data-nl="Sluiten" data-de="Schließen" data-fr="Fermer" data-it="Chiudi" data-es="Cerrar">Close</button>
+          </div>
+          <img data-box-image alt="">
+          <h3 id="box-title" data-box-title></h3>
+          <p data-box-caption></p>
+          <div class="port-box-controls">
+            <div><button type="button" data-box-step="-1" aria-label="Previous photo">←</button><button type="button" data-box-step="1" aria-label="Next photo">→</button></div>
+          </div>
+        </dialog>
+      </section>
+      <footer class="port-foot"><span>Farhad Shadmand · Coimbra, Portugal</span><a href="index.html">farhadshad.com ↗</a></footer>
+    </article>
+  </main>
+
+  <script src="site.js"></script>
+  <script src="portfolio.js"></script>
+</body>
+</html>
