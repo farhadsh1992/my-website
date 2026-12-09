@@ -3,7 +3,7 @@
    Colours use their own --x-* variables so the site header keeps the site's palette.
    Modes follow the site theme (html[data-theme="light"] or dark by default);
    the colour style comes from html[data-cv-accent] (blue default, red, dune, avengers, christmas, newyear);
-   it is chosen in the private /cv_panel page and read by cv.html from /api/cv-settings (functions/). */
+   it is chosen in the private /panel/cv page and read by cv.html from /api/settings/cv (worker/). */
 
 body.cv-exec {
   --x-app-bg: #0c111a;
@@ -326,7 +326,7 @@ body.cv-exec .section-nav a.active { box-shadow: 0 1px 2px #0000001a, inset 0 1p
   body.cv-exec .cv-stage, body.cv-exec .cv-header, body.cv-exec .cv-sidebar, body.cv-exec .cv .download-btn, body.cv-exec .cv-dates { box-shadow: none !important; background-image: none !important; }
 }
 
-/* ---- Colour styles chosen in /cv_panel (blue and red are defined at the top) ---- */
+/* ---- Colour styles chosen in /panel/cv (blue and red are defined at the top) ---- */
 html[data-cv-accent="dune"] body.cv-exec {
   --x-app-bg: #0e0a07;
   --x-page: #1a140f;
@@ -484,7 +484,7 @@ html[data-cv-accent="newyear"] body.cv-exec .cv h1 { background: linear-gradient
 
 /* ---- Mobile design (≤640px, body.cv-m), after ~/Documents/Programming/mobile-cv ("Accordion") ----
    Same markup as desktop: cv.html adds .cv-m and wraps each section in <details class="cv-acc">.
-   Colours come from the desktop variables, so dark/light and the /cv_panel style apply here too. */
+   Colours come from the desktop variables, so dark/light and the /panel/cv style apply here too. */
 body.cv-exec:not(.cv-m) .profile-links { display: none; }
 body.cv-exec.cv-m {
   --m-card: color-mix(in srgb, var(--x-surface) 55%, var(--x-page));

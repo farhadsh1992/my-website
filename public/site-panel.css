@@ -1,4 +1,4 @@
-/* CV panel card (only on /cv_panel, see public/cv-panel.js) */
+/* Site panel card (only on /panel/<page>, see public/site-panel.js) */
 .cvp {
   position: fixed; left: 16px; bottom: 16px; z-index: 1000; width: min(330px, calc(100vw - 32px));
   border-radius: 22px; background: #0f1724ee; color: #eef4fb; border: 1px solid #ffffff24;
@@ -8,7 +8,9 @@
 }
 .cvp { max-height: calc(100vh - 32px); overflow: auto; overscroll-behavior: contain; }
 .cvp-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px 18px; }
-.cvp-head strong { font-size: 15px; letter-spacing: .01em; }
+.cvp-head { gap: 8px; }
+.cvp-head strong { font-size: 15px; letter-spacing: .01em; margin-right: auto; }
+.cvp-pages { min-height: 30px; max-width: 130px; padding: 3px 8px; border-radius: 10px; border: 1px solid #ffffff2e; background: #0b1220; color: #eef4fb; font: inherit; font-size: 12.5px; color-scheme: dark; }
 .cvp-min { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #ffffff2e; background: #ffffff10; color: inherit; font: inherit; font-size: 16px; line-height: 1; cursor: pointer; }
 .cvp.is-min .cvp-body { display: none; }
 .cvp-body { padding: 0 14px 14px; }

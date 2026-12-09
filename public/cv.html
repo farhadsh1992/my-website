@@ -24,16 +24,16 @@
       var theme = localStorage.getItem('theme') || 'dark';
       document.documentElement.setAttribute('data-theme', theme);
     })();
-    // Colour style: chosen in the private /cv_panel page, stored on Cloudflare (functions/api/cv-settings.js).
+    // Colour style: chosen in the private /panel/cv page, stored on Cloudflare (worker/site_settings.js).
     // The last value seen is kept in localStorage so the page does not flash the default first.
     (function () {
       var STYLES = ['blue', 'red', 'dune', 'avengers', 'christmas', 'newyear'];
       var root = document.documentElement;
-      var apply = function (t) { if (STYLES.indexOf(t) >= 0 && !window.CV_PANEL_PREVIEW) root.setAttribute('data-cv-accent', t); };
+      var apply = function (t) { if (STYLES.indexOf(t) >= 0 && !window.SITE_PANEL_PREVIEW) root.setAttribute('data-cv-accent', t); };
       var cached = null;
       try { cached = localStorage.getItem('cv-style-live'); } catch (e) {}
       root.setAttribute('data-cv-accent', STYLES.indexOf(cached) >= 0 ? cached : 'blue');
-      fetch('/api/cv-settings', { cache: 'no-store' })
+      fetch('/api/settings/cv', { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
           if (!d || STYLES.indexOf(d.style) < 0) return;

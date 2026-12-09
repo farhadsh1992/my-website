@@ -1,161 +1,250 @@
+// Blog page (timeline design). Posts are public/blog/post-N.txt, fetched 1, 2, 3 … until one is missing:
+//   line 1 title, line 2 date, optional "Link: <url>", blank line, paragraphs.
+// A post whose date line is a real date goes on the timeline (highest number first) and in Contents;
+// a post with a text date such as "Coming soon" is listed under "Upcoming lessons".
+// Cover: post-N.{jpg,jpeg,png,gif,webp,svg,mp4,webm}. Paths are absolute so the page also works under /panel/blog.
 (function () {
   function parsePost(raw) {
     var lines = raw.replace(/\r\n/g, '\n').split('\n');
     var title = (lines[0] || '').trim();
     var date = (lines[1] || '').trim();
     var bodyLines = lines.slice(2);
-    while (bodyLines.length && bodyLines[0].trim() === '') {
-      bodyLines.shift();
-    }
+    while (bodyLines.length && bodyLines[0].trim() === '') bodyLines.shift();
     var link = '';
     var linkMatch = bodyLines.length && bodyLines[0].match(/^\s*link:\s*(\S+)\s*$/i);
-    if (linkMatch) {
-      link = linkMatch[1];
-      bodyLines.shift();
-    }
-    var text = bodyLines.join('\n').trim();
-    var paragraphs = text
+    if (linkMatch) { link = linkMatch[1]; bodyLines.shift(); }
+    var paragraphs = bodyLines.join('\n').trim()
       .split(/\n\s*\n/)
       .map(function (p) { return p.replace(/\s*\n\s*/g, ' ').trim(); })
       .filter(Boolean);
     return { title: title, date: date, link: link, paragraphs: paragraphs };
   }
 
-  var MEDIA_CANDIDATES = [
-    { ext: 'jpg', kind: 'image' },
-    { ext: 'jpeg', kind: 'image' },
-    { ext: 'png', kind: 'image' },
-    { ext: 'gif', kind: 'image' },
-    { ext: 'webp', kind: 'image' },
-    { ext: 'svg', kind: 'image' },
-    { ext: 'mp4', kind: 'video' },
-    { ext: 'webm', kind: 'video' },
+  var MEDIA = [
+    { ext: 'jpg', kind: 'image' }, { ext: 'jpeg', kind: 'image' }, { ext: 'png', kind: 'image' },
+    { ext: 'gif', kind: 'image' }, { ext: 'webp', kind: 'image' }, { ext: 'svg', kind: 'image' },
+    { ext: 'mp4', kind: 'video' }, { ext: 'webm', kind: 'video' },
   ];
 
   function findMedia(num, callback) {
     var i = 0;
-    function tryNext() {
-      if (i >= MEDIA_CANDIDATES.length) {
-        callback(null);
-        return;
-      }
-      var candidate = MEDIA_CANDIDATES[i];
-      var url = 'blog/post-' + num + '.' + candidate.ext;
+    (function tryNext() {
+      if (i >= MEDIA.length) return callback(null);
+      var c = MEDIA[i];
+      var url = '/blog/post-' + num + '.' + c.ext;
       fetch(url, { method: 'HEAD', cache: 'no-store' })
-        .then(function (res) {
-          if (res.ok) {
-            callback({ url: url, kind: candidate.kind });
-          } else {
-            i++;
-            tryNext();
-          }
-        })
-        .catch(function () {
-          i++;
-          tryNext();
-        });
-    }
-    tryNext();
+        .then(function (res) { if (res.ok) callback({ url: url, kind: c.kind }); else { i++; tryNext(); } })
+        .catch(function () { i++; tryNext(); });
+    })();
   }
 
-  function buildTile(post) {
-    var li = document.createElement('li');
-    li.className = 'blog-post';
+  function href(link) {
+    if (!link) return '#';
+    return /^(https?:)?\/\//.test(link) || link.charAt(0) === '/' ? link : '/' + link;
+  }
+  function slug(post) {
+    var base = (post.link || post.title).replace(/\/+$/, '').split('/').pop() || post.title;
+    return 'post-' + base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+  function isoDate(text) {
+    var t = Date.parse(text);
+    if (isNaN(t)) return null;
+    var d = new Date(t);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
 
-    var a = document.createElement('a');
-    a.className = 'blog-tile';
-    a.href = post.link || '#';
-    if (!post.link) {
-      a.addEventListener('click', function (e) { e.preventDefault(); });
-    }
+  function buildEntry(post, first) {
+    var li = el('li', 'bt-entry');
+    li.id = slug(post);
+    li.tabIndex = -1;
+    var time = el('time', '', post.date);
+    time.dateTime = post.iso;
+    li.appendChild(time);
 
-    var imgWrap = document.createElement('div');
-    imgWrap.className = 'blog-tile-img';
-    imgWrap.style.display = 'none';
+    var art = el('article', 'bt-card');
+    var cover = el('a', 'bt-cover');
+    cover.href = href(post.link);
+    cover.tabIndex = -1;
+    cover.setAttribute('aria-hidden', 'true');
+    cover.hidden = true;
     findMedia(post.num, function (media) {
       if (!media) return;
-      var el;
+      var m;
       if (media.kind === 'video') {
-        el = document.createElement('video');
-        el.autoplay = true;
-        el.muted = true;
-        el.loop = true;
-        el.playsInline = true;
-        el.src = media.url;
+        m = document.createElement('video');
+        m.autoplay = true; m.muted = true; m.loop = true; m.playsInline = true;
       } else {
-        el = document.createElement('img');
-        el.src = media.url;
-        el.alt = '';
+        m = document.createElement('img');
+        m.alt = '';
+        if (!first) m.loading = 'lazy';
       }
-      imgWrap.appendChild(el);
-      imgWrap.style.display = '';
+      m.src = media.url;
+      cover.appendChild(m);
+      cover.hidden = false;
     });
+    art.appendChild(cover);
 
-    var body = document.createElement('div');
-    body.className = 'blog-tile-body';
-
-    if (post.date) {
-      var dateEl = document.createElement('span');
-      dateEl.className = 'blog-post-date';
-      dateEl.textContent = post.date;
-      body.appendChild(dateEl);
-    }
-
-    var h2 = document.createElement('h2');
-    h2.textContent = post.title;
-    body.appendChild(h2);
-
-    post.paragraphs.forEach(function (para) {
-      var p = document.createElement('p');
-      p.textContent = para;
-      body.appendChild(p);
-    });
-
-    a.appendChild(imgWrap);
-    a.appendChild(body);
-    li.appendChild(a);
+    var copy = el('div', 'bt-copy');
+    var h3 = el('h3');
+    var a = el('a', '', post.title);
+    a.href = href(post.link);
+    h3.appendChild(a);
+    copy.appendChild(h3);
+    if (post.paragraphs[0]) copy.appendChild(el('p', '', post.paragraphs[0]));
+    art.appendChild(copy);
+    li.appendChild(art);
+    tilt(art);
     return li;
+  }
+
+  // Cards lean slightly towards the mouse and a soft light follows it (desktop, no reduced motion).
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  function tilt(card) {
+    card.addEventListener('pointermove', function (e) {
+      if (!fine.matches || e.pointerType !== 'mouse') return;
+      var r = card.getBoundingClientRect();
+      var x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      var y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      card.style.setProperty('--light-x', 100 * x + '%');
+      card.style.setProperty('--light-y', 100 * y + '%');
+      card.style.setProperty('--tilt-x', (0.5 - y) * 4 + 'deg');
+      card.style.setProperty('--tilt-y', (x - 0.5) * 5 + 'deg');
+    });
+    card.addEventListener('pointerleave', function () {
+      ['--light-x', '--light-y', '--tilt-x', '--tilt-y'].forEach(function (p) { card.style.removeProperty(p); });
+    });
   }
 
   function loadPosts() {
     var list = document.getElementById('blog-list');
     if (!list) return;
+    var toc = document.getElementById('bt-toc');
+    var upcomingBox = document.getElementById('bt-planned');
+    var upcoming = document.getElementById('bt-upcoming');
     var note = document.getElementById('blog-note');
     var found = [];
 
-    function tryNext(num) {
-      fetch('blog/post-' + num + '.txt', { cache: 'no-store' })
-        .then(function (res) {
-          if (!res.ok) throw new Error('missing');
-          return res.text();
-        })
+    (function tryNext(num) {
+      fetch('/blog/post-' + num + '.txt', { cache: 'no-store' })
+        .then(function (res) { if (!res.ok) throw new Error('missing'); return res.text(); })
         .then(function (raw) {
           var post = parsePost(raw);
           post.num = num;
+          post.iso = isoDate(post.date);
           found.push(post);
           tryNext(num + 1);
         })
-        .catch(function () {
-          render();
-        });
-    }
+        .catch(render);
+    })(1);
 
     function render() {
       list.innerHTML = '';
-      if (found.length === 0) {
-        if (note) note.style.display = '';
-        return;
-      }
-      if (note) note.style.display = 'none';
-      found
-        .slice()
-        .reverse()
-        .forEach(function (post) {
-          list.appendChild(buildTile(post));
-        });
-    }
+      toc.innerHTML = '';
+      upcoming.innerHTML = '';
+      var posts = found.slice().reverse();
+      var published = posts.filter(function (p) { return p.iso; });
+      var planned = posts.filter(function (p) { return !p.iso; });
+      if (note) note.hidden = published.length > 0;
 
-    tryNext(1);
+      published.forEach(function (post, i) {
+        list.appendChild(buildEntry(post, i === 0));
+        var li = el('li');
+        var a = el('a', '', post.title);
+        a.href = '#' + slug(post);
+        a.addEventListener('click', function (e) {
+          var target = document.getElementById(slug(post));
+          if (!target) return;
+          e.preventDefault();
+          target.scrollIntoView({ behavior: fine.matches ? 'smooth' : 'auto', block: 'start' });
+          target.focus({ preventScroll: true });
+          history.replaceState(null, '', location.pathname + '#' + slug(post));
+        });
+        li.appendChild(a);
+        toc.appendChild(li);
+      });
+
+      planned.forEach(function (post) {
+        var li = el('li');
+        var a = el('a', '', post.title);
+        a.href = href(post.link);
+        li.appendChild(a);
+        li.appendChild(el('span', '', post.date));
+        upcoming.appendChild(li);
+      });
+      upcomingBox.hidden = planned.length === 0;
+
+      if (location.hash) {
+        var t = document.getElementById(location.hash.slice(1));
+        if (t) t.scrollIntoView();
+      }
+    }
+  }
+
+  // Banner: a still picture per topic and mode; "Play animation" loads the looping video.
+  // Safari and iPhone/iPad get HLS (the host sends no byte ranges, which Safari needs for MP4).
+  function setupBanner() {
+    var fig = document.querySelector('.bt-banner');
+    if (!fig) return;
+    var BASE = '/assets/images/blog-cover/';
+    var NAMES = {
+      flags: 'World flags shown one country card after another, with the flags of Iran and Portugal side by side',
+      physics: 'Cards of famous physics equations, each shown with its name, year and meaning',
+      dl: 'Cards of deep learning equations, each shown with its name and meaning',
+    };
+    var root = document.documentElement;
+    var poster = fig.querySelector('.bt-poster');
+    var video = fig.querySelector('.bt-video');
+    var watch = fig.querySelector('.bt-watch');
+    var buttons = [].slice.call(fig.querySelectorAll('[data-cover]'));
+    var apple = /^Apple/.test(navigator.vendor || '');
+    var useHls = apple && video.canPlayType('application/vnd.apple.mpegurl');
+    var topic = 'flags';
+    try { topic = localStorage.getItem('blog-cover') || 'flags'; } catch (e) {}
+    if (!NAMES[topic]) topic = 'flags';
+
+    var mode = function () { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; };
+    function still() {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      video.hidden = true;
+      poster.hidden = false;
+      poster.src = BASE + topic + '-' + mode() + '.jpg';
+      poster.alt = NAMES[topic];
+      watch.setAttribute('aria-pressed', 'false');
+    }
+    function play() {
+      var name = topic + '-' + mode();
+      video.poster = BASE + name + '.jpg';
+      video.src = useHls ? BASE + 'hls/' + name + '/index.m3u8' : BASE + name + '.mp4';
+      video.setAttribute('aria-label', NAMES[topic]);
+      poster.hidden = true;
+      video.hidden = false;
+      watch.setAttribute('aria-pressed', 'true');
+      var p = video.play();
+      if (p && p.catch) p.catch(still);
+    }
+    function mark() { buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cover === topic)); }); }
+
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        topic = b.dataset.cover;
+        try { localStorage.setItem('blog-cover', topic); } catch (e) {}
+        mark();
+        if (video.hidden) still(); else play();
+      });
+    });
+    watch.addEventListener('click', function () { if (video.hidden) play(); else still(); });
+    new MutationObserver(function () { if (video.hidden) still(); else play(); })
+      .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    mark();
+    still();
   }
 
   // "Use this blog from your AI tools" box: copy the MCP endpoint.
@@ -182,6 +271,9 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', loadPosts);
-  document.addEventListener('DOMContentLoaded', setupMcpCopy);
+  document.addEventListener('DOMContentLoaded', function () {
+    loadPosts();
+    setupBanner();
+    setupMcpCopy();
+  });
 })();

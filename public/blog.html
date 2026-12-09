@@ -18,16 +18,34 @@
   <meta name="twitter:description" content="Interactive study notes on machine learning, mathematics and AI — clear explanations, worked examples and demos you can play with in your browser.">
   <meta name="twitter:image" content="https://farhadshad.com/assets/images/og-preview.jpg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="blog-timeline.css">
   <script>
     (function () {
       var theme = localStorage.getItem('theme') || 'dark';
       document.documentElement.setAttribute('data-theme', theme);
     })();
+    // Colour style of the blog: chosen in the private /panel/blog page, read from /api/settings/blog
+    // (worker/site_settings.js). The last value seen is kept so the page does not flash the default.
+    (function () {
+      var STYLES = ['navy', 'wine', 'copper'];
+      var root = document.documentElement;
+      var cached = null;
+      try { cached = localStorage.getItem('blog-style-live'); } catch (e) {}
+      root.setAttribute('data-blog-style', STYLES.indexOf(cached) >= 0 ? cached : 'navy');
+      fetch('/api/settings/blog', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || STYLES.indexOf(d.style) < 0) return;
+          try { localStorage.setItem('blog-style-live', d.style); } catch (e) {}
+          if (!window.SITE_PANEL_PREVIEW) root.setAttribute('data-blog-style', d.style);
+        })
+        .catch(function () {});
+    })();
   </script>
 <link rel="stylesheet" href="/t801.css">
 <script src="/t801.js" defer></script>
 </head>
-<body class="cv-page">
+<body class="cv-page blog-tl">
   <header class="site-nav">
     <a href="index.html" class="site-logo" data-en="Farhad Shadmand" data-pt="Farhad Shadmand" data-nl="Farhad Shadmand" data-de="Farhad Shadmand" data-fr="Farhad Shadmand" data-it="Farhad Shadmand" data-es="Farhad Shadmand">Farhad Shadmand</a>
     <nav class="site-nav-links">
@@ -48,152 +66,50 @@
     </nav>
   </header>
 
-  <div class="cover-photo cover-photo--lg">
-    <video
-      class="cover-img cover-video"
-      muted loop playsinline preload="none"
-      aria-label="Animated banner"
-    ></video>
-    <script>
-      /* Banner video: three topics (flags, physics, deep learning), each with a light-mode and a
-         dark-mode version. The topic is chosen with the buttons under the banner and saved in this
-         browser; the mode follows the theme button.
-         Safari and every iPhone/iPad browser get HLS (short separate files), because the host sends
-         whole files without byte ranges and Safari will not stream an MP4 that way. Other browsers
-         stream the MP4. "Reduce motion" keeps the still poster.
-         If autoplay is blocked (Safari "Never Auto-Play"), a play button appears and the banner
-         also starts on the first click, tap or key press. */
-      (function (v) {
-        var BASE = 'assets/images/blog-cover/';
-        var TOPICS = {
-          flags: 'World flags shown one country card after another, with the flags of Iran and Portugal side by side',
-          physics: 'Cards of famous physics equations, each shown with its name, year and meaning',
-          dl: 'Cards of deep learning equations, each shown with its name and meaning'
-        };
-        var root = document.documentElement;
-        var box = v.parentNode;
-        var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var apple = /^Apple/.test(navigator.vendor || '');
-        var useHls = apple && v.canPlayType('application/vnd.apple.mpegurl');
-        var btn = null;
-        var gesture = ['pointerdown', 'keydown'];
-
-        var topic = function () {
-          var t = null;
-          try { t = localStorage.getItem('blog-cover'); } catch (e) {}
-          return TOPICS[t] ? t : 'flags';
-        };
-        var cleanup = function () {
-          if (btn) { btn.remove(); btn = null; }
-          gesture.forEach(function (e) { document.removeEventListener(e, play, true); });
-        };
-        var blocked = function () {
-          if (btn) return;
-          btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'cover-play';
-          btn.setAttribute('aria-label', 'Play the banner animation');
-          btn.textContent = '\u25B6';
-          btn.addEventListener('click', play);
-          box.appendChild(btn);
-          gesture.forEach(function (e) { document.addEventListener(e, play, true); });
-        };
-        function play() {
-          v.muted = true;
-          var p = v.play();
-          if (p && p.then) p.then(cleanup, blocked);
-        }
-        function show() {
-          var t = topic();
-          var mode = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-          var name = t + '-' + mode;
-          if (v.dataset.name === name) return;
-          v.dataset.name = name;
-          v.classList.toggle('is-light', mode === 'light');
-          v.setAttribute('aria-label', TOPICS[t]);
-          v.poster = BASE + name + '.jpg';
-          if (still) return;
-          v.src = useHls ? BASE + 'hls/' + name + '/index.m3u8' : BASE + name + '.mp4';
-          play();
-        }
-        window.blogCoverShow = show;
-        show();
-        new MutationObserver(show).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-      })(document.currentScript.previousElementSibling);
-    </script>
-    <div class="cover-picker" role="group" aria-label="Banner animation">
+  <figure class="bt-banner" aria-label="Blog banner">
+    <img class="bt-poster" src="/assets/images/blog-cover/flags-dark.jpg" alt="" width="1600" height="380">
+    <video class="bt-video" muted loop playsinline preload="none" hidden></video>
+    <figcaption class="bt-banner-buttons" role="group" aria-label="Banner">
       <button type="button" data-cover="flags" data-en="Flags" data-pt="Bandeiras" data-nl="Vlaggen" data-de="Flaggen" data-fr="Drapeaux" data-it="Bandiere" data-es="Banderas">Flags</button>
       <button type="button" data-cover="physics" data-en="Physics" data-pt="Física" data-nl="Natuurkunde" data-de="Physik" data-fr="Physique" data-it="Fisica" data-es="Física">Physics</button>
-      <button type="button" data-cover="dl" title="Deep learning" data-en="DL" data-pt="DL" data-nl="DL" data-de="DL" data-fr="DL" data-it="DL" data-es="DL">DL</button>
-    </div>
-    <script>
-      (function (group) {
-        var buttons = group.querySelectorAll('button');
-        var mark = function (t) {
-          buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cover === t)); });
-        };
-        var current = 'flags';
-        try { current = localStorage.getItem('blog-cover') || 'flags'; } catch (e) {}
-        if (!group.querySelector('[data-cover="' + current + '"]')) current = 'flags';
-        mark(current);
-        buttons.forEach(function (b) {
-          b.addEventListener('click', function () {
-            try { localStorage.setItem('blog-cover', b.dataset.cover); } catch (e) {}
-            mark(b.dataset.cover);
-            if (window.blogCoverShow) window.blogCoverShow();
-          });
-        });
-      })(document.currentScript.previousElementSibling);
-    </script>
-  </div>
+      <button type="button" data-cover="dl" data-en="Deep learning" data-pt="Deep learning" data-nl="Deep learning" data-de="Deep Learning" data-fr="Deep learning" data-it="Deep learning" data-es="Deep learning">Deep learning</button>
+      <button type="button" class="bt-watch" aria-pressed="false"><span class="bt-watch-play" data-en="Play animation" data-pt="Ver animação" data-nl="Animatie afspelen" data-de="Animation abspielen" data-fr="Lire l’animation" data-it="Riproduci animazione" data-es="Ver animación">Play animation</span><span class="bt-watch-stop" data-en="Show still image" data-pt="Mostrar imagem" data-nl="Stilstaand beeld" data-de="Standbild zeigen" data-fr="Image fixe" data-it="Immagine fissa" data-es="Imagen fija">Show still image</span></button>
+    </figcaption>
+  </figure>
 
-  <main class="cv">
-    <header class="cv-header">
-      <div class="profile-row profile-row--lg">
-        <div class="avatar avatar--lg">
-          <span class="avatar-fallback">FS</span>
-          <img
-            class="avatar-img"
-            src="assets/images/blog-profile.jpg"
-            alt="Farhad Shadmand"
-            onerror="this.style.display='none'"
-            onload="this.previousElementSibling.style.display='none'"
-          >
-        </div>
-        <div class="profile-info">
-          <h1 data-en="Life Blog" data-pt="Blog Pessoal" data-nl="Levensblog" data-de="Lebens-Blog" data-fr="Blog de vie" data-it="Blog di vita" data-es="Blog de vida">Life Blog</h1>
-          <p
-            class="title"
-            data-en="Interactive study notes on machine learning, mathematics and AI — clear explanations, worked examples and demos you can play with in your browser."
-            data-pt="Notas de estudo interativas sobre aprendizagem automática, matemática e IA — explicações claras, exemplos resolvidos e demonstrações para explorar no navegador."
-            data-nl="Interactieve studienotities over machine learning, wiskunde en AI — heldere uitleg, uitgewerkte voorbeelden en demo's om in je browser mee te spelen."
-            data-de="Interaktive Lernnotizen zu maschinellem Lernen, Mathematik und KI — klare Erklärungen, durchgerechnete Beispiele und Demos zum Ausprobieren im Browser."
-            data-fr="Notes d'étude interactives sur l'apprentissage automatique, les mathématiques et l'IA — explications claires, exemples détaillés et démos à manipuler dans votre navigateur."
-            data-it="Appunti di studio interattivi su machine learning, matematica e IA — spiegazioni chiare, esempi svolti e demo da provare nel browser."
-            data-es="Apuntes de estudio interactivos sobre aprendizaje automático, matemáticas e IA — explicaciones claras, ejemplos resueltos y demos para explorar en tu navegador."
-          >
-            Interactive study notes on machine learning, mathematics and AI — clear explanations, worked examples and demos you can play with in your browser.
-          </p>
-        </div>
-      </div>
+  <main class="bt-shell">
+    <header class="bt-intro">
+      <img class="bt-portrait" src="/assets/images/blog-profile.jpg" alt="Farhad Shadmand" width="220" height="220">
+      <h1 data-en="Life Blog" data-pt="Blog Pessoal" data-nl="Levensblog" data-de="Lebens-Blog" data-fr="Blog de vie" data-it="Blog di vita" data-es="Blog de vida">Life Blog</h1>
+      <p data-en="Interactive study notes on machine learning, mathematics and AI." data-pt="Notas de estudo interativas sobre aprendizagem automática, matemática e IA." data-nl="Interactieve studienotities over machine learning, wiskunde en AI." data-de="Interaktive Lernnotizen zu maschinellem Lernen, Mathematik und KI." data-fr="Notes d’étude interactives sur l’apprentissage automatique, les mathématiques et l’IA." data-it="Appunti di studio interattivi su machine learning, matematica e IA." data-es="Apuntes de estudio interactivos sobre aprendizaje automático, matemáticas e IA.">Interactive study notes on machine learning, mathematics and AI.</p>
     </header>
 
-    <div class="cv-main" style="margin-top: 2.5rem;">
-      <section class="cv-section" style="margin-top: 0;">
-        <ul class="blog-list" id="blog-list"></ul>
+    <div class="bt-content">
+      <aside class="bt-side">
+        <div class="bt-contents" aria-labelledby="bt-contents-title">
+          <h2 class="bt-section-title" id="bt-contents-title" data-en="Contents" data-pt="Conteúdo" data-nl="Inhoud" data-de="Inhalt" data-fr="Sommaire" data-it="Indice" data-es="Contenido">Contents</h2>
+          <nav aria-label="Jump to a lesson"><ol id="bt-toc"></ol></nav>
+          <details class="bt-planned" id="bt-planned" hidden>
+            <summary data-en="Upcoming lessons" data-pt="Próximas lições" data-nl="Komende lessen" data-de="Kommende Lektionen" data-fr="Leçons à venir" data-it="Prossime lezioni" data-es="Próximas lecciones">Upcoming lessons</summary>
+            <ul id="bt-upcoming"></ul>
+          </details>
+        </div>
+      <aside class="blog-mcp" aria-labelledby="blog-mcp-title">
+        <h2 id="blog-mcp-title" data-en="Use this blog from your AI tools" data-pt="Use este blog nas suas ferramentas de IA" data-nl="Gebruik deze blog in je AI-tools" data-de="Diesen Blog in deinen KI-Tools nutzen" data-fr="Utilisez ce blog dans vos outils d'IA" data-it="Usa questo blog nei tuoi strumenti di IA" data-es="Usa este blog en tus herramientas de IA">Use this blog from your AI tools</h2>
+        <p data-en="This blog is also an MCP server (Model Context Protocol): AI assistants, agents and your own apps can search its lessons and cite them, together with my CV and projects." data-pt="Este blog é também um servidor MCP (Model Context Protocol): assistentes de IA, agentes e as suas próprias aplicações podem pesquisar as lições e citá-las, junto com o meu CV e projetos." data-nl="Deze blog is ook een MCP-server (Model Context Protocol): AI-assistenten, agents en je eigen apps kunnen de lessen doorzoeken en citeren, samen met mijn cv en projecten." data-de="Dieser Blog ist auch ein MCP-Server (Model Context Protocol): KI-Assistenten, Agenten und eigene Apps können die Lektionen durchsuchen und zitieren, zusammen mit meinem Lebenslauf und meinen Projekten." data-fr="Ce blog est aussi un serveur MCP (Model Context Protocol) : assistants d'IA, agents et vos propres applications peuvent chercher dans ses leçons et les citer, avec mon CV et mes projets." data-it="Questo blog è anche un server MCP (Model Context Protocol): assistenti di IA, agenti e le tue app possono cercare nelle lezioni e citarle, insieme al mio CV e ai miei progetti." data-es="Este blog también es un servidor MCP (Model Context Protocol): asistentes de IA, agentes y tus propias apps pueden buscar en sus lecciones y citarlas, junto con mi CV y mis proyectos.">This blog is also an MCP server (Model Context Protocol): AI assistants, agents and your own apps can search its lessons and cite them, together with my CV and projects.</p>
+        <div class="blog-mcp-url">
+          <code id="blog-mcp-endpoint">https://my-website-1pap.onrender.com/mcp</code>
+          <button type="button" class="blog-mcp-copy" id="blog-mcp-copy" data-en="Copy" data-pt="Copiar" data-nl="Kopiëren" data-de="Kopieren" data-fr="Copier" data-it="Copia" data-es="Copiar">Copy</button>
+        </div>
+        <p class="blog-mcp-tools"><code>search_blog</code> · <code>search_site</code> · <code>list_blog_posts</code></p>
+        <p class="blog-mcp-note" data-en="Streamable HTTP, read-only, free, no key needed. The server sleeps when idle, so the first request can take up to a minute." data-pt="Streamable HTTP, só de leitura, gratuito, sem chave. O servidor adormece quando está inativo, por isso o primeiro pedido pode demorar até um minuto." data-nl="Streamable HTTP, alleen-lezen, gratis, geen sleutel nodig. De server slaapt als hij niet gebruikt wordt, dus het eerste verzoek kan tot een minuut duren." data-de="Streamable HTTP, nur lesend, kostenlos, kein Schlüssel nötig. Der Server schläft bei Inaktivität, daher kann die erste Anfrage bis zu einer Minute dauern." data-fr="Streamable HTTP, lecture seule, gratuit, sans clé. Le serveur se met en veille au repos : la première requête peut prendre jusqu'à une minute." data-it="Streamable HTTP, sola lettura, gratuito, nessuna chiave. Il server va in pausa quando è inattivo, quindi la prima richiesta può richiedere fino a un minuto." data-es="Streamable HTTP, solo lectura, gratis, sin clave. El servidor se duerme cuando está inactivo, así que la primera petición puede tardar hasta un minuto.">Streamable HTTP, read-only, free, no key needed. The server sleeps when idle, so the first request can take up to a minute.</p>
+      </aside>
+      </aside>
 
-        <aside class="blog-mcp" aria-labelledby="blog-mcp-title">
-          <h2 id="blog-mcp-title" data-en="Use this blog from your AI tools" data-pt="Use este blog nas suas ferramentas de IA" data-nl="Gebruik deze blog in je AI-tools" data-de="Diesen Blog in deinen KI-Tools nutzen" data-fr="Utilisez ce blog dans vos outils d'IA" data-it="Usa questo blog nei tuoi strumenti di IA" data-es="Usa este blog en tus herramientas de IA">Use this blog from your AI tools</h2>
-          <p data-en="This blog is also an MCP server (Model Context Protocol): AI assistants, agents and your own apps can search its lessons and cite them, together with my CV and projects." data-pt="Este blog é também um servidor MCP (Model Context Protocol): assistentes de IA, agentes e as suas próprias aplicações podem pesquisar as lições e citá-las, junto com o meu CV e projetos." data-nl="Deze blog is ook een MCP-server (Model Context Protocol): AI-assistenten, agents en je eigen apps kunnen de lessen doorzoeken en citeren, samen met mijn cv en projecten." data-de="Dieser Blog ist auch ein MCP-Server (Model Context Protocol): KI-Assistenten, Agenten und eigene Apps können die Lektionen durchsuchen und zitieren, zusammen mit meinem Lebenslauf und meinen Projekten." data-fr="Ce blog est aussi un serveur MCP (Model Context Protocol) : assistants d'IA, agents et vos propres applications peuvent chercher dans ses leçons et les citer, avec mon CV et mes projets." data-it="Questo blog è anche un server MCP (Model Context Protocol): assistenti di IA, agenti e le tue app possono cercare nelle lezioni e citarle, insieme al mio CV e ai miei progetti." data-es="Este blog también es un servidor MCP (Model Context Protocol): asistentes de IA, agentes y tus propias apps pueden buscar en sus lecciones y citarlas, junto con mi CV y mis proyectos.">This blog is also an MCP server (Model Context Protocol): AI assistants, agents and your own apps can search its lessons and cite them, together with my CV and projects.</p>
-          <div class="blog-mcp-url">
-            <code id="blog-mcp-endpoint">https://my-website-1pap.onrender.com/mcp</code>
-            <button type="button" class="blog-mcp-copy" id="blog-mcp-copy" data-en="Copy" data-pt="Copiar" data-nl="Kopiëren" data-de="Kopieren" data-fr="Copier" data-it="Copia" data-es="Copiar">Copy</button>
-          </div>
-          <p class="blog-mcp-tools"><code>search_blog</code> · <code>search_site</code> · <code>list_blog_posts</code></p>
-          <p class="blog-mcp-note" data-en="Streamable HTTP, read-only, free, no key needed. The server sleeps when idle, so the first request can take up to a minute." data-pt="Streamable HTTP, só de leitura, gratuito, sem chave. O servidor adormece quando está inativo, por isso o primeiro pedido pode demorar até um minuto." data-nl="Streamable HTTP, alleen-lezen, gratis, geen sleutel nodig. De server slaapt als hij niet gebruikt wordt, dus het eerste verzoek kan tot een minuut duren." data-de="Streamable HTTP, nur lesend, kostenlos, kein Schlüssel nötig. Der Server schläft bei Inaktivität, daher kann die erste Anfrage bis zu einer Minute dauern." data-fr="Streamable HTTP, lecture seule, gratuit, sans clé. Le serveur se met en veille au repos : la première requête peut prendre jusqu'à une minute." data-it="Streamable HTTP, sola lettura, gratuito, nessuna chiave. Il server va in pausa quando è inattivo, quindi la prima richiesta può richiedere fino a un minuto." data-es="Streamable HTTP, solo lectura, gratis, sin clave. El servidor se duerme cuando está inactivo, así que la primera petición puede tardar hasta un minuto.">Streamable HTTP, read-only, free, no key needed. The server sleeps when idle, so the first request can take up to a minute.</p>
-        </aside>
-
-        <p id="blog-note" class="blog-note" data-en="More posts coming soon." data-pt="Mais posts brevemente." data-nl="Meer berichten binnenkort." data-de="Weitere Beiträge folgen in Kürze." data-fr="D'autres articles arrivent bientôt." data-it="Altri post in arrivo." data-es="Más publicaciones próximamente.">More posts coming soon.</p>
+      <section class="bt-posts" aria-labelledby="bt-latest">
+        <h2 class="bt-section-title" id="bt-latest" data-en="Latest lessons" data-pt="Lições recentes" data-nl="Nieuwste lessen" data-de="Neueste Lektionen" data-fr="Dernières leçons" data-it="Ultime lezioni" data-es="Últimas lecciones">Latest lessons</h2>
+        <ol class="bt-timeline" id="blog-list"></ol>
+        <p id="blog-note" class="blog-note" hidden data-en="More posts coming soon." data-pt="Mais posts brevemente." data-nl="Meer berichten binnenkort." data-de="Weitere Beiträge folgen in Kürze." data-fr="D’autres articles arrivent bientôt." data-it="Altri post in arrivo." data-es="Más publicaciones pronto.">More posts coming soon.</p>
       </section>
     </div>
   </main>

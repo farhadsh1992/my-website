@@ -1,24 +1,47 @@
-// CV panel: loaded only by /cv_panel (worker/cv_panel.js adds it to the live cv page after login).
+// Site panel: loaded only by /panel/<page> (worker/panel.js adds it to the live page after login and sets
+// window.SITE_PANEL = { page, title, attr, styles, pages }).
 // - Click a style to preview it here; "Set as default" makes it the style visitors see.
 // - Schedule: between two dates (both included, Lisbon time) visitors see another style instead.
-// Everything is stored on Cloudflare through /api/cv-settings (worker/cv_settings.js).
+// Everything is stored on Cloudflare through /api/settings/<page> (worker/site_settings.js).
 (function () {
-  var STYLES = [
-    { id: 'blue', name: 'Blue', note: 'Default', sw: ['#18395f', '#a7d0ff'] },
-    { id: 'red', name: 'Red', note: '#701705', sw: ['#701705', '#ffad99'] },
-    { id: 'dune', name: 'Dune', note: 'Dune: Part Three', sw: ['#5b3519', '#f2b766'] },
-    { id: 'avengers', name: 'Doomsday', note: 'Avengers: Doomsday', sw: ['#16231d', '#8ef0b0'] },
-    { id: 'christmas', name: 'Christmas', note: 'Snow and candy cane', sw: ['#8b1515', '#1f7a45'] },
-    { id: 'newyear', name: 'New Year', note: 'Midnight and gold', sw: ['#0b1233', '#f5c451'] },
-  ];
+  var CATALOG = {
+    cv: [
+      { id: 'blue', name: 'Blue', note: 'Default', sw: ['#18395f', '#a7d0ff'] },
+      { id: 'red', name: 'Red', note: '#701705', sw: ['#701705', '#ffad99'] },
+      { id: 'dune', name: 'Dune', note: 'Dune: Part Three', sw: ['#5b3519', '#f2b766'] },
+      { id: 'avengers', name: 'Doomsday', note: 'Avengers: Doomsday', sw: ['#16231d', '#8ef0b0'] },
+      { id: 'christmas', name: 'Christmas', note: 'Snow and candy cane', sw: ['#8b1515', '#1f7a45'] },
+      { id: 'newyear', name: 'New Year', note: 'Midnight and gold', sw: ['#0b1233', '#f5c451'] },
+    ],
+    blog: [
+      { id: 'navy', name: 'Navy', note: 'Blue, default', sw: ['#1a2841', '#a9cbff'] },
+      { id: 'wine', name: 'Wine', note: 'Plum and rose', sw: ['#2a1b27', '#ffadc9'] },
+      { id: 'copper', name: 'Copper', note: 'Warm rust #9c2007', sw: ['#211b1b', '#ffa98e'] },
+    ],
+  };
+  var CFG = window.SITE_PANEL || { page: 'cv', title: 'CV', attr: 'data-cv-accent', styles: [], pages: {} };
+  var API = '/api/settings/' + CFG.page;
+  var LIVE_KEY = CFG.page + '-style-live';
+  var STYLES = (CATALOG[CFG.page] || []).filter(function (s) { return CFG.styles.indexOf(s.id) >= 0; });
+
+  // Under /panel/<page> the page has <base href="/">: keep its in-page "#section" links on this page.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented) return;
+    var id = a.getAttribute('href').slice(1);
+    var t = id && document.getElementById(id);
+    e.preventDefault();
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    history.replaceState(null, '', location.pathname + (id ? '#' + id : ''));
+  });
   var root = document.documentElement;
   var state = null; // { style, base, schedule, active, today }
 
   var box = document.createElement('aside');
   box.className = 'cvp';
-  box.setAttribute('aria-label', 'CV panel');
+  box.setAttribute('aria-label', CFG.title + ' panel');
   box.innerHTML =
-    '<div class="cvp-head"><strong>CV panel</strong><button type="button" class="cvp-min" aria-expanded="true" title="Hide/show">–</button></div>' +
+    '<div class="cvp-head"><strong>' + CFG.title + ' panel</strong><select class="cvp-pages" aria-label="Open the panel of another page"></select><button type="button" class="cvp-min" aria-expanded="true" title="Hide/show">–</button></div>' +
     '<div class="cvp-body">' +
     '<p class="cvp-live">Visitors see: <b>…</b></p>' +
     '<div class="cvp-grid" role="radiogroup" aria-label="Colour style"></div>' +
@@ -34,9 +57,19 @@
     '<ul class="cvp-list"></ul>' +
     '<p class="cvp-hint">Both days are included (Lisbon time). Outside every period visitors see the default.</p>' +
     '</details>' +
-    '<p class="cvp-foot"><a href="/cv" target="_blank" rel="noopener">Open public CV</a> · <a href="/cv_panel?logout">Lock</a></p>' +
+    '<p class="cvp-foot"><a href="' + (CFG.path || '/') + '" class="cvp-public" target="_blank" rel="noopener">Open the public page</a> · <a href="/panel">All panels</a> · <a href="/panel?logout">Lock</a></p>' +
     '</div>';
   document.body.appendChild(box);
+
+  var pagesSel = box.querySelector('.cvp-pages');
+  Object.keys(CFG.pages || {}).forEach(function (id) {
+    var o = document.createElement('option');
+    o.value = id;
+    o.textContent = CFG.pages[id];
+    o.selected = id === CFG.page;
+    pagesSel.appendChild(o);
+  });
+  pagesSel.addEventListener('change', function () { location.href = '/panel/' + pagesSel.value; });
 
   var grid = box.querySelector('.cvp-grid');
   var save = box.querySelector('.cvp-save');
@@ -60,7 +93,7 @@
     form.elements.style.appendChild(o);
   });
 
-  function current() { return root.getAttribute('data-cv-accent') || 'blue'; }
+  function current() { return (CFG.attr && root.getAttribute(CFG.attr)) || (STYLES[0] && STYLES[0].id); }
   function nameOf(id) { var s = STYLES.filter(function (x) { return x.id === id; })[0]; return s ? s.name : id; }
   function nice(d) {
     var p = d.split('-');
@@ -110,19 +143,19 @@
   }
 
   function preview(id) {
-    root.setAttribute('data-cv-accent', id);
+    root.setAttribute(CFG.attr, id);
     msg.textContent = state && id !== state.style ? 'Preview only. Visitors see ' + nameOf(state.style) + '.' : '';
     refresh();
   }
 
   function send(body, okText) {
     msg.textContent = 'Saving…';
-    return fetch('/api/cv-settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' })
+    return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
         if (!res.ok) throw new Error(res.d.error || 'Save failed');
         state = res.d;
-        try { localStorage.setItem('cv-style-live', state.style); } catch (e) {}
+        try { localStorage.setItem(LIVE_KEY, state.style); } catch (e) {}
         msg.textContent = okText;
         refresh();
         return true;
@@ -130,11 +163,13 @@
       .catch(function (e) { msg.textContent = e.message === 'Not logged in.' ? 'Session ended: reload to log in again.' : e.message; refresh(); return false; });
   }
 
-  fetch('/api/cv-settings', { cache: 'no-store' })
+  if (!STYLES.length) {
+    box.querySelector('.cvp-body').innerHTML = '<p class="cvp-live">This page has no colour styles yet.</p>' + box.querySelector('.cvp-foot').outerHTML;
+  } else fetch(API, { cache: 'no-store' })
     .then(function (r) { return r.json(); })
     .then(function (d) {
       state = d;
-      root.setAttribute('data-cv-accent', d.style);
+      root.setAttribute(CFG.attr, d.style);
       form.elements.from.value = d.today;
       form.elements.to.value = d.today;
       refresh();
