@@ -2500,3 +2500,41 @@ body {
   color: var(--fg);
   background: var(--bg);
 }
+
+/* ---------- Top bar: three-line menu on phones (all pages; the CV page styles its own in cv-exec.css) ----------
+   Markup: .site-nav-links > button.nav-burger + div.site-menu#site-menu (the page links); site.js opens it. */
+.nav-burger { display: none; }
+.site-menu { display: contents; }
+body { --menu-bg: var(--bg); --menu-ink: var(--fg); --menu-line: var(--hairline); --menu-hover: var(--chip-bg); --menu-accent: var(--accent); }
+body.blog-tl { --menu-bg: var(--b-panel); --menu-ink: var(--b-ink); --menu-line: var(--b-line); --menu-hover: color-mix(in srgb, var(--b-accent) 12%, transparent); --menu-accent: var(--b-accent); }
+@media (max-width: 640px) {
+  body:not(.cv-exec) .site-nav { z-index: 60; padding: .7rem 1rem; }
+  body:not(.cv-exec) .site-nav:not(.site-nav--overlay) { position: relative; }
+  body:not(.cv-exec) .site-logo { display: none; }
+  body:not(.cv-exec) .site-nav-links { flex: 1; gap: .55rem; }
+  body:not(.cv-exec) .nav-burger {
+    display: inline-grid; align-content: center; justify-items: center; gap: 4px; margin-inline-end: auto;
+    width: 2.5rem; height: 2.5rem; padding: 0; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--menu-line); background: var(--menu-bg); color: var(--menu-ink);
+    box-shadow: 0 1px 2px #0000001a, inset 0 1px 0 #ffffff1a;
+  }
+  body:not(.cv-exec) .site-nav--overlay .nav-burger { color: #fff; border-color: rgba(255, 255, 255, .4); background: rgba(0, 0, 0, .25); }
+  body:not(.cv-exec) .nav-burger span { display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .25s ease, opacity .2s ease; }
+  body:not(.cv-exec) .menu-open .nav-burger span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  body:not(.cv-exec) .menu-open .nav-burger span:nth-child(2) { opacity: 0; }
+  body:not(.cv-exec) .menu-open .nav-burger span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  body:not(.cv-exec) .site-menu {
+    position: absolute; top: calc(100% - 4px); left: 1rem; right: 1rem; z-index: 61; display: none; flex-direction: column; padding: 6px;
+    border-radius: 18px; border: 1px solid var(--menu-line); background: var(--menu-bg);
+    box-shadow: 0 4px 10px #0000002e, 0 18px 40px #00000052, inset 0 1px 0 #ffffff14;
+  }
+  body:not(.cv-exec) .menu-open .site-menu { display: flex; animation: site-menu-in .18s ease-out; }
+  body:not(.cv-exec) .site-nav-links .site-menu a, body:not(.cv-exec) .site-nav-links .site-menu a:link, body:not(.cv-exec) .site-nav-links .site-menu a:visited {
+    display: flex; align-items: center; min-height: 46px; padding: 0 14px; border-radius: 12px;
+    color: var(--menu-ink); font-size: 1rem; font-weight: 600; text-decoration: none;
+  }
+  body:not(.cv-exec) .site-menu a + a { border-top: 1px solid color-mix(in srgb, var(--menu-line) 60%, transparent); }
+  body:not(.cv-exec) .site-nav-links .site-menu a:hover { background: var(--menu-hover); }
+  body:not(.cv-exec) .site-nav-links .site-menu a.active { color: var(--menu-accent); background: color-mix(in srgb, var(--menu-accent) 14%, transparent); }
+}
+@keyframes site-menu-in { from { opacity: 0; transform: translateY(-6px); } }

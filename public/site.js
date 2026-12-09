@@ -20,6 +20,19 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    // Phone top bar: the page links fold into a three-line menu (.nav-burger + .site-menu; styles in style.css,
+    // and in cv-exec.css for the CV page).
+    var bar = document.querySelector('.site-nav');
+    var burger = bar && bar.querySelector('.nav-burger');
+    if (burger) {
+      var setMenu = function (open) { bar.classList.toggle('menu-open', open); burger.setAttribute('aria-expanded', String(open)); };
+      burger.addEventListener('click', function (e) { e.stopPropagation(); setMenu(!bar.classList.contains('menu-open')); });
+      bar.querySelectorAll('.site-menu a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+      document.addEventListener('click', function (e) { if (!bar.contains(e.target)) setMenu(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+      if (window.matchMedia) window.matchMedia('(max-width: 640px)').addEventListener('change', function () { setMenu(false); });
+    }
+
     var themeBtn = document.getElementById('theme-toggle');
     var langSelect = document.getElementById('lang-select');
 

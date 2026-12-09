@@ -42,10 +42,10 @@ body.blog-tl .site-logo { color: var(--b-ink); }
 
 /* banner */
 .blog-tl .bt-banner { position: relative; margin: 0; box-shadow: 0 10px 24px var(--b-depth); background: #20191b; }
-.blog-tl .bt-banner img, .blog-tl .bt-banner video { display: block; width: 100%; height: clamp(140px, 26vw, 320px); object-fit: cover; }
+.blog-tl .bt-banner img, .blog-tl .bt-banner video { display: block; width: 100%; height: auto; aspect-ratio: 5 / 1; max-height: 420px; object-fit: cover; object-position: right center; }
 .blog-tl .bt-banner [hidden] { display: none; }
 .blog-tl .bt-banner-buttons {
-  position: absolute; inset: 10px 12px auto auto; z-index: 2; max-width: calc(100% - 24px);
+  position: absolute; inset: 10px auto auto 12px; z-index: 2; max-width: calc(100% - 24px);
   display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 7px; border-radius: 14px;
   background: var(--b-glass); -webkit-backdrop-filter: blur(20px) saturate(155%); backdrop-filter: blur(20px) saturate(155%);
   box-shadow: inset 0 1px 0 var(--b-glint), 0 6px 16px var(--b-depth);
@@ -129,9 +129,12 @@ body.blog-tl .site-logo { color: var(--b-ink); }
   .blog-tl .bt-contents { order: 1; }
   .blog-tl .bt-posts { order: 2; }
   .blog-tl .blog-mcp { order: 3; }
-  .blog-tl .bt-intro { margin-top: -36px; }
   .blog-tl .bt-intro p { font-size: .92rem; }
   .blog-tl .bt-portrait { width: 168px; height: 168px; }
-  .blog-tl .bt-banner-buttons { inset: 6px 6px auto auto; max-width: calc(100% - 12px); padding: 3px; gap: 3px; }
-  .blog-tl .bt-banner-buttons button { min-height: 34px; padding-inline: 7px; font-size: .73rem; }
+  /* the video's big card sits on its right: show the right part, and the buttons under the video */
+  .blog-tl .bt-banner img, .blog-tl .bt-banner video { aspect-ratio: auto; height: 172px; object-position: right center; }
+  .blog-tl .bt-banner-buttons { position: static; max-width: none; justify-content: center; padding: 6px; gap: 4px; border-radius: 0; }
+  .blog-tl .bt-banner-buttons button { min-height: 34px; padding-inline: 9px; font-size: .76rem; }
+  .blog-tl .bt-watch { margin-inline-start: 0; }
+  .blog-tl .bt-intro { margin-top: 18px; }
 }

@@ -186,7 +186,8 @@
     }
   }
 
-  // Banner: a still picture per topic and mode; "Play animation" loads the looping video.
+  // Banner: the looping video per topic and mode plays by itself (a still picture with reduced motion);
+  // the Pause button switches to the still picture.
   // Safari and iPhone/iPad get HLS (the host sends no byte ranges, which Safari needs for MP4).
   function setupBanner() {
     var fig = document.querySelector('.bt-banner');
@@ -244,7 +245,8 @@
     new MutationObserver(function () { if (video.hidden) still(); else play(); })
       .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     mark();
-    still();
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm) still(); else play();
   }
 
   // "Use this blog from your AI tools" box: copy the MCP endpoint.

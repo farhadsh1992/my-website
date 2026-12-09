@@ -49,10 +49,13 @@
   <header class="site-nav">
     <a href="index.html" class="site-logo" data-en="Farhad Shadmand" data-pt="Farhad Shadmand" data-nl="Farhad Shadmand" data-de="Farhad Shadmand" data-fr="Farhad Shadmand" data-it="Farhad Shadmand" data-es="Farhad Shadmand">Farhad Shadmand</a>
     <nav class="site-nav-links">
-      <a href="cv.html" data-en="CV" data-pt="CV" data-nl="CV" data-de="Lebenslauf" data-fr="CV" data-it="CV" data-es="CV">CV</a>
-      <a href="my-projects.html" data-en="My Projects" data-pt="Meus Projetos" data-nl="Mijn Projecten" data-de="Meine Projekte" data-fr="Mes Projets" data-it="I Miei Progetti" data-es="Mis Proyectos">My Projects</a>
-      <a href="blog.html" class="active" data-en="Blog" data-pt="Blog" data-nl="Blog" data-de="Blog" data-fr="Blog" data-it="Blog" data-es="Blog">Blog</a>
-      <a href="ai-twin.html" data-en="AI Twin" data-pt="Gémeo IA" data-nl="AI-tweeling" data-de="KI-Zwilling" data-fr="Jumeau IA" data-it="Gemello IA" data-es="Gemelo IA">AI Twin</a>
+      <button type="button" class="nav-burger" aria-expanded="false" aria-controls="site-menu" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="site-menu" id="site-menu">
+        <a href="cv.html" data-en="CV" data-pt="CV" data-nl="CV" data-de="Lebenslauf" data-fr="CV" data-it="CV" data-es="CV">CV</a>
+        <a href="my-projects.html" data-en="My Projects" data-pt="Meus Projetos" data-nl="Mijn Projecten" data-de="Meine Projekte" data-fr="Mes Projets" data-it="I Miei Progetti" data-es="Mis Proyectos">My Projects</a>
+        <a href="blog.html" class="active" data-en="Blog" data-pt="Blog" data-nl="Blog" data-de="Blog" data-fr="Blog" data-it="Blog" data-es="Blog">Blog</a>
+        <a href="ai-twin.html" data-en="AI Twin" data-pt="Gémeo IA" data-nl="AI-tweeling" data-de="KI-Zwilling" data-fr="Jumeau IA" data-it="Gemello IA" data-es="Gemelo IA">AI Twin</a>
+      </div>
       <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark and light mode">🌙</button>
       <select id="lang-select" class="icon-btn lang-select" aria-label="Switch language">
         <option value="en">EN</option>
@@ -68,12 +71,12 @@
 
   <figure class="bt-banner" aria-label="Blog banner">
     <img class="bt-poster" src="/assets/images/blog-cover/flags-dark.jpg" alt="" width="1600" height="380">
-    <video class="bt-video" muted loop playsinline preload="none" hidden></video>
+    <video class="bt-video" muted loop playsinline autoplay preload="auto" hidden></video>
     <figcaption class="bt-banner-buttons" role="group" aria-label="Banner">
       <button type="button" data-cover="flags" data-en="Flags" data-pt="Bandeiras" data-nl="Vlaggen" data-de="Flaggen" data-fr="Drapeaux" data-it="Bandiere" data-es="Banderas">Flags</button>
       <button type="button" data-cover="physics" data-en="Physics" data-pt="Física" data-nl="Natuurkunde" data-de="Physik" data-fr="Physique" data-it="Fisica" data-es="Física">Physics</button>
       <button type="button" data-cover="dl" data-en="Deep learning" data-pt="Deep learning" data-nl="Deep learning" data-de="Deep Learning" data-fr="Deep learning" data-it="Deep learning" data-es="Deep learning">Deep learning</button>
-      <button type="button" class="bt-watch" aria-pressed="false"><span class="bt-watch-play" data-en="Play animation" data-pt="Ver animação" data-nl="Animatie afspelen" data-de="Animation abspielen" data-fr="Lire l’animation" data-it="Riproduci animazione" data-es="Ver animación">Play animation</span><span class="bt-watch-stop" data-en="Show still image" data-pt="Mostrar imagem" data-nl="Stilstaand beeld" data-de="Standbild zeigen" data-fr="Image fixe" data-it="Immagine fissa" data-es="Imagen fija">Show still image</span></button>
+      <button type="button" class="bt-watch" aria-pressed="false"><span class="bt-watch-play" data-en="Play animation" data-pt="Ver animação" data-nl="Animatie afspelen" data-de="Animation abspielen" data-fr="Lire l’animation" data-it="Riproduci animazione" data-es="Ver animación">Play animation</span><span class="bt-watch-stop" data-en="Pause animation" data-pt="Pausar animação" data-nl="Animatie pauzeren" data-de="Animation anhalten" data-fr="Mettre l’animation en pause" data-it="Metti in pausa l’animazione" data-es="Pausar animación">Pause animation</span></button>
     </figcaption>
   </figure>
 

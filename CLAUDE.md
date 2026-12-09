@@ -6,6 +6,7 @@ Personal website for Farhad Shadmand (farhadshad.com). Plain static HTML/CSS/JS,
 
 - `public/` — everything that is deployed. The site is a **Cloudflare Worker with static assets** (not Pages: a `functions/` folder is ignored): `wrangler.toml` has `[assets] directory = "./public"` and `main = "worker/index.js"`; pushing to `main` on GitHub triggers a rebuild. Static files are served directly; only the routes in `run_worker_first` run Worker code.
   - `index.html`, `cv.html`, `my-projects.html`, `blog.html`, `ai-twin.html` — top-level pages sharing `style.css` and `site.js`.
+  - Top bar: on phones (≤640px) the page links fold into a ☰ menu on every page (markup `button.nav-burger` + `div.site-menu#site-menu` inside `.site-nav-links`; CSS at the end of `style.css`, CV's own in `cv-exec.css`; opened by `site.js`). Add the same markup to any new page.
   - `site.js` — dark/light theme toggle and the language switcher (en, pt, nl, de, fr, it, es). Translatable text uses `data-en`, `data-pt`, … attributes on the element; add all seven when adding UI text.
   - `blog/`, `blog.js` — the blog (see below).
   - Blog page: timeline design (`blog-timeline.css`, `body.blog-tl`): banner, round portrait + "Life Blog" intro, sticky Contents/Upcoming side column, posts as dated cards on a vertical timeline (built by `blog.js`; posts with a text date go under Upcoming). Colour styles `navy` (default), `wine`, `copper` in `html[data-blog-style]`, chosen in `/panel/blog`.
