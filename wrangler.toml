@@ -1,6 +1,13 @@
 name = "my-website"
 compatibility_date = "2026-07-24"
-pages_build_output_dir = "./public"
+main = "worker/index.js"
 
 [assets]
 directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/cv_panel", "/cv_panel.html", "/cv_panel/", "/api/*"]
+
+# KV store for the CV colour style and /cv_panel logins. Add after creating the namespace in Cloudflare:
+# [[kv_namespaces]]
+# binding = "CV_SETTINGS"
+# id = "<namespace id>"

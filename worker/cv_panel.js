@@ -6,7 +6,7 @@
 //                           panel always shows the same content as the CV (there is only one cv.html)
 // GET  ?logout           -> ends the session
 //
-// Needs on Cloudflare Pages: KV binding CV_SETTINGS (wrangler.toml) and the secret PANEL_PASSWORD.
+// Needs on the Cloudflare Worker: KV binding CV_SETTINGS (wrangler.toml) and the secret PANEL_PASSWORD.
 // Wrong passwords are limited to 8 per hour per IP address.
 
 const SESSION_TTL = 60 * 60 * 24 * 7;
@@ -60,7 +60,7 @@ function loginPage(error = '', status = 200) {
 }
 
 function notSetUp() {
-  return page('CV panel', '<h1>CV panel</h1><p>The panel is not set up yet: the KV binding CV_SETTINGS or the secret PANEL_PASSWORD is missing on Cloudflare Pages.</p>', 503);
+  return page('CV panel', '<h1>CV panel</h1><p>The panel is not set up yet: the KV binding CV_SETTINGS or the secret PANEL_PASSWORD is missing on the Cloudflare Worker.</p>', 503);
 }
 
 export async function onRequestGet({ request, env }) {

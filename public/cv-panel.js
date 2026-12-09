@@ -1,5 +1,7 @@
-// CV panel: loaded only by /cv_panel (functions/cv_panel.js adds it to the live cv page after login).
-// Click a style to preview it here; "Save for everyone" stores it on Cloudflare, and cv.html shows it to all visitors.
+// CV panel: loaded only by /cv_panel (worker/cv_panel.js adds it to the live cv page after login).
+// - Click a style to preview it here; "Set as default" makes it the style visitors see.
+// - Schedule: between two dates (both included, Lisbon time) visitors see another style instead.
+// Everything is stored on Cloudflare through /api/cv-settings (worker/cv_settings.js).
 (function () {
   var STYLES = [
     { id: 'blue', name: 'Blue', note: 'Default', sw: ['#18395f', '#a7d0ff'] },
@@ -10,7 +12,7 @@
     { id: 'newyear', name: 'New Year', note: 'Midnight and gold', sw: ['#0b1233', '#f5c451'] },
   ];
   var root = document.documentElement;
-  var live = null;
+  var state = null; // { style, base, schedule, active, today }
 
   var box = document.createElement('aside');
   box.className = 'cvp';
@@ -18,10 +20,20 @@
   box.innerHTML =
     '<div class="cvp-head"><strong>CV panel</strong><button type="button" class="cvp-min" aria-expanded="true" title="Hide/show">–</button></div>' +
     '<div class="cvp-body">' +
-    '<p class="cvp-live">Live style: <b>…</b></p>' +
+    '<p class="cvp-live">Visitors see: <b>…</b></p>' +
     '<div class="cvp-grid" role="radiogroup" aria-label="Colour style"></div>' +
-    '<button type="button" class="cvp-save" disabled>Save for everyone</button>' +
+    '<button type="button" class="cvp-save" disabled>Default</button>' +
     '<p class="cvp-msg" role="status"></p>' +
+    '<details class="cvp-sched" open><summary>Schedule a style</summary>' +
+    '<form class="cvp-form">' +
+    '<label class="cvp-field cvp-field--wide">Style<select name="style"></select></label>' +
+    '<label class="cvp-field">From<input type="date" name="from" required></label>' +
+    '<label class="cvp-field">To<input type="date" name="to" required></label>' +
+    '<button type="submit" class="cvp-add">Add period</button>' +
+    '</form>' +
+    '<ul class="cvp-list"></ul>' +
+    '<p class="cvp-hint">Both days are included (Lisbon time). Outside every period visitors see the default.</p>' +
+    '</details>' +
     '<p class="cvp-foot"><a href="/cv" target="_blank" rel="noopener">Open public CV</a> · <a href="/cv_panel?logout">Lock</a></p>' +
     '</div>';
   document.body.appendChild(box);
@@ -29,7 +41,9 @@
   var grid = box.querySelector('.cvp-grid');
   var save = box.querySelector('.cvp-save');
   var msg = box.querySelector('.cvp-msg');
-  var liveEl = box.querySelector('.cvp-live b');
+  var liveEl = box.querySelector('.cvp-live');
+  var form = box.querySelector('.cvp-form');
+  var list = box.querySelector('.cvp-list');
 
   STYLES.forEach(function (s) {
     var b = document.createElement('button');
@@ -40,42 +54,110 @@
     b.innerHTML = '<span class="cvp-sw" style="--a:' + s.sw[0] + ';--b:' + s.sw[1] + '"></span><span class="cvp-name">' + s.name + '</span><span class="cvp-note">' + s.note + '</span>';
     b.addEventListener('click', function () { preview(s.id); });
     grid.appendChild(b);
+    var o = document.createElement('option');
+    o.value = s.id;
+    o.textContent = s.name;
+    form.elements.style.appendChild(o);
   });
 
   function current() { return root.getAttribute('data-cv-accent') || 'blue'; }
   function nameOf(id) { var s = STYLES.filter(function (x) { return x.id === id; })[0]; return s ? s.name : id; }
+  function nice(d) {
+    var p = d.split('-');
+    return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
   function refresh() {
     var cur = current();
     grid.querySelectorAll('.cvp-opt').forEach(function (b) {
-      var on = b.dataset.style === cur;
-      b.setAttribute('aria-checked', String(on));
-      b.classList.toggle('is-live', b.dataset.style === live);
+      b.setAttribute('aria-checked', String(b.dataset.style === cur));
+      b.classList.toggle('is-live', !!state && b.dataset.style === state.style);
+      b.classList.toggle('is-base', !!state && b.dataset.style === state.base);
     });
-    liveEl.textContent = live ? nameOf(live) : '…';
-    save.disabled = !live || cur === live;
-    save.textContent = save.disabled ? 'Saved' : 'Save “' + nameOf(cur) + '” for everyone';
+    if (!state) return;
+    liveEl.innerHTML = 'Visitors see: <b>' + esc(nameOf(state.style)) + '</b>' +
+      (state.active ? ' <span class="cvp-tag">scheduled until ' + esc(nice(state.active.to)) + '</span>' : '') +
+      '<br><span class="cvp-sub">Default: ' + esc(nameOf(state.base)) + '</span>';
+    save.disabled = cur === state.base;
+    save.textContent = save.disabled ? 'Default: ' + nameOf(state.base) : 'Set “' + nameOf(cur) + '” as default';
+    renderSchedule();
   }
-  function preview(id) { root.setAttribute('data-cv-accent', id); msg.textContent = id === live ? '' : 'Preview only. Visitors still see ' + nameOf(live) + '.'; refresh(); }
 
-  fetch('/api/cv-settings', { cache: 'no-store' })
-    .then(function (r) { return r.json(); })
-    .then(function (d) { live = d.style || 'blue'; root.setAttribute('data-cv-accent', live); refresh(); })
-    .catch(function () { msg.textContent = 'Could not read the live style.'; });
+  function renderSchedule() {
+    list.innerHTML = '';
+    if (!state.schedule.length) {
+      list.innerHTML = '<li class="cvp-empty">No scheduled periods.</li>';
+      return;
+    }
+    state.schedule.forEach(function (p, i) {
+      var li = document.createElement('li');
+      var status = p.to < state.today ? 'past' : p.from > state.today ? 'upcoming' : 'now';
+      li.className = 'cvp-period is-' + status;
+      li.innerHTML =
+        '<span class="cvp-sw cvp-sw--sm" style="--a:' + STYLES.filter(function (s) { return s.id === p.style; })[0].sw.join(';--b:') + '"></span>' +
+        '<span class="cvp-period-text"><b>' + esc(nameOf(p.style)) + '</b> <span class="cvp-badge">' + status + '</span><br>' +
+        esc(nice(p.from)) + ' → ' + esc(nice(p.to)) + '</span>' +
+        '<button type="button" class="cvp-del" aria-label="Remove this period" title="Remove">✕</button>';
+      li.querySelector('.cvp-period-text').addEventListener('click', function () { preview(p.style); });
+      li.querySelector('.cvp-del').addEventListener('click', function () {
+        var next = state.schedule.slice();
+        next.splice(i, 1);
+        send({ schedule: next }, 'Period removed.');
+      });
+      list.appendChild(li);
+    });
+  }
 
-  save.addEventListener('click', function () {
-    var id = current();
-    save.disabled = true;
+  function preview(id) {
+    root.setAttribute('data-cv-accent', id);
+    msg.textContent = state && id !== state.style ? 'Preview only. Visitors see ' + nameOf(state.style) + '.' : '';
+    refresh();
+  }
+
+  function send(body, okText) {
     msg.textContent = 'Saving…';
-    fetch('/api/cv-settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ style: id }), credentials: 'same-origin' })
+    return fetch('/api/cv-settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
         if (!res.ok) throw new Error(res.d.error || 'Save failed');
-        live = res.d.style;
-        try { localStorage.setItem('cv-style-live', live); } catch (e) {}
-        msg.textContent = 'Saved. Everyone now sees ' + nameOf(live) + '.';
+        state = res.d;
+        try { localStorage.setItem('cv-style-live', state.style); } catch (e) {}
+        msg.textContent = okText;
         refresh();
+        return true;
       })
-      .catch(function (e) { msg.textContent = e.message === 'Not logged in.' ? 'Session ended: reload to log in again.' : e.message; refresh(); });
+      .catch(function (e) { msg.textContent = e.message === 'Not logged in.' ? 'Session ended: reload to log in again.' : e.message; refresh(); return false; });
+  }
+
+  fetch('/api/cv-settings', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      state = d;
+      root.setAttribute('data-cv-accent', d.style);
+      form.elements.from.value = d.today;
+      form.elements.to.value = d.today;
+      refresh();
+    })
+    .catch(function () { msg.textContent = 'Could not read the live settings.'; });
+
+  save.addEventListener('click', function () {
+    var id = current();
+    send({ style: id }, 'Default is now ' + nameOf(id) + '.');
+  });
+
+  form.elements.from.addEventListener('change', function () {
+    if (form.elements.to.value < form.elements.from.value) form.elements.to.value = form.elements.from.value;
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!state) return;
+    var p = { style: form.elements.style.value, from: form.elements.from.value, to: form.elements.to.value };
+    if (!p.from || !p.to || p.from > p.to) { msg.textContent = 'The start date must be on or before the end date.'; return; }
+    var clash = state.schedule.filter(function (q) { return q.from <= p.to && p.from <= q.to; })[0];
+    send({ schedule: state.schedule.concat([p]) },
+      nameOf(p.style) + ' scheduled ' + nice(p.from) + ' → ' + nice(p.to) + '.' +
+      (clash ? ' It overlaps ' + nameOf(clash.style) + '; the period that starts first wins.' : ''));
   });
 
   var min = box.querySelector('.cvp-min');
