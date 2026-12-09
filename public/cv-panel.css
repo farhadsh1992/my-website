@@ -1,0 +1,36 @@
+/* CV panel card (only on /cv_panel, see public/cv-panel.js) */
+.cvp {
+  position: fixed; left: 16px; bottom: 16px; z-index: 1000; width: min(330px, calc(100vw - 32px));
+  border-radius: 22px; background: #0f1724ee; color: #eef4fb; border: 1px solid #ffffff24;
+  box-shadow: 0 2px 6px #0006, 0 20px 50px #0009, inset 0 1px 0 #ffffff1a;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+.cvp-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px 18px; }
+.cvp-head strong { font-size: 15px; letter-spacing: .01em; }
+.cvp-min { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #ffffff2e; background: #ffffff10; color: inherit; font: inherit; font-size: 16px; line-height: 1; cursor: pointer; }
+.cvp.is-min .cvp-body { display: none; }
+.cvp-body { padding: 0 14px 14px; }
+.cvp-live { margin: 0 4px 10px; color: #b7c6d9; }
+.cvp-live b { color: #fff; }
+.cvp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cvp-opt {
+  display: grid; grid-template-columns: 26px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left;
+  padding: 8px 9px; border-radius: 14px; border: 1px solid #ffffff1f; background: #ffffff0a; color: inherit; font: inherit; cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+.cvp-opt:hover { background: #ffffff16; transform: translateY(-1px); }
+.cvp-opt[aria-checked="true"] { border-color: #7fb4ff; background: #7fb4ff22; box-shadow: 0 0 0 1px #7fb4ff inset; }
+.cvp-sw { grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, var(--a) 0 55%, var(--b) 55%); box-shadow: 0 0 0 1px #ffffff40, 0 2px 5px #0006; }
+.cvp-name { font-weight: 650; font-size: 13px; }
+.cvp-note { font-size: 11px; color: #9fb0c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cvp-opt.is-live .cvp-name::after { content: " · live"; color: #7ee2a8; font-weight: 600; }
+.cvp-save {
+  width: 100%; margin-top: 12px; padding: 11px 12px; border: 0; border-radius: 999px; background: #3d7ddb; color: #fff;
+  font: inherit; font-weight: 650; cursor: pointer; box-shadow: 0 6px 16px #3d7ddb55, inset 0 1px 0 #ffffff33;
+}
+.cvp-save:disabled { background: #ffffff1a; color: #9fb0c6; box-shadow: none; cursor: default; }
+.cvp-msg { min-height: 1.2em; margin: 8px 4px 0; font-size: 12.5px; color: #cfe0f2; }
+.cvp-foot { margin: 6px 4px 0; font-size: 12px; color: #9fb0c6; }
+.cvp-foot a { color: #a7d0ff; }
+@media print { .cvp { display: none !important; } }

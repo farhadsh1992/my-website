@@ -23,7 +23,24 @@
     (function () {
       var theme = localStorage.getItem('theme') || 'dark';
       document.documentElement.setAttribute('data-theme', theme);
-      document.documentElement.setAttribute('data-cv-accent', localStorage.getItem('cv-accent') === 'red' ? 'red' : 'blue');
+    })();
+    // Colour style: chosen in the private /cv_panel page, stored on Cloudflare (functions/api/cv-settings.js).
+    // The last value seen is kept in localStorage so the page does not flash the default first.
+    (function () {
+      var STYLES = ['blue', 'red', 'dune', 'avengers', 'christmas', 'newyear'];
+      var root = document.documentElement;
+      var apply = function (t) { if (STYLES.indexOf(t) >= 0 && !window.CV_PANEL_PREVIEW) root.setAttribute('data-cv-accent', t); };
+      var cached = null;
+      try { cached = localStorage.getItem('cv-style-live'); } catch (e) {}
+      root.setAttribute('data-cv-accent', STYLES.indexOf(cached) >= 0 ? cached : 'blue');
+      fetch('/api/cv-settings', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || STYLES.indexOf(d.style) < 0) return;
+          try { localStorage.setItem('cv-style-live', d.style); } catch (e) {}
+          apply(d.style);
+        })
+        .catch(function () {});
     })();
   </script>
 <link rel="stylesheet" href="/t801.css">
@@ -31,24 +48,25 @@
 </head>
 <body class="cv-page cv-exec" data-own-spy>
   <script>
-    // Phones (640px and narrower) get the old CV design (style.css .page-cv rules);
-    // wider screens get the executive design (cv-exec.css). Printing always uses the executive one.
+    // Phones (640px and narrower) get the mobile design (cv-exec.css, body.cv-m): profile card + fold-open
+    // section cards, built by the script at the end of the page. Printing always uses the desktop layout.
     (() => {
-      const mq = matchMedia('(max-width: 640px)'), b = document.body;
-      const set = phone => { b.classList.toggle('page-cv', phone); b.classList.toggle('cv-exec', !phone); b.classList.toggle('cv-old-mobile', phone); };
-      set(mq.matches);
-      mq.addEventListener('change', e => set(e.matches));
-      addEventListener('beforeprint', () => set(false));
-      addEventListener('afterprint', () => set(mq.matches));
+      const mq = matchMedia('(max-width: 640px)');
+      window.cvSetMobile = on => document.body.classList.toggle('cv-m', on);
+      cvSetMobile(mq.matches);
     })();
   </script>
   <header class="site-nav">
     <a href="index.html" class="site-logo" data-en="Farhad Shadmand" data-pt="Farhad Shadmand" data-nl="Farhad Shadmand" data-de="Farhad Shadmand" data-fr="Farhad Shadmand" data-it="Farhad Shadmand" data-es="Farhad Shadmand">Farhad Shadmand</a>
     <nav class="site-nav-links">
-      <a href="cv.html" class="active" data-en="CV" data-pt="CV" data-nl="CV" data-de="Lebenslauf" data-fr="CV" data-it="CV" data-es="CV">CV</a>
-      <a href="my-projects.html" data-en="My Projects" data-pt="Meus Projetos" data-nl="Mijn Projecten" data-de="Meine Projekte" data-fr="Mes Projets" data-it="I Miei Progetti" data-es="Mis Proyectos">My Projects</a>
-      <a href="blog.html" data-en="Blog" data-pt="Blog" data-nl="Blog" data-de="Blog" data-fr="Blog" data-it="Blog" data-es="Blog">Blog</a>
-      <a href="ai-twin.html" data-en="AI Twin" data-pt="Gémeo IA" data-nl="AI-tweeling" data-de="KI-Zwilling" data-fr="Jumeau IA" data-it="Gemello IA" data-es="Gemelo IA">AI Twin</a>
+      <button type="button" class="nav-burger" aria-expanded="false" aria-controls="site-menu" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="site-menu" id="site-menu">
+        <a href="cv.html" class="active" data-en="CV" data-pt="CV" data-nl="CV" data-de="Lebenslauf" data-fr="CV" data-it="CV" data-es="CV">CV</a>
+        <a href="my-projects.html" data-en="My Projects" data-pt="Meus Projetos" data-nl="Mijn Projecten" data-de="Meine Projekte" data-fr="Mes Projets" data-it="I Miei Progetti" data-es="Mis Proyectos">My Projects</a>
+        <a href="blog.html" data-en="Blog" data-pt="Blog" data-nl="Blog" data-de="Blog" data-fr="Blog" data-it="Blog" data-es="Blog">Blog</a>
+        <a href="ai-twin.html" data-en="AI Twin" data-pt="Gémeo IA" data-nl="AI-tweeling" data-de="KI-Zwilling" data-fr="Jumeau IA" data-it="Gemello IA" data-es="Gemelo IA">AI Twin</a>
+        
+      </div>
       <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark and light mode">🌙</button>
       <select id="lang-select" class="icon-btn lang-select" aria-label="Switch language">
         <option value="en">EN</option>
@@ -76,77 +94,34 @@
           <div class="title-row">
             <p class="title" data-en="AI Research Scientist | Machine Learning Engineer" data-pt="Cientista de Investigação em IA | Engenheiro de Machine Learning" data-nl="AI-onderzoekswetenschapper | Machine Learning Engineer" data-de="KI-Forschungswissenschaftler | Machine-Learning-Ingenieur" data-fr="Chercheur scientifique en IA | Ingénieur en Machine Learning" data-it="Ricercatore scientifico in IA | Ingegnere di Machine Learning" data-es="Científico investigador en IA | Ingeniero de Machine Learning">AI Research Scientist | Machine Learning Engineer</p>
           </div>
-          <p class="specialty" data-en="Deep Learning · Computer Vision · Robust Digital Watermarking · Generative AI · Agentic AI · Edge AI" data-pt="Deep Learning · Visão Computacional · Marca de Água Digital Robusta · IA Generativa · IA Agêntica · Edge AI" data-nl="Deep Learning · Computervisie · Robuuste digitale watermerken · Generatieve AI · Agentische AI · Edge AI" data-de="Deep Learning · Computer Vision · Robuste digitale Wasserzeichen · Generative KI · Agentische KI · Edge AI" data-fr="Deep Learning · Vision par ordinateur · Tatouage numérique robuste · IA générative · IA agentique · Edge AI" data-it="Deep Learning · Visione artificiale · Watermarking digitale robusto · IA generativa · IA agentica · Edge AI" data-es="Deep Learning · Visión por computador · Marca de agua digital robusta · IA generativa · IA agéntica · Edge AI">Deep Learning · Computer Vision · Robust Digital Watermarking · Generative AI · Agentic AI · Edge AI</p>
+          <p class="specialty" data-en="Deep Learning · Computer Vision · Robust Digital Watermarking · Generative AI · Face Biometrics &amp; Recognition · Agentic AI · Edge AI" data-pt="Deep Learning · Visão Computacional · Marca de Água Digital Robusta · IA Generativa · Biometria e Reconhecimento Facial · IA Agêntica · Edge AI" data-nl="Deep Learning · Computervisie · Robuuste digitale watermerken · Generatieve AI · Gezichtsbiometrie en -herkenning · Agentische AI · Edge AI" data-de="Deep Learning · Computer Vision · Robuste digitale Wasserzeichen · Generative KI · Gesichtsbiometrie und -erkennung · Agentische KI · Edge AI" data-fr="Deep Learning · Vision par ordinateur · Tatouage numérique robuste · IA générative · Biométrie et reconnaissance faciales · IA agentique · Edge AI" data-it="Deep Learning · Visione artificiale · Watermarking digitale robusto · IA generativa · Biometria e riconoscimento facciale · IA agentica · Edge AI" data-es="Deep Learning · Visión por computador · Marca de agua digital robusta · IA generativa · Biometría y reconocimiento facial · IA agéntica · Edge AI">Deep Learning · Computer Vision · Robust Digital Watermarking · Generative AI · Face Biometrics &amp; Recognition · Agentic AI · Edge AI</p>
           <p class="tagline"><span class="status-dot"></span>Available for work</p>
           <div class="download-buttons">
             <button type="button" id="cv-print" class="download-btn js-cv-print" title="Opens the print window: choose “Save as PDF” to download" data-en="Download CV" data-pt="Descarregar CV" data-nl="Download CV" data-de="Lebenslauf herunterladen" data-fr="Télécharger le CV" data-it="Scarica CV" data-es="Descargar CV">Download CV</button>
           </div>
+          <div class="profile-links" role="group" aria-label="Email, social and research links">
+        <a href="mailto:farhadsh1992@gmail.com" aria-label="Email" title="Email">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7 10-7"/></svg>
+        </a>
+        <a href="https://www.github.com/farhadsh1992/" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/in/farhadsh1992/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+        </a>
+        <a href="https://orcid.org/0000-0003-4399-4845" target="_blank" rel="noopener noreferrer" aria-label="ORCID">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="8.5" y1="8" x2="8.5" y2="8.01"/><line x1="8.5" y1="10.5" x2="8.5" y2="16"/><path d="M11.5 10.5h1.8a3 3 0 0 1 0 6h-1.8v-6z"/></svg>
+        </a>
+        <a href="https://www.researchgate.net/profile/Farhad-Shadmand-2" target="_blank" rel="noopener noreferrer" aria-label="ResearchGate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16V8h2.2a2.4 2.4 0 0 1 0 4.8H8"/><path d="M10.5 12.8 14 16"/><path d="M16 8v8"/></svg>
+        </a>
+        <a href="https://scholar.google.com/citations?user=Vts1zwQAAAAJ" target="_blank" rel="noopener noreferrer" aria-label="Google Scholar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="M6 10.5V16c0 1.5 2.5 3 6 3s6-1.5 6-3v-5.5"/><path d="M22 8v6"/></svg>
+        </a>
+          </div>
         </div>
       </div>
     </header>
-
-    <!-- phone-only profile card (old CV phone design); shown when the page switches to page-cv under 640px -->
-    <aside class="cv-sidebar-mobile" aria-label="Profile">
-      <div class="sidebar-profile">
-        <div class="avatar-frame">
-          <div class="avatar">
-            <span class="avatar-fallback">FS</span>
-            <img
-              class="avatar-img"
-              src="assets/images/profile.png"
-              alt="Farhad Shadmand"
-              onerror="this.style.display='none'"
-              onload="this.previousElementSibling.style.display='none'"
-            >
-          </div>
-        </div>
-        <p class="sidebar-name">Farhad Shadmand</p>
-        <div class="sidebar-tags">
-          <span class="sidebar-tag" data-en="AI Research Scientist | Machine Learning Engineer" data-pt="Cientista de Investigação em IA | Engenheiro de Machine Learning" data-nl="AI-onderzoekswetenschapper | Machine Learning Engineer" data-de="KI-Forschungswissenschaftler | Machine-Learning-Ingenieur" data-fr="Chercheur scientifique en IA | Ingénieur en Machine Learning" data-it="Ricercatore scientifico in IA | Ingegnere di Machine Learning" data-es="Científico investigador en IA | Ingeniero de Machine Learning">AI Research Scientist | Machine Learning Engineer</span>
-          <span class="sidebar-tag sidebar-tag--status"><span class="status-dot"></span>Available for work</span>
-        </div>
-        <div class="download-buttons">
-          <button type="button" class="download-btn js-cv-print" title="Opens the print window: choose “Save as PDF” to download" data-en="Download CV" data-pt="Descarregar CV" data-nl="Download CV" data-de="Lebenslauf herunterladen" data-fr="Télécharger le CV" data-it="Scarica CV" data-es="Descargar CV">Download CV</button>
-        </div>
-      </div>
-
-      <hr class="sidebar-divider">
-
-      <ul class="sidebar-list">
-        <li>
-          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>
-          <div class="sidebar-content">
-            <span class="sidebar-label" data-en="Email" data-pt="Email" data-nl="E-mail" data-de="E-Mail" data-fr="E-mail" data-it="Email" data-es="Correo electrónico">Email</span>
-            <a href="mailto:farhadsh1992@gmail.com">farhadsh1992@gmail.com</a>
-          </div>
-        </li>
-        <li>
-          <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          <div class="sidebar-content">
-            <span class="sidebar-label" data-en="Citizenship" data-pt="Nacionalidade" data-nl="Nationaliteit" data-de="Staatsangehörigkeit" data-fr="Nationalité" data-it="Cittadinanza" data-es="Nacionalidad">Citizenship</span>
-            <span>Portugal</span>
-          </div>
-        </li>
-      </ul>
-
-      <div class="sidebar-socials">
-        <a class="sidebar-social" href="https://www.github.com/farhadsh1992/" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-        </a>
-        <a class="sidebar-social" href="https://www.linkedin.com/in/farhadsh1992/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
-        </a>
-        <a class="sidebar-social" href="https://orcid.org/0000-0003-4399-4845" target="_blank" rel="noopener noreferrer" aria-label="ORCID">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="8.5" y1="8" x2="8.5" y2="8.01"/><line x1="8.5" y1="10.5" x2="8.5" y2="16"/><path d="M11.5 10.5h1.8a3 3 0 0 1 0 6h-1.8v-6z"/></svg>
-        </a>
-        <a class="sidebar-social" href="https://www.researchgate.net/profile/Farhad-Shadmand-2" target="_blank" rel="noopener noreferrer" aria-label="ResearchGate">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16V8h2.2a2.4 2.4 0 0 1 0 4.8H8"/><path d="M10.5 12.8 14 16"/><path d="M16 8v8"/></svg>
-        </a>
-        <a class="sidebar-social" href="https://scholar.google.com/citations?user=Vts1zwQAAAAJ" target="_blank" rel="noopener noreferrer" aria-label="Google Scholar">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="M6 10.5V16c0 1.5 2.5 3 6 3s6-1.5 6-3v-5.5"/><path d="M22 8v6"/></svg>
-        </a>
-      </div>
-    </aside>
 
     <nav class="section-nav">
           <a href="#about" data-en="About me" data-pt="Sobre" data-nl="Over mij" data-de="Über mich" data-fr="À propos" data-it="Chi sono" data-es="Sobre mí">About me</a>
@@ -156,17 +131,13 @@
           <a href="#education" data-en="Educations" data-pt="Formação Académica" data-nl="Opleiding" data-de="Ausbildung" data-fr="Formation" data-it="Istruzione" data-es="Educación">Educations</a>
           <a href="#patents" data-en="Patents" data-pt="Patentes" data-nl="Patenten" data-de="Patente" data-fr="Brevets" data-it="Brevetti" data-es="Patentes">Patents</a>
           <a href="#publications" data-en="Publications" data-pt="Publicações" data-nl="Publicaties" data-de="Publikationen" data-fr="Publications" data-it="Pubblicazioni" data-es="Publicaciones">Publications</a>
-          <span class="cv-accent" role="group" aria-label="Accent colour">
-            <button type="button" data-accent="blue" style="--c:#244e78" aria-pressed="true" title="Blue" aria-label="Blue accent"></button>
-            <button type="button" data-accent="red" style="--c:#701705" aria-pressed="false" title="Red (#701705)" aria-label="Red accent"></button>
-          </span>
         </nav>
 
     <div class="cv-content">
       <section class="cv-section" id="about">
           <h2 data-en="About me" data-pt="Sobre" data-nl="Over mij" data-de="Über mich" data-fr="À propos" data-it="Chi sono" data-es="Sobre mí">About me</h2>
-          <p data-en="I am an AI Research Scientist and Machine Learning Engineer with a Ph.D. in Electrical Engineering and Intelligent Systems from the University of Coimbra. My expertise spans deep learning, computer vision, digital watermarking, information security, and generative AI." data-pt="Sou Investigador em IA e Engenheiro de Aprendizagem Automática, com doutoramento em Engenharia Eletrotécnica e Sistemas Inteligentes pela Universidade de Coimbra. A minha experiência abrange deep learning, visão computacional, marca de água digital, segurança da informação e IA generativa." data-nl="Ik ben AI-onderzoeker en machine learning-engineer met een doctoraat in Elektrotechniek en Intelligente Systemen van de Universiteit van Coimbra. Mijn expertise omvat deep learning, computervisie, digitale watermerken, informatiebeveiliging en generatieve AI." data-de="Ich bin KI-Forscher und Machine-Learning-Ingenieur mit einer Promotion in Elektrotechnik und Intelligenten Systemen an der Universität Coimbra. Meine Fachgebiete umfassen Deep Learning, Computer Vision, digitale Wasserzeichen, Informationssicherheit und generative KI." data-fr="Je suis chercheur en IA et ingénieur en apprentissage automatique, titulaire d’un doctorat en génie électrique et systèmes intelligents de l’Université de Coimbra. Mon expertise couvre le deep learning, la vision par ordinateur, le tatouage numérique, la sécurité de l’information et l’IA générative." data-it="Sono un ricercatore in IA e ingegnere di machine learning, con un dottorato in Ingegneria Elettrica e Sistemi Intelligenti presso l’Università di Coimbra. Le mie competenze comprendono deep learning, visione artificiale, watermarking digitale, sicurezza delle informazioni e IA generativa." data-es="Soy investigador en IA e ingeniero de aprendizaje automático, con un doctorado en Ingeniería Eléctrica y Sistemas Inteligentes por la Universidad de Coimbra. Mi experiencia abarca deep learning, visión por computadora, marcas de agua digitales, seguridad de la información e IA generativa.">I am an AI Research Scientist and Machine Learning Engineer with a Ph.D. in Electrical Engineering and Intelligent Systems from the University of Coimbra. My expertise spans deep learning, computer vision, digital watermarking, information security, and generative AI.</p>
-          <p data-en="My research focuses on developing robust deep learning architectures, particularly for digital watermarking, information hiding, and content authentication across printed and digital media. I have extensive experience in designing, training, optimizing, and evaluating AI models, with research contributions published in international journals and conferences." data-pt="A minha investigação centra-se no desenvolvimento de arquiteturas de deep learning robustas, em particular para marca de água digital, ocultação de informação e autenticação de conteúdos em meios impressos e digitais. Tenho vasta experiência na conceção, treino, otimização e avaliação de modelos de IA, com contribuições de investigação publicadas em revistas e conferências internacionais." data-nl="Mijn onderzoek richt zich op het ontwikkelen van robuuste deep learning-architecturen, in het bijzonder voor digitale watermerken, het verbergen van informatie en de authenticatie van inhoud in gedrukte en digitale media. Ik heb ruime ervaring met het ontwerpen, trainen, optimaliseren en evalueren van AI-modellen, met onderzoeksbijdragen gepubliceerd in internationale tijdschriften en op conferenties." data-de="Meine Forschung konzentriert sich auf die Entwicklung robuster Deep-Learning-Architekturen, insbesondere für digitale Wasserzeichen, das Verbergen von Informationen und die Authentifizierung von Inhalten in gedruckten und digitalen Medien. Ich verfüge über umfassende Erfahrung im Entwerfen, Trainieren, Optimieren und Evaluieren von KI-Modellen, mit Forschungsbeiträgen in internationalen Fachzeitschriften und auf Konferenzen." data-fr="Mes recherches portent sur le développement d’architectures de deep learning robustes, en particulier pour le tatouage numérique, la dissimulation d’informations et l’authentification de contenus sur supports imprimés et numériques. J’ai une solide expérience de la conception, de l’entraînement, de l’optimisation et de l’évaluation de modèles d’IA, avec des contributions publiées dans des revues et conférences internationales." data-it="La mia ricerca si concentra sullo sviluppo di architetture di deep learning robuste, in particolare per il watermarking digitale, l’occultamento delle informazioni e l’autenticazione dei contenuti su supporti stampati e digitali. Ho un’ampia esperienza nella progettazione, nell’addestramento, nell’ottimizzazione e nella valutazione di modelli di IA, con contributi di ricerca pubblicati su riviste e conferenze internazionali." data-es="Mi investigación se centra en el desarrollo de arquitecturas de deep learning robustas, en particular para marcas de agua digitales, ocultación de información y autenticación de contenidos en medios impresos y digitales. Tengo amplia experiencia en el diseño, entrenamiento, optimización y evaluación de modelos de IA, con contribuciones de investigación publicadas en revistas y congresos internacionales.">My research focuses on developing robust deep learning architectures, particularly for digital watermarking, information hiding, and content authentication across printed and digital media. I have extensive experience in designing, training, optimizing, and evaluating AI models, with research contributions published in international journals and conferences.</p>
+          <p data-en="I am an AI Research Scientist and Machine Learning Engineer with a Ph.D. in Electrical Engineering and Intelligent Systems from the University of Coimbra. My expertise spans deep learning, computer vision, digital watermarking, facial biometrics, information security, and generative AI." data-pt="Sou Investigador em IA e Engenheiro de Aprendizagem Automática, com doutoramento em Engenharia Eletrotécnica e Sistemas Inteligentes pela Universidade de Coimbra. A minha especialização abrange deep learning, visão computacional, marca de água digital, biometria facial, segurança da informação e IA generativa." data-nl="Ik ben AI-onderzoekswetenschapper en Machine Learning Engineer met een doctoraat in Elektrotechniek en Intelligente Systemen van de Universiteit van Coimbra. Mijn expertise omvat deep learning, computervisie, digitale watermerken, gezichtsbiometrie, informatiebeveiliging en generatieve AI." data-de="Ich bin KI-Forschungswissenschaftler und Machine-Learning-Ingenieur mit einer Promotion in Elektrotechnik und Intelligenten Systemen an der Universität Coimbra. Meine Expertise umfasst Deep Learning, Computer Vision, digitale Wasserzeichen, Gesichtsbiometrie, Informationssicherheit und generative KI." data-fr="Je suis chercheur scientifique en IA et ingénieur en machine learning, titulaire d’un doctorat en génie électrique et systèmes intelligents de l’Université de Coimbra. Mon expertise couvre le deep learning, la vision par ordinateur, le tatouage numérique, la biométrie faciale, la sécurité de l’information et l’IA générative." data-it="Sono un ricercatore scientifico in IA e ingegnere di machine learning, con un dottorato in Ingegneria Elettrica e Sistemi Intelligenti presso l’Università di Coimbra. Le mie competenze spaziano dal deep learning alla visione artificiale, al watermarking digitale, alla biometria facciale, alla sicurezza delle informazioni e all’IA generativa." data-es="Soy científico investigador en IA e ingeniero de machine learning, con un doctorado en Ingeniería Eléctrica y Sistemas Inteligentes por la Universidad de Coímbra. Mi experiencia abarca deep learning, visión por computador, marcas de agua digitales, biometría facial, seguridad de la información e IA generativa.">I am an AI Research Scientist and Machine Learning Engineer with a Ph.D. in Electrical Engineering and Intelligent Systems from the University of Coimbra. My expertise spans deep learning, computer vision, digital watermarking, facial biometrics, information security, and generative AI.</p>
+          <p data-en="My research focuses on developing robust deep learning architectures, particularly for digital watermarking, information hiding, and content authentication across printed and digital media. Through my involvement in the FACING research project, I also gained experience in facial biometrics and AI-based facial recognition technologies. I have extensive experience in designing, training, optimizing, and evaluating AI models, with research contributions published in international journals and conferences." data-pt="A minha investigação centra-se no desenvolvimento de arquiteturas robustas de deep learning, em particular para marca de água digital, ocultação de informação e autenticação de conteúdos em meios impressos e digitais. Através da minha participação no projeto de investigação FACING, ganhei também experiência em biometria facial e em tecnologias de reconhecimento facial baseadas em IA. Tenho vasta experiência na conceção, treino, otimização e avaliação de modelos de IA, com contribuições científicas publicadas em revistas e conferências internacionais." data-nl="Mijn onderzoek richt zich op het ontwikkelen van robuuste deep learning-architecturen, met name voor digitale watermerken, het verbergen van informatie en de authenticatie van inhoud in gedrukte en digitale media. Door mijn betrokkenheid bij het onderzoeksproject FACING heb ik ook ervaring opgedaan met gezichtsbiometrie en op AI gebaseerde gezichtsherkenningstechnologieën. Ik heb ruime ervaring met het ontwerpen, trainen, optimaliseren en evalueren van AI-modellen, met onderzoeksbijdragen in internationale tijdschriften en op conferenties." data-de="Meine Forschung konzentriert sich auf die Entwicklung robuster Deep-Learning-Architekturen, insbesondere für digitale Wasserzeichen, das Verbergen von Informationen und die Authentifizierung von Inhalten in gedruckten und digitalen Medien. Durch meine Mitarbeit am Forschungsprojekt FACING habe ich zudem Erfahrung in Gesichtsbiometrie und KI-basierten Gesichtserkennungstechnologien gesammelt. Ich verfüge über umfangreiche Erfahrung im Entwerfen, Trainieren, Optimieren und Evaluieren von KI-Modellen, mit Forschungsbeiträgen in internationalen Fachzeitschriften und auf Konferenzen." data-fr="Mes recherches portent sur le développement d’architectures de deep learning robustes, en particulier pour le tatouage numérique, la dissimulation d’informations et l’authentification de contenus sur supports imprimés et numériques. Grâce à ma participation au projet de recherche FACING, j’ai également acquis de l’expérience en biométrie faciale et en technologies de reconnaissance faciale fondées sur l’IA. J’ai une solide expérience de la conception, de l’entraînement, de l’optimisation et de l’évaluation de modèles d’IA, avec des contributions publiées dans des revues et conférences internationales." data-it="La mia ricerca si concentra sullo sviluppo di architetture di deep learning robuste, in particolare per il watermarking digitale, l’occultamento delle informazioni e l’autenticazione dei contenuti su supporti stampati e digitali. Grazie alla mia partecipazione al progetto di ricerca FACING, ho maturato esperienza anche nella biometria facciale e nelle tecnologie di riconoscimento facciale basate sull’IA. Ho un’ampia esperienza nella progettazione, nell’addestramento, nell’ottimizzazione e nella valutazione di modelli di IA, con contributi di ricerca pubblicati su riviste e conferenze internazionali." data-es="Mi investigación se centra en el desarrollo de arquitecturas robustas de deep learning, en particular para marcas de agua digitales, ocultación de información y autenticación de contenidos en medios impresos y digitales. Gracias a mi participación en el proyecto de investigación FACING, también adquirí experiencia en biometría facial y en tecnologías de reconocimiento facial basadas en IA. Tengo amplia experiencia en el diseño, entrenamiento, optimización y evaluación de modelos de IA, con contribuciones de investigación publicadas en revistas y congresos internacionales.">My research focuses on developing robust deep learning architectures, particularly for digital watermarking, information hiding, and content authentication across printed and digital media. Through my involvement in the FACING research project, I also gained experience in facial biometrics and AI-based facial recognition technologies. I have extensive experience in designing, training, optimizing, and evaluating AI models, with research contributions published in international journals and conferences.</p>
           <p data-en="My current work extends to Large Language Models (LLMs), Agentic AI, RAG, GraphRAG, and privacy-preserving Edge AI systems." data-pt="O meu trabalho atual estende-se a Large Language Models (LLMs), IA agêntica, RAG, GraphRAG e sistemas de Edge AI que preservam a privacidade." data-nl="Mijn huidige werk strekt zich uit tot Large Language Models (LLM’s), agentische AI, RAG, GraphRAG en privacybeschermende Edge AI-systemen." data-de="Meine aktuelle Arbeit erstreckt sich auf Large Language Models (LLMs), agentische KI, RAG, GraphRAG und datenschutzfreundliche Edge-AI-Systeme." data-fr="Mes travaux actuels s’étendent aux grands modèles de langage (LLM), à l’IA agentique, au RAG, à GraphRAG et aux systèmes d’Edge AI respectueux de la vie privée." data-it="Il mio lavoro attuale si estende ai Large Language Model (LLM), all’IA agentica, alla RAG, a GraphRAG e ai sistemi di Edge AI che tutelano la privacy." data-es="Mi trabajo actual se extiende a los modelos de lenguaje de gran tamaño (LLM), la IA agéntica, RAG, GraphRAG y los sistemas de Edge AI que preservan la privacidad.">My current work extends to Large Language Models (LLMs), Agentic AI, RAG, GraphRAG, and privacy-preserving Edge AI systems.</p>
           <p data-en="Driven by scientific curiosity and mathematical reasoning, I am passionate about developing trustworthy, robust, and efficient AI technologies that address real-world challenges." data-pt="Movido pela curiosidade científica e pelo raciocínio matemático, dedico-me a desenvolver tecnologias de IA fiáveis, robustas e eficientes que respondam a desafios do mundo real." data-nl="Gedreven door wetenschappelijke nieuwsgierigheid en wiskundig denken, ontwikkel ik met passie betrouwbare, robuuste en efficiënte AI-technologieën die echte uitdagingen aanpakken." data-de="Angetrieben von wissenschaftlicher Neugier und mathematischem Denken entwickle ich mit Leidenschaft vertrauenswürdige, robuste und effiziente KI-Technologien, die reale Herausforderungen lösen." data-fr="Animé par la curiosité scientifique et le raisonnement mathématique, je suis passionné par le développement de technologies d’IA fiables, robustes et efficaces qui répondent à des défis concrets." data-it="Guidato dalla curiosità scientifica e dal ragionamento matematico, mi appassiona sviluppare tecnologie di IA affidabili, robuste ed efficienti che affrontino sfide reali." data-es="Impulsado por la curiosidad científica y el razonamiento matemático, me apasiona desarrollar tecnologías de IA fiables, robustas y eficientes que respondan a desafíos del mundo real.">Driven by scientific curiosity and mathematical reasoning, I am passionate about developing trustworthy, robust, and efficient AI technologies that address real-world challenges.</p>
           <div class="cv-focus">
@@ -176,6 +147,12 @@
               <li data-en="Deep Learning" data-pt="Deep Learning" data-nl="Deep Learning" data-de="Deep Learning" data-fr="Deep Learning" data-it="Deep Learning" data-es="Deep Learning">Deep Learning</li>
               <li data-en="Computer Vision" data-pt="Visão Computacional" data-nl="Computervisie" data-de="Computer Vision" data-fr="Vision par ordinateur" data-it="Visione artificiale" data-es="Visión por computadora">Computer Vision</li>
               <li data-en="Digital Watermarking" data-pt="Marca de Água Digital" data-nl="Digitale watermerken" data-de="Digitale Wasserzeichen" data-fr="Tatouage numérique" data-it="Watermarking digitale" data-es="Marcas de agua digitales">Digital Watermarking</li>
+              <li data-en="Face Biometrics" data-pt="Biometria Facial" data-nl="Gezichtsbiometrie" data-de="Gesichtsbiometrie" data-fr="Biométrie faciale" data-it="Biometria facciale" data-es="Biometría facial">Face Biometrics</li>
+              <li data-en="Face Verification" data-pt="Verificação Facial" data-nl="Gezichtsverificatie" data-de="Gesichtsverifikation" data-fr="Vérification faciale" data-it="Verifica facciale" data-es="Verificación facial">Face Verification</li>
+              <li data-en="Face Detection" data-pt="Deteção Facial" data-nl="Gezichtsdetectie" data-de="Gesichtserkennung (Detektion)" data-fr="Détection de visages" data-it="Rilevamento dei volti" data-es="Detección facial">Face Detection</li>
+              <li data-en="Face Tracking" data-pt="Rastreamento Facial" data-nl="Gezichtstracking" data-de="Gesichtsverfolgung" data-fr="Suivi de visages" data-it="Tracciamento dei volti" data-es="Seguimiento facial">Face Tracking</li>
+              <li data-en="Object Detection" data-pt="Deteção de Objetos" data-nl="Objectdetectie" data-de="Objekterkennung" data-fr="Détection d’objets" data-it="Rilevamento di oggetti" data-es="Detección de objetos">Object Detection</li>
+              <li data-en="Object Tracking" data-pt="Rastreamento de Objetos" data-nl="Objecttracking" data-de="Objektverfolgung" data-fr="Suivi d’objets" data-it="Tracciamento di oggetti" data-es="Seguimiento de objetos">Object Tracking</li>
               <li data-en="Generative AI" data-pt="IA Generativa" data-nl="Generatieve AI" data-de="Generative KI" data-fr="IA générative" data-it="IA generativa" data-es="IA generativa">Generative AI</li>
               <li data-en="LLMs" data-pt="LLMs" data-nl="LLMs" data-de="LLMs" data-fr="LLMs" data-it="LLMs" data-es="LLMs">LLMs</li>
               <li data-en="Agentic AI" data-pt="IA Agêntica" data-nl="Agentische AI" data-de="Agentische KI" data-fr="IA agentique" data-it="IA agentica" data-es="IA agéntica">Agentic AI</li>
@@ -676,23 +653,6 @@
 
   <script src="site.js"></script>
   <script>
-    (function () {
-      var root = document.documentElement;
-      var buttons = document.querySelectorAll('.cv-accent button');
-      function show() {
-        buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.accent === root.getAttribute('data-cv-accent'))); });
-      }
-      buttons.forEach(function (b) {
-        b.addEventListener('click', function () {
-          root.setAttribute('data-cv-accent', b.dataset.accent);
-          try { localStorage.setItem('cv-accent', b.dataset.accent); } catch (e) {}
-          show();
-        });
-      });
-      show();
-    })();
-  </script>
-  <script>
     document.querySelectorAll('.js-cv-print').forEach(b => b.addEventListener('click', () => window.print()));
     // highlight the section in view in the sticky section bar
     (() => {
@@ -714,6 +674,63 @@
       addEventListener('scroll', onScroll, { passive: true });
       addEventListener('resize', onScroll);
       update();
+    })();
+  </script>
+  <script>
+    // Mobile design (≤640px): every section becomes a fold-open card (About starts open), Contacts last.
+    // Built from the same markup and undone again for wider screens and for printing.
+    (() => {
+      const mq = matchMedia('(max-width: 640px)');
+      const ICONS = { about: '◎', experience: '▣', skills: '⌘', languages: '文', education: '◇', patents: '✧', publications: '▤', contacts: '✉' };
+      let built = false;
+      const build = () => {
+        if (built) return; built = true;
+        document.querySelectorAll('.cv-content .cv-section[id], .cv-content > .cv-sidebar').forEach(sec => {
+          const h = sec.querySelector(':scope > h2');
+          if (!h) return;
+          const key = sec.id || 'contacts';
+          const d = document.createElement('details');
+          d.className = 'cv-acc';
+          d.open = key === 'about';
+          const sum = document.createElement('summary');
+          const icon = document.createElement('span');
+          icon.className = 'cv-acc-icon'; icon.setAttribute('aria-hidden', 'true'); icon.textContent = ICONS[key] || '•';
+          const toggle = document.createElement('span');
+          toggle.className = 'cv-acc-toggle'; toggle.setAttribute('aria-hidden', 'true');
+          const body = document.createElement('div');
+          body.className = 'cv-acc-body';
+          body.append(...[...sec.childNodes].filter(n => n !== h));
+          sum.append(icon, h, toggle);
+          d.append(sum, body);
+          sec.append(d);
+        });
+      };
+      const unbuild = () => {
+        if (!built) return; built = false;
+        document.querySelectorAll('.cv-acc').forEach(d => {
+          const sec = d.parentElement;
+          sec.insertBefore(d.querySelector('summary > h2'), d);
+          sec.append(...d.querySelector('.cv-acc-body').childNodes);
+          d.remove();
+        });
+      };
+      const apply = on => { window.cvSetMobile(on); on ? build() : unbuild(); };
+      apply(mq.matches);
+      mq.addEventListener('change', e => apply(e.matches));
+      addEventListener('beforeprint', () => apply(false));
+      addEventListener('afterprint', () => apply(mq.matches));
+    })();
+  </script>
+  <script>
+    // Phone top bar: the page links fold into a three-line menu (styles in cv-exec.css, body.cv-m).
+    (() => {
+      const bar = document.querySelector('.site-nav'), btn = bar.querySelector('.nav-burger');
+      const set = open => { bar.classList.toggle('menu-open', open); btn.setAttribute('aria-expanded', String(open)); };
+      btn.addEventListener('click', e => { e.stopPropagation(); set(!bar.classList.contains('menu-open')); });
+      bar.querySelectorAll('.site-menu a').forEach(a => a.addEventListener('click', () => set(false)));
+      document.addEventListener('click', e => { if (!bar.contains(e.target)) set(false); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+      matchMedia('(max-width: 640px)').addEventListener('change', () => set(false));
     })();
   </script>
 </body>
