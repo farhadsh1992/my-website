@@ -18,16 +18,33 @@
   <meta name="twitter:description" content="A gallery of Farhad Shadmand's research and side projects — click any project for details, tech stack, and links.">
   <meta name="twitter:image" content="https://farhadshad.com/assets/images/og-preview.jpg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="projects-gallery.css">
   <script>
     (function () {
       var theme = localStorage.getItem('theme') || 'dark';
       document.documentElement.setAttribute('data-theme', theme);
     })();
+    // Style (colour + layout), chosen in the private /panel/my-projects and stored on Cloudflare
+    // (worker/site_settings.js); the last value seen is cached so the page does not flash the default.
+    (function () {
+      var STYLES = ['blue-glass', 'blue-spotlight', 'wine-glass', 'wine-spotlight'];
+      var root = document.documentElement, cached = null;
+      try { cached = localStorage.getItem('my-projects-style-live'); } catch (e) {}
+      root.setAttribute('data-projects-style', STYLES.indexOf(cached) >= 0 ? cached : 'blue-glass');
+      fetch('/api/settings/my-projects', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || STYLES.indexOf(d.style) < 0 || window.SITE_PANEL_PREVIEW) return;
+          try { localStorage.setItem('my-projects-style-live', d.style); } catch (e) {}
+          root.setAttribute('data-projects-style', d.style);
+        })
+        .catch(function () {});
+    })();
   </script>
 <link rel="stylesheet" href="/t801.css">
 <script src="/t801.js" defer></script>
 </head>
-<body class="cv-page page-cv projects-page">
+<body class="cv-page page-cv projects-page pg">
   <header class="site-nav">
     <a href="index.html" class="site-logo" data-en="Farhad Shadmand" data-pt="Farhad Shadmand" data-nl="Farhad Shadmand" data-de="Farhad Shadmand" data-fr="Farhad Shadmand" data-it="Farhad Shadmand" data-es="Farhad Shadmand">Farhad Shadmand</a>
     <nav class="site-nav-links">
@@ -51,8 +68,8 @@
     </nav>
   </header>
 
-  <main class="cv">
-    <header class="cv-header cv-header--centered">
+  <main class="pg-shell">
+    <header class="pg-intro">
       <h1 data-en="My Projects" data-pt="Meus Projetos" data-nl="Mijn Projecten" data-de="Meine Projekte" data-fr="Mes Projets" data-it="I Miei Progetti" data-es="Mis Proyectos">My Projects</h1>
       <p
         class="title"
@@ -64,16 +81,17 @@
         data-it="Una galleria di progetti di ricerca e personali. Clicca su una scheda per i dettagli."
         data-es="Una galería de proyectos de investigación y personales. Haz clic en una tarjeta para ver los detalles."
       >A gallery of research and side projects. Click any card for details.</p>
-
-      <nav class="project-filter" id="project-filter" aria-label="Filter projects">
-        <button type="button" class="project-filter-btn is-active" data-filter="all">All</button>
-        <button type="button" class="project-filter-btn" data-filter="edgeshore">Edge Shore</button>
-        <button type="button" class="project-filter-btn" data-filter="isr">ISR-Coimbra</button>
-        <button type="button" class="project-filter-btn" data-filter="personal">Home Project</button>
-      </nav>
     </header>
 
-    <div class="projects-grid" id="projects-grid"></div>
+
+    <nav class="project-filter pg-toolbar" id="project-filter" aria-label="Filter projects">
+      <button type="button" class="project-filter-btn is-active" data-filter="all">All</button>
+      <button type="button" class="project-filter-btn" data-filter="edgeshore">Edge Shore</button>
+      <button type="button" class="project-filter-btn" data-filter="isr">ISR-Coimbra</button>
+      <button type="button" class="project-filter-btn" data-filter="personal">Home Project</button>
+    </nav>
+
+    <section class="projects-grid pg-gallery" id="projects-grid" aria-label="Projects"></section>
   </main>
 
   <div class="project-modal" id="project-modal" aria-hidden="true">

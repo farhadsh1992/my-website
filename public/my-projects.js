@@ -203,35 +203,62 @@
     }
   ];
 
+  // Looping card/modal videos. Safari and iPhone/iPad cannot play MP4 from this host (no byte ranges), so they get
+  // the HLS copy: assets/videos/projects/<name>/<file>.mp4 -> assets/videos/projects/hls/<name>/index.m3u8
+  // (built with a silent audio track, which Safari needs to start an HLS stream).
+  var APPLE = /^Apple/.test(navigator.vendor || '');
+  function setVideoSource(video, src) {
+    var m = /^assets\/videos\/projects\/([^/]+)\/[^/]+\.mp4$/.exec(src);
+    if (APPLE && m && video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = 'assets/videos/projects/hls/' + m[1] + '/index.m3u8';
+    } else {
+      video.src = src;
+    }
+  }
+  function loopVideo(src, poster) {
+    var video = document.createElement('video');
+    video.muted = true;
+    video.defaultMuted = true;
+    video.setAttribute('muted', '');
+    video.autoplay = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.preload = 'auto';
+    if (poster) video.poster = poster;
+    setVideoSource(video, src);
+    return video;
+  }
+
+  // Glass gallery card (styles: projects-gallery.css)
   function buildCard(project) {
-    var card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'project-card';
+    var card = document.createElement('article');
+    card.className = 'pg-card';
     card.setAttribute('data-project-id', project.id);
     card.setAttribute('data-category', project.category || '');
 
-    var media = document.createElement('div');
-    media.className = 'project-card-media';
+    var surface = document.createElement('div');
+    surface.className = 'pg-surface';
+
+    var art = document.createElement('div');
+    art.className = 'pg-art';
     var cardVideoSrc = project.cardVideo || project.video;
     var cardImageSrc = project.cardImage || project.image;
     if (cardVideoSrc) {
-      var video = document.createElement('video');
+      var video = loopVideo(cardVideoSrc, project.cardPoster || project.poster);
       video.className = 'project-card-video';
-      video.src = cardVideoSrc;
-      var cardPosterSrc = project.cardPoster || project.poster;
-      if (cardPosterSrc) video.poster = cardPosterSrc;
-      video.autoplay = true;
-      video.loop = true;
-      video.muted = true;
-      video.setAttribute('muted', '');
-      video.playsInline = true;
-      media.appendChild(video);
+      video.setAttribute('aria-hidden', 'true');
+      art.appendChild(video);
     } else if (cardImageSrc) {
-      media.style.backgroundImage = 'url(' + cardImageSrc + ')';
+      var img = document.createElement('img');
+      img.className = 'pg-still';
+      img.src = cardImageSrc;
+      img.alt = '';
+      img.loading = 'lazy';
+      art.appendChild(img);
     } else if (project.gradient) {
-      media.style.background = project.gradient;
+      art.style.background = project.gradient;
     }
-
     if (project.logo) {
       var badge = document.createElement('img');
       badge.className = 'project-card-logo';
@@ -241,41 +268,77 @@
         badge.style.width = project.logoSize;
         badge.style.height = project.logoSize;
       }
-      media.appendChild(badge);
+      art.appendChild(badge);
     }
 
-    var overlay = document.createElement('div');
-    overlay.className = 'project-card-overlay';
-
-    var title = document.createElement('h3');
-    title.textContent = project.title;
-    overlay.appendChild(title);
-
+    var copy = document.createElement('div');
+    copy.className = 'pg-copy';
     if (project.affiliation) {
       var affiliation = document.createElement('p');
-      affiliation.className = 'project-card-affiliation';
+      affiliation.className = 'pg-aff';
       affiliation.textContent = project.affiliation;
-      overlay.appendChild(affiliation);
+      copy.appendChild(affiliation);
     }
-
+    var title = document.createElement('h2');
+    title.textContent = project.title;
+    copy.appendChild(title);
     var desc = document.createElement('p');
+    desc.className = 'pg-summary';
     desc.textContent = project.shortDescription || '';
-    overlay.appendChild(desc);
-    card.appendChild(media);
-    card.appendChild(overlay);
+    copy.appendChild(desc);
+    var open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'pg-open';
+    open.setAttribute('aria-label', 'View ' + project.title + ' details');
+    open.innerHTML = '<span data-en="View project" data-pt="Ver projeto" data-nl="Bekijk project" data-de="Projekt ansehen" data-fr="Voir le projet" data-it="Vedi progetto" data-es="Ver proyecto">View project</span> <span aria-hidden="true">↗</span>';
+    copy.appendChild(open);
 
-    card.addEventListener('click', function () {
-      openModal(project);
+    surface.appendChild(art);
+    surface.appendChild(copy);
+    card.appendChild(surface);
+
+    card.addEventListener('click', function () { openModal(project); });
+
+    // Tilt and moving light under the mouse
+    card.addEventListener('pointermove', function (e) {
+      if (!TILT.matches || e.pointerType !== 'mouse') return;
+      var r = card.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--tilt-x', ((0.5 - y) * 7) + 'deg');
+      card.style.setProperty('--tilt-y', ((x - 0.5) * 9) + 'deg');
+      card.style.setProperty('--light-x', (x * 100) + '%');
+      card.style.setProperty('--light-y', (y * 100) + '%');
+    });
+    card.addEventListener('pointerleave', function () {
+      ['--tilt-x', '--tilt-y', '--light-x', '--light-y'].forEach(function (k) { card.style.removeProperty(k); });
     });
 
     return card;
   }
+  var TILT = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 
   function renderGrid() {
     var grid = document.getElementById('projects-grid');
     if (!grid) return;
     PROJECTS.forEach(function (project) {
       grid.appendChild(buildCard(project));
+    });
+    // Start each card video when it comes into view (some browsers hold back autoplay for videos off screen
+    // or in low-power mode), and pause it again when it leaves, to save battery.
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          var v = en.target;
+          if (en.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+          else v.pause();
+        });
+      }, { rootMargin: '120px 0px' });
+      grid.querySelectorAll('video').forEach(function (v) { io.observe(v); });
+    }
+    // site.js has already translated the page by now: translate the new "View project" buttons too.
+    var lang = document.documentElement.getAttribute('lang') || 'en';
+    grid.querySelectorAll('[data-en]').forEach(function (el) {
+      el.textContent = el.getAttribute('data-' + lang) || el.getAttribute('data-en');
     });
   }
 
@@ -295,15 +358,8 @@
     if (project.graph && window.T802Graph) {
       window.T802Graph.render(media);
     } else if (project.video) {
-      var modalVideo = document.createElement('video');
+      var modalVideo = loopVideo(project.video, project.poster);
       modalVideo.className = 'project-modal-video';
-      modalVideo.src = project.video;
-      if (project.poster) modalVideo.poster = project.poster;
-      modalVideo.autoplay = true;
-      modalVideo.loop = true;
-      modalVideo.muted = true;
-      modalVideo.setAttribute('muted', '');
-      modalVideo.playsInline = true;
       modalVideo.controls = true;
       if (project.videoFit) modalVideo.style.objectFit = project.videoFit;
       if (project.videoBackground) media.style.background = project.videoBackground;
@@ -410,7 +466,7 @@
   }
 
   function applyFilter(filter) {
-    document.querySelectorAll('#projects-grid .project-card').forEach(function (card) {
+    document.querySelectorAll('#projects-grid .pg-card').forEach(function (card) {
       var matches = filter === 'all' || card.getAttribute('data-category') === filter;
       card.hidden = !matches;
     });

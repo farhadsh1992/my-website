@@ -18,6 +18,12 @@
       { id: 'wine', name: 'Wine', note: 'Plum and rose', sw: ['#2a1b27', '#ffadc9'] },
       { id: 'copper', name: 'Copper', note: 'Warm rust #9c2007', sw: ['#211b1b', '#ffa98e'] },
     ],
+    'my-projects': [
+      { id: 'blue-glass', name: 'Blue · Glass', note: 'Default, 3-column gallery', sw: ['#172338', '#b6d8ff'] },
+      { id: 'blue-spotlight', name: 'Blue · Spotlight', note: '2 columns, Edge Shore wide', sw: ['#0c1424', '#b6d8ff'] },
+      { id: 'wine-glass', name: 'Wine · Glass', note: '3-column gallery', sw: ['#2b1d2b', '#ffc0d8'] },
+      { id: 'wine-spotlight', name: 'Wine · Spotlight', note: '2 columns, Edge Shore wide', sw: ['#1b1019', '#ffc0d8'] },
+    ],
   };
   var CFG = window.SITE_PANEL || { page: 'cv', title: 'CV', attr: 'data-cv-accent', styles: [], pages: {} };
   var API = '/api/settings/' + CFG.page;
