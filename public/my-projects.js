@@ -137,9 +137,9 @@
       id: 'maziar',
       title: 'Maziar',
       category: 'personal',
-      shortDescription: 'A native LaTeX editor and paper-submission tracker.',
+      shortDescription: 'A project manager, paper-submission tracker and paper library with a local AI assistant.',
       affiliation: 'Personal Project',
-      description: 'Maziar is a personal LaTeX editor and paper-submission tracker that follows a paper end-to-end — venue, deadline, tasks, and rebuttal. It started as a native macOS app (SwiftUI/AppKit), with a GTK4/libadwaita + Python rewrite for Linux and a lightweight Chrome/Firefox browser extension for editing LaTeX directly with a local compile server, all kept in sync as separate, independently evolving codebases.',
+      description: 'Maziar is a personal project manager, paper-submission tracker and paper library with a local AI assistant. It follows each paper end-to-end — venue, deadline, tasks and rebuttal — keeps the papers you read in one library, and lets an AI assistant running on your own machine help with them. It started as a native macOS app (SwiftUI/AppKit), with a GTK4/libadwaita + Python rewrite for Linux and a lightweight Chrome/Firefox browser extension for editing LaTeX directly with a local compile server, all kept in sync as separate, independently evolving codebases.',
       tech: ['SwiftUI', 'GTK4', 'Python', 'LaTeX', 'Browser Extension'],
       links: [
         { label: 'GitHub: macOS', url: 'https://github.com/farhadsh1992/maziar-macos' },

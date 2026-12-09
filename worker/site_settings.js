@@ -1,6 +1,8 @@
 // GET  /api/settings/<page>  -> { style, base, schedule, active, today, styles }   (public: the page reads `style`)
 // POST /api/settings/<page>  { style }     sets the page's default style        (needs a /panel login session)
 //                            { schedule }  replaces the scheduled periods       (needs a /panel login session)
+//                            { focus }     CV only: parts added to/removed from focus-area highlights (KV "focus:<page>")
+//                            { download }  CV only: 'page' or 'pdf', what the Download CV button gives (KV "download:<page>")
 // /api/cv-settings is kept as another name for /api/settings/cv.
 //
 // `style` is what visitors see today: the style of the first scheduled period that contains today
@@ -50,7 +52,34 @@ async function readState(env, id) {
   }
   const now = today();
   const active = schedule.find((p) => p.from <= now && now <= p.to) || null;
-  return { page: id, style: active ? active.style : base, base, schedule, active, today: now, styles };
+  const state = { page: id, style: active ? active.style : base, base, schedule, active, today: now, styles };
+  const downloads = PAGES[id].downloads;
+  if (downloads) {
+    const saved = env.CV_SETTINGS ? await env.CV_SETTINGS.get('download:' + id) : null;
+    state.download = downloads.includes(saved) ? saved : downloads[0];
+    state.downloads = downloads;
+  }
+  if (PAGES[id].focus) {
+    const saved = env.CV_SETTINGS ? await env.CV_SETTINGS.get('focus:' + id, 'json') : null;
+    state.focus = cleanFocus(saved) || {};
+  }
+  return state;
+}
+
+// { "<focus area>": { add: [part ids], remove: [part ids] } }: the CV's highlight changes made in the panel.
+function cleanFocus(f) {
+  if (!f || typeof f !== 'object' || Array.isArray(f)) return null;
+  const keys = Object.keys(f);
+  if (keys.length > 40) return null;
+  const ids = (l) => Array.isArray(l) && l.length <= 300 && l.every((x) => typeof x === 'string' && /^[a-z0-9]{1,16}$/.test(x));
+  const out = {};
+  for (const k of keys) {
+    const v = f[k];
+    if (k.length > 60 || !v || typeof v !== 'object' || !ids(v.add || []) || !ids(v.remove || [])) return null;
+    const add = [...new Set(v.add || [])], remove = [...new Set(v.remove || [])];
+    if (add.length || remove.length) out[k] = { add, remove };
+  }
+  return out;
 }
 
 export async function onRequestGet({ env, page }) {
@@ -64,12 +93,23 @@ export async function onRequestPost({ request, env, page }) {
   if (!env.CV_SETTINGS) return json({ error: 'Storage is not set up (KV binding CV_SETTINGS missing).' }, 503);
   if (!(await checkSession(request, env))) return json({ error: 'Not logged in (the panel locked itself).' }, 401);
   if (!(request.headers.get('content-type') || '').includes('application/json')) return json({ error: 'JSON expected.' }, 415);
-  if (!styles.length) return json({ error: 'This page has no colour styles.' }, 400);
 
   let body;
   try { body = await request.json(); } catch { return json({ error: 'Bad JSON.' }, 400); }
   if (!body || typeof body !== 'object') return json({ error: 'Bad request.' }, 400);
 
+  if (!styles.length && ('style' in body || 'schedule' in body)) return json({ error: 'This page has no colour styles.' }, 400);
+  if ('focus' in body) {
+    if (!PAGES[page].focus) return json({ error: 'This page has no focus areas.' }, 400);
+    const focus = cleanFocus(body.focus);
+    if (!focus) return json({ error: 'Bad focus changes.' }, 400);
+    await env.CV_SETTINGS.put('focus:' + page, JSON.stringify(focus));
+  }
+  if ('download' in body) {
+    const downloads = PAGES[page].downloads || [];
+    if (!downloads.includes(body.download)) return json({ error: 'Unknown download choice.' }, 400);
+    await env.CV_SETTINGS.put('download:' + page, body.download);
+  }
   if ('style' in body) {
     if (!styles.includes(body.style)) return json({ error: 'Unknown style.' }, 400);
     await env.CV_SETTINGS.put('style:' + page, body.style);
@@ -79,6 +119,6 @@ export async function onRequestPost({ request, env, page }) {
     if (!schedule) return json({ error: 'Bad schedule: each period needs a style and a start date on or before the end date (at most ' + MAX_PERIODS + ').' }, 400);
     await env.CV_SETTINGS.put('schedule:' + page, JSON.stringify(schedule));
   }
-  if (!('style' in body) && !('schedule' in body)) return json({ error: 'Nothing to save.' }, 400);
+  if (!('style' in body) && !('schedule' in body) && !('download' in body) && !('focus' in body)) return json({ error: 'Nothing to save.' }, 400);
   return json({ ok: true, ...(await readState(env, page)) });
 }

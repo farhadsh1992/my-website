@@ -96,6 +96,15 @@
     '<div class="cvp-grid" role="radiogroup" aria-label="Colour style"></div>' +
     '<button type="button" class="cvp-save" disabled>Default</button>' +
     '<p class="cvp-msg" role="status"></p>' +
+    '<fieldset class="cvp-dl" hidden><legend>Download CV button gives</legend>' +
+    '<label><input type="radio" name="cvp-dl" value="page"> <span><b>PDF made from this page</b><small>Opens the print window (Save as PDF)</small></span></label>' +
+    '<label><input type="radio" name="cvp-dl" value="pdf"> <span><b>Résumé file</b><small><a href="/assets/documents/farhad-shadmand-resume.pdf" target="_blank" rel="noopener">farhad-shadmand-resume.pdf</a></small></span></label>' +
+    '</fieldset>' +
+    '<fieldset class="cvp-dl cvp-fx" hidden><legend>Focus area highlights</legend>' +
+    '<p class="cvp-fx-text">Click a focus area on the CV. Then every part of the CV gets a small button: <b>−</b> removes a highlighted part from that area, <b>+</b> adds a part. Saved for all visitors.</p>' +
+    '<p class="cvp-fx-now"></p>' +
+    '<button type="button" class="cvp-fx-reset" hidden>Undo all changes of this area</button>' +
+    '</fieldset>' +
     '<details class="cvp-sched" open><summary>Schedule a style</summary>' +
     '<form class="cvp-form">' +
     '<label class="cvp-field cvp-field--wide">Style<select name="style"></select></label>' +
@@ -226,9 +235,93 @@
       root.setAttribute(CFG.attr, d.style);
       form.elements.from.value = d.today;
       form.elements.to.value = d.today;
+      showDownload();
+      setupFocus();
       refresh();
     })
     .catch(function () { msg.textContent = 'Could not read the live settings.'; });
+
+  // CV only: what the Download CV button gives, for every visitor (state.download: 'page' or 'pdf').
+  var dl = box.querySelector('.cvp-dl');
+  function showDownload() {
+    if (!state || !state.downloads) return;
+    dl.hidden = false;
+    dl.querySelectorAll('input').forEach(function (r) { r.checked = r.value === state.download; });
+    window.CV_DOWNLOAD = state.download;
+  }
+  dl.addEventListener('change', function (e) {
+    var v = e.target.value;
+    send({ download: v }, 'Download CV now gives ' + (v === 'pdf' ? 'the résumé file.' : 'a PDF made from the page.')).then(showDownload);
+  });
+
+  // CV only: add parts to, or remove parts from, a focus area's highlight (cv.html exposes window.cvFocus).
+  var fx = box.querySelector('.cvp-fx');
+  var fxReady = false;
+  function focusChanges(key) {
+    var all = state.focus || {};
+    var c = all[key] || { add: [], remove: [] };
+    return { add: (c.add || []).slice(), remove: (c.remove || []).slice() };
+  }
+  function drawFocus() {
+    var F = window.cvFocus;
+    var key = F.current();
+    document.querySelectorAll('.cv-hl-toggle').forEach(function (b) { b.remove(); });
+    document.querySelectorAll('.cv-hl-editable').forEach(function (el) { el.classList.remove('cv-hl-editable'); });
+    var now = fx.querySelector('.cvp-fx-now');
+    var reset = fx.querySelector('.cvp-fx-reset');
+    if (!key) { now.textContent = 'No focus area selected.'; reset.hidden = true; return; }
+    var c = focusChanges(key);
+    var n = c.add.length + c.remove.length;
+    now.innerHTML = 'Editing <b>' + esc(key) + '</b>' + (n ? ' · ' + c.add.length + ' added, ' + c.remove.length + ' removed by you' : ' · automatic parts only');
+    reset.hidden = !n;
+    F.units().forEach(function (el) {
+      var on = F.isHit(el);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cv-hl-toggle' + (on ? ' is-on' : '');
+      b.textContent = on ? '−' : '+';
+      b.title = on ? 'Remove from ' + key : 'Add to ' + key;
+      b.setAttribute('aria-label', b.title);
+      b.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        toggleFocus(key, el, on);
+      });
+      el.classList.add('cv-hl-editable');
+      el.appendChild(b);
+    });
+  }
+  function saveFocus(key, c, text) {
+    var all = JSON.parse(JSON.stringify(state.focus || {}));
+    if (c.add.length || c.remove.length) all[key] = c; else delete all[key];
+    window.CV_FOCUS_OVERRIDES = all; // show it at once; send() confirms it
+    window.cvFocus.refresh();
+    return send({ focus: all }, text).then(function () {
+      window.CV_FOCUS_OVERRIDES = state.focus || {};
+      window.cvFocus.refresh();
+    });
+  }
+  function toggleFocus(key, el, on) {
+    var id = el.dataset.hlId;
+    var c = focusChanges(key);
+    var byTerms = window.cvFocus.byTerms(key, el);
+    c.add = c.add.filter(function (x) { return x !== id; });
+    c.remove = c.remove.filter(function (x) { return x !== id; });
+    if (on && byTerms) c.remove.push(id);      // found automatically: hide it
+    if (!on && !byTerms) c.add.push(id);       // not found automatically: add it
+    saveFocus(key, c, (on ? 'Removed from ' : 'Added to ') + key + '.');
+  }
+  function setupFocus() {
+    if (fxReady || !state || !('focus' in state) || !window.cvFocus) return;
+    fxReady = true;
+    fx.hidden = false;
+    window.CV_FOCUS_OVERRIDES = state.focus || {};
+    document.addEventListener('cv-focus-change', drawFocus);
+    fx.querySelector('.cvp-fx-reset').addEventListener('click', function () {
+      var key = window.cvFocus.current();
+      if (key) saveFocus(key, { add: [], remove: [] }, 'Back to the automatic parts for ' + key + '.');
+    });
+    drawFocus();
+  }
 
   save.addEventListener('click', function () {
     var id = current();

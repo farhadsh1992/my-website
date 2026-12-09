@@ -210,7 +210,7 @@ body.cv-exec .sidebar-label { display: block; font-size: .77rem; color: var(--x-
 
 /* about: focus areas */
 body.cv-exec .cv-focus { margin-top: 1.25rem; padding: 0; border: 0; background: transparent; }
-body.cv-exec .cv-focus h3, body.cv-exec .skill-group h3 { margin-bottom: .6rem; font-size: 1.04rem; letter-spacing: 0; text-transform: none; color: var(--x-ink); }
+body.cv-exec .cv-focus h3, body.cv-exec .skill-group h3, body.cv-exec .proj-group h3 { margin-bottom: .6rem; font-size: 1.04rem; letter-spacing: 0; text-transform: none; color: var(--x-ink); }
 body.cv-exec .cv-focus-list, body.cv-exec .skills { display: flex; flex-wrap: wrap; gap: .36rem; }
 body.cv-exec .cv-focus-list li, body.cv-exec .skills li {
   margin: 0; background: var(--x-surface); color: var(--x-accent); border: 1px solid var(--x-line);
@@ -578,3 +578,26 @@ body.cv-exec.cv-m .site-menu a, body.cv-exec.cv-m .site-menu a:link, body.cv-exe
 body.cv-exec.cv-m .site-menu a + a { border-top: 1px solid color-mix(in srgb, var(--x-line) 60%, transparent); }
 body.cv-exec.cv-m .site-menu a:hover { background: var(--x-surface); }
 body.cv-exec.cv-m .site-menu a.active { color: var(--x-accent); background: color-mix(in srgb, var(--x-accent) 14%, transparent); }
+
+/* ---- Focus areas: click one, the related parts of the CV get a wine-red box (script in cv.html) ---- */
+body.cv-exec { --x-hl: #b03a5b; }
+html[data-theme="light"] body.cv-exec { --x-hl: #7b1e3a; }
+body.cv-exec .cv-focus-list li[role="button"] { cursor: pointer; transition: background .15s, color .15s, border-color .15s, transform .15s; }
+body.cv-exec .cv-focus-list li[role="button"]:hover { border-color: var(--x-hl); transform: translateY(-1px); }
+body.cv-exec .cv-focus-list li[aria-pressed="true"] { background: var(--x-hl); border-color: var(--x-hl); color: #fff; }
+body.cv-exec .cv-focus-list li:focus-visible { outline: 2px solid var(--x-hl); outline-offset: 2px; }
+body.cv-exec .cv-focus-hint { margin: 1.6rem 0 0; font-size: .76rem; line-height: 1.45; color: var(--x-muted, inherit); opacity: .85; }
+body.cv-exec .cv-focus-status { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: .5rem 0 0; font-size: .85rem; font-weight: 600; color: var(--x-hl); }
+body.cv-exec .cv-focus-status[hidden] { display: none; }
+body.cv-exec .cv-focus-status button { padding: .2rem .7rem; border-radius: 999px; border: 1px solid var(--x-hl); background: transparent; color: var(--x-hl); font: inherit; font-size: .8rem; cursor: pointer; }
+body.cv-exec .cv-focus-status button:hover { background: var(--x-hl); color: #fff; }
+body.cv-exec .cv-hl { outline: 2px solid var(--x-hl); outline-offset: 3px; border-radius: 8px; background-color: color-mix(in srgb, var(--x-hl) 10%, transparent); scroll-margin: 90px; }
+body.cv-exec .skills li.cv-hl { border-radius: 30px; outline-offset: 2px; }
+body.cv-exec .cv-hl-now { outline-width: 3px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--x-hl) 22%, transparent); }
+@media print {
+  body.cv-exec .cv-focus-hint, body.cv-exec .cv-focus-status { display: none !important; }
+  body.cv-exec .cv-hl { outline: 0; background-color: transparent; box-shadow: none; }
+}
+body.cv-exec .proj-group + .proj-group { margin-top: .9rem; }
+body.cv-exec .proj-group h3 { margin-top: .2rem; }
+body.cv-exec .proj-list .pub-venue { display: inline; margin: 0; }

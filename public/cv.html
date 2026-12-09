@@ -31,12 +31,22 @@
       var root = document.documentElement;
       var apply = function (t) { if (STYLES.indexOf(t) >= 0 && !window.SITE_PANEL_PREVIEW) root.setAttribute('data-cv-accent', t); };
       var cached = null;
-      try { cached = localStorage.getItem('cv-style-live'); } catch (e) {}
+      try { cached = localStorage.getItem('cv-style-live'); window.CV_DOWNLOAD = localStorage.getItem('cv-download-live') || 'page'; } catch (e) {}
       root.setAttribute('data-cv-accent', STYLES.indexOf(cached) >= 0 ? cached : 'blue');
       fetch('/api/settings/cv', { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
-          if (!d || STYLES.indexOf(d.style) < 0) return;
+          if (!d) return;
+          // What the Download CV button gives ('page' = print this page, 'pdf' = résumé file), set in /panel/cv.
+          if (d.focus && !window.SITE_PANEL_PREVIEW) {
+            window.CV_FOCUS_OVERRIDES = d.focus;
+            if (window.cvFocus) window.cvFocus.refresh();
+          }
+          if (d.download && !window.SITE_PANEL_PREVIEW) {
+            window.CV_DOWNLOAD = d.download;
+            try { localStorage.setItem('cv-download-live', d.download); } catch (e) {}
+          }
+          if (STYLES.indexOf(d.style) < 0) return;
           try { localStorage.setItem('cv-style-live', d.style); } catch (e) {}
           apply(d.style);
         })
@@ -97,7 +107,7 @@
           <p class="specialty" data-en="Deep Learning · Computer Vision · Robust Digital Watermarking · Generative AI · Face Biometrics &amp; Recognition · Agentic AI · Edge AI" data-pt="Deep Learning · Visão Computacional · Marca de Água Digital Robusta · IA Generativa · Biometria e Reconhecimento Facial · IA Agêntica · Edge AI" data-nl="Deep Learning · Computervisie · Robuuste digitale watermerken · Generatieve AI · Gezichtsbiometrie en -herkenning · Agentische AI · Edge AI" data-de="Deep Learning · Computer Vision · Robuste digitale Wasserzeichen · Generative KI · Gesichtsbiometrie und -erkennung · Agentische KI · Edge AI" data-fr="Deep Learning · Vision par ordinateur · Tatouage numérique robuste · IA générative · Biométrie et reconnaissance faciales · IA agentique · Edge AI" data-it="Deep Learning · Visione artificiale · Watermarking digitale robusto · IA generativa · Biometria e riconoscimento facciale · IA agentica · Edge AI" data-es="Deep Learning · Visión por computador · Marca de agua digital robusta · IA generativa · Biometría y reconocimiento facial · IA agéntica · Edge AI">Deep Learning · Computer Vision · Robust Digital Watermarking · Generative AI · Face Biometrics &amp; Recognition · Agentic AI · Edge AI</p>
           <p class="tagline"><span class="status-dot"></span>Available for work</p>
           <div class="download-buttons">
-            <button type="button" id="cv-print" class="download-btn js-cv-print" title="Opens the print window: choose “Save as PDF” to download" data-en="Download CV" data-pt="Descarregar CV" data-nl="Download CV" data-de="Lebenslauf herunterladen" data-fr="Télécharger le CV" data-it="Scarica CV" data-es="Descargar CV">Download CV</button>
+            <button type="button" id="cv-print" class="download-btn js-cv-print" title="Download my CV as a PDF" data-en="Download CV" data-pt="Descarregar CV" data-nl="Download CV" data-de="Lebenslauf herunterladen" data-fr="Télécharger le CV" data-it="Scarica CV" data-es="Descargar CV">Download CV</button>
           </div>
           <div class="profile-links" role="group" aria-label="Email, social and research links">
         <a href="mailto:farhadsh1992@gmail.com" aria-label="Email" title="Email">
@@ -131,6 +141,7 @@
           <a href="#education" data-en="Educations" data-pt="Formação Académica" data-nl="Opleiding" data-de="Ausbildung" data-fr="Formation" data-it="Istruzione" data-es="Educación">Educations</a>
           <a href="#patents" data-en="Patents" data-pt="Patentes" data-nl="Patenten" data-de="Patente" data-fr="Brevets" data-it="Brevetti" data-es="Patentes">Patents</a>
           <a href="#publications" data-en="Publications" data-pt="Publicações" data-nl="Publicaties" data-de="Publikationen" data-fr="Publications" data-it="Pubblicazioni" data-es="Publicaciones">Publications</a>
+          <a href="#projects" data-en="Projects" data-pt="Projetos" data-nl="Projecten" data-de="Projekte" data-fr="Projets" data-it="Progetti" data-es="Proyectos">Projects</a>
         </nav>
 
     <div class="cv-content">
@@ -160,6 +171,8 @@
               <li data-en="Edge AI" data-pt="Edge AI" data-nl="Edge AI" data-de="Edge AI" data-fr="Edge AI" data-it="Edge AI" data-es="Edge AI">Edge AI</li>
               <li data-en="AI Security" data-pt="Segurança de IA" data-nl="AI-beveiliging" data-de="KI-Sicherheit" data-fr="Sécurité de l’IA" data-it="Sicurezza dell’IA" data-es="Seguridad de la IA">AI Security</li>
             </ul>
+            <p class="cv-focus-hint" data-en="Click a focus area to highlight, with a red box, the related parts of this CV: experience, skills, education, patents, publications and projects." data-pt="Clique numa área de foco para destacar, com uma caixa vermelha, as partes deste CV relacionadas com ela: experiência, competências, formação, patentes, publicações e projetos." data-nl="Klik op een aandachtsgebied om de bijbehorende delen van dit cv met een rood kader te markeren: ervaring, vaardigheden, opleiding, octrooien, publicaties en projecten." data-de="Klicken Sie auf einen Schwerpunkt, um die zugehörigen Teile dieses Lebenslaufs rot zu umrahmen: Erfahrung, Kenntnisse, Ausbildung, Patente, Publikationen und Projekte." data-fr="Cliquez sur un domaine pour encadrer en rouge les parties de ce CV qui s’y rapportent : expérience, compétences, formation, brevets, publications et projets." data-it="Fai clic su un’area di interesse per evidenziare con un riquadro rosso le parti del CV collegate: esperienza, competenze, formazione, brevetti, pubblicazioni e progetti." data-es="Haz clic en un área de enfoque para resaltar con un recuadro rojo las partes de este CV relacionadas: experiencia, habilidades, formación, patentes, publicaciones y proyectos.">Click a focus area to highlight, with a red box, the related parts of this CV: experience, skills, education, patents, publications and projects.</p>
+            <p class="cv-focus-status" aria-live="polite" hidden><span class="cv-focus-count"></span> <button type="button" class="cv-focus-next" data-en="Next ↓" data-pt="Seguinte ↓" data-nl="Volgende ↓" data-de="Weiter ↓" data-fr="Suivant ↓" data-it="Successivo ↓" data-es="Siguiente ↓">Next ↓</button> <button type="button" class="cv-focus-clear" data-en="Clear" data-pt="Limpar" data-nl="Wissen" data-de="Aufheben" data-fr="Effacer" data-it="Cancella" data-es="Borrar">Clear</button></p>
           </div>
         </section>
 
@@ -664,15 +677,158 @@
             </li>
           </ul>
         </section>
+        <section class="cv-section" id="projects">
+          <h2 data-en="Projects" data-pt="Projetos" data-nl="Projecten" data-de="Projekte" data-fr="Projets" data-it="Progetti" data-es="Proyectos">Projects</h2>
+          <div class="proj-group">
+            <h3 data-en="Edge Shore Consulting" data-pt="Edge Shore Consulting" data-nl="Edge Shore Consulting" data-de="Edge Shore Consulting" data-fr="Edge Shore Consulting" data-it="Edge Shore Consulting" data-es="Edge Shore Consulting">Edge Shore Consulting</h3>
+            <ul class="pub-list proj-list">
+              <li><a href="my-projects.html#max-studio">MAX Studio &amp; MAX Agent</a> <span class="pub-venue">— <span data-en="A local benchmarking studio and supervised research agent for a private, on-device business AI." data-pt="Um estúdio local de benchmarking e um agente de investigação supervisionado para uma IA empresarial privada, no próprio dispositivo." data-nl="Een lokale benchmarkstudio en een begeleide onderzoeksagent voor een privé, on-device bedrijfs-AI." data-de="Ein lokales Benchmarking-Studio und ein überwachter Forschungsagent für eine private Unternehmens-KI auf dem Gerät." data-fr="Un studio local de benchmarking et un agent de recherche supervisé pour une IA d’entreprise privée, sur l’appareil." data-it="Uno studio locale di benchmarking e un agente di ricerca supervisionato per un’IA aziendale privata, sul dispositivo." data-es="Un estudio local de benchmarking y un agente de investigación supervisado para una IA empresarial privada, en el propio dispositivo.">A local benchmarking studio and supervised research agent for a private, on-device business AI.</span></span></li>
+            </ul>
+          </div>
+          <div class="proj-group">
+            <h3 data-en="ISR-Coimbra" data-pt="ISR-Coimbra" data-nl="ISR-Coimbra" data-de="ISR-Coimbra" data-fr="ISR-Coimbra" data-it="ISR-Coimbra" data-es="ISR-Coimbra">ISR-Coimbra</h3>
+            <ul class="pub-list proj-list">
+              <li><a href="my-projects.html#codeface">CodeFace</a> <span class="pub-venue">— <span data-en="Deep-learning steganography that verifies ID photo integrity." data-pt="Esteganografia com deep learning que verifica a integridade da fotografia de documentos de identificação." data-nl="Steganografie met deep learning die de integriteit van pasfoto’s op identiteitsdocumenten controleert." data-de="Deep-Learning-Steganografie, die die Integrität von Ausweisfotos prüft." data-fr="Stéganographie par deep learning qui vérifie l’intégrité des photos de pièces d’identité." data-it="Steganografia con deep learning che verifica l’integrità delle foto dei documenti d’identità." data-es="Esteganografía con deep learning que verifica la integridad de las fotos de documentos de identidad.">Deep-learning steganography that verifies ID photo integrity.</span></span></li>
+              <li><a href="my-projects.html#truim">TruIM</a> <span class="pub-venue">— <span data-en="Authenticating objects in certified images via steganography." data-pt="Autenticação de objetos em imagens certificadas através de esteganografia." data-nl="Objecten in gecertificeerde afbeeldingen authenticeren met steganografie." data-de="Authentifizierung von Objekten in zertifizierten Bildern mittels Steganografie." data-fr="Authentification d’objets dans des images certifiées par stéganographie." data-it="Autenticazione di oggetti in immagini certificate tramite steganografia." data-es="Autenticación de objetos en imágenes certificadas mediante esteganografía.">Authenticating objects in certified images via steganography.</span></span></li>
+              <li><a href="my-projects.html#visual-id">VISUAL-ID</a> <span class="pub-venue">— <span data-en="Unique visual identities for product authentication and secure ID documents." data-pt="Identidades visuais únicas para autenticação de produtos e documentos de identificação seguros." data-nl="Unieke visuele identiteiten voor productauthenticatie en veilige identiteitsdocumenten." data-de="Eindeutige visuelle Identitäten für Produktauthentifizierung und sichere Ausweisdokumente." data-fr="Identités visuelles uniques pour l’authentification de produits et des documents d’identité sécurisés." data-it="Identità visive uniche per l’autenticazione dei prodotti e documenti d’identità sicuri." data-es="Identidades visuales únicas para la autenticación de productos y documentos de identidad seguros.">Unique visual identities for product authentication and secure ID documents.</span></span></li>
+              <li><a href="my-projects.html#facing">FACING</a> <span class="pub-venue">— <span data-en="Testing and improving face-recognition tools for ID and travel documents." data-pt="Teste e melhoria de ferramentas de reconhecimento facial para documentos de identificação e de viagem." data-nl="Gezichtsherkenningstools voor identiteits- en reisdocumenten testen en verbeteren." data-de="Testen und Verbessern von Gesichtserkennungswerkzeugen für Ausweis- und Reisedokumente." data-fr="Tester et améliorer des outils de reconnaissance faciale pour les pièces d’identité et les documents de voyage." data-it="Test e miglioramento di strumenti di riconoscimento facciale per documenti d’identità e di viaggio." data-es="Prueba y mejora de herramientas de reconocimiento facial para documentos de identidad y de viaje.">Testing and improving face-recognition tools for ID and travel documents.</span></span></li>
+            </ul>
+          </div>
+          <div class="proj-group">
+            <h3 data-en="Personal projects" data-pt="Projetos pessoais" data-nl="Persoonlijke projecten" data-de="Persönliche Projekte" data-fr="Projets personnels" data-it="Progetti personali" data-es="Proyectos personales">Personal projects</h3>
+            <ul class="pub-list proj-list">
+              <li><a href="my-projects.html#t801">T-801</a> <span class="pub-venue">— <span data-en="The hybrid RAG assistant on this website, answering questions from the CV, projects and blog." data-pt="O assistente RAG híbrido deste site, que responde a perguntas a partir do CV, dos projetos e do blog." data-nl="De hybride RAG-assistent op deze website, die vragen beantwoordt op basis van het cv, de projecten en de blog." data-de="Der hybride RAG-Assistent dieser Website, der Fragen aus Lebenslauf, Projekten und Blog beantwortet." data-fr="L’assistant RAG hybride de ce site, qui répond aux questions à partir du CV, des projets et du blog." data-it="L’assistente RAG ibrido di questo sito, che risponde alle domande a partire da CV, progetti e blog." data-es="El asistente RAG híbrido de esta web, que responde preguntas a partir del CV, los proyectos y el blog.">The hybrid RAG assistant on this website, answering questions from the CV, projects and blog.</span></span></li>
+              <li><a href="my-projects.html#t802">T-802</a> <span class="pub-venue">— <span data-en="An Active Hybrid RAG assistant app for Mac and iPhone that works with your own files, the web and local LLMs." data-pt="Uma app de assistente Active Hybrid RAG para Mac e iPhone que trabalha com os seus ficheiros, a web e LLMs locais." data-nl="Een Active Hybrid RAG-assistent-app voor Mac en iPhone die werkt met je eigen bestanden, het web en lokale LLM’s." data-de="Eine Active-Hybrid-RAG-Assistenz-App für Mac und iPhone, die mit eigenen Dateien, dem Web und lokalen LLMs arbeitet." data-fr="Une app d’assistant Active Hybrid RAG pour Mac et iPhone qui travaille avec vos fichiers, le web et des LLM locaux." data-it="Un’app assistente Active Hybrid RAG per Mac e iPhone che lavora con i tuoi file, il web e LLM locali." data-es="Una app de asistente Active Hybrid RAG para Mac y iPhone que trabaja con tus archivos, la web y LLM locales.">An Active Hybrid RAG assistant app for Mac and iPhone that works with your own files, the web and local LLMs.</span></span></li>
+              <li><a href="my-projects.html#maziar">Maziar</a> <span class="pub-venue">— <span data-en="A project manager, paper-submission tracker and paper library with a local AI assistant." data-pt="Um gestor de projetos, de submissões de artigos e uma biblioteca de artigos com um assistente de IA local." data-nl="Een projectmanager, tracker voor ingediende artikelen en artikelbibliotheek met een lokale AI-assistent." data-de="Ein Projektmanager, Tracker für Paper-Einreichungen und eine Paper-Bibliothek mit lokalem KI-Assistenten." data-fr="Un gestionnaire de projets, un suivi des soumissions d’articles et une bibliothèque d’articles avec un assistant IA local." data-it="Un gestore di progetti, tracker delle sottomissioni e libreria di articoli con un assistente IA locale." data-es="Un gestor de proyectos, de envíos de artículos y una biblioteca de artículos con un asistente de IA local.">A project manager, paper-submission tracker and paper library with a local AI assistant.</span></span></li>
+              <li><a href="my-projects.html#numenor">Numenor</a> <span class="pub-venue">— <span data-en="A local LaTeX writing workspace with AI help, live PDF preview and SyncTeX." data-pt="Um espaço de escrita LaTeX local com ajuda de IA, pré-visualização de PDF em tempo real e SyncTeX." data-nl="Een lokale LaTeX-schrijfomgeving met AI-hulp, live PDF-voorbeeld en SyncTeX." data-de="Eine lokale LaTeX-Schreibumgebung mit KI-Hilfe, Live-PDF-Vorschau und SyncTeX." data-fr="Un espace d’écriture LaTeX local avec aide IA, aperçu PDF en direct et SyncTeX." data-it="Uno spazio di scrittura LaTeX locale con aiuto IA, anteprima PDF dal vivo e SyncTeX." data-es="Un espacio de escritura LaTeX local con ayuda de IA, vista previa del PDF en directo y SyncTeX.">A local LaTeX writing workspace with AI help, live PDF preview and SyncTeX.</span></span></li>
+              <li><a href="my-projects.html#cv-autofill">Farhad’s CV AutoFill</a> <span class="pub-venue">— <span data-en="A browser extension that autofills job applications with AI." data-pt="Uma extensão de browser que preenche candidaturas de emprego automaticamente com IA." data-nl="Een browserextensie die sollicitaties automatisch invult met AI." data-de="Eine Browsererweiterung, die Bewerbungsformulare mit KI automatisch ausfüllt." data-fr="Une extension de navigateur qui remplit automatiquement les candidatures avec l’IA." data-it="Un’estensione del browser che compila automaticamente le candidature con l’IA." data-es="Una extensión de navegador que rellena automáticamente solicitudes de empleo con IA.">A browser extension that autofills job applications with AI.</span></span></li>
+              <li><a href="my-projects.html#xt-arm">XT-ARM</a> <span class="pub-venue">— <span data-en="Robust Simulation System (RoSS): a noise-simulation platform and benchmark for evaluating printable DL and ML models." data-pt="Robust Simulation System (RoSS): uma plataforma de simulação de ruído e benchmark para avaliar modelos de DL e ML imprimíveis." data-nl="Robust Simulation System (RoSS): een ruissimulatieplatform en benchmark voor het evalueren van printbare DL- en ML-modellen." data-de="Robust Simulation System (RoSS): eine Plattform zur Rauschsimulation und ein Benchmark zur Bewertung druckbarer DL- und ML-Modelle." data-fr="Robust Simulation System (RoSS) : une plateforme de simulation de bruit et un benchmark pour évaluer des modèles DL et ML imprimables." data-it="Robust Simulation System (RoSS): una piattaforma di simulazione del rumore e un benchmark per valutare modelli DL e ML stampabili." data-es="Robust Simulation System (RoSS): una plataforma de simulación de ruido y un benchmark para evaluar modelos de DL y ML imprimibles.">Robust Simulation System (RoSS): a noise-simulation platform and benchmark for evaluating printable DL and ML models.</span></span></li>
+            </ul>
+          </div>
+        </section>
       </div>
     </div>
   </main>
   </div>
 
 
+  <script>
+    // Focus areas: clicking one draws a red box around the related parts of the whole CV (About, Experiences,
+    // Skills, Education, Patents, Publications). Terms are matched on the English text (data-en), so it works
+    // in every language. Styles: cv-exec.css (.cv-hl).
+    (() => {
+      const TERMS = {
+        'Artificial Intelligence': /\bAI\b|artificial intelligence|machine learning|deep learning|agentic|\bLLM|\bAI\/ML/i,
+        'Deep Learning': /deep[- ]learning|neural|convolution|encoder|diffusion|pytorch|tensorflow|keras|\bjax\b|\bflax\b|deepspeed|accelerate|hugging face|transformers|\bonnx\b|lightning/i,
+        'Computer Vision': /computer vision|image|video|\bface|facial|object detection|opencv|\bdlib\b|pillow|steganograph|watermark|print-and|visual-id|truim|ColPali|ColQwen|\bOCR\b/i,
+        'Digital Watermarking': /watermark|steganograph|information hiding|hidden|message embedding|print-proof|printer-proof|print-and|security document|identity-document|StampOne|CodeFace|StylePuncher|DocSafe|RiemStega/i,
+        'Face Biometrics': /\bface|facial|biometric|FACING|morph|YLFW|dlib/i,
+        'Face Verification': /face verification|face recognition|faces recognition|facial recognition|morph|YLFW|FACING/i,
+        'Face Detection': /face detection|facial|FACING|\bdlib\b|opencv|morphing detection/i,
+        'Face Tracking': /face tracking|tracking|video|\bdlib\b|opencv|FACING/i,
+        'Object Detection': /object detection|opencv|pillow|\bYOLO|detection model/i,
+        'Object Tracking': /object tracking|tracking|video|opencv/i,
+        'Generative AI': /generative|diffusion|\bGANs?\b|\bVLM|\bLLM|OpenAI|noise-simulation|StylePuncher/i,
+        'LLMs': /\bLLM|language model|\bRAG\b|GraphRAG|LangChain|LangSmith|LangGraph|LangFlow|Ollama|llama\.cpp|vLLM|SGLang|TensorRT|ExLlama|\bMLX\b|OpenAI|transformers|tokenizers|hugging face|\bNLP\b|natural language|ColBERT|ColQwen|Pydantic/i,
+        'Agentic AI': /agent|agentic|LangChain|LangGraph|LangFlow|LangSmith|Pydantic|Gradio|\bRAG\b|Ollama/i,
+        'GraphRAG': /GraphRAG|\bRAG\b|retrieval|Neo4j|Qdrant|ChromaDB|FAISS|OpenSearch|Elasticsearch|HyDE|ColBERT|dense|sparse/i,
+        'Edge AI': /\bedge\b|edge AI|\blocal\b|OpenVINO|Core ML|\bONNX\b|Optimum|llama\.cpp|\bMLX\b|Ollama|ExLlama|TensorRT|quantiz/i,
+        'AI Security': /security|integrity|authentication|watermark|steganograph|morph|identity-document|tamper|forens/i,
+      };
+      const UNITS = ['#about p:not(.cv-focus-hint):not(.cv-focus-status)', '#experience .cv-entry-head h3', '#experience .cv-entry > ul > li', '#skills .skills > li',
+        '#education .cv-entry h3', '#education .cv-entry > p.cv-meta', '#patents .cv-entry', '#publications .pub-list > li', '#projects .proj-list > li'].join(', ');
+      const list = document.querySelector('.cv-focus-list');
+      const status = document.querySelector('.cv-focus-status');
+      if (!list || !status) return;
+      const count = status.querySelector('.cv-focus-count');
+      // The English text of each part, read once now (before site.js translates the page): it is what the
+      // terms are matched against, and its hash is the part's id for the changes made in /panel/cv.
+      const EN = new WeakMap();
+      const hash = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+      const units = [...document.querySelectorAll(UNITS)];
+      units.forEach(el => {
+        const en = [el.getAttribute('data-en') || '', ...[...el.querySelectorAll('[data-en]')].map(e => e.getAttribute('data-en')), el.textContent].join(' ').replace(/\s+/g, ' ').trim();
+        EN.set(el, en);
+        el.dataset.hlId = hash(en);
+      });
+      let hits = [], at = -1, current = null, currentChip = null;
+      const chips = [...list.querySelectorAll('li')];
+      const sections = { about: 'About', experience: 'Experiences', skills: 'Skills', education: 'Education', patents: 'Patents', publications: 'Publications', projects: 'Projects' };
+      // Parts added to or removed from a focus area in /panel/cv: { "<area>": { add: [ids], remove: [ids] } }
+      const changes = key => ((window.CV_FOCUS_OVERRIDES || {})[key]) || { add: [], remove: [] };
+      const related = (key, el) => {
+        const c = changes(key), id = el.dataset.hlId;
+        if ((c.remove || []).includes(id)) return false;
+        return (c.add || []).includes(id) || TERMS[key].test(EN.get(el));
+      };
+      const tell = () => document.dispatchEvent(new CustomEvent('cv-focus-change', { detail: { key: current } }));
+
+      function clear() {
+        document.querySelectorAll('.cv-hl').forEach(el => el.classList.remove('cv-hl', 'cv-hl-now'));
+        chips.forEach(c => c.setAttribute('aria-pressed', 'false'));
+        hits = []; at = -1; current = null; currentChip = null; status.hidden = true;
+        tell();
+      }
+      function paint() {
+        document.querySelectorAll('.cv-hl').forEach(el => el.classList.remove('cv-hl', 'cv-hl-now'));
+        hits = units.filter(el => related(current, el));
+        at = -1;
+        hits.forEach(el => {
+          el.classList.add('cv-hl');
+          const acc = el.closest('details.cv-acc');
+          if (acc) acc.open = true;
+        });
+        const where = [...new Set(hits.map(el => sections[el.closest('section')?.id]).filter(Boolean))];
+        count.textContent = hits.length + ' × ' + (currentChip.textContent.trim()) + (where.length ? ' · ' + where.join(', ') : '');
+        status.querySelector('.cv-focus-next').hidden = !hits.length;
+        status.hidden = false;
+        tell();
+      }
+      function show(chip) {
+        const key = chip.getAttribute('data-en') || chip.textContent.trim();
+        if (current === key) return clear();
+        clear();
+        if (!TERMS[key]) return;
+        current = key; currentChip = chip;
+        chip.setAttribute('aria-pressed', 'true');
+        paint();
+      }
+      // Used by the panel (site-panel.js) to add or remove parts of a focus area.
+      window.cvFocus = {
+        units: () => units,
+        current: () => current,
+        isHit: el => !!current && related(current, el),
+        byTerms: (key, el) => TERMS[key].test(EN.get(el)),
+        refresh: () => { if (current) paint(); },
+      };
+      function next() {
+        if (!hits.length) return;
+        hits.forEach(el => el.classList.remove('cv-hl-now'));
+        at = (at + 1) % hits.length;
+        const el = hits[at];
+        el.classList.add('cv-hl-now');
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      chips.forEach(c => {
+        c.setAttribute('role', 'button'); c.tabIndex = 0; c.setAttribute('aria-pressed', 'false');
+        c.addEventListener('click', () => show(c));
+        c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(c); } });
+      });
+      status.querySelector('.cv-focus-next').addEventListener('click', next);
+      status.querySelector('.cv-focus-clear').addEventListener('click', clear);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && current) clear(); });
+    })();
+  </script>
   <script src="site.js"></script>
   <script>
-    document.querySelectorAll('.js-cv-print').forEach(b => b.addEventListener('click', () => window.print()));
+    // Download CV: print/save-PDF of this page, or the résumé file, as chosen in /panel/cv (window.CV_DOWNLOAD).
+    document.querySelectorAll('.js-cv-print').forEach(b => b.addEventListener('click', () => {
+      if (window.CV_DOWNLOAD !== 'pdf') return window.print();
+      const a = document.createElement('a');
+      a.href = '/assets/documents/farhad-shadmand-resume.pdf';
+      a.download = 'Farhad_Shadmand_Resume.pdf';
+      document.body.appendChild(a); a.click(); a.remove();
+    }));
     // highlight the section in view in the sticky section bar
     (() => {
       const nav = document.querySelector('.section-nav');
@@ -700,7 +856,7 @@
     // Built from the same markup and undone again for wider screens and for printing.
     (() => {
       const mq = matchMedia('(max-width: 640px)');
-      const ICONS = { about: '◎', experience: '▣', skills: '⌘', languages: '文', education: '◇', patents: '✧', publications: '▤', contacts: '✉' };
+      const ICONS = { about: '◎', experience: '▣', skills: '⌘', languages: '文', education: '◇', patents: '✧', publications: '▤', projects: '◈', contacts: '✉' };
       let built = false;
       const build = () => {
         if (built) return; built = true;
