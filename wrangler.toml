@@ -7,7 +7,7 @@ directory = "./public"
 binding = "ASSETS"
 run_worker_first = ["/panel", "/panel/*", "/cv_panel", "/cv_panel.html", "/api/*"]
 
-# KV store for the CV colour style and /cv_panel logins. Add after creating the namespace in Cloudflare:
-# [[kv_namespaces]]
-# binding = "CV_SETTINGS"
-# id = "<namespace id>"
+# KV store for the /panel settings (styles, schedules, Download CV choice, focus highlights) and panel logins.
+[[kv_namespaces]]
+binding = "CV_SETTINGS"
+id = "cf9d640d6e574dd7953dd2fbd1e1f672"
