@@ -9,7 +9,7 @@ export const PAGES = {
   cv: { path: '/cv', title: 'CV', attr: 'data-cv-accent', styles: ['blue', 'red', 'dune', 'avengers', 'christmas', 'newyear'], downloads: ['page', 'pdf'], focus: true },
   'my-projects': { path: '/my-projects', title: 'My Projects', attr: 'data-projects-style', styles: ['blue-glass', 'blue-spotlight', 'wine-glass', 'wine-spotlight'] },
   blog: { path: '/blog', title: 'Blog', attr: 'data-blog-style', styles: ['navy', 'wine', 'copper'] },
-  'ai-twin': { path: '/ai-twin', title: 'AI Twin', attr: null, styles: [] },
+  'ai-twin': { path: '/ai-twin', title: 'AI Twin', attr: 'data-twin-style', styles: ['glass', 'old'] },
   home: { path: '/', title: 'Home', attr: null, styles: [] },
 };
 

@@ -24,6 +24,10 @@
       { id: 'wine-glass', name: 'Wine · Glass', note: '3-column gallery', sw: ['#2b1d2b', '#ffc0d8'] },
       { id: 'wine-spotlight', name: 'Wine · Spotlight', note: '2 columns, Edge Shore wide', sw: ['#1b1019', '#ffc0d8'] },
     ],
+    'ai-twin': [
+      { id: 'glass', name: 'Glass', note: 'Default, new design', sw: ['#1f304a', '#b4d7ff'] },
+      { id: 'old', name: 'Old', note: 'The original page', sw: ['#0b0b0c', '#e63946'] },
+    ],
   };
   var CFG = window.SITE_PANEL || { page: 'cv', title: 'CV', attr: 'data-cv-accent', styles: [], pages: {} };
   var API = '/api/settings/' + CFG.page;

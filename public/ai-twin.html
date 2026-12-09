@@ -18,10 +18,27 @@
   <meta name="twitter:description" content="Chat with T-801, Farhad's AI twin. Ask me anything about his career, research, and background.">
   <meta name="twitter:image" content="https://farhadshad.com/assets/images/og-preview.jpg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="ai-twin-glass.css">
   <script>
     (function () {
       var theme = localStorage.getItem('theme') || 'dark';
       document.documentElement.setAttribute('data-theme', theme);
+    })();
+    // Page style: "glass" (default) or "old", chosen in the private /panel/ai-twin and stored on Cloudflare
+    // (worker/site_settings.js); the last value seen is cached so the page does not flash the default.
+    (function () {
+      var STYLES = ['glass', 'old'];
+      var root = document.documentElement, cached = null;
+      try { cached = localStorage.getItem('ai-twin-style-live'); } catch (e) {}
+      root.setAttribute('data-twin-style', STYLES.indexOf(cached) >= 0 ? cached : 'glass');
+      fetch('/api/settings/ai-twin', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || STYLES.indexOf(d.style) < 0 || window.SITE_PANEL_PREVIEW) return;
+          try { localStorage.setItem('ai-twin-style-live', d.style); } catch (e) {}
+          root.setAttribute('data-twin-style', d.style);
+        })
+        .catch(function () {});
     })();
   </script>
 <link rel="stylesheet" href="/t801.css">
@@ -63,6 +80,7 @@
           <option value="retrieval" data-en="Retrieval (fast)" data-pt="Recuperação (rápido)" data-nl="Retrieval (snel)" data-de="Retrieval (schnell)" data-fr="Récupération (rapide)" data-it="Recupero (veloce)" data-es="Recuperación (rápido)">Retrieval (fast)</option>
         </select>
       </h1>
+      <p class="twin-glass-sub" data-en="Farhad’s AI Twin answers questions about his CV, projects and blog." data-pt="O gémeo IA do Farhad responde a perguntas sobre o seu CV, projetos e blog." data-nl="Farhads AI-tweeling beantwoordt vragen over zijn cv, projecten en blog." data-de="Farhads KI-Zwilling beantwortet Fragen zu seinem Lebenslauf, seinen Projekten und seinem Blog." data-fr="Le jumeau IA de Farhad répond aux questions sur son CV, ses projets et son blog." data-it="Il gemello IA di Farhad risponde a domande sul suo CV, sui progetti e sul blog." data-es="El gemelo IA de Farhad responde preguntas sobre su CV, sus proyectos y su blog.">Farhad’s AI Twin answers questions about his CV, projects and blog.</p>
       <div class="t801-settings">
         <span class="t801-setting">
           <label for="t801-topk">top_k</label>
@@ -97,8 +115,24 @@
       <p class="twin-about-note" data-en="Both models run for free on Hugging Face (a free CPU Space), which keeps this assistant free to use, but answers can be a little slow: usually 10–40 seconds, and longer for the first question after a quiet period. Pick the model next to the T-801 title." data-pt="Os dois modelos correm gratuitamente no Hugging Face (um Space com CPU gratuito), o que mantém este assistente gratuito, mas as respostas podem ser um pouco lentas: normalmente 10–40 segundos, e mais na primeira pergunta após um período sem uso. Escolha o modelo ao lado do título T-801." data-nl="Beide modellen draaien gratis op Hugging Face (een gratis CPU-Space). Zo blijft deze assistent gratis, maar antwoorden kunnen wat traag zijn: meestal 10–40 seconden, en langer bij de eerste vraag na een rustige periode. Kies het model naast de titel T-801." data-de="Beide Modelle laufen kostenlos auf Hugging Face (ein kostenloser CPU-Space). So bleibt dieser Assistent gratis, aber Antworten können etwas langsam sein: meist 10–40 Sekunden, bei der ersten Frage nach einer Pause auch länger. Wähle das Modell neben dem Titel T-801." data-fr="Les deux modèles tournent gratuitement sur Hugging Face (un Space CPU gratuit), ce qui rend cet assistant gratuit, mais les réponses peuvent être un peu lentes : en général 10 à 40 secondes, et plus pour la première question après une période d&#x27;inactivité. Choisissez le modèle à côté du titre T-801." data-it="Entrambi i modelli girano gratis su Hugging Face (uno Space CPU gratuito): così questo assistente resta gratuito, ma le risposte possono essere un po’ lente, di solito 10–40 secondi, e di più per la prima domanda dopo un periodo di inattività. Scegli il modello accanto al titolo T-801." data-es="Ambos modelos funcionan gratis en Hugging Face (un Space con CPU gratuita), lo que mantiene este asistente gratuito, aunque las respuestas pueden ser algo lentas: normalmente 10–40 segundos, y más en la primera pregunta tras un rato sin uso. Elige el modelo junto al título T-801.">Both models run for free on Hugging Face (a free CPU Space), which keeps this assistant free to use, but answers can be a little slow: usually 10–40 seconds, and longer for the first question after a quiet period. Pick the model next to the T-801 title.</p>
     </dialog>
 
+    <dialog class="twin-settings-dialog" id="twin-settings" aria-labelledby="twin-settings-title">
+      <div class="twin-settings-head">
+        <h2 id="twin-settings-title" data-en="Model settings" data-pt="Definições do modelo" data-nl="Modelinstellingen" data-de="Modelleinstellungen" data-fr="Réglages du modèle" data-it="Impostazioni del modello" data-es="Ajustes del modelo">Model settings</h2>
+        <button type="button" class="twin-glass-icon" id="twin-settings-close" aria-label="Close" title="Close">×</button>
+      </div>
+      <div class="twin-settings-body">
+        <label class="twin-settings-row twin-settings-model"><span data-en="Language model" data-pt="Modelo de linguagem" data-nl="Taalmodel" data-de="Sprachmodell" data-fr="Modèle de langage" data-it="Modello linguistico" data-es="Modelo de lenguaje">Language model</span></label>
+        <div class="twin-settings-sliders"></div>
+      </div>
+    </dialog>
+
     <div class="twin-workspace">
     <div class="chat-widget">
+      <div class="twin-glass-head">
+        <span class="twin-glass-model" aria-live="polite"></span>
+        <button type="button" class="twin-glass-icon" id="twin-settings-open" aria-haspopup="dialog" aria-controls="twin-settings" aria-label="Model settings" title="Model settings"><span aria-hidden="true">⚙</span></button>
+        <button type="button" class="twin-glass-icon" id="twin-glass-info" aria-haspopup="dialog" aria-controls="twin-info" aria-label="How T-801 works" title="How T-801 works"><span aria-hidden="true">ⓘ</span></button>
+      </div>
       <div class="chat-log" id="chat-log"></div>
       <form class="chat-form" id="chat-form">
         <input
@@ -148,5 +182,6 @@
 
   <script src="site.js"></script>
   <script src="ai-twin.js"></script>
+  <script src="ai-twin-glass.js"></script>
 </body>
 </html>
