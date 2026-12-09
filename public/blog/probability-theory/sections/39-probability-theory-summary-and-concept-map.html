@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Resumo da teoria da probabilidade e mapa de conceitos | Teoria da probabilidade" data-fa="جمع‌بندی نظریهٔ احتمال و نقشهٔ مفاهیم | نظریهٔ احتمال">Probability Theory Summary and Concept Map | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="A small set of ideas links the collection. Conditioning changes the information available, expectation summarizes a law, limits describe aggregation, and inference uses new observations to estimate uncertain quantities.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#comparison-tools-and-resources" data-pt="Comparação, ferramentas e recursos" data-fa="مقایسه، ابزارها و منابع">Comparison, tools and resources</a></p><h1 data-pt="Resumo da teoria da probabilidade e mapa de conceitos" data-fa="جمع‌بندی نظریهٔ احتمال و نقشهٔ مفاهیم">Probability Theory Summary and Concept Map</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Como todos os tópicos se ligam, numa só página" data-fa="پیوند همهٔ مباحث با یکدیگر، در یک صفحه">How every topic connects, on one page</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>A small set of ideas links the collection. Conditioning changes the information available, expectation summarizes a law, limits describe aggregation, and inference uses new observations to estimate uncertain quantities.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>Think of a detector study as one continuous example. Define a trial and its binary outcome, choose a sampling model for repeated outcomes, fit a probability, and evaluate it on independent data.</p>
+<figure class="prl-illustration"><svg viewBox="0 0 556 100" role="img" aria-label="Start from the experiment and carry assumptions through evaluation."><rect x="8" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="88" y="42" text-anchor="middle">Define the trial</text><text x="88" y="61" text-anchor="middle">Events and variables</text><rect x="198" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="278" y="42" text-anchor="middle">Specify the model</text><text x="278" y="61" text-anchor="middle">Law and parameters</text><rect x="388" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="468" y="42" text-anchor="middle">Check decisions</text><text x="468" y="61" text-anchor="middle">Fit, uncertainty, test</text><path d="M173 50h20m-6 -6 6 6 -6 6M363 50h20m-6 -6 6 6 -6 6"/></svg><figcaption>Start from the experiment and carry assumptions through evaluation.</figcaption></figure>
+<div class="prl-table" tabindex="0" role="region" aria-label="Lesson table"><table><thead><tr><th scope="col">Reichl section</th><th scope="col">Topic</th><th scope="col">Site lessons</th></tr></thead><tbody><tr><td>§§2.2–2.5</td><td>Counting configurations and spin multiplicity</td><td><a href="01-fundamental-concepts-of-probability-theory.html">Fundamental Concepts of Probability Theory</a>, <a href="11-binomial-distribution.html">Binomial Distribution</a>, <a href="30-probability-distributions-and-loss-functions.html">Probability Distributions and Loss Functions</a></td></tr>
+<tr><td>§A.1.1</td><td>Events, conditioning and independence</td><td><a href="02-conditional-joint-marginal-probability-and-bayes-theorem.html">Conditional Probability, Joint Probability, Marginal Probability and Bayes’ Theorem</a>, <a href="40-probability-spaces-and-probability-axioms.html">Probability Spaces and Probability Axioms</a>, <a href="41-independent-and-dependent-random-variables.html">Independent and Dependent Random Variables</a></td></tr>
+<tr><td>§A.1.2</td><td>Moments, joint laws, covariance and Fourier transforms</td><td><a href="07-expected-value-mathematical-expectation.html">Expected Value (Mathematical Expectation)</a>, <a href="08-variance-and-standard-deviation.html">Variance and Standard Deviation</a>, <a href="42-joint-marginal-and-conditional-distributions.html">Joint, Marginal and Conditional Distributions</a>, <a href="47-moments-and-central-moments.html">Moments and Central Moments</a>, <a href="49-characteristic-functions.html">Characteristic Functions</a></td></tr>
+<tr><td>§A.1.3</td><td>Binomial, Gaussian and Poisson families</td><td><a href="11-binomial-distribution.html">Binomial Distribution</a>, <a href="12-poisson-distribution.html">Poisson Distribution</a>, <a href="13-normal-gaussian-distribution.html">Normal (Gaussian) Distribution</a>, <a href="22-multivariate-gaussian-distribution.html">Multivariate Gaussian Distribution</a>, <a href="26-relationships-between-probability-distributions.html">Relationships Between Probability Distributions</a></td></tr>
+<tr><td>§A.1.4</td><td>LLN, CLT and Chebyshev’s inequality</td><td><a href="24-law-of-large-numbers-lln.html">Law of Large Numbers (LLN)</a>, <a href="25-central-limit-theorem-clt.html">Central Limit Theorem (CLT)</a>, <a href="50-probability-inequalities.html">Probability Inequalities: Markov, Chebyshev, Jensen and Hoeffding</a></td></tr>
+<tr><td>§§A.2.1–A.2.4 and §§7.2–7.3</td><td>Markov evolution, master equations, Liouville dynamics and diffusion</td><td><a href="25-central-limit-theorem-clt.html">Central Limit Theorem (CLT)</a>, <a href="30-probability-distributions-and-loss-functions.html">Probability Distributions and Loss Functions</a>, <a href="55-markov-chains.html">Markov Chains</a>, <a href="56-markov-chain-monte-carlo-mcmc.html">Markov Chain Monte Carlo (MCMC)</a></td></tr></tbody></table></div>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">events</mtext><mo>→</mo><mtext mathvariant="normal">random variables</mtext><mo>→</mo><mtext mathvariant="normal">laws</mtext><mo>→</mo><mtext mathvariant="normal">inference</mtext></mrow><annotation encoding="application/x-tex">\text{events}\longrightarrow\text{random variables}\longrightarrow\text{laws}\longrightarrow\text{inference}</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">\text{events}\longrightarrow\text{random variables}\longrightarrow\text{laws}\longrightarrow\text{inference}</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>∣</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>+</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo>∣</mo><mi>Z</mi><mo stretchy="false" form="postfix">]</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Var}(X)=\mathbb{E}[\operatorname{Var}(X\mid Z)]+\operatorname{Var}(\mathbb{E}[X\mid Z])</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">\operatorname{Var}(X)=\mathbb{E}[\operatorname{Var}(X\mid Z)]+\operatorname{Var}(\mathbb{E}[X\mid Z])</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>A conceptual path starts with sections 1–8, moves to families and fitting, and then to conditioning and inference. For Reichl’s route, read the spin-count example, the Gaussian and Poisson limits, characteristic functions, and finally transition dynamics.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>A detector sees 75 successes out of 100 independent trials. The Bernoulli MLE is 0.75. With Beta(2, 2) prior, the posterior mean becomes 77/104 ≈ 0.7404. A held-out sample can then assess calibration.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">From data to MLE and Bayesian prediction</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Success count out of 100 <span class="prl-value">75</span></span>
+    <input type="range" min="0" max="20" step="1" value="15"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="From data to MLE and Bayesian prediction"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">MLE: 0.750. Predictive under a Beta(2,2) prior: 0.740.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"From data to MLE and Bayesian prediction","control":"Success count out of 100","xlabel":"Success count","ylabel":"Estimated probability","frames":[{"value":"0","detail":"MLE: 0.000. Predictive under a Beta(2,2) prior: 0.019.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[0,0.01923]]}]},{"value":"5","detail":"MLE: 0.050. Predictive under a Beta(2,2) prior: 0.067.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[5,0.06731]]}]},{"value":"10","detail":"MLE: 0.100. Predictive under a Beta(2,2) prior: 0.115.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[10,0.11538]]}]},{"value":"15","detail":"MLE: 0.150. Predictive under a Beta(2,2) prior: 0.163.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[15,0.16346]]}]},{"value":"20","detail":"MLE: 0.200. Predictive under a Beta(2,2) prior: 0.212.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[20,0.21154]]}]},{"value":"25","detail":"MLE: 0.250. Predictive under a Beta(2,2) prior: 0.260.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[25,0.25962]]}]},{"value":"30","detail":"MLE: 0.300. Predictive under a Beta(2,2) prior: 0.308.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[30,0.30769]]}]},{"value":"35","detail":"MLE: 0.350. Predictive under a Beta(2,2) prior: 0.356.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[35,0.35577]]}]},{"value":"40","detail":"MLE: 0.400. Predictive under a Beta(2,2) prior: 0.404.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[40,0.40385]]}]},{"value":"45","detail":"MLE: 0.450. Predictive under a Beta(2,2) prior: 0.452.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[45,0.45192]]}]},{"value":"50","detail":"MLE: 0.500. Predictive under a Beta(2,2) prior: 0.500.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[50,0.5]]}]},{"value":"55","detail":"MLE: 0.550. Predictive under a Beta(2,2) prior: 0.548.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[55,0.54808]]}]},{"value":"60","detail":"MLE: 0.600. Predictive under a Beta(2,2) prior: 0.596.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[60,0.59615]]}]},{"value":"65","detail":"MLE: 0.650. Predictive under a Beta(2,2) prior: 0.644.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[65,0.64423]]}]},{"value":"70","detail":"MLE: 0.700. Predictive under a Beta(2,2) prior: 0.692.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[70,0.69231]]}]},{"value":"75","detail":"MLE: 0.750. Predictive under a Beta(2,2) prior: 0.740.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[75,0.74038]]}]},{"value":"80","detail":"MLE: 0.800. Predictive under a Beta(2,2) prior: 0.788.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[80,0.78846]]}]},{"value":"85","detail":"MLE: 0.850. Predictive under a Beta(2,2) prior: 0.837.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[85,0.83654]]}]},{"value":"90","detail":"MLE: 0.900. Predictive under a Beta(2,2) prior: 0.885.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[90,0.88462]]}]},{"value":"95","detail":"MLE: 0.950. Predictive under a Beta(2,2) prior: 0.933.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[95,0.93269]]}]},{"value":"100","detail":"MLE: 1.000. Predictive under a Beta(2,2) prior: 0.981.","series":[{"label":"MLE","kind":"line","xy":[[0,0],[100,1]]},{"label":"Posterior predictive","kind":"line","xy":[[0,0.01923],[100,0.98077]]},{"label":"Current posterior predictive","kind":"dot","xy":[[100,0.98077]]}]}],"start":15,"ticks":null,"bounds":[0,100,0,1.08]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="01-fundamental-concepts-of-probability-theory.html">Fundamental Concepts of Probability Theory</a></li>
+<li><a href="24-law-of-large-numbers-lln.html">Law of Large Numbers (LLN)</a></li>
+<li><a href="25-central-limit-theorem-clt.html">Central Limit Theorem (CLT)</a></li>
+<li><a href="36-academic-references-and-textbooks.html">Academic References and Textbooks</a></li>
+<li><a href="47-moments-and-central-moments.html">Moments and Central Moments</a></li>
+<li><a href="49-characteristic-functions.html">Characteristic Functions</a></li>
+<li><a href="51-maximum-likelihood-estimation-mle.html">Maximum Likelihood Estimation (MLE)</a></li>
+<li><a href="53-bayesian-inference-and-conjugate-priors.html">Bayesian Inference and Conjugate Priors</a></li>
+<li><a href="55-markov-chains.html">Markov Chains</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">from fractions import Fraction
+s, n = 75, 100
+print(Fraction(s,n), Fraction(s+2,n+4))</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>When a model fails, trace whether the issue lies in the sample definition, the likelihood, fitting, dependence, or evaluation.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>Use a benchmark’s catalogue of document types to define strata, allocate samples, and report conditional performance as well as the pooled mean.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>A pooled result can mask group differences. A good study documents the distribution and the target population before summarizing outcomes.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>Which topics link a binary observation to a rate estimate and a posterior predictive probability?</summary><p>Bernoulli likelihood, MLE, beta conjugacy, and conditional probability.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://onlinelibrary.wiley.com/book/10.1002/9783527690497">Linda E. Reichl, A Modern Course in Statistical Physics, 4th edition (2016), Appendices A and C</a></li>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/">MIT OpenCourseWare, Probabilistic Systems Analysis and Applied Probability</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo">Harvard Stat 110 — full playlist</a></li>
+<li><a href="https://www.youtube.com/watch?v=OprNqnHsVIA">Harvard Stat 110 — LLN and CLT</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Follow the chain from outcomes to models, uncertainty, and validation.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="38-interactive-learning-components-and-simulations.html" rel="prev" data-pt="← Componentes de aprendizagem interativos e simulações" data-fa="→ اجزای آموزشی تعاملی و شبیه‌سازی‌ها">← Interactive Learning Components and Simulations</a>
+    <a href="40-probability-spaces-and-probability-axioms.html" rel="next" data-pt="Espaços de probabilidade e axiomas da probabilidade →" data-fa="فضاهای احتمال و اصول موضوعهٔ احتمال ←">Probability Spaces and Probability Axioms →</a>
+  </nav></main>
+</body>
+</html>

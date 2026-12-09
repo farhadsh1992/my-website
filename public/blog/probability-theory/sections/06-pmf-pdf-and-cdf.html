@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Função massa de probabilidade (PMF), função densidade de probabilidade (PDF) e função de distribuição acumulada (CDF) | Teoria da probabilidade" data-fa="تابع جرم احتمال (PMF)، تابع چگالی احتمال (PDF) و تابع توزیع تجمعی (CDF) | نظریهٔ احتمال">Probability Mass Function (PMF), Probability Density Function (PDF) and Cumulative Distribution Function (CDF) | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="A PMF assigns mass to each possible value, a PDF gives density, and a CDF accumulates probability through an upper threshold.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#foundations" data-pt="Fundamentos" data-fa="مبانی">Foundations</a></p><h1 data-pt="Função massa de probabilidade (PMF), função densidade de probabilidade (PDF) e função de distribuição acumulada (CDF)" data-fa="تابع جرم احتمال (PMF)، تابع چگالی احتمال (PDF) و تابع توزیع تجمعی (CDF)">Probability Mass Function (PMF), Probability Density Function (PDF) and Cumulative Distribution Function (CDF)</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Probabilidades pontuais, densidades, P(X ≤ x) e quantis" data-fa="احتمال نقطه‌ای، چگالی، P(X ≤ x) و چندک‌ها">Point probabilities, densities, P(X ≤ x) and quantiles</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>A PMF assigns mass to each possible value, a PDF gives density, and a CDF accumulates probability through an upper threshold.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>The bins of a fair die have equal probability. Its CDF has six jumps. A uniform density on an interval is flat, yet its CDF increases linearly across that interval.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_X(x)=P(X=x)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">p_X(x)=P(X=x)</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>≤</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F_X(x)=P(X\le x)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">F_X(x)=P(X\le x)</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>F</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>F</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><msup><mi>x</mi><mo>−</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_X(x)=F_X(x)-F_X(x^-)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">p_X(x)=F_X(x)-F_X(x^-)</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mi>F</mi><mi>X</mi><mo>′</mo></msubsup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="1.0em"></mspace><mtext mathvariant="normal">a.e. for an absolutely continuous law</mtext></mrow><annotation encoding="application/x-tex">f_X(x)=F_X&#39;(x)\quad\text{a.e. for an absolutely continuous law}</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">f_X(x)=F_X&#x27;(x)\quad\text{a.e. for an absolutely continuous law}</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>A CDF is nondecreasing, right-continuous, and tends to zero and one at the two ends of the real line. The generalized quantile is the first location where the CDF reaches a specified probability.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>For a fair die F(3) = 1/2 and F(3⁻) = 1/3, giving a mass of 1/6. For a uniform draw on [0, 6], F(3) = 1/2 and the mass at 3 is zero.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">Read probabilities from a die CDF</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Threshold <span class="prl-value">3</span></span>
+    <input type="range" min="0" max="5" step="1" value="2"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="Read probabilities from a die CDF"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">F(3) = 3/6. The jump at 3 is 1/6.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"Read probabilities from a die CDF","control":"Threshold","xlabel":"x","ylabel":"F(x)","frames":[{"value":"1","detail":"F(1) = 1/6. The jump at 1 is 1/6.","series":[{"label":"Die CDF","kind":"line","xy":[[0,0],[1,0.0],[1,0.16667],[2,0.16667],[2,0.33333],[3,0.33333],[3,0.5],[4,0.5],[4,0.66667],[5,0.66667],[5,0.83333],[6,0.83333],[6,1.0],[7,1]]},{"label":"F at threshold","kind":"dot","xy":[[1,0.16667]]}]},{"value":"2","detail":"F(2) = 2/6. The jump at 2 is 1/6.","series":[{"label":"Die CDF","kind":"line","xy":[[0,0],[1,0.0],[1,0.16667],[2,0.16667],[2,0.33333],[3,0.33333],[3,0.5],[4,0.5],[4,0.66667],[5,0.66667],[5,0.83333],[6,0.83333],[6,1.0],[7,1]]},{"label":"F at threshold","kind":"dot","xy":[[2,0.33333]]}]},{"value":"3","detail":"F(3) = 3/6. The jump at 3 is 1/6.","series":[{"label":"Die CDF","kind":"line","xy":[[0,0],[1,0.0],[1,0.16667],[2,0.16667],[2,0.33333],[3,0.33333],[3,0.5],[4,0.5],[4,0.66667],[5,0.66667],[5,0.83333],[6,0.83333],[6,1.0],[7,1]]},{"label":"F at threshold","kind":"dot","xy":[[3,0.5]]}]},{"value":"4","detail":"F(4) = 4/6. The jump at 4 is 1/6.","series":[{"label":"Die CDF","kind":"line","xy":[[0,0],[1,0.0],[1,0.16667],[2,0.16667],[2,0.33333],[3,0.33333],[3,0.5],[4,0.5],[4,0.66667],[5,0.66667],[5,0.83333],[6,0.83333],[6,1.0],[7,1]]},{"label":"F at threshold","kind":"dot","xy":[[4,0.66667]]}]},{"value":"5","detail":"F(5) = 5/6. The jump at 5 is 1/6.","series":[{"label":"Die CDF","kind":"line","xy":[[0,0],[1,0.0],[1,0.16667],[2,0.16667],[2,0.33333],[3,0.33333],[3,0.5],[4,0.5],[4,0.66667],[5,0.66667],[5,0.83333],[6,0.83333],[6,1.0],[7,1]]},{"label":"F at threshold","kind":"dot","xy":[[5,0.83333]]}]},{"value":"6","detail":"F(6) = 6/6. The jump at 6 is 1/6.","series":[{"label":"Die CDF","kind":"line","xy":[[0,0],[1,0.0],[1,0.16667],[2,0.16667],[2,0.33333],[3,0.33333],[3,0.5],[4,0.5],[4,0.66667],[5,0.66667],[5,0.83333],[6,0.83333],[6,1.0],[7,1]]},{"label":"F at threshold","kind":"dot","xy":[[6,1.0]]}]}],"start":2,"ticks":null,"bounds":[0,7,0,1.08]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="04-probability-distributions.html">Probability Distributions</a></li>
+<li><a href="13-normal-gaussian-distribution.html">Normal (Gaussian) Distribution</a></li>
+<li><a href="14-uniform-distribution.html">Uniform Distribution</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">from bisect import bisect_right
+faces = [1, 2, 3, 4, 5, 6]
+print(bisect_right(faces, 3) / len(faces))</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>Quantile regression targets selected points on the inverse CDF. Prediction intervals can use the 5th and 95th percentiles when the model is calibrated.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>For elapsed time, F(200 ms) estimates the proportion of requests meeting a 200 ms deadline.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>Survival at x is 1 − F(x), which is P(X &gt; x). For P(X ≥ x), use 1 − F(x⁻) to include an atom at x.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>Why does a PMF show up as jumps in the CDF?</summary><p>Each jump incorporates the mass located exactly at that value.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://onlinelibrary.wiley.com/book/10.1002/9783527690497">Linda E. Reichl, A Modern Course in Statistical Physics, 4th edition (2016), §§A.1.2.1–A.1.2.2</a></li>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/">MIT OpenCourseWare, Probabilistic Systems Analysis and Applied Probability</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=k2BB0p8byGA">Harvard Stat 110 — random variables, CDFs and hypergeometric</a></li>
+<li><a href="https://www.youtube.com/watch?v=Tci---bVs60">Harvard Stat 110 — discrete and continuous laws, uniform</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Use differences of CDF values for intervals and distinguish mass, density, and cumulative probability.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="05-discrete-vs-continuous-probability-distributions.html" rel="prev" data-pt="← Distribuições discretas vs. contínuas" data-fa="→ توزیع‌های گسسته در برابر پیوسته">← Discrete vs. Continuous Probability Distributions</a>
+    <a href="07-expected-value-mathematical-expectation.html" rel="next" data-pt="Valor esperado (esperança matemática) →" data-fa="مقدار مورد انتظار (امید ریاضی) ←">Expected Value (Mathematical Expectation) →</a>
+  </nav></main>
+</body>
+</html>

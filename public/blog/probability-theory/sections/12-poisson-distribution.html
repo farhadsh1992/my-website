@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Distribuição de Poisson | Teoria da probabilidade" data-fa="توزیع پواسون | نظریهٔ احتمال">Poisson Distribution | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="A Poisson variable counts events on a specified exposure. Its single parameter λ is the expected count over that exposure.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#probability-distributions" data-pt="Distribuições de probabilidade" data-fa="توزیع‌های احتمال">Probability distributions</a></p><h1 data-pt="Distribuição de Poisson" data-fa="توزیع پواسون">Poisson Distribution</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Contagens de acontecimentos raros num intervalo fixo, taxa λ" data-fa="شمار رویدادهای نادر در یک بازهٔ ثابت، نرخ λ">Counts of rare events in a fixed interval, rate λ</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>A Poisson variable counts events on a specified exposure. Its single parameter λ is the expected count over that exposure.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>Rare independent opportunities can produce a stable total count. If the event rate stays constant, doubling the observation time doubles the mean count.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>=</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>λ</mi></mrow></msup><mfrac><msup><mi>λ</mi><mi>k</mi></msup><mrow><mi>k</mi><mi>!</mi></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mi>k</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P(N=k)=e^{-\lambda}\frac{\lambda^k}{k!},\quad k\ge 0</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">P(N=k)=e^{-\lambda}\frac{\lambda^k}{k!},\quad k\ge 0</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>N</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>λ</mi></mrow><annotation encoding="application/x-tex">\mathbb{E}[N]=\operatorname{Var}(N)=\lambda</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">\mathbb{E}[N]=\operatorname{Var}(N)=\lambda</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Bin</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>,</mo><mi>λ</mi><mi>/</mi><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mover><mo>→</mo><mi>d</mi></mover><mrow><mi mathvariant="normal">Pois</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Bin}(n,\lambda/n)\xrightarrow{d}\operatorname{Pois}(\lambda)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">\operatorname{Bin}(n,\lambda/n)\xrightarrow{d}\operatorname{Pois}(\lambda)</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>The recurrence starts at the zero probability e⁻λ and multiplies by λ/(k + 1) for the next mass. Independent Poisson counts add with their means. The rare-event limit follows by taking n large with np fixed.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>At λ = 2, P(N = 0) ≈ 0.1353 and P(N = 2) ≈ 0.2707. A one-minute count with λ = 2 becomes λ = 10 over five minutes at the same rate.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">How the Poisson mean reshapes the count law</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Expected count λ <span class="prl-value">2</span></span>
+    <input type="range" min="0" max="11" step="1" value="1"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="How the Poisson mean reshapes the count law"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">Mean = variance = 2. P(no events) = 0.13534.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"How the Poisson mean reshapes the count law","control":"Expected count λ","xlabel":"Event count","ylabel":"Probability mass","frames":[{"value":"1","detail":"Mean = variance = 1. P(no events) = 0.36788.","series":[{"label":"Poisson","kind":"bar","xy":[[0,0.36788],[1,0.36788],[2,0.18394],[3,0.06131],[4,0.01533],[5,0.00307],[6,0.00051],[7,7e-05],[8,1e-05],[9,0.0],[10,0.0],[11,0.0],[12,0.0],[13,0.0],[14,0.0],[15,0.0],[16,0.0],[17,0.0],[18,0.0],[19,0.0],[20,0.0],[21,0.0],[22,0.0],[23,0.0],[24,0.0]]}]},{"value":"2","detail":"Mean = variance = 2. P(no events) = 0.13534.","series":[{"label":"Poisson","kind":"bar","xy":[[0,0.13534],[1,0.27067],[2,0.27067],[3,0.18045],[4,0.09022],[5,0.03609],[6,0.01203],[7,0.00344],[8,0.00086],[9,0.00019],[10,4e-05],[11,1e-05],[12,0.0],[13,0.0],[14,0.0],[15,0.0],[16,0.0],[17,0.0],[18,0.0],[19,0.0],[20,0.0],[21,0.0],[22,0.0],[23,0.0],[24,0.0]]}]},{"value":"3","detail":"Mean = variance = 3. P(no events) = 0.04979.","series":[{"label":"Poisson","kind":"bar","xy":[[0,0.04979],[1,0.14936],[2,0.22404],[3,0.22404],[4,0.16803],[5,0.10082],[6,0.05041],[7,0.0216],[8,0.0081],[9,0.0027],[10,0.00081],[11,0.00022],[12,6e-05],[13,1e-05],[14,0.0],[15,0.0],[16,0.0],[17,0.0],[18,0.0],[19,0.0],[20,0.0],[21,0.0],[22,0.0],[23,0.0],[24,0.0]]}]},{"value":"4","detail":"Mean = variance = 4. P(no events) = 0.01832.","series":[{"label":"Poisson","kind":"bar","xy":[[0,0.01832],[1,0.07326],[2,0.14653],[3,0.19537],[4,0.19537],[5,0.15629],[6,0.1042],[7,0.05954],[8,0.02977],[9,0.01323],[10,0.00529],[11,0.00192],[12,0.00064],[13,0.0002],[14,6e-05],[15,2e-05],[16,0.0],[17,0.0],[18,0.0],[19,0.0],[20,0.0],[21,0.0],[22,0.0],[23,0.0],[24,0.0]]}]},{"value":"5","detail":"Mean = variance = 5. P(no events) = 0.00674.","series":[{"label":"Poisson","kind":"bar","xy":[[0,0.00674],[1,0.03369],[2,0.08422],[3,0.14037],[4,0.17547],[5,0.17547],[6,0.14622],[7,0.10444],[8,0.06528],[9,0.03627],[10,0.01813],[11,0.00824],[12,0.00343],[13,0.00132],[14,0.00047],[15,0.00016],[16,5e-05],[17,1e-05],[18,0.0],[19,0.0],[20,0.0],[21,0.0],[22,0.0],[23,0.0],[24,0.0]]}]},{"value":"6","detail":"Mean = variance = 6. P(no events) = 0.00248.","series":[{"label":"Poisson","kind":"bar","xy":[[0,0.00248],[1,0.01487],[2,0.04462],[3,0.08924],[4,0.13385],[5,0.16062],[6,0.16062],[7,0.13768],[8,0.10326],[9,0.06884],[10,0.0413],[11,0.02253],[12,0.01126],[13,0.0052],[14,0.00223],[15,0.00089],[16,0.00033],[17,0.00012],[18,4e-05],[19,1e-05],[20,0.0],[21,0.0],[22,0.0],[23,0.0],[24,0.0]]}]},{"value":"7","detail":"Mean = variance = 7. P(no events) = 0.00091.","series":[{"label":"Poisson","kind":"bar","xy":[[0,0.00091],[1,0.00638],[2,0.02234],[3,0.05213],[4,0.09123],[5,0.12772],[6,0.149],[7,0.149],[8,0.13038],[9,0.1014],[10,0.07098],[11,0.04517],[12,0.02635],[13,0.01419],[14,0.00709],[15,0.00331],[16,0.00145],[17,0.0006],[18,0.00023],[19,9e-05],[20,3e-05],[21,1e-05],[22,0.0],[23,0.0],[24,0.0]]}]},{"value":"8","detail":"Mean = variance = 8. P(no events) = 0.00034.","series":[{"label":"Poisson","kind":"bar","xy":[[0,0.00034],[1,0.00268],[2,0.01073],[3,0.02863],[4,0.05725],[5,0.0916],[6,0.12214],[7,0.13959],[8,0.13959],[9,0.12408],[10,0.09926],[11,0.07219],[12,0.04813],[13,0.02962],[14,0.01692],[15,0.00903],[16,0.00451],[17,0.00212],[18,0.00094],[19,0.0004],[20,0.00016],[21,6e-05],[22,2e-05],[23,1e-05],[24,0.0]]}]},{"value":"9","detail":"Mean = variance = 9. P(no events) = 0.00012.","series":[{"label":"Poisson","kind":"bar","xy":[[0,0.00012],[1,0.00111],[2,0.005],[3,0.01499],[4,0.03374],[5,0.06073],[6,0.09109],[7,0.11712],[8,0.13176],[9,0.13176],[10,0.11858],[11,0.09702],[12,0.07277],[13,0.05038],[14,0.03238],[15,0.01943],[16,0.01093],[17,0.00579],[18,0.00289],[19,0.00137],[20,0.00062],[21,0.00026],[22,0.00011],[23,4e-05],[24,2e-05]]}]},{"value":"10","detail":"Mean = variance = 10. P(no events) = 0.00005.","series":[{"label":"Poisson","kind":"bar","xy":[[0,5e-05],[1,0.00045],[2,0.00227],[3,0.00757],[4,0.01892],[5,0.03783],[6,0.06306],[7,0.09008],[8,0.1126],[9,0.12511],[10,0.12511],[11,0.11374],[12,0.09478],[13,0.07291],[14,0.05208],[15,0.03472],[16,0.0217],[17,0.01276],[18,0.00709],[19,0.00373],[20,0.00187],[21,0.00089],[22,0.0004],[23,0.00018],[24,7e-05]]}]},{"value":"11","detail":"Mean = variance = 11. P(no events) = 0.00002.","series":[{"label":"Poisson","kind":"bar","xy":[[0,2e-05],[1,0.00018],[2,0.00101],[3,0.0037],[4,0.01019],[5,0.02242],[6,0.04109],[7,0.06458],[8,0.08879],[9,0.10853],[10,0.11938],[11,0.11938],[12,0.10943],[13,0.09259],[14,0.07275],[15,0.05335],[16,0.03668],[17,0.02373],[18,0.0145],[19,0.0084],[20,0.00462],[21,0.00242],[22,0.00121],[23,0.00058],[24,0.00027]]}]},{"value":"12","detail":"Mean = variance = 12. P(no events) = 0.00001.","series":[{"label":"Poisson","kind":"bar","xy":[[0,1e-05],[1,7e-05],[2,0.00044],[3,0.00177],[4,0.00531],[5,0.01274],[6,0.02548],[7,0.04368],[8,0.06552],[9,0.08736],[10,0.10484],[11,0.11437],[12,0.11437],[13,0.10557],[14,0.09049],[15,0.07239],[16,0.05429],[17,0.03832],[18,0.02555],[19,0.01614],[20,0.00968],[21,0.00553],[22,0.00302],[23,0.00157],[24,0.00079]]}]}],"start":1,"ticks":null,"bounds":[-0.5,24.5,0,0.3973104]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="11-binomial-distribution.html">Binomial Distribution</a></li>
+<li><a href="17-exponential-distribution.html">Exponential Distribution</a></li>
+<li><a href="20-gamma-distribution.html">Gamma Distribution</a></li>
+<li><a href="26-relationships-between-probability-distributions.html">Relationships Between Probability Distributions</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">from math import exp, factorial
+lam = 2
+print([round(exp(-lam) * lam**k / factorial(k), 4) for k in range(4)])</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>Poisson regression uses a log link for the mean and can include log exposure as an offset. Check whether residual variation supports the assumed count law.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>For queue arrivals, compare counts across equally busy periods or model changes in rate. Bursts may create larger variance than the Poisson mean.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>A Poisson distribution for one interval does not by itself establish an entire Poisson process or independent increments.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>How do λ and exposure relate?</summary><p>At constant rate r, the expected count in duration t is λ = rt.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://onlinelibrary.wiley.com/book/10.1002/9783527690497">Linda E. Reichl, A Modern Course in Statistical Physics, 4th edition (2016), §A.1.3.3</a></li>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm">NIST, Gallery of Distributions</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=TD1N4hxqMzY">Harvard Stat 110 — Poisson distribution</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Use Poisson counts for a chosen exposure and check the rate and independence assumptions behind any process interpretation.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="11-binomial-distribution.html" rel="prev" data-pt="← Distribuição binomial" data-fa="→ توزیع دوجمله‌ای">← Binomial Distribution</a>
+    <a href="13-normal-gaussian-distribution.html" rel="next" data-pt="Distribuição normal (gaussiana) →" data-fa="توزیع نرمال (گاوسی) ←">Normal (Gaussian) Distribution →</a>
+  </nav></main>
+</body>
+</html>

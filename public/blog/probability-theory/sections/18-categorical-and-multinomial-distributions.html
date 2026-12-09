@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Distribuições categórica e multinomial | Teoria da probabilidade" data-fa="توزیع‌های دسته‌ای و چندجمله‌ای | نظریهٔ احتمال">Categorical and Multinomial Distributions | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="A categorical variable represents one label from multiple classes. A multinomial variable records the counts of labels in n IID categorical trials.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#probability-distributions" data-pt="Distribuições de probabilidade" data-fa="توزیع‌های احتمال">Probability distributions</a></p><h1 data-pt="Distribuições categórica e multinomial" data-fa="توزیع‌های دسته‌ای و چندجمله‌ای">Categorical and Multinomial Distributions</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Uma de K classes, contagens em K classes, saídas softmax" data-fa="یکی از K کلاس، شمارش روی K کلاس، خروجی‌های سافت‌مکس">One of K classes, counts over K classes, softmax outputs</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>A categorical variable represents one label from multiple classes. A multinomial variable records the counts of labels in n IID categorical trials.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>One invoice has one assigned category. A batch produces a vector of counts. The total batch size fixes the sum of those counts, making them dependent.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>=</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>p</mi><mi>i</mi></msub><mo>,</mo><mspace width="1.0em"></mspace><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">P(Y=i)=p_i,\quad\sum_i p_i=1</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">P(Y=i)=p_i,\quad\sum_i p_i=1</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝑵</mi><mo>=</mo><mi mathvariant="bold-italic">𝒏</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>n</mi><mi>!</mi></mrow><mrow><munder><mo>∏</mo><mi>i</mi></munder><msub><mi>n</mi><mi>i</mi></msub><mi>!</mi></mrow></mfrac><munder><mo>∏</mo><mi>i</mi></munder><msubsup><mi>p</mi><mi>i</mi><msub><mi>n</mi><mi>i</mi></msub></msubsup><mo>,</mo><mspace width="1.0em"></mspace><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>n</mi><mi>i</mi></msub><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">P(\mathbf{N}=\mathbf{n})=\frac{n!}{\prod_i n_i!}\prod_i p_i^{n_i},\quad\sum_i n_i=n</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">P(\mathbf{N}=\mathbf{n})=\frac{n!}{\prod_i n_i!}\prod_i p_i^{n_i},\quad\sum_i n_i=n</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mi>i</mi></msub><mo>,</mo><msub><mi>N</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mi>n</mi><msub><mi>p</mi><mi>i</mi></msub><msub><mi>p</mi><mi>j</mi></msub><mspace width="1.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>≠</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(N_i,N_j)=-np_ip_j\quad(i\ne j)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">\operatorname{Cov}(N_i,N_j)=-np_ip_j\quad(i\ne j)</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>For each class Nᵢ has a binomial marginal. The multinomial coefficient counts permutations of a label multiset. If classes overlap or each document can have several independently assigned labels, a different observation model is needed.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>For p = (0.5, 0.3, 0.2), the probability of counts (2, 1, 0) among three submissions is 3 × 0.5² × 0.3 = 0.225.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">Multinomial counts projected onto one class</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Class A probability (%) <span class="prl-value">50</span></span>
+    <input type="range" min="0" max="14" step="1" value="8"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="Multinomial counts projected onto one class"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">Among 12 labels, expected count of A = 6. Its marginal is binomial.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"Multinomial counts projected onto one class","control":"Class A probability (%)","xlabel":"Class A count","ylabel":"Probability mass","frames":[{"value":"10","detail":"Among 12 labels, expected count of A = 1.2. Its marginal is binomial.","series":[{"label":"Class A marginal","kind":"bar","xy":[[0,0.28243],[1,0.37657],[2,0.23013],[3,0.08523],[4,0.02131],[5,0.00379],[6,0.00049],[7,5e-05],[8,0.0],[9,0.0],[10,0.0],[11,0.0],[12,0.0]]}]},{"value":"15","detail":"Among 12 labels, expected count of A = 1.8. Its marginal is binomial.","series":[{"label":"Class A marginal","kind":"bar","xy":[[0,0.14224],[1,0.30122],[2,0.29236],[3,0.17198],[4,0.06828],[5,0.01928],[6,0.00397],[7,0.0006],[8,7e-05],[9,1e-05],[10,0.0],[11,0.0],[12,0.0]]}]},{"value":"20","detail":"Among 12 labels, expected count of A = 2.4. Its marginal is binomial.","series":[{"label":"Class A marginal","kind":"bar","xy":[[0,0.06872],[1,0.20616],[2,0.28347],[3,0.23622],[4,0.13288],[5,0.05315],[6,0.0155],[7,0.00332],[8,0.00052],[9,6e-05],[10,0.0],[11,0.0],[12,0.0]]}]},{"value":"25","detail":"Among 12 labels, expected count of A = 3. Its marginal is binomial.","series":[{"label":"Class A marginal","kind":"bar","xy":[[0,0.03168],[1,0.12671],[2,0.23229],[3,0.2581],[4,0.19358],[5,0.10324],[6,0.04015],[7,0.01147],[8,0.00239],[9,0.00035],[10,4e-05],[11,0.0],[12,0.0]]}]},{"value":"30","detail":"Among 12 labels, expected count of A = 3.6. Its marginal is binomial.","series":[{"label":"Class A marginal","kind":"bar","xy":[[0,0.01384],[1,0.07118],[2,0.16779],[3,0.2397],[4,0.23114],[5,0.1585],[6,0.07925],[7,0.02911],[8,0.0078],[9,0.00149],[10,0.00019],[11,1e-05],[12,0.0]]}]},{"value":"35","detail":"Among 12 labels, expected count of A = 4.2. Its marginal is binomial.","series":[{"label":"Class A marginal","kind":"bar","xy":[[0,0.00569],[1,0.03675],[2,0.10885],[3,0.19537],[4,0.23669],[5,0.20392],[6,0.1281],[7,0.05912],[8,0.0199],[9,0.00476],[10,0.00077],[11,8e-05],[12,0.0]]}]},{"value":"40","detail":"Among 12 labels, expected count of A = 4.8. Its marginal is binomial.","series":[{"label":"Class A marginal","kind":"bar","xy":[[0,0.00218],[1,0.01741],[2,0.06385],[3,0.14189],[4,0.21284],[5,0.22703],[6,0.17658],[7,0.1009],[8,0.04204],[9,0.01246],[10,0.00249],[11,0.0003],[12,2e-05]]}]},{"value":"45","detail":"Among 12 labels, expected count of A = 5.4. Its marginal is binomial.","series":[{"label":"Class A marginal","kind":"bar","xy":[[0,0.00077],[1,0.00752],[2,0.03385],[3,0.09233],[4,0.16996],[5,0.2225],[6,0.21238],[7,0.14895],[8,0.07617],[9,0.0277],[10,0.0068],[11,0.00101],[12,7e-05]]}]},{"value":"50","detail":"Among 12 labels, expected count of A = 6. Its marginal is binomial.","series":[{"label":"Class A marginal","kind":"bar","xy":[[0,0.00024],[1,0.00293],[2,0.01611],[3,0.05371],[4,0.12085],[5,0.19336],[6,0.22559],[7,0.19336],[8,0.12085],[9,0.05371],[10,0.01611],[11,0.00293],[12,0.00024]]}]},{"value":"55","detail":"Among 12 labels, expected count of A = 6.6. Its marginal is binomial.","series":[{"label":"Class A marginal","kind":"bar","xy":[[0,7e-05],[1,0.00101],[2,0.0068],[3,0.0277],[4,0.07617],[5,0.14895],[6,0.21238],[7,0.2225],[8,0.16996],[9,0.09233],[10,0.03385],[11,0.00752],[12,0.00077]]}]},{"value":"60","detail":"Among 12 labels, expected count of A = 7.2. Its marginal is binomial.","series":[{"label":"Class A marginal","kind":"bar","xy":[[0,2e-05],[1,0.0003],[2,0.00249],[3,0.01246],[4,0.04204],[5,0.1009],[6,0.17658],[7,0.22703],[8,0.21284],[9,0.14189],[10,0.06385],[11,0.01741],[12,0.00218]]}]},{"value":"65","detail":"Among 12 labels, expected count of A = 7.8. Its marginal is binomial.","series":[{"label":"Class A marginal","kind":"bar","xy":[[0,0.0],[1,8e-05],[2,0.00077],[3,0.00476],[4,0.0199],[5,0.05912],[6,0.1281],[7,0.20392],[8,0.23669],[9,0.19537],[10,0.10885],[11,0.03675],[12,0.00569]]}]},{"value":"70","detail":"Among 12 labels, expected count of A = 8.4. Its marginal is binomial.","series":[{"label":"Class A marginal","kind":"bar","xy":[[0,0.0],[1,1e-05],[2,0.00019],[3,0.00149],[4,0.0078],[5,0.02911],[6,0.07925],[7,0.1585],[8,0.23114],[9,0.2397],[10,0.16779],[11,0.07118],[12,0.01384]]}]},{"value":"75","detail":"Among 12 labels, expected count of A = 9. Its marginal is binomial.","series":[{"label":"Class A marginal","kind":"bar","xy":[[0,0.0],[1,0.0],[2,4e-05],[3,0.00035],[4,0.00239],[5,0.01147],[6,0.04015],[7,0.10324],[8,0.19358],[9,0.2581],[10,0.23229],[11,0.12671],[12,0.03168]]}]},{"value":"80","detail":"Among 12 labels, expected count of A = 9.6. Its marginal is binomial.","series":[{"label":"Class A marginal","kind":"bar","xy":[[0,0.0],[1,0.0],[2,0.0],[3,6e-05],[4,0.00052],[5,0.00332],[6,0.0155],[7,0.05315],[8,0.13288],[9,0.23622],[10,0.28347],[11,0.20616],[12,0.06872]]}]}],"start":8,"ticks":null,"bounds":[-0.5,12.5,0,0.40669560000000005]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="10-bernoulli-distribution.html">Bernoulli Distribution</a></li>
+<li><a href="11-binomial-distribution.html">Binomial Distribution</a></li>
+<li><a href="30-probability-distributions-and-loss-functions.html">Probability Distributions and Loss Functions</a></li>
+<li><a href="53-bayesian-inference-and-conjugate-priors.html">Bayesian Inference and Conjugate Priors</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">from math import factorial, prod
+counts, probs = [2, 1, 0], [0.5, 0.3, 0.2]
+print(factorial(sum(counts)) * prod(p**k/factorial(k) for k,p in zip(counts,probs)))</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>Softmax yields categorical probabilities for mutually exclusive labels. Multiclass cross-entropy fits the observed class likelihood.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>Benchmark summaries by intent can track both individual class proportions and their joint shift over time.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>A multinomial assumes common class probabilities for the batch. Different input features may imply different p vectors across trials.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>Why are counts for different classes negatively correlated in a multinomial?</summary><p>An increase in one class uses trials that could otherwise contribute to another class.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://onlinelibrary.wiley.com/book/10.1002/9783527690497">Linda E. Reichl, A Modern Course in Statistical Physics, 4th edition (2016), §§2.2 and 2.4 for counting configurations</a></li>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm">NIST, Gallery of Distributions</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=J70dP_AECzQ">Harvard Stat 110 — joint, marginal and conditional laws</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Categorical models one label and multinomial models a fixed total of repeated labels.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="17-exponential-distribution.html" rel="prev" data-pt="← Distribuição exponencial" data-fa="→ توزیع نمایی">← Exponential Distribution</a>
+    <a href="19-beta-distribution.html" rel="next" data-pt="Distribuição beta →" data-fa="توزیع بتا ←">Beta Distribution →</a>
+  </nav></main>
+</body>
+</html>

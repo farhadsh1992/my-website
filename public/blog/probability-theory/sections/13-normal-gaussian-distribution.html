@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Distribuição normal (gaussiana) | Teoria da probabilidade" data-fa="توزیع نرمال (گاوسی) | نظریهٔ احتمال">Normal (Gaussian) Distribution | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="The normal law is a symmetric, continuous distribution described by its location μ and positive scale σ. It is common in additive-error models and approximations for sample means.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#probability-distributions" data-pt="Distribuições de probabilidade" data-fa="توزیع‌های احتمال">Probability distributions</a></p><h1 data-pt="Distribuição normal (gaussiana)" data-fa="توزیع نرمال (گاوسی)">Normal (Gaussian) Distribution</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="A curva em sino, μ e σ, z-scores, a regra 68–95–99,7" data-fa="منحنی زنگوله‌ای، μ و σ، نمرهٔ z، قاعدهٔ 68–95–99.7">The bell curve, μ and σ, z-scores, the 68–95–99.7 rule</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>The normal law is a symmetric, continuous distribution described by its location μ and positive scale σ. It is common in additive-error models and approximations for sample means.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>Moving μ slides the bell along the axis. Increasing σ spreads mass away from the centre and lowers the peak while keeping the total area one.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>σ</mi><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt></mrow></mfrac><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>σ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f(x)=\frac{1}{\sigma\sqrt{2\pi}}\exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right),\quad\sigma&gt;0</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">f(x)=\frac{1}{\sigma\sqrt{2\pi}}\exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right),\quad\sigma&gt;0</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><mfrac><mrow><mi>X</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac><mo>∼</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Z=\frac{X-\mu}{\sigma}\sim\mathcal{N}(0,1)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">Z=\frac{X-\mu}{\sigma}\sim\mathcal{N}(0,1)</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>The Gaussian is closed under independent sums, with means and variances adding. About 68.27% lies within one standard deviation. For dependent jointly Gaussian variables, the sum is Gaussian and covariance contributes to its variance.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>If X has μ = 100 and σ = 15, P(X ≤ 115) = Φ(1) ≈ 0.8413. The interval [85, 115] has probability ≈ 0.6827.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">Changing the spread of a normal density</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Standard deviation (tenths) <span class="prl-value">10</span></span>
+    <input type="range" min="0" max="8" step="1" value="2"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="Changing the spread of a normal density"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">μ = 0, σ = 1.0. The middle 68.27% spans [-1.0, 1.0].</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"Changing the spread of a normal density","control":"Standard deviation (tenths)","xlabel":"x","ylabel":"Density","frames":[{"value":"6","detail":"μ = 0, σ = 0.6. The middle 68.27% spans [-0.6, 0.6].","series":[{"label":"Normal","kind":"line","xy":[[-6.0,0.0],[-5.8,0.0],[-5.6,0.0],[-5.4,0.0],[-5.2,0.0],[-5.0,0.0],[-4.8,0.0],[-4.6,0.0],[-4.4,0.0],[-4.2,0.0],[-4.0,0.0],[-3.8,0.0],[-3.6,0.0],[-3.4,0.0],[-3.2,0.0],[-3.0,0.0],[-2.8,1e-05],[-2.6,6e-05],[-2.4,0.00022],[-2.2,0.0008],[-2.0,0.00257],[-1.8,0.00739],[-1.6,0.01899],[-1.4,0.0437],[-1.2,0.08998],[-1.0,0.1658],[-0.8,0.27335],[-0.6,0.40328],[-0.4,0.53241],[-0.2,0.62897],[0.0,0.6649],[0.2,0.62897],[0.4,0.53241],[0.6,0.40328],[0.8,0.27335],[1.0,0.1658],[1.2,0.08998],[1.4,0.0437],[1.6,0.01899],[1.8,0.00739],[2.0,0.00257],[2.2,0.0008],[2.4,0.00022],[2.6,6e-05],[2.8,1e-05],[3.0,0.0],[3.2,0.0],[3.4,0.0],[3.6,0.0],[3.8,0.0],[4.0,0.0],[4.2,0.0],[4.4,0.0],[4.6,0.0],[4.8,0.0],[5.0,0.0],[5.2,0.0],[5.4,0.0],[5.6,0.0],[5.8,0.0],[6.0,0.0]]}]},{"value":"8","detail":"μ = 0, σ = 0.8. The middle 68.27% spans [-0.8, 0.8].","series":[{"label":"Normal","kind":"line","xy":[[-6.0,0.0],[-5.8,0.0],[-5.6,0.0],[-5.4,0.0],[-5.2,0.0],[-5.0,0.0],[-4.8,0.0],[-4.6,0.0],[-4.4,0.0],[-4.2,0.0],[-4.0,0.0],[-3.8,1e-05],[-3.6,2e-05],[-3.4,6e-05],[-3.2,0.00017],[-3.0,0.00044],[-2.8,0.00109],[-2.6,0.00254],[-2.4,0.00554],[-2.2,0.01137],[-2.0,0.02191],[-1.8,0.03967],[-1.6,0.06749],[-1.4,0.10785],[-1.2,0.1619],[-1.0,0.22831],[-0.8,0.30246],[-0.6,0.37642],[-0.4,0.44008],[-0.2,0.48334],[0.0,0.49868],[0.2,0.48334],[0.4,0.44008],[0.6,0.37642],[0.8,0.30246],[1.0,0.22831],[1.2,0.1619],[1.4,0.10785],[1.6,0.06749],[1.8,0.03967],[2.0,0.02191],[2.2,0.01137],[2.4,0.00554],[2.6,0.00254],[2.8,0.00109],[3.0,0.00044],[3.2,0.00017],[3.4,6e-05],[3.6,2e-05],[3.8,1e-05],[4.0,0.0],[4.2,0.0],[4.4,0.0],[4.6,0.0],[4.8,0.0],[5.0,0.0],[5.2,0.0],[5.4,0.0],[5.6,0.0],[5.8,0.0],[6.0,0.0]]}]},{"value":"10","detail":"μ = 0, σ = 1.0. The middle 68.27% spans [-1.0, 1.0].","series":[{"label":"Normal","kind":"line","xy":[[-6.0,0.0],[-5.8,0.0],[-5.6,0.0],[-5.4,0.0],[-5.2,0.0],[-5.0,0.0],[-4.8,0.0],[-4.6,1e-05],[-4.4,2e-05],[-4.2,6e-05],[-4.0,0.00013],[-3.8,0.00029],[-3.6,0.00061],[-3.4,0.00123],[-3.2,0.00238],[-3.0,0.00443],[-2.8,0.00792],[-2.6,0.01358],[-2.4,0.02239],[-2.2,0.03547],[-2.0,0.05399],[-1.8,0.07895],[-1.6,0.11092],[-1.4,0.14973],[-1.2,0.19419],[-1.0,0.24197],[-0.8,0.28969],[-0.6,0.33322],[-0.4,0.36827],[-0.2,0.39104],[0.0,0.39894],[0.2,0.39104],[0.4,0.36827],[0.6,0.33322],[0.8,0.28969],[1.0,0.24197],[1.2,0.19419],[1.4,0.14973],[1.6,0.11092],[1.8,0.07895],[2.0,0.05399],[2.2,0.03547],[2.4,0.02239],[2.6,0.01358],[2.8,0.00792],[3.0,0.00443],[3.2,0.00238],[3.4,0.00123],[3.6,0.00061],[3.8,0.00029],[4.0,0.00013],[4.2,6e-05],[4.4,2e-05],[4.6,1e-05],[4.8,0.0],[5.0,0.0],[5.2,0.0],[5.4,0.0],[5.6,0.0],[5.8,0.0],[6.0,0.0]]}]},{"value":"12","detail":"μ = 0, σ = 1.2. The middle 68.27% spans [-1.2, 1.2].","series":[{"label":"Normal","kind":"line","xy":[[-6.0,0.0],[-5.8,0.0],[-5.6,1e-05],[-5.4,1e-05],[-5.2,3e-05],[-5.0,6e-05],[-4.8,0.00011],[-4.6,0.00021],[-4.4,0.0004],[-4.2,0.00073],[-4.0,0.00129],[-3.8,0.00221],[-3.6,0.00369],[-3.4,0.00601],[-3.2,0.0095],[-3.0,0.01461],[-2.8,0.02185],[-2.6,0.03179],[-2.4,0.04499],[-2.2,0.06193],[-2.0,0.0829],[-1.8,0.10793],[-1.6,0.13668],[-1.4,0.16833],[-1.2,0.20164],[-1.0,0.23493],[-0.8,0.26621],[-0.6,0.29339],[-0.4,0.31449],[-0.2,0.32787],[0.0,0.33245],[0.2,0.32787],[0.4,0.31449],[0.6,0.29339],[0.8,0.26621],[1.0,0.23493],[1.2,0.20164],[1.4,0.16833],[1.6,0.13668],[1.8,0.10793],[2.0,0.0829],[2.2,0.06193],[2.4,0.04499],[2.6,0.03179],[2.8,0.02185],[3.0,0.01461],[3.2,0.0095],[3.4,0.00601],[3.6,0.00369],[3.8,0.00221],[4.0,0.00129],[4.2,0.00073],[4.4,0.0004],[4.6,0.00021],[4.8,0.00011],[5.0,6e-05],[5.2,3e-05],[5.4,1e-05],[5.6,1e-05],[5.8,0.0],[6.0,0.0]]}]},{"value":"14","detail":"μ = 0, σ = 1.4. The middle 68.27% spans [-1.4, 1.4].","series":[{"label":"Normal","kind":"line","xy":[[-6.0,3e-05],[-5.8,5e-05],[-5.6,0.0001],[-5.4,0.00017],[-5.2,0.00029],[-5.0,0.00048],[-4.8,0.0008],[-4.6,0.00129],[-4.4,0.00204],[-4.2,0.00317],[-4.0,0.00481],[-3.8,0.00716],[-3.6,0.01045],[-3.4,0.01493],[-3.2,0.02091],[-3.0,0.02869],[-2.8,0.03856],[-2.6,0.0508],[-2.4,0.06556],[-2.2,0.0829],[-2.0,0.10271],[-1.8,0.12469],[-1.6,0.14831],[-1.4,0.17284],[-1.2,0.19735],[-1.0,0.2208],[-0.8,0.24203],[-0.6,0.25995],[-0.4,0.27356],[-0.2,0.28207],[0.0,0.28496],[0.2,0.28207],[0.4,0.27356],[0.6,0.25995],[0.8,0.24203],[1.0,0.2208],[1.2,0.19735],[1.4,0.17284],[1.6,0.14831],[1.8,0.12469],[2.0,0.10271],[2.2,0.0829],[2.4,0.06556],[2.6,0.0508],[2.8,0.03856],[3.0,0.02869],[3.2,0.02091],[3.4,0.01493],[3.6,0.01045],[3.8,0.00716],[4.0,0.00481],[4.2,0.00317],[4.4,0.00204],[4.6,0.00129],[4.8,0.0008],[5.0,0.00048],[5.2,0.00029],[5.4,0.00017],[5.6,0.0001],[5.8,5e-05],[6.0,3e-05]]}]},{"value":"16","detail":"μ = 0, σ = 1.6. The middle 68.27% spans [-1.6, 1.6].","series":[{"label":"Normal","kind":"line","xy":[[-6.0,0.00022],[-5.8,0.00035],[-5.6,0.00055],[-5.4,0.00084],[-5.2,0.00127],[-5.0,0.00189],[-4.8,0.00277],[-4.6,0.004],[-4.4,0.00568],[-4.2,0.00795],[-4.0,0.01096],[-3.8,0.01486],[-3.6,0.01984],[-3.4,0.02608],[-3.2,0.03374],[-3.0,0.04299],[-2.8,0.05392],[-2.6,0.06659],[-2.4,0.08095],[-2.2,0.09688],[-2.0,0.11416],[-1.8,0.13242],[-1.6,0.15123],[-1.4,0.17003],[-1.2,0.18821],[-1.0,0.2051],[-0.8,0.22004],[-0.6,0.23241],[-0.4,0.24167],[-0.2,0.2474],[0.0,0.24934],[0.2,0.2474],[0.4,0.24167],[0.6,0.23241],[0.8,0.22004],[1.0,0.2051],[1.2,0.18821],[1.4,0.17003],[1.6,0.15123],[1.8,0.13242],[2.0,0.11416],[2.2,0.09688],[2.4,0.08095],[2.6,0.06659],[2.8,0.05392],[3.0,0.04299],[3.2,0.03374],[3.4,0.02608],[3.6,0.01984],[3.8,0.01486],[4.0,0.01096],[4.2,0.00795],[4.4,0.00568],[4.6,0.004],[4.8,0.00277],[5.0,0.00189],[5.2,0.00127],[5.4,0.00084],[5.6,0.00055],[5.8,0.00035],[6.0,0.00022]]}]},{"value":"18","detail":"μ = 0, σ = 1.8. The middle 68.27% spans [-1.8, 1.8].","series":[{"label":"Normal","kind":"line","xy":[[-6.0,0.00086],[-5.8,0.00123],[-5.6,0.00175],[-5.4,0.00246],[-5.2,0.00342],[-5.0,0.00468],[-4.8,0.00633],[-4.6,0.00846],[-4.4,0.01117],[-4.2,0.01457],[-4.0,0.01876],[-3.8,0.02387],[-3.6,0.02999],[-3.4,0.03723],[-3.2,0.04564],[-3.0,0.05527],[-2.8,0.0661],[-2.6,0.07809],[-2.4,0.09112],[-2.2,0.10502],[-2.0,0.11955],[-1.8,0.13443],[-1.6,0.1493],[-1.4,0.16379],[-1.2,0.17747],[-1.0,0.18994],[-0.8,0.20079],[-0.6,0.20966],[-0.4,0.21623],[-0.2,0.22027],[0.0,0.22163],[0.2,0.22027],[0.4,0.21623],[0.6,0.20966],[0.8,0.20079],[1.0,0.18994],[1.2,0.17747],[1.4,0.16379],[1.6,0.1493],[1.8,0.13443],[2.0,0.11955],[2.2,0.10502],[2.4,0.09112],[2.6,0.07809],[2.8,0.0661],[3.0,0.05527],[3.2,0.04564],[3.4,0.03723],[3.6,0.02999],[3.8,0.02387],[4.0,0.01876],[4.2,0.01457],[4.4,0.01117],[4.6,0.00846],[4.8,0.00633],[5.0,0.00468],[5.2,0.00342],[5.4,0.00246],[5.6,0.00175],[5.8,0.00123],[6.0,0.00086]]}]},{"value":"20","detail":"μ = 0, σ = 2.0. The middle 68.27% spans [-2.0, 2.0].","series":[{"label":"Normal","kind":"line","xy":[[-6.0,0.00222],[-5.8,0.00298],[-5.6,0.00396],[-5.4,0.00521],[-5.2,0.00679],[-5.0,0.00876],[-4.8,0.0112],[-4.6,0.01416],[-4.4,0.01774],[-4.2,0.02199],[-4.0,0.027],[-3.8,0.03281],[-3.6,0.03948],[-3.4,0.04702],[-3.2,0.05546],[-3.0,0.06476],[-2.8,0.07486],[-2.6,0.08568],[-2.4,0.09709],[-2.2,0.10893],[-2.0,0.12099],[-1.8,0.13304],[-1.6,0.14485],[-1.4,0.15613],[-1.2,0.16661],[-1.0,0.17603],[-0.8,0.18414],[-0.6,0.19069],[-0.4,0.19552],[-0.2,0.19848],[0.0,0.19947],[0.2,0.19848],[0.4,0.19552],[0.6,0.19069],[0.8,0.18414],[1.0,0.17603],[1.2,0.16661],[1.4,0.15613],[1.6,0.14485],[1.8,0.13304],[2.0,0.12099],[2.2,0.10893],[2.4,0.09709],[2.6,0.08568],[2.8,0.07486],[3.0,0.06476],[3.2,0.05546],[3.4,0.04702],[3.6,0.03948],[3.8,0.03281],[4.0,0.027],[4.2,0.02199],[4.4,0.01774],[4.6,0.01416],[4.8,0.0112],[5.0,0.00876],[5.2,0.00679],[5.4,0.00521],[5.6,0.00396],[5.8,0.00298],[6.0,0.00222]]}]},{"value":"22","detail":"μ = 0, σ = 2.2. The middle 68.27% spans [-2.2, 2.2].","series":[{"label":"Normal","kind":"line","xy":[[-6.0,0.0044],[-5.8,0.00561],[-5.6,0.0071],[-5.4,0.00892],[-5.2,0.0111],[-5.0,0.0137],[-4.8,0.01678],[-4.6,0.02038],[-4.4,0.02454],[-4.2,0.02931],[-4.0,0.03473],[-3.8,0.0408],[-3.6,0.04754],[-3.4,0.05493],[-3.2,0.06296],[-3.0,0.07157],[-2.8,0.08068],[-2.6,0.0902],[-2.4,0.10001],[-2.2,0.10999],[-2.0,0.11996],[-1.8,0.12976],[-1.6,0.1392],[-1.4,0.1481],[-1.2,0.15627],[-1.0,0.16354],[-0.8,0.16974],[-0.6,0.17472],[-0.4,0.17836],[-0.2,0.18059],[0.0,0.18134],[0.2,0.18059],[0.4,0.17836],[0.6,0.17472],[0.8,0.16974],[1.0,0.16354],[1.2,0.15627],[1.4,0.1481],[1.6,0.1392],[1.8,0.12976],[2.0,0.11996],[2.2,0.10999],[2.4,0.10001],[2.6,0.0902],[2.8,0.08068],[3.0,0.07157],[3.2,0.06296],[3.4,0.05493],[3.6,0.04754],[3.8,0.0408],[4.0,0.03473],[4.2,0.02931],[4.4,0.02454],[4.6,0.02038],[4.8,0.01678],[5.0,0.0137],[5.2,0.0111],[5.4,0.00892],[5.6,0.0071],[5.8,0.00561],[6.0,0.0044]]}]}],"start":2,"ticks":null,"bounds":[-6.0,6.0,0,0.7180920000000001]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="08-variance-and-standard-deviation.html">Variance and Standard Deviation</a></li>
+<li><a href="22-multivariate-gaussian-distribution.html">Multivariate Gaussian Distribution</a></li>
+<li><a href="25-central-limit-theorem-clt.html">Central Limit Theorem (CLT)</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">from statistics import NormalDist
+d = NormalDist(100, 15)
+print(d.cdf(115), d.cdf(115) - d.cdf(85))</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>A Gaussian observation model with fixed variance gives squared error up to constants and scaling.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>A signed alignment error may be approximately Gaussian when several small perturbations add. Stratify by camera setup and inspect tail errors before relying on Gaussian intervals.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>The CLT concerns standardized sums. Large sample size alone does not make the underlying per-observation error law Gaussian.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>What happens to variance if two independent errors with SD 2 and 3 are added?</summary><p>Their variances add to 13, giving SD √13.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://onlinelibrary.wiley.com/book/10.1002/9783527690497">Linda E. Reichl, A Modern Course in Statistical Physics, 4th edition (2016), §A.1.3.2</a></li>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm">NIST, Gallery of Distributions</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=72QjzHnYvL0">Harvard Stat 110 — normal distribution</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Standardize with the SD and read interval probabilities as areas under the density.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="12-poisson-distribution.html" rel="prev" data-pt="← Distribuição de Poisson" data-fa="→ توزیع پواسون">← Poisson Distribution</a>
+    <a href="14-uniform-distribution.html" rel="next" data-pt="Distribuição uniforme →" data-fa="توزیع یکنواخت ←">Uniform Distribution →</a>
+  </nav></main>
+</body>
+</html>

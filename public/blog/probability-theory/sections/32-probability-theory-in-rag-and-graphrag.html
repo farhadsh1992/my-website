@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Teoria da probabilidade em RAG e GraphRAG | Teoria da probabilidade" data-fa="نظریهٔ احتمال در RAG و GraphRAG | نظریهٔ احتمال">Probability Theory in RAG and GraphRAG | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="A probabilistic view of RAG distinguishes evidence selection, downstream generation, and uncertainty. Graph traversal can propose evidence paths, while supported answers require verification against the actual evidence.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#probability-in-ai" data-pt="Probabilidade em IA" data-fa="احتمال در هوش مصنوعی">Probability in AI</a></p><h1 data-pt="Teoria da probabilidade em RAG e GraphRAG" data-fa="نظریهٔ احتمال در RAG و GraphRAG">Probability Theory in RAG and GraphRAG</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Pontuações de recuperação, calibração, amostragem de tokens, incerteza nas respostas" data-fa="امتیازهای بازیابی، کالیبراسیون، نمونه‌برداری توکن، عدم قطعیت در پاسخ‌ها">Retrieval scores, calibration, token sampling, uncertainty in answers</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>A probabilistic view of RAG distinguishes evidence selection, downstream generation, and uncertainty. Graph traversal can propose evidence paths, while supported answers require verification against the actual evidence.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>Suppose one document has retrieval mass 0.6 and gives a target answer chance 0.9. A second document has mass 0.4 and gives it chance 0.2. The two routes contribute different amounts to the final probability.</p>
+<figure class="prl-illustration"><svg viewBox="0 0 556 100" role="img" aria-label="The answer probability sums over latent retrieval alternatives in this model."><rect x="8" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="88" y="42" text-anchor="middle">Query</text><text x="88" y="61" text-anchor="middle">And retrieved items</text><rect x="198" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="278" y="42" text-anchor="middle">Evidence weights</text><text x="278" y="61" text-anchor="middle">Document A or B</text><rect x="388" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="468" y="42" text-anchor="middle">Answer support</text><text x="468" y="61" text-anchor="middle">Marginalized score</text><path d="M173 50h20m-6 -6 6 6 -6 6M363 50h20m-6 -6 6 6 -6 6"/></svg><figcaption>The answer probability sums over latent retrieval alternatives in this model.</figcaption></figure>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>z</mi></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(y\mid x)=\sum_z p(z\mid x)\,p(y\mid x,z)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">p(y\mid x)=\sum_z p(z\mid x)\,p(y\mid x,z)</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo>∣</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(A\cap B)=P(A)P(B\mid A)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">P(A\cap B)=P(A)P(B\mid A)</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>The first equation models marginalizing a latent retrieved item z. A top-k model requires an explicit truncation or renormalization convention. Graph path scores can rank hypotheses, but alternative paths may share evidence and their scores require validation before being used as probabilities.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>Two document contributions give 0.6 × 0.9 + 0.4 × 0.2 = 0.62. For shared evidence, adding two support rates directly can double-count overlap.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">Two latent retrieval paths contribute to one answer</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Retrieval weight for A (%) <span class="prl-value">60</span></span>
+    <input type="range" min="0" max="20" step="1" value="12"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="Two latent retrieval paths contribute to one answer"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">P(answer) = 0.620. Conditional answer probabilities are 0.9 and 0.2.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"Two latent retrieval paths contribute to one answer","control":"Retrieval weight for A (%)","xlabel":"Document or total","ylabel":"Probability contribution","frames":[{"value":"0","detail":"P(answer) = 0.200. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.0],[1,0.2],[2,0.2]]}]},{"value":"5","detail":"P(answer) = 0.235. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.045],[1,0.19],[2,0.235]]}]},{"value":"10","detail":"P(answer) = 0.270. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.09],[1,0.18],[2,0.27]]}]},{"value":"15","detail":"P(answer) = 0.305. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.135],[1,0.17],[2,0.305]]}]},{"value":"20","detail":"P(answer) = 0.340. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.18],[1,0.16],[2,0.34]]}]},{"value":"25","detail":"P(answer) = 0.375. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.225],[1,0.15],[2,0.375]]}]},{"value":"30","detail":"P(answer) = 0.410. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.27],[1,0.14],[2,0.41]]}]},{"value":"35","detail":"P(answer) = 0.445. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.315],[1,0.13],[2,0.445]]}]},{"value":"40","detail":"P(answer) = 0.480. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.36],[1,0.12],[2,0.48]]}]},{"value":"45","detail":"P(answer) = 0.515. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.405],[1,0.11],[2,0.515]]}]},{"value":"50","detail":"P(answer) = 0.550. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.45],[1,0.1],[2,0.55]]}]},{"value":"55","detail":"P(answer) = 0.585. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.495],[1,0.09],[2,0.585]]}]},{"value":"60","detail":"P(answer) = 0.620. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.54],[1,0.08],[2,0.62]]}]},{"value":"65","detail":"P(answer) = 0.655. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.585],[1,0.07],[2,0.655]]}]},{"value":"70","detail":"P(answer) = 0.690. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.63],[1,0.06],[2,0.69]]}]},{"value":"75","detail":"P(answer) = 0.725. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.675],[1,0.05],[2,0.725]]}]},{"value":"80","detail":"P(answer) = 0.760. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.72],[1,0.04],[2,0.76]]}]},{"value":"85","detail":"P(answer) = 0.795. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.765],[1,0.03],[2,0.795]]}]},{"value":"90","detail":"P(answer) = 0.830. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.81],[1,0.02],[2,0.83]]}]},{"value":"95","detail":"P(answer) = 0.865. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.855],[1,0.01],[2,0.865]]}]},{"value":"100","detail":"P(answer) = 0.900. Conditional answer probabilities are 0.9 and 0.2.","series":[{"label":"Weighted support","kind":"bar","xy":[[0,0.9],[1,0.0],[2,0.9]]}]}],"start":12,"ticks":{"0":"Document A","1":"Document B","2":"Total"},"bounds":[-0.5,2.5,0,0.9720000000000001]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="02-conditional-joint-marginal-probability-and-bayes-theorem.html">Conditional Probability, Joint Probability, Marginal Probability and Bayes’ Theorem</a></li>
+<li><a href="44-law-of-total-probability.html">Law of Total Probability</a></li>
+<li><a href="55-markov-chains.html">Markov Chains</a></li>
+<li><a href="59-probabilistic-graphical-models-pgms.html">Probabilistic Graphical Models (PGMs)</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">weights, answer_scores = [0.6,0.4], [0.9,0.2]
+print(sum(w*p for w,p in zip(weights,answer_scores)))</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>Calibrate separate indicators for retrieving support and producing a supported answer. Use source coverage and answer correctness as observable labels on a held-out benchmark.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>For a multi-hop question over a graph, track both entities and the edge needed to connect them. A path through co-occurring entities still requires source evidence for the asserted relation.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>Cosine similarity, reranker scores, and graph weights have different scales. Empirically validate any mapping to probabilities before using them in Bayes updates.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>Why can confident retrieval coexist with an unsupported answer?</summary><p>Retrieval ranking and answer support are distinct outcomes. The generator can ignore, misread, or lack decisive evidence.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://arxiv.org/abs/2005.11401">Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></li>
+<li><a href="https://arxiv.org/abs/2404.16130">Edge et al., From Local to Global: A Graph RAG Approach to Query-Focused Summarization</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=P7NE4WF8j-Q">Harvard Stat 110 — conditional probability</a></li>
+<li><a href="https://www.youtube.com/watch?v=ec2rCf4iIqU">Stanford CS221 — Bayesian networks</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Define the stochastic units and verify grounding after retrieving evidence.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="31-probability-theory-in-deep-learning.html" rel="prev" data-pt="← Teoria da probabilidade em aprendizagem profunda" data-fa="→ نظریهٔ احتمال در یادگیری عمیق">← Probability Theory in Deep Learning</a>
+    <a href="33-probability-theory-in-digital-watermarking.html" rel="next" data-pt="Teoria da probabilidade em marca de água digital →" data-fa="نظریهٔ احتمال در واترمارک دیجیتال ←">Probability Theory in Digital Watermarking →</a>
+  </nav></main>
+</body>
+</html>

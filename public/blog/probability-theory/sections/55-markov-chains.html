@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Cadeias de Markov | Teoria da probabilidade" data-fa="زنجیره‌های مارکوف | نظریهٔ احتمال">Markov Chains | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="A Markov chain evolves between states. Given the current state, the next state is conditionally independent of the earlier history. In a homogeneous chain one transition matrix applies at each step.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#inference-sampling-and-uncertainty" data-pt="Inferência, amostragem e incerteza" data-fa="استنباط، نمونه‌برداری و عدم قطعیت">Inference, sampling and uncertainty</a></p><h1 data-pt="Cadeias de Markov" data-fa="زنجیره‌های مارکوف">Markov Chains</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Matrizes de transição, distribuições estacionárias, PageRank" data-fa="ماتریس‌های گذار، توزیع‌های مانا، PageRank">Transition matrices, stationary distributions, PageRank</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>A Markov chain evolves between states. Given the current state, the next state is conditionally independent of the earlier history. In a homogeneous chain one transition matrix applies at each step.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>Imagine a server in Ready or Busy. If its chance to become busy depends on the state now, a two-state chain can forecast tomorrow’s state. The whole distribution changes by moving probability through each transition.</p>
+<figure class="prl-illustration"><svg viewBox="0 0 556 100" role="img" aria-label="Each step propagates the current distribution using one transition matrix."><rect x="8" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="88" y="42" text-anchor="middle">Current state</text><text x="88" y="61" text-anchor="middle">Ready or Busy</text><rect x="198" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="278" y="42" text-anchor="middle">Transition rule</text><text x="278" y="61" text-anchor="middle">Conditional on state</text><rect x="388" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="468" y="42" text-anchor="middle">Next state</text><text x="468" y="61" text-anchor="middle">Ready or Busy</text><path d="M173 50h20m-6 -6 6 6 -6 6M363 50h20m-6 -6 6 6 -6 6"/></svg><figcaption>Each step propagates the current distribution using one transition matrix.</figcaption></figure>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>j</mi><mo>∣</mo><msub><mi>X</mi><mi>t</mi></msub><mo>=</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P_{ij}=P(X_{t+1}=j\mid X_t=i)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">P_{ij}=P(X_{t+1}=j\mid X_t=i)</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>p</mi><mi>t</mi></msub><mi>P</mi><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>p</mi><mrow><mi>t</mi><mo>+</mo><mi>k</mi></mrow></msub><mo>=</mo><msub><mi>p</mi><mi>t</mi></msub><msup><mi>P</mi><mi>k</mi></msup><mo>,</mo><mspace width="1.0em"></mspace><mi>π</mi><mi>P</mi><mo>=</mo><mi>π</mi></mrow><annotation encoding="application/x-tex">p_{t+1}=p_tP,\quad p_{t+k}=p_tP^k,\quad\pi P=\pi</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">p_{t+1}=p_tP,\quad p_{t+k}=p_tP^k,\quad\pi P=\pi</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mi>i</mi></msub><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>π</mi><mi>j</mi></msub><msub><mi>P</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub><mspace width="1.0em"></mspace><mtext mathvariant="normal">(detailed balance)</mtext></mrow><annotation encoding="application/x-tex">\pi_iP_{ij}=\pi_jP_{ji}\quad\text{(detailed balance)}</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">\pi_iP_{ij}=\pi_jP_{ji}\quad\text{(detailed balance)}</code></pre></details></div><section class="level3" id="extension-1"><h3>Continuous-time master equation</h3><p>Assign Ready→Busy rate α and Busy→Ready rate β. Over a short interval Δt, transition probabilities are αΔt and βΔt to first order. Write the gain into Busy minus the loss from Busy to get its master equation. For α = 2 per hour and β = 3 per hour the equilibrium busy probability is 0.4. Starting Ready, it approaches that value exponentially.</p><div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><msub><mi>p</mi><mi>B</mi></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>α</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>B</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>β</mi><msub><mi>p</mi><mi>B</mi></msub><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>p</mi><mi>B</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mi>α</mi><mrow><mi>α</mi><mo>+</mo><mi>β</mi></mrow></mfrac><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mo>+</mo><mi>β</mi><mo stretchy="false" form="postfix">)</mo><mi>t</mi></mrow></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="1.0em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>B</mi></msub><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\frac{dp_B}{dt}=\alpha(1-p_B)-\beta p_B,\quad p_B(t)=\frac{\alpha}{\alpha+\beta}\bigl(1-e^{-(\alpha+\beta)t}\bigr)\quad(p_B(0)=0)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">\frac{dp_B}{dt}=\alpha(1-p_B)-\beta p_B,\quad p_B(t)=\frac{\alpha}{\alpha+\beta}\bigl(1-e^{-(\alpha+\beta)t}\bigr)\quad(p_B(0)=0)</code></pre></details></div></section><section class="level3" id="extension-2"><h3>Classical and quantum probability evolution</h3><p>A classical Hamiltonian system transports a density through phase space by Liouville’s equation. The quantum version evolves a density operator. In both equations H is the Hamiltonian, the first bracket is a Poisson bracket, and the second is a commutator. Stationarity in the quantum case means that the density operator commutes with H, allowing off-diagonal entries in a chosen energy basis within a degenerate energy block.</p><div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∂</mi><mi>t</mi></msub><mi>f</mi><mo>+</mo><mo stretchy="false" form="prefix">{</mo><mi>f</mi><mo>,</mo><mi>H</mi><mo stretchy="false" form="postfix">}</mo><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>i</mi><mi>ℏ</mi><mspace width="0.167em"></mspace><msub><mi>∂</mi><mi>t</mi></msub><mi>ρ</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mi>H</mi><mo>,</mo><mi>ρ</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\partial_t f+\{f,H\}=0,\qquad i\hbar\,\partial_t\rho=[H,\rho]</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">\partial_t f+\{f,H\}=0,\qquad i\hbar\,\partial_t\rho=[H,\rho]</code></pre></details></div></section>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>With row probabilities, each row of P sums to one. In a finite irreducible, aperiodic chain, distributions converge to the unique stationary law. Detailed balance suffices for stationarity. Extending to continuous time on discrete states replaces P by a rate generator with row sums zero.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>Take P(Ready→Busy) = 0.2 and P(Busy→Ready) = 0.3. At stationarity 0.2π_Ready = 0.3π_Busy gives (0.6, 0.4). Starting Ready, one-step busy mass is 0.2 and two-step mass is (0.8)(0.2) + (0.2)(0.7) = 0.30.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">How a Markov chain approaches its stationary mass</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Transition steps <span class="prl-value">2</span></span>
+    <input type="range" min="0" max="12" step="1" value="2"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="How a Markov chain approaches its stationary mass"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">After 2 steps, P(Busy) = 0.3000. Its stationary value is 0.4.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"How a Markov chain approaches its stationary mass","control":"Transition steps","xlabel":"State","ylabel":"Probability","frames":[{"value":"0","detail":"After 0 steps, P(Busy) = 0.0000. Its stationary value is 0.4.","series":[{"label":"State probability","kind":"bar","xy":[[0,1.0],[1,0.0]]},{"label":"Stationary","kind":"dot","xy":[[0,0.6],[1,0.4]]}]},{"value":"1","detail":"After 1 steps, P(Busy) = 0.2000. Its stationary value is 0.4.","series":[{"label":"State probability","kind":"bar","xy":[[0,0.8],[1,0.2]]},{"label":"Stationary","kind":"dot","xy":[[0,0.6],[1,0.4]]}]},{"value":"2","detail":"After 2 steps, P(Busy) = 0.3000. Its stationary value is 0.4.","series":[{"label":"State probability","kind":"bar","xy":[[0,0.7],[1,0.3]]},{"label":"Stationary","kind":"dot","xy":[[0,0.6],[1,0.4]]}]},{"value":"3","detail":"After 3 steps, P(Busy) = 0.3500. Its stationary value is 0.4.","series":[{"label":"State probability","kind":"bar","xy":[[0,0.65],[1,0.35]]},{"label":"Stationary","kind":"dot","xy":[[0,0.6],[1,0.4]]}]},{"value":"4","detail":"After 4 steps, P(Busy) = 0.3750. Its stationary value is 0.4.","series":[{"label":"State probability","kind":"bar","xy":[[0,0.625],[1,0.375]]},{"label":"Stationary","kind":"dot","xy":[[0,0.6],[1,0.4]]}]},{"value":"5","detail":"After 5 steps, P(Busy) = 0.3875. Its stationary value is 0.4.","series":[{"label":"State probability","kind":"bar","xy":[[0,0.6125],[1,0.3875]]},{"label":"Stationary","kind":"dot","xy":[[0,0.6],[1,0.4]]}]},{"value":"6","detail":"After 6 steps, P(Busy) = 0.3938. Its stationary value is 0.4.","series":[{"label":"State probability","kind":"bar","xy":[[0,0.60625],[1,0.39375]]},{"label":"Stationary","kind":"dot","xy":[[0,0.6],[1,0.4]]}]},{"value":"7","detail":"After 7 steps, P(Busy) = 0.3969. Its stationary value is 0.4.","series":[{"label":"State probability","kind":"bar","xy":[[0,0.60313],[1,0.39688]]},{"label":"Stationary","kind":"dot","xy":[[0,0.6],[1,0.4]]}]},{"value":"8","detail":"After 8 steps, P(Busy) = 0.3984. Its stationary value is 0.4.","series":[{"label":"State probability","kind":"bar","xy":[[0,0.60156],[1,0.39844]]},{"label":"Stationary","kind":"dot","xy":[[0,0.6],[1,0.4]]}]},{"value":"9","detail":"After 9 steps, P(Busy) = 0.3992. Its stationary value is 0.4.","series":[{"label":"State probability","kind":"bar","xy":[[0,0.60078],[1,0.39922]]},{"label":"Stationary","kind":"dot","xy":[[0,0.6],[1,0.4]]}]},{"value":"10","detail":"After 10 steps, P(Busy) = 0.3996. Its stationary value is 0.4.","series":[{"label":"State probability","kind":"bar","xy":[[0,0.60039],[1,0.39961]]},{"label":"Stationary","kind":"dot","xy":[[0,0.6],[1,0.4]]}]},{"value":"11","detail":"After 11 steps, P(Busy) = 0.3998. Its stationary value is 0.4.","series":[{"label":"State probability","kind":"bar","xy":[[0,0.6002],[1,0.3998]]},{"label":"Stationary","kind":"dot","xy":[[0,0.6],[1,0.4]]}]},{"value":"12","detail":"After 12 steps, P(Busy) = 0.3999. Its stationary value is 0.4.","series":[{"label":"State probability","kind":"bar","xy":[[0,0.6001],[1,0.3999]]},{"label":"Stationary","kind":"dot","xy":[[0,0.6],[1,0.4]]}]}],"start":2,"ticks":{"0":"Ready","1":"Busy"},"bounds":[-0.5,1.5,0,1.08]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="41-independent-and-dependent-random-variables.html">Independent and Dependent Random Variables</a></li>
+<li><a href="44-law-of-total-probability.html">Law of Total Probability</a></li>
+<li><a href="54-monte-carlo-sampling-and-integration.html">Monte Carlo Sampling and Integration</a></li>
+<li><a href="56-markov-chain-monte-carlo-mcmc.html">Markov Chain Monte Carlo (MCMC)</a></li>
+<li><a href="59-probabilistic-graphical-models-pgms.html">Probabilistic Graphical Models (PGMs)</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">busy = 0.0
+for step in range(5):
+    busy = (1-busy)*0.2 + busy*0.7
+    print(step+1, round(busy,4))</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>Markov models appear in state-space prediction, PageRank-like algorithms, and MCMC. Hidden-state models put the Markov property on the latent state and model noisy observations separately.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>A graph walk can start at a retrieved entity and spread mass to nearby evidence. Transition weights encode the chosen browsing model and are interpreted only within it.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>A stationary distribution is not sufficient for convergence from each starting state. A chain alternating deterministically between two states has stationary probabilities (1/2, 1/2) but oscillates.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>How can you obtain the k-step transition probabilities of a homogeneous chain?</summary><p>Compute Pᵏ, which sums over intermediate states.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://onlinelibrary.wiley.com/book/10.1002/9783527690497">Linda E. Reichl, A Modern Course in Statistical Physics, 4th edition (2016), §§A.2.1–A.2.4, §7.3 and Appendix C</a></li>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/">MIT OpenCourseWare, Probabilistic Systems Analysis and Applied Probability</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=8AJPs3gvNlY">Harvard Stat 110 — Markov chains and stationary distributions</a></li>
+<li><a href="https://www.youtube.com/watch?v=aBGOyZv2pZE">Harvard Stat 110 — reversibility and graph walks</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Specify the state and transition rule, then distinguish a stationary distribution from the dynamics that approach it.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="54-monte-carlo-sampling-and-integration.html" rel="prev" data-pt="← Amostragem e integração de Monte Carlo" data-fa="→ نمونه‌برداری و انتگرال‌گیری مونت‌کارلو">← Monte Carlo Sampling and Integration</a>
+    <a href="56-markov-chain-monte-carlo-mcmc.html" rel="next" data-pt="Monte Carlo via cadeias de Markov (MCMC) →" data-fa="مونت‌کارلوی زنجیرهٔ مارکوف (MCMC) ←">Markov Chain Monte Carlo (MCMC) →</a>
+  </nav></main>
+</body>
+</html>

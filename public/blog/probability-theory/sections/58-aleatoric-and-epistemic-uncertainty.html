@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Incerteza aleatória e epistémica | Teoria da probabilidade" data-fa="عدم قطعیت تصادفی و معرفتی | نظریهٔ احتمال">Aleatoric and Epistemic Uncertainty | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="Aleatoric uncertainty describes variability in outcomes given model and inputs. Epistemic uncertainty describes limited knowledge of model parameters or functions. Their levels depend on available inputs and the modelling assumptions.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#inference-sampling-and-uncertainty" data-pt="Inferência, amostragem e incerteza" data-fa="استنباط، نمونه‌برداری و عدم قطعیت">Inference, sampling and uncertainty</a></p><h1 data-pt="Incerteza aleatória e epistémica" data-fa="عدم قطعیت تصادفی و معرفتی">Aleatoric and Epistemic Uncertainty</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Ruído nos dados vs. lacunas no conhecimento do modelo" data-fa="نویز در داده در برابر کمبود دانش مدل">Noise in the data vs. gaps in the model’s knowledge</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>Aleatoric uncertainty describes variability in outcomes given model and inputs. Epistemic uncertainty describes limited knowledge of model parameters or functions. Their levels depend on available inputs and the modelling assumptions.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>An unclear image can have ambiguous ground truth at the given resolution. A model trained on only one scanner may also be uncertain about processing a new scanner.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>∣</mo><mi>x</mi><mo>,</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>θ</mi><mo>∣</mo><mi>D</mi></mrow></msub><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>∣</mo><mi>x</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>+</mo><msub><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mrow><mi>θ</mi><mo>∣</mo><mi>D</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>Y</mi><mo>∣</mo><mi>x</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">]</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Var}(Y\mid x,D)=\mathbb E_{\theta\mid D}[\operatorname{Var}(Y\mid x,\theta)]+\operatorname{Var}_{\theta\mid D}(\mathbb E[Y\mid x,\theta])</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">\operatorname{Var}(Y\mid x,D)=\mathbb E_{\theta\mid D}[\operatorname{Var}(Y\mid x,\theta)]+\operatorname{Var}_{\theta\mid D}(\mathbb E[Y\mid x,\theta])</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>The variance decomposition assumes the model predicts Y using x and θ, conditionally on which D adds no further direct information. An ensemble approximates variation across chosen models. Measurements of noise or model disagreement require validation against held-out performance and shift.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>Two equally weighted models predict means 2 and 4 and conditional variance 0.5 each. The within-model component is 0.5 and between-model variance is 1, giving total predictive variance 1.5.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">Observation noise and model disagreement</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Difference of model means <span class="prl-value">2.0</span></span>
+    <input type="range" min="0" max="10" step="1" value="4"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="Observation noise and model disagreement"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">Aleatoric: 0.5. Epistemic: 1.000. Total: 1.500.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"Observation noise and model disagreement","control":"Difference of model means","xlabel":"Uncertainty component","ylabel":"Predictive variance","frames":[{"value":"0.0","detail":"Aleatoric: 0.5. Epistemic: 0.000. Total: 0.500.","series":[{"label":"Contribution","kind":"bar","xy":[[0,0.5],[1,0.0],[2,0.5]]}]},{"value":"0.5","detail":"Aleatoric: 0.5. Epistemic: 0.062. Total: 0.562.","series":[{"label":"Contribution","kind":"bar","xy":[[0,0.5],[1,0.0625],[2,0.5625]]}]},{"value":"1.0","detail":"Aleatoric: 0.5. Epistemic: 0.250. Total: 0.750.","series":[{"label":"Contribution","kind":"bar","xy":[[0,0.5],[1,0.25],[2,0.75]]}]},{"value":"1.5","detail":"Aleatoric: 0.5. Epistemic: 0.562. Total: 1.062.","series":[{"label":"Contribution","kind":"bar","xy":[[0,0.5],[1,0.5625],[2,1.0625]]}]},{"value":"2.0","detail":"Aleatoric: 0.5. Epistemic: 1.000. Total: 1.500.","series":[{"label":"Contribution","kind":"bar","xy":[[0,0.5],[1,1.0],[2,1.5]]}]},{"value":"2.5","detail":"Aleatoric: 0.5. Epistemic: 1.562. Total: 2.062.","series":[{"label":"Contribution","kind":"bar","xy":[[0,0.5],[1,1.5625],[2,2.0625]]}]},{"value":"3.0","detail":"Aleatoric: 0.5. Epistemic: 2.250. Total: 2.750.","series":[{"label":"Contribution","kind":"bar","xy":[[0,0.5],[1,2.25],[2,2.75]]}]},{"value":"3.5","detail":"Aleatoric: 0.5. Epistemic: 3.062. Total: 3.562.","series":[{"label":"Contribution","kind":"bar","xy":[[0,0.5],[1,3.0625],[2,3.5625]]}]},{"value":"4.0","detail":"Aleatoric: 0.5. Epistemic: 4.000. Total: 4.500.","series":[{"label":"Contribution","kind":"bar","xy":[[0,0.5],[1,4.0],[2,4.5]]}]},{"value":"4.5","detail":"Aleatoric: 0.5. Epistemic: 5.062. Total: 5.562.","series":[{"label":"Contribution","kind":"bar","xy":[[0,0.5],[1,5.0625],[2,5.5625]]}]},{"value":"5.0","detail":"Aleatoric: 0.5. Epistemic: 6.250. Total: 6.750.","series":[{"label":"Contribution","kind":"bar","xy":[[0,0.5],[1,6.25],[2,6.75]]}]}],"start":4,"ticks":{"0":"Within models","1":"Between models","2":"Total"},"bounds":[-0.5,2.5,0,7.290000000000001]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="31-probability-theory-in-deep-learning.html">Probability Theory in Deep Learning</a></li>
+<li><a href="43-conditional-expectation-and-conditional-variance.html">Conditional Expectation and Conditional Variance</a></li>
+<li><a href="46-law-of-total-variance.html">Law of Total Variance</a></li>
+<li><a href="53-bayesian-inference-and-conjugate-priors.html">Bayesian Inference and Conjugate Priors</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">from statistics import mean, pvariance
+means = [2,4]
+noise = [.5,.5]
+print(mean(noise) + pvariance(means))</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>Heteroscedastic regression predicts input-dependent noise. Bayesian models or ensembles can describe variability in fitted predictions across plausible parameter choices.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>For a new camera, increased ensemble disagreement can indicate limited training coverage. Repeated noisy captures from a known camera help estimate observation variability.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>A confident ensemble can still be wrong under distribution shift. Its members share data, modelling choices, and blind spots.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>Which part might shrink when adding representative labelled data?</summary><p>The epistemic component under an adequate model. Observation variability can persist at the same input resolution.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://arxiv.org/abs/1703.04977">Kendall and Gal, What Uncertainties Do We Need in Bayesian Deep Learning for Computer Vision?</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=PRY2NbOXbHk">MIT CBMM — sampling-based and variational Bayesian inference</a></li>
+<li><a href="https://www.youtube.com/watch?v=gjBvCiRt8QA">Harvard Stat 110 — conditional expectation and total variance</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Use total variance to separate predictive variability and validate what each component measures.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="57-importance-sampling-and-rejection-sampling.html" rel="prev" data-pt="← Amostragem por importância e amostragem por rejeição" data-fa="→ نمونه‌برداری اهمیت و نمونه‌برداری رد">← Importance Sampling and Rejection Sampling</a>
+    <a href="59-probabilistic-graphical-models-pgms.html" rel="next" data-pt="Modelos gráficos probabilísticos (PGM) →" data-fa="مدل‌های گرافی احتمالاتی (PGM) ←">Probabilistic Graphical Models (PGMs) →</a>
+  </nav></main>
+</body>
+</html>

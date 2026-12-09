@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Distribuição exponencial | Teoria da probabilidade" data-fa="توزیع نمایی | نظریهٔ احتمال">Exponential Distribution | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="The exponential law models a continuous waiting time with a constant hazard. In a homogeneous Poisson process it is the time to the next event.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#probability-distributions" data-pt="Distribuições de probabilidade" data-fa="توزیع‌های احتمال">Probability distributions</a></p><h1 data-pt="Distribuição exponencial" data-fa="توزیع نمایی">Exponential Distribution</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Tempos de espera entre acontecimentos, taxa λ" data-fa="زمان انتظار میان رویدادها، نرخ λ">Waiting times between events, rate λ</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>The exponential law models a continuous waiting time with a constant hazard. In a homogeneous Poisson process it is the time to the next event.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>The chance of an event in the next short interval depends on its length and the rate, even after a long event-free wait.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>λ</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>λ</mi><mi>t</mi></mrow></msup><msub><mn mathvariant="bold">𝟏</mn><mrow><mi>t</mi><mo>≥</mo><mn>0</mn></mrow></msub><mo>,</mo><mspace width="1.0em"></mspace><mi>λ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f(t)=\lambda e^{-\lambda t}\mathbf{1}_{t\ge0},\quad\lambda&gt;0</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">f(t)=\lambda e^{-\lambda t}\mathbf{1}_{t\ge0},\quad\lambda&gt;0</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo>&gt;</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>λ</mi><mi>t</mi></mrow></msup><mspace width="1.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>≥</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(T&gt;t)=e^{-\lambda t}\quad(t\ge0)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">P(T&gt;t)=e^{-\lambda t}\quad(t\ge0)</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo>&gt;</mo><mi>s</mi><mo>+</mo><mi>t</mi><mo>∣</mo><mi>T</mi><mo>&gt;</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo>&gt;</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="1.0em"></mspace><mi>s</mi><mo>,</mo><mi>t</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P(T&gt;s+t\mid T&gt;s)=P(T&gt;t),\quad s,t\ge0</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">P(T&gt;s+t\mid T&gt;s)=P(T&gt;t),\quad s,t\ge0</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>The mean is 1/λ and variance is 1/λ². Rate has inverse time units. The CDF follows from the probability of at least one Poisson arrival by time t.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>At λ = 2 per minute, waiting more than one minute has probability e⁻² ≈ 0.1353, and the mean wait is 30 seconds.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">Exponential waiting-time survival</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Arrivals per minute <span class="prl-value">2.0</span></span>
+    <input type="range" min="0" max="9" step="1" value="3"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="Exponential waiting-time survival"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">Selected rate: 2/min. Mean waiting time: 30 s.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"Exponential waiting-time survival","control":"Arrivals per minute","xlabel":"Waiting time (min)","ylabel":"P(T > t)","frames":[{"value":"0.5","detail":"Selected rate: 0.5/min. Mean waiting time: 120 s.","series":[{"label":"Survival","kind":"line","xy":[[0.0,1.0],[0.0667,0.96722],[0.1333,0.93551],[0.2,0.90484],[0.2667,0.87517],[0.3333,0.84648],[0.4,0.81873],[0.4667,0.79189],[0.5333,0.76593],[0.6,0.74082],[0.6667,0.71653],[0.7333,0.69304],[0.8,0.67032],[0.8667,0.64834],[0.9333,0.62709],[1.0,0.60653],[1.0667,0.58665],[1.1333,0.56741],[1.2,0.54881],[1.2667,0.53082],[1.3333,0.51342],[1.4,0.49659],[1.4667,0.48031],[1.5333,0.46456],[1.6,0.44933],[1.6667,0.4346],[1.7333,0.42035],[1.8,0.40657],[1.8667,0.39324],[1.9333,0.38035],[2.0,0.36788],[2.0667,0.35582],[2.1333,0.34415],[2.2,0.33287],[2.2667,0.32196],[2.3333,0.3114],[2.4,0.30119],[2.4667,0.29132],[2.5333,0.28177],[2.6,0.27253],[2.6667,0.2636],[2.7333,0.25496],[2.8,0.2466],[2.8667,0.23851],[2.9333,0.23069],[3.0,0.22313],[3.0667,0.21582],[3.1333,0.20874],[3.2,0.2019],[3.2667,0.19528],[3.3333,0.18888],[3.4,0.18268],[3.4667,0.17669],[3.5333,0.1709],[3.6,0.1653],[3.6667,0.15988],[3.7333,0.15464],[3.8,0.14957],[3.8667,0.14467],[3.9333,0.13992],[4.0,0.13534]]}]},{"value":"1.0","detail":"Selected rate: 1/min. Mean waiting time: 60 s.","series":[{"label":"Survival","kind":"line","xy":[[0.0,1.0],[0.0667,0.93551],[0.1333,0.87517],[0.2,0.81873],[0.2667,0.76593],[0.3333,0.71653],[0.4,0.67032],[0.4667,0.62709],[0.5333,0.58665],[0.6,0.54881],[0.6667,0.51342],[0.7333,0.48031],[0.8,0.44933],[0.8667,0.42035],[0.9333,0.39324],[1.0,0.36788],[1.0667,0.34415],[1.1333,0.32196],[1.2,0.30119],[1.2667,0.28177],[1.3333,0.2636],[1.4,0.2466],[1.4667,0.23069],[1.5333,0.21582],[1.6,0.2019],[1.6667,0.18888],[1.7333,0.17669],[1.8,0.1653],[1.8667,0.15464],[1.9333,0.14467],[2.0,0.13534],[2.0667,0.12661],[2.1333,0.11844],[2.2,0.1108],[2.2667,0.10366],[2.3333,0.09697],[2.4,0.09072],[2.4667,0.08487],[2.5333,0.07939],[2.6,0.07427],[2.6667,0.06948],[2.7333,0.065],[2.8,0.06081],[2.8667,0.05689],[2.9333,0.05322],[3.0,0.04979],[3.0667,0.04658],[3.1333,0.04357],[3.2,0.04076],[3.2667,0.03813],[3.3333,0.03567],[3.4,0.03337],[3.4667,0.03122],[3.5333,0.02921],[3.6,0.02732],[3.6667,0.02556],[3.7333,0.02391],[3.8,0.02237],[3.8667,0.02093],[3.9333,0.01958],[4.0,0.01832]]}]},{"value":"1.5","detail":"Selected rate: 1.5/min. Mean waiting time: 40 s.","series":[{"label":"Survival","kind":"line","xy":[[0.0,1.0],[0.0667,0.90484],[0.1333,0.81873],[0.2,0.74082],[0.2667,0.67032],[0.3333,0.60653],[0.4,0.54881],[0.4667,0.49659],[0.5333,0.44933],[0.6,0.40657],[0.6667,0.36788],[0.7333,0.33287],[0.8,0.30119],[0.8667,0.27253],[0.9333,0.2466],[1.0,0.22313],[1.0667,0.2019],[1.1333,0.18268],[1.2,0.1653],[1.2667,0.14957],[1.3333,0.13534],[1.4,0.12246],[1.4667,0.1108],[1.5333,0.10026],[1.6,0.09072],[1.6667,0.08208],[1.7333,0.07427],[1.8,0.06721],[1.8667,0.06081],[1.9333,0.05502],[2.0,0.04979],[2.0667,0.04505],[2.1333,0.04076],[2.2,0.03688],[2.2667,0.03337],[2.3333,0.0302],[2.4,0.02732],[2.4667,0.02472],[2.5333,0.02237],[2.6,0.02024],[2.6667,0.01832],[2.7333,0.01657],[2.8,0.015],[2.8667,0.01357],[2.9333,0.01228],[3.0,0.01111],[3.0667,0.01005],[3.1333,0.0091],[3.2,0.00823],[3.2667,0.00745],[3.3333,0.00674],[3.4,0.0061],[3.4667,0.00552],[3.5333,0.00499],[3.6,0.00452],[3.6667,0.00409],[3.7333,0.0037],[3.8,0.00335],[3.8667,0.00303],[3.9333,0.00274],[4.0,0.00248]]}]},{"value":"2.0","detail":"Selected rate: 2/min. Mean waiting time: 30 s.","series":[{"label":"Survival","kind":"line","xy":[[0.0,1.0],[0.0667,0.87517],[0.1333,0.76593],[0.2,0.67032],[0.2667,0.58665],[0.3333,0.51342],[0.4,0.44933],[0.4667,0.39324],[0.5333,0.34415],[0.6,0.30119],[0.6667,0.2636],[0.7333,0.23069],[0.8,0.2019],[0.8667,0.17669],[0.9333,0.15464],[1.0,0.13534],[1.0667,0.11844],[1.1333,0.10366],[1.2,0.09072],[1.2667,0.07939],[1.3333,0.06948],[1.4,0.06081],[1.4667,0.05322],[1.5333,0.04658],[1.6,0.04076],[1.6667,0.03567],[1.7333,0.03122],[1.8,0.02732],[1.8667,0.02391],[1.9333,0.02093],[2.0,0.01832],[2.0667,0.01603],[2.1333,0.01403],[2.2,0.01228],[2.2667,0.01074],[2.3333,0.0094],[2.4,0.00823],[2.4667,0.0072],[2.5333,0.0063],[2.6,0.00552],[2.6667,0.00483],[2.7333,0.00423],[2.8,0.0037],[2.8667,0.00324],[2.9333,0.00283],[3.0,0.00248],[3.0667,0.00217],[3.1333,0.0019],[3.2,0.00166],[3.2667,0.00145],[3.3333,0.00127],[3.4,0.00111],[3.4667,0.00097],[3.5333,0.00085],[3.6,0.00075],[3.6667,0.00065],[3.7333,0.00057],[3.8,0.0005],[3.8667,0.00044],[3.9333,0.00038],[4.0,0.00034]]}]},{"value":"2.5","detail":"Selected rate: 2.5/min. Mean waiting time: 24 s.","series":[{"label":"Survival","kind":"line","xy":[[0.0,1.0],[0.0667,0.84648],[0.1333,0.71653],[0.2,0.60653],[0.2667,0.51342],[0.3333,0.4346],[0.4,0.36788],[0.4667,0.3114],[0.5333,0.2636],[0.6,0.22313],[0.6667,0.18888],[0.7333,0.15988],[0.8,0.13534],[0.8667,0.11456],[0.9333,0.09697],[1.0,0.08208],[1.0667,0.06948],[1.1333,0.05882],[1.2,0.04979],[1.2667,0.04214],[1.3333,0.03567],[1.4,0.0302],[1.4667,0.02556],[1.5333,0.02164],[1.6,0.01832],[1.6667,0.0155],[1.7333,0.01312],[1.8,0.01111],[1.8667,0.0094],[1.9333,0.00796],[2.0,0.00674],[2.0667,0.0057],[2.1333,0.00483],[2.2,0.00409],[2.2667,0.00346],[2.3333,0.00293],[2.4,0.00248],[2.4667,0.0021],[2.5333,0.00178],[2.6,0.0015],[2.6667,0.00127],[2.7333,0.00108],[2.8,0.00091],[2.8667,0.00077],[2.9333,0.00065],[3.0,0.00055],[3.0667,0.00047],[3.1333,0.0004],[3.2,0.00034],[3.2667,0.00028],[3.3333,0.00024],[3.4,0.0002],[3.4667,0.00017],[3.5333,0.00015],[3.6,0.00012],[3.6667,0.0001],[3.7333,9e-05],[3.8,7e-05],[3.8667,6e-05],[3.9333,5e-05],[4.0,5e-05]]}]},{"value":"3.0","detail":"Selected rate: 3/min. Mean waiting time: 20 s.","series":[{"label":"Survival","kind":"line","xy":[[0.0,1.0],[0.0667,0.81873],[0.1333,0.67032],[0.2,0.54881],[0.2667,0.44933],[0.3333,0.36788],[0.4,0.30119],[0.4667,0.2466],[0.5333,0.2019],[0.6,0.1653],[0.6667,0.13534],[0.7333,0.1108],[0.8,0.09072],[0.8667,0.07427],[0.9333,0.06081],[1.0,0.04979],[1.0667,0.04076],[1.1333,0.03337],[1.2,0.02732],[1.2667,0.02237],[1.3333,0.01832],[1.4,0.015],[1.4667,0.01228],[1.5333,0.01005],[1.6,0.00823],[1.6667,0.00674],[1.7333,0.00552],[1.8,0.00452],[1.8667,0.0037],[1.9333,0.00303],[2.0,0.00248],[2.0667,0.00203],[2.1333,0.00166],[2.2,0.00136],[2.2667,0.00111],[2.3333,0.00091],[2.4,0.00075],[2.4667,0.00061],[2.5333,0.0005],[2.6,0.00041],[2.6667,0.00034],[2.7333,0.00027],[2.8,0.00022],[2.8667,0.00018],[2.9333,0.00015],[3.0,0.00012],[3.0667,0.0001],[3.1333,8e-05],[3.2,7e-05],[3.2667,6e-05],[3.3333,5e-05],[3.4,4e-05],[3.4667,3e-05],[3.5333,2e-05],[3.6,2e-05],[3.6667,2e-05],[3.7333,1e-05],[3.8,1e-05],[3.8667,1e-05],[3.9333,1e-05],[4.0,1e-05]]}]},{"value":"3.5","detail":"Selected rate: 3.5/min. Mean waiting time: 17.1 s.","series":[{"label":"Survival","kind":"line","xy":[[0.0,1.0],[0.0667,0.79189],[0.1333,0.62709],[0.2,0.49659],[0.2667,0.39324],[0.3333,0.3114],[0.4,0.2466],[0.4667,0.19528],[0.5333,0.15464],[0.6,0.12246],[0.6667,0.09697],[0.7333,0.07679],[0.8,0.06081],[0.8667,0.04815],[0.9333,0.03813],[1.0,0.0302],[1.0667,0.02391],[1.1333,0.01894],[1.2,0.015],[1.2667,0.01187],[1.3333,0.0094],[1.4,0.00745],[1.4667,0.0059],[1.5333,0.00467],[1.6,0.0037],[1.6667,0.00293],[1.7333,0.00232],[1.8,0.00184],[1.8667,0.00145],[1.9333,0.00115],[2.0,0.00091],[2.0667,0.00072],[2.1333,0.00057],[2.2,0.00045],[2.2667,0.00036],[2.3333,0.00028],[2.4,0.00022],[2.4667,0.00018],[2.5333,0.00014],[2.6,0.00011],[2.6667,9e-05],[2.7333,7e-05],[2.8,6e-05],[2.8667,4e-05],[2.9333,3e-05],[3.0,3e-05],[3.0667,2e-05],[3.1333,2e-05],[3.2,1e-05],[3.2667,1e-05],[3.3333,1e-05],[3.4,1e-05],[3.4667,1e-05],[3.5333,0.0],[3.6,0.0],[3.6667,0.0],[3.7333,0.0],[3.8,0.0],[3.8667,0.0],[3.9333,0.0],[4.0,0.0]]}]},{"value":"4.0","detail":"Selected rate: 4/min. Mean waiting time: 15 s.","series":[{"label":"Survival","kind":"line","xy":[[0.0,1.0],[0.0667,0.76593],[0.1333,0.58665],[0.2,0.44933],[0.2667,0.34415],[0.3333,0.2636],[0.4,0.2019],[0.4667,0.15464],[0.5333,0.11844],[0.6,0.09072],[0.6667,0.06948],[0.7333,0.05322],[0.8,0.04076],[0.8667,0.03122],[0.9333,0.02391],[1.0,0.01832],[1.0667,0.01403],[1.1333,0.01074],[1.2,0.00823],[1.2667,0.0063],[1.3333,0.00483],[1.4,0.0037],[1.4667,0.00283],[1.5333,0.00217],[1.6,0.00166],[1.6667,0.00127],[1.7333,0.00097],[1.8,0.00075],[1.8667,0.00057],[1.9333,0.00044],[2.0,0.00034],[2.0667,0.00026],[2.1333,0.0002],[2.2,0.00015],[2.2667,0.00012],[2.3333,9e-05],[2.4,7e-05],[2.4667,5e-05],[2.5333,4e-05],[2.6,3e-05],[2.6667,2e-05],[2.7333,2e-05],[2.8,1e-05],[2.8667,1e-05],[2.9333,1e-05],[3.0,1e-05],[3.0667,0.0],[3.1333,0.0],[3.2,0.0],[3.2667,0.0],[3.3333,0.0],[3.4,0.0],[3.4667,0.0],[3.5333,0.0],[3.6,0.0],[3.6667,0.0],[3.7333,0.0],[3.8,0.0],[3.8667,0.0],[3.9333,0.0],[4.0,0.0]]}]},{"value":"4.5","detail":"Selected rate: 4.5/min. Mean waiting time: 13.3 s.","series":[{"label":"Survival","kind":"line","xy":[[0.0,1.0],[0.0667,0.74082],[0.1333,0.54881],[0.2,0.40657],[0.2667,0.30119],[0.3333,0.22313],[0.4,0.1653],[0.4667,0.12246],[0.5333,0.09072],[0.6,0.06721],[0.6667,0.04979],[0.7333,0.03688],[0.8,0.02732],[0.8667,0.02024],[0.9333,0.015],[1.0,0.01111],[1.0667,0.00823],[1.1333,0.0061],[1.2,0.00452],[1.2667,0.00335],[1.3333,0.00248],[1.4,0.00184],[1.4667,0.00136],[1.5333,0.00101],[1.6,0.00075],[1.6667,0.00055],[1.7333,0.00041],[1.8,0.0003],[1.8667,0.00022],[1.9333,0.00017],[2.0,0.00012],[2.0667,9e-05],[2.1333,7e-05],[2.2,5e-05],[2.2667,4e-05],[2.3333,3e-05],[2.4,2e-05],[2.4667,2e-05],[2.5333,1e-05],[2.6,1e-05],[2.6667,1e-05],[2.7333,0.0],[2.8,0.0],[2.8667,0.0],[2.9333,0.0],[3.0,0.0],[3.0667,0.0],[3.1333,0.0],[3.2,0.0],[3.2667,0.0],[3.3333,0.0],[3.4,0.0],[3.4667,0.0],[3.5333,0.0],[3.6,0.0],[3.6667,0.0],[3.7333,0.0],[3.8,0.0],[3.8667,0.0],[3.9333,0.0],[4.0,0.0]]}]},{"value":"5.0","detail":"Selected rate: 5/min. Mean waiting time: 12 s.","series":[{"label":"Survival","kind":"line","xy":[[0.0,1.0],[0.0667,0.71653],[0.1333,0.51342],[0.2,0.36788],[0.2667,0.2636],[0.3333,0.18888],[0.4,0.13534],[0.4667,0.09697],[0.5333,0.06948],[0.6,0.04979],[0.6667,0.03567],[0.7333,0.02556],[0.8,0.01832],[0.8667,0.01312],[0.9333,0.0094],[1.0,0.00674],[1.0667,0.00483],[1.1333,0.00346],[1.2,0.00248],[1.2667,0.00178],[1.3333,0.00127],[1.4,0.00091],[1.4667,0.00065],[1.5333,0.00047],[1.6,0.00034],[1.6667,0.00024],[1.7333,0.00017],[1.8,0.00012],[1.8667,9e-05],[1.9333,6e-05],[2.0,5e-05],[2.0667,3e-05],[2.1333,2e-05],[2.2,2e-05],[2.2667,1e-05],[2.3333,1e-05],[2.4,1e-05],[2.4667,0.0],[2.5333,0.0],[2.6,0.0],[2.6667,0.0],[2.7333,0.0],[2.8,0.0],[2.8667,0.0],[2.9333,0.0],[3.0,0.0],[3.0667,0.0],[3.1333,0.0],[3.2,0.0],[3.2667,0.0],[3.3333,0.0],[3.4,0.0],[3.4667,0.0],[3.5333,0.0],[3.6,0.0],[3.6667,0.0],[3.7333,0.0],[3.8,0.0],[3.8667,0.0],[3.9333,0.0],[4.0,0.0]]}]}],"start":3,"ticks":null,"bounds":[0.0,4.0,0,1.08]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="12-poisson-distribution.html">Poisson Distribution</a></li>
+<li><a href="16-geometric-distribution.html">Geometric Distribution</a></li>
+<li><a href="20-gamma-distribution.html">Gamma Distribution</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">from math import exp, log
+rate = 2
+print(exp(-rate), log(2) / rate)</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>Constant hazards give a baseline in event-time models. Time-varying hazard models can capture ageing or load changes.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>For an event stream, inspect intervals by workload segment. A low average wait can mask long periods of inactivity when the rate varies.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>Software may take scale = 1/λ instead of rate λ. Treat censored times with survival probabilities in the likelihood.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>What is the continuous analog of a geometric wait?</summary><p>The exponential, since both have the memoryless property on their respective supports.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm">NIST, Gallery of Distributions</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=bM6nFDjvEns">Harvard Stat 110 — exponential waiting times</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Use an exponential wait when a constant hazard fits the data and keep rate and scale units explicit.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="16-geometric-distribution.html" rel="prev" data-pt="← Distribuição geométrica" data-fa="→ توزیع هندسی">← Geometric Distribution</a>
+    <a href="18-categorical-and-multinomial-distributions.html" rel="next" data-pt="Distribuições categórica e multinomial →" data-fa="توزیع‌های دسته‌ای و چندجمله‌ای ←">Categorical and Multinomial Distributions →</a>
+  </nav></main>
+</body>
+</html>

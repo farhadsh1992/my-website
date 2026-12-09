@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Distribuição de Bernoulli | Teoria da probabilidade" data-fa="توزیع برنولی | نظریهٔ احتمال">Bernoulli Distribution | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="A Bernoulli variable encodes one binary outcome. Its parameter p is the probability of the outcome coded as one.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#probability-distributions" data-pt="Distribuições de probabilidade" data-fa="توزیع‌های احتمال">Probability distributions</a></p><h1 data-pt="Distribuição de Bernoulli" data-fa="توزیع برنولی">Bernoulli Distribution</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Uma prova sim/não com probabilidade de sucesso p" data-fa="یک آزمایش بله/خیر با احتمال موفقیت p">One yes/no trial with success probability p</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>A Bernoulli variable encodes one binary outcome. Its parameter p is the probability of the outcome coded as one.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>For one page, let X = 1 if OCR detects the reference number and X = 0 otherwise. One input contributes one binary observation.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">P(X=1)=p,\quad P(X=0)=1-p</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">P(X=1)=p,\quad P(X=0)=1-p</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>p</mi><mo>,</mo><mspace width="1.0em"></mspace><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbb{E}[X]=p,\quad\operatorname{Var}(X)=p(1-p)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">\mathbb{E}[X]=p,\quad\operatorname{Var}(X)=p(1-p)</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>The variance is largest at p = 1/2 and vanishes at p = 0 and p = 1. For 0 &lt; p &lt; 1 the mass can be written pˣ(1 − p)¹⁻ˣ.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>With p = 0.8 the failure probability is 0.2, expected value is 0.8, and variance is 0.16.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">Mass and variance of one Bernoulli trial</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Success probability (%) <span class="prl-value">80</span></span>
+    <input type="range" min="0" max="20" step="1" value="16"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="Mass and variance of one Bernoulli trial"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">Mean 0.8 and variance 0.16.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"Mass and variance of one Bernoulli trial","control":"Success probability (%)","xlabel":"Outcome","ylabel":"Probability mass","frames":[{"value":"0","detail":"Mean 0 and variance 0.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,1.0],[1,0.0]]}]},{"value":"5","detail":"Mean 0.05 and variance 0.048.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.95],[1,0.05]]}]},{"value":"10","detail":"Mean 0.1 and variance 0.09.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.9],[1,0.1]]}]},{"value":"15","detail":"Mean 0.15 and variance 0.128.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.85],[1,0.15]]}]},{"value":"20","detail":"Mean 0.2 and variance 0.16.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.8],[1,0.2]]}]},{"value":"25","detail":"Mean 0.25 and variance 0.188.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.75],[1,0.25]]}]},{"value":"30","detail":"Mean 0.3 and variance 0.21.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.7],[1,0.3]]}]},{"value":"35","detail":"Mean 0.35 and variance 0.227.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.65],[1,0.35]]}]},{"value":"40","detail":"Mean 0.4 and variance 0.24.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.6],[1,0.4]]}]},{"value":"45","detail":"Mean 0.45 and variance 0.248.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.55],[1,0.45]]}]},{"value":"50","detail":"Mean 0.5 and variance 0.25.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.5],[1,0.5]]}]},{"value":"55","detail":"Mean 0.55 and variance 0.247.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.45],[1,0.55]]}]},{"value":"60","detail":"Mean 0.6 and variance 0.24.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.4],[1,0.6]]}]},{"value":"65","detail":"Mean 0.65 and variance 0.227.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.35],[1,0.65]]}]},{"value":"70","detail":"Mean 0.7 and variance 0.21.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.3],[1,0.7]]}]},{"value":"75","detail":"Mean 0.75 and variance 0.188.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.25],[1,0.75]]}]},{"value":"80","detail":"Mean 0.8 and variance 0.16.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.2],[1,0.8]]}]},{"value":"85","detail":"Mean 0.85 and variance 0.128.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.15],[1,0.85]]}]},{"value":"90","detail":"Mean 0.9 and variance 0.09.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.1],[1,0.9]]}]},{"value":"95","detail":"Mean 0.95 and variance 0.048.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.05],[1,0.95]]}]},{"value":"100","detail":"Mean 1 and variance 0.","series":[{"label":"Bernoulli","kind":"bar","xy":[[0,0.0],[1,1.0]]}]}],"start":16,"ticks":{"0":"Failure (0)","1":"Success (1)"},"bounds":[-0.5,1.5,0,1.08]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="07-expected-value-mathematical-expectation.html">Expected Value (Mathematical Expectation)</a></li>
+<li><a href="11-binomial-distribution.html">Binomial Distribution</a></li>
+<li><a href="30-probability-distributions-and-loss-functions.html">Probability Distributions and Loss Functions</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">from random import Random
+rng = Random(10)
+p = 0.8
+draws = [int(rng.random() &lt; p) for _ in range(1000)]
+print(sum(draws) / len(draws))</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>Binary cross-entropy is the negative Bernoulli log likelihood. A model can predict a different p for each example.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>If p gives the chance a watermark bit decodes correctly, the bit error probability is 1 − p. Measure dependencies before extending the model to whole payloads.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>A binary target alone does not establish IID behavior across samples. Multiple crops from the same image share conditions.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>At what probability is Bernoulli variance highest?</summary><p>At p = 1/2, where the variance is 1/4.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://onlinelibrary.wiley.com/book/10.1002/9783527690497">Linda E. Reichl, A Modern Course in Statistical Physics, 4th edition (2016), §A.1.3.1</a></li>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm">NIST, Gallery of Distributions</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=PNrqCdslGi4">Harvard Stat 110 — random variables, Bernoulli and binomial</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>A Bernoulli random variable describes one trial, with mean p and variance p(1 − p).</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="09-overview-of-probability-distributions.html" rel="prev" data-pt="← Visão geral das distribuições de probabilidade" data-fa="→ مروری بر توزیع‌های احتمال">← Overview of Probability Distributions</a>
+    <a href="11-binomial-distribution.html" rel="next" data-pt="Distribuição binomial →" data-fa="توزیع دوجمله‌ای ←">Binomial Distribution →</a>
+  </nav></main>
+</body>
+</html>

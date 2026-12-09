@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Avaliar o ajuste de distribuições de probabilidade | Teoria da probabilidade" data-fa="ارزیابی برازش توزیع احتمال | نظریهٔ احتمال">Evaluating Probability Distribution Fitting | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="Evaluate fitted distributions with diagnostic graphs, held-out scores, and checks focused on the intended use. The best check depends on which predictions matter.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#limit-theorems-and-fitting" data-pt="Teoremas limite e ajuste de distribuições" data-fa="قضیه‌های حدی و برازش توزیع">Limit theorems and distribution fitting</a></p><h1 data-pt="Avaliar o ajuste de distribuições de probabilidade" data-fa="ارزیابی برازش توزیع احتمال">Evaluating Probability Distribution Fitting</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Gráficos Q–Q, testes KS e qui-quadrado, AIC e BIC" data-fa="نمودار Q–Q، آزمون‌های KS و کای‌دو، AIC و BIC">Q–Q plots, KS and chi-squared tests, AIC and BIC</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>Evaluate fitted distributions with diagnostic graphs, held-out scores, and checks focused on the intended use. The best check depends on which predictions matter.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>A Q–Q plot compares ordered observations with theoretical quantiles. Systematic curvature can reveal tail or shape mismatch even when a histogram looks plausible.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>n</mi></msub><mo>=</mo><munder><mi mathvariant="normal">sup</mi><mi>x</mi></munder><mo stretchy="false" form="prefix">|</mo><msub><mi>F</mi><mi>n</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>F</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">D_n=\sup_x|F_n(x)-F_0(x)|</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">D_n=\sup_x|F_n(x)-F_0(x)|</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">NLL</mi><mo>&#8289;</mo></mrow><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mi>m</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>f</mi><mover><mi>θ</mi><mo accent="true">̂</mo></mover></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{NLL}_{\mathrm{test}}=-\frac1m\sum_{i=1}^{m}\log f_{\hat\theta}(x_i)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">\operatorname{NLL}_{\mathrm{test}}=-\frac1m\sum_{i=1}^{m}\log f_{\hat\theta}(x_i)</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>The usual one-sample continuous KS reference theory assumes a fully specified null CDF. When fitting parameters on the tested data, use a procedure calibrated for that fitting process, such as a parametric bootstrap with refitting, when its assumptions apply.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>If a model predicts a 5% deadline-exceedance rate and 12 of 100 comparable held-out cases exceed the deadline, inspect the tail calibration and quantify sampling uncertainty.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">Tail departure in a normal Q–Q plot</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Tail departure scale (%) <span class="prl-value">50</span></span>
+    <input type="range" min="0" max="10" step="1" value="5"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="Tail departure in a normal Q–Q plot"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">Q–Q curvature increases with the cubic tail term at 50%.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"Tail departure in a normal Q–Q plot","control":"Tail departure scale (%)","xlabel":"Expected normal quantile","ylabel":"Observed quantile","frames":[{"value":"0","detail":"Q–Q curvature increases with the cubic tail term at 0%.","series":[{"label":"Reference","kind":"line","xy":[[-2,-2],[2,2]]},{"label":"Ordered observations","kind":"dot","xy":[[-1.8339,-1.83391],[-1.2816,-1.28155],[-0.9674,-0.96742],[-0.7279,-0.72791],[-0.5244,-0.5244],[-0.3407,-0.34069],[-0.1679,-0.16789],[0.0,0.0],[0.1679,0.16789],[0.3407,0.34069],[0.5244,0.5244],[0.7279,0.72791],[0.9674,0.96742],[1.2816,1.28155],[1.8339,1.83391]]}]},{"value":"10","detail":"Q–Q curvature increases with the cubic tail term at 10%.","series":[{"label":"Reference","kind":"line","xy":[[-2,-2],[2,2]]},{"label":"Ordered observations","kind":"dot","xy":[[-1.8339,-2.03951],[-1.2816,-1.35171],[-0.9674,-0.9976],[-0.7279,-0.74077],[-0.5244,-0.52921],[-0.3407,-0.34201],[-0.1679,-0.16805],[0.0,0.0],[0.1679,0.16805],[0.3407,0.34201],[0.5244,0.52921],[0.7279,0.74077],[0.9674,0.9976],[1.2816,1.35171],[1.8339,2.03951]]}]},{"value":"20","detail":"Q–Q curvature increases with the cubic tail term at 20%.","series":[{"label":"Reference","kind":"line","xy":[[-2,-2],[2,2]]},{"label":"Ordered observations","kind":"dot","xy":[[-1.8339,-2.24511],[-1.2816,-1.42187],[-0.9674,-1.02778],[-0.7279,-0.75363],[-0.5244,-0.53401],[-0.3407,-0.34333],[-0.1679,-0.16821],[0.0,0.0],[0.1679,0.16821],[0.3407,0.34333],[0.5244,0.53401],[0.7279,0.75363],[0.9674,1.02778],[1.2816,1.42187],[1.8339,2.24511]]}]},{"value":"30","detail":"Q–Q curvature increases with the cubic tail term at 30%.","series":[{"label":"Reference","kind":"line","xy":[[-2,-2],[2,2]]},{"label":"Ordered observations","kind":"dot","xy":[[-1.8339,-2.4507],[-1.2816,-1.49203],[-0.9674,-1.05796],[-0.7279,-0.76648],[-0.5244,-0.53882],[-0.3407,-0.34465],[-0.1679,-0.16837],[0.0,0.0],[0.1679,0.16837],[0.3407,0.34465],[0.5244,0.53882],[0.7279,0.76648],[0.9674,1.05796],[1.2816,1.49203],[1.8339,2.4507]]}]},{"value":"40","detail":"Q–Q curvature increases with the cubic tail term at 40%.","series":[{"label":"Reference","kind":"line","xy":[[-2,-2],[2,2]]},{"label":"Ordered observations","kind":"dot","xy":[[-1.8339,-2.6563],[-1.2816,-1.56219],[-0.9674,-1.08814],[-0.7279,-0.77934],[-0.5244,-0.54363],[-0.3407,-0.34597],[-0.1679,-0.16853],[0.0,0.0],[0.1679,0.16853],[0.3407,0.34597],[0.5244,0.54363],[0.7279,0.77934],[0.9674,1.08814],[1.2816,1.56219],[1.8339,2.6563]]}]},{"value":"50","detail":"Q–Q curvature increases with the cubic tail term at 50%.","series":[{"label":"Reference","kind":"line","xy":[[-2,-2],[2,2]]},{"label":"Ordered observations","kind":"dot","xy":[[-1.8339,-2.8619],[-1.2816,-1.63235],[-0.9674,-1.11832],[-0.7279,-0.7922],[-0.5244,-0.54844],[-0.3407,-0.34729],[-0.1679,-0.16868],[0.0,0.0],[0.1679,0.16868],[0.3407,0.34729],[0.5244,0.54844],[0.7279,0.7922],[0.9674,1.11832],[1.2816,1.63235],[1.8339,2.8619]]}]},{"value":"60","detail":"Q–Q curvature increases with the cubic tail term at 60%.","series":[{"label":"Reference","kind":"line","xy":[[-2,-2],[2,2]]},{"label":"Ordered observations","kind":"dot","xy":[[-1.8339,-3.06749],[-1.2816,-1.70251],[-0.9674,-1.1485],[-0.7279,-0.80505],[-0.5244,-0.55324],[-0.3407,-0.3486],[-0.1679,-0.16884],[0.0,0.0],[0.1679,0.16884],[0.3407,0.3486],[0.5244,0.55324],[0.7279,0.80505],[0.9674,1.1485],[1.2816,1.70251],[1.8339,3.06749]]}]},{"value":"70","detail":"Q–Q curvature increases with the cubic tail term at 70%.","series":[{"label":"Reference","kind":"line","xy":[[-2,-2],[2,2]]},{"label":"Ordered observations","kind":"dot","xy":[[-1.8339,-3.27309],[-1.2816,-1.77267],[-0.9674,-1.17868],[-0.7279,-0.81791],[-0.5244,-0.55805],[-0.3407,-0.34992],[-0.1679,-0.169],[0.0,0.0],[0.1679,0.169],[0.3407,0.34992],[0.5244,0.55805],[0.7279,0.81791],[0.9674,1.17868],[1.2816,1.77267],[1.8339,3.27309]]}]},{"value":"80","detail":"Q–Q curvature increases with the cubic tail term at 80%.","series":[{"label":"Reference","kind":"line","xy":[[-2,-2],[2,2]]},{"label":"Ordered observations","kind":"dot","xy":[[-1.8339,-3.47869],[-1.2816,-1.84283],[-0.9674,-1.20887],[-0.7279,-0.83076],[-0.5244,-0.56286],[-0.3407,-0.35124],[-0.1679,-0.16916],[0.0,0.0],[0.1679,0.16916],[0.3407,0.35124],[0.5244,0.56286],[0.7279,0.83076],[0.9674,1.20887],[1.2816,1.84283],[1.8339,3.47869]]}]},{"value":"90","detail":"Q–Q curvature increases with the cubic tail term at 90%.","series":[{"label":"Reference","kind":"line","xy":[[-2,-2],[2,2]]},{"label":"Ordered observations","kind":"dot","xy":[[-1.8339,-3.68428],[-1.2816,-1.91299],[-0.9674,-1.23905],[-0.7279,-0.84362],[-0.5244,-0.56766],[-0.3407,-0.35256],[-0.1679,-0.16931],[0.0,0.0],[0.1679,0.16931],[0.3407,0.35256],[0.5244,0.56766],[0.7279,0.84362],[0.9674,1.23905],[1.2816,1.91299],[1.8339,3.68428]]}]},{"value":"100","detail":"Q–Q curvature increases with the cubic tail term at 100%.","series":[{"label":"Reference","kind":"line","xy":[[-2,-2],[2,2]]},{"label":"Ordered observations","kind":"dot","xy":[[-1.8339,-3.88988],[-1.2816,-1.98315],[-0.9674,-1.26923],[-0.7279,-0.85648],[-0.5244,-0.57247],[-0.3407,-0.35388],[-0.1679,-0.16947],[0.0,0.0],[0.1679,0.16947],[0.3407,0.35388],[0.5244,0.57247],[0.7279,0.85648],[0.9674,1.26923],[1.2816,1.98315],[1.8339,3.88988]]}]}],"start":5,"ticks":null,"bounds":[-2.2,2.2,-5,5]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="27-how-to-select-the-right-probability-distribution.html">How to Select the Right Probability Distribution</a></li>
+<li><a href="28-probability-distribution-fitting.html">Probability Distribution Fitting</a></li>
+<li><a href="31-probability-theory-in-deep-learning.html">Probability Theory in Deep Learning</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">from statistics import NormalDist
+sample = [-2.4,-1.0,-0.2,0.3,1.1,3.0]
+normal = NormalDist()
+print([(round(normal.inv_cdf((i+.5)/len(sample)), 2), x) for i,x in enumerate(sample)])</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>Evaluate probabilistic predictions with a proper score such as log loss or Brier score for classification. Use calibration plots to reveal where scores diverge from frequencies.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>A field team may care about the 99th percentile of OCR time. Compare empirical or model-based intervals for that quantile and flag limited tail sample size.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>A high p-value is weak evidence of fit when the sample is small. A tiny p-value in a huge sample may correspond to a practically minor discrepancy.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>Why refit each replicate in a parametric bootstrap goodness-of-fit test?</summary><p>It reproduces the effect of estimating parameters before measuring discrepancy.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/probplot.htm">NIST, Probability Plots</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.goodness_of_fit.html">SciPy, Monte Carlo goodness-of-fit testing with refitting</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=XepXtl9YKwc">StatQuest — maximum likelihood</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Pair a graph with a held-out score and a diagnostic tied to the use case.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="28-probability-distribution-fitting.html" rel="prev" data-pt="← Ajuste de distribuições de probabilidade" data-fa="→ برازش توزیع احتمال">← Probability Distribution Fitting</a>
+    <a href="30-probability-distributions-and-loss-functions.html" rel="next" data-pt="Distribuições de probabilidade e funções de perda →" data-fa="توزیع‌های احتمال و توابع زیان ←">Probability Distributions and Loss Functions →</a>
+  </nav></main>
+</body>
+</html>

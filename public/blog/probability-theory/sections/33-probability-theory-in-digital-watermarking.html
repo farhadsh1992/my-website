@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Teoria da probabilidade em marca de água digital | Teoria da probabilidade" data-fa="نظریهٔ احتمال در واترمارک دیجیتال | نظریهٔ احتمال">Probability Theory in Digital Watermarking | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="A watermark detector converts an observation to a score and decides whether to declare a mark. Probability lets us quantify false alarms, detection power, and uncertainty in measured bit error.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#probability-in-ai" data-pt="Probabilidade em IA" data-fa="احتمال در هوش مصنوعی">Probability in AI</a></p><h1 data-pt="Teoria da probabilidade em marca de água digital" data-fa="نظریهٔ احتمال در واترمارک دیجیتال">Probability Theory in Digital Watermarking</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Limiares de deteção, taxas de falsos positivos, modelos de ruído" data-fa="آستانه‌های تشخیص، نرخ مثبت کاذب، مدل‌های نویز">Detection thresholds, false-positive rates, noise models</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>A watermark detector converts an observation to a score and decides whether to declare a mark. Probability lets us quantify false alarms, detection power, and uncertainty in measured bit error.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>An unmarked image can randomly match parts of a payload. Raising the detection threshold lowers false alarms and usually also lowers detection power.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo>≥</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mi>k</mi></mrow><mi>n</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>n</mi><mi>j</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>n</mi></msup><mspace width="1.0em"></mspace><mtext mathvariant="normal">for IID fair null matches</mtext></mrow><annotation encoding="application/x-tex">P_0(S\ge k)=\sum_{j=k}^n\binom{n}{j}(1/2)^n\quad\text{for IID fair null matches}</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">P_0(S\ge k)=\sum_{j=k}^n\binom{n}{j}(1/2)^n\quad\text{for IID fair null matches}</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">BER</mi><mo>&#8289;</mo></mrow><mo>=</mo><mfrac><mtext mathvariant="normal">incorrect bits</mtext><mtext mathvariant="normal">tested bits</mtext></mfrac></mrow><annotation encoding="application/x-tex">\operatorname{BER}=\frac{\text{incorrect bits}}{\text{tested bits}}</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">\operatorname{BER}=\frac{\text{incorrect bits}}{\text{tested bits}}</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>Specify the null and the number of tested hypotheses. The binomial model assumes independent fair null bits. Use negative samples to check that assumption and report operating characteristics with uncertainty, accounting for shared source images and repeated queries.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>With 16 independent fair null bits, at least 14 matches has probability (120 + 16 + 1)/65,536 ≈ 0.00209 for a single predeclared test. Testing multiple payloads or crops changes the chance of any false alarm.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">Detection threshold and false alarms</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Required matches <span class="prl-value">14</span></span>
+    <input type="range" min="0" max="13" step="1" value="11"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="Detection threshold and false alarms"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">At least 14 of 16: null tail probability 0.002090.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"Detection threshold and false alarms","control":"Required matches","xlabel":"Matched bits","ylabel":"Null probability mass","frames":[{"value":"3","detail":"At least 3 of 16: null tail probability 0.997910.","series":[{"label":"Before threshold","kind":"bar","xy":[[0,2e-05],[1,0.00024],[2,0.00183],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0],[13,0],[14,0],[15,0],[16,0]]},{"label":"False-alarm tail","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0.00854],[4,0.02777],[5,0.06665],[6,0.12219],[7,0.17456],[8,0.19638],[9,0.17456],[10,0.12219],[11,0.06665],[12,0.02777],[13,0.00854],[14,0.00183],[15,0.00024],[16,2e-05]]}]},{"value":"4","detail":"At least 4 of 16: null tail probability 0.989365.","series":[{"label":"Before threshold","kind":"bar","xy":[[0,2e-05],[1,0.00024],[2,0.00183],[3,0.00854],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0],[13,0],[14,0],[15,0],[16,0]]},{"label":"False-alarm tail","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0.02777],[5,0.06665],[6,0.12219],[7,0.17456],[8,0.19638],[9,0.17456],[10,0.12219],[11,0.06665],[12,0.02777],[13,0.00854],[14,0.00183],[15,0.00024],[16,2e-05]]}]},{"value":"5","detail":"At least 5 of 16: null tail probability 0.961594.","series":[{"label":"Before threshold","kind":"bar","xy":[[0,2e-05],[1,0.00024],[2,0.00183],[3,0.00854],[4,0.02777],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0],[13,0],[14,0],[15,0],[16,0]]},{"label":"False-alarm tail","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0.06665],[6,0.12219],[7,0.17456],[8,0.19638],[9,0.17456],[10,0.12219],[11,0.06665],[12,0.02777],[13,0.00854],[14,0.00183],[15,0.00024],[16,2e-05]]}]},{"value":"6","detail":"At least 6 of 16: null tail probability 0.894943.","series":[{"label":"Before threshold","kind":"bar","xy":[[0,2e-05],[1,0.00024],[2,0.00183],[3,0.00854],[4,0.02777],[5,0.06665],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0],[13,0],[14,0],[15,0],[16,0]]},{"label":"False-alarm tail","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0.12219],[7,0.17456],[8,0.19638],[9,0.17456],[10,0.12219],[11,0.06665],[12,0.02777],[13,0.00854],[14,0.00183],[15,0.00024],[16,2e-05]]}]},{"value":"7","detail":"At least 7 of 16: null tail probability 0.772751.","series":[{"label":"Before threshold","kind":"bar","xy":[[0,2e-05],[1,0.00024],[2,0.00183],[3,0.00854],[4,0.02777],[5,0.06665],[6,0.12219],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0],[13,0],[14,0],[15,0],[16,0]]},{"label":"False-alarm tail","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0.17456],[8,0.19638],[9,0.17456],[10,0.12219],[11,0.06665],[12,0.02777],[13,0.00854],[14,0.00183],[15,0.00024],[16,2e-05]]}]},{"value":"8","detail":"At least 8 of 16: null tail probability 0.598190.","series":[{"label":"Before threshold","kind":"bar","xy":[[0,2e-05],[1,0.00024],[2,0.00183],[3,0.00854],[4,0.02777],[5,0.06665],[6,0.12219],[7,0.17456],[8,0],[9,0],[10,0],[11,0],[12,0],[13,0],[14,0],[15,0],[16,0]]},{"label":"False-alarm tail","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0.19638],[9,0.17456],[10,0.12219],[11,0.06665],[12,0.02777],[13,0.00854],[14,0.00183],[15,0.00024],[16,2e-05]]}]},{"value":"9","detail":"At least 9 of 16: null tail probability 0.401810.","series":[{"label":"Before threshold","kind":"bar","xy":[[0,2e-05],[1,0.00024],[2,0.00183],[3,0.00854],[4,0.02777],[5,0.06665],[6,0.12219],[7,0.17456],[8,0.19638],[9,0],[10,0],[11,0],[12,0],[13,0],[14,0],[15,0],[16,0]]},{"label":"False-alarm tail","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0.17456],[10,0.12219],[11,0.06665],[12,0.02777],[13,0.00854],[14,0.00183],[15,0.00024],[16,2e-05]]}]},{"value":"10","detail":"At least 10 of 16: null tail probability 0.227249.","series":[{"label":"Before threshold","kind":"bar","xy":[[0,2e-05],[1,0.00024],[2,0.00183],[3,0.00854],[4,0.02777],[5,0.06665],[6,0.12219],[7,0.17456],[8,0.19638],[9,0.17456],[10,0],[11,0],[12,0],[13,0],[14,0],[15,0],[16,0]]},{"label":"False-alarm tail","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0.12219],[11,0.06665],[12,0.02777],[13,0.00854],[14,0.00183],[15,0.00024],[16,2e-05]]}]},{"value":"11","detail":"At least 11 of 16: null tail probability 0.105057.","series":[{"label":"Before threshold","kind":"bar","xy":[[0,2e-05],[1,0.00024],[2,0.00183],[3,0.00854],[4,0.02777],[5,0.06665],[6,0.12219],[7,0.17456],[8,0.19638],[9,0.17456],[10,0.12219],[11,0],[12,0],[13,0],[14,0],[15,0],[16,0]]},{"label":"False-alarm tail","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0.06665],[12,0.02777],[13,0.00854],[14,0.00183],[15,0.00024],[16,2e-05]]}]},{"value":"12","detail":"At least 12 of 16: null tail probability 0.038406.","series":[{"label":"Before threshold","kind":"bar","xy":[[0,2e-05],[1,0.00024],[2,0.00183],[3,0.00854],[4,0.02777],[5,0.06665],[6,0.12219],[7,0.17456],[8,0.19638],[9,0.17456],[10,0.12219],[11,0.06665],[12,0],[13,0],[14,0],[15,0],[16,0]]},{"label":"False-alarm tail","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0.02777],[13,0.00854],[14,0.00183],[15,0.00024],[16,2e-05]]}]},{"value":"13","detail":"At least 13 of 16: null tail probability 0.010635.","series":[{"label":"Before threshold","kind":"bar","xy":[[0,2e-05],[1,0.00024],[2,0.00183],[3,0.00854],[4,0.02777],[5,0.06665],[6,0.12219],[7,0.17456],[8,0.19638],[9,0.17456],[10,0.12219],[11,0.06665],[12,0.02777],[13,0],[14,0],[15,0],[16,0]]},{"label":"False-alarm tail","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0],[13,0.00854],[14,0.00183],[15,0.00024],[16,2e-05]]}]},{"value":"14","detail":"At least 14 of 16: null tail probability 0.002090.","series":[{"label":"Before threshold","kind":"bar","xy":[[0,2e-05],[1,0.00024],[2,0.00183],[3,0.00854],[4,0.02777],[5,0.06665],[6,0.12219],[7,0.17456],[8,0.19638],[9,0.17456],[10,0.12219],[11,0.06665],[12,0.02777],[13,0.00854],[14,0],[15,0],[16,0]]},{"label":"False-alarm tail","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0],[13,0],[14,0.00183],[15,0.00024],[16,2e-05]]}]},{"value":"15","detail":"At least 15 of 16: null tail probability 0.000259.","series":[{"label":"Before threshold","kind":"bar","xy":[[0,2e-05],[1,0.00024],[2,0.00183],[3,0.00854],[4,0.02777],[5,0.06665],[6,0.12219],[7,0.17456],[8,0.19638],[9,0.17456],[10,0.12219],[11,0.06665],[12,0.02777],[13,0.00854],[14,0.00183],[15,0],[16,0]]},{"label":"False-alarm tail","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0],[13,0],[14,0],[15,0.00024],[16,2e-05]]}]},{"value":"16","detail":"At least 16 of 16: null tail probability 0.000015.","series":[{"label":"Before threshold","kind":"bar","xy":[[0,2e-05],[1,0.00024],[2,0.00183],[3,0.00854],[4,0.02777],[5,0.06665],[6,0.12219],[7,0.17456],[8,0.19638],[9,0.17456],[10,0.12219],[11,0.06665],[12,0.02777],[13,0.00854],[14,0.00183],[15,0.00024],[16,0]]},{"label":"False-alarm tail","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0],[13,0],[14,0],[15,0],[16,2e-05]]}]}],"start":11,"ticks":null,"bounds":[-0.5,16.5,0,0.2120904]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="02-conditional-joint-marginal-probability-and-bayes-theorem.html">Conditional Probability, Joint Probability, Marginal Probability and Bayes’ Theorem</a></li>
+<li><a href="11-binomial-distribution.html">Binomial Distribution</a></li>
+<li><a href="29-evaluating-probability-distribution-fitting.html">Evaluating Probability Distribution Fitting</a></li>
+<li><a href="50-probability-inequalities.html">Probability Inequalities: Markov, Chebyshev, Jensen and Hoeffding</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">from math import comb
+n, k = 16, 14
+print(sum(comb(n,j) for j in range(k,n+1)) / 2**n)</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>Calibrate on representative unmarked data, then report false-positive and true-positive rates on independent data across quality conditions.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>For printed and recaptured images, test compression, geometry, and illumination separately and together. Repeated crops from a print belong to the same sampling cluster when estimating uncertainty.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>A bit error rate summarizes per-bit reconstruction and differs from message-level recovery. A per-test false-alarm rate needs adjustment or revalidation when many candidates are searched.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>How can accurate decodes coexist with poor detection calibration?</summary><p>A marked-set quality measure can be high while the unmarked null score distribution has unexpectedly heavy tails.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://onlinelibrary.wiley.com/book/10.1002/9783527690497">Linda E. Reichl, A Modern Course in Statistical Physics, 4th edition (2016), §A.1.3.1 for the null count model</a></li>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.nature.com/articles/s41586-024-08025-4">Dathathri et al., Scalable Watermarking for Identifying Large Language Model Outputs</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=4jRBRDbJemM">StatQuest — ROC and AUC</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Report the test unit, the decision threshold, and the empirical null and alternative performance.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="32-probability-theory-in-rag-and-graphrag.html" rel="prev" data-pt="← Teoria da probabilidade em RAG e GraphRAG" data-fa="→ نظریهٔ احتمال در RAG و GraphRAG">← Probability Theory in RAG and GraphRAG</a>
+    <a href="34-comprehensive-probability-distribution-comparison.html" rel="next" data-pt="Comparação abrangente de distribuições de probabilidade →" data-fa="مقایسهٔ جامع توزیع‌های احتمال ←">Comprehensive Probability Distribution Comparison →</a>
+  </nav></main>
+</body>
+</html>

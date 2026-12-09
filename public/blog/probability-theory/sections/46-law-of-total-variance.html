@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Lei da variância total | Teoria da probabilidade" data-fa="قانون واریانس کل | نظریهٔ احتمال">Law of Total Variance | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="The law of total variance separates average within-group variance from the variance across group means. It explains how a mixture can be more variable than its components.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#advanced-probability-theory" data-pt="Teoria da probabilidade avançada" data-fa="نظریهٔ احتمال پیشرفته">Advanced probability theory</a></p><h1 data-pt="Lei da variância total" data-fa="قانون واریانس کل">Law of Total Variance</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Variância dentro dos grupos mais variância entre grupos" data-fa="واریانس درون‌گروهی به‌علاوهٔ واریانس میان‌گروهی">Within-group plus between-group variance</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>The law of total variance separates average within-group variance from the variance across group means. It explains how a mixture can be more variable than its components.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>Two scanners each have stable processing times, but their centres differ. Pooling them adds variability because the scanner type itself is uncertain.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>∣</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>+</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>Y</mi><mo>∣</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Var}(Y)=\mathbb{E}[\operatorname{Var}(Y\mid X)]+\operatorname{Var}(\mathbb{E}[Y\mid X])</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">\operatorname{Var}(Y)=\mathbb{E}[\operatorname{Var}(Y\mid X)]+\operatorname{Var}(\mathbb{E}[Y\mid X])</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>For square-integrable Y, write Y − E[Y] as a conditional-centred residual plus a centred conditional mean. The cross term vanishes by conditioning, because the residual has zero mean given X.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>Two equally likely groups have means 2 and 6 and variance 1 each. The overall mean is 4, within-group contribution is 1, and between-group contribution is 4, so the total variance is 5.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">Visualize the two terms in total variance</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Distance between group means <span class="prl-value">4</span></span>
+    <input type="range" min="0" max="8" step="1" value="4"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="Visualize the two terms in total variance"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">Within = 1. Between = 4. Total = 5.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"Visualize the two terms in total variance","control":"Distance between group means","xlabel":"Variance term","ylabel":"Variance","frames":[{"value":"0","detail":"Within = 1. Between = 0. Total = 1.","series":[{"label":"Variance","kind":"bar","xy":[[0,1],[1,0.0],[2,1.0]]}]},{"value":"1","detail":"Within = 1. Between = 0.25. Total = 1.25.","series":[{"label":"Variance","kind":"bar","xy":[[0,1],[1,0.25],[2,1.25]]}]},{"value":"2","detail":"Within = 1. Between = 1. Total = 2.","series":[{"label":"Variance","kind":"bar","xy":[[0,1],[1,1.0],[2,2.0]]}]},{"value":"3","detail":"Within = 1. Between = 2.25. Total = 3.25.","series":[{"label":"Variance","kind":"bar","xy":[[0,1],[1,2.25],[2,3.25]]}]},{"value":"4","detail":"Within = 1. Between = 4. Total = 5.","series":[{"label":"Variance","kind":"bar","xy":[[0,1],[1,4.0],[2,5.0]]}]},{"value":"5","detail":"Within = 1. Between = 6.25. Total = 7.25.","series":[{"label":"Variance","kind":"bar","xy":[[0,1],[1,6.25],[2,7.25]]}]},{"value":"6","detail":"Within = 1. Between = 9. Total = 10.","series":[{"label":"Variance","kind":"bar","xy":[[0,1],[1,9.0],[2,10.0]]}]},{"value":"7","detail":"Within = 1. Between = 12.25. Total = 13.25.","series":[{"label":"Variance","kind":"bar","xy":[[0,1],[1,12.25],[2,13.25]]}]},{"value":"8","detail":"Within = 1. Between = 16. Total = 17.","series":[{"label":"Variance","kind":"bar","xy":[[0,1],[1,16.0],[2,17.0]]}]}],"start":4,"ticks":{"0":"Within","1":"Between","2":"Total"},"bounds":[-0.5,2.5,0,18.36]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="08-variance-and-standard-deviation.html">Variance and Standard Deviation</a></li>
+<li><a href="23-gaussian-mixture-models-gmm-and-probability-distributions.html">Gaussian Mixture Models (GMM) and Probability Distributions</a></li>
+<li><a href="43-conditional-expectation-and-conditional-variance.html">Conditional Expectation and Conditional Variance</a></li>
+<li><a href="45-law-of-total-expectation.html">Law of Total Expectation</a></li>
+<li><a href="58-aleatoric-and-epistemic-uncertainty.html">Aleatoric and Epistemic Uncertainty</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">from statistics import mean, pvariance
+means, within = [2,6], [1,1]
+print(mean(within) + pvariance(means))</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>For predictive uncertainty, the two terms can represent average observation noise and variation in predictions across posterior models.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>Compare variation within the same paper type and variation between paper types when measuring a print-and-scan system.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>Add variances after weighting. Standard deviations and conditional means enter through their appropriate squared quantities.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>When does the between-group term vanish?</summary><p>When the conditional mean is constant almost surely across groups.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/">MIT OpenCourseWare, Probabilistic Systems Analysis and Applied Probability</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=gjBvCiRt8QA">Harvard Stat 110 — conditional expectation and total variance</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Total variance is within-group variation plus variation of conditional means.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="45-law-of-total-expectation.html" rel="prev" data-pt="← Lei da esperança total" data-fa="→ قانون امید کل">← Law of Total Expectation</a>
+    <a href="47-moments-and-central-moments.html" rel="next" data-pt="Momentos e momentos centrais →" data-fa="گشتاورها و گشتاورهای مرکزی ←">Moments and Central Moments →</a>
+  </nav></main>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Modelos gráficos probabilísticos (PGM) | Teoria da probabilidade" data-fa="مدل‌های گرافی احتمالاتی (PGM) | نظریهٔ احتمال">Probabilistic Graphical Models (PGMs) | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="A probabilistic graphical model encodes how a joint distribution factors. Directed Bayesian networks use conditional factors, and undirected Markov random fields use potentials normalized by a partition function.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#inference-sampling-and-uncertainty" data-pt="Inferência, amostragem e incerteza" data-fa="استنباط، نمونه‌برداری و عدم قطعیت">Inference, sampling and uncertainty</a></p><h1 data-pt="Modelos gráficos probabilísticos (PGM)" data-fa="مدل‌های گرافی احتمالاتی (PGM)">Probabilistic Graphical Models (PGMs)</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Redes bayesianas, campos aleatórios de Markov, fatorização" data-fa="شبکه‌های بیزی، میدان‌های تصادفی مارکوف، تجزیه">Bayesian networks, Markov random fields, factorisation</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>A probabilistic graphical model encodes how a joint distribution factors. Directed Bayesian networks use conditional factors, and undirected Markov random fields use potentials normalized by a partition function.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>In a chain A→B→C, observing B blocks the path between A and C if this graph describes the model. In a collider A→B←C, observing B can instead induce dependence.</p>
+<figure class="prl-illustration"><svg viewBox="0 0 556 100" role="img" aria-label="The Bayesian-network chain factors the joint law as P(A)P(B|A)P(C|B)."><rect x="8" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="88" y="42" text-anchor="middle">Node A</text><text x="88" y="61" text-anchor="middle">Prior factor</text><rect x="198" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="278" y="42" text-anchor="middle">Node B</text><text x="278" y="61" text-anchor="middle">Condition on A</text><rect x="388" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="468" y="42" text-anchor="middle">Node C</text><text x="468" y="61" text-anchor="middle">Condition on B</text><path d="M173 50h20m-6 -6 6 6 -6 6M363 50h20m-6 -6 6 6 -6 6"/></svg><figcaption>The Bayesian-network chain factors the joint law as P(A)P(B|A)P(C|B).</figcaption></figure>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>d</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∏</mo><mi>i</mi></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x_1,\ldots,x_d)=\prod_i p(x_i\mid x_{\mathrm{pa}(i)})</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">p(x_1,\ldots,x_d)=\prod_i p(x_i\mid x_{\mathrm{pa}(i)})</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>Z</mi></mfrac><munder><mo>∏</mo><mi>c</mi></munder><msub><mi>ψ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="1.0em"></mspace><mtext mathvariant="normal">(undirected model)</mtext></mrow><annotation encoding="application/x-tex">p(x)=\frac{1}{Z}\prod_c\psi_c(x_c)\quad\text{(undirected model)}</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">p(x)=\frac{1}{Z}\prod_c\psi_c(x_c)\quad\text{(undirected model)}</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>D-separation gives conditional-independence implications for directed acyclic graphs. Exact variable elimination can become expensive when intermediate factors become large. Belief propagation is exact on trees under the usual setup, while loopy belief propagation is approximate in general.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>Let P(A = 1) = 0.4, P(B = 1 | A = 1) = 0.8 and P(B = 1 | A = 0) = 0.1. Marginalizing A gives P(B = 1) = 0.38, and P(A = 1 | B = 1) = 0.32/0.38 ≈ 0.842.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">A binary Bayesian network update</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Prior P(A = 1) (%) <span class="prl-value">40</span></span>
+    <input type="range" min="0" max="18" step="1" value="7"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="A binary Bayesian network update"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">Prior 40%. Evidence P(B = 1) = 0.380. Posterior P(A = 1 | B = 1) = 0.842.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"A binary Bayesian network update","control":"Prior P(A = 1) (%)","xlabel":"Quantity","ylabel":"Probability","frames":[{"value":"5","detail":"Prior 5%. Evidence P(B = 1) = 0.135. Posterior P(A = 1 | B = 1) = 0.296.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.05],[1,0.135],[2,0.2963]]}]},{"value":"10","detail":"Prior 10%. Evidence P(B = 1) = 0.170. Posterior P(A = 1 | B = 1) = 0.471.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.1],[1,0.17],[2,0.47059]]}]},{"value":"15","detail":"Prior 15%. Evidence P(B = 1) = 0.205. Posterior P(A = 1 | B = 1) = 0.585.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.15],[1,0.205],[2,0.58537]]}]},{"value":"20","detail":"Prior 20%. Evidence P(B = 1) = 0.240. Posterior P(A = 1 | B = 1) = 0.667.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.2],[1,0.24],[2,0.66667]]}]},{"value":"25","detail":"Prior 25%. Evidence P(B = 1) = 0.275. Posterior P(A = 1 | B = 1) = 0.727.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.25],[1,0.275],[2,0.72727]]}]},{"value":"30","detail":"Prior 30%. Evidence P(B = 1) = 0.310. Posterior P(A = 1 | B = 1) = 0.774.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.3],[1,0.31],[2,0.77419]]}]},{"value":"35","detail":"Prior 35%. Evidence P(B = 1) = 0.345. Posterior P(A = 1 | B = 1) = 0.812.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.35],[1,0.345],[2,0.81159]]}]},{"value":"40","detail":"Prior 40%. Evidence P(B = 1) = 0.380. Posterior P(A = 1 | B = 1) = 0.842.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.4],[1,0.38],[2,0.84211]]}]},{"value":"45","detail":"Prior 45%. Evidence P(B = 1) = 0.415. Posterior P(A = 1 | B = 1) = 0.867.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.45],[1,0.415],[2,0.86747]]}]},{"value":"50","detail":"Prior 50%. Evidence P(B = 1) = 0.450. Posterior P(A = 1 | B = 1) = 0.889.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.5],[1,0.45],[2,0.88889]]}]},{"value":"55","detail":"Prior 55%. Evidence P(B = 1) = 0.485. Posterior P(A = 1 | B = 1) = 0.907.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.55],[1,0.485],[2,0.90722]]}]},{"value":"60","detail":"Prior 60%. Evidence P(B = 1) = 0.520. Posterior P(A = 1 | B = 1) = 0.923.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.6],[1,0.52],[2,0.92308]]}]},{"value":"65","detail":"Prior 65%. Evidence P(B = 1) = 0.555. Posterior P(A = 1 | B = 1) = 0.937.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.65],[1,0.555],[2,0.93694]]}]},{"value":"70","detail":"Prior 70%. Evidence P(B = 1) = 0.590. Posterior P(A = 1 | B = 1) = 0.949.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.7],[1,0.59],[2,0.94915]]}]},{"value":"75","detail":"Prior 75%. Evidence P(B = 1) = 0.625. Posterior P(A = 1 | B = 1) = 0.960.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.75],[1,0.625],[2,0.96]]}]},{"value":"80","detail":"Prior 80%. Evidence P(B = 1) = 0.660. Posterior P(A = 1 | B = 1) = 0.970.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.8],[1,0.66],[2,0.9697]]}]},{"value":"85","detail":"Prior 85%. Evidence P(B = 1) = 0.695. Posterior P(A = 1 | B = 1) = 0.978.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.85],[1,0.695],[2,0.97842]]}]},{"value":"90","detail":"Prior 90%. Evidence P(B = 1) = 0.730. Posterior P(A = 1 | B = 1) = 0.986.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.9],[1,0.73],[2,0.9863]]}]},{"value":"95","detail":"Prior 95%. Evidence P(B = 1) = 0.765. Posterior P(A = 1 | B = 1) = 0.993.","series":[{"label":"Probabilities","kind":"bar","xy":[[0,0.95],[1,0.765],[2,0.99346]]}]}],"start":7,"ticks":{"0":"Prior","1":"Evidence","2":"Posterior"},"bounds":[-0.5,2.5,0,1.1]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="41-independent-and-dependent-random-variables.html">Independent and Dependent Random Variables</a></li>
+<li><a href="42-joint-marginal-and-conditional-distributions.html">Joint, Marginal and Conditional Distributions</a></li>
+<li><a href="53-bayesian-inference-and-conjugate-priors.html">Bayesian Inference and Conjugate Priors</a></li>
+<li><a href="55-markov-chains.html">Markov Chains</a></li>
+<li><a href="60-variational-inference-and-elbo.html">Variational Inference and Evidence Lower Bound (ELBO)</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">prior = 0.4
+joint = prior * 0.8
+evidence = joint + (1-prior)*0.1
+print(evidence, joint/evidence)</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>Graphical models support structured sequence predictions and latent variable inference. HMMs use a directed state chain with emissions from the current state.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>Model OCR confidence, image quality, and extraction errors with conditional factors. A retrieval knowledge graph needs a probabilistic model before applying these inference rules.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>A directed edge in a fitted statistical graph does not establish causality on its own. Causal interpretation requires additional assumptions and evidence.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>What happens when conditioning on a collider?</summary><p>It can open a path between previously d-separated parents, creating explaining-away dependence.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://mitpress.mit.edu/9780262013192/probabilistic-graphical-models/">Koller and Friedman, Probabilistic Graphical Models</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=ec2rCf4iIqU">Stanford CS221 — Bayesian networks</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Use explicit factors to define the joint law and inspect paths before assuming conditional independences.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="58-aleatoric-and-epistemic-uncertainty.html" rel="prev" data-pt="← Incerteza aleatória e epistémica" data-fa="→ عدم قطعیت تصادفی و معرفتی">← Aleatoric and Epistemic Uncertainty</a>
+    <a href="60-variational-inference-and-elbo.html" rel="next" data-pt="Inferência variacional e limite inferior da evidência (ELBO) →" data-fa="استنباط وردشی و کران پایین شواهد (ELBO) ←">Variational Inference and Evidence Lower Bound (ELBO) →</a>
+  </nav></main>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Relações entre distribuições de probabilidade | Teoria da probabilidade" data-fa="روابط میان توزیع‌های احتمال | نظریهٔ احتمال">Relationships Between Probability Distributions | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="Distributions connect through sums, transformations, conditioning, and limits. Identifying the mechanism can replace a difficult calculation with a known law.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#limit-theorems-and-fitting" data-pt="Teoremas limite e ajuste de distribuições" data-fa="قضیه‌های حدی و برازش توزیع">Limit theorems and distribution fitting</a></p><h1 data-pt="Relações entre distribuições de probabilidade" data-fa="روابط میان توزیع‌های احتمال">Relationships Between Probability Distributions</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Limites, casos particulares e somas que ligam as famílias" data-fa="حدها، حالت‌های خاص و مجموع‌هایی که خانواده‌ها را به هم پیوند می‌دهند">Limits, special cases and sums that link the families</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>Distributions connect through sums, transformations, conditioning, and limits. Identifying the mechanism can replace a difficult calculation with a known law.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>Counting arrivals during a window and measuring the wait for the next arrival are two views of a Poisson process. The count is Poisson and the next arrival time is exponential.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>+</mo><mi>Y</mi><mo>∼</mo><mrow><mi mathvariant="normal">Pois</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>λ</mi><mn>1</mn></msub><mo>+</mo><msub><mi>λ</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">for independent Poisson </mtext><mspace width="0.333em"></mspace></mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X+Y\sim\operatorname{Pois}(\lambda_1+\lambda_2)\quad\text{for independent Poisson }X,Y</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">X+Y\sim\operatorname{Pois}(\lambda_1+\lambda_2)\quad\text{for independent Poisson }X,Y</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Bin</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>,</mo><mi>λ</mi><mi>/</mi><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mover><mo>→</mo><mi>d</mi></mover><mrow><mi mathvariant="normal">Pois</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Bin}(n,\lambda/n)\xrightarrow{d}\operatorname{Pois}(\lambda)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">\operatorname{Bin}(n,\lambda/n)\xrightarrow{d}\operatorname{Pois}(\lambda)</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>k</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>E</mi><mi>i</mi></msub><mo>∼</mo><mrow><mi mathvariant="normal">Gamma</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>,</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>E</mi><mi>i</mi></msub><mover><mo>∼</mo><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi></mrow></mover><mrow><mi mathvariant="normal">Exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">T_k=\sum_{i=1}^k E_i\sim\operatorname{Gamma}(k,\lambda),\quad E_i\overset{\mathrm{iid}}{\sim}\operatorname{Exp}(\lambda)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">T_k=\sum_{i=1}^k E_i\sim\operatorname{Gamma}(k,\lambda),\quad E_i\overset{\mathrm{iid}}{\sim}\operatorname{Exp}(\lambda)</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>Sums use convolution in the density or mass domain and multiplication of characteristic functions under independence. Monotone transformations use a change of variables. Conditioning on a fixed joint count can create a multinomial allocation from independent Poisson counts.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>For independent Poisson counts with rates 2 and 3, the total rate is 5. Given five arrivals, the count from the first source is Bin(5, 0.4), with mean two.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">Rare-event approximation with fixed np = 3</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Number of trials <span class="prl-value">10</span></span>
+    <input type="range" min="0" max="11" step="1" value="4"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="Rare-event approximation with fixed np = 3"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">n = 10, p = 0.3000, np = 3.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"Rare-event approximation with fixed np = 3","control":"Number of trials","xlabel":"Event count","ylabel":"Probability mass","frames":[{"value":"4","detail":"n = 4, p = 0.7500, np = 3.","series":[{"label":"Binomial","kind":"bar","xy":[[0,0.00391],[1,0.04688],[2,0.21094],[3,0.42188],[4,0.31641],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0]]},{"label":"Poisson mean 3","kind":"dot","xy":[[0,0.04979],[1,0.14936],[2,0.22404],[3,0.22404],[4,0.16803],[5,0.10082],[6,0.05041],[7,0.0216],[8,0.0081],[9,0.0027],[10,0.00081],[11,0.00022],[12,6e-05]]}]},{"value":"5","detail":"n = 5, p = 0.6000, np = 3.","series":[{"label":"Binomial","kind":"bar","xy":[[0,0.01024],[1,0.0768],[2,0.2304],[3,0.3456],[4,0.2592],[5,0.07776],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0]]},{"label":"Poisson mean 3","kind":"dot","xy":[[0,0.04979],[1,0.14936],[2,0.22404],[3,0.22404],[4,0.16803],[5,0.10082],[6,0.05041],[7,0.0216],[8,0.0081],[9,0.0027],[10,0.00081],[11,0.00022],[12,6e-05]]}]},{"value":"6","detail":"n = 6, p = 0.5000, np = 3.","series":[{"label":"Binomial","kind":"bar","xy":[[0,0.01562],[1,0.09375],[2,0.23438],[3,0.3125],[4,0.23438],[5,0.09375],[6,0.01562],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0]]},{"label":"Poisson mean 3","kind":"dot","xy":[[0,0.04979],[1,0.14936],[2,0.22404],[3,0.22404],[4,0.16803],[5,0.10082],[6,0.05041],[7,0.0216],[8,0.0081],[9,0.0027],[10,0.00081],[11,0.00022],[12,6e-05]]}]},{"value":"8","detail":"n = 8, p = 0.3750, np = 3.","series":[{"label":"Binomial","kind":"bar","xy":[[0,0.02328],[1,0.11176],[2,0.23469],[3,0.28163],[4,0.21122],[5,0.10139],[6,0.03042],[7,0.00521],[8,0.00039],[9,0],[10,0],[11,0],[12,0]]},{"label":"Poisson mean 3","kind":"dot","xy":[[0,0.04979],[1,0.14936],[2,0.22404],[3,0.22404],[4,0.16803],[5,0.10082],[6,0.05041],[7,0.0216],[8,0.0081],[9,0.0027],[10,0.00081],[11,0.00022],[12,6e-05]]}]},{"value":"10","detail":"n = 10, p = 0.3000, np = 3.","series":[{"label":"Binomial","kind":"bar","xy":[[0,0.02825],[1,0.12106],[2,0.23347],[3,0.26683],[4,0.20012],[5,0.10292],[6,0.03676],[7,0.009],[8,0.00145],[9,0.00014],[10,1e-05],[11,0],[12,0]]},{"label":"Poisson mean 3","kind":"dot","xy":[[0,0.04979],[1,0.14936],[2,0.22404],[3,0.22404],[4,0.16803],[5,0.10082],[6,0.05041],[7,0.0216],[8,0.0081],[9,0.0027],[10,0.00081],[11,0.00022],[12,6e-05]]}]},{"value":"15","detail":"n = 15, p = 0.2000, np = 3.","series":[{"label":"Binomial","kind":"bar","xy":[[0,0.03518],[1,0.13194],[2,0.2309],[3,0.25014],[4,0.1876],[5,0.10318],[6,0.04299],[7,0.01382],[8,0.00345],[9,0.00067],[10,0.0001],[11,1e-05],[12,0.0]]},{"label":"Poisson mean 3","kind":"dot","xy":[[0,0.04979],[1,0.14936],[2,0.22404],[3,0.22404],[4,0.16803],[5,0.10082],[6,0.05041],[7,0.0216],[8,0.0081],[9,0.0027],[10,0.00081],[11,0.00022],[12,6e-05]]}]},{"value":"20","detail":"n = 20, p = 0.1500, np = 3.","series":[{"label":"Binomial","kind":"bar","xy":[[0,0.03876],[1,0.1368],[2,0.22934],[3,0.24283],[4,0.18212],[5,0.10285],[6,0.04537],[7,0.01601],[8,0.00459],[9,0.00108],[10,0.00021],[11,3e-05],[12,0.0]]},{"label":"Poisson mean 3","kind":"dot","xy":[[0,0.04979],[1,0.14936],[2,0.22404],[3,0.22404],[4,0.16803],[5,0.10082],[6,0.05041],[7,0.0216],[8,0.0081],[9,0.0027],[10,0.00081],[11,0.00022],[12,6e-05]]}]},{"value":"30","detail":"n = 30, p = 0.1000, np = 3.","series":[{"label":"Binomial","kind":"bar","xy":[[0,0.04239],[1,0.1413],[2,0.22766],[3,0.23609],[4,0.17707],[5,0.1023],[6,0.04736],[7,0.01804],[8,0.00576],[9,0.00157],[10,0.00037],[11,7e-05],[12,1e-05]]},{"label":"Poisson mean 3","kind":"dot","xy":[[0,0.04979],[1,0.14936],[2,0.22404],[3,0.22404],[4,0.16803],[5,0.10082],[6,0.05041],[7,0.0216],[8,0.0081],[9,0.0027],[10,0.00081],[11,0.00022],[12,6e-05]]}]},{"value":"50","detail":"n = 50, p = 0.0600, np = 3.","series":[{"label":"Binomial","kind":"bar","xy":[[0,0.04533],[1,0.14467],[2,0.22624],[3,0.23106],[4,0.17329],[5,0.10176],[6,0.04872],[7,0.01955],[8,0.00671],[9,0.002],[10,0.00052],[11,0.00012],[12,3e-05]]},{"label":"Poisson mean 3","kind":"dot","xy":[[0,0.04979],[1,0.14936],[2,0.22404],[3,0.22404],[4,0.16803],[5,0.10082],[6,0.05041],[7,0.0216],[8,0.0081],[9,0.0027],[10,0.00081],[11,0.00022],[12,6e-05]]}]},{"value":"80","detail":"n = 80, p = 0.0375, np = 3.","series":[{"label":"Binomial","kind":"bar","xy":[[0,0.047],[1,0.14648],[2,0.22543],[3,0.22836],[4,0.17127],[5,0.10143],[6,0.0494],[7,0.02034],[8,0.00723],[9,0.00225],[10,0.00062],[11,0.00015],[12,3e-05]]},{"label":"Poisson mean 3","kind":"dot","xy":[[0,0.04979],[1,0.14936],[2,0.22404],[3,0.22404],[4,0.16803],[5,0.10082],[6,0.05041],[7,0.0216],[8,0.0081],[9,0.0027],[10,0.00081],[11,0.00022],[12,6e-05]]}]},{"value":"120","detail":"n = 120, p = 0.0250, np = 3.","series":[{"label":"Binomial","kind":"bar","xy":[[0,0.04792],[1,0.14746],[2,0.22497],[3,0.22689],[4,0.17017],[5,0.10123],[6,0.04975],[7,0.02077],[8,0.00752],[9,0.0024],[10,0.00068],[11,0.00018],[12,4e-05]]},{"label":"Poisson mean 3","kind":"dot","xy":[[0,0.04979],[1,0.14936],[2,0.22404],[3,0.22404],[4,0.16803],[5,0.10082],[6,0.05041],[7,0.0216],[8,0.0081],[9,0.0027],[10,0.00081],[11,0.00022],[12,6e-05]]}]},{"value":"200","detail":"n = 200, p = 0.0150, np = 3.","series":[{"label":"Binomial","kind":"bar","xy":[[0,0.04867],[1,0.14823],[2,0.2246],[3,0.22574],[4,0.1693],[5,0.10107],[6,0.05002],[7,0.02111],[8,0.00776],[9,0.00252],[10,0.00073],[11,0.00019],[12,5e-05]]},{"label":"Poisson mean 3","kind":"dot","xy":[[0,0.04979],[1,0.14936],[2,0.22404],[3,0.22404],[4,0.16803],[5,0.10082],[6,0.05041],[7,0.0216],[8,0.0081],[9,0.0027],[10,0.00081],[11,0.00022],[12,6e-05]]}]}],"start":4,"ticks":null,"bounds":[-0.5,12.5,0,0.4556304]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="11-binomial-distribution.html">Binomial Distribution</a></li>
+<li><a href="12-poisson-distribution.html">Poisson Distribution</a></li>
+<li><a href="17-exponential-distribution.html">Exponential Distribution</a></li>
+<li><a href="20-gamma-distribution.html">Gamma Distribution</a></li>
+<li><a href="25-central-limit-theorem-clt.html">Central Limit Theorem (CLT)</a></li>
+<li><a href="49-characteristic-functions.html">Characteristic Functions</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">from math import comb
+print(comb(5,2) * 0.4**2 * 0.6**3)</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>The reparameterization X = μ + σZ with standard normal Z gives a convenient way to sample differentiable Gaussian latent variables.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>If two independent inference services receive requests at steady rates, their aggregate arrivals can be modelled by a Poisson law. Shared traffic surges can break independence.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>State which quantity approaches a limit and how parameters change. A binomial has different approximations at fixed p and at fixed np.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>How can the sum of exponential waits become gamma?</summary><p>Each exponential is gamma with shape one. Equal rates and independent summands allow the shapes to add.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://onlinelibrary.wiley.com/book/10.1002/9783527690497">Linda E. Reichl, A Modern Course in Statistical Physics, 4th edition (2016), §§A.1.3–A.1.4</a></li>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/">MIT OpenCourseWare, Probabilistic Systems Analysis and Applied Probability</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=TD1N4hxqMzY">Harvard Stat 110 — Poisson distribution</a></li>
+<li><a href="https://www.youtube.com/watch?v=Qjeswpm0cWY">Harvard Stat 110 — gamma and the Poisson process</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Trace each relationship to a sum, transformation, conditioning rule, or limiting regime.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="25-central-limit-theorem-clt.html" rel="prev" data-pt="← Teorema do limite central (TLC)" data-fa="→ قضیهٔ حد مرکزی (CLT)">← Central Limit Theorem (CLT)</a>
+    <a href="27-how-to-select-the-right-probability-distribution.html" rel="next" data-pt="Como escolher a distribuição de probabilidade certa →" data-fa="چگونه توزیع احتمال مناسب را انتخاب کنیم ←">How to Select the Right Probability Distribution →</a>
+  </nav></main>
+</body>
+</html>

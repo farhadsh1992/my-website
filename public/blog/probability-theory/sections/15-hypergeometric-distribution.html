@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Distribuição hipergeométrica | Teoria da probabilidade" data-fa="توزیع فوق‌هندسی | نظریهٔ احتمال">Hypergeometric Distribution | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="The hypergeometric law counts selected items of a marked type when drawing uniformly without replacement from a finite population.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#probability-distributions" data-pt="Distribuições de probabilidade" data-fa="توزیع‌های احتمال">Probability distributions</a></p><h1 data-pt="Distribuição hipergeométrica" data-fa="توزیع فوق‌هندسی">Hypergeometric Distribution</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Sucessos em amostragem sem reposição" data-fa="موفقیت‌ها در نمونه‌برداری بدون جایگذاری">Successes when sampling without replacement</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>The hypergeometric law counts selected items of a marked type when drawing uniformly without replacement from a finite population.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>Removing a marked item reduces the marked fraction for the next draw. Counts differ from the binomial even though each draw position has the same marginal success chance.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>K</mi><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mrow><mi>N</mi><mo>−</mo><mi>K</mi></mrow><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>N</mi><mi>n</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">P(X=k)=\frac{\binom{K}{k}\binom{N-K}{n-k}}{\binom{N}{n}}</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">P(X=k)=\frac{\binom{K}{k}\binom{N-K}{n-k}}{\binom{N}{n}}</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>n</mi><mi>p</mi><mo>,</mo><mspace width="1.0em"></mspace><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>n</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mfrac><mrow><mi>N</mi><mo>−</mo><mi>n</mi></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mi>p</mi><mo>=</mo><mi>K</mi><mi>/</mi><mi>N</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>N</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\mathbb{E}[X]=np,\quad \operatorname{Var}(X)=np(1-p)\frac{N-n}{N-1},\quad p=K/N,\ N&gt;1</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">\mathbb{E}[X]=np,\quad \operatorname{Var}(X)=np(1-p)\frac{N-n}{N-1},\quad p=K/N,\ N&gt;1</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>Here N is the population, K the marked items, and n the draws. The support runs from max(0, n − (N − K)) to min(n, K). The correction reduces variance and vanishes at a full census.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>Draw two items from five with two marked. Exactly one marked has probability 2 × 3 / 10 = 0.6. Both marked has probability 1/10.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">Finite-population count without replacement</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Draws <span class="prl-value">5</span></span>
+    <input type="range" min="0" max="19" step="1" value="4"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="Finite-population count without replacement"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">8 marked items in 20. Expected marked count = 2.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"Finite-population count without replacement","control":"Draws","xlabel":"Marked items drawn","ylabel":"Probability mass","frames":[{"value":"1","detail":"8 marked items in 20. Expected marked count = 0.4.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0.6],[1,0.4],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0]]}]},{"value":"2","detail":"8 marked items in 20. Expected marked count = 0.8.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0.34737],[1,0.50526],[2,0.14737],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0]]}]},{"value":"3","detail":"8 marked items in 20. Expected marked count = 1.2.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0.19298],[1,0.46316],[2,0.29474],[3,0.04912],[4,0],[5,0],[6,0],[7,0],[8,0]]}]},{"value":"4","detail":"8 marked items in 20. Expected marked count = 1.6.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0.10217],[1,0.36326],[2,0.38142],[3,0.1387],[4,0.01445],[5,0],[6,0],[7,0],[8,0]]}]},{"value":"5","detail":"8 marked items in 20. Expected marked count = 2.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0.05108],[1,0.25542],[2,0.39732],[3,0.23839],[4,0.05418],[5,0.00361],[6,0],[7,0],[8,0]]}]},{"value":"6","detail":"8 marked items in 20. Expected marked count = 2.4.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0.02384],[1,0.16347],[2,0.35759],[3,0.31785],[4,0.1192],[5,0.01734],[6,0.00072],[7,0],[8,0]]}]},{"value":"7","detail":"8 marked items in 20. Expected marked count = 2.8.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0.01022],[1,0.09536],[2,0.28607],[3,0.35759],[4,0.19866],[5,0.04768],[6,0.00433],[7,0.0001],[8,0]]}]},{"value":"8","detail":"8 marked items in 20. Expected marked count = 3.2.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0.00393],[1,0.0503],[2,0.20538],[3,0.35208],[4,0.27507],[5,0.0978],[6,0.01467],[7,0.00076],[8,1e-05]]}]},{"value":"9","detail":"8 marked items in 20. Expected marked count = 3.6.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0.00131],[1,0.02358],[2,0.13203],[3,0.30807],[4,0.33008],[5,0.16504],[6,0.03668],[7,0.00314],[8,7e-05]]}]},{"value":"10","detail":"8 marked items in 20. Expected marked count = 4.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0.00036],[1,0.00953],[2,0.07502],[3,0.24006],[4,0.35008],[5,0.24006],[6,0.07502],[7,0.00953],[8,0.00036]]}]},{"value":"11","detail":"8 marked items in 20. Expected marked count = 4.4.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,7e-05],[1,0.00314],[2,0.03668],[3,0.16504],[4,0.33008],[5,0.30807],[6,0.13203],[7,0.02358],[8,0.00131]]}]},{"value":"12","detail":"8 marked items in 20. Expected marked count = 4.8.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,1e-05],[1,0.00076],[2,0.01467],[3,0.0978],[4,0.27507],[5,0.35208],[6,0.20538],[7,0.0503],[8,0.00393]]}]},{"value":"13","detail":"8 marked items in 20. Expected marked count = 5.2.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0],[1,0.0001],[2,0.00433],[3,0.04768],[4,0.19866],[5,0.35759],[6,0.28607],[7,0.09536],[8,0.01022]]}]},{"value":"14","detail":"8 marked items in 20. Expected marked count = 5.6.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0],[1,0],[2,0.00072],[3,0.01734],[4,0.1192],[5,0.31785],[6,0.35759],[7,0.16347],[8,0.02384]]}]},{"value":"15","detail":"8 marked items in 20. Expected marked count = 6.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0.00361],[4,0.05418],[5,0.23839],[6,0.39732],[7,0.25542],[8,0.05108]]}]},{"value":"16","detail":"8 marked items in 20. Expected marked count = 6.4.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0.01445],[5,0.1387],[6,0.38142],[7,0.36326],[8,0.10217]]}]},{"value":"17","detail":"8 marked items in 20. Expected marked count = 6.8.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0.04912],[6,0.29474],[7,0.46316],[8,0.19298]]}]},{"value":"18","detail":"8 marked items in 20. Expected marked count = 7.2.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0.14737],[7,0.50526],[8,0.34737]]}]},{"value":"19","detail":"8 marked items in 20. Expected marked count = 7.6.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0.4],[8,0.6]]}]},{"value":"20","detail":"8 marked items in 20. Expected marked count = 8.","series":[{"label":"Hypergeometric","kind":"bar","xy":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,1.0]]}]}],"start":4,"ticks":null,"bounds":[-0.5,8.5,0,1.08]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="11-binomial-distribution.html">Binomial Distribution</a></li>
+<li><a href="24-law-of-large-numbers-lln.html">Law of Large Numbers (LLN)</a></li>
+<li><a href="34-comprehensive-probability-distribution-comparison.html">Comprehensive Probability Distribution Comparison</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">from math import comb
+print(comb(2, 1) * comb(3, 1) / comb(5, 2))</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>An evaluation set sampled without replacement from a labelled catalogue has finite-population sampling uncertainty.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>A quality audit of 20 distinct documents from a batch of 50 uses the hypergeometric law if the 20 are a simple random sample.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>Using the binomial ignores the finite-population correction. The approximation improves when the sample is small relative to the population.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>What happens at n = N?</summary><p>The count equals K with probability one.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://onlinelibrary.wiley.com/book/10.1002/9783527690497">Linda E. Reichl, A Modern Course in Statistical Physics, 4th edition (2016), §2.2 for combinations</a></li>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm">NIST, Gallery of Distributions</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=k2BB0p8byGA">Harvard Stat 110 — random variables, CDFs and hypergeometric</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Use the hypergeometric law when drawn items are retained outside a known finite population.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="14-uniform-distribution.html" rel="prev" data-pt="← Distribuição uniforme" data-fa="→ توزیع یکنواخت">← Uniform Distribution</a>
+    <a href="16-geometric-distribution.html" rel="next" data-pt="Distribuição geométrica →" data-fa="توزیع هندسی ←">Geometric Distribution →</a>
+  </nav></main>
+</body>
+</html>

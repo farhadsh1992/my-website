@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Distribuição uniforme | Teoria da probabilidade" data-fa="توزیع یکنواخت | نظریهٔ احتمال">Uniform Distribution | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="A continuous uniform law assigns equal density throughout a bounded interval. A discrete uniform law assigns equal mass across a finite set.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#probability-distributions" data-pt="Distribuições de probabilidade" data-fa="توزیع‌های احتمال">Probability distributions</a></p><h1 data-pt="Distribuição uniforme" data-fa="توزیع یکنواخت">Uniform Distribution</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Probabilidade igual num intervalo, discreta e contínua" data-fa="احتمال برابر در یک بازه، گسسته و پیوسته">Equal probability over a range, discrete and continuous</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>A continuous uniform law assigns equal density throughout a bounded interval. A discrete uniform law assigns equal mass across a finite set.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>If a timing offset is uniform across a 4 ms frame, equal-length subintervals are equally likely. Stretching the frame lowers the density per millisecond.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msub><mn mathvariant="bold">𝟏</mn><mrow><mo stretchy="false" form="prefix">[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">]</mo></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mi>a</mi><mo>&lt;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">f(x)=\frac{\mathbf{1}_{[a,b]}(x)}{b-a},\quad a&lt;b</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">f(x)=\frac{\mathbf{1}_{[a,b]}(x)}{b-a},\quad a&lt;b</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mn>2</mn></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mn>12</mn></mfrac></mrow><annotation encoding="application/x-tex">\mathbb{E}[X]=\frac{a+b}{2},\quad\operatorname{Var}(X)=\frac{(b-a)^2}{12}</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">\mathbb{E}[X]=\frac{a+b}{2},\quad\operatorname{Var}(X)=\frac{(b-a)^2}{12}</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mi>a</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mi>U</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>U</mi><mo>∼</mo><mrow><mi mathvariant="normal">Unif</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">X=a+(b-a)U,\quad U\sim\operatorname{Unif}(0,1)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">X=a+(b-a)U,\quad U\sim\operatorname{Unif}(0,1)</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>Inside the interval, the CDF increases linearly, F(x) = (x − a)/(b − a). The discrete analog uses counting instead of interval length. Uniform draws also drive inverse-CDF sampling.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>For X uniform on [2, 6], P(3 ≤ X ≤ 4) = 1/4, mean = 4, and variance = 4/3.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">Uniform density with fixed total area</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Right endpoint <span class="prl-value">4</span></span>
+    <input type="range" min="0" max="8" step="1" value="2"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="Uniform density with fixed total area"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">Width = 4. Height = 0.25. Area = 1.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"Uniform density with fixed total area","control":"Right endpoint","xlabel":"x","ylabel":"Density","frames":[{"value":"2","detail":"Width = 2. Height = 0.5. Area = 1.","series":[{"label":"Uniform density","kind":"line","xy":[[0,0],[0,0.5],[2,0.5],[2,0],[10,0]]}]},{"value":"3","detail":"Width = 3. Height = 0.333. Area = 1.","series":[{"label":"Uniform density","kind":"line","xy":[[0,0],[0,0.33333],[3,0.33333],[3,0],[10,0]]}]},{"value":"4","detail":"Width = 4. Height = 0.25. Area = 1.","series":[{"label":"Uniform density","kind":"line","xy":[[0,0],[0,0.25],[4,0.25],[4,0],[10,0]]}]},{"value":"5","detail":"Width = 5. Height = 0.2. Area = 1.","series":[{"label":"Uniform density","kind":"line","xy":[[0,0],[0,0.2],[5,0.2],[5,0],[10,0]]}]},{"value":"6","detail":"Width = 6. Height = 0.167. Area = 1.","series":[{"label":"Uniform density","kind":"line","xy":[[0,0],[0,0.16667],[6,0.16667],[6,0],[10,0]]}]},{"value":"7","detail":"Width = 7. Height = 0.143. Area = 1.","series":[{"label":"Uniform density","kind":"line","xy":[[0,0],[0,0.14286],[7,0.14286],[7,0],[10,0]]}]},{"value":"8","detail":"Width = 8. Height = 0.125. Area = 1.","series":[{"label":"Uniform density","kind":"line","xy":[[0,0],[0,0.125],[8,0.125],[8,0],[10,0]]}]},{"value":"9","detail":"Width = 9. Height = 0.111. Area = 1.","series":[{"label":"Uniform density","kind":"line","xy":[[0,0],[0,0.11111],[9,0.11111],[9,0],[10,0]]}]},{"value":"10","detail":"Width = 10. Height = 0.1. Area = 1.","series":[{"label":"Uniform density","kind":"line","xy":[[0,0],[0,0.1],[10,0.1],[10,0],[10,0]]}]}],"start":2,"ticks":null,"bounds":[0,10,0,0.54]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="05-discrete-vs-continuous-probability-distributions.html">Discrete vs. Continuous Probability Distributions</a></li>
+<li><a href="06-pmf-pdf-and-cdf.html">Probability Mass Function (PMF), Probability Density Function (PDF) and Cumulative Distribution Function (CDF)</a></li>
+<li><a href="54-monte-carlo-sampling-and-integration.html">Monte Carlo Sampling and Integration</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">from random import Random
+rng = Random(14)
+draws = [rng.uniform(2, 6) for _ in range(10_000)]
+print(sum(3 &lt;= x &lt;= 4 for x in draws) / len(draws))</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>Uniform sampling supports controlled data augmentation. Choosing uniform rotation angles gives equal mass to equal angle intervals.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>If a device polls every four milliseconds and arrivals are independent of polling phase and uniform within cycles, the residual wait is uniform across the cycle.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>A uniform prior changes under nonlinear reparameterization. Being uniform in a scale differs from being uniform in its logarithm.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>Why do endpoints of a continuous uniform interval contribute no extra probability?</summary><p>Each endpoint is a single point with zero probability.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm">NIST, Gallery of Distributions</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=Tci---bVs60">Harvard Stat 110 — discrete and continuous laws, uniform</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Uniform laws are defined relative to a support and its underlying counting or length measure.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="13-normal-gaussian-distribution.html" rel="prev" data-pt="← Distribuição normal (gaussiana)" data-fa="→ توزیع نرمال (گاوسی)">← Normal (Gaussian) Distribution</a>
+    <a href="15-hypergeometric-distribution.html" rel="next" data-pt="Distribuição hipergeométrica →" data-fa="توزیع فوق‌هندسی ←">Hypergeometric Distribution →</a>
+  </nav></main>
+</body>
+</html>

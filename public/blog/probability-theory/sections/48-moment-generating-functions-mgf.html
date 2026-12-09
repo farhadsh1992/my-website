@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Funções geradoras de momentos (FGM) | Teoria da probabilidade" data-fa="توابع مولد گشتاور (MGF) | نظریهٔ احتمال">Moment-Generating Functions (MGF) | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="The moment-generating function, or MGF, is the expectation of e raised to t times the variable. When it is finite on a neighbourhood of zero, derivatives at zero give moments and the function identifies the law.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#advanced-probability-theory" data-pt="Teoria da probabilidade avançada" data-fa="نظریهٔ احتمال پیشرفته">Advanced probability theory</a></p><h1 data-pt="Funções geradoras de momentos (FGM)" data-fa="توابع مولد گشتاور (MGF)">Moment-Generating Functions (MGF)</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Uma função que codifica todos os momentos, somas de variáveis" data-fa="تابعی که همهٔ گشتاورها را در خود دارد، مجموع متغیرها">One function that encodes all moments, sums of variables</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>The moment-generating function, or MGF, is the expectation of e raised to t times the variable. When it is finite on a neighbourhood of zero, derivatives at zero give moments and the function identifies the law.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>An exponential weight amplifies large positive observations when t &gt; 0. Heavy tails can make this expectation infinite even if ordinary moments exist.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msup><mi>e</mi><mrow><mi>t</mi><mi>X</mi></mrow></msup><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">M_X(t)=\mathbb{E}[e^{tX}]</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">M_X(t)=\mathbb{E}[e^{tX}]</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>M</mi><mi>X</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msup><mi>X</mi><mi>r</mi></msup><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">M_X^{(r)}(0)=\mathbb{E}[X^r]</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">M_X^{(r)}(0)=\mathbb{E}[X^r]</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mrow><mi>X</mi><mo>+</mo><mi>Y</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>M</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>M</mi><mi>Y</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">for independent </mtext><mspace width="0.333em"></mspace></mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">M_{X+Y}(t)=M_X(t)M_Y(t)\quad\text{for independent }X,Y</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">M_{X+Y}(t)=M_X(t)M_Y(t)\quad\text{for independent }X,Y</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>The log MGF generates cumulants. For exponential rate λ, M(t) = λ/(λ − t) for t &lt; λ, obtained by integration. For a normal law, M(t) = exp(μt + σ²t²/2) for real t.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>An Exp(2) variable has M(0.5) = 2/1.5 = 4/3. Two independent copies give product 16/9, the MGF at the same t for Gamma(2, 2).</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">MGF growth as a rate boundary approaches</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Exponential rate λ <span class="prl-value">2</span></span>
+    <input type="range" min="0" max="6" step="1" value="2"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="MGF growth as a rate boundary approaches"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">Rate 2. The function exists for t &lt; 2. The plot stops before its pole.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"MGF growth as a rate boundary approaches","control":"Exponential rate λ","xlabel":"t","ylabel":"M(t)","frames":[{"value":"1","detail":"Rate 1. The function exists for t \u003c 1. The plot stops before its pole.","series":[{"label":"Exponential MGF","kind":"line","xy":[[-2.0,0.33333],[-1.9517,0.33879],[-1.9033,0.34443],[-1.855,0.35026],[-1.8067,0.35629],[-1.7583,0.36254],[-1.71,0.369],[-1.6617,0.3757],[-1.6133,0.38265],[-1.565,0.38986],[-1.5167,0.39735],[-1.4683,0.40513],[-1.42,0.41322],[-1.3717,0.42164],[-1.3233,0.43042],[-1.275,0.43956],[-1.2267,0.4491],[-1.1783,0.45907],[-1.13,0.46948],[-1.0817,0.48038],[-1.0333,0.4918],[-0.985,0.50378],[-0.9367,0.51635],[-0.8883,0.52957],[-0.84,0.54348],[-0.7917,0.55814],[-0.7433,0.57361],[-0.695,0.58997],[-0.6467,0.60729],[-0.5983,0.62565],[-0.55,0.64516],[-0.5017,0.66593],[-0.4533,0.68807],[-0.405,0.71174],[-0.3567,0.7371],[-0.3083,0.76433],[-0.26,0.79365],[-0.2117,0.82531],[-0.1633,0.8596],[-0.115,0.89686],[-0.0667,0.9375],[-0.0183,0.982],[0.03,1.03093],[0.0783,1.08499],[0.1267,1.14504],[0.175,1.21212],[0.2233,1.28755],[0.2717,1.373],[0.32,1.47059],[0.3683,1.58311],[0.4167,1.71429],[0.465,1.86916],[0.5133,2.05479],[0.5617,2.28137],[0.61,2.5641],[0.6583,2.92683],[0.7067,3.40909],[0.755,4.08163],[0.8033,5.08475],[0.8517,6.74157],[0.9,10.0]]},{"label":"M(0)","kind":"dot","xy":[[0,1]]}]},{"value":"1.5","detail":"Rate 1.5. The function exists for t \u003c 1.5. The plot stops before its pole.","series":[{"label":"Exponential MGF","kind":"line","xy":[[-2.0,0.42857],[-1.9442,0.43552],[-1.8883,0.4427],[-1.8325,0.45011],[-1.7767,0.45778],[-1.7208,0.46572],[-1.665,0.47393],[-1.6092,0.48244],[-1.5533,0.49127],[-1.4975,0.50042],[-1.4417,0.50992],[-1.3858,0.51978],[-1.33,0.53004],[-1.2742,0.5407],[-1.2183,0.55181],[-1.1625,0.56338],[-1.1067,0.57545],[-1.0508,0.58804],[-0.995,0.6012],[-0.9392,0.61496],[-0.8833,0.62937],[-0.8275,0.64447],[-0.7717,0.66031],[-0.7158,0.67695],[-0.66,0.69444],[-0.6042,0.71287],[-0.5483,0.7323],[-0.4925,0.75282],[-0.4367,0.77453],[-0.3808,0.79752],[-0.325,0.82192],[-0.2692,0.84786],[-0.2133,0.87549],[-0.1575,0.90498],[-0.1017,0.93652],[-0.0458,0.97035],[0.01,1.00671],[0.0658,1.0459],[0.1217,1.08827],[0.1775,1.13422],[0.2333,1.18421],[0.2892,1.23882],[0.345,1.2987],[0.4008,1.36467],[0.4567,1.4377],[0.5125,1.51899],[0.5683,1.61002],[0.6242,1.71265],[0.68,1.82927],[0.7358,1.96292],[0.7917,2.11765],[0.8475,2.29885],[0.9033,2.51397],[0.9592,2.7735],[1.015,3.09278],[1.0708,3.49515],[1.1267,4.01786],[1.1825,4.72441],[1.2383,5.73248],[1.2942,7.28745],[1.35,10.0]]},{"label":"M(0)","kind":"dot","xy":[[0,1]]}]},{"value":"2","detail":"Rate 2. The function exists for t \u003c 2. The plot stops before its pole.","series":[{"label":"Exponential MGF","kind":"line","xy":[[-2.0,0.5],[-1.9367,0.50804],[-1.8733,0.51635],[-1.81,0.52493],[-1.7467,0.53381],[-1.6833,0.54299],[-1.62,0.55249],[-1.5567,0.56232],[-1.4933,0.57252],[-1.43,0.58309],[-1.3667,0.59406],[-1.3033,0.60545],[-1.24,0.61728],[-1.1767,0.62959],[-1.1133,0.6424],[-1.05,0.65574],[-0.9867,0.66964],[-0.9233,0.68415],[-0.86,0.6993],[-0.7967,0.71514],[-0.7333,0.73171],[-0.67,0.74906],[-0.6067,0.76726],[-0.5433,0.78637],[-0.48,0.80645],[-0.4167,0.82759],[-0.3533,0.84986],[-0.29,0.87336],[-0.2267,0.8982],[-0.1633,0.9245],[-0.1,0.95238],[-0.0367,0.982],[0.0267,1.01351],[0.09,1.04712],[0.1533,1.08303],[0.2167,1.1215],[0.28,1.16279],[0.3433,1.20724],[0.4067,1.25523],[0.47,1.30719],[0.5333,1.36364],[0.5967,1.42518],[0.66,1.49254],[0.7233,1.56658],[0.7867,1.64835],[0.85,1.73913],[0.9133,1.84049],[0.9767,1.9544],[1.04,2.08333],[1.1033,2.23048],[1.1667,2.4],[1.23,2.5974],[1.2933,2.83019],[1.3567,3.10881],[1.42,3.44828],[1.4833,3.87097],[1.5467,4.41176],[1.61,5.12821],[1.6733,6.12245],[1.7367,7.59494],[1.8,10.0]]},{"label":"M(0)","kind":"dot","xy":[[0,1]]}]},{"value":"2.5","detail":"Rate 2.5. The function exists for t \u003c 2.5. The plot stops before its pole.","series":[{"label":"Exponential MGF","kind":"line","xy":[[-2.0,0.55556],[-1.9292,0.56444],[-1.8583,0.57361],[-1.7875,0.58309],[-1.7167,0.59289],[-1.6458,0.60302],[-1.575,0.6135],[-1.5042,0.62435],[-1.4333,0.63559],[-1.3625,0.64725],[-1.2917,0.65934],[-1.2208,0.67189],[-1.15,0.68493],[-1.0792,0.69849],[-1.0083,0.71259],[-0.9375,0.72727],[-0.8667,0.74257],[-0.7958,0.75853],[-0.725,0.77519],[-0.6542,0.7926],[-0.5833,0.81081],[-0.5125,0.82988],[-0.4417,0.84986],[-0.3708,0.87083],[-0.3,0.89286],[-0.2292,0.91603],[-0.1583,0.94044],[-0.0875,0.96618],[-0.0167,0.99338],[0.0542,1.02215],[0.125,1.05263],[0.1958,1.08499],[0.2667,1.1194],[0.3375,1.15607],[0.4083,1.19522],[0.4792,1.23711],[0.55,1.28205],[0.6208,1.33038],[0.6917,1.38249],[0.7625,1.43885],[0.8333,1.5],[0.9042,1.56658],[0.975,1.63934],[1.0458,1.7192],[1.1167,1.80723],[1.1875,1.90476],[1.2583,2.01342],[1.3292,2.13523],[1.4,2.27273],[1.4708,2.42915],[1.5417,2.6087],[1.6125,2.8169],[1.6833,3.06122],[1.7542,3.35196],[1.825,3.7037],[1.8958,4.13793],[1.9667,4.6875],[2.0375,5.40541],[2.1083,6.38298],[2.1792,7.79221],[2.25,10.0]]},{"label":"M(0)","kind":"dot","xy":[[0,1]]}]},{"value":"3","detail":"Rate 3. The function exists for t \u003c 3. The plot stops before its pole.","series":[{"label":"Exponential MGF","kind":"line","xy":[[-2.0,0.6],[-1.9217,0.60955],[-1.8433,0.61941],[-1.765,0.62959],[-1.6867,0.64011],[-1.6083,0.65099],[-1.53,0.66225],[-1.4517,0.6739],[-1.3733,0.68598],[-1.295,0.69849],[-1.2167,0.71146],[-1.1383,0.72493],[-1.06,0.73892],[-0.9817,0.75345],[-0.9033,0.76857],[-0.825,0.78431],[-0.7467,0.80071],[-0.6683,0.81781],[-0.59,0.83565],[-0.5117,0.8543],[-0.4333,0.87379],[-0.355,0.89419],[-0.2767,0.91556],[-0.1983,0.93799],[-0.12,0.96154],[-0.0417,0.9863],[0.0367,1.01237],[0.115,1.03986],[0.1933,1.06888],[0.2717,1.09957],[0.35,1.13208],[0.4283,1.16656],[0.5067,1.20321],[0.585,1.24224],[0.6633,1.28388],[0.7417,1.32841],[0.82,1.37615],[0.8983,1.42744],[0.9767,1.4827],[1.055,1.54242],[1.1333,1.60714],[1.2117,1.67754],[1.29,1.75439],[1.3683,1.83861],[1.4467,1.93133],[1.525,2.0339],[1.6033,2.14797],[1.6817,2.2756],[1.76,2.41935],[1.8383,2.5825],[1.9167,2.76923],[1.995,2.98507],[2.0733,3.23741],[2.1517,3.53635],[2.23,3.8961],[2.3083,4.33735],[2.3867,4.8913],[2.465,5.60748],[2.5433,6.56934],[2.6217,7.92952],[2.7,10.0]]},{"label":"M(0)","kind":"dot","xy":[[0,1]]}]},{"value":"3.5","detail":"Rate 3.5. The function exists for t \u003c 3.5. The plot stops before its pole.","series":[{"label":"Exponential MGF","kind":"line","xy":[[-2.0,0.63636],[-1.9167,0.64615],[-1.8333,0.65625],[-1.75,0.66667],[-1.6667,0.67742],[-1.5833,0.68852],[-1.5,0.7],[-1.4167,0.71186],[-1.3333,0.72414],[-1.25,0.73684],[-1.1667,0.75],[-1.0833,0.76364],[-1.0,0.77778],[-0.9167,0.79245],[-0.8333,0.80769],[-0.75,0.82353],[-0.6667,0.84],[-0.5833,0.85714],[-0.5,0.875],[-0.4167,0.89362],[-0.3333,0.91304],[-0.25,0.93333],[-0.1667,0.95455],[-0.0833,0.97674],[0.0,1.0],[0.0833,1.02439],[0.1667,1.05],[0.25,1.07692],[0.3333,1.10526],[0.4167,1.13514],[0.5,1.16667],[0.5833,1.2],[0.6667,1.23529],[0.75,1.27273],[0.8333,1.3125],[0.9167,1.35484],[1.0,1.4],[1.0833,1.44828],[1.1667,1.5],[1.25,1.55556],[1.3333,1.61538],[1.4167,1.68],[1.5,1.75],[1.5833,1.82609],[1.6667,1.90909],[1.75,2.0],[1.8333,2.1],[1.9167,2.21053],[2.0,2.33333],[2.0833,2.47059],[2.1667,2.625],[2.25,2.8],[2.3333,3.0],[2.4167,3.23077],[2.5,3.5],[2.5833,3.81818],[2.6667,4.2],[2.75,4.66667],[2.8333,5.25],[2.9167,6.0],[3.0,7.0]]},{"label":"M(0)","kind":"dot","xy":[[0,1]]}]},{"value":"4","detail":"Rate 4. The function exists for t \u003c 4. The plot stops before its pole.","series":[{"label":"Exponential MGF","kind":"line","xy":[[-2.0,0.66667],[-1.9167,0.67606],[-1.8333,0.68571],[-1.75,0.69565],[-1.6667,0.70588],[-1.5833,0.71642],[-1.5,0.72727],[-1.4167,0.73846],[-1.3333,0.75],[-1.25,0.7619],[-1.1667,0.77419],[-1.0833,0.78689],[-1.0,0.8],[-0.9167,0.81356],[-0.8333,0.82759],[-0.75,0.84211],[-0.6667,0.85714],[-0.5833,0.87273],[-0.5,0.88889],[-0.4167,0.90566],[-0.3333,0.92308],[-0.25,0.94118],[-0.1667,0.96],[-0.0833,0.97959],[0.0,1.0],[0.0833,1.02128],[0.1667,1.04348],[0.25,1.06667],[0.3333,1.09091],[0.4167,1.11628],[0.5,1.14286],[0.5833,1.17073],[0.6667,1.2],[0.75,1.23077],[0.8333,1.26316],[0.9167,1.2973],[1.0,1.33333],[1.0833,1.37143],[1.1667,1.41176],[1.25,1.45455],[1.3333,1.5],[1.4167,1.54839],[1.5,1.6],[1.5833,1.65517],[1.6667,1.71429],[1.75,1.77778],[1.8333,1.84615],[1.9167,1.92],[2.0,2.0],[2.0833,2.08696],[2.1667,2.18182],[2.25,2.28571],[2.3333,2.4],[2.4167,2.52632],[2.5,2.66667],[2.5833,2.82353],[2.6667,3.0],[2.75,3.2],[2.8333,3.42857],[2.9167,3.69231],[3.0,4.0]]},{"label":"M(0)","kind":"dot","xy":[[0,1]]}]}],"start":2,"ticks":null,"bounds":[-2.0,3.0,0,10.8]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="20-gamma-distribution.html">Gamma Distribution</a></li>
+<li><a href="26-relationships-between-probability-distributions.html">Relationships Between Probability Distributions</a></li>
+<li><a href="47-moments-and-central-moments.html">Moments and Central Moments</a></li>
+<li><a href="49-characteristic-functions.html">Characteristic Functions</a></li>
+<li><a href="50-probability-inequalities.html">Probability Inequalities: Markov, Chebyshev, Jensen and Hoeffding</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">rate, t = 2.0, 0.5
+mgf = rate/(rate-t)
+print(mgf, mgf**2)</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>Log MGFs appear in exponential-family models and in exponential bounds for tail probabilities.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>For independent event counts, log MGFs make it straightforward to compute cumulants of aggregate counts.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>The lognormal has all positive integer moments but M(t) diverges for positive t. Checking a few derivatives or moments does not establish a finite MGF near zero.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>What condition ensures an MGF identifies a law?</summary><p>Its finiteness on an open interval containing zero suffices.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://onlinelibrary.wiley.com/book/10.1002/9783527690497">Linda E. Reichl, A Modern Course in Statistical Physics, 4th edition (2016), §A.1.2.3 for characteristic functions</a></li>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/">MIT OpenCourseWare, Probabilistic Systems Analysis and Applied Probability</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=N8O6zd6vTZ8">Harvard Stat 110 — moment-generating functions</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Use MGFs for moment and sum calculations when their domain includes a neighbourhood of zero.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="47-moments-and-central-moments.html" rel="prev" data-pt="← Momentos e momentos centrais" data-fa="→ گشتاورها و گشتاورهای مرکزی">← Moments and Central Moments</a>
+    <a href="49-characteristic-functions.html" rel="next" data-pt="Funções características →" data-fa="توابع مشخصه ←">Characteristic Functions →</a>
+  </nav></main>
+</body>
+</html>

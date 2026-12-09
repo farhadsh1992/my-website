@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Distribuição geométrica | Teoria da probabilidade" data-fa="توزیع هندسی | نظریهٔ احتمال">Geometric Distribution | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="A geometric variable gives the trial number of the first success in independent Bernoulli trials with probability p &gt; 0.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#probability-distributions" data-pt="Distribuições de probabilidade" data-fa="توزیع‌های احتمال">Probability distributions</a></p><h1 data-pt="Distribuição geométrica" data-fa="توزیع هندسی">Geometric Distribution</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Provas até ao primeiro sucesso, ausência de memória" data-fa="تعداد آزمایش‌ها تا نخستین موفقیت، بی‌حافظگی">Trials until the first success, memorylessness</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>A geometric variable gives the trial number of the first success in independent Bernoulli trials with probability p &gt; 0.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>Getting to trial k requires k − 1 failures, followed by one success. The unchanged chance p each time is what gives the wait its memoryless property.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo>=</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup><mi>p</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mi>…</mi></mrow><annotation encoding="application/x-tex">P(T=k)=(1-p)^{k-1}p,\quad k=1,2,\ldots</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">P(T=k)=(1-p)^{k-1}p,\quad k=1,2,\ldots</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo>&gt;</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">P(T&gt;k)=(1-p)^k</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">P(T&gt;k)=(1-p)^k</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>T</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>1</mn><mi>/</mi><mi>p</mi><mo>,</mo><mspace width="1.0em"></mspace><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msup><mi>p</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\mathbb{E}[T]=1/p,\quad\operatorname{Var}(T)=(1-p)/p^2</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">\mathbb{E}[T]=1/p,\quad\operatorname{Var}(T)=(1-p)/p^2</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>Given failure on the first s trials, the conditional residual wait has the same distribution as T. Another convention counts failures before success, equal to T − 1.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>For p = 0.25 the chance the first success arrives on trial 3 is 0.75² × 0.25 = 0.140625. The expected wait is four trials.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">Trials until first success</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Success probability (%) <span class="prl-value">25</span></span>
+    <input type="range" min="0" max="16" step="1" value="3"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="Trials until first success"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">Expected wait = 4 trials. Bars show the first 20 trials.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"Trials until first success","control":"Success probability (%)","xlabel":"First success on trial k","ylabel":"Probability mass","frames":[{"value":"10","detail":"Expected wait = 10 trials. Bars show the first 20 trials.","series":[{"label":"Geometric","kind":"bar","xy":[[1,0.1],[2,0.09],[3,0.081],[4,0.0729],[5,0.06561],[6,0.05905],[7,0.05314],[8,0.04783],[9,0.04305],[10,0.03874],[11,0.03487],[12,0.03138],[13,0.02824],[14,0.02542],[15,0.02288],[16,0.02059],[17,0.01853],[18,0.01668],[19,0.01501],[20,0.01351]]}]},{"value":"15","detail":"Expected wait = 6.667 trials. Bars show the first 20 trials.","series":[{"label":"Geometric","kind":"bar","xy":[[1,0.15],[2,0.1275],[3,0.10837],[4,0.09212],[5,0.0783],[6,0.06656],[7,0.05657],[8,0.04809],[9,0.04087],[10,0.03474],[11,0.02953],[12,0.0251],[13,0.02134],[14,0.01814],[15,0.01542],[16,0.0131],[17,0.01114],[18,0.00947],[19,0.00805],[20,0.00684]]}]},{"value":"20","detail":"Expected wait = 5 trials. Bars show the first 20 trials.","series":[{"label":"Geometric","kind":"bar","xy":[[1,0.2],[2,0.16],[3,0.128],[4,0.1024],[5,0.08192],[6,0.06554],[7,0.05243],[8,0.04194],[9,0.03355],[10,0.02684],[11,0.02147],[12,0.01718],[13,0.01374],[14,0.011],[15,0.0088],[16,0.00704],[17,0.00563],[18,0.0045],[19,0.0036],[20,0.00288]]}]},{"value":"25","detail":"Expected wait = 4 trials. Bars show the first 20 trials.","series":[{"label":"Geometric","kind":"bar","xy":[[1,0.25],[2,0.1875],[3,0.14062],[4,0.10547],[5,0.0791],[6,0.05933],[7,0.04449],[8,0.03337],[9,0.02503],[10,0.01877],[11,0.01408],[12,0.01056],[13,0.00792],[14,0.00594],[15,0.00445],[16,0.00334],[17,0.00251],[18,0.00188],[19,0.00141],[20,0.00106]]}]},{"value":"30","detail":"Expected wait = 3.333 trials. Bars show the first 20 trials.","series":[{"label":"Geometric","kind":"bar","xy":[[1,0.3],[2,0.21],[3,0.147],[4,0.1029],[5,0.07203],[6,0.05042],[7,0.03529],[8,0.02471],[9,0.01729],[10,0.01211],[11,0.00847],[12,0.00593],[13,0.00415],[14,0.00291],[15,0.00203],[16,0.00142],[17,0.001],[18,0.0007],[19,0.00049],[20,0.00034]]}]},{"value":"35","detail":"Expected wait = 2.857 trials. Bars show the first 20 trials.","series":[{"label":"Geometric","kind":"bar","xy":[[1,0.35],[2,0.2275],[3,0.14788],[4,0.09612],[5,0.06248],[6,0.04061],[7,0.0264],[8,0.01716],[9,0.01115],[10,0.00725],[11,0.00471],[12,0.00306],[13,0.00199],[14,0.00129],[15,0.00084],[16,0.00055],[17,0.00036],[18,0.00023],[19,0.00015],[20,0.0001]]}]},{"value":"40","detail":"Expected wait = 2.5 trials. Bars show the first 20 trials.","series":[{"label":"Geometric","kind":"bar","xy":[[1,0.4],[2,0.24],[3,0.144],[4,0.0864],[5,0.05184],[6,0.0311],[7,0.01866],[8,0.0112],[9,0.00672],[10,0.00403],[11,0.00242],[12,0.00145],[13,0.00087],[14,0.00052],[15,0.00031],[16,0.00019],[17,0.00011],[18,7e-05],[19,4e-05],[20,2e-05]]}]},{"value":"45","detail":"Expected wait = 2.222 trials. Bars show the first 20 trials.","series":[{"label":"Geometric","kind":"bar","xy":[[1,0.45],[2,0.2475],[3,0.13613],[4,0.07487],[5,0.04118],[6,0.02265],[7,0.01246],[8,0.00685],[9,0.00377],[10,0.00207],[11,0.00114],[12,0.00063],[13,0.00034],[14,0.00019],[15,0.0001],[16,6e-05],[17,3e-05],[18,2e-05],[19,1e-05],[20,1e-05]]}]},{"value":"50","detail":"Expected wait = 2 trials. Bars show the first 20 trials.","series":[{"label":"Geometric","kind":"bar","xy":[[1,0.5],[2,0.25],[3,0.125],[4,0.0625],[5,0.03125],[6,0.01562],[7,0.00781],[8,0.00391],[9,0.00195],[10,0.00098],[11,0.00049],[12,0.00024],[13,0.00012],[14,6e-05],[15,3e-05],[16,2e-05],[17,1e-05],[18,0.0],[19,0.0],[20,0.0]]}]},{"value":"55","detail":"Expected wait = 1.818 trials. Bars show the first 20 trials.","series":[{"label":"Geometric","kind":"bar","xy":[[1,0.55],[2,0.2475],[3,0.11137],[4,0.05012],[5,0.02255],[6,0.01015],[7,0.00457],[8,0.00206],[9,0.00092],[10,0.00042],[11,0.00019],[12,8e-05],[13,4e-05],[14,2e-05],[15,1e-05],[16,0.0],[17,0.0],[18,0.0],[19,0.0],[20,0.0]]}]},{"value":"60","detail":"Expected wait = 1.667 trials. Bars show the first 20 trials.","series":[{"label":"Geometric","kind":"bar","xy":[[1,0.6],[2,0.24],[3,0.096],[4,0.0384],[5,0.01536],[6,0.00614],[7,0.00246],[8,0.00098],[9,0.00039],[10,0.00016],[11,6e-05],[12,3e-05],[13,1e-05],[14,0.0],[15,0.0],[16,0.0],[17,0.0],[18,0.0],[19,0.0],[20,0.0]]}]},{"value":"65","detail":"Expected wait = 1.538 trials. Bars show the first 20 trials.","series":[{"label":"Geometric","kind":"bar","xy":[[1,0.65],[2,0.2275],[3,0.07962],[4,0.02787],[5,0.00975],[6,0.00341],[7,0.00119],[8,0.00042],[9,0.00015],[10,5e-05],[11,2e-05],[12,1e-05],[13,0.0],[14,0.0],[15,0.0],[16,0.0],[17,0.0],[18,0.0],[19,0.0],[20,0.0]]}]},{"value":"70","detail":"Expected wait = 1.429 trials. Bars show the first 20 trials.","series":[{"label":"Geometric","kind":"bar","xy":[[1,0.7],[2,0.21],[3,0.063],[4,0.0189],[5,0.00567],[6,0.0017],[7,0.00051],[8,0.00015],[9,5e-05],[10,1e-05],[11,0.0],[12,0.0],[13,0.0],[14,0.0],[15,0.0],[16,0.0],[17,0.0],[18,0.0],[19,0.0],[20,0.0]]}]},{"value":"75","detail":"Expected wait = 1.333 trials. Bars show the first 20 trials.","series":[{"label":"Geometric","kind":"bar","xy":[[1,0.75],[2,0.1875],[3,0.04688],[4,0.01172],[5,0.00293],[6,0.00073],[7,0.00018],[8,5e-05],[9,1e-05],[10,0.0],[11,0.0],[12,0.0],[13,0.0],[14,0.0],[15,0.0],[16,0.0],[17,0.0],[18,0.0],[19,0.0],[20,0.0]]}]},{"value":"80","detail":"Expected wait = 1.25 trials. Bars show the first 20 trials.","series":[{"label":"Geometric","kind":"bar","xy":[[1,0.8],[2,0.16],[3,0.032],[4,0.0064],[5,0.00128],[6,0.00026],[7,5e-05],[8,1e-05],[9,0.0],[10,0.0],[11,0.0],[12,0.0],[13,0.0],[14,0.0],[15,0.0],[16,0.0],[17,0.0],[18,0.0],[19,0.0],[20,0.0]]}]},{"value":"85","detail":"Expected wait = 1.176 trials. Bars show the first 20 trials.","series":[{"label":"Geometric","kind":"bar","xy":[[1,0.85],[2,0.1275],[3,0.01913],[4,0.00287],[5,0.00043],[6,6e-05],[7,1e-05],[8,0.0],[9,0.0],[10,0.0],[11,0.0],[12,0.0],[13,0.0],[14,0.0],[15,0.0],[16,0.0],[17,0.0],[18,0.0],[19,0.0],[20,0.0]]}]},{"value":"90","detail":"Expected wait = 1.111 trials. Bars show the first 20 trials.","series":[{"label":"Geometric","kind":"bar","xy":[[1,0.9],[2,0.09],[3,0.009],[4,0.0009],[5,9e-05],[6,1e-05],[7,0.0],[8,0.0],[9,0.0],[10,0.0],[11,0.0],[12,0.0],[13,0.0],[14,0.0],[15,0.0],[16,0.0],[17,0.0],[18,0.0],[19,0.0],[20,0.0]]}]}],"start":3,"ticks":null,"bounds":[0.5,20.5,0,0.9720000000000001]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="10-bernoulli-distribution.html">Bernoulli Distribution</a></li>
+<li><a href="17-exponential-distribution.html">Exponential Distribution</a></li>
+<li><a href="21-additional-probability-distributions.html">Additional Probability Distributions</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">p = 0.25
+print((1 - p)**2 * p, 1 / p)</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>A retry scheduler can use a capped geometric model when attempts are independent and equally likely to succeed.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>After three unsuccessful decode attempts using genuinely independent noise, the residual wait follows the same law if p is stable. Shared image damage can make repeated attempts dependent.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>At p = 0 a success never occurs and no proper finite geometric wait exists. Explicitly document whether trial 1 or failure count 0 is the first value.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>What is P(T &gt; 4) at p = 0.25?</summary><p>Four failures have probability 0.75⁴ ≈ 0.3164.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm">NIST, Gallery of Distributions</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=LX2q356N2rU">Harvard Stat 110 — expectation, indicators and linearity</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Use a geometric model for a discrete wait to the first success under IID trials.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="15-hypergeometric-distribution.html" rel="prev" data-pt="← Distribuição hipergeométrica" data-fa="→ توزیع فوق‌هندسی">← Hypergeometric Distribution</a>
+    <a href="17-exponential-distribution.html" rel="next" data-pt="Distribuição exponencial →" data-fa="توزیع نمایی ←">Exponential Distribution →</a>
+  </nav></main>
+</body>
+</html>

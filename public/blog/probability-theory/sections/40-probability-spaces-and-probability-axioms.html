@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Espaços de probabilidade e axiomas da probabilidade | Teoria da probabilidade" data-fa="فضاهای احتمال و اصول موضوعهٔ احتمال | نظریهٔ احتمال">Probability Spaces and Probability Axioms | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="A probability space consists of a sample space, a sigma-algebra of events, and a probability measure. The structure keeps probability assignments consistent even for infinite experiments.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#advanced-probability-theory" data-pt="Teoria da probabilidade avançada" data-fa="نظریهٔ احتمال پیشرفته">Advanced probability theory</a></p><h1 data-pt="Espaços de probabilidade e axiomas da probabilidade" data-fa="فضاهای احتمال و اصول موضوعهٔ احتمال">Probability Spaces and Probability Axioms</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="(Ω, F, P), σ-álgebras, axiomas de Kolmogorov" data-fa="(Ω, F, P)، σ-جبرها، اصول کولموگوروف">(Ω, F, P), σ-algebras, Kolmogorov’s axioms</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>A probability space consists of a sample space, a sigma-algebra of events, and a probability measure. The structure keeps probability assignments consistent even for infinite experiments.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>On a die, every subset can be an event. On the real line, Borel sets capture the usual intervals and their countable combinations, giving a practical set of events for continuous measurements.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Ω</mi><mo>,</mo><mi mathvariant="script">ℱ</mi><mo>,</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="1.0em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">(\Omega,\mathcal{F},P),\quad P(\Omega)=1,\quad P(A)\ge0</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">(\Omega,\mathcal{F},P),\quad P(\Omega)=1,\quad P(A)\ge0</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><munderover><mo>⋃</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mo accent="false">∞</mo></munderover><msub><mi>A</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mo accent="false">∞</mo></munderover><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>A</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">for disjoint </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>A</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">P\left(\bigcup_{i=1}^{\infty}A_i\right)=\sum_{i=1}^{\infty}P(A_i)\quad\text{for disjoint }A_i</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">P\left(\bigcup_{i=1}^{\infty}A_i\right)=\sum_{i=1}^{\infty}P(A_i)\quad\text{for disjoint }A_i</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>A sigma-algebra contains Ω and is closed under complements and countable unions. Normalization and additivity imply P(∅) = 0, monotonicity, and the usual complement rule. Finite probability models usually take the power set as the event space.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>In Ω = {0, 1} with P({1}) = 0.3, assign 0.7 to {0}, zero to ∅, and one to Ω. Since {0}, {1} are disjoint, the union has probability 1.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">A probability measure on four finite events</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>P({1}) (%) <span class="prl-value">30</span></span>
+    <input type="range" min="0" max="20" step="1" value="6"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="A probability measure on four finite events"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">The singleton masses are 0.70 and 0.30, so the full space still has mass 1.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"A probability measure on four finite events","control":"P({1}) (%)","xlabel":"Event","ylabel":"Probability","frames":[{"value":"0","detail":"The singleton masses are 1.00 and 0.00, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,1.0],[2,0.0],[3,1]]}]},{"value":"5","detail":"The singleton masses are 0.95 and 0.05, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.95],[2,0.05],[3,1]]}]},{"value":"10","detail":"The singleton masses are 0.90 and 0.10, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.9],[2,0.1],[3,1]]}]},{"value":"15","detail":"The singleton masses are 0.85 and 0.15, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.85],[2,0.15],[3,1]]}]},{"value":"20","detail":"The singleton masses are 0.80 and 0.20, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.8],[2,0.2],[3,1]]}]},{"value":"25","detail":"The singleton masses are 0.75 and 0.25, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.75],[2,0.25],[3,1]]}]},{"value":"30","detail":"The singleton masses are 0.70 and 0.30, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.7],[2,0.3],[3,1]]}]},{"value":"35","detail":"The singleton masses are 0.65 and 0.35, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.65],[2,0.35],[3,1]]}]},{"value":"40","detail":"The singleton masses are 0.60 and 0.40, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.6],[2,0.4],[3,1]]}]},{"value":"45","detail":"The singleton masses are 0.55 and 0.45, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.55],[2,0.45],[3,1]]}]},{"value":"50","detail":"The singleton masses are 0.50 and 0.50, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.5],[2,0.5],[3,1]]}]},{"value":"55","detail":"The singleton masses are 0.45 and 0.55, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.45],[2,0.55],[3,1]]}]},{"value":"60","detail":"The singleton masses are 0.40 and 0.60, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.4],[2,0.6],[3,1]]}]},{"value":"65","detail":"The singleton masses are 0.35 and 0.65, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.35],[2,0.65],[3,1]]}]},{"value":"70","detail":"The singleton masses are 0.30 and 0.70, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.3],[2,0.7],[3,1]]}]},{"value":"75","detail":"The singleton masses are 0.25 and 0.75, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.25],[2,0.75],[3,1]]}]},{"value":"80","detail":"The singleton masses are 0.20 and 0.80, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.2],[2,0.8],[3,1]]}]},{"value":"85","detail":"The singleton masses are 0.15 and 0.85, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.15],[2,0.85],[3,1]]}]},{"value":"90","detail":"The singleton masses are 0.10 and 0.90, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.1],[2,0.9],[3,1]]}]},{"value":"95","detail":"The singleton masses are 0.05 and 0.95, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.05],[2,0.95],[3,1]]}]},{"value":"100","detail":"The singleton masses are 0.00 and 1.00, so the full space still has mass 1.","series":[{"label":"Event probabilities","kind":"bar","xy":[[0,0],[1,0.0],[2,1.0],[3,1]]}]}],"start":6,"ticks":{"0":"Empty","1":"{0}","2":"{1}","3":"Full space"},"bounds":[-0.5,3.5,0,1.08]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="01-fundamental-concepts-of-probability-theory.html">Fundamental Concepts of Probability Theory</a></li>
+<li><a href="03-random-variables.html">Random Variables</a></li>
+<li><a href="05-discrete-vs-continuous-probability-distributions.html">Discrete vs. Continuous Probability Distributions</a></li>
+<li><a href="41-independent-and-dependent-random-variables.html">Independent and Dependent Random Variables</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">from fractions import Fraction
+weights = {0: Fraction(7,10), 1: Fraction(3,10)}
+print(sum(weights.values()), 1-weights[1])</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>A probabilistic pipeline implicitly defines a sample space by its populations, observations, and sampling process. Clarify that design when datasets have nested or repeated units.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>If you sample whole pages then crop blocks, probabilities over pages and over blocks differ. The event space and the sampling plan determine which measure a reported rate estimates.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>Probability zero can describe an event with possible outcomes. For a continuous uniform law, every single point has measure zero.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>Why ask for countable rather than only finite additivity?</summary><p>Countable additivity supports limit arguments for sequences of events and ensures consistency on standard infinite models.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://onlinelibrary.wiley.com/book/10.1002/9783527690497">Linda E. Reichl, A Modern Course in Statistical Physics, 4th edition (2016), §A.1.1</a></li>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/">MIT OpenCourseWare, Probabilistic Systems Analysis and Applied Probability</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=FJd_1H3rZGg">Harvard Stat 110 — probability axioms</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Name the outcomes, the measurable events, and the measure used to assign their probabilities.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="39-probability-theory-summary-and-concept-map.html" rel="prev" data-pt="← Resumo da teoria da probabilidade e mapa de conceitos" data-fa="→ جمع‌بندی نظریهٔ احتمال و نقشهٔ مفاهیم">← Probability Theory Summary and Concept Map</a>
+    <a href="41-independent-and-dependent-random-variables.html" rel="next" data-pt="Variáveis aleatórias independentes e dependentes →" data-fa="متغیرهای تصادفی مستقل و وابسته ←">Independent and Dependent Random Variables →</a>
+  </nav></main>
+</body>
+</html>

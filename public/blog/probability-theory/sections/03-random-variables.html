@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Variáveis aleatórias | Teoria da probabilidade" data-fa="متغیرهای تصادفی | نظریهٔ احتمال">Random Variables | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="A random variable is a measurable function that assigns a numerical value to an outcome. Its distribution records how much probability maps to each set of values.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#foundations" data-pt="Fundamentos" data-fa="مبانی">Foundations</a></p><h1 data-pt="Variáveis aleatórias" data-fa="متغیرهای تصادفی">Random Variables</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="Associar resultados a números, discretas e contínuas" data-fa="نگاشت پیامدها به اعداد، گسسته و پیوسته">Mapping outcomes to numbers, discrete and continuous</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>A random variable is a measurable function that assigns a numerical value to an outcome. Its distribution records how much probability maps to each set of values.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>For two fair coin tosses, the sequences HT and TH are different outcomes. Both map to one head under the head-count variable.</p>
+<figure class="prl-illustration"><svg viewBox="0 0 556 100" role="img" aria-label="Multiple sample outcomes can map to a single value."><rect x="8" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="88" y="42" text-anchor="middle">Sequences</text><text x="88" y="61" text-anchor="middle">HH · HT · TH · TT</text><rect x="198" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="278" y="42" text-anchor="middle">Mapping</text><text x="278" y="61" text-anchor="middle">Count the heads</text><rect x="388" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="468" y="42" text-anchor="middle">Values</text><text x="468" y="61" text-anchor="middle">2 · 1 · 1 · 0</text><path d="M173 50h20m-6 -6 6 6 -6 6M363 50h20m-6 -6 6 6 -6 6"/></svg><figcaption>Multiple sample outcomes can map to a single value.</figcaption></figure>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>:</mo><mi mathvariant="normal">Ω</mi><mo>→</mo><mi mathvariant="double-struck">ℝ</mi></mrow><annotation encoding="application/x-tex">X:\Omega\to\mathbb{R}</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">X:\Omega\to\mathbb{R}</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>∈</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">{</mo><mi>ω</mi><mo>∈</mo><mi mathvariant="normal">Ω</mi><mo>:</mo><mi>X</mi><mo stretchy="false" form="prefix">(</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mi>C</mi><mo stretchy="false" form="postfix">}</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(X\in C)=P\big(\{\omega\in\Omega:X(\omega)\in C\}\big)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">P(X\in C)=P\big(\{\omega\in\Omega:X(\omega)\in C\}\big)</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>Several variables can be defined on the same experiment. Their shared outcomes determine dependence. A measurable mapping ensures that the preimage of every Borel set is an event.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>A fair two-coin head count has probabilities 1/4, 1/2, 1/4 at 0, 1, 2. A second variable indicating whether the first toss is heads has P(Y = 1) = 1/2 and is dependent on the count.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">Coin sequences mapped to a head count</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Tosses <span class="prl-value">2</span></span>
+    <input type="range" min="0" max="9" step="1" value="1"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="Coin sequences mapped to a head count"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">4 equiprobable sequences map into 3 count values.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"Coin sequences mapped to a head count","control":"Tosses","xlabel":"Heads","ylabel":"Probability mass","frames":[{"value":"1","detail":"2 equiprobable sequences map into 2 count values.","series":[{"label":"Head count","kind":"bar","xy":[[0,0.5],[1,0.5],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0]]}]},{"value":"2","detail":"4 equiprobable sequences map into 3 count values.","series":[{"label":"Head count","kind":"bar","xy":[[0,0.25],[1,0.5],[2,0.25],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0]]}]},{"value":"3","detail":"8 equiprobable sequences map into 4 count values.","series":[{"label":"Head count","kind":"bar","xy":[[0,0.125],[1,0.375],[2,0.375],[3,0.125],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0]]}]},{"value":"4","detail":"16 equiprobable sequences map into 5 count values.","series":[{"label":"Head count","kind":"bar","xy":[[0,0.0625],[1,0.25],[2,0.375],[3,0.25],[4,0.0625],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0]]}]},{"value":"5","detail":"32 equiprobable sequences map into 6 count values.","series":[{"label":"Head count","kind":"bar","xy":[[0,0.03125],[1,0.15625],[2,0.3125],[3,0.3125],[4,0.15625],[5,0.03125],[6,0],[7,0],[8,0],[9,0],[10,0]]}]},{"value":"6","detail":"64 equiprobable sequences map into 7 count values.","series":[{"label":"Head count","kind":"bar","xy":[[0,0.01562],[1,0.09375],[2,0.23438],[3,0.3125],[4,0.23438],[5,0.09375],[6,0.01562],[7,0],[8,0],[9,0],[10,0]]}]},{"value":"7","detail":"128 equiprobable sequences map into 8 count values.","series":[{"label":"Head count","kind":"bar","xy":[[0,0.00781],[1,0.05469],[2,0.16406],[3,0.27344],[4,0.27344],[5,0.16406],[6,0.05469],[7,0.00781],[8,0],[9,0],[10,0]]}]},{"value":"8","detail":"256 equiprobable sequences map into 9 count values.","series":[{"label":"Head count","kind":"bar","xy":[[0,0.00391],[1,0.03125],[2,0.10938],[3,0.21875],[4,0.27344],[5,0.21875],[6,0.10938],[7,0.03125],[8,0.00391],[9,0],[10,0]]}]},{"value":"9","detail":"512 equiprobable sequences map into 10 count values.","series":[{"label":"Head count","kind":"bar","xy":[[0,0.00195],[1,0.01758],[2,0.07031],[3,0.16406],[4,0.24609],[5,0.24609],[6,0.16406],[7,0.07031],[8,0.01758],[9,0.00195],[10,0]]}]},{"value":"10","detail":"1,024 equiprobable sequences map into 11 count values.","series":[{"label":"Head count","kind":"bar","xy":[[0,0.00098],[1,0.00977],[2,0.04395],[3,0.11719],[4,0.20508],[5,0.24609],[6,0.20508],[7,0.11719],[8,0.04395],[9,0.00977],[10,0.00098]]}]}],"start":1,"ticks":null,"bounds":[-0.5,10.5,0,0.54]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="04-probability-distributions.html">Probability Distributions</a></li>
+<li><a href="05-discrete-vs-continuous-probability-distributions.html">Discrete vs. Continuous Probability Distributions</a></li>
+<li><a href="42-joint-marginal-and-conditional-distributions.html">Joint, Marginal and Conditional Distributions</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">from collections import Counter
+from itertools import product
+counts = Counter(sum(outcome) for outcome in product([0, 1], repeat=2))
+print({k: count / 4 for k, count in sorted(counts.items())})</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>A classifier’s correctness indicator and its predictive score can be random variables on the same distribution of input examples.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>In an image pipeline, define X as the number of failed tiles and Y as the largest residual. Use the same image as the trial when measuring dependence.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>The labels of original outcomes need not be real numbers. The variable supplies the mapping, which can discard information.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>Can two random variables have the same distribution and differ on every outcome?</summary><p>Yes. For a fair coin, the indicators for heads and tails both follow Bernoulli(1/2) and always differ.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://onlinelibrary.wiley.com/book/10.1002/9783527690497">Linda E. Reichl, A Modern Course in Statistical Physics, 4th edition (2016), §A.1.2</a></li>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/">MIT OpenCourseWare, Probabilistic Systems Analysis and Applied Probability</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=k2BB0p8byGA">Harvard Stat 110 — random variables, CDFs and hypergeometric</a></li>
+<li><a href="https://www.youtube.com/watch?v=PNrqCdslGi4">Harvard Stat 110 — random variables, Bernoulli and binomial</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Separate the underlying outcome, the mapping, and the law induced by the mapping.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="02-conditional-joint-marginal-probability-and-bayes-theorem.html" rel="prev" data-pt="← Probabilidade condicional, conjunta e marginal e teorema de Bayes" data-fa="→ احتمال شرطی، توأم و حاشیه‌ای و قضیهٔ بیز">← Conditional Probability, Joint Probability, Marginal Probability and Bayes’ Theorem</a>
+    <a href="04-probability-distributions.html" rel="next" data-pt="Distribuições de probabilidade →" data-fa="توزیع‌های احتمال ←">Probability Distributions →</a>
+  </nav></main>
+</body>
+</html>

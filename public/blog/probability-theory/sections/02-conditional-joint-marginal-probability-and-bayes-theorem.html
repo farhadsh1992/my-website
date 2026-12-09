@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-themes="red blue green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-pt="Probabilidade condicional, conjunta e marginal e teorema de Bayes | Teoria da probabilidade" data-fa="احتمال شرطی، توأم و حاشیه‌ای و قضیهٔ بیز | نظریهٔ احتمال">Conditional Probability, Joint Probability, Marginal Probability and Bayes’ Theorem | Probability Theory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../side-menu.css">
+  <script src="../side-menu.js" defer></script>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../polish.css">
+  <script src="../ui.js"></script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+  <meta name="description" content="Conditioning updates the distribution after observing evidence. A joint probability describes two events together, a marginal describes one event on its own, and Bayes’ theorem switches the direction of conditioning.">
+  <link rel="stylesheet" href="../lesson-visuals.css">
+  <script src="../lesson-visuals.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap"><p><a href="../index.html" data-pt="Todos os tópicos" data-fa="همهٔ مباحث">All topics</a> / <a href="../index.html#foundations" data-pt="Fundamentos" data-fa="مبانی">Foundations</a></p><h1 data-pt="Probabilidade condicional, conjunta e marginal e teorema de Bayes" data-fa="احتمال شرطی، توأم و حاشیه‌ای و قضیهٔ بیز">Conditional Probability, Joint Probability, Marginal Probability and Bayes’ Theorem</h1></div></header>
+  <main class="wrap lesson">
+  <nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#introduction" data-pt="Introdução" data-fa="مقدمه">Introduction</a></li><li><a href="#intuition" data-pt="Intuição" data-fa="شهود">Intuition</a></li><li><a href="#mathematical-formulation" data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</a></li><li><a href="#key-properties" data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</a></li><li><a href="#worked-example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#interactive-demo" data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</a></li><li><a href="#relation-to-other-concepts" data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</a></li><li><a href="#python-implementation" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#in-machine-learning-and-ai" data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</a></li><li><a href="#applied-example" data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</a></li><li><a href="#common-pitfalls" data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</a></li><li><a href="#interview-questions" data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</a></li><li><a href="#references" data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</a></li><li><a href="#summary" data-pt="Resumo" data-fa="جمع‌بندی">Summary</a></li></ol></nav>
+  <article>
+
+<p class="lesson-intro"><strong><span data-pt="O que aborda" data-fa="محتوای درس">What it covers</span>:</strong> <span data-pt="P(A | B), tabelas conjuntas, marginalização, atualizar crenças com evidência" data-fa="P(A | B)، جدول‌های توأم، حاشیه‌گیری، به‌روزرسانی باور با شواهد">P(A | B), joint tables, summing out, updating beliefs with evidence</span></p>
+
+<section id="introduction" class="level2">
+<h2>1. <span data-pt="Introdução" data-fa="مقدمه">Introduction</span></h2>
+<p>Conditioning updates the distribution after observing evidence. A joint probability describes two events together, a marginal describes one event on its own, and Bayes’ theorem switches the direction of conditioning.</p>
+</section>
+<section id="intuition" class="level2">
+<h2>2. <span data-pt="Intuição" data-fa="شهود">Intuition</span></h2>
+<p>Imagine 1,000 requests. Out of 100 that require retrieval, 80 trigger the detector. Of the 900 remaining requests, 90 also trigger it. A trigger leaves 170 cases, including 80 retrieval requests.</p>
+<figure class="prl-illustration"><svg viewBox="0 0 556 100" role="img" aria-label="Conditioning narrows the denominator to the alerted group."><rect x="8" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="88" y="42" text-anchor="middle">Population</text><text x="88" y="61" text-anchor="middle">1,000 requests</text><rect x="198" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="278" y="42" text-anchor="middle">Evidence</text><text x="278" y="61" text-anchor="middle">170 alerts</text><rect x="388" y="15" width="160" height="70" rx="9"/><text class="prl-diagram-label" x="468" y="42" text-anchor="middle">Conditional set</text><text x="468" y="61" text-anchor="middle">80 relevant alerts</text><path d="M173 50h20m-6 -6 6 6 -6 6M363 50h20m-6 -6 6 6 -6 6"/></svg><figcaption>Conditioning narrows the denominator to the alerted group.</figcaption></figure>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2>3. <span data-pt="Formulação matemática" data-fa="فرمول‌بندی ریاضی">Mathematical formulation</span></h2>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>∣</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">P(A\mid B)=\frac{P(A\cap B)}{P(B)}</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">P(A\mid B)=\frac{P(A\cap B)}{P(B)}</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo>∣</mo><msub><mi>A</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>A</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(B)=\sum_i P(B\mid A_i)P(A_i)</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">P(B)=\sum_i P(B\mid A_i)P(A_i)</code></pre></details></div>
+<div class="prl-copy-area"><div class="prl-math" tabindex="0" role="region" aria-label="Equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>∣</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo>∣</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">P(A\mid B)=\frac{P(B\mid A)P(A)}{P(B)}</annotation></semantics></math></div><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy LaTeX</button><span class="prl-copy-status" role="status"></span></div><details><summary>View LaTeX source</summary><pre><code class="prl-source">P(A\mid B)=\frac{P(B\mid A)P(A)}{P(B)}</code></pre></details></div>
+</section>
+<section id="key-properties" class="level2">
+<h2>4. <span data-pt="Propriedades principais" data-fa="ویژگی‌های اصلی">Key properties</span></h2>
+<p>The denominator is the probability of the evidence. Compute it over an exhaustive, disjoint partition, with terms of zero mass contributing zero. In a joint table the marginals are the row and column sums.</p>
+</section>
+<section id="worked-example" class="level2">
+<h2>5. <span data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</span></h2>
+<p>Here P(trigger | retrieval) = 0.80 and P(retrieval | trigger) = 80/170 ≈ 0.471. The marginal P(trigger) = 0.17 includes both true and false triggers.</p>
+</section>
+<section id="interactive-demo" class="level2">
+<h2>6. <span data-pt="Demonstração interativa" data-fa="نمایش تعاملی">Interactive demo</span></h2>
+<div class="prl-demo" role="group" aria-labelledby="prl-demo-heading">
+<h3 id="prl-demo-heading">A positive result at different base rates</h3>
+<div class="prl-controls">
+  <label class="prl-slider"><span>Prior prevalence (%) <span class="prl-value">9</span></span>
+    <input type="range" min="0" max="14" step="1" value="4"></label>
+  <button type="button" class="prl-play" aria-pressed="false">Play animation</button>
+</div>
+<svg viewBox="0 0 570 298" role="img" aria-label="A positive result at different base rates"></svg>
+<ul class="prl-legend" aria-label="Plot legend"></ul>
+<output class="prl-detail" aria-live="polite">P(retrieval | alert) = 44.2% at 9% prevalence. Sensitivity 80%, false-positive rate 10%.</output>
+<noscript><p>Enable JavaScript for the graph and animation. The example above can be worked through without it.</p></noscript>
+<script type="application/json">{"title":"A positive result at different base rates","control":"Prior prevalence (%)","xlabel":"Alert outcome","ylabel":"Expected count per 1,000","frames":[{"value":"1","detail":"P(retrieval | alert) = 7.5% at 1% prevalence. Sensitivity 80%, false-positive rate 10%.","series":[{"label":"Counts","kind":"bar","xy":[[0,8],[1,99]]}]},{"value":"3","detail":"P(retrieval | alert) = 19.8% at 3% prevalence. Sensitivity 80%, false-positive rate 10%.","series":[{"label":"Counts","kind":"bar","xy":[[0,24],[1,97]]}]},{"value":"5","detail":"P(retrieval | alert) = 29.6% at 5% prevalence. Sensitivity 80%, false-positive rate 10%.","series":[{"label":"Counts","kind":"bar","xy":[[0,40],[1,95]]}]},{"value":"7","detail":"P(retrieval | alert) = 37.6% at 7% prevalence. Sensitivity 80%, false-positive rate 10%.","series":[{"label":"Counts","kind":"bar","xy":[[0,56],[1,93]]}]},{"value":"9","detail":"P(retrieval | alert) = 44.2% at 9% prevalence. Sensitivity 80%, false-positive rate 10%.","series":[{"label":"Counts","kind":"bar","xy":[[0,72],[1,91]]}]},{"value":"11","detail":"P(retrieval | alert) = 49.7% at 11% prevalence. Sensitivity 80%, false-positive rate 10%.","series":[{"label":"Counts","kind":"bar","xy":[[0,88],[1,89]]}]},{"value":"13","detail":"P(retrieval | alert) = 54.5% at 13% prevalence. Sensitivity 80%, false-positive rate 10%.","series":[{"label":"Counts","kind":"bar","xy":[[0,104],[1,87]]}]},{"value":"15","detail":"P(retrieval | alert) = 58.5% at 15% prevalence. Sensitivity 80%, false-positive rate 10%.","series":[{"label":"Counts","kind":"bar","xy":[[0,120],[1,85]]}]},{"value":"17","detail":"P(retrieval | alert) = 62.1% at 17% prevalence. Sensitivity 80%, false-positive rate 10%.","series":[{"label":"Counts","kind":"bar","xy":[[0,136],[1,83]]}]},{"value":"19","detail":"P(retrieval | alert) = 65.2% at 19% prevalence. Sensitivity 80%, false-positive rate 10%.","series":[{"label":"Counts","kind":"bar","xy":[[0,152],[1,81]]}]},{"value":"21","detail":"P(retrieval | alert) = 68% at 21% prevalence. Sensitivity 80%, false-positive rate 10%.","series":[{"label":"Counts","kind":"bar","xy":[[0,168],[1,79]]}]},{"value":"23","detail":"P(retrieval | alert) = 70.5% at 23% prevalence. Sensitivity 80%, false-positive rate 10%.","series":[{"label":"Counts","kind":"bar","xy":[[0,184],[1,77]]}]},{"value":"25","detail":"P(retrieval | alert) = 72.7% at 25% prevalence. Sensitivity 80%, false-positive rate 10%.","series":[{"label":"Counts","kind":"bar","xy":[[0,200],[1,75]]}]},{"value":"27","detail":"P(retrieval | alert) = 74.7% at 27% prevalence. Sensitivity 80%, false-positive rate 10%.","series":[{"label":"Counts","kind":"bar","xy":[[0,216],[1,73]]}]},{"value":"29","detail":"P(retrieval | alert) = 76.6% at 29% prevalence. Sensitivity 80%, false-positive rate 10%.","series":[{"label":"Counts","kind":"bar","xy":[[0,232],[1,71]]}]}],"start":4,"ticks":{"0":"True alerts","1":"False alerts"},"bounds":[-0.5,1.5,0,250.56]}</script>
+</div>
+</section>
+<section id="relation-to-other-concepts" class="level2">
+<h2>7. <span data-pt="Relação com outros conceitos" data-fa="ارتباط با مفاهیم دیگر">Relation to other concepts</span></h2>
+<ul>
+<li><a href="42-joint-marginal-and-conditional-distributions.html">Joint, Marginal and Conditional Distributions</a></li>
+<li><a href="44-law-of-total-probability.html">Law of Total Probability</a></li>
+<li><a href="53-bayesian-inference-and-conjugate-priors.html">Bayesian Inference and Conjugate Priors</a></li>
+</ul>
+</section>
+<section id="python-implementation" class="level2">
+<h2>8. <span data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</span></h2>
+<div class="prl-copy-area"><pre class="python"><code class="prl-source">from fractions import Fraction
+tp, fp = 80, 90
+print(Fraction(tp, tp + fp))</code></pre><div class="prl-copy-controls"><button type="button" data-prl-copy>Copy Python</button><span class="prl-copy-status" role="status"></span></div></div>
+</section>
+<section id="in-machine-learning-and-ai" class="level2">
+<h2>9. <span data-pt="Em aprendizagem automática e IA" data-fa="در یادگیری ماشین و هوش مصنوعی">In machine learning and AI</span></h2>
+<p>A retrieval router can recalibrate posterior odds when the proportion of search-worthy requests changes. Under prior-probability shift the class-conditional score distributions are assumed stable.</p>
+</section>
+<section id="applied-example" class="level2">
+<h2>10. <span data-pt="Exemplo aplicado" data-fa="مثال کاربردی">Applied example</span></h2>
+<p>A watermark detector with a 1% false-positive rate may return many false alarms when watermarked documents are rare. Report prevalence alongside sensitivity and false-positive rate.</p>
+</section>
+<section id="common-pitfalls" class="level2">
+<h2>11. <span data-pt="Erros comuns" data-fa="خطاهای رایج">Common pitfalls</span></h2>
+<p>For event conditioning require P(B) &gt; 0. Reversing the condition without accounting for base rates can change the answer substantially.</p>
+</section>
+<section id="interview-questions" class="level2">
+<h2>12. <span data-pt="Perguntas de entrevista" data-fa="پرسش‌های مصاحبه">Interview questions</span></h2>
+<details class="prl-qa"><summary>Which quantity is the denominator of Bayes’ theorem?</summary><p>The marginal probability of the observed evidence, which sums all ways the evidence can occur.</p></details>
+</section>
+<section id="references" class="level2">
+<h2>13. <span data-pt="Referências e leituras adicionais" data-fa="منابع و مطالعهٔ بیشتر">References and further reading</span></h2>
+<h3>Reading</h3><ul>
+<li><a href="https://onlinelibrary.wiley.com/book/10.1002/9783527690497">Linda E. Reichl, A Modern Course in Statistical Physics, 4th edition (2016), §§2.3 and A.1.1</a></li>
+<li><a href="https://probabilitybook.net/">Blitzstein and Hwang, Introduction to Probability, 2nd edition</a></li>
+<li><a href="https://www.ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/">MIT OpenCourseWare, Probabilistic Systems Analysis and Applied Probability</a></li>
+</ul><h3>YouTube</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=P7NE4WF8j-Q">Harvard Stat 110 — conditional probability</a></li>
+<li><a href="https://www.youtube.com/watch?v=HZGCoVF3YvM">3Blue1Brown — Bayes’ theorem and changing beliefs</a></li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2>14. <span data-pt="Resumo" data-fa="جمع‌بندی">Summary</span></h2>
+<p>Normalize the joint mass by the evidence mass to obtain a conditional probability.</p>
+</section>
+  </article>
+  <nav class="chapter-nav" aria-label="Lesson navigation">
+    <a href="01-fundamental-concepts-of-probability-theory.html" rel="prev" data-pt="← Conceitos fundamentais da teoria da probabilidade" data-fa="→ مفاهیم بنیادی نظریهٔ احتمال">← Fundamental Concepts of Probability Theory</a>
+    <a href="03-random-variables.html" rel="next" data-pt="Variáveis aleatórias →" data-fa="متغیرهای تصادفی ←">Random Variables →</a>
+  </nav></main>
+</body>
+</html>
