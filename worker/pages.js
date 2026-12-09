@@ -4,8 +4,19 @@
 // /api/settings/<id> (see cv.html or blog.html), and list the styles here and in public/site-panel.js.
 export const PAGES = {
   cv: { path: '/cv', title: 'CV', attr: 'data-cv-accent', styles: ['blue', 'red', 'dune', 'avengers', 'christmas', 'newyear'] },
-  blog: { path: '/blog', title: 'Blog', attr: 'data-blog-style', styles: ['navy', 'wine', 'copper'] },
-  home: { path: '/', title: 'Home', attr: null, styles: [] },
   'my-projects': { path: '/my-projects', title: 'My Projects', attr: null, styles: [] },
+  blog: { path: '/blog', title: 'Blog', attr: 'data-blog-style', styles: ['navy', 'wine', 'copper'] },
   'ai-twin': { path: '/ai-twin', title: 'AI Twin', attr: null, styles: [] },
+  home: { path: '/', title: 'Home', attr: null, styles: [] },
 };
+
+// Other spellings people type after /panel/ (my project, myprojects, aitwin, index …): compared without
+// spaces, dashes or underscores, case ignored. Returns the PAGES key or ''.
+const ALIASES = { myproject: 'my-projects', projects: 'my-projects', project: 'my-projects', twin: 'ai-twin', index: 'home' };
+export function pageId(raw) {
+  let s = raw;
+  try { s = decodeURIComponent(raw); } catch (e) { /* keep raw */ }
+  s = s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  for (const id of Object.keys(PAGES)) if (id.replace(/-/g, '') === s) return id;
+  return ALIASES[s] || '';
+}

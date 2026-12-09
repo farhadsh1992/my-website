@@ -1,8 +1,8 @@
 // /panel/<page>: Farhad's private settings panels (cv, blog, home, my-projects, ai-twin). Not linked anywhere.
 //
 // GET  without a session -> password screen
-// POST password          -> checks it against the PANEL_PASSWORD secret, starts a 7-day session (cookie + KV),
-//                           valid for every panel
+// POST password          -> checks it against the PANEL_PASSWORD secret, starts a session (cookie + KV), valid for
+//                           every panel; it locks after 10 idle minutes (changeable in the panel, worker/session.js)
 // GET  with a session    -> the live page with the panel (public/site-panel.js + .css) added, so the panel always
 //                           shows the same content as the public page (each page exists only once)
 // GET  /panel            -> list of panels;  ?logout ends the session;  /cv_panel redirects to /panel/cv
@@ -10,9 +10,9 @@
 // Needs on the Cloudflare Worker: KV binding CV_SETTINGS (wrangler.toml) and the secret PANEL_PASSWORD.
 // Wrong passwords are limited to 8 per hour per IP address.
 import { PAGES } from './pages.js';
-import { sessionToken } from './site_settings.js';
+import { checkSession, startSession, endSession, LOCK_CHOICES } from './session.js';
 
-const SESSION_TTL = 60 * 60 * 24 * 7;
+const COOKIE_AGE = 60 * 60 * 24 * 7; // the cookie may live long: the KV session behind it locks when idle
 const MAX_FAILS = 8;
 
 const noStore = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' };
@@ -34,7 +34,7 @@ async function samePassword(a, b) {
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-function page(title, inner, status = 200, extraHeaders = {}) {
+function page(title, inner, status = 200, extraHeaders = {}, cls = '') {
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>${esc(title)}</title>
@@ -49,10 +49,16 @@ function page(title, inner, status = 200, extraHeaders = {}) {
   button { margin-top: 14px; width: 100%; padding: 12px; border: 0; border-radius: 999px; background: #3d7ddb; color: #fff; font: inherit; font-weight: 650; cursor: pointer; box-shadow: 0 6px 16px #3d7ddb55; }
   .err { margin: 14px 0 0; color: #ff9d9d; font-size: .9rem; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; }
-  li a { display: flex; justify-content: space-between; padding: 12px 14px; border-radius: 14px; background: #ffffff0d; border: 1px solid #ffffff1f; color: inherit; text-decoration: none; font-weight: 600; }
-  li a:hover { background: #ffffff1a; } li small { color: #9fb0c6; font-weight: 400; }
-  .foot { margin: 16px 0 0; font-size: .85rem; } .foot a { color: #a7d0ff; }
-</style></head><body><main class="card">${inner}</main></body></html>`;
+  .card.wide { width: min(94vw, 720px); }
+  ul.boxes { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  a.box { display: flex; flex-direction: column; gap: 4px; height: 100%; box-sizing: border-box; padding: 18px 18px 16px; border-radius: 18px; background: #ffffff0d; border: 1px solid #ffffff1f; color: inherit; text-decoration: none; box-shadow: inset 0 1px 0 #ffffff14, 0 8px 18px #0005; transition: transform .15s, background .15s, border-color .15s; }
+  a.box:hover, a.box:focus-visible { background: #3d7ddb26; border-color: #7fb4ff88; transform: translateY(-2px); }
+  a.box b { font-size: 1.1rem; } a.box span { color: #c4d2e3; font-size: .88rem; }
+  a.box small { color: #9fb0c6; font-size: .8rem; } a.box em { margin-top: auto; padding-top: 8px; color: #7fb4ff; font: 12px/1 ui-monospace, Menlo, monospace; }
+  a.box.site { background: #3d7ddb1f; border-style: dashed; }
+  .foot { margin: 16px 0 0; font-size: .85rem; color: #9fb0c6; } .foot a { color: #a7d0ff; }
+  .foot select { margin: 0 4px; padding: 3px 6px; border-radius: 8px; border: 1px solid #ffffff2e; background: #0b1220; color: inherit; font: inherit; }
+</style></head><body><main class="card ${cls}">${inner}</main></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...noStore, ...extraHeaders } });
 }
 
@@ -67,15 +73,17 @@ function notSetUp() {
   return page('Panel', '<h1>Panel</h1><p>The panel is not set up yet: the KV binding CV_SETTINGS or the secret PANEL_PASSWORD is missing on the Cloudflare Worker.</p>', 503);
 }
 
-function indexPage() {
+function indexPage(minutes) {
+  const blurb = { cv: 'Colour style and schedule', blog: 'Colour style and schedule', home: 'The start page', 'my-projects': 'Project cards', 'ai-twin': 'T-801 chat' };
   const items = Object.entries(PAGES).map(([id, p]) =>
-    `<li><a href="/panel/${id}">${esc(p.title)} <small>${p.styles.length ? p.styles.length + ' styles' : 'no styles yet'}</small></a></li>`).join('');
-  return page('Panels', `<h1>Panels</h1><p>Choose a page.</p><ul>${items}</ul><p class="foot"><a href="/panel?logout">Lock</a></p>`);
-}
-
-async function loggedIn(request, env) {
-  const token = sessionToken(request);
-  return !!token && !!(await env.CV_SETTINGS.get('session:' + token));
+    `<li><a class="box" href="/panel/${id}"><b>${esc(p.title)}</b><span>${esc(blurb[id] || '')}</span>` +
+    `<small>${p.styles.length ? p.styles.length + ' colour styles' : 'no styles yet'}</small><em>/panel/${id}</em></a></li>`).join('');
+  return page('Panels', `<h1>Panels</h1><p>Choose a page. Its menu links stay in panel mode.</p><ul class="boxes">${items}` +
+    `<li><a class="box site" href="/"><b>Public website</b><span>farhadshad.com, as visitors see it</span><small>leaves panel mode</small><em>/</em></a></li></ul>` +
+    `<p class="foot"><label>Auto-lock after <select class="panel-lock-min" aria-label="Auto-lock after">` +
+    LOCK_CHOICES.map((n) => `<option value="${n}"${n === minutes ? ' selected' : ''}>${n} min</option>`).join('') +
+    `</select> idle</label> <span class="panel-lock-left"></span> · <a href="/panel?logout">Lock now</a></p>` +
+    `<script>window.SITE_PANEL = { lockMinutes: ${minutes} };</script><script src="/panel-lock.js" defer></script>`, 200, {}, 'wide');
 }
 
 // id: a key of PAGES, or '' for the /panel index
@@ -84,19 +92,19 @@ export async function onRequestGet({ request, env, id }) {
   const url = new URL(request.url);
 
   if (url.searchParams.has('logout')) {
-    const token = sessionToken(request);
-    if (token) await env.CV_SETTINGS.delete('session:' + token);
-    return new Response(null, { status: 303, headers: { location: url.pathname, 'set-cookie': 'cvp_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict', ...noStore } });
+    await endSession(request, env);
+    return new Response(null, { status: 303, headers: { location: url.pathname + (url.searchParams.get('locked') ? '?locked=' + encodeURIComponent(url.searchParams.get('locked').slice(0, 3)) : ''), 'set-cookie': 'cvp_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict', ...noStore } });
   }
 
   const label = id ? PAGES[id].title : 'Site';
-  if (!(await loggedIn(request, env))) return loginPage(url.pathname, label);
-  if (!id) return indexPage();
+  const minutes = await checkSession(request, env);
+  if (!minutes) return loginPage(url.pathname, label, url.searchParams.has('locked') ? 'Locked after ' + parseInt(url.searchParams.get('locked'), 10) + (url.searchParams.get('locked') === '1' ? ' idle minute.' : ' idle minutes.') : '');
+  if (!id) return indexPage(minutes);
 
   // Serve the real page and add the panel to it. <base href="/"> keeps the page's relative links working.
   const cfg = PAGES[id];
   const live = await env.ASSETS.fetch(new Request(new URL(cfg.path, url), { headers: { accept: 'text/html' } }));
-  const boot = { page: id, path: cfg.path, title: cfg.title, attr: cfg.attr, styles: cfg.styles, pages: Object.fromEntries(Object.entries(PAGES).map(([k, p]) => [k, p.title])) };
+  const boot = { page: id, path: cfg.path, title: cfg.title, attr: cfg.attr, styles: cfg.styles, pages: Object.fromEntries(Object.entries(PAGES).map(([k, p]) => [k, p.title])), paths: Object.fromEntries(Object.entries(PAGES).map(([k, p]) => [k, p.path])), lockMinutes: minutes, lockChoices: LOCK_CHOICES };
   const out = new HTMLRewriter()
     .on('head', {
       element(el) {
@@ -105,7 +113,7 @@ export async function onRequestGet({ request, env, id }) {
       },
     })
     .on('title', { element(el) { el.setInnerContent(`${cfg.title} panel | Farhad Shadmand`); } })
-    .on('body', { element(el) { el.append('<script src="/site-panel.js" defer></script>', { html: true }); } })
+    .on('body', { element(el) { el.append('<script src="/site-panel.js" defer></script><script src="/panel-lock.js" defer></script>', { html: true }); } })
     .transform(live);
   const headers = new Headers(out.headers);
   Object.entries(noStore).forEach(([k, v]) => headers.set(k, v));
@@ -131,12 +139,12 @@ export async function onRequestPost({ request, env, id }) {
   }
 
   const token = randomToken();
-  await env.CV_SETTINGS.put('session:' + token, '1', { expirationTtl: SESSION_TTL });
+  await startSession(env, token);
   return new Response(null, {
     status: 303,
     headers: {
       location: url.pathname,
-      'set-cookie': `cvp_session=${token}; Path=/; Max-Age=${SESSION_TTL}; HttpOnly; Secure; SameSite=Strict`,
+      'set-cookie': `cvp_session=${token}; Path=/; Max-Age=${COOKIE_AGE}; HttpOnly; Secure; SameSite=Strict`,
       ...noStore,
     },
   });

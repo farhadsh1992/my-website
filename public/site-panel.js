@@ -34,6 +34,55 @@
     if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
     history.replaceState(null, '', location.pathname + (id ? '#' + id : ''));
   });
+  // Links to another page that has a panel (the menu: CV, My Projects, Blog, AI Twin, the logo) open that
+  // page's panel instead, so the whole site can be browsed in panel mode. Other links leave it.
+  var PANEL_OF = {};
+  Object.keys(CFG.paths || {}).forEach(function (id) { PANEL_OF[CFG.paths[id]] = id; });
+  function panelHref(a) {
+    if (a.target && a.target !== '_self') return null;
+    var u;
+    try { u = new URL(a.getAttribute('href'), document.baseURI); } catch (err) { return null; }
+    if (u.origin !== location.origin) return null;
+    var p = u.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+    if (p.length > 1) p = p.replace(/\/+$/, '');
+    var id = PANEL_OF[p];
+    return id ? '/panel/' + id + u.search + u.hash : null;
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.classList.contains('lang-pick') || /^#/.test(a.getAttribute('href'))) return;
+    var to = panelHref(a);
+    if (!to) return;
+    e.preventDefault();
+    if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(to, '_blank'); else location.href = to;
+  });
+  // Show the panel address on hover and for "open in new tab" too.
+  function markLinks() {
+    document.querySelectorAll('a[href]:not(.lang-pick):not([data-panel-href])').forEach(function (a) {
+      if (/^#/.test(a.getAttribute('href'))) return;
+      var to = panelHref(a);
+      if (to) { a.setAttribute('data-panel-href', ''); a.setAttribute('href', to); }
+    });
+  }
+  // A button in the site's top bar that opens this page as visitors see it, in a new tab.
+  (function addPublicButton() {
+    var nav = document.querySelector('.site-nav-links');
+    if (!nav) return;
+    var a = document.createElement('a');
+    a.className = 'panel-public-btn';
+    a.href = CFG.path || '/';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.setAttribute('data-panel-href', '');
+    a.title = 'Open the public website in a new tab';
+    a.innerHTML = '<span aria-hidden="true">↗</span><b>Public site</b>';
+    a.addEventListener('click', function () { a.href = (CFG.path || '/') + location.hash; });
+    var before = nav.querySelector('#theme-toggle');
+    if (before) nav.insertBefore(a, before); else nav.appendChild(a);
+  })();
+  markLinks();
+  new MutationObserver(markLinks).observe(document.body, { childList: true, subtree: true });
   var root = document.documentElement;
   var state = null; // { style, base, schedule, active, today }
 
@@ -57,7 +106,10 @@
     '<ul class="cvp-list"></ul>' +
     '<p class="cvp-hint">Both days are included (Lisbon time). Outside every period visitors see the default.</p>' +
     '</details>' +
-    '<p class="cvp-foot"><a href="' + (CFG.path || '/') + '" class="cvp-public" target="_blank" rel="noopener">Open the public page</a> · <a href="/panel">All panels</a> · <a href="/panel?logout">Lock</a></p>' +
+    '<p class="cvp-foot"><a href="' + (CFG.path || '/') + '" class="cvp-public" target="_blank" rel="noopener">Open the public page</a> · <a href="/panel">All panels</a> · <a href="/panel?logout">Lock now</a></p>' +
+    '<p class="cvp-foot cvp-lock"><label>Auto-lock after <select class="panel-lock-min" aria-label="Auto-lock after">' +
+    (CFG.lockChoices || [1, 2, 5, 10, 15, 30, 60]).map(function (n) { return '<option value="' + n + '"' + (n === CFG.lockMinutes ? ' selected' : '') + '>' + n + ' min</option>'; }).join('') +
+    '</select> idle</label> <span class="panel-lock-left"></span></p>' +
     '</div>';
   document.body.appendChild(box);
 
@@ -160,11 +212,13 @@
         refresh();
         return true;
       })
-      .catch(function (e) { msg.textContent = e.message === 'Not logged in.' ? 'Session ended: reload to log in again.' : e.message; refresh(); return false; });
+      .catch(function (e) { msg.textContent = e.message.indexOf('Not logged in') === 0 ? 'Session ended: reload to log in again.' : e.message; refresh(); return false; });
   }
 
   if (!STYLES.length) {
-    box.querySelector('.cvp-body').innerHTML = '<p class="cvp-live">This page has no colour styles yet.</p>' + box.querySelector('.cvp-foot').outerHTML;
+    var feet = box.querySelectorAll('.cvp-foot');
+    box.querySelector('.cvp-body').innerHTML = '<p class="cvp-live">This page has no colour styles yet.</p>';
+    feet.forEach(function (f) { box.querySelector('.cvp-body').appendChild(f); });
   } else fetch(API, { cache: 'no-store' })
     .then(function (r) { return r.json(); })
     .then(function (d) {

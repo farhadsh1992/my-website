@@ -7,8 +7,9 @@
 // (periods sorted by start date, both days included, Lisbon time), otherwise the default `base`.
 //
 // KV namespace CV_SETTINGS (wrangler.toml), keys per page: "style:<page>" and "schedule:<page>"
-// (JSON list of { style, from, to }, YYYY-MM-DD). Login sessions: "session:<token>" (worker/panel.js).
+// (JSON list of { style, from, to }, YYYY-MM-DD). Login sessions: "session:<token>" (worker/session.js).
 import { PAGES } from './pages.js';
+import { checkSession } from './session.js';
 
 const MAX_PERIODS = 30;
 const TIME_ZONE = 'Europe/Lisbon';
@@ -19,11 +20,6 @@ const json = (data, status = 200) =>
     status,
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
-
-export function sessionToken(request) {
-  const m = (request.headers.get('cookie') || '').match(/(?:^|;\s*)cvp_session=([a-f0-9]{64})/);
-  return m ? m[1] : null;
-}
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(new Date()); // YYYY-MM-DD
 
@@ -66,8 +62,7 @@ export async function onRequestPost({ request, env, page }) {
   if (!PAGES[page]) return json({ error: 'Unknown page.' }, 404);
   const styles = PAGES[page].styles;
   if (!env.CV_SETTINGS) return json({ error: 'Storage is not set up (KV binding CV_SETTINGS missing).' }, 503);
-  const token = sessionToken(request);
-  if (!token || !(await env.CV_SETTINGS.get('session:' + token))) return json({ error: 'Not logged in.' }, 401);
+  if (!(await checkSession(request, env))) return json({ error: 'Not logged in (the panel locked itself).' }, 401);
   if (!(request.headers.get('content-type') || '').includes('application/json')) return json({ error: 'JSON expected.' }, 415);
   if (!styles.length) return json({ error: 'This page has no colour styles.' }, 400);
 

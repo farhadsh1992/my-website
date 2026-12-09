@@ -2,11 +2,13 @@
 // only these routes run code (wrangler.toml: run_worker_first):
 //   /panel, /panel/<page>       private settings panels (worker/panel.js; pages in worker/pages.js)
 //   /api/settings/<page>        colour style of a page (worker/site_settings.js)
+//   /api/panel/session          keeps a panel login open / sets the auto-lock time (worker/session.js)
 //   /cv_panel                   old address, redirects to /panel/cv
 //   /api/cv-settings            old name of /api/settings/cv
-import { PAGES } from './pages.js';
+import { pageId } from './pages.js';
 import * as panel from './panel.js';
 import * as settings from './site_settings.js';
+import * as session from './session.js';
 
 function pick(mod, method) {
   if (method === 'GET' || method === 'HEAD') return mod.onRequestGet;
@@ -23,12 +25,19 @@ export default {
 
     if (path === '/cv_panel') return Response.redirect(new URL('/panel/cv', url), 301);
 
-    let m = path.match(/^\/panel(?:\/([a-z0-9-]+))?$/);
+    let m = path.match(/^\/panel(?:\/([^/]+))?$/);
     if (m) {
-      const id = m[1] || '';
-      if (id && !PAGES[id]) return notFound();
+      const id = m[1] ? pageId(m[1]) : '';
+      if (m[1] && !id) return notFound();
+      // /panel/my%20project, /panel/aitwin … → the canonical address
+      if (m[1] && m[1] !== id) return Response.redirect(new URL('/panel/' + id + url.search + url.hash, url), 302);
       const handler = pick(panel, request.method);
       return handler ? handler({ request, env, ctx, id }) : notAllowed();
+    }
+
+    if (path === '/api/panel/session') {
+      const handler = pick(session, request.method);
+      return handler ? handler({ request, env, ctx }) : notAllowed();
     }
 
     m = path.match(/^\/api\/settings\/([a-z0-9-]+)$/) || (path === '/api/cv-settings' && [path, 'cv']);
