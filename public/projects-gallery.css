@@ -1,6 +1,6 @@
 /* My Projects: glass gallery design (after ~/Documents/Programming/projects-gallery).
    Style = html[data-projects-style="<colour>-<layout>"], chosen in the private /panel/my-projects:
-   colours blue (default) / wine, layouts glass (default, 3-column grid) / spotlight (2 columns, Edge Shore card wide).
+   colours blue (default) / wine / red / dune / doomsday / christmas / newyear / white / black / lightblue / darkblue, layouts glass (default, 3-column grid) / spotlight (2 columns, Edge Shore card wide).
    Light/dark follows the site theme (html[data-theme]). Cards are built by my-projects.js (.pg-card). */
 
 html body.projects-page {
@@ -17,6 +17,46 @@ html[data-theme="light"] body.projects-page {
   --pg-line: #c9d6e7; --pg-glass: #f8fbffdb; --pg-sheen: #fff; --pg-shadow: #263d612b; --pg-ambient: #99afe95e;
 }
 html[data-theme="light"][data-projects-style^="wine"] body.projects-page { --pg-bg: #f7eef2; --pg-panel: #fffafd; --pg-accent: #8d3159; --pg-glass: #fdf2f7e0; --pg-line: #e9c5d5; --pg-ambient: #e5a5c467; }
+/* Red (rust red, #701705) */
+html[data-projects-style^="red-"] body.projects-page { --pg-bg: #1a0b08; --pg-panel: #2c120c; --pg-ink: #fff3ee; --pg-muted: #e3c3b8; --pg-accent: #ffad99; --pg-line: #5e2a1d; --pg-glass: #3a1810df; --pg-sheen: #ffd2c443; --pg-shadow: #00000080; --pg-ambient: #70170566; }
+html[data-theme="light"][data-projects-style^="red-"] body.projects-page { --pg-bg: #f8eeeb; --pg-panel: #fffcfb; --pg-ink: #2a1410; --pg-muted: #6b4a42; --pg-accent: #701705; --pg-line: #ead4cd; --pg-glass: #fff6f3df; --pg-sheen: #fff; --pg-shadow: #7017052b; --pg-ambient: #d9917c55; }
+/* Dune (desert sand and brown) */
+html[data-projects-style^="dune-"] body.projects-page { --pg-bg: #17100a; --pg-panel: #2a1d12; --pg-ink: #fbf1e4; --pg-muted: #dcc6a8; --pg-accent: #f2b766; --pg-line: #5b4027; --pg-glass: #332416df; --pg-sheen: #ffe2b840; --pg-shadow: #00000080; --pg-ambient: #8a5a2a5c; }
+html[data-theme="light"][data-projects-style^="dune-"] body.projects-page { --pg-bg: #f5ecdf; --pg-panel: #fffbf4; --pg-ink: #2b1d10; --pg-muted: #66513b; --pg-accent: #7a4a1c; --pg-line: #e3d2bb; --pg-glass: #fff8eddf; --pg-sheen: #fff; --pg-shadow: #7a57332b; --pg-ambient: #e2b77a66; }
+/* Doomsday (dark green-black, green glow) */
+html[data-projects-style^="doomsday-"] body.projects-page { --pg-bg: #08100c; --pg-panel: #16231d; --pg-ink: #eefcf3; --pg-muted: #b5d4c2; --pg-accent: #8ef0b0; --pg-line: #2e4a3c; --pg-glass: #1a2b23df; --pg-sheen: #b8ffd23a; --pg-shadow: #00000080; --pg-ambient: #1f8a4e4d; }
+html[data-theme="light"][data-projects-style^="doomsday-"] body.projects-page { --pg-bg: #edf5f0; --pg-panel: #fbfefc; --pg-ink: #102419; --pg-muted: #43594c; --pg-accent: #16693a; --pg-line: #cbded2; --pg-glass: #f4fbf6df; --pg-sheen: #fff; --pg-shadow: #1d4a322b; --pg-ambient: #8fd6a855; }
+/* Christmas (deep red with green) */
+html[data-projects-style^="christmas-"] body.projects-page { --pg-bg: #1d0707; --pg-panel: #3a0e0e; --pg-ink: #fff5f0; --pg-muted: #ecc9c2; --pg-accent: #7fdca2; --pg-line: #6a2424; --pg-glass: #470f10df; --pg-sheen: #ffd8cf40; --pg-shadow: #00000080; --pg-ambient: #8b151566; }
+html[data-theme="light"][data-projects-style^="christmas-"] body.projects-page { --pg-bg: #f9efed; --pg-panel: #fffdfc; --pg-ink: #2a0f0f; --pg-muted: #6a4040; --pg-accent: #1f7a45; --pg-line: #ead0cc; --pg-glass: #fff7f5df; --pg-sheen: #fff; --pg-shadow: #8b15152b; --pg-ambient: #e0909066; }
+/* New Year (midnight blue with gold) */
+html[data-projects-style^="newyear-"] body.projects-page { --pg-bg: #070b1f; --pg-panel: #0f1838; --pg-ink: #f4f3ff; --pg-muted: #c4c8e4; --pg-accent: #f5c451; --pg-line: #2c3766; --pg-glass: #141e44df; --pg-sheen: #ffe7a83d; --pg-shadow: #00000080; --pg-ambient: #3d3a8a5c; }
+html[data-theme="light"][data-projects-style^="newyear-"] body.projects-page { --pg-bg: #f1f2f9; --pg-panel: #fefeff; --pg-ink: #0f1533; --pg-muted: #4a5072; --pg-accent: #7a5a00; --pg-line: #d6d9ea; --pg-glass: #f7f8ffdf; --pg-sheen: #fff; --pg-shadow: #0b12332b; --pg-ambient: #e6c46a55; }
+/* White (white surfaces, near-black ink; same in both themes) */
+html[data-projects-style^="white-"] body.projects-page { --pg-bg: #ffffff; --pg-panel: #f6f6f6; --pg-ink: #111111; --pg-muted: #555555; --pg-accent: #111111; --pg-line: #dddddd; --pg-glass: #f8f8f8df; --pg-sheen: #fff; --pg-shadow: #0000002b; --pg-ambient: #e6e6e680; }
+html[data-theme="light"][data-projects-style^="white-"] body.projects-page { --pg-bg: #ffffff; --pg-panel: #f6f6f6; --pg-ink: #111111; --pg-muted: #555555; --pg-accent: #111111; --pg-line: #dddddd; --pg-glass: #f8f8f8df; --pg-sheen: #fff; --pg-shadow: #0000002b; --pg-ambient: #e6e6e680; }
+/* Black (black surfaces, white ink; same in both themes) */
+html[data-projects-style^="black-"] body.projects-page { --pg-bg: #0a0a0a; --pg-panel: #151515; --pg-ink: #f5f5f5; --pg-muted: #b5b5b5; --pg-accent: #ffffff; --pg-line: #333333; --pg-glass: #1a1a1adf; --pg-sheen: #ffffff2e; --pg-shadow: #00000080; --pg-ambient: #44444466; }
+html[data-theme="light"][data-projects-style^="black-"] body.projects-page { --pg-bg: #0a0a0a; --pg-panel: #151515; --pg-ink: #f5f5f5; --pg-muted: #b5b5b5; --pg-accent: #ffffff; --pg-line: #333333; --pg-glass: #1a1a1adf; --pg-sheen: #ffffff2e; --pg-shadow: #00000080; --pg-ambient: #44444466; }
+/* Light blue (pale blue surfaces, blue accent; pale in both themes) */
+html[data-projects-style^="lightblue-"] body.projects-page { --pg-bg: #eef4fa; --pg-panel: #f9fbfe; --pg-ink: #15304b; --pg-muted: #46607a; --pg-accent: #2a6db3; --pg-line: #c4d5e6; --pg-glass: #f4f8fcdf; --pg-sheen: #fff; --pg-shadow: #2a6db32b; --pg-ambient: #a9c9ea66; }
+html[data-theme="light"][data-projects-style^="lightblue-"] body.projects-page { --pg-bg: #eef4fa; --pg-panel: #f9fbfe; --pg-ink: #15304b; --pg-muted: #46607a; --pg-accent: #2a6db3; --pg-line: #c4d5e6; --pg-glass: #f4f8fcdf; --pg-sheen: #fff; --pg-shadow: #2a6db32b; --pg-ambient: #a9c9ea66; }
+/* Dark blue (deep navy, light-blue accent) */
+html[data-projects-style^="darkblue-"] body.projects-page { --pg-bg: #070e18; --pg-panel: #0e1a2b; --pg-ink: #eaf2ff; --pg-muted: #a9bcd6; --pg-accent: #7fb6ff; --pg-line: #24395a; --pg-glass: #122239df; --pg-sheen: #bcd9ff38; --pg-shadow: #00000080; --pg-ambient: #1d4f9a55; }
+html[data-theme="light"][data-projects-style^="darkblue-"] body.projects-page { --pg-bg: #e8eef7; --pg-panel: #f8fbff; --pg-ink: #0e1a2b; --pg-muted: #3c4f6b; --pg-accent: #1a4f99; --pg-line: #c3d1e4; --pg-glass: #f1f5fbdf; --pg-sheen: #fff; --pg-shadow: #0e1a2b2b; --pg-ambient: #7fa6db55; }
+/* Hogwarts houses (Harry Potter): Gryffindor, Hufflepuff, Ravenclaw, Slytherin */
+/* Gryffindor: scarlet and gold */
+html[data-projects-style^="gryffindor-"] body.projects-page { --pg-bg: #1d0a08; --pg-panel: #2e110d; --pg-ink: #fff4ea; --pg-muted: #e6c9b8; --pg-accent: #f0c75e; --pg-line: #5e2a1f; --pg-glass: #2e110ddf; --pg-sheen: #f0c75e3a; --pg-shadow: #00000080; --pg-ambient: #74000166; }
+html[data-theme="light"][data-projects-style^="gryffindor-"] body.projects-page { --pg-bg: #f3e9e2; --pg-panel: #fffbf7; --pg-ink: #2a0f0a; --pg-muted: #6a4636; --pg-accent: #740001; --pg-line: #ead3c4; --pg-glass: #fffbf7df; --pg-sheen: #fff; --pg-shadow: #7400012b; --pg-ambient: #d3a62555; }
+/* Hufflepuff: yellow and black */
+html[data-projects-style^="hufflepuff-"] body.projects-page { --pg-bg: #1a1610; --pg-panel: #29231a; --pg-ink: #fff8e8; --pg-muted: #ddd0b0; --pg-accent: #ecb939; --pg-line: #554832; --pg-glass: #29231adf; --pg-sheen: #ecb9393a; --pg-shadow: #00000080; --pg-ambient: #372e2966; }
+html[data-theme="light"][data-projects-style^="hufflepuff-"] body.projects-page { --pg-bg: #f6f0de; --pg-panel: #fffdf6; --pg-ink: #231d12; --pg-muted: #5e5235; --pg-accent: #7a5a00; --pg-line: #e8dcb8; --pg-glass: #fffdf6df; --pg-sheen: #fff; --pg-shadow: #372e292b; --pg-ambient: #ecb93955; }
+/* Ravenclaw: blue and bronze */
+html[data-projects-style^="ravenclaw-"] body.projects-page { --pg-bg: #0c1226; --pg-panel: #141d3a; --pg-ink: #eef1fb; --pg-muted: #bfc6dd; --pg-accent: #d1a467; --pg-line: #2e3a63; --pg-glass: #141d3adf; --pg-sheen: #d1a4673a; --pg-shadow: #00000080; --pg-ambient: #0e1a4066; }
+html[data-theme="light"][data-projects-style^="ravenclaw-"] body.projects-page { --pg-bg: #e8ebf4; --pg-panel: #fbfcff; --pg-ink: #0e1a40; --pg-muted: #46506e; --pg-accent: #7a5522; --pg-line: #d3d9ea; --pg-glass: #fbfcffdf; --pg-sheen: #fff; --pg-shadow: #0e1a402b; --pg-ambient: #946b2d55; }
+/* Slytherin: green and silver */
+html[data-projects-style^="slytherin-"] body.projects-page { --pg-bg: #0b1a11; --pg-panel: #12291b; --pg-ink: #eef6f0; --pg-muted: #bccbc1; --pg-accent: #c8ccce; --pg-line: #2b4a37; --pg-glass: #12291bdf; --pg-sheen: #c8ccce3a; --pg-shadow: #00000080; --pg-ambient: #1a472a66; }
+html[data-theme="light"][data-projects-style^="slytherin-"] body.projects-page { --pg-bg: #e7efe9; --pg-panel: #fbfdfb; --pg-ink: #0f2618; --pg-muted: #46594c; --pg-accent: #1a472a; --pg-line: #d2e0d6; --pg-glass: #fbfdfbdf; --pg-sheen: #fff; --pg-shadow: #1a472a2b; --pg-ambient: #aaaaaa55; }
 
 /* the ☰ menu and top bar take the page colours */
 body.projects-page { --menu-bg: var(--pg-panel); --menu-ink: var(--pg-ink); --menu-line: var(--pg-line); --menu-accent: var(--pg-accent); }
@@ -102,3 +142,16 @@ html[data-projects-style$="spotlight"] body.projects-page .pg-card[data-category
 :root body.projects-page.pg .project-modal-close { color: var(--pg-ink); background: var(--pg-panel); border: 1px solid var(--pg-line); }
 :root body.projects-page.pg .project-tech-chip { border: 1px solid var(--pg-line); border-radius: 8px; background: transparent; color: var(--pg-ink); }
 :root body.projects-page.pg .project-modal-links .download-btn { border: 1px solid var(--pg-line); background: var(--pg-panel); color: var(--pg-accent); }
+
+/* ---- Project write-up in the popup (my-projects.js): Problem, Complexity, Ownership, Approach, Obstacles,
+   Persistence, Outcome, then Keywords and Links. Colours from --pg-* (fallbacks for the Old style). ---- */
+body.projects-page .project-modal-description .pm-part { margin: 0 0 .9rem; padding: 0; }
+body.projects-page .project-modal-description .pm-part:last-child { margin-bottom: 0; }
+body.projects-page .pm-editing .project-modal-description .pm-part { padding: .6rem 0 .2rem; border-top: 1px solid var(--pg-line, #ffffff22); }
+body.projects-page .pm-part-label { margin: 0; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--pg-accent, #e63946); }
+body.projects-page .project-modal-body .pm-part-q { margin: .1rem 0 .35rem; font-size: .8rem; font-style: italic; opacity: .75; }
+body.projects-page .project-modal-body .pm-part-text { margin: 0; line-height: 1.6; color: var(--pg-ink, inherit); }
+body.projects-page .project-modal-subhead { margin: 1.1rem 0 .1rem; padding-top: .9rem; border-top: 1px solid var(--pg-line, #ffffff22);
+  font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--pg-accent, #e63946); }
+body.projects-page .project-modal-subhead[hidden] { display: none; }
+body.projects-page .project-modal-subhead + .project-modal-tech, body.projects-page .project-modal-subhead + .project-modal-links { margin-top: .5rem; }

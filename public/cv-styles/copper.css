@@ -1,0 +1,290 @@
+/* CV style "copper" (Control Panel). Active when html[data-cv-layout="copper"]; see public/cv-styles/README.md.
+   After the Blog page's copper timeline (blog-timeline.css, html[data-blog-style="copper"]): warm rust palette
+   (#9c2007 in light theme, #ffa98e accent in dark), a rust banner with a round portrait over its edge, serif
+   headings, glassy cards, and dated entries (Experience, Education, Patents) as cards on a vertical timeline,
+   with the Contacts column sticky beside them. Keeps its own colours: the colour choice does not change it. */
+
+/* ---- palette: dark (default) ---- */
+html[data-cv-layout="copper"] body.cv-exec {
+  --x-app-bg: #171414;
+  --x-page: #1b1717;
+  --x-surface: #261f1f;
+  --x-ink: #fff5ee;
+  --x-muted: #cbbbaf;
+  --x-accent: #ffa98e;
+  --x-line: #50403a;
+  --x-hero: #1b1717;
+  --x-hero-ink: #fff5ee;
+  --x-hero-muted: #e4d4c9;
+  --x-glow-hero: #ffa98e;
+  --cu-panel: #211b1b;
+  --cu-glass: #312525d9;
+  --cu-glint: #ffe3d138;
+  --cu-depth: #0008;
+  --cu-ambient: #824d504f;
+  --cu-on-accent: #211b1b;
+  --cu-banner:
+    radial-gradient(ellipse at 82% 20%, #ffb38c55, transparent 55%),
+    radial-gradient(ellipse at 12% 110%, #ffd0b02e, transparent 50%),
+    repeating-linear-gradient(115deg, #ffffff0a 0 2px, transparent 2px 14px),
+    linear-gradient(115deg, #241210 0%, #5c1a0b 38%, #8a2a10 70%, #b5512c 100%);
+  --cu-tl: clamp(18px, 2.6cqi, 30px);
+  background: radial-gradient(ellipse at 86% 13%, var(--cu-ambient), transparent 49rem), var(--x-app-bg);
+  background-attachment: fixed;
+}
+/* ---- palette: light ---- */
+html[data-theme="light"][data-cv-layout="copper"] body.cv-exec {
+  --x-app-bg: #f4efe9;
+  --x-page: #faf6f1;
+  --x-surface: #f3ebe3;
+  --x-ink: #221c1a;
+  --x-muted: #665951;
+  --x-accent: #9c2007;
+  --x-line: #dfd3ca;
+  --x-hero: #faf6f1;
+  --x-hero-ink: #221c1a;
+  --x-hero-muted: #4f433d;
+  --x-glow-hero: #c4572f;
+  --cu-panel: #fffdfa;
+  --cu-glass: #fffaf0d9;
+  --cu-glint: #ffffffcf;
+  --cu-depth: #78635132;
+  --cu-ambient: #e5b79e70;
+  --cu-on-accent: #fffdfa;
+}
+
+/* ---- page frame ---- */
+html[data-cv-layout="copper"] body.cv-exec .cv-stage { background: var(--x-page); }
+html[data-cv-layout="copper"] body.cv-exec .cv { background: transparent; }
+html[data-cv-layout="copper"] body.cv-exec .cv a:hover { color: var(--x-ink); }
+html[data-cv-layout="copper"] body.cv-exec .cv :focus-visible { outline: 3px solid var(--x-accent); outline-offset: 3px; }
+
+/* serif headings, like the blog's */
+html[data-cv-layout="copper"] body.cv-exec .cv h1,
+html[data-cv-layout="copper"] body.cv-exec .cv h2,
+html[data-cv-layout="copper"] body.cv-exec .cv-entry h3,
+html[data-cv-layout="copper"] body.cv-exec .cv-focus h3,
+html[data-cv-layout="copper"] body.cv-exec .skill-group h3,
+html[data-cv-layout="copper"] body.cv-exec .proj-group h3 {
+  font-family: Georgia, "Times New Roman", serif; font-weight: 500; letter-spacing: -.02em; color: var(--x-ink);
+}
+html[data-cv-layout="copper"] body.cv-exec .cv h2 { font-size: clamp(1.7rem, 3.2cqi, 2.05rem); letter-spacing: -.045em; line-height: 1.04; margin-bottom: 1.05rem; }
+html[data-cv-layout="copper"] body.cv-exec .cv-entry h3 { font-size: clamp(1.12rem, 2cqi, 1.32rem); line-height: 1.25; }
+html[data-cv-layout="copper"] body.cv-exec .cv-focus h3,
+html[data-cv-layout="copper"] body.cv-exec .skill-group h3,
+html[data-cv-layout="copper"] body.cv-exec .proj-group h3 { font-size: 1.12rem; }
+
+/* ---- header: rust banner, round portrait over its edge, centred serif name (the blog's intro) ---- */
+html[data-cv-layout="copper"] body.cv-exec .cv-header {
+  --cu-banner-h: clamp(130px, 17cqi, 200px);
+  --cu-photo: clamp(150px, 19cqi, 210px);
+  background: var(--x-page); background-image: none; box-shadow: none;
+  padding: calc(var(--cu-banner-h) - var(--cu-photo) / 2) var(--pad) clamp(26px, 4cqi, 44px);
+  text-align: center;
+}
+html[data-cv-layout="copper"] body.cv-exec .cv-header::after {
+  content: ""; inset: 0 0 auto 0; height: var(--cu-banner-h);
+  background: var(--cu-banner);
+  box-shadow: 0 10px 24px var(--cu-depth), inset 0 -1px 0 #ffffff1f;
+}
+html[data-cv-layout="copper"] body.cv-exec .profile-row { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+html[data-cv-layout="copper"] body.cv-exec .profile-info { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; }
+html[data-cv-layout="copper"] body.cv-exec .avatar-frame { --frame-radius: 999px; width: var(--cu-photo); }
+html[data-cv-layout="copper"] body.cv-exec .avatar {
+  width: 100%; border: 0; background: var(--x-page);
+  box-shadow: 0 14px 28px var(--cu-depth), 0 0 0 5px var(--x-page);
+}
+html[data-cv-layout="copper"] body.cv-exec .cinema-kicker {
+  display: flex; align-items: center; gap: .7rem; margin: 0 0 .55rem;
+  color: var(--x-accent); font-size: .78rem; font-weight: 750; letter-spacing: .16em; text-transform: uppercase;
+}
+html[data-cv-layout="copper"] body.cv-exec .cinema-kicker::before,
+html[data-cv-layout="copper"] body.cv-exec .cinema-kicker::after { content: ""; width: 28px; height: 1px; background: currentColor; }
+html[data-cv-layout="copper"] body.cv-exec .cv h1 {
+  font-size: clamp(2.6rem, 7.4cqi, 5.4rem); letter-spacing: -.045em; line-height: 1.02; text-shadow: 0 1px 0 var(--cu-glint);
+}
+html[data-cv-layout="copper"] body.cv-exec .cv-surname { font-style: italic; color: var(--x-accent); }
+html[data-cv-layout="copper"] body.cv-exec .title-row { justify-content: center; }
+html[data-cv-layout="copper"] body.cv-exec .cv .title { font-weight: 650; }
+html[data-cv-layout="copper"] body.cv-exec .cv .specialty { margin-inline: auto; color: var(--x-muted); opacity: 1; }
+html[data-cv-layout="copper"] body.cv-exec .cv .tagline { color: var(--x-muted); }
+html[data-cv-layout="copper"] body.cv-exec .download-buttons { justify-content: center; }
+html[data-cv-layout="copper"] body.cv-exec .cv-header .download-btn {
+  --x-btn-glow: var(--x-accent);
+  background: var(--x-accent); border-color: var(--x-accent); color: var(--cu-on-accent);
+}
+html[data-cv-layout="copper"] body.cv-exec .cv-header .download-btn:hover { text-decoration: none; background: var(--x-accent); color: var(--cu-on-accent); }
+
+/* ---- section bar: a glass strip of pills (the blog banner's buttons) ---- */
+html[data-cv-layout="copper"] body.cv-exec .section-nav {
+  justify-content: center; gap: .3rem; padding-block: .45rem;
+  background: var(--cu-glass); -webkit-backdrop-filter: blur(20px) saturate(155%); backdrop-filter: blur(20px) saturate(155%);
+  border-top: 1px solid var(--x-line); border-bottom: 1px solid var(--x-line);
+  box-shadow: inset 0 1px 0 var(--cu-glint), 0 8px 16px -10px var(--cu-depth);
+}
+html[data-cv-layout="copper"] body.cv-exec .section-nav a { min-height: 40px; padding: 0 .85rem; border-radius: 999px; color: var(--x-ink); font-weight: 650; font-size: .86rem; }
+html[data-cv-layout="copper"] body.cv-exec .section-nav a:hover { color: var(--x-accent); text-decoration: none; background: color-mix(in srgb, var(--x-accent) 10%, transparent); }
+html[data-cv-layout="copper"] body.cv-exec .section-nav a.active { background: var(--x-accent); color: var(--cu-on-accent); box-shadow: inset 0 1px 0 var(--cu-glint), 0 2px 3px var(--cu-depth); }
+html[data-cv-layout="copper"] body.cv-exec .section-nav a.active::after { content: none; }
+
+/* ---- content: main column + sticky side column ---- */
+html[data-cv-layout="copper"] body.cv-exec .cv-content { grid-template-columns: minmax(0, 1.9fr) minmax(220px, 1fr); }
+html[data-cv-layout="copper"] body.cv-exec .career > section { border-top: 0; padding-block-start: 0; }
+
+/* glass cards: About, Contacts, Skills, Languages, Publications, Projects */
+html[data-cv-layout="copper"] body.cv-exec .cv-sidebar,
+html[data-cv-layout="copper"] body.cv-exec #about,
+html[data-cv-layout="copper"] body.cv-exec #skills,
+html[data-cv-layout="copper"] body.cv-exec #languages,
+html[data-cv-layout="copper"] body.cv-exec #publications,
+html[data-cv-layout="copper"] body.cv-exec #projects,
+html[data-cv-layout="copper"] body.cv-exec .cv-entry {
+  border: 1px solid var(--x-line); border-radius: 17px;
+  background: radial-gradient(420px circle at 12% 0%, var(--cu-ambient), transparent 78%), var(--cu-panel);
+  box-shadow: inset 0 1px 0 var(--cu-glint), 0 4px 0 var(--x-line), 0 13px 22px var(--cu-depth);
+}
+html[data-cv-layout="copper"] body.cv-exec .cv-sidebar,
+html[data-cv-layout="copper"] body.cv-exec #about,
+html[data-cv-layout="copper"] body.cv-exec #skills,
+html[data-cv-layout="copper"] body.cv-exec #languages,
+html[data-cv-layout="copper"] body.cv-exec #publications,
+html[data-cv-layout="copper"] body.cv-exec #projects { padding: clamp(16px, 3cqi, 26px); }
+html[data-cv-layout="copper"] body.cv-exec .cv-sidebar { border-top: 1px solid var(--x-line); }
+html[data-cv-layout="copper"] body.cv-exec .cv-sidebar:hover { transform: none; }
+html[data-cv-layout="copper"] body.cv-exec .cv-sidebar h2 { font-size: 1.6rem; }
+html[data-cv-layout="copper"] body.cv-exec .sidebar-list { gap: 0; }
+html[data-cv-layout="copper"] body.cv-exec .sidebar-list li { padding-block: .6rem; border-top: 1px solid var(--x-line); }
+html[data-cv-layout="copper"] body.cv-exec .sidebar-list li:first-child { border-top: 0; padding-top: 0; }
+html[data-cv-layout="copper"] body.cv-exec .sidebar-label { text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; }
+
+/* chips: focus areas, skills, languages */
+html[data-cv-layout="copper"] body.cv-exec .cv-focus-list li,
+html[data-cv-layout="copper"] body.cv-exec .skills li {
+  background: color-mix(in srgb, var(--x-accent) 9%, var(--cu-panel)); color: var(--x-ink); border-color: var(--x-line);
+  box-shadow: inset 0 1px 0 var(--cu-glint), 0 1px 2px var(--cu-depth);
+}
+html[data-cv-layout="copper"] body.cv-exec .cv-focus-list li[aria-pressed="true"] { background: var(--x-hl); border-color: var(--x-hl); color: #fff; }
+html[data-cv-layout="copper"] body.cv-exec .skill-group + .skill-group { margin-top: 0; padding-top: 1rem; border-top: 1px dashed var(--x-line); margin-top: 1rem; }
+
+/* ---- timeline: dated entries are cards on a vertical line, the date above each card ---- */
+html[data-cv-layout="copper"] body.cv-exec .cv-entry {
+  position: relative; margin: 2.1rem 0 0 var(--cu-tl); padding: clamp(14px, 2.6cqi, 22px);
+}
+html[data-cv-layout="copper"] body.cv-exec .cv-entry:first-of-type { padding-top: clamp(14px, 2.6cqi, 22px); border-top: 1px solid var(--x-line); }
+html[data-cv-layout="copper"] body.cv-exec h2 + .cv-entry { margin-top: 2.5rem; }
+html[data-cv-layout="copper"] body.cv-exec h2 + .cv-entry::after { top: -1.8rem; }
+/* the line: one segment per entry, from the date above it down to its bottom (plus the gap to the next one) */
+html[data-cv-layout="copper"] body.cv-exec .cv-entry::after {
+  content: ""; position: absolute; left: calc(-1 * var(--cu-tl) - 1px); top: -2.1rem; bottom: -1px; width: 1px;
+  background: var(--x-line);
+}
+html[data-cv-layout="copper"] body.cv-exec .cv-entry:last-child::after { bottom: auto; height: 2.6rem; background: linear-gradient(var(--x-line), transparent); }
+html[data-cv-layout="copper"] body.cv-exec .cv-entry::before {
+  content: ""; position: absolute; left: calc(-1 * var(--cu-tl) - 5px); top: -1.4rem; width: 9px; height: 9px; border-radius: 50%; z-index: 1;
+  background: var(--x-accent); box-shadow: 0 0 0 3px var(--x-page), 0 2px 6px var(--cu-depth);
+}
+html[data-cv-layout="copper"] body.cv-exec .cv-dates {
+  position: absolute; top: -1.7rem; left: 0; padding: 0; background: none; box-shadow: none; border-radius: 0;
+  color: var(--x-accent); font-size: .78rem; font-weight: 750; letter-spacing: .02em;
+}
+html[data-cv-layout="copper"] body.cv-exec .cv-entry-head { margin-bottom: .35rem; }
+html[data-cv-layout="copper"] body.cv-exec .cv-org-logo { border: 1px solid var(--x-line); box-shadow: 0 2px 6px var(--cu-depth); }
+html[data-cv-layout="copper"] body.cv-exec .cv .cv-meta { font-size: .9rem; }
+html[data-cv-layout="copper"] body.cv-exec .cv-entry ul { margin-bottom: .5rem; }
+html[data-cv-layout="copper"] body.cv-exec .cv-entry li::marker,
+html[data-cv-layout="copper"] body.cv-exec .pub-list li::marker { color: var(--x-accent); }
+html[data-cv-layout="copper"] body.cv-exec .cv-entry .download-btn { margin-top: .4rem; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-cv-layout="copper"] body.cv-exec .cv-entry { transition: transform 170ms ease-out, box-shadow 170ms ease-out; }
+  html[data-cv-layout="copper"] body.cv-exec .cv-entry:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 var(--cu-glint), 0 6px 0 var(--x-line), 0 18px 28px var(--cu-depth); }
+}
+
+/* narrow computers / tablets (single column) */
+@container cv (max-width: 719px) {
+  html[data-cv-layout="copper"] body.cv-exec .cv-content { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---- phones (body.cv-m, accordion cards) ---- */
+html[data-cv-layout="copper"] body.cv-exec.cv-m {
+  --m-card: var(--cu-panel);
+  --m-tint: color-mix(in srgb, var(--x-accent) 16%, var(--cu-panel));
+  --cu-tl: 16px;
+}
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cv-stage { background: var(--x-page); box-shadow: 0 10px 24px var(--cu-depth), 0 0 0 1px var(--x-line); }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cv-header {
+  --cu-banner-h: 118px; --cu-photo: 132px;
+  padding: calc(var(--cu-banner-h) - var(--cu-photo) / 2) 14px 16px; border-radius: 16px; overflow: hidden;
+}
+html[data-cv-layout="copper"] body.cv-exec.cv-m .profile-row { display: flex; flex-direction: column; align-items: center; gap: .7rem; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .profile-info { display: flex; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .avatar-frame { --frame-radius: 999px; width: var(--cu-photo); }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .avatar { width: 100%; aspect-ratio: 1; box-shadow: 0 10px 20px var(--cu-depth), 0 0 0 4px var(--x-page); }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .avatar-frame::before { inset: -5px; border-radius: 999px; padding: 3px; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m { background-attachment: scroll; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .profile-info > * { align-self: center; margin-inline: auto; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .title-row { justify-content: center; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cinema-kicker { font-size: .68rem; margin-bottom: .35rem; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cv h1 { font-size: 2.1rem; line-height: 1.05; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .title-row { margin-top: .45rem; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cv .title { font-size: .88rem; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cv .specialty { font-size: .76rem; margin-top: .4rem; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cv .tagline { margin-top: .5rem; font-size: .78rem; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .download-buttons { justify-content: center; margin-top: .8rem; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cv-header .download-btn { background: var(--x-accent); color: var(--cu-on-accent); }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .profile-links { width: 100%; margin-top: .8rem; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .profile-links a { background: color-mix(in srgb, var(--x-accent) 10%, var(--cu-panel)); color: var(--x-accent); border: 1px solid var(--x-line); }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .profile-links a + a { border-inline-start: 0; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .profile-links a:hover { background: color-mix(in srgb, var(--x-accent) 20%, var(--cu-panel)); }
+
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cv-section,
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cv-content > .cv-sidebar {
+  padding: 0 14px; border: 1px solid var(--x-line); border-radius: 15px;
+  background: radial-gradient(300px circle at 10% 0%, var(--cu-ambient), transparent 78%), var(--cu-panel);
+  box-shadow: inset 0 1px 0 var(--cu-glint), 0 3px 0 var(--x-line), 0 10px 18px var(--cu-depth);
+}
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cv-acc > summary h2 { font-size: 1.3rem; letter-spacing: -.03em; margin: 0; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cv-acc-icon { font-family: system-ui, sans-serif; }
+/* entries inside a folded card: lighter cards, the line still on the left */
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cv-entry {
+  margin: 1.9rem 0 0 var(--cu-tl); padding: 12px;
+  background: color-mix(in srgb, var(--x-accent) 5%, var(--x-page)); box-shadow: inset 0 1px 0 var(--cu-glint), 0 2px 0 var(--x-line);
+}
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cv-acc-body > .cv-entry:first-child { margin-top: 1.7rem; padding-top: 12px; border-top: 1px solid var(--x-line); }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cv-entry::after { top: -1.9rem; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cv-entry::before { box-shadow: 0 0 0 3px var(--cu-panel); }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cv-entry-head { gap: .5rem; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .cv-entry ul { padding-inline-start: 1.1rem; }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .sidebar-list li { border-top: 1px solid var(--x-line); }
+
+/* phone top bar menu */
+html[data-cv-layout="copper"] body.cv-exec.cv-m .nav-burger { background: var(--cu-panel); border-color: var(--x-line); }
+html[data-cv-layout="copper"] body.cv-exec.cv-m .site-menu { background: var(--cu-panel); }
+
+/* ---- print: plain black on white, no banner, cards or timeline marks ---- */
+@media print {
+  html[data-cv-layout="copper"] body.cv-exec, html[data-cv-layout="copper"] body.cv-exec .cv-stage { background: #fff !important; }
+  html[data-cv-layout="copper"] body.cv-exec .cv-header { padding: 0 0 8pt !important; text-align: left; }
+  html[data-cv-layout="copper"] body.cv-exec .profile-row,
+  html[data-cv-layout="copper"] body.cv-exec .profile-info { align-items: flex-start; text-align: left; }
+  html[data-cv-layout="copper"] body.cv-exec .cinema-kicker { display: none; }
+  html[data-cv-layout="copper"] body.cv-exec .cv-surname { color: inherit; }
+  html[data-cv-layout="copper"] body.cv-exec .cv-sidebar,
+  html[data-cv-layout="copper"] body.cv-exec #about,
+  html[data-cv-layout="copper"] body.cv-exec #skills,
+  html[data-cv-layout="copper"] body.cv-exec #languages,
+  html[data-cv-layout="copper"] body.cv-exec #publications,
+  html[data-cv-layout="copper"] body.cv-exec #projects,
+  html[data-cv-layout="copper"] body.cv-exec .cv-entry,
+  html[data-cv-layout="copper"] body.cv-exec .cv-focus-list li,
+  html[data-cv-layout="copper"] body.cv-exec .skills li {
+    background: #fff !important; box-shadow: none !important; border: 0 !important; border-radius: 0; padding: 0; transform: none !important;
+  }
+  html[data-cv-layout="copper"] body.cv-exec .cv-focus-list li,
+  html[data-cv-layout="copper"] body.cv-exec .skills li { padding: 0 .25em; }
+  html[data-cv-layout="copper"] body.cv-exec .cv-entry { margin: 0 !important; padding: 5pt 0 !important; border-top: 1px solid #aaa !important; break-inside: avoid; }
+  html[data-cv-layout="copper"] body.cv-exec .cv-entry::before,
+  html[data-cv-layout="copper"] body.cv-exec .cv-entry::after { content: none; }
+  html[data-cv-layout="copper"] body.cv-exec .cv-dates { position: static; color: #000; }
+  html[data-cv-layout="copper"] body.cv-exec .cv-entry li::marker,
+  html[data-cv-layout="copper"] body.cv-exec .pub-list li::marker { color: #000; }
+}

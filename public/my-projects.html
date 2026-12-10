@@ -19,28 +19,27 @@
   <meta name="twitter:image" content="https://farhadshad.com/assets/images/og-preview.jpg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="projects-gallery.css">
+  <link rel="stylesheet" href="projects-styles/old.css">
+  <link rel="stylesheet" href="projects-styles/classic.css">
+  <link rel="stylesheet" href="projects-styles/cinema.css">
+  <link rel="stylesheet" href="projects-styles/cinema2.css">
+  <link rel="stylesheet" href="projects-styles/arctic.css">
+  <link rel="stylesheet" href="projects-styles/signature.css">
+  <link rel="stylesheet" href="projects-styles/journal.css">
+  <link rel="stylesheet" href="projects-styles/bento.css">
+  <link rel="stylesheet" href="projects-styles/research.css">
+  <link rel="stylesheet" href="projects-styles/swiss.css">
+  <link rel="stylesheet" href="projects-styles/masonry.css">
+  <link rel="stylesheet" href="projects-styles/copper.css">
   <script>
     (function () {
       var theme = localStorage.getItem('theme') || 'dark';
       document.documentElement.setAttribute('data-theme', theme);
     })();
-    // Style (colour + layout), chosen in the private /panel/my-projects and stored on Cloudflare
-    // (worker/site_settings.js); the last value seen is cached so the page does not flash the default.
-    (function () {
-      var STYLES = ['blue-glass', 'blue-spotlight', 'wine-glass', 'wine-spotlight'];
-      var root = document.documentElement, cached = null;
-      try { cached = localStorage.getItem('my-projects-style-live'); } catch (e) {}
-      root.setAttribute('data-projects-style', STYLES.indexOf(cached) >= 0 ? cached : 'blue-glass');
-      fetch('/api/settings/my-projects', { cache: 'no-store' })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) {
-          if (!d || STYLES.indexOf(d.style) < 0 || window.SITE_PANEL_PREVIEW) return;
-          try { localStorage.setItem('my-projects-style-live', d.style); } catch (e) {}
-          root.setAttribute('data-projects-style', d.style);
-        })
-        .catch(function () {});
-    })();
   </script>
+  <link rel="stylesheet" href="/house-colors.css">
+  <!-- Style + colour from the Control Panel (one for computers, one for phones) -->
+  <script src="/site-style.js" data-page="my-projects"></script>
 <link rel="stylesheet" href="/t801.css">
 <script src="/t801.js" defer></script>
 </head>
@@ -50,12 +49,12 @@
     <nav class="site-nav-links">
       <button type="button" class="nav-burger" aria-expanded="false" aria-controls="site-menu" aria-label="Menu"><span></span><span></span><span></span></button>
       <div class="site-menu" id="site-menu">
-        <a href="cv.html" data-en="CV" data-pt="CV" data-nl="CV" data-de="Lebenslauf" data-fr="CV" data-it="CV" data-es="CV">CV</a>
-        <a href="my-projects.html" class="active" data-en="My Projects" data-pt="Meus Projetos" data-nl="Mijn Projecten" data-de="Meine Projekte" data-fr="Mes Projets" data-it="I Miei Progetti" data-es="Mis Proyectos">My Projects</a>
+        <a href="cv.html" data-hide-gate="cv" data-en="CV" data-pt="CV" data-nl="CV" data-de="Lebenslauf" data-fr="CV" data-it="CV" data-es="CV">CV</a>
+        <a href="my-projects.html" class="active" data-hide-gate="my-projects" data-en="My Projects" data-pt="Meus Projetos" data-nl="Mijn Projecten" data-de="Meine Projekte" data-fr="Mes Projets" data-it="I Miei Progetti" data-es="Mis Proyectos">My Projects</a>
         <a href="researcher.html" data-gate="researcher" data-en="Researcher" data-pt="Investigador" data-nl="Onderzoeker" data-de="Forscher" data-fr="Chercheur" data-it="Ricercatore" data-es="Investigador">Researcher</a>
         <a href="image-gallery.html" data-gate="image-gallery" data-en="Image Gallery" data-pt="Galeria de Imagens" data-nl="Fotogalerij" data-de="Bildergalerie" data-fr="Galerie d&#x27;images" data-it="Galleria di immagini" data-es="Galería de imágenes">Image Gallery</a>
-        <a href="blog.html" data-en="Blog" data-pt="Blog" data-nl="Blog" data-de="Blog" data-fr="Blog" data-it="Blog" data-es="Blog">Blog</a>
-        <a href="ai-twin.html" data-en="AI Twin" data-pt="Gémeo IA" data-nl="AI-tweeling" data-de="KI-Zwilling" data-fr="Jumeau IA" data-it="Gemello IA" data-es="Gemelo IA">AI Twin</a>
+        <a href="blog.html" data-hide-gate="blog" data-en="Blog" data-pt="Blog" data-nl="Blog" data-de="Blog" data-fr="Blog" data-it="Blog" data-es="Blog">Blog</a>
+        <a href="ai-twin.html" data-hide-gate="ai-twin" data-en="AI Twin" data-pt="Gémeo IA" data-nl="AI-tweeling" data-de="KI-Zwilling" data-fr="Jumeau IA" data-it="Gemello IA" data-es="Gemelo IA">AI Twin</a>
       </div>
       <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark and light mode">🌙</button>
       <select id="lang-select" class="icon-btn lang-select" aria-label="Switch language">

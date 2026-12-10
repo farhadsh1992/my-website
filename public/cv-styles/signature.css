@@ -1,0 +1,166 @@
+/* CV style "signature" (Control Panel). Active when html[data-cv-layout="signature"]; see public/cv-styles/README.md. */
+/* Site Signature (after the "signature" style of portfolio.css): a charcoal header band tinted with the chosen colour,
+   a very large grotesque name with the surname in the accent, a round portrait on concentric rings, monospaced
+   technical labels, and an editorial body where every section is a row: numbered heading on the left (sticky),
+   content on the right; contacts become a full-width row of three columns. Colours come from the --x-* palette
+   (cv-exec.css), so every colour and both themes apply. Screen only: printing keeps the classic print layout. */
+
+@media screen {
+  html[data-cv-layout="signature"] body.cv-exec {
+    --sg-head: Arial, "Helvetica Neue", Helvetica, sans-serif;
+    --sg-mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    --sg-band: color-mix(in srgb, var(--x-hero) 34%, #131315);
+    --sg-hot: var(--x-glow-hero);
+  }
+
+  /* ---- frame ---- */
+  html[data-cv-layout="signature"] body.cv-exec .cv-stage { --radius: 10px; }
+  html[data-cv-layout="signature"] body.cv-exec .cv h1,
+  html[data-cv-layout="signature"] body.cv-exec .cv h2,
+  html[data-cv-layout="signature"] body.cv-exec .cv h3 { font-family: var(--sg-head); }
+
+  /* ---- header: charcoal band, glow behind the portrait ---- */
+  html[data-cv-layout="signature"] body.cv-exec .cv-header {
+    background: radial-gradient(ellipse 48% 75% at 84% 62%, color-mix(in srgb, var(--sg-hot) 26%, transparent), transparent 70%), var(--sg-band);
+    border-bottom: 4px solid var(--sg-hot);
+    box-shadow: none;
+    color: #fff;
+  }
+  html[data-cv-layout="signature"] body.cv-exec .profile-info::before {
+    content: ""; display: block; width: 54px; height: 5px; margin-bottom: clamp(14px, 2.4cqi, 26px); background: var(--sg-hot);
+  }
+  html[data-cv-layout="signature"] body.cv-exec .cv h1 {
+    color: #fff; font-weight: 800; letter-spacing: -.058em; line-height: .92;
+  }
+  html[data-cv-layout="signature"] body.cv-exec .cv-surname { color: var(--sg-hot); }
+  html[data-cv-layout="signature"] body.cv-exec .cv .title {
+    font-family: var(--sg-mono); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #fff; font-size: clamp(.9rem, 1.75cqi, 1.18rem);
+  }
+  html[data-cv-layout="signature"] body.cv-exec .cv .specialty,
+  html[data-cv-layout="signature"] body.cv-exec .cv .tagline { color: #e9e6e8; }
+  html[data-cv-layout="signature"] body.cv-exec .cv .tagline { font-family: var(--sg-mono); text-transform: uppercase; letter-spacing: .08em; font-size: .74rem; }
+  html[data-cv-layout="signature"] body.cv-exec .cv-header .download-btn {
+    background: var(--sg-hot); color: var(--sg-band); border-color: var(--sg-hot); border-radius: 4px;
+    font-family: var(--sg-mono); text-transform: uppercase; letter-spacing: .06em; font-size: .78rem;
+  }
+  html[data-cv-layout="signature"] body.cv-exec .cv-header .download-btn::before { border-radius: 6px; }
+
+  /* round portrait on concentric rings */
+  html[data-cv-layout="signature"] body.cv-exec .avatar-frame { --frame-radius: 50%; }
+  html[data-cv-layout="signature"] body.cv-exec .avatar-frame::before { border-radius: 50%; }
+  html[data-cv-layout="signature"] body.cv-exec .avatar {
+    border-radius: 50%; border: 0; background: color-mix(in srgb, var(--sg-hot) 22%, var(--sg-band));
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--sg-hot) 18%, transparent), 0 24px 50px #0000007a;
+  }
+  html[data-cv-layout="signature"] body.cv-exec .avatar-img { border-radius: 50%; }
+  html[data-cv-layout="signature"] body.cv-exec .avatar-frame::after {
+    content: ""; position: absolute; inset: -22%; z-index: -1; border-radius: 50%; pointer-events: none;
+    background: repeating-radial-gradient(circle, color-mix(in srgb, var(--sg-hot) 30%, transparent) 0 1px, transparent 2px 24px);
+    -webkit-mask: radial-gradient(circle, #000 45%, transparent 71%);
+    mask: radial-gradient(circle, #000 45%, transparent 71%);
+  }
+
+  /* ---- section bar: monospaced labels ---- */
+  html[data-cv-layout="signature"] body.cv-exec .section-nav {
+    background: var(--x-page); border-bottom: 1px solid var(--x-line); box-shadow: 0 8px 18px -16px #000a; gap: 0 .2rem;
+  }
+  html[data-cv-layout="signature"] body.cv-exec .section-nav a {
+    font-family: var(--sg-mono); text-transform: uppercase; letter-spacing: .08em; font-size: .72rem; font-weight: 600;
+    color: var(--x-muted); border-radius: 0;
+  }
+  html[data-cv-layout="signature"] body.cv-exec .section-nav a:hover { color: var(--x-accent); text-decoration: none; }
+  html[data-cv-layout="signature"] body.cv-exec .section-nav a.active { background: transparent; color: var(--x-ink); box-shadow: none; }
+  html[data-cv-layout="signature"] body.cv-exec .section-nav a.active::after { left: .55rem; right: .55rem; height: 3px; border-radius: 0; }
+
+  /* ---- headings with a running number ---- */
+  html[data-cv-layout="signature"] body.cv-exec .cv-content { counter-reset: sg; }
+  html[data-cv-layout="signature"] body.cv-exec .cv h2 { color: var(--x-ink); font-weight: 800; letter-spacing: -.04em; font-size: 1.6rem; }
+  html[data-cv-layout="signature"] body.cv-exec .cv-section > h2::before,
+  html[data-cv-layout="signature"] body.cv-exec .cv-sidebar > h2::before {
+    counter-increment: sg; content: counter(sg, decimal-leading-zero) " /"; display: block; margin-bottom: .55rem;
+    font: 600 .72rem/1 var(--sg-mono); letter-spacing: .12em; color: var(--x-accent);
+  }
+
+  /* ---- body: one row per section, heading left, content right ---- */
+  html[data-cv-layout="signature"] body.cv-exec:not(.cv-m) .cv-content { display: block; padding-top: clamp(10px, 2cqi, 26px); }
+  html[data-cv-layout="signature"] body.cv-exec:not(.cv-m) .career { display: block; }
+  html[data-cv-layout="signature"] body.cv-exec:not(.cv-m) :is(.cv-section, .cv-sidebar) {
+    display: grid; grid-template-columns: clamp(140px, 22cqi, 250px) minmax(0, 1fr); column-gap: clamp(20px, 4.5cqi, 60px);
+    align-items: start; padding: clamp(26px, 3.6cqi, 44px) 0; margin: 0;
+    border: 0; border-top: 1px solid var(--x-line); border-radius: 0;
+    background: transparent; background-image: none; box-shadow: none; position: static; transform: none;
+  }
+  html[data-cv-layout="signature"] body.cv-exec:not(.cv-m) #about { border-top: 0; }
+  html[data-cv-layout="signature"] body.cv-exec:not(.cv-m) :is(.cv-section, .cv-sidebar) > h2 {
+    grid-column: 1; grid-row: 1 / span 40; position: sticky; top: calc(var(--cv-nav-h, 56px) + 20px); margin: 0;
+  }
+  html[data-cv-layout="signature"] body.cv-exec:not(.cv-m) :is(.cv-section, .cv-sidebar) > :not(h2) { grid-column: 2; }
+  html[data-cv-layout="signature"] body.cv-exec:not(.cv-m) .cv-sidebar .sidebar-list {
+    grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 1.1rem 1.6rem;
+  }
+  @container cv (max-width: 719px) {
+    html[data-cv-layout="signature"] body.cv-exec:not(.cv-m) :is(.cv-section, .cv-sidebar) { grid-template-columns: minmax(0, 1fr); }
+    html[data-cv-layout="signature"] body.cv-exec:not(.cv-m) :is(.cv-section, .cv-sidebar) > h2 { grid-row: auto; position: static; margin-bottom: 1rem; }
+    html[data-cv-layout="signature"] body.cv-exec:not(.cv-m) :is(.cv-section, .cv-sidebar) > :not(h2) { grid-column: 1; }
+  }
+
+  /* contacts */
+  html[data-cv-layout="signature"] body.cv-exec .sidebar-label {
+    font: 600 .66rem/1.3 var(--sg-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--x-muted); margin-bottom: .15rem;
+  }
+
+  /* entries */
+  html[data-cv-layout="signature"] body.cv-exec .cv-entry { border-top: 1px solid var(--x-line); padding: 1.15rem 0; }
+  html[data-cv-layout="signature"] body.cv-exec .cv-entry:first-of-type { border-top: 0; padding-top: 0; }
+  html[data-cv-layout="signature"] body.cv-exec .cv-entry-head h3 { font-size: 1.1rem; font-weight: 800; letter-spacing: -.02em; }
+  html[data-cv-layout="signature"] body.cv-exec .cv-dates {
+    background: transparent; box-shadow: none; padding: .15rem 0; border-radius: 0;
+    font: 600 .72rem/1.3 var(--sg-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--x-accent);
+  }
+  html[data-cv-layout="signature"] body.cv-exec .cv .cv-meta,
+  html[data-cv-layout="signature"] body.cv-exec .pub-venue { color: var(--x-muted); }
+  html[data-cv-layout="signature"] body.cv-exec .cv-entry ul,
+  html[data-cv-layout="signature"] body.cv-exec .pub-list { list-style: square; }
+  html[data-cv-layout="signature"] body.cv-exec .cv-entry li::marker,
+  html[data-cv-layout="signature"] body.cv-exec .pub-list li::marker { color: var(--x-accent); }
+  html[data-cv-layout="signature"] body.cv-exec .cv-focus h3,
+  html[data-cv-layout="signature"] body.cv-exec .skill-group h3,
+  html[data-cv-layout="signature"] body.cv-exec .proj-group h3 {
+    font: 600 .72rem/1.3 var(--sg-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--x-muted);
+  }
+
+  /* chips: square tags */
+  html[data-cv-layout="signature"] body.cv-exec :is(.cv-focus-list, .skills) li {
+    border-radius: 3px; background: transparent; color: var(--x-ink); border: 1px solid var(--x-line); font-weight: 600;
+  }
+  html[data-cv-layout="signature"] body.cv-exec .skills li.cv-hl { border-radius: 3px; }
+  html[data-cv-layout="signature"] body.cv-exec .cv-focus-list li[aria-pressed="true"] { background: var(--x-hl); border-color: var(--x-hl); color: #fff; }
+  html[data-cv-layout="signature"] body.cv-exec .cv .download-btn--sm { border-radius: 4px; font-family: var(--sg-mono); font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; }
+  html[data-cv-layout="signature"] body.cv-exec .cv .download-btn--sm::before { border-radius: 6px; }
+
+  /* ---- phones (body.cv-m): charcoal profile card, square-cornered section cards with an accent edge ---- */
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .cv-stage { border-radius: 10px; }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .cv-header { border-radius: 6px; border-bottom-width: 3px; }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .profile-info::before { display: none; }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .profile-row { grid-template-columns: 108px minmax(0, 1fr); }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .avatar-frame { width: 108px; }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .avatar { width: 108px; aspect-ratio: 1; box-shadow: 0 0 0 5px color-mix(in srgb, var(--sg-hot) 20%, transparent); }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .avatar-frame::after { inset: -14%; }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .cv h1 { font-size: 1.45rem; line-height: .98; }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .cv-surname { display: block; }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .cv .title { font-size: .66rem; letter-spacing: .04em; }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .cv .tagline { font-size: .62rem; }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .cv-header .download-btn { background: var(--sg-hot); color: var(--sg-band); }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .profile-links a { border-radius: 0; }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .profile-links a:first-child { border-radius: 4px 0 0 4px; }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .profile-links a:last-child { border-radius: 0 4px 4px 0; }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m :is(.cv-section, .cv-content > .cv-sidebar) {
+    border-radius: 6px; border-inline-start: 4px solid var(--x-accent); background: var(--x-page); box-shadow: 0 1px 2px #00000014, 0 6px 14px #0000001a;
+  }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .cv-acc > summary h2 { font-size: 1.1rem; font-weight: 800; }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .cv-acc-icon { border-radius: 4px; background: var(--x-accent); color: var(--x-page); }
+  html[data-cv-layout="signature"] body.cv-exec.cv-m .cv-acc-toggle { border-radius: 4px; background: transparent; border: 1px solid var(--x-line); }
+}
+
+/* contact values that are plain text (Citizenship): style.css gives them a fixed colour that vanishes on Black in light mode */
+@media screen { html[data-cv-layout="signature"] body.cv-exec .sidebar-content > span:not(.sidebar-label) { color: var(--x-ink); } }

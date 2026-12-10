@@ -1,0 +1,70 @@
+/* Hogwarts house colours (Gryffindor, Hufflepuff, Ravenclaw, Slytherin), chosen in the Control Panel.
+   The palettes are in each page's own CSS; this file adds what all pages share while a house is chosen
+   (html[data-site-color], set by site-style.js):
+   - the top of the page gets both house colours as a band that fades down;
+   - the top corners get small diagonal stripes, like the house scarves;
+   - the CV header (Classic style) and the Researcher/Image Gallery header get the same.
+   Loaded by cv.html, blog.html, my-projects.html, ai-twin.html, researcher.html and image-gallery.html. */
+
+html[data-site-color="gryffindor"] { --h1: #740001; --h1b: #ae0001; --h2: #d3a625; }
+html[data-site-color="hufflepuff"] { --h1: #372e29; --h1b: #ecb939; --h2: #60605c; }
+html[data-site-color="ravenclaw"]  { --h1: #0e1a40; --h1b: #3c5aa6; --h2: #946b2d; }
+html[data-site-color="slytherin"]  { --h1: #1a472a; --h1b: #2a623d; --h2: #aaaaaa; }
+
+html[data-site-color="gryffindor"], html[data-site-color="hufflepuff"],
+html[data-site-color="ravenclaw"], html[data-site-color="slytherin"] {
+  --h-band: 58%;
+  /* two-colour band */
+  --house-band: linear-gradient(105deg,
+    color-mix(in srgb, var(--h1b) var(--h-band), transparent) 0%,
+    color-mix(in srgb, var(--h1b) calc(var(--h-band) / 2), transparent) 48%,
+    color-mix(in srgb, var(--h2) var(--h-band), transparent) 100%);
+  /* scarf stripes in a corner: lines parallel to the corner's diagonal, so they form a small triangle */
+  --house-stripes-r: linear-gradient(225deg,
+    var(--h2) 0 9px, transparent 9px 17px, var(--h1b) 17px 25px, transparent 25px 33px,
+    var(--h2) 33px 38px, transparent 38px 46px, var(--h1b) 46px 50px, transparent 50px);
+  --house-stripes-l: linear-gradient(135deg,
+    var(--h1b) 0 9px, transparent 9px 17px, var(--h2) 17px 25px, transparent 25px 33px,
+    var(--h1b) 33px 38px, transparent 38px 46px, var(--h2) 46px 50px, transparent 50px);
+}
+html[data-theme="light"][data-site-color] { --h-band: 34%; }
+
+/* Top of the page: band + corner stripes, behind all content (pages whose background is on body) */
+html[data-site-color="gryffindor"]::before, html[data-site-color="hufflepuff"]::before,
+html[data-site-color="ravenclaw"]::before, html[data-site-color="slytherin"]::before {
+  content: ""; position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: 520px; pointer-events: none;
+  background: var(--house-band);
+  -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent);
+  mask-image: linear-gradient(to bottom, #000 25%, transparent);
+}
+html[data-site-color="gryffindor"]::after, html[data-site-color="hufflepuff"]::after,
+html[data-site-color="ravenclaw"]::after, html[data-site-color="slytherin"]::after {
+  content: ""; position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: 150px; pointer-events: none;
+  background: var(--house-stripes-l) left top / 150px 150px no-repeat, var(--house-stripes-r) right top / 150px 150px no-repeat;
+}
+
+/* CV, Classic style: the header band in both colours with corner stripes */
+html[data-site-color="gryffindor"][data-cv-layout="classic"] body.cv-exec .cv-header,
+html[data-site-color="hufflepuff"][data-cv-layout="classic"] body.cv-exec .cv-header,
+html[data-site-color="ravenclaw"][data-cv-layout="classic"] body.cv-exec .cv-header,
+html[data-site-color="slytherin"][data-cv-layout="classic"] body.cv-exec .cv-header {
+  background:
+    var(--house-stripes-r) right top / 130px 130px no-repeat,
+    linear-gradient(110deg, var(--x-hero) 0%, var(--x-hero) 52%, color-mix(in srgb, var(--h2) 55%, var(--x-hero)) 100%);
+}
+
+/* Researcher / Image Gallery: the page sits on its own background, so the header gets the band */
+html[data-site-color="gryffindor"] .portfolio .port-hero, html[data-site-color="hufflepuff"] .portfolio .port-hero,
+html[data-site-color="ravenclaw"] .portfolio .port-hero, html[data-site-color="slytherin"] .portfolio .port-hero {
+  background-image: var(--house-stripes-r), var(--house-band);
+  background-size: 150px 150px, 100% 100%;
+  background-position: right top, 0 0;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 640px) {
+  html[data-site-color]::after { height: 96px; background-size: 96px 96px, 96px 96px; }
+}
+@media print {
+  html[data-site-color]::before, html[data-site-color]::after { display: none; }
+}

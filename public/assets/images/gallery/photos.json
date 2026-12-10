@@ -1,50 +1,171 @@
 [
   {
-    "src": "assets/images/gallery/sample-1.webp",
-    "album": "Teams",
-    "caption": "Courtyard group portrait",
-    "alt": "Five fictional colleagues posing in a stone university courtyard",
-    "year": "",
-    "sample": true
+    "src": "assets/images/gallery/2026-04-09-phd-defence.webp",
+    "album": "Ph.D.",
+    "caption": "My Ph.D. defence",
+    "alt": "Farhad Shadmand at his Ph.D. defence",
+    "year": "2026"
   },
   {
-    "src": "assets/images/gallery/sample-2.webp",
-    "album": "Lab",
-    "caption": "Reviewing a prototype",
-    "alt": "Two fictional researchers examining a prototype at a workbench",
-    "year": "",
-    "sample": true
+    "src": "assets/images/gallery/2026-04-08-phd-defence.webp",
+    "album": "Ph.D.",
+    "caption": "Defence of my Ph.D.",
+    "alt": "Farhad Shadmand with the jury after his Ph.D. defence",
+    "year": "2026"
   },
   {
-    "src": "assets/images/gallery/sample-3.webp",
-    "album": "Events",
-    "caption": "Conference talk",
-    "alt": "A conference audience facing a speaker and a softly lit screen",
-    "year": "",
-    "sample": true
+    "src": "assets/images/gallery/2026-04-08-visteam-phd-defence.webp",
+    "album": "Ph.D.",
+    "caption": "VISteam group at my Ph.D. defence",
+    "alt": "The VISteam group with Farhad Shadmand at his Ph.D. defence",
+    "year": "2026"
   },
   {
-    "src": "assets/images/gallery/sample-4.webp",
-    "album": "Teams",
-    "caption": "Whiteboard session",
-    "alt": "Three fictional colleagues collaborating by a whiteboard",
-    "year": "",
-    "sample": true
+    "src": "assets/images/gallery/2025-12-17-visteam.webp",
+    "album": "VISteam",
+    "caption": "VISteam team",
+    "alt": "The VISteam team at the University of Coimbra",
+    "year": "2025"
   },
   {
-    "src": "assets/images/gallery/sample-5.webp",
-    "album": "Lab",
-    "caption": "Camera and color target",
-    "alt": "An overhead view of camera equipment, a color target and a notebook",
-    "year": "",
-    "sample": true
+    "src": "assets/images/gallery/2024-11-10-visteam.webp",
+    "album": "VISteam",
+    "caption": "VISteam group",
+    "alt": "The VISteam group together",
+    "year": "2024"
   },
   {
-    "src": "assets/images/gallery/sample-6.webp",
-    "album": "Events",
-    "caption": "Between sessions",
-    "alt": "Four fictional attendees talking in a sunny campus colonnade",
-    "year": "",
-    "sample": true
+    "src": "assets/images/gallery/2023-06-06-visteam-old-university.webp",
+    "album": "VISteam",
+    "caption": "VISteam visiting the old building of the University of Coimbra",
+    "alt": "The VISteam team on the stairs of the old University of Coimbra building",
+    "year": "2023"
+  },
+  {
+    "src": "assets/images/gallery/2023-02-09-visteam-christmas-dinner.webp",
+    "album": "VISteam",
+    "caption": "VISteam Christmas dinner",
+    "alt": "VISteam members at their Christmas dinner",
+    "year": "2023"
+  },
+  {
+    "src": "assets/images/gallery/2022-04-18-visteam-isr-day.webp",
+    "album": "VISteam",
+    "caption": "VISteam team after ISR Day",
+    "alt": "VISteam members together after ISR Day",
+    "year": "2022"
+  },
+  {
+    "src": "assets/images/gallery/2025-06-30-ibpria-poster.webp",
+    "album": "Conferences",
+    "caption": "Poster presentation at IbPRIA 2025",
+    "alt": "Farhad Shadmand presenting a poster at IbPRIA 2025",
+    "year": "2025"
+  },
+  {
+    "src": "assets/images/gallery/2025-02-23-icpram.webp",
+    "album": "Conferences",
+    "caption": "Presentation at ICPRAM 2025",
+    "alt": "Farhad Shadmand presenting StylePuncher at ICPRAM 2025",
+    "year": "2025"
+  },
+  {
+    "src": "assets/images/gallery/2024-12-10-recpad.webp",
+    "album": "Conferences",
+    "caption": "29th Portuguese Conference on Pattern Recognition",
+    "alt": "Farhad Shadmand at the 29th Portuguese Conference on Pattern Recognition",
+    "year": "2024"
+  },
+  {
+    "src": "assets/images/gallery/2024-11-12-web-summit.webp",
+    "album": "Conferences",
+    "caption": "Web Summit, Lisbon",
+    "alt": "Farhad Shadmand at the Web Summit sign in Lisbon",
+    "year": "2024"
+  },
+  {
+    "src": "assets/images/gallery/2024-07-18-visteam-lunch.webp",
+    "album": "VISteam",
+    "caption": "VISteam lunch at an Iranian restaurant",
+    "alt": "VISteam members having lunch at an Iranian restaurant",
+    "year": "2024"
+  },
+  {
+    "src": "assets/images/gallery/2024-06-18-cvpr-poster.webp",
+    "album": "Conferences",
+    "caption": "Presenting my poster at CVPR, Seattle, WA, US",
+    "alt": "Farhad Shadmand next to his poster at CVPR 2024 in Seattle",
+    "year": "2024"
+  },
+  {
+    "src": "assets/images/gallery/2023-06-20-icvss-scicli-photo.webp",
+    "album": "Conferences",
+    "caption": "ICVSS Summer School in Scicli, Italy",
+    "alt": "Group photo of the summer school participants in Scicli, Italy",
+    "year": "2023"
+  },
+  {
+    "src": "assets/images/gallery/2023-06-20-icvss-best-presentation-prize.webp",
+    "album": "Conferences",
+    "caption": "ICVSS Summer School: winning the best presentation prize",
+    "alt": "Farhad Shadmand receiving the best presentation prize at the summer school in Scicli",
+    "year": "2023"
+  },
+  {
+    "src": "assets/images/gallery/2018-06-21-google-cloud-lisbon.webp",
+    "album": "Conferences",
+    "caption": "Google Cloud event in Lisbon",
+    "alt": "Farhad Shadmand at a Google Cloud event in Lisbon",
+    "year": "2018"
+  },
+  {
+    "src": "assets/images/gallery/2024-09-11-friends.webp",
+    "album": "Life",
+    "caption": "Friends",
+    "alt": "Farhad Shadmand with friends",
+    "year": "2024"
+  },
+  {
+    "src": "assets/images/gallery/2017-09-23-master-iut.webp",
+    "album": "Master’s",
+    "caption": "Master’s at IUT",
+    "alt": "Farhad Shadmand with colleagues during his master’s at IUT",
+    "year": "2017"
+  },
+  {
+    "src": "assets/images/gallery/2017-09-13-master-iut.webp",
+    "album": "Master’s",
+    "caption": "Master’s at IUT",
+    "alt": "Farhad Shadmand with colleagues during his master’s at IUT",
+    "year": "2017"
+  },
+  {
+    "src": "assets/images/gallery/2026-12-10-isr-day-talk.webp",
+    "album": "Conferences",
+    "caption": "Presenting my research at ISR Day",
+    "alt": "Farhad Shadmand presenting his research at ISR Day",
+    "year": "2026"
+  },
+  {
+    "src": "assets/images/gallery/2023-06-20-icvss-scicli.webp",
+    "album": "Conferences",
+    "caption": "ICVSS Summer School in Scicli, Italy",
+    "alt": "A short video from the ICVSS Summer School in Scicli, Italy",
+    "year": "2023",
+    "video": "assets/videos/gallery/2023-06-20-icvss-scicli.mp4"
+  },
+  {
+    "src": "assets/images/gallery/2023-06-08-afro-latin-dance.webp",
+    "album": "Life",
+    "caption": "Afro-Latin dance workshop in Porto",
+    "alt": "An Afro-Latin dance workshop in Porto",
+    "year": "2023"
+  },
+  {
+    "src": "assets/images/gallery/2022-05-07-surfing-porto.webp",
+    "album": "Life",
+    "caption": "Surfing in Porto",
+    "alt": "Farhad Shadmand in a wetsuit at a surf school in Porto",
+    "year": "2022"
   }
 ]

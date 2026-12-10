@@ -1,0 +1,95 @@
+/* My Projects style "old" (Control Panel). Active when html[data-projects-layout="old"].
+   The page as it was before the glass gallery (git 010243b^: my-projects.html + style.css): near-black #151516 page
+   (#f7f7f8 in light theme), a plain centred "My Projects" title in a frosted badge, round pill filters with the red
+   #e63946 accent, a 900px column of three square-image cards with a grey caption block (title, small uppercase
+   affiliation, summary), no "View project" button (the whole card opens the project), and the old popup.
+   Keeps its own colours: the colour choice does not change it (site-style.js sends the blue base). */
+
+html[data-projects-layout="old"] body.projects-page {
+  --pg-bg: #151516; --pg-panel: #1e1e1f; --pg-ink: #f5f5f5; --pg-muted: #b3b3b3; --pg-accent: #e63946;
+  --pg-line: rgba(255, 255, 255, .15); --pg-glass: #1e1e1f; --pg-sheen: transparent; --pg-shadow: rgba(0, 0, 0, .35); --pg-ambient: transparent;
+  --old-chip: rgba(255, 255, 255, .08); --old-badge: rgba(11, 11, 12, .4);
+  --menu-hover: var(--old-chip);
+  background: var(--pg-bg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+html[data-theme="light"][data-projects-layout="old"] body.projects-page {
+  --pg-bg: #f7f7f8; --pg-panel: #f0f0f0; --pg-ink: #16181d; --pg-muted: #5b5f6a;
+  --pg-line: rgba(0, 0, 0, .12); --pg-glass: #f0f0f0; --pg-shadow: rgba(0, 0, 0, .18);
+  --old-chip: rgba(0, 0, 0, .06); --old-badge: rgba(255, 255, 255, .55);
+}
+
+/* top bar: the old muted links */
+html[data-projects-layout="old"] body.projects-page .site-nav-links a:not(.active):not(.panel-public-btn) { color: var(--pg-muted); }
+html[data-projects-layout="old"] body.projects-page .site-nav-links a:not(.panel-public-btn):hover,
+html[data-projects-layout="old"] body.projects-page .site-nav-links a.active:not(.panel-public-btn) { color: var(--pg-ink); }
+
+/* column and title */
+html[data-projects-layout="old"] body.projects-page main.pg-shell { width: auto; max-width: 900px; padding: 0 1.5rem 4rem; }
+html[data-projects-layout="old"] body.projects-page .pg-intro { padding: 0; margin-top: 3rem; text-align: center; }
+html[data-projects-layout="old"] body.projects-page .pg-intro h1 {
+  display: inline-block; padding: .4rem .9rem; border-radius: 12px;
+  background: var(--old-badge); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  font-size: 2.75rem; line-height: 1.15; letter-spacing: normal; font-weight: 700;
+}
+html[data-projects-layout="old"] body.projects-page .pg-intro p { margin: .5rem 0 0; font-size: 1.2rem; color: var(--pg-muted); }
+
+/* round pill filters */
+html[data-projects-layout="old"] body.projects-page .pg-toolbar { gap: .6rem; margin: 1.5rem 0 0; }
+html[data-projects-layout="old"] body.projects-page .pg-toolbar .project-filter-btn {
+  min-height: 0; padding: .45rem 1.1rem; border: 1px solid var(--pg-line); border-radius: 999px;
+  background: var(--old-chip); color: var(--pg-muted); font-family: inherit; font-size: .9rem; font-weight: 400; line-height: 1.3;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+html[data-projects-layout="old"] body.projects-page .pg-toolbar .project-filter-btn:hover { color: var(--pg-ink); border-color: var(--pg-accent); }
+html[data-projects-layout="old"] body.projects-page .pg-toolbar .project-filter-btn.is-active { background: var(--pg-accent); border-color: var(--pg-accent); color: #fff; }
+
+/* cards: square media on top, grey caption block below */
+html[data-projects-layout="old"] body.projects-page .projects-grid.pg-gallery { gap: 1.25rem; margin-top: 2.5rem; }
+html[data-projects-layout="old"] body.projects-page .pg-card { perspective: none; }
+html[data-projects-layout="old"] body.projects-page.pg .pg-surface {
+  padding: 0; overflow: hidden; border: 1px solid var(--pg-line); border-radius: 16px;
+  background: var(--pg-panel); box-shadow: none; transform: none;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+html[data-projects-layout="old"] body.projects-page .pg-card:hover .pg-surface,
+html[data-projects-layout="old"] body.projects-page .pg-card:focus-within .pg-surface { transform: translateY(-4px); box-shadow: 0 12px 30px var(--pg-shadow); }
+html[data-projects-layout="old"] body.projects-page .pg-art { aspect-ratio: 1 / 1; border-radius: 0; flex-shrink: 0; }
+html[data-projects-layout="old"] body.projects-page .pg-art::after { content: none; }
+html[data-projects-layout="old"] body.projects-page .pg-art .project-card-logo {
+  top: .75rem; left: .75rem; right: auto; width: 4rem; height: 4rem; padding: .3rem;
+  border-radius: 10px; background: rgba(255, 255, 255, .9); box-shadow: 0 4px 12px rgba(0, 0, 0, .3);
+}
+html[data-projects-layout="old"] body.projects-page .pg-copy { padding: 1rem 1.1rem 1.1rem; }
+html[data-projects-layout="old"] body.projects-page .pg-card h2 { order: -1; margin: 0; font-size: 1.05rem; line-height: 1.3; letter-spacing: normal; font-weight: 700; }
+html[data-projects-layout="old"] body.projects-page .pg-aff {
+  margin: .2rem 0 0; color: var(--pg-muted); font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; line-height: 1.3;
+}
+html[data-projects-layout="old"] body.projects-page .pg-summary { margin: .25rem 0 0; font-size: .85rem; line-height: 1.3; color: var(--pg-muted); }
+/* the old cards had no button: keep it for the keyboard, out of sight */
+html[data-projects-layout="old"] body.projects-page .pg-open {
+  position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; margin: -1px; overflow: hidden;
+  clip-path: inset(50%); border: 0; white-space: nowrap;
+}
+html[data-projects-layout="old"] body.projects-page .pg-open:focus-visible { outline: none; }
+html[data-projects-layout="old"] body.projects-page .pg-card:has(.pg-open:focus-visible) .pg-surface { outline: 3px solid var(--pg-accent); outline-offset: 3px; }
+
+@media (max-width: 560px) {
+  html[data-projects-layout="old"] body.projects-page main.pg-shell { width: auto; }
+  html[data-projects-layout="old"] body.projects-page .projects-grid.pg-gallery { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  html[data-projects-layout="old"] body.projects-page .pg-intro { margin-top: 1.5rem; }
+  html[data-projects-layout="old"] body.projects-page .pg-intro h1 { font-size: 2.4rem; }
+}
+
+/* the old popup */
+html[data-projects-layout="old"] body.projects-page.pg .project-modal-backdrop { background: rgba(0, 0, 0, .65); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-projects-layout="old"] body.projects-page.pg .project-modal-dialog {
+  background: var(--pg-panel); border: 1px solid var(--pg-line); border-radius: 18px; box-shadow: none;
+}
+html[data-projects-layout="old"] body.projects-page.pg .project-modal-media { background-color: #000; border-radius: 18px 18px 0 0; }
+html[data-projects-layout="old"] body.projects-page.pg .project-modal-close { border: 0; border-radius: 50%; background: rgba(0, 0, 0, .4); color: #fff; }
+html[data-projects-layout="old"] body.projects-page.pg .project-modal-close:hover { background: var(--pg-accent); }
+html[data-projects-layout="old"] body.projects-page.pg .project-tech-chip { border-radius: 999px; background: var(--old-chip); border-color: var(--pg-line); }
+html[data-projects-layout="old"] body.projects-page.pg .project-modal-links .download-btn { color: var(--pg-ink); }

@@ -12,12 +12,13 @@
     var search = root.querySelector('[data-research-search]');
     if (!search) return;
     var options = [].slice.call(root.querySelectorAll('[data-research-filter]'));
-    var tbody = root.querySelector('.port-table tbody');
+    var paper = root.querySelector('#research') || root;
+    var tbody = paper.querySelector('.port-table tbody');
     var empty = root.querySelector('[data-research-empty]');
     var count = root.querySelector('[data-count]');
     var active = 'All';
     // Column labels for the phone layout: copies of the (translated) table headers 2–5.
-    var heads = [].slice.call(root.querySelectorAll('.port-table thead th span[data-en]')).slice(1);
+    var heads = [].slice.call(paper.querySelectorAll('.port-table thead th span[data-en]')).slice(1);
     function refresh() {
       var terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
       var shown = 0;
@@ -37,6 +38,8 @@
       return l.outerHTML;
     }
     function show(rows) {
+      // Only papers are listed; the research areas are their own table above.
+      rows = rows.filter(function (r) { return r.type === 'Publications'; });
       tbody.innerHTML = rows.map(function (r) {
         var ext = /^https?:/i.test(r.url);
         return '<tr data-research-type="' + esc(r.type) + '"><th scope="row"><strong>' + esc(r.title) + '</strong>' +
@@ -106,6 +109,14 @@
     }, COVER_EVERY);
   }
 
+  // Safari and iPhone/iPad cannot play MP4 from this host (no byte ranges): they get the HLS copy,
+  // assets/videos/gallery/<name>.mp4 -> assets/videos/gallery/hls/<name>/index.m3u8.
+  var APPLE = /^Apple/.test(navigator.vendor || '');
+  function setGalleryVideo(video, src) {
+    var m = /^assets\/videos\/gallery\/([A-Za-z0-9._-]+)\.mp4$/.exec(src);
+    video.src = APPLE && m && video.canPlayType('application/vnd.apple.mpegurl') ? 'assets/videos/gallery/hls/' + m[1] + '/index.m3u8' : src;
+  }
+
   var current = 0, opener = null, wired = false;
   function tilesOf(root) { return [].slice.call(root.querySelectorAll('[data-photo-grid] .port-tile')); }
 
@@ -119,8 +130,9 @@
     startCover(root, photos);
 
     grid.innerHTML = photos.map(function (p, i) {
-      return '<button type="button" class="port-tile" data-image="' + i + '" data-team="' + esc(p.album) + '"' + (p.sample ? ' data-sample="true"' : '') + '>' +
+      return '<button type="button" class="port-tile" data-image="' + i + '" data-team="' + esc(p.album) + '"' + (p.sample ? ' data-sample="true"' : '') + (p.video ? ' data-video="' + esc(p.video) + '"' : '') + '>' +
         '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || p.caption || p.album) + '" loading="lazy">' +
+        (p.video ? '<span class="port-tile-play" aria-hidden="true">▶</span>' : '') +
         '<span class="port-tile-copy"><span class="port-tile-title">' + esc(p.album) + '</span>' +
         (p.caption ? '<span class="port-photo-caption">' + esc(p.caption) + '</span>' : '') +
         (p.year ? '<span class="port-item-meta">' + esc(p.year) + '</span>' : '') +
@@ -152,6 +164,23 @@
       var tile = tiles[i], photo = tile.querySelector('img'), meta = tile.querySelector('.port-item-meta'), cap = tile.querySelector('.port-photo-caption');
       var big = box.querySelector('[data-box-image]');
       big.src = photo.src; big.alt = photo.alt;
+      // A video entry (src = its poster, video = assets/videos/gallery/<name>.mp4) plays in place of the image.
+      var vid = box.querySelector('[data-box-video]');
+      if (!vid) {
+        vid = document.createElement('video');
+        vid.setAttribute('data-box-video', '');
+        vid.controls = true; vid.playsInline = true; vid.preload = 'metadata';
+        big.parentNode.insertBefore(vid, big.nextSibling);
+      }
+      vid.pause();
+      if (tile.dataset.video) {
+        vid.poster = photo.src;
+        setGalleryVideo(vid, tile.dataset.video);
+        vid.hidden = false; big.hidden = true;
+      } else {
+        vid.removeAttribute('src'); vid.load();
+        vid.hidden = true; big.hidden = false;
+      }
       box.querySelector('[data-box-year]').textContent = meta ? meta.textContent : '';
       box.querySelector('[data-box-title]').textContent = tile.dataset.team;
       box.querySelector('[data-box-caption]').textContent = cap ? cap.textContent : '';
@@ -176,6 +205,7 @@
     });
     steps.forEach(function (s) { s.addEventListener('click', function () { step(Number(s.dataset.boxStep)); }); });
     box.querySelector('[data-box-close]').addEventListener('click', function () { box.close(); });
+    box.addEventListener('close', function () { var v = box.querySelector('[data-box-video]'); if (v) v.pause(); });
     box.addEventListener('close', function () { if (opener && document.contains(opener)) opener.focus(); });
     box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
     box.addEventListener('keydown', function (e) {

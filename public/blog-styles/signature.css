@@ -1,0 +1,148 @@
+/* Blog style "signature" (Control Panel). Active when html[data-blog-layout="signature"].
+   After the Signature theme of the portfolio design file (docs/Farhad-Researcher-Gallery-Styles.html) and the CV's
+   signature style: a charcoal hero band tinted with the chosen colour, a very large grotesque headline with an accent bar,
+   the portrait on concentric rings, monospaced technical labels, and editorial rows (date on the left, lesson on the
+   right) instead of the timeline line. Colours come from the --b-* palette of blog-timeline.css, so every colour and
+   both themes apply. */
+
+html[data-blog-layout="signature"] body.blog-tl {
+  --sg-head: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --sg-mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  --sg-band: color-mix(in srgb, var(--b-accent) 13%, #131315);
+  --sg-hot: var(--b-accent);
+  --sg-band-ink: #fff;
+  --sg-band-muted: #e2dfe3;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--b-bg);
+}
+/* the light theme's accent is dark: lift it on the charcoal band */
+html[data-theme="light"][data-blog-layout="signature"] body.blog-tl {
+  --sg-band: color-mix(in srgb, var(--b-accent) 22%, #151517);
+  --sg-hot: color-mix(in srgb, var(--b-accent) 45%, #fff);
+}
+/* black and white keep a neutral band */
+html[data-blog-layout="signature"][data-blog-style="white"] body.blog-tl,
+html[data-blog-layout="signature"][data-blog-style="black"] body.blog-tl { --sg-band: #18181a; --sg-hot: #fff; }
+
+html[data-blog-layout="signature"] body.blog-tl .site-logo { font-family: var(--sg-head); font-weight: 800; letter-spacing: -.03em; }
+
+/* ---- banner: sits on the band, accent rule under it ---- */
+html[data-blog-layout="signature"] body.blog-tl .bt-banner { background: var(--sg-band); box-shadow: none; border-bottom: 4px solid var(--sg-hot); }
+html[data-blog-layout="signature"] body.blog-tl .bt-banner-buttons {
+  border-radius: 6px; background: color-mix(in srgb, var(--sg-band) 82%, transparent); box-shadow: 0 8px 20px #0006;
+}
+html[data-blog-layout="signature"] body.blog-tl .bt-banner-buttons button {
+  border-radius: 4px; border-color: #ffffff38; background: transparent; color: var(--sg-band-ink); box-shadow: none;
+  font-family: var(--sg-mono); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+}
+html[data-blog-layout="signature"] body.blog-tl .bt-banner-buttons button:hover { border-color: var(--sg-hot); color: var(--sg-hot); }
+html[data-blog-layout="signature"] body.blog-tl .bt-banner-buttons button[data-cover][aria-pressed="true"] {
+  background: var(--sg-hot); border-color: var(--sg-hot); color: var(--sg-band);
+}
+
+/* ---- hero: charcoal band (full width), headline left, portrait on rings right ---- */
+html[data-blog-layout="signature"] body.blog-tl .bt-intro {
+  margin: 0 0 clamp(34px, 5vw, 64px); padding: clamp(34px, 6vw, 82px) 0 clamp(36px, 6vw, 80px);
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .8fr); grid-template-areas: "title art" "deck art";
+  align-items: center; column-gap: clamp(24px, 5vw, 70px); text-align: left;
+  background: radial-gradient(closest-side at 78% 50%, color-mix(in srgb, var(--sg-hot) 22%, transparent), transparent), var(--sg-band);
+  box-shadow: 0 0 0 100vmax var(--sg-band); clip-path: inset(0 -100vmax);
+  color: var(--sg-band-ink);
+}
+html[data-blog-layout="signature"] body.blog-tl .bt-intro h1 {
+  grid-area: title; align-self: end;
+  font-family: var(--sg-head); font-weight: 800; letter-spacing: -.065em; line-height: .9;
+  font-size: clamp(3.4rem, 10vw, 8.4rem); color: var(--sg-band-ink); text-shadow: none;
+}
+html[data-blog-layout="signature"] body.blog-tl .bt-intro h1::before {
+  content: ""; display: block; width: 54px; height: 5px; margin-bottom: clamp(16px, 2.4vw, 28px); background: var(--sg-hot);
+}
+html[data-blog-layout="signature"] body.blog-tl .bt-intro p {
+  grid-area: deck; align-self: start; margin: clamp(14px, 2vw, 24px) 0 0; max-width: 46ch;
+  font-family: var(--sg-mono); font-size: .8rem; line-height: 1.7; text-transform: uppercase; letter-spacing: .08em; color: var(--sg-band-muted);
+}
+html[data-blog-layout="signature"] body.blog-tl .bt-intro p::before { content: "// "; color: var(--sg-hot); }
+html[data-blog-layout="signature"] body.blog-tl .bt-portrait {
+  grid-area: art; justify-self: center; position: relative; margin: 0;
+  width: clamp(180px, 24vw, 300px); height: auto; aspect-ratio: 1;
+  background: color-mix(in srgb, var(--sg-hot) 22%, var(--sg-band));
+  box-shadow:
+    0 0 0 10px color-mix(in srgb, var(--sg-hot) 20%, transparent),
+    0 0 0 34px color-mix(in srgb, var(--sg-hot) 9%, transparent),
+    0 0 0 35px color-mix(in srgb, var(--sg-hot) 32%, transparent),
+    0 0 0 66px color-mix(in srgb, var(--sg-hot) 5%, transparent),
+    0 0 0 67px color-mix(in srgb, var(--sg-hot) 22%, transparent),
+    0 26px 60px #0009;
+}
+
+/* ---- section titles: grotesque, with a mono index ---- */
+html[data-blog-layout="signature"] body.blog-tl .bt-section-title,
+html[data-blog-layout="signature"] body.blog-tl .bt-card h3,
+html[data-blog-layout="signature"] body.blog-tl .blog-mcp h2 { font-family: var(--sg-head); font-weight: 800; letter-spacing: -.05em; }
+html[data-blog-layout="signature"] body.blog-tl .bt-section-title { font-size: clamp(1.9rem, 3.6vw, 2.8rem); margin-bottom: 22px; }
+html[data-blog-layout="signature"] body.blog-tl .bt-section-title::before {
+  display: block; margin-bottom: 8px; color: var(--b-accent);
+  font: 700 .7rem/1.4 var(--sg-mono); letter-spacing: .14em; text-transform: uppercase;
+}
+html[data-blog-layout="signature"] body.blog-tl #bt-latest::before { content: "01 / —"; }
+html[data-blog-layout="signature"] body.blog-tl #bt-contents-title::before { content: "02 / —"; }
+
+/* ---- posts: editorial rows, date in a mono column on the left ---- */
+html[data-blog-layout="signature"] body.blog-tl .bt-timeline { padding: 0; border: 0; counter-reset: sg; }
+html[data-blog-layout="signature"] body.blog-tl .bt-entry {
+  counter-increment: sg;
+  display: grid; grid-template-columns: minmax(96px, .26fr) minmax(0, 1fr); column-gap: clamp(14px, 2.4vw, 30px);
+  padding: 22px 0 26px; border-top: 1px solid var(--b-line); grid-template-rows: auto 1fr; align-items: start;
+}
+html[data-blog-layout="signature"] body.blog-tl .bt-entry::before {
+  content: counter(sg, decimal-leading-zero); position: static; grid-column: 1; grid-row: 2;
+  width: auto; height: auto; border-radius: 0; background: none; box-shadow: none;
+  font: 800 clamp(2.2rem, 4vw, 3.4rem)/1 var(--sg-head); letter-spacing: -.06em; color: color-mix(in srgb, var(--b-ink) 18%, transparent);
+  margin-top: 10px;
+}
+html[data-blog-layout="signature"] body.blog-tl .bt-entry time {
+  grid-column: 1; grid-row: 1; margin: 0;
+  font: 700 .7rem/1.5 var(--sg-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--b-accent);
+}
+html[data-blog-layout="signature"] body.blog-tl .bt-entry .bt-card { grid-column: 2; grid-row: 1 / span 2; }
+html[data-blog-layout="signature"] body.blog-tl .bt-card,
+html[data-blog-layout="signature"] body.blog-tl .bt-contents,
+html[data-blog-layout="signature"] body.blog-tl .blog-mcp {
+  border-radius: 10px; box-shadow: 0 1px 0 var(--b-line), 0 14px 30px -18px var(--b-depth);
+}
+html[data-blog-layout="signature"] body.blog-tl .bt-card { border-top: 3px solid var(--b-accent); }
+html[data-blog-layout="signature"] body.blog-tl .bt-copy { background: none; }
+html[data-blog-layout="signature"] body.blog-tl .bt-card h3 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.08; }
+html[data-blog-layout="signature"] body.blog-tl .bt-card h3 a::after { content: " →"; color: var(--b-accent); font-weight: 700; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-blog-layout="signature"] body.blog-tl .bt-card:hover { transform: translateY(-3px); }
+}
+
+/* ---- side ---- */
+html[data-blog-layout="signature"] body.blog-tl .bt-contents ol { counter-reset: sgt; }
+html[data-blog-layout="signature"] body.blog-tl .bt-contents nav li { counter-increment: sgt; }
+html[data-blog-layout="signature"] body.blog-tl .bt-contents nav a { gap: 12px; font-weight: 650; }
+html[data-blog-layout="signature"] body.blog-tl .bt-contents nav a::before {
+  content: counter(sgt, decimal-leading-zero); flex: none; color: var(--b-accent); font: 700 .7rem/1 var(--sg-mono); letter-spacing: .06em;
+}
+html[data-blog-layout="signature"] body.blog-tl .bt-planned summary,
+html[data-blog-layout="signature"] body.blog-tl .bt-planned li span,
+html[data-blog-layout="signature"] body.blog-tl .blog-mcp-tools {
+  font-family: var(--sg-mono); text-transform: uppercase; letter-spacing: .07em; font-size: .72rem;
+}
+html[data-blog-layout="signature"] body.blog-tl .blog-mcp { border-left: 4px solid var(--b-accent); }
+
+/* ---- phones ---- */
+@media (max-width: 680px) {
+  html[data-blog-layout="signature"] body.blog-tl .bt-intro {
+    margin-top: 0; grid-template-columns: minmax(0, 1fr); grid-template-areas: "art" "title" "deck"; row-gap: 0; padding-top: 52px;
+  }
+  html[data-blog-layout="signature"] body.blog-tl .bt-portrait { width: 150px; height: 150px; margin-bottom: 56px; }
+  html[data-blog-layout="signature"] body.blog-tl .bt-intro h1 { font-size: clamp(3rem, 16vw, 4.4rem); }
+  html[data-blog-layout="signature"] body.blog-tl .bt-entry { grid-template-columns: minmax(0, 1fr); padding: 18px 0 20px; }
+  html[data-blog-layout="signature"] body.blog-tl .bt-entry::before { display: none; }
+  html[data-blog-layout="signature"] body.blog-tl .bt-entry time { margin-bottom: 10px; }
+  html[data-blog-layout="signature"] body.blog-tl .bt-entry .bt-card { grid-column: 1; grid-row: 2; }
+  html[data-blog-layout="signature"] body.blog-tl .bt-banner-buttons { border-radius: 0; box-shadow: none; }
+  html[data-blog-layout="signature"] body.blog-tl .bt-banner-buttons button { font-size: .64rem; letter-spacing: .05em; }
+}

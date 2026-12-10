@@ -1,0 +1,126 @@
+/* My Projects style "copper" (Control Panel). Active when html[data-projects-layout="copper"].
+   After the Blog page's copper timeline (blog-timeline.css, html[data-blog-style="copper"]) and cv-styles/copper.css:
+   the warm rust palette (#9c2007 in light theme, #ffa98e accent in dark), a rust banner across the top with the big
+   centred serif title over its lower edge, glassy pill filters, and the projects as wide glassy cards on a vertical
+   timeline (a dot per project on a thin line), image on one side and serif title and text on the other.
+   Keeps its own colours: the colour choice does not change it (site-style.js sends the blue base). */
+
+html[data-projects-layout="copper"] body.projects-page {
+  --pg-bg: #171414; --pg-panel: #211b1b; --pg-ink: #fff5ee; --pg-muted: #cbbbaf; --pg-accent: #ffa98e; --pg-line: #50403a;
+  --pg-glass: #312525d9; --pg-sheen: #ffe3d138; --pg-shadow: #0008; --pg-ambient: #824d504f;
+  --cu-on-accent: #211b1b;
+  --cu-serif: Georgia, "Times New Roman", serif;
+  --cu-banner:
+    radial-gradient(ellipse at 82% 20%, #ffb38c55, transparent 55%),
+    radial-gradient(ellipse at 12% 110%, #ffd0b02e, transparent 50%),
+    repeating-linear-gradient(115deg, #ffffff0a 0 2px, transparent 2px 14px),
+    linear-gradient(115deg, #241210 0%, #5c1a0b 38%, #8a2a10 70%, #b5512c 100%);
+  --cu-tl: clamp(18px, 2.6vw, 30px);
+  --menu-hover: #ffa98e1f;
+  background: radial-gradient(ellipse at 86% 13%, var(--pg-ambient), transparent 49rem), var(--pg-bg);
+  background-attachment: fixed;
+}
+html[data-theme="light"][data-projects-layout="copper"] body.projects-page {
+  --pg-bg: #f4efe9; --pg-panel: #fffdfa; --pg-ink: #221c1a; --pg-muted: #665951; --pg-accent: #9c2007; --pg-line: #dfd3ca;
+  --pg-glass: #fffaf0d9; --pg-sheen: #ffffffcf; --pg-shadow: #78635132; --pg-ambient: #e5b79e70;
+  --cu-on-accent: #fffdfa;
+  --menu-hover: #9c20071a;
+}
+
+/* ---- rust banner across the top, the title on its lower edge ---- */
+html[data-projects-layout="copper"] body.projects-page main.pg-shell { width: min(1080px, calc(100% - 32px)); }
+html[data-projects-layout="copper"] body.projects-page .pg-intro {
+  position: relative; padding: clamp(150px, 17vw, 210px) 0 clamp(22px, 3.4vw, 40px);
+}
+html[data-projects-layout="copper"] body.projects-page .pg-intro::before {
+  content: ""; position: absolute; z-index: -1; top: 0; left: 50%; width: 100vw; transform: translateX(-50%);
+  height: clamp(130px, 15vw, 190px); background: var(--cu-banner);
+  box-shadow: 0 10px 24px var(--pg-shadow), inset 0 -1px 0 #ffffff1f;
+}
+/* a round rust seal over the banner's edge, where the blog has its portrait */
+html[data-projects-layout="copper"] body.projects-page .pg-intro::after {
+  content: ""; position: absolute; left: 50%; top: calc(clamp(130px, 15vw, 190px) - 34px); width: 68px; height: 68px; transform: translateX(-50%);
+  border-radius: 50%; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 13px, #ffe3d1 13px 15px, transparent 15px),
+    radial-gradient(circle at 35% 30%, #d0663c, #8a2a10 60%, #5c1a0b);
+  box-shadow: 0 10px 22px var(--pg-shadow), 0 0 0 5px var(--pg-bg);
+}
+html[data-projects-layout="copper"] body.projects-page .pg-intro h1 {
+  font-family: var(--cu-serif); font-weight: 500; font-size: clamp(3rem, 8.4vw, 6.4rem); letter-spacing: -.045em; line-height: 1.02;
+  text-shadow: 0 1px 0 var(--pg-sheen);
+}
+html[data-projects-layout="copper"] body.projects-page .pg-intro p { max-width: 49ch; margin: .7rem auto 0; color: var(--pg-muted); }
+
+/* ---- filters: the blog banner's glass strip of pills ---- */
+html[data-projects-layout="copper"] body.projects-page .pg-toolbar {
+  width: fit-content; max-width: 100%; margin: 0 auto clamp(30px, 5vw, 54px); padding: 7px; gap: 5px; border-radius: 14px;
+  background: var(--pg-glass); -webkit-backdrop-filter: blur(20px) saturate(155%); backdrop-filter: blur(20px) saturate(155%);
+  box-shadow: inset 0 1px 0 var(--pg-sheen), 0 6px 16px var(--pg-shadow); border: 1px solid var(--pg-line);
+}
+html[data-projects-layout="copper"] body.projects-page .pg-toolbar .project-filter-btn {
+  min-height: 40px; padding: 5px 13px; border-radius: 10px; font-size: .84rem; font-weight: 650;
+  box-shadow: inset 0 1px 0 var(--pg-sheen), 0 2px 3px var(--pg-shadow);
+}
+html[data-projects-layout="copper"] body.projects-page .pg-toolbar .project-filter-btn.is-active { color: var(--cu-on-accent); }
+
+/* ---- projects on a timeline ---- */
+html[data-projects-layout="copper"] body.projects-page .projects-grid.pg-gallery {
+  grid-template-columns: minmax(0, 1fr); gap: clamp(18px, 2.6vw, 28px);
+  margin-left: 7px; padding-left: var(--cu-tl); border-left: 1px solid var(--pg-line);
+}
+html[data-projects-layout="copper"] body.projects-page .pg-card { position: relative; perspective: 1050px; }
+html[data-projects-layout="copper"] body.projects-page .pg-card::before {
+  content: ""; position: absolute; left: calc(-1 * var(--cu-tl) - 5px); top: 26px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--pg-accent); box-shadow: 0 0 0 3px var(--pg-bg), 0 2px 6px var(--pg-shadow);
+}
+html[data-projects-layout="copper"] body.projects-page.pg .pg-surface {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); padding: 0; overflow: hidden;
+  border: 1px solid var(--pg-line); border-radius: 17px; background: var(--pg-panel);
+  box-shadow: inset 0 1px 0 var(--pg-sheen), 0 4px 0 var(--pg-line), 0 13px 22px var(--pg-shadow);
+}
+html[data-projects-layout="copper"] body.projects-page .pg-art { aspect-ratio: auto; min-height: 100%; border-radius: 0; }
+html[data-projects-layout="copper"] body.projects-page .pg-art video,
+html[data-projects-layout="copper"] body.projects-page .pg-art img.pg-still { position: absolute; inset: 0; }
+html[data-projects-layout="copper"] body.projects-page .pg-art::after { background: none; box-shadow: inset -1px 0 0 var(--pg-line); }
+html[data-projects-layout="copper"] body.projects-page .pg-copy {
+  min-height: clamp(230px, 24vw, 280px); justify-content: center; padding: clamp(18px, 3vw, 32px);
+  background: radial-gradient(300px circle at var(--light-x, 15%) var(--light-y, 0%), var(--pg-ambient), transparent 78%);
+}
+html[data-projects-layout="copper"] body.projects-page .pg-aff { margin-bottom: .55rem; font-size: .74rem; font-weight: 750; letter-spacing: .04em; }
+html[data-projects-layout="copper"] body.projects-page .pg-card h2 {
+  font-family: var(--cu-serif); font-weight: 500; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.04; letter-spacing: -.045em;
+}
+html[data-projects-layout="copper"] body.projects-page .pg-summary { font-size: .94rem; }
+html[data-projects-layout="copper"] body.projects-page .pg-open { border-radius: 10px; margin-top: .2rem; font-weight: 650; }
+html[data-projects-layout="copper"] body.projects-page .pg-open:hover,
+html[data-projects-layout="copper"] body.projects-page .pg-card:focus-within .pg-open { background: var(--pg-accent); border-color: var(--pg-accent); color: var(--cu-on-accent); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-projects-layout="copper"] body.projects-page .pg-card:hover .pg-surface { transform: translateY(-4px) rotateX(calc(var(--tilt-x, 0deg) / 2)) rotateY(calc(var(--tilt-y, 0deg) / 3)); }
+}
+
+/* ---- popup ---- */
+html[data-projects-layout="copper"] body.projects-page.pg .project-modal-backdrop { background: #120c0bb3; }
+html[data-projects-layout="copper"] body.projects-page.pg .project-modal-dialog { border-radius: 17px; }
+html[data-projects-layout="copper"] body.projects-page.pg .project-modal-body h2,
+html[data-projects-layout="copper"] body.projects-page.pg .project-modal-role h3 { font-family: var(--cu-serif); font-weight: 500; letter-spacing: -.03em; }
+html[data-projects-layout="copper"] body.projects-page.pg .project-modal-body h2 { font-size: 2rem; }
+html[data-projects-layout="copper"] body.projects-page.pg .project-modal-role h3 { font-size: 1.2rem; }
+html[data-projects-layout="copper"] body.projects-page.pg .project-modal-close { border-radius: 50%; }
+html[data-projects-layout="copper"] body.projects-page.pg .project-tech-chip { border-radius: 999px; }
+html[data-projects-layout="copper"] body.projects-page.pg .project-modal-links .download-btn { border-radius: 10px; background: var(--pg-accent); border-color: var(--pg-accent); color: var(--cu-on-accent); }
+
+/* ---- phones: image above the text ---- */
+@media (max-width: 640px) {
+  html[data-projects-layout="copper"] body.projects-page main.pg-shell { width: calc(100% - 24px); }
+  html[data-projects-layout="copper"] body.projects-page .pg-intro { padding-top: 150px; }
+  html[data-projects-layout="copper"] body.projects-page .pg-intro::before { height: 124px; }
+  html[data-projects-layout="copper"] body.projects-page .pg-intro::after { top: 90px; }
+  html[data-projects-layout="copper"] body.projects-page .pg-toolbar { width: auto; padding: 6px; gap: 4px; }
+  html[data-projects-layout="copper"] body.projects-page .pg-toolbar .project-filter-btn { min-height: 36px; padding-inline: 10px; font-size: .78rem; }
+  html[data-projects-layout="copper"] body.projects-page .projects-grid.pg-gallery { --cu-tl: 14px; margin-left: 5px; }
+  html[data-projects-layout="copper"] body.projects-page.pg .pg-surface { display: flex; }
+  html[data-projects-layout="copper"] body.projects-page .pg-art { aspect-ratio: 16 / 10; min-height: 0; }
+  html[data-projects-layout="copper"] body.projects-page .pg-art::after { box-shadow: inset 0 -1px 0 var(--pg-line); }
+  html[data-projects-layout="copper"] body.projects-page .pg-copy { min-height: 0; }
+}

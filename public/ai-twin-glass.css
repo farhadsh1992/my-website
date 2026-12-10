@@ -18,6 +18,126 @@ html[data-theme="light"][data-twin-style="glass"] body.twin-page {
   --tw-bg: #e9eff8; --tw-solid: #fbfdff; --tw-glass: #f4f8ffd7; --tw-ink: #18283d; --tw-muted: #465a76;
   --tw-accent: #235488; --tw-edge: #c2d1e5; --tw-shine: #fff; --tw-shadow: #28426931; --tw-glow: #9cbbf0ac;
 }
+/* Colours (html[data-twin-color], chosen in the panel; "blue" = the look above). Each has a dark and a light block. */
+/* red: rust red */
+html[data-twin-style="glass"][data-twin-color="red"] body.twin-page {
+  --tw-bg: #1c0904; --tw-solid: #2e1209; --tw-glass: #3d1a0fc7; --tw-ink: #fff3ef; --tw-muted: #e0beb4;
+  --tw-accent: #ffad99; --tw-edge: #7a3a28; --tw-shine: #ffe6de34; --tw-shadow: #0a020090; --tw-glow: #a0301577;
+}
+html[data-theme="light"][data-twin-style="glass"][data-twin-color="red"] body.twin-page {
+  --tw-bg: #f8ece8; --tw-solid: #fffaf8; --tw-glass: #fff4f0d7; --tw-ink: #3a1208; --tw-muted: #6e3a2c;
+  --tw-accent: #701705; --tw-edge: #e2c4ba; --tw-shine: #fff; --tw-shadow: #5a1d0e31; --tw-glow: #f0a890ac;
+}
+/* dune: desert sand and brown */
+html[data-twin-style="glass"][data-twin-color="dune"] body.twin-page {
+  --tw-bg: #1a0f07; --tw-solid: #2b1a0d; --tw-glass: #3b2514c7; --tw-ink: #fbf1e4; --tw-muted: #dcc3a3;
+  --tw-accent: #f2b766; --tw-edge: #6e4a2a; --tw-shine: #fff0dc34; --tw-shadow: #08040090; --tw-glow: #8a5a2677;
+}
+html[data-theme="light"][data-twin-style="glass"][data-twin-color="dune"] body.twin-page {
+  --tw-bg: #f5ece0; --tw-solid: #fffaf3; --tw-glass: #fdf5ead7; --tw-ink: #2f1c0c; --tw-muted: #6a4b2e;
+  --tw-accent: #5b3519; --tw-edge: #e0cdb4; --tw-shine: #fff; --tw-shadow: #5b351931; --tw-glow: #e8c48eac;
+}
+/* doomsday: green-black with a green glow */
+html[data-twin-style="glass"][data-twin-color="doomsday"] body.twin-page {
+  --tw-bg: #070d0a; --tw-solid: #16231d; --tw-glass: #1c2e25c7; --tw-ink: #effcf4; --tw-muted: #b4d0c1;
+  --tw-accent: #8ef0b0; --tw-edge: #355a46; --tw-shine: #e0ffe834; --tw-shadow: #00030190; --tw-glow: #2f8a5577;
+}
+html[data-theme="light"][data-twin-style="glass"][data-twin-color="doomsday"] body.twin-page {
+  --tw-bg: #e8f2ec; --tw-solid: #fafdfb; --tw-glass: #f2faf5d7; --tw-ink: #10251a; --tw-muted: #3f5c4c;
+  --tw-accent: #1a6b3e; --tw-edge: #bfd8c9; --tw-shine: #fff; --tw-shadow: #16231d31; --tw-glow: #9fe0b8ac;
+}
+/* christmas: deep red with green */
+html[data-twin-style="glass"][data-twin-color="christmas"] body.twin-page {
+  --tw-bg: #1a0606; --tw-solid: #2d0c0c; --tw-glass: #3d1212c7; --tw-ink: #fff4f2; --tw-muted: #e6bfbb;
+  --tw-accent: #8fe0ad; --tw-edge: #7a2a2a; --tw-shine: #ffe4e034; --tw-shadow: #0a010190; --tw-glow: #8b151577;
+}
+html[data-theme="light"][data-twin-style="glass"][data-twin-color="christmas"] body.twin-page {
+  --tw-bg: #f7ecea; --tw-solid: #fffaf9; --tw-glass: #fff3f1d7; --tw-ink: #3a0c0c; --tw-muted: #6b3434;
+  --tw-accent: #1f7a45; --tw-edge: #e3c3c0; --tw-shine: #fff; --tw-shadow: #8b151531; --tw-glow: #f0a0a0ac;
+}
+/* newyear: midnight blue with gold */
+html[data-twin-style="glass"][data-twin-color="newyear"] body.twin-page {
+  --tw-bg: #05091c; --tw-solid: #0b1233; --tw-glass: #121b42c7; --tw-ink: #f7f4ea; --tw-muted: #d6cfb2;
+  --tw-accent: #f5c451; --tw-edge: #2f3a72; --tw-shine: #fff6d834; --tw-shadow: #00000a90; --tw-glow: #8a6d1e77;
+}
+html[data-theme="light"][data-twin-style="glass"][data-twin-color="newyear"] body.twin-page {
+  --tw-bg: #f3f1e8; --tw-solid: #fffdf6; --tw-glass: #fffbeed7; --tw-ink: #0b1233; --tw-muted: #444a6e;
+  --tw-accent: #8a6200; --tw-edge: #ddd5b8; --tw-shine: #fff; --tw-shadow: #0b123331; --tw-glow: #f0d690ac;
+}
+/* wine: plum and rose */
+html[data-twin-style="glass"][data-twin-color="wine"] body.twin-page {
+  --tw-bg: #160c14; --tw-solid: #2a1b27; --tw-glass: #352232c7; --tw-ink: #fbeef4; --tw-muted: #d8bccb;
+  --tw-accent: #ffadc9; --tw-edge: #5c3d55; --tw-shine: #ffe6f034; --tw-shadow: #05010490; --tw-glow: #7a2e5577;
+}
+html[data-theme="light"][data-twin-style="glass"][data-twin-color="wine"] body.twin-page {
+  --tw-bg: #f6edf1; --tw-solid: #fffafc; --tw-glass: #fdf3f7d7; --tw-ink: #2a1b27; --tw-muted: #634a5b;
+  --tw-accent: #8a2a55; --tw-edge: #e0c8d3; --tw-shine: #fff; --tw-shadow: #2a1b2731; --tw-glow: #f0b0c8ac;
+}
+/* lightblue: pale blue (dark theme: steel blue) */
+html[data-twin-style="glass"][data-twin-color="lightblue"] body.twin-page {
+  --tw-bg: #1b2a3a; --tw-solid: #25384d; --tw-glass: #2c435cc7; --tw-ink: #f2f7fc; --tw-muted: #c3d4e6;
+  --tw-accent: #9cc8f5; --tw-edge: #4a6886; --tw-shine: #e8f2ff34; --tw-shadow: #060c1490; --tw-glow: #4f86c077;
+}
+html[data-theme="light"][data-twin-style="glass"][data-twin-color="lightblue"] body.twin-page {
+  --tw-bg: #eef4fa; --tw-solid: #f9fbfe; --tw-glass: #f5f9fdd7; --tw-ink: #15304b; --tw-muted: #46607a;
+  --tw-accent: #2a6db3; --tw-edge: #c4d5e6; --tw-shine: #fff; --tw-shadow: #2a6db331; --tw-glow: #a9c9eaac;
+}
+/* darkblue: navy */
+html[data-twin-style="glass"][data-twin-color="darkblue"] body.twin-page {
+  --tw-bg: #0a1422; --tw-solid: #0e1a2b; --tw-glass: #15243ac7; --tw-ink: #eaf2fc; --tw-muted: #b3c4da;
+  --tw-accent: #7fb6ff; --tw-edge: #2d4363; --tw-shine: #dce9ff34; --tw-shadow: #01040a90; --tw-glow: #2f5f9677;
+}
+html[data-theme="light"][data-twin-style="glass"][data-twin-color="darkblue"] body.twin-page {
+  --tw-bg: #e4eaf2; --tw-solid: #f8fafd; --tw-glass: #f1f5fad7; --tw-ink: #0e1a2b; --tw-muted: #3c4f68;
+  --tw-accent: #1d4f8f; --tw-edge: #bccadb; --tw-shine: #fff; --tw-shadow: #0e1a2b31; --tw-glow: #93b4dcac;
+}
+/* Hogwarts houses (Harry Potter): Gryffindor, Hufflepuff, Ravenclaw, Slytherin */
+/* Gryffindor: scarlet and gold */
+html[data-twin-style="glass"][data-twin-color="gryffindor"] body.twin-page {
+  --tw-bg: #140605; --tw-solid: #2e110d; --tw-glass: #2e110dc7; --tw-ink: #fff4ea; --tw-muted: #e6c9b8;
+  --tw-accent: #f0c75e; --tw-edge: #5e2a1f; --tw-shine: #f0c75e34; --tw-shadow: #00000090; --tw-glow: #74000177;
+}
+html[data-theme="light"][data-twin-style="glass"][data-twin-color="gryffindor"] body.twin-page {
+  --tw-bg: #f3e9e2; --tw-solid: #fffbf7; --tw-glass: #fffbf7d7; --tw-ink: #2a0f0a; --tw-muted: #6a4636;
+  --tw-accent: #740001; --tw-edge: #ead3c4; --tw-shine: #fff; --tw-shadow: #74000131; --tw-glow: #d3a62588;
+}
+/* Hufflepuff: yellow and black */
+html[data-twin-style="glass"][data-twin-color="hufflepuff"] body.twin-page {
+  --tw-bg: #120f0a; --tw-solid: #29231a; --tw-glass: #29231ac7; --tw-ink: #fff8e8; --tw-muted: #ddd0b0;
+  --tw-accent: #ecb939; --tw-edge: #554832; --tw-shine: #ecb93934; --tw-shadow: #00000090; --tw-glow: #372e2977;
+}
+html[data-theme="light"][data-twin-style="glass"][data-twin-color="hufflepuff"] body.twin-page {
+  --tw-bg: #f6f0de; --tw-solid: #fffdf6; --tw-glass: #fffdf6d7; --tw-ink: #231d12; --tw-muted: #5e5235;
+  --tw-accent: #7a5a00; --tw-edge: #e8dcb8; --tw-shine: #fff; --tw-shadow: #372e2931; --tw-glow: #ecb93988;
+}
+/* Ravenclaw: blue and bronze */
+html[data-twin-style="glass"][data-twin-color="ravenclaw"] body.twin-page {
+  --tw-bg: #070b1a; --tw-solid: #141d3a; --tw-glass: #141d3ac7; --tw-ink: #eef1fb; --tw-muted: #bfc6dd;
+  --tw-accent: #d1a467; --tw-edge: #2e3a63; --tw-shine: #d1a46734; --tw-shadow: #00000090; --tw-glow: #0e1a4077;
+}
+html[data-theme="light"][data-twin-style="glass"][data-twin-color="ravenclaw"] body.twin-page {
+  --tw-bg: #e8ebf4; --tw-solid: #fbfcff; --tw-glass: #fbfcffd7; --tw-ink: #0e1a40; --tw-muted: #46506e;
+  --tw-accent: #7a5522; --tw-edge: #d3d9ea; --tw-shine: #fff; --tw-shadow: #0e1a4031; --tw-glow: #946b2d88;
+}
+/* Slytherin: green and silver */
+html[data-twin-style="glass"][data-twin-color="slytherin"] body.twin-page {
+  --tw-bg: #06110b; --tw-solid: #12291b; --tw-glass: #12291bc7; --tw-ink: #eef6f0; --tw-muted: #bccbc1;
+  --tw-accent: #c8ccce; --tw-edge: #2b4a37; --tw-shine: #c8ccce34; --tw-shadow: #00000090; --tw-glow: #1a472a77;
+}
+html[data-theme="light"][data-twin-style="glass"][data-twin-color="slytherin"] body.twin-page {
+  --tw-bg: #e7efe9; --tw-solid: #fbfdfb; --tw-glass: #fbfdfbd7; --tw-ink: #0f2618; --tw-muted: #46594c;
+  --tw-accent: #1a472a; --tw-edge: #d2e0d6; --tw-shine: #fff; --tw-shadow: #1a472a31; --tw-glow: #aaaaaa88;
+}
+/* white: the same in both themes */
+html[data-twin-style="glass"][data-twin-color="white"] body.twin-page {
+  --tw-bg: #ffffff; --tw-solid: #f6f6f6; --tw-glass: #ffffffd7; --tw-ink: #111111; --tw-muted: #555555;
+  --tw-accent: #111111; --tw-edge: #d9d9d9; --tw-shine: #fff; --tw-shadow: #00000022; --tw-glow: #dddddd99;
+}
+/* black: the same in both themes */
+html[data-twin-style="glass"][data-twin-color="black"] body.twin-page {
+  --tw-bg: #0a0a0a; --tw-solid: #161616; --tw-glass: #1a1a1ac7; --tw-ink: #f5f5f5; --tw-muted: #b5b5b5;
+  --tw-accent: #ffffff; --tw-edge: #3a3a3a; --tw-shine: #ffffff22; --tw-shadow: #00000090; --tw-glow: #44444477;
+}
 html[data-twin-style="glass"] body.twin-page .site-logo,
 html[data-twin-style="glass"] body.twin-page .site-nav-links a.active,
 html[data-twin-style="glass"] body.twin-page .site-nav-links a:hover { color: var(--tw-ink); }

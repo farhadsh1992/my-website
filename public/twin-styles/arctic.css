@@ -1,0 +1,110 @@
+/* AI Twin style "arctic" (Control Panel). Active when html[data-twin-layout="arctic"] (Glass base: the --tw-*
+   palette follows the chosen colour and theme).
+   Arctic Minimal, after the Researcher/Image Gallery "arctic" style (portfolio.css) and the CV's cv-styles/arctic.css:
+   cool and airy. No robot artwork and no glass: a pale wash at the top, everything centred under a round portrait,
+   a light-weight title, a small letter-spaced subtitle, flat white cards with hairline rules and soft shadows,
+   letter-spaced small headings and outlined buttons. */
+
+html[data-twin-layout="arctic"] body.twin-page {
+  --ar-font: "Avenir Next", "Avenir", "Segoe UI", system-ui, sans-serif;
+  --ar-card: var(--tw-solid);
+  --ar-tint: color-mix(in srgb, var(--tw-accent) 7%, var(--tw-bg));
+  --ar-hair: color-mix(in srgb, var(--tw-edge) 70%, transparent);
+  --ar-soft: 0 1px 2px #0000000d, 0 18px 50px -24px #0000002e;
+  font-family: var(--ar-font);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tw-accent) 12%, var(--tw-bg)), var(--tw-bg) 46%);
+}
+html[data-theme="light"][data-twin-layout="arctic"] body.twin-page { --ar-card: #fff; }
+html[data-twin-layout="arctic"] body.twin-page :is(input, button, select) { font-family: inherit; }
+html[data-twin-layout="arctic"] body.twin-page .site-logo { font-weight: 500; letter-spacing: .04em; }
+
+html[data-twin-layout="arctic"] body.twin-page .twin-bg-figure { display: none; }
+
+/* header: round portrait on top, light title, letter-spaced subtitle */
+html[data-twin-layout="arctic"] body.twin-page main.cv { width: min(1120px, calc(100% - 40px)); }
+html[data-twin-layout="arctic"] body.twin-page .cv-header--centered { margin: 8px 0 clamp(12px, 2.4vh, 26px); }
+html[data-twin-layout="arctic"] body.twin-page .cv-header--centered h1 {
+  flex-direction: column; gap: clamp(6px, 1.2vh, 12px); color: var(--tw-ink);
+  font-family: var(--ar-font); font-size: clamp(2rem, 4.2vw, 3.4rem); font-weight: 300; letter-spacing: -.03em; line-height: 1.05;
+}
+html[data-twin-layout="arctic"] body.twin-page .twin-title-icon {
+  width: clamp(58px, 8vh, 84px); height: clamp(58px, 8vh, 84px); margin: 0; border-radius: 50%; padding: 4px;
+  border: 1px solid var(--tw-edge); background: var(--ar-card);
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--tw-accent) 8%, transparent), 0 14px 34px -18px #0000004d;
+}
+html[data-twin-layout="arctic"] body.twin-page .twin-glass-sub {
+  margin-top: clamp(6px, 1vh, 12px); color: var(--tw-muted); text-shadow: none;
+  font-size: clamp(.7rem, 1.1vw, .82rem); font-weight: 500; letter-spacing: .2em; text-transform: uppercase;
+}
+
+/* cards */
+html[data-twin-layout="arctic"] body.twin-page .twin-workspace { gap: clamp(16px, 2.4vw, 30px); grid-template-columns: minmax(0, 1.45fr) minmax(0, .8fr); }
+html[data-twin-layout="arctic"] body.twin-page .chat-widget,
+html[data-twin-layout="arctic"] body.twin-page .twin-trace {
+  border-radius: 12px; background: var(--ar-card); border: 1px solid var(--ar-hair); box-shadow: var(--ar-soft);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-twin-layout="arctic"] body.twin-page .twin-glass-head,
+html[data-twin-layout="arctic"] body.twin-page .twin-trace-head { border-bottom: 1px solid var(--ar-hair); padding: 10px 16px; }
+html[data-twin-layout="arctic"] body.twin-page .twin-glass-model,
+html[data-twin-layout="arctic"] body.twin-page .twin-trace-title {
+  color: var(--tw-muted); font-size: .72rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase;
+}
+html[data-twin-layout="arctic"] body.twin-page .twin-glass-icon { width: 36px; height: 36px; border-radius: 50%; background: transparent; border-color: var(--ar-hair); color: var(--tw-accent); font-size: 1.05rem; }
+html[data-twin-layout="arctic"] body.twin-page .twin-trace-badge {
+  border-radius: 999px; background: transparent; border: 1px solid currentColor; color: var(--tw-accent); font-weight: 500; letter-spacing: .16em;
+}
+html[data-twin-layout="arctic"] body.twin-page .twin-trace-badge.is-generation { color: #b7791f; }
+html[data-twin-layout="arctic"] body.twin-page .twin-trace-badge.is-done { color: #2f855a; }
+html[data-twin-layout="arctic"] body.twin-page .twin-trace-badge.is-idle { color: var(--tw-muted); }
+html[data-twin-layout="arctic"] body.twin-page .twin-trace-steps { padding: 14px 16px; }
+html[data-twin-layout="arctic"] body.twin-page .twin-step-top { font-weight: 500; }
+html[data-twin-layout="arctic"] body.twin-page .twin-step::before { background: var(--ar-hair); }
+html[data-twin-layout="arctic"] body.twin-page .twin-step-dot { width: .7rem; height: .7rem; left: .08rem; top: .25rem; background: var(--ar-card); border: 2px solid #2f855a; box-shadow: none; }
+html[data-twin-layout="arctic"] body.twin-page .twin-step.is-running .twin-step-dot { background: var(--ar-card); border-color: #d69e2e; }
+
+/* messages */
+html[data-twin-layout="arctic"] body.twin-page .chat-log { padding: 18px 20px; gap: 12px; }
+html[data-twin-layout="arctic"] body.twin-page .chat-message--assistant .chat-bubble {
+  border-radius: 12px; border: 1px solid var(--ar-hair); background: color-mix(in srgb, var(--tw-accent) 4%, var(--ar-card)); box-shadow: none; font-weight: 400;
+}
+html[data-twin-layout="arctic"] body.twin-page .chat-message--user .chat-bubble {
+  border-radius: 12px; background: color-mix(in srgb, var(--tw-accent) 14%, var(--ar-card)); color: var(--tw-ink);
+  border: 1px solid color-mix(in srgb, var(--tw-accent) 30%, transparent);
+}
+html[data-twin-layout="arctic"] body.twin-page .chat-avatar { padding: 2px; border: 1px solid var(--ar-hair); background: var(--ar-card); }
+html[data-twin-layout="arctic"] body.twin-page .twin-sources { border-top-color: var(--ar-hair); }
+html[data-twin-layout="arctic"] body.twin-page .twin-sources-label { font-weight: 500; letter-spacing: .2em; }
+html[data-twin-layout="arctic"] body.twin-page .twin-source a { font-weight: 500; }
+
+/* composer: hairline input, outlined button */
+html[data-twin-layout="arctic"] body.twin-page .chat-form { padding: 12px 16px; background: transparent; border-top: 1px solid var(--ar-hair); }
+html[data-twin-layout="arctic"] body.twin-page .chat-form input { border-radius: 999px; border-color: var(--ar-hair); background: var(--ar-card); padding-inline: 1.2rem; }
+html[data-twin-layout="arctic"] body.twin-page .chat-form .download-btn {
+  border-radius: 999px; border: 1px solid var(--tw-edge); background: transparent; color: var(--tw-accent); padding-inline: 1.4rem;
+  font-size: .76rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+}
+html[data-twin-layout="arctic"] body.twin-page .chat-form .download-btn:hover { border-color: var(--tw-accent); filter: none; }
+html[data-twin-layout="arctic"] body.twin-page .twin-credit { background: transparent; letter-spacing: .14em; text-transform: uppercase; font-size: .64rem; }
+
+/* dialogs */
+html[data-twin-layout="arctic"] .twin-settings-dialog,
+html[data-twin-layout="arctic"] body.twin-page .twin-info {
+  border-radius: 14px; background: var(--ar-card); border: 1px solid var(--ar-hair); box-shadow: 0 30px 70px -30px #00000066;
+  -webkit-backdrop-filter: none; backdrop-filter: none; font-family: var(--ar-font);
+}
+html[data-twin-layout="arctic"] body.twin-page .twin-info h2,
+html[data-twin-layout="arctic"] .twin-settings-head h2 { font-weight: 300; letter-spacing: -.02em; font-size: 1.4rem; }
+
+@media (max-width: 760px) {
+  html[data-twin-layout="arctic"] body.twin-page main.cv { width: calc(100% - 20px); }
+  html[data-twin-layout="arctic"] body.twin-page .cv-header--centered { margin-bottom: 8px; }
+  html[data-twin-layout="arctic"] body.twin-page .cv-header--centered h1 { flex-direction: row; gap: 12px; font-size: 2rem; }
+  html[data-twin-layout="arctic"] body.twin-page .twin-title-icon { width: 44px; height: 44px; padding: 2px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--tw-accent) 8%, transparent); }
+  html[data-twin-layout="arctic"] body.twin-page .twin-glass-sub { margin-top: 6px; font-size: .62rem; letter-spacing: .14em; }
+  html[data-twin-layout="arctic"] body.twin-page .twin-workspace { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  html[data-twin-layout="arctic"] body.twin-page .chat-log { padding: 8px 10px; }
+  html[data-twin-layout="arctic"] body.twin-page .chat-form { padding: 6px 8px; }
+  html[data-twin-layout="arctic"] body.twin-page .twin-glass-head, html[data-twin-layout="arctic"] body.twin-page .twin-trace-head { padding: 4px 10px; }
+  html[data-twin-layout="arctic"] body.twin-page .twin-trace-steps { padding: 8px 10px; }
+}

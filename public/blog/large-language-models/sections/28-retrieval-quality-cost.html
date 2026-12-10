@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-themes="blue green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-pt="Qualidade da recuperação e custo computacional | Modelos de linguagem de grande escala — Da tokenização ao RAG agêntico" data-fa="کیفیت بازیابی در برابر هزینهٔ محاسباتی | مدل‌های زبانی بزرگ — از توکن‌سازی تا RAG عاملی">Retrieval quality versus computational cost | Large Language Models — From Tokenization to Agentic RAG</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../side-menu.css">
+<link rel="stylesheet" href="../css/diagrams.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/interactive-demos.css">
+<script src="../ui.js"></script>
+<script src="../side-menu.js" defer></script>
+<script src="../javascripts/navigation.js" defer></script>
+<script src="../javascripts/animations.js" defer></script>
+<script src="../javascripts/tokenizer.js" defer></script>
+<script src="../javascripts/embeddings.js" defer></script>
+<script src="../javascripts/attention.js" defer></script>
+<script src="../javascripts/transformer.js" defer></script>
+<script src="../javascripts/kv-cache.js" defer></script>
+<script src="../javascripts/rag-pipeline.js" defer></script>
+<script src="../javascripts/calculators.js" defer></script>
+<script src="../javascripts/copy-latex.js" defer></script>
+<!-- T-801 uses the blog's root assets when hosted by the blog. -->
+<script>
+(() => {
+  'use strict';
+  if (!['farhadshad.com','www.farhadshad.com'].includes(location.hostname)) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = '/t801.css';
+  const widget = document.createElement('script');
+  widget.src = '/t801.js';
+  document.head.append(css);
+  document.addEventListener('DOMContentLoaded', () => document.head.append(widget), {once:true});
+})();
+</script>
+</head>
+<body>
+<a class="llm-skip" href="#main" data-pt="Saltar para o conteúdo" data-fa="رفتن به محتوا">Skip to content</a><header id="top"><div class="wrap"><p><a href="../index.html" data-pt="Todos os temas" data-fa="همهٔ موضوع‌ها">All topics</a> / <a href="../index.html#retrieval" data-pt="Geração aumentada por recuperação" data-fa="تولید تقویت‌شده با بازیابی">Retrieval-augmented generation</a></p><h1 data-pt="Qualidade da recuperação e custo computacional" data-fa="کیفیت بازیابی در برابر هزینهٔ محاسباتی">Retrieval quality versus computational cost</h1><p class="llm-lesson-summary" data-pt="Ajustar tamanho das fontes, latência e qualidade." data-fa="تنظیم حجم شواهد، تأخیر و کیفیت">Tune evidence size, latency and quality.</p></div></header>
+<main class="wrap lesson" id="main"><nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#intro" data-pt="Introdução e objetivos" data-fa="مقدمه و اهداف">Introduction and objectives</a></li><li><a href="#intuition" data-pt="Intuição e fluxo" data-fa="درک شهودی و جریان کار">Intuition and workflow</a></li><li><a href="#mechanics" data-pt="Mecanismo e matemática" data-fa="سازوکار و ریاضیات">Mechanics and mathematics</a></li><li><a href="#example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#lab" data-pt="Laboratório interativo" data-fa="آزمایشگاه تعاملی">Interactive lab</a></li><li><a href="#practice" data-pt="Variantes, limites e aplicações" data-fa="گونه‌ها، محدودیت‌ها و کاربردها">Variants, limits and applications</a></li><li><a href="#code" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#interview" data-pt="Questão de entrevista" data-fa="سؤال مصاحبه">Interview question</a></li><li><a href="#references" data-pt="Referências e vídeos" data-fa="مراجع و ویدیوها">References and videos</a></li><li><a href="#summary" data-pt="Ideias principais" data-fa="نکات کلیدی">Key takeaways</a></li></ol></nav><article lang="en" dir="ltr"><section id="intro" class="level2"><h2>1. Introduction and objectives</h2>
+<p><strong>RAG tuning links search quality to inference cost.</strong> Compare first-stage recall, reranking and context length under a fixed workload. A gain in candidate recall can help even if only a few evidence chunks enter the decoder.</p></section>
+<section id="intuition" class="level2"><h2>2. Intuition and workflow</h2>
+<p>A larger first-stage k raises the chance of including a useful passage but increases reranking work. Packing every candidate into a prompt can bury evidence, repeat sources or leave too few tokens for the answer. Select concise passages with provenance and complementarity.</p><figure class="llm-diagram"><svg viewBox="0 0 520 220" role="img" aria-label="Retrieve candidates → Rerank and deduplicate → Fit context budget → Measure quality and cost" xmlns="http://www.w3.org/2000/svg"><rect class="llm-current" x="20" y="10" width="480" height="31" rx="6"/><text x="260" y="30" text-anchor="middle">Retrieve candidates</text><text x="260" y="56" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="62" width="480" height="31" rx="6"/><text x="260" y="82" text-anchor="middle">Rerank and deduplicate</text><text x="260" y="108" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="114" width="480" height="31" rx="6"/><text x="260" y="134" text-anchor="middle">Fit context budget</text><text x="260" y="160" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="166" width="480" height="31" rx="6"/><text x="260" y="186" text-anchor="middle">Measure quality and cost</text></svg><figcaption>Retrieve candidates → Rerank and deduplicate → Fit context budget → Measure quality and cost</figcaption></figure></section>
+<section id="mechanics" class="level2"><h2>3. Mechanics and mathematics</h2>
+<p>Evaluate Hit@k or Recall@k for evidence retrieval, rank-sensitive metrics such as MRR or nDCG where relevance labels exist, and answer accuracy or supported-citation rate for the final output. Report them beside p50/p95 TTFT, per-output latency, tokens and memory.</p><div class="llm-math" tabindex="0" role="region" aria-label="Equation 1" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>Δ</mi><mi>S</mi><mo>=</mo><mi>S</mi><mo>(</mo><mi>P</mi><mo>+</mo><mi>E</mi><mo>)</mo><mo>−</mo><mi>S</mi><mo>(</mo><mi>P</mi><mo>)</mo><mo>=</mo><mi>P</mi><mi>E</mi><mo>+</mo><mfrac><mrow><mi>E</mi><mo>(</mo><mi>E</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></mfrac></math><textarea id="latex-1" hidden>\Delta S=S(P+E)-S(P)=PE+\frac{E(E+1)}2</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-1">Copy LaTeX</button><span role="status"></span></div><p>P is the original prompt length and E is the number of appended evidence tokens. The calculation counts causal pairs per head and layer.</p></div><div class="llm-math" tabindex="0" role="region" aria-label="Equation 2" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>t</mi><mi>response</mi></msub><mo>≈</mo><mi>TTFT</mi><mo>+</mo><mfrac><mrow><msub><mi>N</mi><mi>out</mi></msub><mo>−</mo><mn>1</mn></mrow><msub><mi>r</mi><mi>dec</mi></msub></mfrac></math><textarea id="latex-2" hidden>t_{\rm response}\approx\mathrm{TTFT}+(N_{\rm out}-1)/r_{\rm dec}</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-2">Copy LaTeX</button><span role="status"></span></div><p>TTFT is time to first streamed token and r₍dec₎ is decode throughput in tokens per second thereafter.</p></div></section>
+<section id="example" class="level2"><h2>4. Worked example</h2>
+<div class="llm-example"><p>If a reranker costs 4 ms per candidate in a serial toy estimate, increasing candidate k from 10 to 30 adds 80 ms. Keeping final evidence length fixed preserves the same nominal KV payload. Real rerankers batch, so benchmark the measured curve.</p></div></section>
+<section id="lab" class="level2"><h2>5. Interactive lab</h2>
+<div class="llm-lab" data-demo="retrieval" role="group" aria-label="Vector similarity and ranking"><h3>Vector similarity and ranking</h3></div>
+<div class="llm-lab" data-demo="hybrid" role="group" aria-label="Hybrid retrieval and reranking"><h3>Hybrid retrieval and reranking</h3></div><div class="llm-lab" data-calc="inference" role="group" aria-label="Inference and cache calculator"><h3>Inference and cache calculator</h3><p>Theoretical dense causal attention counts and nominal packed payloads. Allocator overhead, weights, quantization metadata and runtime activations are excluded. TTFT and decode time are supplied measurements or estimates. The final first-pass output may not yet be present in cache when generation stops.</p></div></section>
+<section id="practice" class="level2"><h2>6. Variants, limits and applications</h2>
+<p>If a base prompt has P tokens and evidence adds E, dense attention pair count grows by PE+E(E+1)/2 in one layer and head, using exact causal triangular counts. Latency mirrors neither pair counts nor cache payload directly because kernels, parallelism and other sublayers contribute.</p><p>Hypothetical application: compare k=10/30/50 and final evidence budgets of 512/1,024/2,048 tokens using held-out finance queries. Track numeric matches and provenance of reported amounts under each budget.</p></section>
+<section id="code" class="level2"><h2>7. Python implementation</h2>
+<h3>memory.py</h3><div class="llm-copy-row"><button type="button" data-copy="code-1">Copy code</button><a href="../examples/memory.py" download>Download Python</a><span role="status"></span></div><pre class="python" tabindex="0" dir="ltr"><code id="code-1">&quot;&quot;&quot;Theoretical KV payload and latency models; excludes runtime allocation overhead.&quot;&quot;&quot;
+def kv_bytes(batch, layers, length, kv_heads, head_dim, bits):
+    if min(batch, layers, length, kv_heads, head_dim, bits) &lt;= 0:
+        raise ValueError(&quot;positive dimensions and precision are required&quot;)
+    total_bits = 2 * batch * layers * length * kv_heads * head_dim * bits
+    return (total_bits + 7) // 8
+
+def response_seconds(first_token_s, output_tokens, decode_tokens_per_s):
+    if output_tokens &lt; 1 or decode_tokens_per_s &lt;= 0:
+        raise ValueError(&quot;positive token count and decode speed are required&quot;)
+    return first_token_s + (output_tokens - 1) / decode_tokens_per_s
+
+assert kv_bytes(1, 32, 4096, 8, 128, 16) == 512 * 2**20
+assert response_seconds(.4, 101, 25) == 4.4
+print(&quot;512 MiB cache payload and 4.4 s estimated response&quot;)</code></pre></section>
+<section id="interview" class="level2"><h2>8. Interview question</h2>
+<details><summary>If reranking reduces the final prompt length, can the pipeline become faster overall?</summary><p>Yes, if saved prefill/decode work and lower scheduling pressure outweigh reranking time on that workload.</p></details></section>
+<section id="references" class="level2"><h2>9. References and videos</h2>
+<ul><li>Vladimir Karpukhin et al. (2020-04-10). <cite><a href="https://arxiv.org/abs/2004.04906">Dense Passage Retrieval for Open-Domain Question Answering</a></cite>. Trains dual encoders for passage retrieval in open-domain QA.</li><li>Nelson F. Liu et al. (2023-07-06). <cite><a href="https://arxiv.org/abs/2307.03172">Lost in the Middle: How Language Models Use Long Contexts</a></cite>. Evaluates the effects of evidence position and context length on question answering and retrieval.</li><li>Jianlyu Chen et al. (2024-02-05). <cite><a href="https://arxiv.org/abs/2402.03216">M3-Embedding: Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation</a></cite>. Supports multilingual dense, sparse and multi-vector retrieval representations.</li></ul><h3>Video lessons</h3><ul><li>3Blue1Brown. <a href="https://www.youtube.com/watch?v=wjZofJX0v4M">Transformers, the tech behind LLMs</a>. Follow the visual path from token embeddings to next-token sampling.</li></ul></section>
+<section id="summary" class="level2"><h2>10. Key takeaways</h2>
+<ul><li>RAG tuning links search quality to inference cost.</li><li>Evaluate Hit@k or Recall@k for evidence retrieval, rank-sensitive metrics such as MRR or nDCG where relevance labels exist, and answer accuracy or supported-citation rate for the final output.</li><li>If a base prompt has P tokens and evidence adds E, dense attention pair count grows by PE+E(E+1)/2 in one layer and head, using exact causal triangular counts.</li></ul></section>
+</article><nav class="chapter-nav" aria-label="Lesson navigation"><a rel="prev" href="27-active-retrieval-during-generation.html" data-pt="← Adicionar informação durante a geração" data-fa="→ افزودن اطلاعات جدید حین تولید">← Adding new information during generation</a><a rel="next" href="29-local-ai-assistant.html" data-pt="Arquitetura de um assistente de IA local →" data-fa="معماری دستیار هوشمند محلی ←">Architecture of an intelligent local AI assistant →</a></nav><footer class="llm-footer"><a class="back-top" href="#top" data-pt="↑ Voltar ao início" data-fa="↑ بازگشت به بالا">↑ Back to top</a></footer></main></body></html>

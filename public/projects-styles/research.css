@@ -1,0 +1,129 @@
+/* My Projects, style "research" (Control Panel; the portfolio's "atlas"). Active when html[data-projects-layout="research"].
+   Research Atlas (after the "atlas" style of portfolio.css and cv-styles/research.css): a technical, blueprint-like
+   index. Monospaced headings, a fine grid behind the intro (a framed plate with corner marks), filters as a
+   segmented bar, and the projects as a numbered register: one row per project with its number, a thumbnail, the
+   text, and the "View project" button at the end of the row. Square 4px corners. Follows the chosen colour
+   (--pg-* palette of projects-gallery.css) in both themes. */
+
+html[data-projects-layout="research"] body.projects-page.pg {
+  --rs-mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  --rs-grid: color-mix(in srgb, var(--pg-accent) 9%, transparent);
+  --rs-row: color-mix(in srgb, var(--pg-panel) 82%, transparent);
+  --pg-radius: 4px;
+  background:
+    linear-gradient(var(--rs-grid) 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(90deg, var(--rs-grid) 1px, transparent 1px) 0 0 / 26px 26px,
+    var(--pg-bg);
+  background-attachment: scroll;
+}
+html[data-theme="light"][data-projects-layout="research"] body.projects-page.pg { --rs-grid: color-mix(in srgb, var(--pg-accent) 7%, transparent); }
+html[data-projects-layout="research"] body.projects-page.pg :is(.pg-intro h1, .pg-card h2, .project-modal-body h2) { font-family: var(--rs-mono); }
+
+/* ---- intro: a framed plate with corner marks ---- */
+html[data-projects-layout="research"] body.projects-page.pg .pg-intro {
+  position: relative; margin-top: clamp(12px, 2.4vw, 28px); padding: clamp(26px, 4.4vw, 54px) clamp(20px, 4vw, 48px);
+  text-align: left; border: 1px solid var(--pg-line); border-radius: 4px;
+  background: color-mix(in srgb, var(--pg-bg) 72%, transparent);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--pg-accent) 13%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--pg-accent) 13%, transparent) 1px, transparent 1px),
+    radial-gradient(ellipse at 88% 30%, var(--pg-ambient), transparent 60%);
+  background-size: 13px 13px, 13px 13px, 100% 100%;
+}
+html[data-projects-layout="research"] body.projects-page.pg .pg-intro::before,
+html[data-projects-layout="research"] body.projects-page.pg .pg-intro::after {
+  content: ""; position: absolute; width: 18px; height: 18px; pointer-events: none; border: 0 solid var(--pg-accent);
+}
+html[data-projects-layout="research"] body.projects-page.pg .pg-intro::before { top: -1px; left: -1px; border-top-width: 3px; border-left-width: 3px; }
+html[data-projects-layout="research"] body.projects-page.pg .pg-intro::after { right: -1px; bottom: -1px; border-bottom-width: 3px; border-right-width: 3px; }
+html[data-projects-layout="research"] body.projects-page.pg .pg-intro h1 {
+  font-weight: 700; font-size: clamp(2.3rem, 7.2vw, 5.4rem); letter-spacing: -.07em; line-height: 1;
+}
+html[data-projects-layout="research"] body.projects-page.pg .pg-intro h1::after {
+  content: "_"; color: var(--pg-accent); margin-left: .05em; font-weight: 400;
+}
+html[data-projects-layout="research"] body.projects-page.pg .pg-intro p {
+  margin-top: 1rem; padding-left: .9rem; border-left: 3px solid var(--pg-accent);
+  font: 500 clamp(.82rem, 1.4vw, .95rem)/1.6 var(--rs-mono); color: var(--pg-muted);
+}
+
+/* ---- filters: a segmented bar ---- */
+html[data-projects-layout="research"] body.projects-page.pg .pg-toolbar {
+  justify-content: flex-start; gap: 0; margin: clamp(16px, 2.4vw, 26px) 0 clamp(14px, 2vw, 20px);
+}
+html[data-projects-layout="research"] body.projects-page.pg .pg-toolbar .project-filter-btn {
+  min-height: 42px; margin: 0 0 0 -1px; padding: 5px 16px; border: 1px solid var(--pg-line); border-radius: 0;
+  background: var(--rs-row); color: var(--pg-muted); font: 600 .74rem var(--rs-mono); text-transform: uppercase; letter-spacing: .07em;
+}
+html[data-projects-layout="research"] body.projects-page.pg .pg-toolbar .project-filter-btn:first-child { margin-left: 0; border-radius: 4px 0 0 4px; }
+html[data-projects-layout="research"] body.projects-page.pg .pg-toolbar .project-filter-btn:last-child { border-radius: 0 4px 4px 0; }
+html[data-projects-layout="research"] body.projects-page.pg .pg-toolbar .project-filter-btn:hover { color: var(--pg-ink); position: relative; }
+html[data-projects-layout="research"] body.projects-page.pg .pg-toolbar .project-filter-btn.is-active {
+  position: relative; color: var(--pg-bg); background: var(--pg-accent); border-color: var(--pg-accent);
+}
+
+/* ---- the register: one row per project ---- */
+html[data-projects-layout="research"] body.projects-page.pg .projects-grid.pg-gallery {
+  grid-template-columns: minmax(0, 1fr); gap: 8px; counter-reset: rs;
+}
+html[data-projects-layout="research"] body.projects-page.pg .pg-card { counter-increment: rs; perspective: none; }
+html[data-projects-layout="research"] body.projects-page.pg .pg-card .pg-surface {
+  display: grid; grid-template-columns: 58px clamp(180px, 26%, 290px) minmax(0, 1fr); align-items: stretch;
+  padding: 0; border-radius: 4px; background: var(--rs-row); border: 1px solid var(--pg-line); box-shadow: none;
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+html[data-projects-layout="research"] body.projects-page.pg .pg-card .pg-surface::before {
+  content: counter(rs, decimal-leading-zero); display: grid; place-items: center; align-self: stretch;
+  border-right: 1px solid var(--pg-line); color: var(--pg-accent); font: 700 .9rem var(--rs-mono); letter-spacing: .04em;
+  writing-mode: vertical-rl; transform: rotate(180deg);
+}
+html[data-projects-layout="research"] body.projects-page.pg .pg-art { aspect-ratio: 16 / 10; border-radius: 0; border-right: 1px solid var(--pg-line); }
+html[data-projects-layout="research"] body.projects-page.pg .pg-art::after { background: none; box-shadow: none; }
+html[data-projects-layout="research"] body.projects-page.pg .pg-art .project-card-logo { top: 7px; right: 7px; width: 2.1rem; height: 2.1rem; border-radius: 3px; }
+html[data-projects-layout="research"] body.projects-page.pg .pg-copy {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto; column-gap: 22px;
+  align-content: center; padding: 14px 20px;
+}
+html[data-projects-layout="research"] body.projects-page.pg .pg-copy > * { grid-column: 1; }
+html[data-projects-layout="research"] body.projects-page.pg .pg-aff {
+  color: var(--pg-accent); font: 600 .66rem/1.45 var(--rs-mono); text-transform: uppercase; letter-spacing: .09em;
+}
+html[data-projects-layout="research"] body.projects-page.pg .pg-card h2 { font-weight: 700; letter-spacing: -.05em; font-size: clamp(1.15rem, 2vw, 1.5rem); }
+html[data-projects-layout="research"] body.projects-page.pg .pg-summary { margin: .4rem 0 0; font-size: .92rem; }
+html[data-projects-layout="research"] body.projects-page.pg .pg-open {
+  grid-column: 2; grid-row: 1 / -1; align-self: center; margin: 0; min-height: 40px; padding: 5px 14px;
+  border-radius: 3px; background: transparent; border: 1px solid var(--pg-line); color: var(--pg-ink);
+  font: 600 .72rem var(--rs-mono); text-transform: uppercase; letter-spacing: .07em; white-space: nowrap;
+}
+html[data-projects-layout="research"] body.projects-page.pg .pg-open:hover,
+html[data-projects-layout="research"] body.projects-page.pg .pg-card:focus-within .pg-open { color: var(--pg-bg); background: var(--pg-accent); border-color: var(--pg-accent); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-projects-layout="research"] body.projects-page.pg .pg-card:hover .pg-surface { transform: translateX(4px); border-color: var(--pg-accent); }
+}
+
+/* ---- project window: a data sheet ---- */
+html[data-projects-layout="research"] body.projects-page.pg .project-modal-dialog { border-radius: 4px; box-shadow: 0 30px 70px #00000070; }
+html[data-projects-layout="research"] body.projects-page.pg .project-modal-media { border-bottom: 1px solid var(--pg-line); }
+html[data-projects-layout="research"] body.projects-page.pg .project-modal-body h2 { letter-spacing: -.05em; }
+html[data-projects-layout="research"] body.projects-page.pg .project-modal-affiliation,
+html[data-projects-layout="research"] body.projects-page.pg .project-modal-role h3 { font-family: var(--rs-mono); text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; }
+html[data-projects-layout="research"] body.projects-page.pg .project-modal-role { border-left: 3px solid var(--pg-accent); padding-left: .9rem; }
+html[data-projects-layout="research"] body.projects-page.pg .project-tech-chip { border-radius: 2px; font-family: var(--rs-mono); font-size: .72rem; }
+html[data-projects-layout="research"] body.projects-page.pg .project-modal-links .download-btn { border-radius: 3px; font-family: var(--rs-mono); font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; }
+html[data-projects-layout="research"] body.projects-page.pg .project-modal-close { border-radius: 3px; }
+
+/* ---- smaller screens: the row folds, picture on top ---- */
+@media (max-width: 760px) {
+  html[data-projects-layout="research"] body.projects-page.pg .pg-card .pg-surface { grid-template-columns: 42px minmax(0, 1fr); }
+  html[data-projects-layout="research"] body.projects-page.pg .pg-card .pg-surface::before { grid-row: 1 / span 2; }
+  html[data-projects-layout="research"] body.projects-page.pg .pg-art { border-right: 0; border-bottom: 1px solid var(--pg-line); }
+  html[data-projects-layout="research"] body.projects-page.pg .pg-copy { grid-column: 2; padding: 12px 14px 14px; }
+  html[data-projects-layout="research"] body.projects-page.pg .pg-copy > * { grid-column: 1 / -1; }
+  html[data-projects-layout="research"] body.projects-page.pg .pg-open { grid-row: auto; justify-self: start; margin-top: .9rem; }
+}
+@media (max-width: 640px) {
+  html[data-projects-layout="research"] body.projects-page.pg .pg-toolbar { display: grid; grid-template-columns: 1fr 1fr; }
+  html[data-projects-layout="research"] body.projects-page.pg .pg-toolbar .project-filter-btn { margin: 0 0 -1px -1px; border-radius: 0 !important; padding-inline: 8px; }
+  html[data-projects-layout="research"] body.projects-page.pg .pg-toolbar .project-filter-btn:nth-child(odd) { margin-left: 0; }
+}
+html[data-projects-layout="research"] body.projects-page.pg .project-modal-media { border-radius: 3px 3px 0 0; }

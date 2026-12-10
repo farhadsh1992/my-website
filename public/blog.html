@@ -19,29 +19,26 @@
   <meta name="twitter:image" content="https://farhadshad.com/assets/images/og-preview.jpg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="blog-timeline.css">
+  <link rel="stylesheet" href="blog-styles/cinema.css">
+  <link rel="stylesheet" href="blog-styles/cinema2.css">
+  <link rel="stylesheet" href="blog-styles/glass.css">
+  <link rel="stylesheet" href="blog-styles/spotlight.css">
+  <link rel="stylesheet" href="blog-styles/arctic.css">
+  <link rel="stylesheet" href="blog-styles/signature.css">
+  <link rel="stylesheet" href="blog-styles/journal.css">
+  <link rel="stylesheet" href="blog-styles/bento.css">
+  <link rel="stylesheet" href="blog-styles/research.css">
+  <link rel="stylesheet" href="blog-styles/swiss.css">
+  <link rel="stylesheet" href="blog-styles/masonry.css">
   <script>
     (function () {
       var theme = localStorage.getItem('theme') || 'dark';
       document.documentElement.setAttribute('data-theme', theme);
     })();
-    // Colour style of the blog: chosen in the private /panel/blog page, read from /api/settings/blog
-    // (worker/site_settings.js). The last value seen is kept so the page does not flash the default.
-    (function () {
-      var STYLES = ['navy', 'wine', 'copper'];
-      var root = document.documentElement;
-      var cached = null;
-      try { cached = localStorage.getItem('blog-style-live'); } catch (e) {}
-      root.setAttribute('data-blog-style', STYLES.indexOf(cached) >= 0 ? cached : 'navy');
-      fetch('/api/settings/blog', { cache: 'no-store' })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) {
-          if (!d || STYLES.indexOf(d.style) < 0) return;
-          try { localStorage.setItem('blog-style-live', d.style); } catch (e) {}
-          if (!window.SITE_PANEL_PREVIEW) root.setAttribute('data-blog-style', d.style);
-        })
-        .catch(function () {});
-    })();
   </script>
+  <link rel="stylesheet" href="/house-colors.css">
+  <!-- Style + colour from the Control Panel (one for computers, one for phones) -->
+  <script src="/site-style.js" data-page="blog"></script>
 <link rel="stylesheet" href="/t801.css">
 <script src="/t801.js" defer></script>
 </head>
@@ -51,12 +48,12 @@
     <nav class="site-nav-links">
       <button type="button" class="nav-burger" aria-expanded="false" aria-controls="site-menu" aria-label="Menu"><span></span><span></span><span></span></button>
       <div class="site-menu" id="site-menu">
-        <a href="cv.html" data-en="CV" data-pt="CV" data-nl="CV" data-de="Lebenslauf" data-fr="CV" data-it="CV" data-es="CV">CV</a>
-        <a href="my-projects.html" data-en="My Projects" data-pt="Meus Projetos" data-nl="Mijn Projecten" data-de="Meine Projekte" data-fr="Mes Projets" data-it="I Miei Progetti" data-es="Mis Proyectos">My Projects</a>
+        <a href="cv.html" data-hide-gate="cv" data-en="CV" data-pt="CV" data-nl="CV" data-de="Lebenslauf" data-fr="CV" data-it="CV" data-es="CV">CV</a>
+        <a href="my-projects.html" data-hide-gate="my-projects" data-en="My Projects" data-pt="Meus Projetos" data-nl="Mijn Projecten" data-de="Meine Projekte" data-fr="Mes Projets" data-it="I Miei Progetti" data-es="Mis Proyectos">My Projects</a>
         <a href="researcher.html" data-gate="researcher" data-en="Researcher" data-pt="Investigador" data-nl="Onderzoeker" data-de="Forscher" data-fr="Chercheur" data-it="Ricercatore" data-es="Investigador">Researcher</a>
         <a href="image-gallery.html" data-gate="image-gallery" data-en="Image Gallery" data-pt="Galeria de Imagens" data-nl="Fotogalerij" data-de="Bildergalerie" data-fr="Galerie d&#x27;images" data-it="Galleria di immagini" data-es="Galería de imágenes">Image Gallery</a>
-        <a href="blog.html" class="active" data-en="Blog" data-pt="Blog" data-nl="Blog" data-de="Blog" data-fr="Blog" data-it="Blog" data-es="Blog">Blog</a>
-        <a href="ai-twin.html" data-en="AI Twin" data-pt="Gémeo IA" data-nl="AI-tweeling" data-de="KI-Zwilling" data-fr="Jumeau IA" data-it="Gemello IA" data-es="Gemelo IA">AI Twin</a>
+        <a href="blog.html" class="active" data-hide-gate="blog" data-en="Blog" data-pt="Blog" data-nl="Blog" data-de="Blog" data-fr="Blog" data-it="Blog" data-es="Blog">Blog</a>
+        <a href="ai-twin.html" data-hide-gate="ai-twin" data-en="AI Twin" data-pt="Gémeo IA" data-nl="AI-tweeling" data-de="KI-Zwilling" data-fr="Jumeau IA" data-it="Gemello IA" data-es="Gemelo IA">AI Twin</a>
       </div>
       <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark and light mode">🌙</button>
       <select id="lang-select" class="icon-btn lang-select" aria-label="Switch language">
@@ -99,7 +96,11 @@
             <ul id="bt-upcoming"></ul>
           </details>
         </div>
-      <aside class="blog-mcp" aria-labelledby="blog-mcp-title">
+      <aside class="blog-mcp blog-mcp--public" aria-labelledby="blog-mcp-public-title" data-mcp-public>
+        <h2 id="blog-mcp-public-title" data-en="MCP server" data-pt="Servidor MCP" data-nl="MCP-server" data-de="MCP-Server" data-fr="Serveur MCP" data-it="Server MCP" data-es="Servidor MCP">MCP server</h2>
+        <p><span data-en="An MCP server for this blog is available. To request access, send an email to" data-pt="Está disponível um servidor MCP deste blog. Para pedir acesso, envie um email para" data-nl="Er is een MCP-server voor deze blog beschikbaar. Vraag toegang aan per e-mail via" data-de="Für diesen Blog gibt es einen MCP-Server. Zugang bitte per E-Mail anfragen an" data-fr="Un serveur MCP pour ce blog est disponible. Pour demander l’accès, écrivez à" data-it="È disponibile un server MCP per questo blog. Per richiedere l’accesso, scrivi a" data-es="Hay un servidor MCP de este blog disponible. Para solicitar acceso, escribe a">An MCP server for this blog is available. To request access, send an email to</span> <a href="mailto:farhadsh1992@gmail.com?subject=MCP%20access%20to%20the%20blog">farhadsh1992@gmail.com</a>.</p>
+      </aside>
+      <aside class="blog-mcp" aria-labelledby="blog-mcp-title" data-mcp-panel hidden>
         <h2 id="blog-mcp-title" data-en="Use this blog from your AI tools" data-pt="Use este blog nas suas ferramentas de IA" data-nl="Gebruik deze blog in je AI-tools" data-de="Diesen Blog in deinen KI-Tools nutzen" data-fr="Utilisez ce blog dans vos outils d'IA" data-it="Usa questo blog nei tuoi strumenti di IA" data-es="Usa este blog en tus herramientas de IA">Use this blog from your AI tools</h2>
         <p data-en="This blog is also an MCP server (Model Context Protocol): AI assistants, agents and your own apps can search its lessons and cite them, together with my CV and projects." data-pt="Este blog é também um servidor MCP (Model Context Protocol): assistentes de IA, agentes e as suas próprias aplicações podem pesquisar as lições e citá-las, junto com o meu CV e projetos." data-nl="Deze blog is ook een MCP-server (Model Context Protocol): AI-assistenten, agents en je eigen apps kunnen de lessen doorzoeken en citeren, samen met mijn cv en projecten." data-de="Dieser Blog ist auch ein MCP-Server (Model Context Protocol): KI-Assistenten, Agenten und eigene Apps können die Lektionen durchsuchen und zitieren, zusammen mit meinem Lebenslauf und meinen Projekten." data-fr="Ce blog est aussi un serveur MCP (Model Context Protocol) : assistants d'IA, agents et vos propres applications peuvent chercher dans ses leçons et les citer, avec mon CV et mes projets." data-it="Questo blog è anche un server MCP (Model Context Protocol): assistenti di IA, agenti e le tue app possono cercare nelle lezioni e citarle, insieme al mio CV e ai miei progetti." data-es="Este blog también es un servidor MCP (Model Context Protocol): asistentes de IA, agentes y tus propias apps pueden buscar en sus lecciones y citarlas, junto con mi CV y mis proyectos.">This blog is also an MCP server (Model Context Protocol): AI assistants, agents and your own apps can search its lessons and cite them, together with my CV and projects.</p>
         <div class="blog-mcp-url">

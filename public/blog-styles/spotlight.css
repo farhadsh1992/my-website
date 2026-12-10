@@ -1,0 +1,175 @@
+/* "spotlight" style for blog.html (html[data-blog-layout="spotlight"]).
+   After the My Projects spotlight layout (projects-gallery.css) and the CV's spotlight style (cv-styles/spotlight.css):
+   a dark stage lit from above; the intro is one wide featured block (large portrait beside a heavy title on a deep
+   colour gradient); the newest lesson is a wide featured card (picture left, text right), the others stand in two
+   columns; the Contents block keeps a big outlined number. The block under the pointer is lit, the others step back.
+   Colours come only from the --b-* palette of blog-timeline.css, so every colour and both themes work. */
+
+html[data-blog-layout="spotlight"] body.blog-tl {
+  --s-block: color-mix(in srgb, var(--b-panel) 90%, transparent);
+  --s-edge: color-mix(in srgb, var(--b-line) 80%, transparent);
+  --s-sheen: color-mix(in srgb, var(--b-glint) 55%, transparent);
+  --s-beam: color-mix(in srgb, var(--b-accent) 20%, transparent);
+  --s-hero: color-mix(in srgb, var(--b-accent) 22%, var(--b-panel));
+  --s-hero-2: color-mix(in srgb, var(--b-accent) 8%, var(--b-bg));
+  --s-hero-ink: var(--b-ink);
+  --s-hero-muted: var(--b-muted);
+  --s-hero-accent: var(--b-accent);
+  --s-dim: .5;
+  --s-radius: 26px;
+  background:
+    radial-gradient(ellipse 60% 46rem at 50% -8rem, var(--s-beam), transparent 72%),
+    radial-gradient(ellipse 90% 60% at 50% 120%, var(--b-ambient), transparent 70%),
+    var(--b-bg);
+  background-attachment: fixed;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* pale palettes: the featured intro stays deep (the ink colour with a touch of the accent) */
+html[data-theme="light"][data-blog-layout="spotlight"]:not([data-blog-style="black"]) body.blog-tl,
+html[data-blog-layout="spotlight"][data-blog-style="white"] body.blog-tl,
+html[data-blog-layout="spotlight"][data-blog-style="lightblue"] body.blog-tl {
+  --s-block: var(--b-panel);
+  --s-beam: color-mix(in srgb, var(--b-accent) 14%, transparent);
+  --s-hero: color-mix(in srgb, var(--b-accent) 70%, var(--b-ink));
+  --s-hero-2: color-mix(in srgb, var(--b-accent) 25%, var(--b-ink));
+  --s-hero-ink: #fff;
+  --s-hero-muted: color-mix(in srgb, #fff 80%, var(--b-accent));
+  --s-hero-accent: color-mix(in srgb, var(--b-accent) 30%, #fff);
+  --s-dim: .58;
+}
+html[data-blog-layout="spotlight"] body.blog-tl .site-nav .icon-btn { color: var(--b-ink); border-color: var(--b-line); }
+
+/* banner: a wide block with rounded corners, the buttons in a dark rail */
+html[data-blog-layout="spotlight"] body.blog-tl .bt-banner {
+  width: min(100% - 32px, 1240px); margin: 4px auto 0; border-radius: var(--s-radius); overflow: hidden;
+  border: 1px solid var(--s-edge); box-shadow: 0 30px 60px -24px var(--b-depth);
+}
+html[data-blog-layout="spotlight"] body.blog-tl .bt-banner img,
+html[data-blog-layout="spotlight"] body.blog-tl .bt-banner video { aspect-ratio: 4.6 / 1; }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-banner-buttons {
+  inset: 14px auto auto 14px; padding: 5px; gap: 3px; border-radius: 18px; border: 1px solid var(--s-edge);
+  background: color-mix(in srgb, var(--b-panel) 84%, transparent); box-shadow: 0 14px 30px -14px var(--b-depth), inset 0 1px 0 var(--s-sheen);
+}
+html[data-blog-layout="spotlight"] body.blog-tl .bt-banner-buttons button {
+  min-height: 38px; border: 0; border-radius: 12px; background: transparent; color: var(--b-muted); box-shadow: none; font-weight: 700;
+}
+html[data-blog-layout="spotlight"] body.blog-tl .bt-banner-buttons button:hover { color: var(--b-ink); background: color-mix(in srgb, var(--b-accent) 12%, transparent); }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-banner-buttons button[data-cover][aria-pressed="true"] {
+  color: var(--b-bg); background: var(--b-accent); box-shadow: 0 6px 18px -6px var(--b-accent);
+}
+
+/* the stage */
+html[data-blog-layout="spotlight"] body.blog-tl .bt-shell { width: min(100% - 32px, 1240px); }
+
+/* featured intro block: portrait beside the title */
+html[data-blog-layout="spotlight"] body.blog-tl .bt-intro {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: clamp(20px, 4vw, 56px); align-items: end;
+  margin: clamp(16px, 2.4vw, 28px) 0 clamp(20px, 3vw, 34px); padding: clamp(18px, 3vw, 36px); text-align: left;
+  border-radius: var(--s-radius); overflow: hidden;
+  background:
+    radial-gradient(circle at 16% 40%, color-mix(in srgb, var(--s-hero-accent) 28%, transparent), transparent 42%),
+    linear-gradient(120deg, var(--s-hero), var(--s-hero-2));
+  border: 1px solid color-mix(in srgb, var(--s-hero-accent) 26%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent), 0 30px 60px -22px var(--b-depth);
+}
+html[data-blog-layout="spotlight"] body.blog-tl .bt-portrait {
+  grid-row: 1 / span 2; width: clamp(150px, 20vw, 250px); height: auto; aspect-ratio: 4 / 5; margin: 0; border-radius: 20px;
+  object-position: center 22%;
+  box-shadow: 0 24px 50px -12px #0009, 0 0 60px color-mix(in srgb, var(--s-hero-accent) 30%, transparent), 0 0 0 1px color-mix(in srgb, #fff 22%, transparent);
+}
+html[data-blog-layout="spotlight"] body.blog-tl .bt-intro h1 {
+  align-self: end; color: var(--s-hero-ink); font-family: inherit; font-size: clamp(3rem, 9vw, 7.4rem); font-weight: 820; line-height: .92; letter-spacing: -.065em; text-shadow: none;
+}
+html[data-blog-layout="spotlight"] body.blog-tl .bt-intro h1::before {
+  content: ""; display: block; width: 3rem; height: 3px; margin-bottom: clamp(14px, 2vw, 24px); border-radius: 3px; background: var(--s-hero-accent);
+}
+html[data-blog-layout="spotlight"] body.blog-tl .bt-intro p { align-self: start; margin: clamp(10px, 1.6vw, 18px) 0 4px; max-width: 46ch; color: var(--s-hero-muted); font-size: 1.05rem; }
+
+/* headings: heavy sans */
+html[data-blog-layout="spotlight"] body.blog-tl :is(.bt-section-title, .bt-card h3, .blog-mcp h2) { font-family: inherit; font-weight: 820; letter-spacing: -.05em; }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-section-title { font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-section-title::after { content: ""; display: block; width: 3rem; height: 3px; margin-top: .6rem; border-radius: 3px; background: var(--b-accent); }
+
+/* lessons: the newest one wide, the rest in two columns */
+html[data-blog-layout="spotlight"] body.blog-tl .bt-content { grid-template-columns: minmax(0, 2.4fr) minmax(250px, 1fr); gap: clamp(18px, 3vw, 34px); }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-timeline {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); padding: 0; border: 0;
+}
+html[data-blog-layout="spotlight"] body.blog-tl .bt-entry {
+  display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; border-radius: var(--s-radius);
+  border: 1px solid var(--s-edge); background: linear-gradient(160deg, var(--s-sheen), transparent 40%) var(--s-block);
+  box-shadow: inset 0 1px 0 var(--s-sheen), 0 22px 44px -24px var(--b-depth);
+}
+html[data-blog-layout="spotlight"] body.blog-tl .bt-entry::before { content: none; }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-card { display: contents; }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-cover { order: 0; aspect-ratio: 16 / 10; overflow: hidden; background: var(--b-bg); }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-cover img,
+html[data-blog-layout="spotlight"] body.blog-tl .bt-cover video { width: 100%; height: 100%; object-fit: cover; }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-entry time {
+  order: 1; align-self: flex-start; margin: 16px 18px 0; padding: 3px 10px; border-radius: 999px;
+  color: var(--b-bg); background: var(--b-accent); font-size: .72rem; font-weight: 750;
+}
+html[data-blog-layout="spotlight"] body.blog-tl .bt-copy { order: 2; padding: 10px 18px 20px; background: none; }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-card h3 { font-size: clamp(1.2rem, 1.9vw, 1.6rem); line-height: 1.08; }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-copy p { font-size: .9rem; }
+/* the featured (newest) lesson */
+html[data-blog-layout="spotlight"] body.blog-tl .bt-entry:first-child {
+  grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr;
+}
+html[data-blog-layout="spotlight"] body.blog-tl .bt-entry:first-child .bt-cover { grid-column: 1; grid-row: 1 / -1; aspect-ratio: 16 / 11; height: 100%; }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-entry:first-child time { grid-column: 2; grid-row: 2; margin: 0 clamp(18px, 3vw, 36px); justify-self: start; }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-entry:first-child .bt-copy { grid-column: 2; grid-row: 3; padding: 12px clamp(18px, 3vw, 36px) 0; }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-entry:first-child h3 { font-size: clamp(1.8rem, 3.6vw, 3rem); line-height: .98; }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-entry:first-child .bt-copy p { -webkit-line-clamp: 5; font-size: .95rem; }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-entry:first-child:has(.bt-cover[hidden]) { display: flex; }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-entry:target,
+html[data-blog-layout="spotlight"] body.blog-tl .bt-entry:focus { outline: 2px solid var(--b-accent); outline-offset: 3px; }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-entry:target .bt-card,
+html[data-blog-layout="spotlight"] body.blog-tl .bt-entry:focus .bt-card { outline: 0; }
+
+/* side blocks; the Contents block carries a big outlined number */
+html[data-blog-layout="spotlight"] body.blog-tl :is(.bt-contents, .blog-mcp) {
+  border: 1px solid var(--s-edge); border-radius: var(--s-radius);
+  background: linear-gradient(160deg, var(--s-sheen), transparent 40%) var(--s-block);
+  box-shadow: inset 0 1px 0 var(--s-sheen), 0 22px 44px -24px var(--b-depth);
+}
+html[data-blog-layout="spotlight"] body.blog-tl .bt-contents .bt-section-title::before {
+  content: "01"; display: block; margin-bottom: .4rem; font-size: clamp(2.4rem, 4vw, 3.6rem); line-height: .9; letter-spacing: -.06em; font-weight: 850;
+  color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--b-accent) 70%, transparent);
+}
+html[data-blog-layout="spotlight"] body.blog-tl .blog-mcp h2::before {
+  content: "02"; display: block; margin-bottom: .3rem; font-size: 2.4rem; line-height: .9; letter-spacing: -.06em; font-weight: 850;
+  color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--b-accent) 70%, transparent);
+}
+html[data-blog-layout="spotlight"] body.blog-tl .bt-contents nav a { border-top-color: var(--s-edge); }
+html[data-blog-layout="spotlight"] body.blog-tl .bt-contents nav a:hover { color: var(--b-accent); text-decoration: none; }
+html[data-blog-layout="spotlight"] body.blog-tl .blog-mcp-copy { border: 0; border-radius: 999px; background: var(--b-accent); color: var(--b-bg); }
+
+/* one block in the light at a time */
+@media (hover: hover) and (pointer: fine) {
+  html[data-blog-layout="spotlight"] body.blog-tl :is(.bt-entry, .bt-contents, .blog-mcp) { transition: opacity .3s ease, filter .3s ease, border-color .3s ease; }
+  html[data-blog-layout="spotlight"] body.blog-tl .bt-content:has(.bt-entry:hover, .bt-contents:hover, .blog-mcp:hover) :is(.bt-entry, .bt-contents, .blog-mcp):not(:hover):not(:focus-within) {
+    opacity: var(--s-dim); filter: saturate(.7);
+  }
+  html[data-blog-layout="spotlight"] body.blog-tl :is(.bt-entry, .bt-contents, .blog-mcp):hover { border-color: color-mix(in srgb, var(--b-accent) 55%, transparent); }
+  html[data-blog-layout="spotlight"] body.blog-tl .bt-card:hover { transform: none; }
+}
+
+@media (max-width: 900px) {
+  html[data-blog-layout="spotlight"] body.blog-tl .bt-timeline { grid-template-columns: minmax(0, 1fr); }
+  html[data-blog-layout="spotlight"] body.blog-tl .bt-entry:first-child { display: flex; }
+  html[data-blog-layout="spotlight"] body.blog-tl .bt-entry:first-child .bt-cover { aspect-ratio: 16 / 10; height: auto; }
+  html[data-blog-layout="spotlight"] body.blog-tl .bt-entry:first-child time { margin: 16px 18px 0; }
+  html[data-blog-layout="spotlight"] body.blog-tl .bt-entry:first-child .bt-copy { padding: 10px 18px 20px; }
+}
+@media (max-width: 680px) {
+  html[data-blog-layout="spotlight"] body.blog-tl .bt-banner { width: calc(100% - 20px); border-radius: 18px; }
+  html[data-blog-layout="spotlight"] body.blog-tl .bt-banner img,
+  html[data-blog-layout="spotlight"] body.blog-tl .bt-banner video { aspect-ratio: auto; height: 160px; }
+  html[data-blog-layout="spotlight"] body.blog-tl .bt-banner-buttons { position: static; justify-content: center; border: 0; border-top: 1px solid var(--s-edge); border-radius: 0; }
+  html[data-blog-layout="spotlight"] body.blog-tl .bt-banner-buttons button { min-height: 34px; padding-inline: 9px; font-size: .76rem; }
+  html[data-blog-layout="spotlight"] body.blog-tl .bt-intro { grid-template-columns: minmax(0, 1fr); text-align: center; justify-items: center; margin-top: 14px; }
+  html[data-blog-layout="spotlight"] body.blog-tl .bt-portrait { grid-row: auto; width: 150px; margin-bottom: 18px; }
+  html[data-blog-layout="spotlight"] body.blog-tl .bt-intro h1::before { margin-inline: auto; }
+  html[data-blog-layout="spotlight"] body.blog-tl .bt-intro p { font-size: .95rem; }
+}

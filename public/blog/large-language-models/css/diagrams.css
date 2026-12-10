@@ -1,0 +1,10 @@
+figure.llm-diagram { margin: 1.25rem 0; }
+.llm-diagram svg, .llm-stage svg { display: block; width: 100%; height: auto; max-width: 32rem; margin-inline: auto; }
+.llm-diagram figcaption { margin-top: .5rem; color: var(--muted,var(--ink)); }
+.llm-diagram text,.llm-stage text { fill: var(--ink); font: 14px system-ui, sans-serif; }
+.llm-current { fill: color-mix(in srgb,var(--accent) 25%,var(--surface)); stroke: var(--accent); stroke-width: 1.5; }
+.llm-neutral { fill: var(--surface); stroke: var(--line); }
+.llm-bar { fill: var(--accent); opacity: .75; }
+.llm-stroke, .llm-axis { stroke: var(--accent); fill: none; }
+.llm-axis { opacity: .35; }
+.llm-thick { stroke-width: 3; }

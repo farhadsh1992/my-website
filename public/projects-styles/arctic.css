@@ -1,0 +1,115 @@
+/* My Projects style "arctic" (Control Panel). Active when html[data-projects-layout="arctic"].
+   Arctic Minimal (after the Researcher/Image Gallery "arctic" style in portfolio.css and cv-styles/arctic.css): cool
+   and airy. A pale tinted header that fades into the page, everything centred, a large light-weight title, small
+   letter-spaced capitals, hairline rules and plenty of space. Two calm columns of projects: no card boxes, just a
+   softly rounded image, then the centred text under it and a thin outlined button. Follows the chosen colour: all
+   colours come from projects-gallery.css (--pg-*). */
+
+html[data-projects-layout="arctic"] body.projects-page {
+  --ar-font: "Avenir Next", "Avenir", "Segoe UI", system-ui, sans-serif;
+  --ar-tint: color-mix(in srgb, var(--pg-accent) 9%, var(--pg-bg));
+  --ar-hair: color-mix(in srgb, var(--pg-line) 75%, transparent);
+  --ar-r: 12px;
+  background: var(--pg-bg);
+  font-family: var(--ar-font);
+}
+html[data-projects-layout="arctic"] body.projects-page .site-logo { font-family: var(--ar-font); font-weight: 600; letter-spacing: .02em; }
+
+/* ---- header: pale, centred ---- */
+html[data-projects-layout="arctic"] body.projects-page main.pg-shell { width: min(1060px, calc(100% - 40px)); padding-bottom: clamp(48px, 8vw, 110px); }
+html[data-projects-layout="arctic"] body.projects-page .pg-intro {
+  position: relative; padding: clamp(44px, 8vw, 110px) 0 clamp(30px, 4.6vw, 54px);
+}
+html[data-projects-layout="arctic"] body.projects-page .pg-intro::before {
+  content: ""; position: absolute; z-index: -1; top: -90px; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); pointer-events: none;
+  background: linear-gradient(180deg, var(--ar-tint), transparent);
+}
+/* a small ringed dot above the title, the arctic portrait ring in miniature */
+html[data-projects-layout="arctic"] body.projects-page .pg-intro h1::before {
+  content: ""; display: block; width: 12px; height: 12px; margin: 0 auto clamp(20px, 3vw, 32px); border-radius: 50%;
+  background: var(--pg-accent); box-shadow: 0 0 0 7px color-mix(in srgb, var(--pg-accent) 14%, transparent), 0 0 0 15px color-mix(in srgb, var(--pg-accent) 6%, transparent);
+}
+html[data-projects-layout="arctic"] body.projects-page .pg-intro h1 {
+  font-family: var(--ar-font); font-weight: 300; font-size: clamp(2.6rem, 7vw, 5rem); line-height: 1.05; letter-spacing: -.03em; color: var(--pg-ink);
+}
+html[data-projects-layout="arctic"] body.projects-page .pg-intro p {
+  max-width: 62ch; margin: clamp(14px, 2vw, 22px) auto 0; color: var(--pg-muted);
+  font-size: clamp(.74rem, 1.2vw, .86rem); font-weight: 500; letter-spacing: .2em; text-transform: uppercase; line-height: 1.8;
+}
+
+/* ---- filters: small capitals on a hairline ---- */
+html[data-projects-layout="arctic"] body.projects-page .pg-toolbar {
+  gap: 0 clamp(.2rem, 1.4vw, 1.2rem); margin: 0 0 clamp(36px, 6vw, 70px); padding: 4px 0;
+  border-top: 1px solid var(--ar-hair); border-bottom: 1px solid var(--ar-hair);
+}
+html[data-projects-layout="arctic"] body.projects-page .pg-toolbar .project-filter-btn {
+  position: relative; min-height: 44px; padding: 0 .7rem; border: 0; border-radius: 0; background: transparent;
+  color: var(--pg-muted); font: 500 .72rem/1.2 var(--ar-font); letter-spacing: .16em; text-transform: uppercase;
+}
+html[data-projects-layout="arctic"] body.projects-page .pg-toolbar .project-filter-btn:hover { color: var(--pg-accent); }
+html[data-projects-layout="arctic"] body.projects-page .pg-toolbar .project-filter-btn.is-active { background: transparent; color: var(--pg-accent); }
+html[data-projects-layout="arctic"] body.projects-page .pg-toolbar .project-filter-btn.is-active::after {
+  content: ""; position: absolute; left: .7rem; right: .7rem; bottom: 9px; height: 1px; background: currentColor;
+}
+
+/* ---- projects: two calm columns, no boxes ---- */
+html[data-projects-layout="arctic"] body.projects-page .projects-grid.pg-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 6vw, 76px) clamp(22px, 4.4vw, 56px); }
+html[data-projects-layout="arctic"] body.projects-page .pg-card { perspective: none; }
+html[data-projects-layout="arctic"] body.projects-page.pg .pg-surface { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+html[data-projects-layout="arctic"] body.projects-page .pg-art {
+  aspect-ratio: 16 / 10; border-radius: var(--ar-r); border: 1px solid var(--ar-hair);
+  box-shadow: 0 1px 2px #0000000d, 0 18px 44px -24px var(--pg-shadow);
+}
+html[data-projects-layout="arctic"] body.projects-page .pg-art::after { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 10%, transparent); }
+html[data-projects-layout="arctic"] body.projects-page .pg-art .project-card-logo { border-radius: 50%; }
+html[data-projects-layout="arctic"] body.projects-page .pg-copy { align-items: center; padding: clamp(18px, 2.4vw, 26px) 4px 0; text-align: center; }
+html[data-projects-layout="arctic"] body.projects-page .pg-aff {
+  margin: 0 0 .7rem; max-width: 40ch; color: var(--pg-muted); font-size: .66rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; line-height: 1.6;
+}
+html[data-projects-layout="arctic"] body.projects-page .pg-card h2 {
+  font-family: var(--ar-font); font-weight: 400; font-size: clamp(1.4rem, 2.4vw, 1.9rem); letter-spacing: -.02em; line-height: 1.15; color: var(--pg-ink);
+}
+html[data-projects-layout="arctic"] body.projects-page .pg-summary { max-width: 44ch; margin: .7rem auto 1.3rem; color: var(--pg-muted); font-size: .93rem; line-height: 1.75; }
+html[data-projects-layout="arctic"] body.projects-page .pg-open {
+  min-height: 42px; padding: 6px 20px; border: 1px solid var(--pg-line); border-radius: 999px; background: transparent;
+  color: var(--pg-accent); font: 500 .7rem var(--ar-font); letter-spacing: .14em; text-transform: uppercase;
+}
+html[data-projects-layout="arctic"] body.projects-page .pg-open:hover,
+html[data-projects-layout="arctic"] body.projects-page .pg-card:focus-within .pg-open { border-color: var(--pg-accent); color: var(--pg-accent); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-projects-layout="arctic"] body.projects-page .pg-art { transition: transform .3s ease, box-shadow .3s ease; }
+  html[data-projects-layout="arctic"] body.projects-page .pg-card:hover .pg-surface { transform: none; }
+  html[data-projects-layout="arctic"] body.projects-page .pg-card:hover .pg-art { transform: translateY(-4px); box-shadow: 0 1px 2px #0000000d, 0 26px 50px -24px var(--pg-shadow); }
+}
+
+/* ---- popup ---- */
+html[data-projects-layout="arctic"] body.projects-page.pg .project-modal-backdrop { background: color-mix(in srgb, var(--pg-bg) 70%, transparent); }
+html[data-projects-layout="arctic"] body.projects-page.pg .project-modal-dialog {
+  border-radius: 16px; background: var(--pg-bg); border: 1px solid var(--ar-hair); box-shadow: 0 30px 80px -30px var(--pg-shadow), 0 0 0 7px color-mix(in srgb, var(--pg-accent) 6%, transparent);
+  font-family: var(--ar-font);
+}
+html[data-projects-layout="arctic"] body.projects-page.pg .project-modal-media { border-radius: 16px 16px 0 0; }
+html[data-projects-layout="arctic"] body.projects-page.pg .project-modal-video { border-radius: 16px 16px 0 0; }
+html[data-projects-layout="arctic"] body.projects-page.pg .project-modal-body { text-align: center; }
+html[data-projects-layout="arctic"] body.projects-page.pg .project-modal-description,
+html[data-projects-layout="arctic"] body.projects-page.pg .project-modal-role p { text-align: start; }
+html[data-projects-layout="arctic"] body.projects-page.pg .project-modal-body h2 { font-family: var(--ar-font); font-weight: 300; font-size: 2rem; letter-spacing: -.02em; }
+html[data-projects-layout="arctic"] body.projects-page.pg .project-modal-affiliation { font-size: .68rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+html[data-projects-layout="arctic"] body.projects-page.pg .project-modal-role { border-top-color: var(--ar-hair); }
+html[data-projects-layout="arctic"] body.projects-page.pg .project-modal-role h3 { font-family: var(--ar-font); font-size: .74rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--pg-accent); }
+html[data-projects-layout="arctic"] body.projects-page.pg .project-modal-tech,
+html[data-projects-layout="arctic"] body.projects-page.pg .project-modal-links { justify-content: center; }
+html[data-projects-layout="arctic"] body.projects-page.pg .project-modal-close { border-radius: 50%; }
+html[data-projects-layout="arctic"] body.projects-page.pg .project-tech-chip { border-radius: 999px; border-color: var(--ar-hair); font-weight: 450; }
+html[data-projects-layout="arctic"] body.projects-page.pg .project-modal-links .download-btn { border-radius: 999px; background: transparent; }
+
+/* ---- phones ---- */
+@media (max-width: 640px) {
+  html[data-projects-layout="arctic"] body.projects-page main.pg-shell { width: calc(100% - 28px); }
+  html[data-projects-layout="arctic"] body.projects-page .pg-intro { padding-top: 34px; }
+  html[data-projects-layout="arctic"] body.projects-page .pg-intro p { letter-spacing: .14em; }
+  html[data-projects-layout="arctic"] body.projects-page .pg-toolbar { gap: 0; }
+  html[data-projects-layout="arctic"] body.projects-page .pg-toolbar .project-filter-btn { padding-inline: .5rem; letter-spacing: .1em; }
+  html[data-projects-layout="arctic"] body.projects-page .pg-toolbar .project-filter-btn.is-active::after { left: .5rem; right: .5rem; }
+  html[data-projects-layout="arctic"] body.projects-page .projects-grid.pg-gallery { grid-template-columns: 1fr; gap: 44px; }
+}

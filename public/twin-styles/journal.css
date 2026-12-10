@@ -1,0 +1,152 @@
+/* AI Twin style "journal" (Control Panel). Active when html[data-twin-layout="journal"] (with data-twin-style="glass").
+   After the "journal" theme of portfolio.css and public/cv-styles/journal.css: an academic, editorial page. Serif type
+   throughout, a faint paper grain, a centred masthead between double rules with a small-caps kicker, a framed and slightly
+   faded portrait, the chat and the trajectory set as two newspaper columns divided by a rule, no rounded corners, italic
+   timings and small-caps labels. Colours come from the --tw-* palette of ai-twin-glass.css (chosen colour, both themes). */
+
+html[data-twin-layout="journal"] body.twin-page {
+  --jr-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --jr-paper: color-mix(in srgb, var(--tw-accent) 4%, var(--tw-bg));
+  --jr-sheet: color-mix(in srgb, var(--tw-solid) 55%, var(--jr-paper));
+  --jr-rule: color-mix(in srgb, var(--tw-ink) 50%, transparent);
+  --jr-hair: color-mix(in srgb, var(--tw-ink) 20%, transparent);
+  --jr-double: 4px double var(--jr-rule);
+  --menu-bg: var(--jr-sheet);
+  font-family: var(--jr-serif);
+  background-color: var(--jr-paper);
+  background-image:
+    radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--tw-ink) 6%, transparent) .6px, transparent 1.2px),
+    radial-gradient(circle at 70% 60%, color-mix(in srgb, var(--tw-ink) 5%, transparent) .5px, transparent 1px);
+  background-size: 5px 5px, 7px 9px;
+}
+html[data-twin-layout="journal"] body.twin-page :is(h1, h2, h3, button, input, select, output) { font-family: var(--jr-serif); }
+html[data-twin-layout="journal"] body.twin-page .twin-bg-figure { display: none; }
+
+/* top bar: a thin rule under it, small caps links */
+html[data-twin-layout="journal"] body.twin-page .site-nav { border-bottom: 1px solid var(--jr-hair); }
+html[data-twin-layout="journal"] body.twin-page .site-logo { font-family: var(--jr-serif); font-weight: 600; font-style: italic; letter-spacing: -.01em; }
+html[data-twin-layout="journal"] body.twin-page .site-menu a { font-variant: small-caps; letter-spacing: .06em; font-size: 1.02rem; }
+html[data-twin-layout="journal"] body.twin-page .site-nav-links a.active { color: var(--tw-accent); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+html[data-twin-layout="journal"] body.twin-page .icon-btn { border-radius: 2px; }
+
+/* masthead */
+html[data-twin-layout="journal"] body.twin-page main.cv { width: min(1120px, calc(100% - 40px)); }
+html[data-twin-layout="journal"] body.twin-page .cv-header--centered {
+  margin: 12px 0 14px; padding: 10px 0 12px; border-top: var(--jr-double); border-bottom: var(--jr-double); text-align: center;
+}
+html[data-twin-layout="journal"] body.twin-page .cv-header--centered::before {
+  content: "— № 801 · RAG —"; display: block; margin-bottom: 6px;
+  font-variant: small-caps; letter-spacing: .14em; font-size: .86rem; color: var(--tw-accent);
+}
+html[data-twin-layout="journal"] body.twin-page .cv-header--centered h1 {
+  gap: .8rem; font-weight: 500; letter-spacing: -.045em; font-size: clamp(2rem, 4.6vw, 3.3rem); color: var(--tw-ink);
+}
+html[data-twin-layout="journal"] body.twin-page .cv-header--centered h1 > span:not(.model-status) { font-style: italic; }
+html[data-twin-layout="journal"] body.twin-page .twin-title-icon {
+  width: 52px; height: 52px; border-radius: 0; border: 4px solid var(--jr-sheet); outline: 1px solid var(--jr-rule);
+  filter: saturate(.72); box-shadow: none;
+}
+html[data-twin-layout="journal"] body.twin-page .twin-glass-sub {
+  margin-top: .35rem; font-style: italic; font-size: 1.02rem; color: var(--tw-muted); text-shadow: none;
+}
+
+/* two newspaper columns divided by a rule */
+html[data-twin-layout="journal"] body.twin-page .twin-workspace { grid-template-columns: minmax(0, 1.5fr) minmax(0, .8fr); gap: 0; }
+html[data-twin-layout="journal"] body.twin-page .chat-widget,
+html[data-twin-layout="journal"] body.twin-page .twin-trace {
+  background: transparent; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-twin-layout="journal"] body.twin-page .chat-widget { padding-right: 22px; border-right: 1px solid var(--jr-rule); }
+html[data-twin-layout="journal"] body.twin-page .twin-trace { padding-left: 22px; }
+html[data-twin-layout="journal"] body.twin-page .twin-glass-head,
+html[data-twin-layout="journal"] body.twin-page .twin-trace-head { min-height: 44px; padding: 2px 0 6px 4px; border-bottom: 1px solid var(--jr-rule); }
+html[data-twin-layout="journal"] body.twin-page .twin-glass-model,
+html[data-twin-layout="journal"] body.twin-page .twin-trace-title {
+  font-variant: small-caps; letter-spacing: .1em; font-size: 1.02rem; font-weight: 600; color: var(--tw-ink);
+}
+html[data-twin-layout="journal"] body.twin-page .twin-glass-icon {
+  width: 36px; height: 36px; border-radius: 0; background: transparent; border: 1px solid var(--jr-hair); color: var(--tw-accent);
+}
+html[data-twin-layout="journal"] body.twin-page .twin-trace-badge {
+  border-radius: 0; background: transparent; color: var(--tw-accent); border: 1px solid currentColor;
+  font-weight: 600; font-variant: small-caps; text-transform: lowercase; letter-spacing: .1em; font-size: .82rem; padding: 0 .5rem;
+}
+html[data-twin-layout="journal"] body.twin-page .twin-trace-badge.is-generation { color: #b7791f; }
+html[data-twin-layout="journal"] body.twin-page .twin-trace-badge.is-done { color: #2f855a; }
+
+/* messages: assistant as a column of text with a hairline, the reader's question in italics */
+html[data-twin-layout="journal"] body.twin-page .chat-log { padding: 16px 4px 12px 0; gap: 14px; }
+html[data-twin-layout="journal"] body.twin-page .chat-bubble { font-size: 1.02rem; line-height: 1.55; }
+html[data-twin-layout="journal"] body.twin-page .chat-avatar {
+  width: 34px; height: 34px; border-radius: 0; border: 3px solid var(--jr-sheet); outline: 1px solid var(--jr-rule); filter: saturate(.72); align-self: flex-start;
+}
+html[data-twin-layout="journal"] body.twin-page .chat-message--assistant .chat-bubble {
+  background: var(--jr-sheet); color: var(--tw-ink); border: 1px solid var(--jr-hair); border-radius: 0; box-shadow: none; padding: .7rem 1.05rem;
+}
+html[data-twin-layout="journal"] body.twin-page .chat-message--assistant .chat-bubble > div:first-child::first-letter {
+  float: left; margin: .08em .1em 0 0; font-size: 2.6em; line-height: .8; color: var(--tw-accent);
+}
+html[data-twin-layout="journal"] body.twin-page .chat-message--user .chat-bubble {
+  background: transparent; color: var(--tw-ink); border-radius: 0; border: 0; border-right: 3px solid var(--tw-accent);
+  font-style: italic; text-align: right; padding: .25rem .9rem;
+}
+html[data-twin-layout="journal"] body.twin-page .chat-message--user .chat-bubble::before { content: "“"; color: var(--tw-accent); }
+html[data-twin-layout="journal"] body.twin-page .chat-message--user .chat-bubble::after { content: "”"; color: var(--tw-accent); }
+html[data-twin-layout="journal"] body.twin-page .twin-sources { border-top: 1px solid var(--jr-hair); }
+html[data-twin-layout="journal"] body.twin-page .twin-sources-label { font-variant: small-caps; text-transform: lowercase; font-size: .92rem; letter-spacing: .08em; color: var(--tw-muted); }
+html[data-twin-layout="journal"] body.twin-page .twin-source { counter-increment: jr-ref; }
+html[data-twin-layout="journal"] body.twin-page .twin-sources { counter-reset: jr-ref; }
+html[data-twin-layout="journal"] body.twin-page .twin-source a::before { content: "[" counter(jr-ref) "] "; color: var(--tw-muted); font-weight: 400; }
+html[data-twin-layout="journal"] body.twin-page .twin-source a { color: var(--tw-accent); font-size: .95rem; font-style: italic; }
+
+/* composer: an underlined line, like a form in a printed page */
+html[data-twin-layout="journal"] body.twin-page .chat-form { background: transparent; border-top: var(--jr-double); padding: 10px 0 0; }
+html[data-twin-layout="journal"] body.twin-page .chat-form input {
+  border-radius: 0; background: var(--jr-sheet); border: 1px solid var(--jr-hair); border-bottom: 1px solid var(--jr-rule); font-size: 1.02rem; font-style: italic;
+}
+html[data-twin-layout="journal"] body.twin-page .chat-form .download-btn {
+  border-radius: 0; background: transparent; color: var(--tw-accent); border: 1px solid var(--tw-accent);
+  font-variant: small-caps; text-transform: lowercase; letter-spacing: .1em; font-size: 1.05rem; font-weight: 600;
+}
+html[data-twin-layout="journal"] body.twin-page .chat-form .download-btn:hover { background: var(--tw-accent); color: var(--jr-paper); filter: none; }
+
+/* trajectory: footnote-like steps */
+html[data-twin-layout="journal"] body.twin-page .twin-trace { font-size: .9rem; }
+html[data-twin-layout="journal"] body.twin-page .twin-trace-steps { padding: 12px 0; }
+html[data-twin-layout="journal"] body.twin-page .twin-trace-empty { font-style: italic; }
+html[data-twin-layout="journal"] body.twin-page .twin-step-top { color: var(--tw-ink); font-weight: 600; }
+html[data-twin-layout="journal"] body.twin-page .twin-step-ms { font-style: italic; }
+html[data-twin-layout="journal"] body.twin-page .twin-step-dot { background: var(--jr-paper); border: 1.5px solid #2f855a; box-shadow: none; }
+html[data-twin-layout="journal"] body.twin-page .twin-step.is-running .twin-step-dot { border-color: #d69e2e; background: #d69e2e; }
+html[data-twin-layout="journal"] body.twin-page .twin-step::before { background: var(--jr-hair); }
+html[data-twin-layout="journal"] body.twin-page .twin-step-items .n { color: var(--tw-accent); font-style: italic; }
+
+/* credit and dialogs */
+html[data-twin-layout="journal"] body.twin-page .twin-credit { background: transparent; border-radius: 0; font-style: italic; font-size: .82rem; }
+html[data-twin-layout="journal"] body.twin-page .twin-info,
+html[data-twin-layout="journal"] body.twin-page .twin-settings-dialog {
+  border-radius: 0; background: var(--jr-paper); border: 1px solid var(--jr-rule); outline: 6px double var(--jr-hair); outline-offset: -10px;
+  box-shadow: 0 20px 50px #0000005a; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 22px;
+}
+html[data-twin-layout="journal"] body.twin-page .twin-info h2,
+html[data-twin-layout="journal"] body.twin-page .twin-settings-head h2 { font-weight: 500; font-style: italic; letter-spacing: -.02em; font-size: 1.4rem; }
+html[data-twin-layout="journal"] body.twin-page .twin-steps li::before { border-radius: 0; }
+html[data-twin-layout="journal"] body.twin-page .twin-model { border-radius: 0; }
+
+@media (max-width: 760px) {
+  html[data-twin-layout="journal"] body.twin-page main.cv { width: calc(100% - 24px); }
+  html[data-twin-layout="journal"] body.twin-page .cv-header--centered { margin: 4px 0 8px; padding: 6px 0 8px; }
+  html[data-twin-layout="journal"] body.twin-page .cv-header--centered::before { font-size: .72rem; margin-bottom: 2px; }
+  html[data-twin-layout="journal"] body.twin-page .twin-title-icon { width: 38px; height: 38px; }
+  html[data-twin-layout="journal"] body.twin-page .twin-glass-sub { font-size: .9rem; }
+  html[data-twin-layout="journal"] body.twin-page .twin-workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.4fr) minmax(0, .6fr); gap: 10px; }
+  html[data-twin-layout="journal"] body.twin-page .chat-widget { padding-right: 0; border-right: 0; }
+  html[data-twin-layout="journal"] body.twin-page .twin-trace { padding-left: 0; border-top: var(--jr-double); }
+  html[data-twin-layout="journal"] body.twin-page .twin-glass-head, html[data-twin-layout="journal"] body.twin-page .twin-trace-head { min-height: 0; padding: 2px 0 4px; }
+  html[data-twin-layout="journal"] body.twin-page .chat-log { padding: 8px 0; }
+  html[data-twin-layout="journal"] body.twin-page .chat-form { padding: 6px 0 0; }
+  html[data-twin-layout="journal"] body.twin-page .twin-trace-steps { padding: 6px 0; }
+}
+@media (max-height: 560px) {
+  html[data-twin-layout="journal"] body.twin-page .cv-header--centered::before { display: none; }
+}

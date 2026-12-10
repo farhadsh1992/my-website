@@ -17,6 +17,8 @@ const LIST_KEY = 'gallery:list';
 const STATIC_LIST = '/assets/images/gallery/photos.json';
 const IMG = /^\/gallery-img\/([a-f0-9]{24})$/;
 const STATIC_IMG = /^assets\/images\/gallery\/[A-Za-z0-9._-]+\.(?:webp|jpe?g|png|avif)$/;
+// A video entry: src = its poster image, video = an MP4 in public/assets/videos/gallery/ (HLS copy in hls/<name>/).
+const STATIC_VID = /^assets\/videos\/gallery\/[A-Za-z0-9._-]+\.mp4$/;
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -32,6 +34,7 @@ function cleanList(list) {
     if (year && !/^\d{4}$/.test(year)) return null;
     const item = { src: p.src, album: text(p.album, 100) || 'Photos', caption: text(p.caption, 200), alt: text(p.alt, 200), year };
     if (p.sample === true) item.sample = true;
+    if (typeof p.video === 'string' && STATIC_VID.test(p.video)) item.video = p.video;
     out.push(item);
   }
   return out;

@@ -1,0 +1,135 @@
+/* "arctic" style for blog.html (html[data-blog-layout="arctic"]).
+   Arctic Minimal (after the Researcher/Image Gallery "arctic" theme in portfolio.css and the CV's cv-styles/arctic.css):
+   cool and airy. A plain page with a soft tint at the top, everything centred: a small round portrait in a thin ring,
+   a light-weight title and a letter-spaced line, then the banner as a contained, rounded picture with quiet text
+   buttons under it. One narrow column: small letter-spaced headings with a hairline running out to the right, the
+   contents as a hairline list in two columns, the lessons in two columns of open entries (picture, small capitals
+   date, title, text; no boxes), the MCP box as an open section. Follows the chosen colour (--b-*) and both themes. */
+
+html[data-blog-layout="arctic"] body.blog-tl {
+  --ar-tint: color-mix(in srgb, var(--b-accent) 9%, var(--b-bg));
+  --ar-hair: color-mix(in srgb, var(--b-line) 80%, transparent);
+  --ar-font: "Avenir Next", "Avenir", "Segoe UI", system-ui, sans-serif;
+  --ar-r: 10px;
+  background: linear-gradient(180deg, var(--ar-tint), var(--b-bg) 620px) var(--b-bg);
+  background-attachment: scroll;
+  font-family: var(--ar-font);
+}
+html[data-blog-layout="arctic"] body.blog-tl .site-nav .icon-btn { color: var(--b-ink); border-color: var(--ar-hair); }
+html[data-blog-layout="arctic"] body.blog-tl .site-logo { font-weight: 500; letter-spacing: .04em; }
+
+/* the banner: a contained, rounded picture with quiet text buttons under it */
+html[data-blog-layout="arctic"] body.blog-tl .bt-banner {
+  width: min(100% - 32px, 980px); margin: clamp(26px, 4vw, 48px) auto 0; border-radius: var(--ar-r); overflow: visible;
+  background: transparent; box-shadow: none;
+}
+html[data-blog-layout="arctic"] body.blog-tl .bt-banner img,
+html[data-blog-layout="arctic"] body.blog-tl .bt-banner video {
+  aspect-ratio: 3.6 / 1; border-radius: var(--ar-r); border: 1px solid var(--ar-hair);
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--b-accent) 6%, transparent), 0 24px 50px -30px var(--b-depth);
+}
+html[data-blog-layout="arctic"] body.blog-tl .bt-banner-buttons {
+  position: static; max-width: none; justify-content: center; gap: 0 clamp(4px, 1.4vw, 18px); margin-top: 14px; padding: 0;
+  border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-blog-layout="arctic"] body.blog-tl .bt-banner-buttons button {
+  min-height: 40px; padding: 0 .55rem; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  color: var(--b-muted); font-family: var(--ar-font); font-size: .7rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase;
+}
+html[data-blog-layout="arctic"] body.blog-tl .bt-banner-buttons button:hover { color: var(--b-accent); }
+html[data-blog-layout="arctic"] body.blog-tl .bt-banner-buttons button[data-cover][aria-pressed="true"] {
+  color: var(--b-accent); background: transparent; box-shadow: inset 0 -1px 0 var(--b-accent);
+}
+html[data-blog-layout="arctic"] body.blog-tl .bt-watch { margin-inline-start: 0; }
+
+/* the shell: intro, then content, in one narrow column */
+html[data-blog-layout="arctic"] body.blog-tl .bt-shell { width: min(100% - 40px, 980px); }
+html[data-blog-layout="arctic"] body.blog-tl .bt-intro { margin-top: 0; padding: clamp(40px, 6vw, 72px) 0 clamp(36px, 5vw, 60px); }
+html[data-blog-layout="arctic"] body.blog-tl .bt-portrait {
+  width: clamp(96px, 12vw, 132px); height: auto; aspect-ratio: 1; margin: 0 auto clamp(18px, 2.6vw, 28px); padding: 5px;
+  border: 1px solid var(--b-line); background: var(--b-bg);
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--b-accent) 8%, transparent), 0 14px 34px -18px var(--b-depth);
+}
+html[data-blog-layout="arctic"] body.blog-tl .bt-intro h1 {
+  font-family: var(--ar-font); font-weight: 300; font-size: clamp(2.6rem, 6.6vw, 4.8rem); line-height: 1.05; letter-spacing: -.03em; text-shadow: none;
+}
+html[data-blog-layout="arctic"] body.blog-tl .bt-intro p {
+  margin-top: 1rem; max-width: 60ch; color: var(--b-muted); font-size: clamp(.74rem, 1.2vw, .86rem); font-weight: 500; letter-spacing: .2em; text-transform: uppercase; line-height: 1.7;
+}
+
+/* content: one column */
+html[data-blog-layout="arctic"] body.blog-tl .bt-content { display: flex; flex-direction: column; align-items: stretch; gap: clamp(40px, 6vw, 76px); padding: clamp(36px, 6vw, 70px) 0 2rem; }
+html[data-blog-layout="arctic"] body.blog-tl .bt-side { display: contents; }
+html[data-blog-layout="arctic"] body.blog-tl .bt-contents { order: 1; }
+html[data-blog-layout="arctic"] body.blog-tl .bt-posts { order: 2; }
+html[data-blog-layout="arctic"] body.blog-tl .blog-mcp { order: 3; }
+
+/* headings: small, letter-spaced, a hairline running out */
+html[data-blog-layout="arctic"] body.blog-tl :is(.bt-section-title, .blog-mcp h2) {
+  display: flex; align-items: center; gap: .9rem; margin: 0 0 1.6rem;
+  font-family: var(--ar-font); font-size: .8rem; font-weight: 600; line-height: 1.4; letter-spacing: .24em; text-transform: uppercase; color: var(--b-accent);
+}
+html[data-blog-layout="arctic"] body.blog-tl :is(.bt-section-title, .blog-mcp h2)::after { content: ""; flex: 1; height: 1px; background: var(--ar-hair); }
+
+/* open sections, no boxes */
+html[data-blog-layout="arctic"] body.blog-tl :is(.bt-contents, .blog-mcp) { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+
+/* contents: hairline list in two columns */
+html[data-blog-layout="arctic"] body.blog-tl .bt-contents nav ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 4vw, 56px); }
+html[data-blog-layout="arctic"] body.blog-tl .bt-contents nav a { border-top: 0; border-bottom: 1px solid var(--ar-hair); font-weight: 500; font-size: .92rem; }
+html[data-blog-layout="arctic"] body.blog-tl .bt-contents nav a:hover { color: var(--b-accent); text-decoration: none; }
+html[data-blog-layout="arctic"] body.blog-tl .bt-planned summary { border-top: 0; font-size: .74rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+
+/* lessons: two columns of open entries */
+html[data-blog-layout="arctic"] body.blog-tl .bt-timeline {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(36px, 5vw, 60px) clamp(24px, 4vw, 48px); padding: 0; border: 0;
+}
+html[data-blog-layout="arctic"] body.blog-tl .bt-entry { display: flex; flex-direction: column; min-width: 0; padding: 0; }
+html[data-blog-layout="arctic"] body.blog-tl .bt-entry::before { content: none; }
+html[data-blog-layout="arctic"] body.blog-tl .bt-card { display: contents; }
+html[data-blog-layout="arctic"] body.blog-tl .bt-cover {
+  order: 0; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--ar-r); border: 1px solid var(--ar-hair); background: var(--ar-tint);
+}
+html[data-blog-layout="arctic"] body.blog-tl .bt-cover img,
+html[data-blog-layout="arctic"] body.blog-tl .bt-cover video { width: 100%; height: 100%; object-fit: cover; }
+html[data-blog-layout="arctic"] body.blog-tl .bt-entry time {
+  order: 1; margin: 18px 0 0; color: var(--b-muted); font-size: .72rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+}
+html[data-blog-layout="arctic"] body.blog-tl .bt-copy { order: 2; padding: 8px 0 0; background: none; }
+html[data-blog-layout="arctic"] body.blog-tl .bt-card h3 { font-family: var(--ar-font); font-weight: 600; font-size: clamp(1.15rem, 1.8vw, 1.4rem); line-height: 1.25; letter-spacing: -.01em; }
+html[data-blog-layout="arctic"] body.blog-tl .bt-card h3 a:hover { color: var(--b-accent); }
+html[data-blog-layout="arctic"] body.blog-tl .bt-copy p { margin-top: .6rem; font-size: .92rem; line-height: 1.75; }
+html[data-blog-layout="arctic"] body.blog-tl .bt-entry:target .bt-card,
+html[data-blog-layout="arctic"] body.blog-tl .bt-entry:focus .bt-card { outline: 0; }
+html[data-blog-layout="arctic"] body.blog-tl .bt-entry:target .bt-cover,
+html[data-blog-layout="arctic"] body.blog-tl .bt-entry:focus .bt-cover { outline: 1px solid var(--b-accent); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-blog-layout="arctic"] body.blog-tl .bt-card:hover { transform: none; }
+  html[data-blog-layout="arctic"] body.blog-tl .bt-cover { transition: box-shadow .3s ease, border-color .3s ease; }
+  html[data-blog-layout="arctic"] body.blog-tl .bt-entry:hover .bt-cover { border-color: color-mix(in srgb, var(--b-accent) 50%, transparent); box-shadow: 0 18px 40px -24px var(--b-depth); }
+}
+
+/* MCP section */
+html[data-blog-layout="arctic"] body.blog-tl .blog-mcp p { max-width: 70ch; line-height: 1.75; }
+html[data-blog-layout="arctic"] body.blog-tl .blog-mcp-url code { border: 1px solid var(--ar-hair); border-radius: 6px; background: var(--ar-tint); color: var(--b-ink); }
+html[data-blog-layout="arctic"] body.blog-tl .blog-mcp-copy {
+  border: 1px solid var(--b-line); border-radius: 6px; background: transparent; color: var(--b-accent);
+  font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+}
+html[data-blog-layout="arctic"] body.blog-tl .blog-mcp-copy:hover { border-color: var(--b-accent); }
+html[data-blog-layout="arctic"] body.blog-tl .site-footer { border-top: 1px solid var(--ar-hair); }
+
+@media (min-width: 681px) {
+  html[data-blog-layout="arctic"] body.blog-tl .bt-side { position: static; max-height: none; overflow: visible; padding: 0; }
+}
+@media (max-width: 680px) {
+  html[data-blog-layout="arctic"] body.blog-tl .bt-shell { width: calc(100% - 32px); }
+  html[data-blog-layout="arctic"] body.blog-tl .bt-banner { width: calc(100% - 32px); margin-top: 14px; }
+  html[data-blog-layout="arctic"] body.blog-tl .bt-banner img,
+  html[data-blog-layout="arctic"] body.blog-tl .bt-banner video { aspect-ratio: auto; height: 150px; }
+  html[data-blog-layout="arctic"] body.blog-tl .bt-banner-buttons { gap: 0; margin-top: 8px; }
+  html[data-blog-layout="arctic"] body.blog-tl .bt-banner-buttons button { padding: 0 .4rem; font-size: .62rem; letter-spacing: .1em; }
+  html[data-blog-layout="arctic"] body.blog-tl .bt-intro { margin-top: 0; padding: 34px 0 30px; }
+  html[data-blog-layout="arctic"] body.blog-tl .bt-contents nav ol,
+  html[data-blog-layout="arctic"] body.blog-tl .bt-timeline { grid-template-columns: minmax(0, 1fr); }
+}

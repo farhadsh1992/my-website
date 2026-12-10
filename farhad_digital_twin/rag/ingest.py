@@ -226,6 +226,11 @@ console.log(JSON.stringify(PROJECTS));
         extractor.feed(body)
         parts = [p.get("title", ""), p.get("affiliation", ""), p.get("role", ""),
                  p.get("shortDescription", ""), clean("".join(extractor.parts))]
+        story = p.get("story") or {}
+        for key in ("problem", "complexity", "ownership", "approach", "obstacles", "persistence", "outcome"):
+            text = (story.get(key) or {}).get("en")
+            if text:
+                parts.append(f"{key.capitalize()}: {text}")
         if p.get("tech"):
             parts.append("Technologies: " + ", ".join(p["tech"]))
         for link in p.get("links") or []:

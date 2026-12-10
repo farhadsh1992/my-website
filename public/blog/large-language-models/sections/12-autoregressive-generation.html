@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-themes="blue green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-pt="Geração autorregressiva de tokens | Modelos de linguagem de grande escala — Da tokenização ao RAG agêntico" data-fa="تولید خودرگرسیو توکن | مدل‌های زبانی بزرگ — از توکن‌سازی تا RAG عاملی">Autoregressive token generation | Large Language Models — From Tokenization to Agentic RAG</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../side-menu.css">
+<link rel="stylesheet" href="../css/diagrams.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/interactive-demos.css">
+<script src="../ui.js"></script>
+<script src="../side-menu.js" defer></script>
+<script src="../javascripts/navigation.js" defer></script>
+<script src="../javascripts/animations.js" defer></script>
+<script src="../javascripts/tokenizer.js" defer></script>
+<script src="../javascripts/embeddings.js" defer></script>
+<script src="../javascripts/attention.js" defer></script>
+<script src="../javascripts/transformer.js" defer></script>
+<script src="../javascripts/kv-cache.js" defer></script>
+<script src="../javascripts/rag-pipeline.js" defer></script>
+<script src="../javascripts/calculators.js" defer></script>
+<script src="../javascripts/copy-latex.js" defer></script>
+<!-- T-801 uses the blog's root assets when hosted by the blog. -->
+<script>
+(() => {
+  'use strict';
+  if (!['farhadshad.com','www.farhadshad.com'].includes(location.hostname)) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = '/t801.css';
+  const widget = document.createElement('script');
+  widget.src = '/t801.js';
+  document.head.append(css);
+  document.addEventListener('DOMContentLoaded', () => document.head.append(widget), {once:true});
+})();
+</script>
+</head>
+<body>
+<a class="llm-skip" href="#main" data-pt="Saltar para o conteúdo" data-fa="رفتن به محتوا">Skip to content</a><header id="top"><div class="wrap"><p><a href="../index.html" data-pt="Todos os temas" data-fa="همهٔ موضوع‌ها">All topics</a> / <a href="../index.html#transformer" data-pt="Arquitetura Transformer" data-fa="معماری ترنسفورمر">Transformer architecture</a></p><h1 data-pt="Geração autorregressiva de tokens" data-fa="تولید خودرگرسیو توکن">Autoregressive token generation</h1><p class="llm-lesson-summary" data-pt="Ver texto a surgir token a token." data-fa="مشاهدهٔ ساخت متن توکن‌به‌توکن">Watch text build one token at a time.</p></div></header>
+<main class="wrap lesson" id="main"><nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#intro" data-pt="Introdução e objetivos" data-fa="مقدمه و اهداف">Introduction and objectives</a></li><li><a href="#intuition" data-pt="Intuição e fluxo" data-fa="درک شهودی و جریان کار">Intuition and workflow</a></li><li><a href="#mechanics" data-pt="Mecanismo e matemática" data-fa="سازوکار و ریاضیات">Mechanics and mathematics</a></li><li><a href="#example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#lab" data-pt="Laboratório interativo" data-fa="آزمایشگاه تعاملی">Interactive lab</a></li><li><a href="#practice" data-pt="Variantes, limites e aplicações" data-fa="گونه‌ها، محدودیت‌ها و کاربردها">Variants, limits and applications</a></li><li><a href="#code" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#interview" data-pt="Questão de entrevista" data-fa="سؤال مصاحبه">Interview question</a></li><li><a href="#references" data-pt="Referências e vídeos" data-fa="مراجع و ویدیوها">References and videos</a></li><li><a href="#summary" data-pt="Ideias principais" data-fa="نکات کلیدی">Key takeaways</a></li></ol></nav><article lang="en" dir="ltr"><section id="intro" class="level2"><h2>1. Introduction and objectives</h2>
+<p><strong>An autoregressive decoder predicts each token conditioned on all tokens that came before it, including earlier choices made during the same response.</strong> Trace the loop through sampling, stopping and streaming.</p></section>
+<section id="intuition" class="level2"><h2>2. Intuition and workflow</h2>
+<p>A small model might continue “The capital” with “ of”, then “ Portugal”, then “ is”. The token strings need not coincide with visible words. For byte-based vocabularies, a stream decoder may buffer partial UTF-8 bytes before showing a character.</p><figure class="llm-diagram"><svg viewBox="0 0 520 272" role="img" aria-label="Prefill prompt → Predict → Sample → Append and stream → Stop or continue" xmlns="http://www.w3.org/2000/svg"><rect class="llm-current" x="20" y="10" width="480" height="31" rx="6"/><text x="260" y="30" text-anchor="middle">Prefill prompt</text><text x="260" y="56" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="62" width="480" height="31" rx="6"/><text x="260" y="82" text-anchor="middle">Predict</text><text x="260" y="108" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="114" width="480" height="31" rx="6"/><text x="260" y="134" text-anchor="middle">Sample</text><text x="260" y="160" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="166" width="480" height="31" rx="6"/><text x="260" y="186" text-anchor="middle">Append and stream</text><text x="260" y="212" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="218" width="480" height="31" rx="6"/><text x="260" y="238" text-anchor="middle">Stop or continue</text></svg><figcaption>Prefill prompt → Predict → Sample → Append and stream → Stop or continue</figcaption></figure></section>
+<section id="mechanics" class="level2"><h2>3. Mechanics and mathematics</h2>
+<p>Prefill the prompt, sample from logits for its final valid position, append the result and run the next decode step. Stop on end-of-sequence, an application stop rule, or a token/length budget. Greedy selection minimizes local uncertainty; it does not search for the globally highest probability sequence.</p><div class="llm-math" tabindex="0" role="region" aria-label="Equation 1" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi><mo>(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>N</mi></mrow></msub><mo>)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi>p</mi><mo>(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo>)</mo></math><textarea id="latex-1" hidden>p(x_{1:N})=\prod_{t=1}^{N}p(x_t\mid x_{&lt;t})</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-1">Copy LaTeX</button><span role="status"></span></div><p>x<sub>&lt;t</sub> denotes the ordered prefix before token t.</p></div></section>
+<section id="example" class="level2"><h2>4. Worked example</h2>
+<div class="llm-example"><p>If the target three-token continuation has conditional probabilities 0.8, 0.6 and 0.5, its joint probability is 0.24. If the second emitted token changes, the third conditional distribution can change too. Training sees ground-truth past tokens; deployment can accumulate its own earlier errors.</p></div></section>
+<section id="lab" class="level2"><h2>5. Interactive lab</h2>
+<div class="llm-lab" data-demo="generate" role="group" aria-label="Autoregressive token generation"><h3>Autoregressive token generation</h3></div></section>
+<section id="practice" class="level2"><h2>6. Variants, limits and applications</h2>
+<p>The single-sequence dependency is sequential. Work inside each step uses parallel kernels across dimensions, heads and matrix tiles. Batching uses multiple sequences in one scheduling step, and speculative decoding can verify multiple candidate positions in one target forward pass.</p><p>Hypothetical application: stream a support response and provide cancellation. Count sampled tokens independently of output chunks because transport can buffer multiple tokens together.</p></section>
+<section id="code" class="level2"><h2>7. Python implementation</h2>
+<h3>cached_numpy.py</h3><div class="llm-copy-row"><button type="button" data-copy="code-1">Copy code</button><a href="../examples/cached_numpy.py" download>Download Python</a><span role="status"></span></div><pre class="python" tabindex="0" dir="ltr"><code id="code-1">&quot;&quot;&quot;One attention-layer, greedy autoregressive decoder. Requires NumPy.&quot;&quot;&quot;
+import numpy as np
+
+rng = np.random.default_rng(7)
+embedding = rng.normal(size=(8, 4))
+wq, wk, wv = rng.normal(size=(3, 4, 4))
+output = rng.normal(size=(4, 8))
+
+def forward(ids, cache=None):
+    x = embedding[ids]
+    q, new_k, new_v = x @ wq, x @ wk, x @ wv
+    offset = 0 if cache is None else len(cache[0])
+    keys = new_k if cache is None else np.concatenate((cache[0], new_k))
+    values = new_v if cache is None else np.concatenate((cache[1], new_v))
+    scores = q @ keys.T / np.sqrt(q.shape[-1])
+    allowed = np.arange(len(keys))[None, :] &lt;= offset + np.arange(len(q))[:, None]
+    scores = np.where(allowed, scores, -np.inf)
+    weights = np.exp(scores - scores.max(axis=-1, keepdims=True))
+    weights /= weights.sum(axis=-1, keepdims=True)
+    return (x + weights @ values) @ output, (keys, values)
+
+history = [1, 3, 6]
+logits, cache = forward(history)
+for _ in range(5):
+    full_logits, _ = forward(history)
+    assert np.allclose(full_logits[-1], logits[-1])
+    next_id = int(np.argmax(logits[-1]))
+    history.append(next_id)
+    logits, cache = forward([next_id], cache)
+print(&quot;Generated token IDs:&quot;, history[3:])
+# NumPy concatenate copies arrays. Production caches preallocate or page storage.</code></pre></section>
+<section id="interview" class="level2"><h2>8. Interview question</h2>
+<details><summary>Can a model edit an emitted token in place?</summary><p>A host can revise the displayed text or restart from a shorter prefix. Standard append-only decoding conditions on the history it has already consumed.</p></details></section>
+<section id="references" class="level2"><h2>9. References and videos</h2>
+<ul><li>Tom B. Brown et al. (2020-05-28). <cite><a href="https://arxiv.org/abs/2005.14165">Language Models are Few-Shot Learners</a></cite>. Studies scaling and in-context learning with a decoder-only model.</li><li>Hugging Face (Living documentation). <cite><a href="https://huggingface.co/docs/transformers/main/en/cache_explanation">Transformers: Caching</a></cite>. Explains K/V reuse, mask length and cache behavior during generation.</li></ul><h3>Video lessons</h3><ul><li>Andrej Karpathy. <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY">Let’s build GPT: from scratch, in code, spelled out</a>. Build causal attention, a training loop and a small generator.</li></ul></section>
+<section id="summary" class="level2"><h2>10. Key takeaways</h2>
+<ul><li>An autoregressive decoder predicts each token conditioned on all tokens that came before it, including earlier choices made during the same response.</li><li>Prefill the prompt, sample from logits for its final valid position, append the result and run the next decode step.</li><li>The single-sequence dependency is sequential.</li></ul></section>
+</article><nav class="chapter-nav" aria-label="Lesson navigation"><a rel="prev" href="11-next-token-prediction.html" data-pt="← Previsão do próximo token, logits e amostragem" data-fa="→ پیش‌بینی توکن بعدی، لاجیت و نمونه‌گیری">← Next-token prediction, logits, softmax and sampling</a><a rel="next" href="13-generation-complexity.html" data-pt="Complexidade da geração token a token →" data-fa="پیچیدگی محاسباتی تولید توکن‌به‌توکن ←">Computational complexity of token-by-token generation →</a></nav><footer class="llm-footer"><a class="back-top" href="#top" data-pt="↑ Voltar ao início" data-fa="↑ بازگشت به بالا">↑ Back to top</a></footer></main></body></html>

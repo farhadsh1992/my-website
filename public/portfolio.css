@@ -331,6 +331,48 @@ html[data-portfolio-color="white"] .portfolio {
   --bg: #ffffff; --panel: #f6f6f6; --ink: #111111; --quiet: #555555; --accent: #111111; --line: #dddddd; --art: #eeeeee; --glow: #cccccc;
 }
 
+/* blue: site blue */
+html[data-portfolio-color="blue"] .portfolio {
+  --bg: #10233b; --panel: #18395f; --ink: #eef5ff; --quiet: #bcd0e8; --accent: #a7d0ff; --line: #33557d; --art: #1d406a; --glow: #3d6fa8;
+}
+/* red: rust red */
+html[data-portfolio-color="red"] .portfolio {
+  --bg: #260803; --panel: #3d1006; --ink: #fff3ef; --quiet: #e6c0b5; --accent: #ffad99; --line: #6b2a1a; --art: #701705; --glow: #a8331a;
+}
+/* dune: desert sand and brown */
+html[data-portfolio-color="dune"] .portfolio {
+  --bg: #24150a; --panel: #3a2312; --ink: #fbf1e4; --quiet: #dcc3a3; --accent: #f2b766; --line: #6a4728; --art: #5b3519; --glow: #9a6630;
+}
+/* doomsday: green-black with a green glow */
+html[data-portfolio-color="doomsday"] .portfolio {
+  --bg: #0b120f; --panel: #16231d; --ink: #effcf4; --quiet: #b4d0c1; --accent: #8ef0b0; --line: #2f4a3c; --art: #1c2e25; --glow: #2f8a55;
+}
+/* christmas: deep red with green */
+html[data-portfolio-color="christmas"] .portfolio {
+  --bg: #2a0707; --panel: #3d0d0d; --ink: #fff4f2; --quiet: #e8c4c0; --accent: #8fe0ad; --line: #6b2222; --art: #8b1515; --glow: #1f7a45;
+}
+/* newyear: midnight blue with gold */
+html[data-portfolio-color="newyear"] .portfolio {
+  --bg: #070c24; --panel: #0b1233; --ink: #f7f4ea; --quiet: #cfc9ae; --accent: #f5c451; --line: #2a3568; --art: #141d4a; --glow: #8a6d1e;
+}
+/* Hogwarts houses (Harry Potter): Gryffindor, Hufflepuff, Ravenclaw, Slytherin */
+/* Gryffindor: scarlet and gold */
+html[data-portfolio-color="gryffindor"] .portfolio {
+  --bg: #140605; --panel: #2e110d; --ink: #fff4ea; --quiet: #e6c9b8; --accent: #f0c75e; --line: #5e2a1f; --art: #740001; --glow: #d3a625;
+}
+/* Hufflepuff: yellow and black */
+html[data-portfolio-color="hufflepuff"] .portfolio {
+  --bg: #120f0a; --panel: #29231a; --ink: #fff8e8; --quiet: #ddd0b0; --accent: #ecb939; --line: #554832; --art: #372e29; --glow: #ecb939;
+}
+/* Ravenclaw: blue and bronze */
+html[data-portfolio-color="ravenclaw"] .portfolio {
+  --bg: #070b1a; --panel: #141d3a; --ink: #eef1fb; --quiet: #bfc6dd; --accent: #d1a467; --line: #2e3a63; --art: #0e1a40; --glow: #946b2d;
+}
+/* Slytherin: green and silver */
+html[data-portfolio-color="slytherin"] .portfolio {
+  --bg: #06110b; --panel: #12291b; --ink: #eef6f0; --quiet: #bccbc1; --accent: #c8ccce; --line: #2b4a37; --art: #1a472a; --glow: #aaaaaa;
+}
+
 /* ---- Image Gallery: round cards in every style, and the changing cover photo (portfolio.js) ---- */
 .portfolio[data-page="image-gallery"] .port-tile { border-radius: 22px; }
 .portfolio[data-page="image-gallery"] .port-tile img { border-radius: 0; }
@@ -344,3 +386,20 @@ html[data-portfolio-style="atlas"] .portfolio[data-page="image-gallery"] .port-t
 .team-hero.no-cover { grid-template-columns: minmax(0, 1fr); min-height: 0; }
 .team-hero.no-cover .port-copy { grid-column: 1; grid-row: 1; }
 html[data-portfolio-style="cinema"] .portfolio .team-hero.no-cover { background: radial-gradient(ellipse at right bottom, var(--glow), var(--bg) 62%); }
+
+/* Researcher: main research areas table (above the papers) */
+.portfolio .port-areas { margin-bottom: 8px; }
+.portfolio .port-areas-table thead th:first-child { width: 24%; }
+.portfolio .port-areas-table thead th:nth-child(3) { width: 34%; }
+.portfolio .port-area-line { display: block; }
+.portfolio .port-area-line + .port-area-line { margin-top: 5px; }
+.portfolio .port-area-k { color: var(--accent); font-weight: 700; margin-right: 3px; }
+.portfolio .port-area-k::after { content: ":"; }
+.portfolio .port-areas-table td a { color: var(--accent); font-weight: 650; }
+.portfolio .port-areas-table td a:hover { text-decoration: underline; }
+
+/* Image Gallery: video entries (poster tile with a play mark; the lightbox plays the video) */
+.port-tile { position: relative; }
+.port-tile-play { position: absolute; top: 10px; left: 10px; width: 38px; height: 38px; display: grid; place-items: center; padding-left: 3px; border-radius: 50%; background: #000a; color: #fff; font-size: 15px; pointer-events: none; }
+.port-lightbox video { width: 100%; max-height: 50dvh; background: #000; display: block; margin: 10px 0 13px; }
+.port-lightbox [hidden] { display: none !important; }

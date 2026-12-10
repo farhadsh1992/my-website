@@ -1,0 +1,248 @@
+/* CV style "spotlight" (Control Panel). Active when html[data-cv-layout="spotlight"]; see public/cv-styles/README.md. */
+/* After the My Projects spotlight layout (projects-gallery.css): a dark stage lit from above, one wide featured
+   block for the header (large portrait beside the name), and every section as a wide two-column block: a numbered
+   title on the left, the content on the right. The block under the pointer is lit, the others step back.
+   Colours come only from the --x-* palette of cv-exec.css, so every colour chosen in /panel/cv and both themes work. */
+
+html[data-cv-layout="spotlight"] body.cv-exec {
+  --s-block: color-mix(in srgb, var(--x-page) 88%, transparent);
+  --s-edge: color-mix(in srgb, var(--x-line) 75%, transparent);
+  --s-sheen: color-mix(in srgb, var(--x-hero-ink) 10%, transparent);
+  --s-beam: color-mix(in srgb, var(--x-accent) 22%, transparent);
+  --s-shadow: color-mix(in srgb, var(--x-app-bg) 70%, transparent);
+  --s-dim: .5;
+  --s-radius: 28px;
+  background:
+    radial-gradient(ellipse 60% 46rem at 50% -8rem, var(--s-beam), transparent 72%),
+    radial-gradient(ellipse 90% 60% at 50% 120%, color-mix(in srgb, var(--x-hero) 45%, transparent), transparent 70%),
+    var(--x-app-bg);
+  background-attachment: fixed;
+}
+/* pale palettes: light theme (except Dark blue and Black, dark in both themes), and White / Light blue in both */
+html[data-theme="light"][data-cv-layout="spotlight"]:not([data-cv-accent|="darkblue"]):not([data-cv-accent|="black"]) body.cv-exec,
+html[data-cv-layout="spotlight"][data-cv-accent|="white"] body.cv-exec,
+html[data-cv-layout="spotlight"][data-cv-accent|="lightblue"] body.cv-exec {
+  --s-block: var(--x-page);
+  --s-sheen: color-mix(in srgb, var(--x-hero-ink) 60%, transparent);
+  --s-beam: color-mix(in srgb, var(--x-accent) 16%, transparent);
+  --s-shadow: color-mix(in srgb, var(--x-hero) 18%, transparent);
+  --s-dim: .58;
+}
+
+/* pale palettes: the featured header stays deep (the hero colour darkened towards the ink, not faded into the page) */
+html[data-theme="light"][data-cv-layout="spotlight"]:not([data-cv-accent|="darkblue"]):not([data-cv-accent|="black"]) body.cv-exec .cv-header,
+html[data-cv-layout="spotlight"][data-cv-accent|="white"] body.cv-exec .cv-header,
+html[data-cv-layout="spotlight"][data-cv-accent|="lightblue"] body.cv-exec .cv-header {
+  background:
+    radial-gradient(circle at 22% 38%, color-mix(in srgb, var(--x-glow-hero) 26%, transparent), transparent 46%),
+    linear-gradient(120deg, var(--x-hero), color-mix(in srgb, var(--x-hero) 78%, var(--x-ink)));
+}
+html[data-theme="light"][data-cv-layout="spotlight"]:not([data-cv-accent|="darkblue"]):not([data-cv-accent|="black"]) body.cv-exec .avatar,
+html[data-cv-layout="spotlight"][data-cv-accent|="white"] body.cv-exec .avatar,
+html[data-cv-layout="spotlight"][data-cv-accent|="lightblue"] body.cv-exec .avatar { background: color-mix(in srgb, var(--x-hero) 80%, var(--x-ink)); }
+
+/* top bar and contact values follow the CV palette */
+html[data-cv-layout="spotlight"] body.cv-exec .site-logo,
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .site-nav-links a.active,
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .site-nav-links a:hover { color: var(--x-ink); }
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .site-nav-links a:not(.active):not(:hover) { color: var(--x-muted); }
+html[data-cv-layout="spotlight"] body.cv-exec .site-nav .icon-btn,
+html[data-cv-layout="spotlight"] body.cv-exec .site-nav select { color: var(--x-ink); border-color: var(--x-line); }
+html[data-cv-layout="spotlight"] body.cv-exec .sidebar-content span:last-child:not(.sidebar-label) { color: var(--x-ink); }
+
+/* the stage: no page sheet, the blocks stand on the background */
+html[data-cv-layout="spotlight"] body.cv-exec .cv-stage {
+  width: min(100% - 2 * clamp(10px, 3vw, 32px), 1240px);
+  background: transparent; box-shadow: none; border-radius: 0; overflow: visible;
+}
+html[data-cv-layout="spotlight"] body.cv-exec .cv { background: transparent; color: var(--x-ink); }
+
+/* ---- featured header block: portrait and name side by side ---- */
+html[data-cv-layout="spotlight"] body.cv-exec .cv-header {
+  margin-top: clamp(8px, 2cqi, 20px); padding: clamp(16px, 2.4cqi, 28px); border-radius: var(--s-radius); overflow: hidden;
+  background:
+    radial-gradient(circle at 22% 38%, color-mix(in srgb, var(--x-glow-hero) 32%, transparent), transparent 46%),
+    linear-gradient(120deg, var(--x-hero), color-mix(in srgb, var(--x-hero) 72%, var(--x-app-bg)));
+  border: 1px solid color-mix(in srgb, var(--x-glow-hero) 28%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--x-hero-ink) 18%, transparent), 0 30px 60px -20px var(--s-shadow), 0 0 0 1px color-mix(in srgb, var(--x-hero) 40%, transparent);
+}
+html[data-cv-layout="spotlight"] body.cv-exec .profile-row {
+  grid-template-columns: clamp(200px, 33cqi, 400px) minmax(0, 1fr); gap: clamp(20px, 4.4cqi, 60px); align-items: center;
+}
+html[data-cv-layout="spotlight"] body.cv-exec .avatar-frame { --frame-radius: clamp(16px, 2.4cqi, 24px); --x-glow: var(--x-glow-hero); grid-column: 1; }
+html[data-cv-layout="spotlight"] body.cv-exec .avatar {
+  aspect-ratio: 4 / 5; border-color: color-mix(in srgb, var(--x-hero-ink) 28%, transparent);
+  background: color-mix(in srgb, var(--x-hero) 70%, var(--x-app-bg));
+  box-shadow: 0 24px 50px -12px var(--s-shadow), 0 0 60px color-mix(in srgb, var(--x-glow-hero) 30%, transparent);
+}
+html[data-cv-layout="spotlight"] body.cv-exec .avatar-img { object-position: center 22%; }
+html[data-cv-layout="spotlight"] body.cv-exec .profile-info { grid-column: 2; padding-block: clamp(4px, 2cqi, 30px); }
+html[data-cv-layout="spotlight"] body.cv-exec .cinema-kicker {
+  display: inline-flex; align-items: center; gap: 10px; margin: 0 0 clamp(10px, 1.8cqi, 20px);
+  color: var(--x-glow-hero); font-size: .78rem; font-weight: 750; letter-spacing: .18em; text-transform: uppercase;
+}
+html[data-cv-layout="spotlight"] body.cv-exec .cinema-kicker::before { content: ""; width: 30px; height: 2px; border-radius: 2px; background: currentColor; }
+html[data-cv-layout="spotlight"] body.cv-exec .cv h1 { font-size: clamp(2.5rem, 7.4cqi, 5.8rem); line-height: .94; letter-spacing: -.065em; font-weight: 820; }
+html[data-cv-layout="spotlight"] body.cv-exec .title-row { margin-top: clamp(12px, 2cqi, 22px); }
+html[data-cv-layout="spotlight"] body.cv-exec .cv .specialty { opacity: .9; }
+html[data-cv-layout="spotlight"] body.cv-exec .download-buttons { margin-top: clamp(16px, 2.6cqi, 28px); }
+html[data-cv-layout="spotlight"] body.cv-exec .cv-header .download-btn {
+  border-color: transparent; color: var(--x-hero); background: var(--x-hero-ink); padding-inline: 1.4rem;
+}
+html[data-cv-layout="spotlight"] body.cv-exec .cv-header .download-btn::after { content: "↓"; margin-inline-start: .5rem; }
+
+/* ---- section bar: a dark rail, the section in view filled with the accent ---- */
+html[data-cv-layout="spotlight"] body.cv-exec .section-nav {
+  top: 10px; margin: clamp(14px, 2cqi, 22px) 0 0; padding: .35rem .45rem; gap: .2rem; border-radius: 18px;
+  background: color-mix(in srgb, var(--x-page) 82%, transparent); border: 1px solid var(--s-edge);
+  box-shadow: 0 14px 30px -14px var(--s-shadow), inset 0 1px 0 var(--s-sheen);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+html[data-cv-layout="spotlight"] body.cv-exec .section-nav a { color: var(--x-muted); border-radius: 12px; padding: 0 .85rem; }
+html[data-cv-layout="spotlight"] body.cv-exec .section-nav a:hover { color: var(--x-ink); text-decoration: none; background: color-mix(in srgb, var(--x-accent) 10%, transparent); }
+html[data-cv-layout="spotlight"] body.cv-exec .section-nav a.active { color: var(--x-page); background: var(--x-accent); box-shadow: 0 6px 18px -6px var(--x-accent); }
+html[data-cv-layout="spotlight"] body.cv-exec .section-nav a.active::after { content: none; }
+
+/* ---- wide two-column blocks ---- */
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-content {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 2.4cqi, 28px);
+  padding: clamp(16px, 2.4cqi, 28px) 0 clamp(36px, 5cqi, 64px); counter-reset: s-sec;
+}
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-content > .cv-sidebar { grid-column: 1; grid-row: auto; position: static; top: auto; }
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .career { grid-column: 1; gap: clamp(16px, 2.4cqi, 28px); }
+html[data-cv-layout="spotlight"] body.cv-exec .cv-content > .cv-section,
+html[data-cv-layout="spotlight"] body.cv-exec .career > .cv-section,
+html[data-cv-layout="spotlight"] body.cv-exec .cv-content > .cv-sidebar {
+  border: 1px solid var(--s-edge); border-radius: var(--s-radius);
+  background: linear-gradient(160deg, var(--s-sheen), transparent 40%) var(--s-block); background-color: var(--s-block);
+  box-shadow: inset 0 1px 0 var(--s-sheen), 0 22px 44px -24px var(--s-shadow);
+}
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-content > .cv-section,
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .career > .cv-section,
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-content > .cv-sidebar {
+  display: grid; grid-template-columns: minmax(170px, 27%) minmax(0, 1fr); column-gap: clamp(22px, 4.4cqi, 60px); row-gap: 0;
+  padding: clamp(22px, 3.6cqi, 44px);
+}
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) :where(.cv-content > .cv-section, .career > .cv-section, .cv-content > .cv-sidebar) > * { grid-column: 2; min-width: 0; }
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-section > h2,
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-sidebar > h2 {
+  grid-column: 1; grid-row: 1 / span 40; align-self: start; position: sticky; top: 6rem;
+  margin: 0; font-size: clamp(1.5rem, 2.8cqi, 2.3rem); line-height: 1.02; letter-spacing: -.05em; font-weight: 820; color: var(--x-ink);
+}
+html[data-cv-layout="spotlight"] body.cv-exec .cv-section > h2,
+html[data-cv-layout="spotlight"] body.cv-exec .cv-section .cv-acc > summary h2 { counter-increment: s-sec; }
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-section > h2::before,
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-sidebar > h2::before {
+  content: counter(s-sec, decimal-leading-zero); display: block; margin-bottom: .5rem;
+  font-size: clamp(2.6rem, 5.4cqi, 4.4rem); line-height: .9; letter-spacing: -.06em; font-weight: 850;
+  color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--x-accent) 70%, transparent);
+}
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-sidebar > h2::before { content: "@"; }
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-section > h2::after,
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-sidebar > h2::after {
+  content: ""; display: block; width: 3rem; height: 3px; margin-top: .9rem; border-radius: 3px; background: var(--x-accent);
+}
+html[data-cv-layout="spotlight"] body.cv-exec .cv-sidebar { border-top-width: 1px; }
+html[data-cv-layout="spotlight"] body.cv-exec .cv-sidebar:hover { transform: none; }
+html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .sidebar-list { grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 1rem 1.4rem; }
+html[data-cv-layout="spotlight"] body.cv-exec .sidebar-icon { color: var(--x-accent); }
+
+/* inside a block */
+html[data-cv-layout="spotlight"] body.cv-exec .cv-entry { border-top-color: var(--s-edge); }
+html[data-cv-layout="spotlight"] body.cv-exec .cv-entry h3 { font-size: 1.1rem; }
+html[data-cv-layout="spotlight"] body.cv-exec .cv-dates { border-radius: 999px; color: var(--x-page); background: var(--x-accent); box-shadow: none; }
+html[data-cv-layout="spotlight"] body.cv-exec .cv-focus-list li,
+html[data-cv-layout="spotlight"] body.cv-exec .skills li { color: var(--x-ink); background: color-mix(in srgb, var(--x-surface) 70%, transparent); border-color: var(--s-edge); }
+html[data-cv-layout="spotlight"] body.cv-exec .cv-focus-list li[aria-pressed="true"] { color: #fff; background: var(--x-hl); border-color: var(--x-hl); }
+
+/* one block in the light at a time: the block under the pointer is lit, the others step back */
+@media (hover: hover) and (pointer: fine) {
+  html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-content > .cv-section,
+  html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .career > .cv-section,
+  html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-content > .cv-sidebar { transition: opacity .3s ease, box-shadow .3s ease, border-color .3s ease, filter .3s ease; }
+  html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-content:has(.cv-section:hover, .cv-sidebar:hover) :is(.cv-section, .cv-sidebar):not(:hover):not(:focus-within) {
+    opacity: var(--s-dim); filter: saturate(.6);
+  }
+  html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) :is(.cv-section, .cv-sidebar):is(:hover, :focus-within) {
+    border-color: color-mix(in srgb, var(--x-accent) 55%, transparent);
+    box-shadow: inset 0 1px 0 var(--s-sheen), 0 0 0 1px color-mix(in srgb, var(--x-accent) 25%, transparent),
+      0 30px 70px -28px color-mix(in srgb, var(--x-accent) 45%, transparent), 0 22px 44px -24px var(--s-shadow);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-cv-layout="spotlight"] body.cv-exec .cv-section, html[data-cv-layout="spotlight"] body.cv-exec .cv-sidebar { transition: none !important; }
+}
+
+/* narrower windows: title above the content */
+@container cv (max-width: 760px) {
+  html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-content > .cv-section,
+  html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .career > .cv-section,
+  html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-content > .cv-sidebar { grid-template-columns: minmax(0, 1fr); }
+  html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-content > .cv-section > *,
+  html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .career > .cv-section > *,
+  html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-content > .cv-sidebar > * { grid-column: 1; }
+  html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-section > h2,
+  html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .cv-sidebar > h2 { grid-row: auto; position: static; margin-bottom: 1.2rem; }
+}
+@container cv (max-width: 560px) {
+  html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .profile-row { grid-template-columns: minmax(0, 1fr); }
+  html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .avatar-frame { width: min(260px, 100%); }
+  html[data-cv-layout="spotlight"] body.cv-exec:not(.cv-m) .profile-info { grid-column: 1; grid-row: 2; }
+}
+
+/* ---- phones (body.cv-m): featured header card, numbered accordion blocks, the open one in the light ---- */
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv-stage { width: calc(100% - 20px); padding: 0; background: transparent; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv-header { margin-top: 4px; padding: 12px 12px 16px; border-radius: 24px; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .profile-row { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .profile-info { display: contents; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .profile-row > *, html[data-cv-layout="spotlight"] body.cv-exec.cv-m .profile-info > * { align-self: stretch; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .profile-info > :is(.tagline, .cinema-kicker) { align-self: flex-start; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .avatar-frame { --frame-radius: 16px; width: 100%; margin-bottom: 16px; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .avatar { width: 100%; aspect-ratio: 5 / 4; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .avatar-img { object-position: center 18%; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cinema-kicker { margin: 0 4px 8px; font-size: .68rem; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv h1 { margin: 0 4px; font-size: clamp(2.1rem, 11vw, 2.9rem); line-height: .95; letter-spacing: -.06em; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .title-row { margin: .6rem 4px 0; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv .title { font-size: .9rem; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv .specialty { margin: .4rem 4px 0; font-size: .78rem; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv .tagline { margin: .65rem 4px 0; font-size: .74rem; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .download-buttons { justify-content: flex-start; margin: .9rem 4px 0; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv-header .download-btn { min-height: 40px; padding: .35rem 1.2rem; color: var(--x-hero); background: var(--x-hero-ink); }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .profile-links { margin-top: .9rem; }
+
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv-content { gap: 10px; margin-top: 12px; padding: 0 0 8px; counter-reset: s-sec; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv-section,
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv-content > .cv-sidebar { padding: 0 14px; border-radius: 20px; transition: border-color .25s ease, box-shadow .25s ease; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv-acc-icon { display: none; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv-acc > summary { min-height: 60px; gap: 12px; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv-acc > summary h2 { display: flex; align-items: baseline; gap: .7rem; font-size: 1.2rem; font-weight: 800; letter-spacing: -.035em; color: var(--x-muted); }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv-section .cv-acc > summary h2::before {
+  content: counter(s-sec, decimal-leading-zero); font-size: .8rem; font-weight: 800; letter-spacing: .04em; color: var(--x-accent);
+}
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv-sidebar .cv-acc > summary h2::before { content: "@"; font-size: .9rem; color: var(--x-accent); }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv-acc[open] > summary h2 { color: var(--x-ink); }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv-acc[open] > summary { border-bottom: 1px solid var(--s-edge); margin-bottom: .75rem; }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m .cv-acc[open] .cv-acc-toggle { color: var(--x-page); background: var(--x-accent); }
+html[data-cv-layout="spotlight"] body.cv-exec.cv-m :is(.cv-section, .cv-sidebar):has(> .cv-acc[open]) {
+  border-color: color-mix(in srgb, var(--x-accent) 55%, transparent);
+  box-shadow: inset 3px 0 0 var(--x-accent), 0 0 0 1px color-mix(in srgb, var(--x-accent) 20%, transparent),
+    0 24px 50px -26px color-mix(in srgb, var(--x-accent) 55%, transparent);
+}
+
+/* ---- print: plain black on white ---- */
+@media print {
+  html[data-cv-layout="spotlight"] body.cv-exec { background: #fff !important; }
+  html[data-cv-layout="spotlight"] body.cv-exec .cv, html[data-cv-layout="spotlight"] body.cv-exec .cv * { transition: none !important; animation: none !important; }
+  html[data-cv-layout="spotlight"] body.cv-exec .cv-header,
+  html[data-cv-layout="spotlight"] body.cv-exec .cv-section,
+  html[data-cv-layout="spotlight"] body.cv-exec .cv-sidebar {
+    background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important;
+    opacity: 1 !important; filter: none !important; overflow: visible !important;
+  }
+  html[data-cv-layout="spotlight"] body.cv-exec .profile-row { display: block; }
+  html[data-cv-layout="spotlight"] body.cv-exec .cinema-kicker { display: none !important; }
+  html[data-cv-layout="spotlight"] body.cv-exec .cv-section > h2, html[data-cv-layout="spotlight"] body.cv-exec .cv-sidebar > h2 { position: static !important; }
+  html[data-cv-layout="spotlight"] body.cv-exec .cv-section > h2::before, html[data-cv-layout="spotlight"] body.cv-exec .cv-sidebar > h2::before,
+  html[data-cv-layout="spotlight"] body.cv-exec .cv-section > h2::after, html[data-cv-layout="spotlight"] body.cv-exec .cv-sidebar > h2::after { content: none !important; }
+  html[data-cv-layout="spotlight"] body.cv-exec .cv-dates { color: #000 !important; background: none !important; }
+}

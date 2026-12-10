@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" data-themes="blue green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-pt="Resumo completo de ponta a ponta | Modelos de linguagem de grande escala — Da tokenização ao RAG agêntico" data-fa="جمع‌بندی کامل از ابتدا تا انتها | مدل‌های زبانی بزرگ — از توکن‌سازی تا RAG عاملی">Complete end-to-end summary | Large Language Models — From Tokenization to Agentic RAG</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../side-menu.css">
+<link rel="stylesheet" href="../css/diagrams.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/interactive-demos.css">
+<script src="../ui.js"></script>
+<script src="../side-menu.js" defer></script>
+<script src="../javascripts/navigation.js" defer></script>
+<script src="../javascripts/animations.js" defer></script>
+<script src="../javascripts/tokenizer.js" defer></script>
+<script src="../javascripts/embeddings.js" defer></script>
+<script src="../javascripts/attention.js" defer></script>
+<script src="../javascripts/transformer.js" defer></script>
+<script src="../javascripts/kv-cache.js" defer></script>
+<script src="../javascripts/rag-pipeline.js" defer></script>
+<script src="../javascripts/calculators.js" defer></script>
+<script src="../javascripts/copy-latex.js" defer></script>
+<!-- T-801 uses the blog's root assets when hosted by the blog. -->
+<script>
+(() => {
+  'use strict';
+  if (!['farhadshad.com','www.farhadshad.com'].includes(location.hostname)) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = '/t801.css';
+  const widget = document.createElement('script');
+  widget.src = '/t801.js';
+  document.head.append(css);
+  document.addEventListener('DOMContentLoaded', () => document.head.append(widget), {once:true});
+})();
+</script>
+</head>
+<body>
+<a class="llm-skip" href="#main" data-pt="Saltar para o conteúdo" data-fa="رفتن به محتوا">Skip to content</a><header id="top"><div class="wrap"><p><a href="../index.html" data-pt="Todos os temas" data-fa="همهٔ موضوع‌ها">All topics</a> / <a href="../index.html#practice" data-pt="Implementação e recursos" data-fa="پیاده‌سازی و منابع">Implementation and resources</a></p><h1 data-pt="Resumo completo de ponta a ponta" data-fa="جمع‌بندی کامل از ابتدا تا انتها">Complete end-to-end summary</h1><p class="llm-lesson-summary" data-pt="Ligar tokenização, descodificação e RAG." data-fa="پیوند توکن‌سازی، رمزگشایی و RAG">Connect tokenization, decoding and RAG.</p></div></header>
+<main class="wrap lesson" id="main"><nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#intro" data-pt="Introdução e objetivos" data-fa="مقدمه و اهداف">Introduction and objectives</a></li><li><a href="#intuition" data-pt="Intuição e fluxo" data-fa="درک شهودی و جریان کار">Intuition and workflow</a></li><li><a href="#mechanics" data-pt="Mecanismo e matemática" data-fa="سازوکار و ریاضیات">Mechanics and mathematics</a></li><li><a href="#example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#lab" data-pt="Laboratório interativo" data-fa="آزمایشگاه تعاملی">Interactive lab</a></li><li><a href="#practice" data-pt="Variantes, limites e aplicações" data-fa="گونه‌ها، محدودیت‌ها و کاربردها">Variants, limits and applications</a></li><li><a href="#code" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#interview" data-pt="Questão de entrevista" data-fa="سؤال مصاحبه">Interview question</a></li><li><a href="#references" data-pt="Referências e vídeos" data-fa="مراجع و ویدیوها">References and videos</a></li><li><a href="#summary" data-pt="Ideias principais" data-fa="نکات کلیدی">Key takeaways</a></li></ol></nav><article lang="en" dir="ltr"><section id="intro" class="level2"><h2>1. Introduction and objectives</h2>
+<p><strong>Follow one question from receipt to evidence-grounded streaming.</strong> Connect the integer-token representation, decoder causality, retrieval execution, and the memory budget in a single trace.</p></section>
+<section id="intuition" class="level2"><h2>2. Intuition and workflow</h2>
+<p>A user asks “Can I return an unused item after 20 days?” The encoder retrieves the 30-day return policy and custom-item exception. A reranker selects complementary passages with IDs. The context builder places them with instructions and the question inside one model prompt.</p><figure class="llm-diagram"><svg viewBox="0 0 520 272" role="img" aria-label="Receive question → Retrieve evidence → Tokenize combined prompt → Prefill and cache → Decode and verify" xmlns="http://www.w3.org/2000/svg"><rect class="llm-current" x="20" y="10" width="480" height="31" rx="6"/><text x="260" y="30" text-anchor="middle">Receive question</text><text x="260" y="56" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="62" width="480" height="31" rx="6"/><text x="260" y="82" text-anchor="middle">Retrieve evidence</text><text x="260" y="108" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="114" width="480" height="31" rx="6"/><text x="260" y="134" text-anchor="middle">Tokenize combined prompt</text><text x="260" y="160" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="166" width="480" height="31" rx="6"/><text x="260" y="186" text-anchor="middle">Prefill and cache</text><text x="260" y="212" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="218" width="480" height="31" rx="6"/><text x="260" y="238" text-anchor="middle">Decode and verify</text></svg><figcaption>Receive question → Retrieve evidence → Tokenize combined prompt → Prefill and cache → Decode and verify</figcaption></figure></section>
+<section id="mechanics" class="level2"><h2>3. Mechanics and mathematics</h2>
+<p>The generator tokenizes the combined string and gathers one vector per token. Prefill computes hidden states and layer-local K/V for known positions. The last valid position supplies the next-token logits. Decoding samples a token, feeds it back, appends newly computed K/V and continues until a stop condition.</p><div class="llm-math" tabindex="0" role="region" aria-label="Equation 1" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><msup><msub><mi>e</mi><mi>i</mi></msub><mi>T</mi></msup><mi>E</mi><mo>=</mo><msub><mi>E</mi><mrow><mi>i</mi><mo>,</mo><mo>:</mo></mrow></msub></math><textarea id="latex-1" hidden>e_i^{\mathsf T}E=E_{i,:}</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-1">Copy LaTeX</button><span role="status"></span></div><p>The V×D matrix E has a row for each of V vocabulary entries.</p></div><div class="llm-math" tabindex="0" role="region" aria-label="Equation 2" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi><mo>(</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>N</mi></mrow></msub><mo>)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi>p</mi><mo>(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo>)</mo></math><textarea id="latex-2" hidden>p(x_{1:N})=\prod_{t=1}^{N}p(x_t\mid x_{&lt;t})</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-2">Copy LaTeX</button><span role="status"></span></div><p>x<sub>&lt;t</sub> denotes the ordered prefix before token t.</p></div><div class="llm-math" tabindex="0" role="region" aria-label="Equation 3" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>M</mi><mi>KV</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>B</mi><mi>L</mi><mi>T</mi><msub><mi>H</mi><mi>KV</mi></msub><msub><mi>d</mi><mi>h</mi></msub><mi>w</mi></mrow><mn>8</mn></mfrac></math><textarea id="latex-3" hidden>M_{\rm KV}=2 B L T H_{\rm KV}d_h\, w/8</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-3">Copy LaTeX</button><span role="status"></span></div><p>B is batch size, L is layer count, T is cached length, Hₖᵥ is KV heads, dₕ is head width and w is bits per scalar.</p></div></section>
+<section id="example" class="level2"><h2>4. Worked example</h2>
+<div class="llm-example"><p>At 128 KiB per cached token for a hypothetical 32-layer BF16 GQA model, a total of 1,000 prompt tokens charges 125 MiB of payload. A 500 ms TTFT and 30 tokens/s after the first token give about 3.8 s for 100 output tokens. These are illustrative estimates.</p></div></section>
+<section id="lab" class="level2"><h2>5. Interactive lab</h2>
+<div class="llm-lab" data-demo="overview" role="group" aria-label="From input text to streamed tokens"><h3>From input text to streamed tokens</h3></div>
+<div class="llm-lab" data-demo="endtoend" role="group" aria-label="End-to-end RAG trace"><h3>End-to-end RAG trace</h3></div></section>
+<section id="practice" class="level2"><h2>6. Variants, limits and applications</h2>
+<p>A verifier checks that the 30-day rule, the item condition and the exception all follow from a cited source. If necessary the controller queries the index again and pre-fills the appended result suffix. Stale evidence, insufficient cache capacity and model uncertainty each require different handling.</p><p>Try a capstone: change the policy to 14 days in the local RAG code, rerun the retrieval, compare revised evidence tokens, and explain which model parameters, retrieved entries and cache prefix are affected.</p></section>
+<section id="code" class="level2"><h2>7. Python implementation</h2>
+<h3>rag.py</h3><div class="llm-copy-row"><button type="button" data-copy="code-1">Copy code</button><a href="../examples/rag.py" download>Download Python</a><span role="status"></span></div><pre class="python" tabindex="0" dir="ltr"><code id="code-1">&quot;&quot;&quot;Offline RAG lab. Default synthesis is extractive. --model-dir enables local generation.&quot;&quot;&quot;
+import argparse
+from collections import Counter
+import math
+from pathlib import Path
+import re
+
+DOCUMENTS = {
+    &quot;D1&quot;: &quot;Returns: Customers may return unused items within 30 days.&quot;,
+    &quot;D2&quot;: &quot;Shipping: Standard shipping usually takes 3 business days.&quot;,
+    &quot;D3&quot;: &quot;Returns: Custom items are excluded from the standard return policy.&quot;,
+    &quot;D4&quot;: &quot;Repairs: Submit a receipt to open a repair request.&quot;,
+}
+ALIASES = {&quot;refunded&quot;: &quot;return&quot;, &quot;refund&quot;: &quot;return&quot;, &quot;returns&quot;: &quot;return&quot;}
+STOP = {&quot;the&quot;, &quot;a&quot;, &quot;are&quot;, &quot;can&quot;, &quot;may&quot;, &quot;how&quot;, &quot;what&quot;, &quot;is&quot;, &quot;in&quot;, &quot;to&quot;, &quot;of&quot;, &quot;i&quot;}
+
+def tokens(text):
+    return [ALIASES.get(word, word) for word in re.findall(r&quot;[a-z0-9]+&quot;, text.lower())
+            if word not in STOP]
+
+def chunks(text, size=32, overlap=6):
+    words = text.split()
+    for start in range(0, len(words), size - overlap):
+        yield &quot; &quot;.join(words[start:start + size])
+        if start + size &gt;= len(words):
+            break
+
+def cosine(a, b):
+    norm = math.sqrt(sum(x * x for x in a.values()) * sum(y * y for y in b.values()))
+    return sum(value * b.get(term, 0) for term, value in a.items()) / norm if norm else 0.
+
+def retrieve(question, top_k=2):
+    query = Counter(tokens(question))
+    entries = [(f&quot;{key}.{i}&quot;, chunk, Counter(tokens(chunk)))
+               for key, text in DOCUMENTS.items() for i, chunk in enumerate(chunks(text), 1)]
+    scored = [(cosine(query, vec), key, chunk) for key, chunk, vec in entries]
+    return sorted((entry for entry in scored if entry[0] &gt; 0),
+                  key=lambda entry: (-entry[0], entry[1]))[:top_k]
+
+def build_prompt(question, evidence):
+    context = &quot;\n&quot;.join(f&quot;[{key}] {text}&quot; for _, key, text in evidence)
+    return (&quot;Use these references as evidence. Cite their IDs. Say when evidence is insufficient.&quot;
+            f&quot;\n\nReferences:\n{context}\n\nQuestion: {question}\nAnswer:&quot;)
+
+def answer(question, model_dir=None):
+    evidence = retrieve(question)
+    if not evidence:
+        return &quot;Insufficient evidence.&quot;
+    if model_dir:
+        from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline
+        local = str(Path(model_dir).resolve(strict=True))
+        model = AutoModelForCausalLM.from_pretrained(local, local_files_only=True)
+        tokenizer = AutoTokenizer.from_pretrained(local, local_files_only=True)
+        generate = pipeline(&quot;text-generation&quot;, model=model, tokenizer=tokenizer, device=-1)
+        return generate(build_prompt(question, evidence), max_new_tokens=80,
+                        do_sample=False, return_full_text=False)[0][&quot;generated_text&quot;].strip()
+    return &quot;\n&quot;.join(f&quot;{text} [{key}]&quot; for _, key, text in evidence)
+
+if __name__ == &quot;__main__&quot;:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(&quot;question&quot;, nargs=&quot;?&quot;, default=&quot;How many days do I have to return unused items?&quot;)
+    parser.add_argument(&quot;--model-dir&quot;)
+    args = parser.parse_args()
+    assert &quot;30 days&quot; in answer(&quot;return unused items&quot;)
+    assert answer(&quot;temperature&quot;) == &quot;Insufficient evidence.&quot;
+    print(answer(args.question, args.model_dir))</code></pre>
+<h3>cached_numpy.py</h3><div class="llm-copy-row"><button type="button" data-copy="code-2">Copy code</button><a href="../examples/cached_numpy.py" download>Download Python</a><span role="status"></span></div><pre class="python" tabindex="0" dir="ltr"><code id="code-2">&quot;&quot;&quot;One attention-layer, greedy autoregressive decoder. Requires NumPy.&quot;&quot;&quot;
+import numpy as np
+
+rng = np.random.default_rng(7)
+embedding = rng.normal(size=(8, 4))
+wq, wk, wv = rng.normal(size=(3, 4, 4))
+output = rng.normal(size=(4, 8))
+
+def forward(ids, cache=None):
+    x = embedding[ids]
+    q, new_k, new_v = x @ wq, x @ wk, x @ wv
+    offset = 0 if cache is None else len(cache[0])
+    keys = new_k if cache is None else np.concatenate((cache[0], new_k))
+    values = new_v if cache is None else np.concatenate((cache[1], new_v))
+    scores = q @ keys.T / np.sqrt(q.shape[-1])
+    allowed = np.arange(len(keys))[None, :] &lt;= offset + np.arange(len(q))[:, None]
+    scores = np.where(allowed, scores, -np.inf)
+    weights = np.exp(scores - scores.max(axis=-1, keepdims=True))
+    weights /= weights.sum(axis=-1, keepdims=True)
+    return (x + weights @ values) @ output, (keys, values)
+
+history = [1, 3, 6]
+logits, cache = forward(history)
+for _ in range(5):
+    full_logits, _ = forward(history)
+    assert np.allclose(full_logits[-1], logits[-1])
+    next_id = int(np.argmax(logits[-1]))
+    history.append(next_id)
+    logits, cache = forward([next_id], cache)
+print(&quot;Generated token IDs:&quot;, history[3:])
+# NumPy concatenate copies arrays. Production caches preallocate or page storage.</code></pre></section>
+<section id="interview" class="level2"><h2>8. Interview question</h2>
+<details><summary>How can the model answer quickly with sequential output?</summary><p>Parallel work inside each decode step, reuse of the KV cache, optimized kernels and scheduling all contribute. Retrieval happens before standard RAG prefill; the full prompt then obeys the causal mask.</p></details></section>
+<section id="references" class="level2"><h2>9. References and videos</h2>
+<ul><li>Ashish Vaswani et al. (2017-06-12). <cite><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a></cite>. Introduces the Transformer and scaled dot-product attention in an encoder–decoder architecture.</li><li>Hugging Face (Living documentation). <cite><a href="https://huggingface.co/docs/transformers/main/en/cache_explanation">Transformers: Caching</a></cite>. Explains K/V reuse, mask length and cache behavior during generation.</li><li>Patrick Lewis et al. (2020-05-22). <cite><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></cite>. Combines parametric generation and retrieved text for knowledge-intensive tasks.</li><li>Woosuk Kwon et al. (2023-09-12). <cite><a href="https://arxiv.org/abs/2309.06180">Efficient Memory Management for Large Language Model Serving with PagedAttention</a></cite>. Manages inference KV cache in blocks to support flexible sharing and allocation.</li></ul><h3>Video lessons</h3><ul><li>3Blue1Brown. <a href="https://www.youtube.com/watch?v=wjZofJX0v4M">Transformers, the tech behind LLMs</a>. Follow the visual path from token embeddings to next-token sampling.</li></ul></section>
+<section id="summary" class="level2"><h2>10. Key takeaways</h2>
+<ul><li>Follow one question from receipt to evidence-grounded streaming.</li><li>The generator tokenizes the combined string and gathers one vector per token.</li><li>A verifier checks that the 30-day rule, the item condition and the exception all follow from a cited source.</li></ul></section>
+</article><nav class="chapter-nav" aria-label="Lesson navigation"><a rel="prev" href="33-llm-memory-systems.html" data-pt="← Sistemas de memória em LLMs" data-fa="→ سامانه‌های حافظهٔ مدل زبانی">← LLM memory systems</a><a rel="next" href="../index.html" data-pt="Todos os temas →" data-fa="همهٔ موضوع‌ها ←">All topics →</a></nav><footer class="llm-footer"><a class="back-top" href="#top" data-pt="↑ Voltar ao início" data-fa="↑ بازگشت به بالا">↑ Back to top</a></footer></main></body></html>

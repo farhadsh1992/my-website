@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-themes="blue green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-pt="Como as fontes recuperadas e a pergunta entram no LLM | Modelos de linguagem de grande escala — Da tokenização ao RAG agêntico" data-fa="ورود شواهد بازیابی‌شده و سؤال به مدل | مدل‌های زبانی بزرگ — از توکن‌سازی تا RAG عاملی">How retrieved information and questions enter the LLM | Large Language Models — From Tokenization to Agentic RAG</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../side-menu.css">
+<link rel="stylesheet" href="../css/diagrams.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/interactive-demos.css">
+<script src="../ui.js"></script>
+<script src="../side-menu.js" defer></script>
+<script src="../javascripts/navigation.js" defer></script>
+<script src="../javascripts/animations.js" defer></script>
+<script src="../javascripts/tokenizer.js" defer></script>
+<script src="../javascripts/embeddings.js" defer></script>
+<script src="../javascripts/attention.js" defer></script>
+<script src="../javascripts/transformer.js" defer></script>
+<script src="../javascripts/kv-cache.js" defer></script>
+<script src="../javascripts/rag-pipeline.js" defer></script>
+<script src="../javascripts/calculators.js" defer></script>
+<script src="../javascripts/copy-latex.js" defer></script>
+<!-- T-801 uses the blog's root assets when hosted by the blog. -->
+<script>
+(() => {
+  'use strict';
+  if (!['farhadshad.com','www.farhadshad.com'].includes(location.hostname)) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = '/t801.css';
+  const widget = document.createElement('script');
+  widget.src = '/t801.js';
+  document.head.append(css);
+  document.addEventListener('DOMContentLoaded', () => document.head.append(widget), {once:true});
+})();
+</script>
+</head>
+<body>
+<a class="llm-skip" href="#main" data-pt="Saltar para o conteúdo" data-fa="رفتن به محتوا">Skip to content</a><header id="top"><div class="wrap"><p><a href="../index.html" data-pt="Todos os temas" data-fa="همهٔ موضوع‌ها">All topics</a> / <a href="../index.html#retrieval" data-pt="Geração aumentada por recuperação" data-fa="تولید تقویت‌شده با بازیابی">Retrieval-augmented generation</a></p><h1 data-pt="Como as fontes recuperadas e a pergunta entram no LLM" data-fa="ورود شواهد بازیابی‌شده و سؤال به مدل">How retrieved information and questions enter the LLM</h1><p class="llm-lesson-summary" data-pt="Separar tempo de recuperação e ordem do prompt." data-fa="جداسازی زمان بازیابی از ترتیب پرامپت">Separate retrieval timing from prompt order.</p></div></header>
+<main class="wrap lesson" id="main"><nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#intro" data-pt="Introdução e objetivos" data-fa="مقدمه و اهداف">Introduction and objectives</a></li><li><a href="#intuition" data-pt="Intuição e fluxo" data-fa="درک شهودی و جریان کار">Intuition and workflow</a></li><li><a href="#mechanics" data-pt="Mecanismo e matemática" data-fa="سازوکار و ریاضیات">Mechanics and mathematics</a></li><li><a href="#example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#lab" data-pt="Laboratório interativo" data-fa="آزمایشگاه تعاملی">Interactive lab</a></li><li><a href="#practice" data-pt="Variantes, limites e aplicações" data-fa="گونه‌ها، محدودیت‌ها و کاربردها">Variants, limits and applications</a></li><li><a href="#code" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#interview" data-pt="Questão de entrevista" data-fa="سؤال مصاحبه">Interview question</a></li><li><a href="#references" data-pt="Referências e vídeos" data-fa="مراجع و ویدیوها">References and videos</a></li><li><a href="#summary" data-pt="Ideias principais" data-fa="نکات کلیدی">Key takeaways</a></li></ol></nav><article lang="en" dir="ltr"><section id="intro" class="level2"><h2>1. Introduction and objectives</h2>
+<p><strong>Standard RAG operates in two stages: the question triggers retrieval, then the generator receives a combined prompt.</strong> Distinguish the execution order between services from the order of tokens inside the prompt.</p></section>
+<section id="intuition" class="level2"><h2>2. Intuition and workflow</h2>
+<p>A typical context builder renders instructions, retrieved excerpts with source IDs, the user question and an assistant start marker. The question was used by the retriever before this combined prompt existed. The generator can receive the entire prompt in one prefill request, processing known positions in parallel where the architecture permits.</p><figure class="llm-diagram"><svg viewBox="0 0 520 220" role="img" aria-label="Question triggers search → Retrieve text → Build a combined prompt → Prefill with causal order" xmlns="http://www.w3.org/2000/svg"><rect class="llm-current" x="20" y="10" width="480" height="31" rx="6"/><text x="260" y="30" text-anchor="middle">Question triggers search</text><text x="260" y="56" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="62" width="480" height="31" rx="6"/><text x="260" y="82" text-anchor="middle">Retrieve text</text><text x="260" y="108" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="114" width="480" height="31" rx="6"/><text x="260" y="134" text-anchor="middle">Build a combined prompt</text><text x="260" y="160" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="166" width="480" height="31" rx="6"/><text x="260" y="186" text-anchor="middle">Prefill with causal order</text></svg><figcaption>Question triggers search → Retrieve text → Build a combined prompt → Prefill with causal order</figcaption></figure></section>
+<section id="mechanics" class="level2"><h2>3. Mechanics and mathematics</h2>
+<p>Causal attention still sees a fixed order. With instructions, evidence and then question, hidden states at question positions can attend to the evidence. Evidence positions cannot attend to later question positions. If you place the question first, later evidence states and answer positions can see the earlier question, while question states cannot see later evidence.</p><div class="llm-math" tabindex="0" role="region" aria-label="Equation 1" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>M</mi><mi>ij</mi></msub><mo>=</mo><mo>{</mo><mtable columnalign='left'><mtr><mtd><mn>0</mn></mtd><mtd><mi>j</mi><mo>≤</mo><mi>i</mi></mtd></mtr><mtr><mtd><mo>−</mo><mi>∞</mi></mtd><mtd><mi>j</mi><mo>&gt;</mo><mi>i</mi></mtd></mtr></mtable></math><textarea id="latex-1" hidden>M_{ij}=\begin{cases}0 &amp; j\le i\\-\infty &amp; j&gt;i\end{cases}</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-1">Copy LaTeX</button><span role="status"></span></div><p>i is the query position and j the key position.</p></div><div class="llm-math" tabindex="0" role="region" aria-label="Equation 2" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>T</mi><mi>prefill</mi></msub><mo>=</mo><msub><mi>T</mi><mi>instructions</mi></msub><mo>+</mo><msub><mi>T</mi><mi>evidence</mi></msub><mo>+</mo><msub><mi>T</mi><mi>question</mi></msub><mo>+</mo><msub><mi>T</mi><mi>template</mi></msub></math><textarea id="latex-2" hidden>T_{\rm prefill}=T_{\rm instructions}+T_{\rm evidence}+T_{\rm question}+T_{\rm template}</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-2">Copy LaTeX</button><span role="status"></span></div><p>The blocks must be counted after the chat template with the target tokenizer. Aggregate counts are exact only with consistent boundaries.</p></div></section>
+<section id="example" class="level2"><h2>4. Worked example</h2>
+<div class="llm-example"><p>For three illustrative blocks of 20 instruction tokens, 200 evidence tokens and 12 question tokens, the question occupies positions 220–231 before any assistant marker. The first answer token is sampled from the final prompt position’s logits, and its generation is conditioned on all eligible preceding positions.</p></div><div class="llm-table" tabindex="0" role="region" aria-label="Conceptual visibility under a global causal mask"><table><caption>Conceptual visibility under a global causal mask</caption><thead><tr><th scope="col">Sequence</th><th scope="col">Question can attend to</th><th scope="col">Answer can attend to</th></tr></thead><tbody><tr><td>Evidence before question</td><td>Instructions and evidence</td><td>Instructions, evidence and question</td></tr><tr><td>Question before evidence</td><td>Instructions and the question prefix</td><td>Instructions, question and evidence</td></tr></tbody></table></div></section>
+<section id="lab" class="level2"><h2>5. Interactive lab</h2>
+<div class="llm-lab" data-demo="prompt" role="group" aria-label="Construct a RAG prompt"><h3>Construct a RAG prompt</h3></div>
+<div class="llm-lab" data-demo="context" role="group" aria-label="Evidence placement and causal visibility"><h3>Evidence placement and causal visibility</h3></div></section>
+<section id="practice" class="level2"><h2>6. Variants, limits and applications</h2>
+<p>Actual ordering depends on the chat template, context budget and model. Evidence placement may affect reliability, including weaker use of information in the middle of long inputs. Measure whether prompt ordering changes citation accuracy and answer quality.</p><p>Hypothetical application: an office assistant retrieves its return policy using the user&#x27;s query, then formats policy before the question. A controlled comparison moves the policy block while holding model and token budget constant.</p></section>
+<section id="code" class="level2"><h2>7. Python implementation</h2>
+<h3>rag.py</h3><div class="llm-copy-row"><button type="button" data-copy="code-1">Copy code</button><a href="../examples/rag.py" download>Download Python</a><span role="status"></span></div><pre class="python" tabindex="0" dir="ltr"><code id="code-1">&quot;&quot;&quot;Offline RAG lab. Default synthesis is extractive. --model-dir enables local generation.&quot;&quot;&quot;
+import argparse
+from collections import Counter
+import math
+from pathlib import Path
+import re
+
+DOCUMENTS = {
+    &quot;D1&quot;: &quot;Returns: Customers may return unused items within 30 days.&quot;,
+    &quot;D2&quot;: &quot;Shipping: Standard shipping usually takes 3 business days.&quot;,
+    &quot;D3&quot;: &quot;Returns: Custom items are excluded from the standard return policy.&quot;,
+    &quot;D4&quot;: &quot;Repairs: Submit a receipt to open a repair request.&quot;,
+}
+ALIASES = {&quot;refunded&quot;: &quot;return&quot;, &quot;refund&quot;: &quot;return&quot;, &quot;returns&quot;: &quot;return&quot;}
+STOP = {&quot;the&quot;, &quot;a&quot;, &quot;are&quot;, &quot;can&quot;, &quot;may&quot;, &quot;how&quot;, &quot;what&quot;, &quot;is&quot;, &quot;in&quot;, &quot;to&quot;, &quot;of&quot;, &quot;i&quot;}
+
+def tokens(text):
+    return [ALIASES.get(word, word) for word in re.findall(r&quot;[a-z0-9]+&quot;, text.lower())
+            if word not in STOP]
+
+def chunks(text, size=32, overlap=6):
+    words = text.split()
+    for start in range(0, len(words), size - overlap):
+        yield &quot; &quot;.join(words[start:start + size])
+        if start + size &gt;= len(words):
+            break
+
+def cosine(a, b):
+    norm = math.sqrt(sum(x * x for x in a.values()) * sum(y * y for y in b.values()))
+    return sum(value * b.get(term, 0) for term, value in a.items()) / norm if norm else 0.
+
+def retrieve(question, top_k=2):
+    query = Counter(tokens(question))
+    entries = [(f&quot;{key}.{i}&quot;, chunk, Counter(tokens(chunk)))
+               for key, text in DOCUMENTS.items() for i, chunk in enumerate(chunks(text), 1)]
+    scored = [(cosine(query, vec), key, chunk) for key, chunk, vec in entries]
+    return sorted((entry for entry in scored if entry[0] &gt; 0),
+                  key=lambda entry: (-entry[0], entry[1]))[:top_k]
+
+def build_prompt(question, evidence):
+    context = &quot;\n&quot;.join(f&quot;[{key}] {text}&quot; for _, key, text in evidence)
+    return (&quot;Use these references as evidence. Cite their IDs. Say when evidence is insufficient.&quot;
+            f&quot;\n\nReferences:\n{context}\n\nQuestion: {question}\nAnswer:&quot;)
+
+def answer(question, model_dir=None):
+    evidence = retrieve(question)
+    if not evidence:
+        return &quot;Insufficient evidence.&quot;
+    if model_dir:
+        from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline
+        local = str(Path(model_dir).resolve(strict=True))
+        model = AutoModelForCausalLM.from_pretrained(local, local_files_only=True)
+        tokenizer = AutoTokenizer.from_pretrained(local, local_files_only=True)
+        generate = pipeline(&quot;text-generation&quot;, model=model, tokenizer=tokenizer, device=-1)
+        return generate(build_prompt(question, evidence), max_new_tokens=80,
+                        do_sample=False, return_full_text=False)[0][&quot;generated_text&quot;].strip()
+    return &quot;\n&quot;.join(f&quot;{text} [{key}]&quot; for _, key, text in evidence)
+
+if __name__ == &quot;__main__&quot;:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(&quot;question&quot;, nargs=&quot;?&quot;, default=&quot;How many days do I have to return unused items?&quot;)
+    parser.add_argument(&quot;--model-dir&quot;)
+    args = parser.parse_args()
+    assert &quot;30 days&quot; in answer(&quot;return unused items&quot;)
+    assert answer(&quot;temperature&quot;) == &quot;Insufficient evidence.&quot;
+    print(answer(args.question, args.model_dir))</code></pre></section>
+<section id="interview" class="level2"><h2>8. Interview question</h2>
+<details><summary>Is the LLM called independently once for evidence and a second time for the question?</summary><p>Standard RAG uses a single generator prefill for the combined prompt. Optional query rewriting, reranking and prefix caching can involve additional stages.</p></details></section>
+<section id="references" class="level2"><h2>9. References and videos</h2>
+<ul><li>Patrick Lewis et al. (2020-05-22). <cite><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></cite>. Combines parametric generation and retrieved text for knowledge-intensive tasks.</li><li>Nelson F. Liu et al. (2023-07-06). <cite><a href="https://arxiv.org/abs/2307.03172">Lost in the Middle: How Language Models Use Long Contexts</a></cite>. Evaluates the effects of evidence position and context length on question answering and retrieval.</li><li>Hugging Face (Living documentation). <cite><a href="https://huggingface.co/docs/transformers/main/en/cache_explanation">Transformers: Caching</a></cite>. Explains K/V reuse, mask length and cache behavior during generation.</li></ul><h3>Video lessons</h3><ul><li>3Blue1Brown. <a href="https://www.youtube.com/watch?v=wjZofJX0v4M">Transformers, the tech behind LLMs</a>. Follow the visual path from token embeddings to next-token sampling.</li></ul></section>
+<section id="summary" class="level2"><h2>10. Key takeaways</h2>
+<ul><li>Standard RAG operates in two stages: the question triggers retrieval, then the generator receives a combined prompt.</li><li>Causal attention still sees a fixed order.</li><li>Actual ordering depends on the chat template, context budget and model.</li></ul></section>
+</article><nav class="chapter-nav" aria-label="Lesson navigation"><a rel="prev" href="21-offline-indexing-online-retrieval.html" data-pt="← Indexação e recuperação em tempo de consulta" data-fa="→ نمایه‌سازی آفلاین و بازیابی هنگام درخواست">← Offline indexing and online retrieval</a><a rel="next" href="23-complete-rag-pipeline.html" data-pt="Fluxo completo de RAG →" data-fa="خط لولهٔ کامل RAG ←">Complete RAG pipeline →</a></nav><footer class="llm-footer"><a class="back-top" href="#top" data-pt="↑ Voltar ao início" data-fa="↑ بازگشت به بالا">↑ Back to top</a></footer></main></body></html>

@@ -1,0 +1,144 @@
+/* AI Twin style "signature" (Control Panel). Active when html[data-twin-layout="signature"] (with data-twin-style="glass",
+   so ai-twin-glass.js still moves the model settings into the ⚙ dialog). After the "signature" theme of portfolio.css and
+   public/cv-styles/signature.css: a charcoal header band tinted with the chosen colour, a very large grotesque "T-801"
+   next to a round robot portrait on concentric rings, monospaced uppercase technical labels, flat panels with numbered
+   heads (01 chat, 02 trajectory) and an accent rule. Colours come from the --tw-* palette of ai-twin-glass.css, so every
+   colour and both themes apply. */
+
+html[data-twin-layout="signature"] body.twin-page {
+  --sg-head: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --sg-mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  --sg-band: color-mix(in srgb, var(--tw-accent) 16%, #131315);
+  --sg-hot: color-mix(in srgb, var(--tw-accent) 82%, #fff);
+  --sg-panel: var(--tw-solid);
+  --sg-line: var(--tw-edge);
+  font-family: var(--sg-head);
+  background: radial-gradient(ellipse 60% 40% at 100% 0%, color-mix(in srgb, var(--tw-accent) 10%, transparent), transparent 70%), var(--tw-bg);
+}
+html[data-theme="light"][data-twin-layout="signature"] body.twin-page {
+  --sg-band: color-mix(in srgb, var(--tw-accent) 30%, #141416);
+  --sg-hot: color-mix(in srgb, var(--tw-accent) 62%, #fff);
+}
+html[data-twin-layout="signature"] body.twin-page .twin-bg-figure { display: none; }
+
+/* top bar: monospaced links */
+html[data-twin-layout="signature"] body.twin-page .site-logo { font-family: var(--sg-head); font-weight: 800; letter-spacing: -.03em; }
+html[data-twin-layout="signature"] body.twin-page .site-menu a { font-family: var(--sg-mono); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+html[data-twin-layout="signature"] body.twin-page .site-nav-links a.active { color: var(--tw-accent); }
+
+/* header band: kicker bar, huge name, round portrait on rings */
+html[data-twin-layout="signature"] body.twin-page .cv-header--centered {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 24px;
+  margin: .2rem 0 14px; padding: 18px 34px 18px 28px; text-align: left; border-radius: 10px;
+  color: #fff; border-bottom: 4px solid var(--sg-hot);
+  background: radial-gradient(ellipse 42% 120% at 92% 50%, color-mix(in srgb, var(--sg-hot) 24%, transparent), transparent 70%), var(--sg-band);
+  overflow: hidden;
+}
+html[data-twin-layout="signature"] body.twin-page .cv-header--centered::before {
+  content: "RAG ASSISTANT // AI TWIN"; grid-column: 1; grid-row: 1;
+  display: block; padding-top: 9px; border-top: 4px solid var(--sg-hot); width: fit-content;
+  font: 600 .68rem/1 var(--sg-mono); letter-spacing: .14em; color: #e9e6e8;
+}
+html[data-twin-layout="signature"] body.twin-page .cv-header--centered h1 { display: contents; }
+html[data-twin-layout="signature"] body.twin-page .cv-header--centered h1 > span:not(.model-status) {
+  grid-column: 1; grid-row: 2; margin: 6px 0 2px;
+  font: 800 clamp(2.4rem, 6vw, 4.4rem)/.92 var(--sg-head); letter-spacing: -.058em; color: #fff;
+}
+html[data-twin-layout="signature"] body.twin-page .twin-title-icon {
+  grid-column: 2; grid-row: 1 / span 3; width: 96px; height: 96px; margin: 0 14px; border-radius: 50%; border: 0;
+  background: var(--sg-band);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--sg-hot) 30%, transparent),
+    0 0 0 16px color-mix(in srgb, var(--sg-band) 70%, transparent), 0 0 0 17px color-mix(in srgb, var(--sg-hot) 34%, transparent),
+    0 0 0 30px transparent, 0 0 0 31px color-mix(in srgb, var(--sg-hot) 20%, transparent),
+    0 18px 40px #0000007a;
+}
+html[data-twin-layout="signature"] body.twin-page .twin-glass-sub {
+  grid-column: 1; grid-row: 3; margin: 4px 0 0; max-width: 56ch; text-wrap: pretty; text-shadow: none;
+  font: 600 .74rem/1.5 var(--sg-mono); text-transform: uppercase; letter-spacing: .08em; color: #d9d6da;
+}
+
+/* workspace: flat panels with numbered heads */
+html[data-twin-layout="signature"] body.twin-page .twin-workspace { grid-template-columns: minmax(0, 1.45fr) minmax(0, .78fr); gap: 14px; }
+html[data-twin-layout="signature"] body.twin-page .chat-widget,
+html[data-twin-layout="signature"] body.twin-page .twin-trace {
+  background: var(--sg-panel); border: 1px solid var(--sg-line); border-radius: 10px;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--tw-ink) 6%, transparent);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-twin-layout="signature"] body.twin-page .twin-glass-head,
+html[data-twin-layout="signature"] body.twin-page .twin-trace-head { min-height: 52px; padding: 6px 10px 6px 16px; border-bottom: 1px solid var(--sg-line); }
+html[data-twin-layout="signature"] body.twin-page .twin-glass-head::before,
+html[data-twin-layout="signature"] body.twin-page .twin-trace-title::before {
+  font: 700 .7rem/1 var(--sg-mono); letter-spacing: .1em; color: var(--tw-accent); margin-right: 10px;
+}
+html[data-twin-layout="signature"] body.twin-page .twin-glass-head::before { content: "01"; order: -2; }
+html[data-twin-layout="signature"] body.twin-page .twin-glass-head .model-status { order: -1; }
+html[data-twin-layout="signature"] body.twin-page .twin-trace-title::before { content: "02"; }
+html[data-twin-layout="signature"] body.twin-page .twin-glass-model,
+html[data-twin-layout="signature"] body.twin-page .twin-trace-title {
+  font: 700 .76rem/1 var(--sg-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--tw-ink);
+}
+html[data-twin-layout="signature"] body.twin-page .twin-glass-icon { border-radius: 4px; background: transparent; border-color: var(--sg-line); color: var(--tw-accent); }
+html[data-twin-layout="signature"] body.twin-page .twin-glass-icon:hover { background: var(--tw-accent); color: var(--tw-bg); }
+html[data-twin-layout="signature"] body.twin-page .twin-trace-badge {
+  border-radius: 3px; font-family: var(--sg-mono); letter-spacing: .1em; background: var(--tw-accent); color: var(--tw-bg);
+}
+html[data-twin-layout="signature"] body.twin-page .twin-trace-badge.is-generation { background: #c98a1b; color: #fff; }
+html[data-twin-layout="signature"] body.twin-page .twin-trace-badge.is-done { background: #2f855a; color: #fff; }
+
+/* messages */
+html[data-twin-layout="signature"] body.twin-page .chat-log { padding: 18px 18px; gap: 12px; }
+html[data-twin-layout="signature"] body.twin-page .chat-avatar { border-radius: 50%; box-shadow: 0 0 0 2px var(--sg-panel), 0 0 0 3px var(--tw-accent); }
+html[data-twin-layout="signature"] body.twin-page .chat-message--assistant .chat-bubble {
+  background: color-mix(in srgb, var(--tw-ink) 5%, var(--sg-panel)); color: var(--tw-ink);
+  border: 1px solid var(--sg-line); border-left: 4px solid var(--tw-accent); border-radius: 4px 10px 10px 4px; box-shadow: none;
+}
+html[data-twin-layout="signature"] body.twin-page .chat-message--user .chat-bubble {
+  background: var(--sg-band); color: #fff; border-radius: 10px 10px 2px 10px; box-shadow: inset 0 -3px 0 var(--sg-hot);
+}
+html[data-twin-layout="signature"] body.twin-page .twin-sources { border-top-color: var(--sg-line); }
+html[data-twin-layout="signature"] body.twin-page .twin-sources-label { font-family: var(--sg-mono); color: var(--tw-muted); letter-spacing: .1em; }
+html[data-twin-layout="signature"] body.twin-page .twin-source a { color: var(--tw-accent); }
+
+/* composer */
+html[data-twin-layout="signature"] body.twin-page .chat-form { background: transparent; border-top: 1px solid var(--sg-line); padding: 10px 12px; }
+html[data-twin-layout="signature"] body.twin-page .chat-form input { border-radius: 4px; background: var(--tw-bg); border-color: var(--sg-line); }
+html[data-twin-layout="signature"] body.twin-page .chat-form .download-btn {
+  border-radius: 4px; font-family: var(--sg-mono); text-transform: uppercase; letter-spacing: .08em; font-size: .78rem;
+  background: var(--tw-accent); color: var(--tw-bg);
+}
+
+/* trajectory */
+html[data-twin-layout="signature"] body.twin-page .twin-step-top { font-family: var(--sg-head); color: var(--tw-ink); }
+html[data-twin-layout="signature"] body.twin-page .twin-step-ms,
+html[data-twin-layout="signature"] body.twin-page .twin-step-items .s { font-family: var(--sg-mono); font-size: .7rem; }
+html[data-twin-layout="signature"] body.twin-page .twin-step-items .n { font-family: var(--sg-mono); color: var(--tw-accent); }
+html[data-twin-layout="signature"] body.twin-page .twin-step::before { background: var(--sg-line); }
+
+/* credit and dialogs */
+html[data-twin-layout="signature"] body.twin-page .twin-credit {
+  background: transparent; border-radius: 0; font: 600 .66rem/1.4 var(--sg-mono); text-transform: uppercase; letter-spacing: .12em;
+}
+html[data-twin-layout="signature"] body.twin-page .twin-info,
+html[data-twin-layout="signature"] body.twin-page .twin-settings-dialog {
+  border-radius: 10px; background: var(--sg-panel); border-top: 4px solid var(--tw-accent); box-shadow: 0 24px 60px #0000008a;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-twin-layout="signature"] body.twin-page .twin-info h2,
+html[data-twin-layout="signature"] body.twin-page .twin-settings-head h2 { font-family: var(--sg-head); font-weight: 800; letter-spacing: -.03em; }
+html[data-twin-layout="signature"] body.twin-page .twin-steps li::before { border-radius: 4px; font-family: var(--sg-mono); }
+
+@media (max-width: 760px) {
+  html[data-twin-layout="signature"] body.twin-page .twin-workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.4fr) minmax(0, .6fr); gap: 8px; }
+  html[data-twin-layout="signature"] body.twin-page .cv-header--centered { margin: 0 0 8px; padding: 12px 14px 12px 16px; column-gap: 12px; }
+  html[data-twin-layout="signature"] body.twin-page .cv-header--centered::before { font-size: .58rem; padding-top: 6px; }
+  html[data-twin-layout="signature"] body.twin-page .cv-header--centered h1 > span:not(.model-status) { font-size: 2.3rem; }
+  html[data-twin-layout="signature"] body.twin-page .twin-title-icon { width: 58px; height: 58px; margin: 0 10px 0 4px; }
+  html[data-twin-layout="signature"] body.twin-page .twin-glass-sub { font-size: .62rem; }
+  html[data-twin-layout="signature"] body.twin-page .twin-glass-head,
+  html[data-twin-layout="signature"] body.twin-page .twin-trace-head { min-height: 0; padding: 4px 8px 4px 12px; }
+  html[data-twin-layout="signature"] body.twin-page .chat-log { padding: 8px 10px; }
+}
+@media (max-height: 560px) {
+  html[data-twin-layout="signature"] body.twin-page .cv-header--centered::before { display: none; }
+}

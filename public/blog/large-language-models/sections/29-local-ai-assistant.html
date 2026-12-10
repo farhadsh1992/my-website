@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-themes="blue green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-pt="Arquitetura de um assistente de IA local | Modelos de linguagem de grande escala — Da tokenização ao RAG agêntico" data-fa="معماری دستیار هوشمند محلی | مدل‌های زبانی بزرگ — از توکن‌سازی تا RAG عاملی">Architecture of an intelligent local AI assistant | Large Language Models — From Tokenization to Agentic RAG</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../side-menu.css">
+<link rel="stylesheet" href="../css/diagrams.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/interactive-demos.css">
+<script src="../ui.js"></script>
+<script src="../side-menu.js" defer></script>
+<script src="../javascripts/navigation.js" defer></script>
+<script src="../javascripts/animations.js" defer></script>
+<script src="../javascripts/tokenizer.js" defer></script>
+<script src="../javascripts/embeddings.js" defer></script>
+<script src="../javascripts/attention.js" defer></script>
+<script src="../javascripts/transformer.js" defer></script>
+<script src="../javascripts/kv-cache.js" defer></script>
+<script src="../javascripts/rag-pipeline.js" defer></script>
+<script src="../javascripts/calculators.js" defer></script>
+<script src="../javascripts/copy-latex.js" defer></script>
+<!-- T-801 uses the blog's root assets when hosted by the blog. -->
+<script>
+(() => {
+  'use strict';
+  if (!['farhadshad.com','www.farhadshad.com'].includes(location.hostname)) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = '/t801.css';
+  const widget = document.createElement('script');
+  widget.src = '/t801.js';
+  document.head.append(css);
+  document.addEventListener('DOMContentLoaded', () => document.head.append(widget), {once:true});
+})();
+</script>
+</head>
+<body>
+<a class="llm-skip" href="#main" data-pt="Saltar para o conteúdo" data-fa="رفتن به محتوا">Skip to content</a><header id="top"><div class="wrap"><p><a href="../index.html" data-pt="Todos os temas" data-fa="همهٔ موضوع‌ها">All topics</a> / <a href="../index.html#practice" data-pt="Implementação e recursos" data-fa="پیاده‌سازی و منابع">Implementation and resources</a></p><h1 data-pt="Arquitetura de um assistente de IA local" data-fa="معماری دستیار هوشمند محلی">Architecture of an intelligent local AI assistant</h1><p class="llm-lesson-summary" data-pt="Encaminhar pedidos para modelos, índices e ferramentas." data-fa="هدایت درخواست‌ها به مدل‌ها، نمایه‌ها و ابزارها">Route requests to models, indexes and tools.</p></div></header>
+<main class="wrap lesson" id="main"><nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#intro" data-pt="Introdução e objetivos" data-fa="مقدمه و اهداف">Introduction and objectives</a></li><li><a href="#intuition" data-pt="Intuição e fluxo" data-fa="درک شهودی و جریان کار">Intuition and workflow</a></li><li><a href="#mechanics" data-pt="Mecanismo e matemática" data-fa="سازوکار و ریاضیات">Mechanics and mathematics</a></li><li><a href="#example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#lab" data-pt="Laboratório interativo" data-fa="آزمایشگاه تعاملی">Interactive lab</a></li><li><a href="#practice" data-pt="Variantes, limites e aplicações" data-fa="گونه‌ها، محدودیت‌ها و کاربردها">Variants, limits and applications</a></li><li><a href="#code" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#interview" data-pt="Questão de entrevista" data-fa="سؤال مصاحبه">Interview question</a></li><li><a href="#references" data-pt="Referências e vídeos" data-fa="مراجع و ویدیوها">References and videos</a></li><li><a href="#summary" data-pt="Ideias principais" data-fa="نکات کلیدی">Key takeaways</a></li></ol></nav><article lang="en" dir="ltr"><section id="intro" class="level2"><h2>1. Introduction and objectives</h2>
+<p><strong>A privacy-preserving local assistant routes based on the user’s goal.</strong> A translation, a document question and a request to send a message each require a different operation and different evidence or authorization.</p></section>
+<section id="intuition" class="level2"><h2>2. Intuition and workflow</h2>
+<p>A deterministic intent check can catch explicit commands such as “Rewrite Portuguese: Are you home?” before any retrieval. A lightweight classifier can handle ambiguous intent, with a clarification branch when necessary. Keep the original utterance and pass the relevant payload and language to the selected route.</p><figure class="llm-diagram"><svg viewBox="0 0 520 272" role="img" aria-label="Intent and permissions → Direct model, retrieval or tool → Plan and execute → Verify → Respond" xmlns="http://www.w3.org/2000/svg"><rect class="llm-current" x="20" y="10" width="480" height="31" rx="6"/><text x="260" y="30" text-anchor="middle">Intent and permissions</text><text x="260" y="56" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="62" width="480" height="31" rx="6"/><text x="260" y="82" text-anchor="middle">Direct model, retrieval or tool</text><text x="260" y="108" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="114" width="480" height="31" rx="6"/><text x="260" y="134" text-anchor="middle">Plan and execute</text><text x="260" y="160" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="166" width="480" height="31" rx="6"/><text x="260" y="186" text-anchor="middle">Verify</text><text x="260" y="212" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="218" width="480" height="31" rx="6"/><text x="260" y="238" text-anchor="middle">Respond</text></svg><figcaption>Intent and permissions → Direct model, retrieval or tool → Plan and execute → Verify → Respond</figcaption></figure></section>
+<section id="mechanics" class="level2"><h2>3. Mechanics and mathematics</h2>
+<p>Use the planner for multi-step questions and the router for selecting a capability per subtask. A query rewriter preserves identifiers and improves recall. The reranker orders retrieved evidence, the context builder enforces the evidence budget, synthesis answers, and a verifier checks claims, citations and units.</p></section>
+<section id="example" class="level2"><h2>4. Worked example</h2>
+<div class="llm-example"><p>A hypothetical assistant receives “Check the due date on invoice PT-041 and draft an email.” It retrieves the invoice, checks data access and taxes, then drafts from supported facts. A user-approved send path uses an email tool. Calendar actions verify timezone and participants; messaging confirms recipient and channel.</p></div><div class="llm-table" tabindex="0" role="region" aria-label="Example routing policy"><table><caption>Example routing policy</caption><thead><tr><th scope="col">Intent</th><th scope="col">Route</th><th scope="col">Boundary</th></tr></thead><tbody><tr><td>General and rewrite/translate</td><td>Direct model</td><td>Preserve input language and requested format</td></tr><tr><td>Math</td><td>Validated calculator</td><td>Show units and intermediate values</td></tr><tr><td>Policy</td><td>Dense/sparse retrieval</td><td>Use permitted, current evidence</td></tr><tr><td>Summarize</td><td>Selected-file reader</td><td>Use explicit source text</td></tr><tr><td>Multi-hop</td><td>Planner + GraphRAG or hybrid</td><td>Check each supporting hop</td></tr><tr><td>Email, calendar, messaging</td><td>Typed adapter or MCP</td><td>Review proposed external writes</td></tr><tr><td>Record lookup</td><td>Scoped local tools</td><td>Validate arguments and authorization</td></tr></tbody></table></div></section>
+<section id="lab" class="level2"><h2>5. Interactive lab</h2>
+<div class="llm-lab" data-demo="route" role="group" aria-label="Intent routing for direct, retrieval and tool requests"><h3>Intent routing for direct, retrieval and tool requests</h3></div>
+<div class="llm-lab" data-demo="agent" role="group" aria-label="Active retrieval and continuation"><h3>Active retrieval and continuation</h3></div></section>
+<section id="practice" class="level2"><h2>6. Variants, limits and applications</h2>
+<p>Keep local documents and models under the organization’s access controls. Use MCP or a typed adapter to expose narrowly scoped tools and validate calls. Read and write capabilities can have separate permissions. Test connector behavior, access boundaries, transcript retention, and audit metadata without collecting unnecessary document content.</p><p>Use direct generation for general questions and translation, a calculator for exact arithmetic, selected-file reading for summaries, sparse retrieval for codes, dense retrieval for paraphrases, and GraphRAG for connected records. Combine routes when a request spans several tasks.</p></section>
+<section id="code" class="level2"><h2>7. Python implementation</h2>
+<h3>routing.py</h3><div class="llm-copy-row"><button type="button" data-copy="code-1">Copy code</button><a href="../examples/routing.py" download>Download Python</a><span role="status"></span></div><pre class="python" tabindex="0" dir="ltr"><code id="code-1">&quot;&quot;&quot;Educational dry-run router.&quot;&quot;&quot;
+def route(text):
+    text = text.lower().strip()
+    if text.startswith((&quot;translate&quot;, &quot;rewrite&quot;, &quot;traduza&quot;)):
+        return &quot;direct LLM&quot;, False
+    if text.startswith((&quot;send email&quot;, &quot;send message&quot;, &quot;book appointment&quot;, &quot;add calendar&quot;)):
+        return &quot;prepare tool action&quot;, True
+    if text.startswith((&quot;summarize&quot;, &quot;summarise&quot;)):
+        return &quot;selected document&quot;, False
+    if any(term in text for term in (&quot;our policy&quot;, &quot;our handbook&quot;, &quot;invoice&quot;)):
+        return &quot;local retrieval&quot;, False
+    return &quot;direct LLM&quot;, False
+
+assert route(&quot;Rewrite Portuguese: Are you home?&quot;) == (&quot;direct LLM&quot;, False)
+assert route(&quot;Send email to Ana&quot;)[1]
+assert route(&quot;What does our policy say?&quot;)[0] == &quot;local retrieval&quot;
+for prompt in (&quot;Rewrite Portuguese: Are you home?&quot;, &quot;Send email to Ana&quot;, &quot;Our policy on returns&quot;):
+    print(prompt, &quot;→&quot;, route(prompt))</code></pre></section>
+<section id="interview" class="level2"><h2>8. Interview question</h2>
+<details><summary>What is the difference between planning and routing?</summary><p>A planner decides which steps are necessary. A router chooses a model, index or tool to execute each step.</p></details></section>
+<section id="references" class="level2"><h2>9. References and videos</h2>
+<ul><li>Patrick Lewis et al. (2020-05-22). <cite><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></cite>. Combines parametric generation and retrieved text for knowledge-intensive tasks.</li><li>Shunyu Yao et al. (2022-10-06). <cite><a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a></cite>. Studies interleaved model reasoning, actions and observations.</li><li>Model Context Protocol contributors (2025-11-25 edition). <cite><a href="https://modelcontextprotocol.io/specification/2025-11-25">Model Context Protocol Specification</a></cite>. Specifies an interoperability layer for model applications and tool servers.</li></ul><h3>Video lessons</h3><ul><li>3Blue1Brown. <a href="https://www.youtube.com/watch?v=wjZofJX0v4M">Transformers, the tech behind LLMs</a>. Follow the visual path from token embeddings to next-token sampling.</li></ul></section>
+<section id="summary" class="level2"><h2>10. Key takeaways</h2>
+<ul><li>A privacy-preserving local assistant routes based on the user’s goal.</li><li>Use the planner for multi-step questions and the router for selecting a capability per subtask.</li><li>Keep local documents and models under the organization’s access controls.</li></ul></section>
+</article><nav class="chapter-nav" aria-label="Lesson navigation"><a rel="prev" href="28-retrieval-quality-cost.html" data-pt="← Qualidade da recuperação e custo computacional" data-fa="→ کیفیت بازیابی در برابر هزینهٔ محاسباتی">← Retrieval quality versus computational cost</a><a rel="next" href="30-python-and-frameworks.html" data-pt="Implementações em Python, NumPy, PyTorch e Hugging Face →" data-fa="پیاده‌سازی با پایتون، NumPy، PyTorch و Hugging Face ←">Python, NumPy, PyTorch and Hugging Face implementations →</a></nav><footer class="llm-footer"><a class="back-top" href="#top" data-pt="↑ Voltar ao início" data-fa="↑ بازگشت به بالا">↑ Back to top</a></footer></main></body></html>

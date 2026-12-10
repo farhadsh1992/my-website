@@ -9,12 +9,15 @@
 //   /researcher, /image-gallery pages the panel can hide: 404 until switched on in their panel
 //   /api/gallery, /api/gallery/upload, /gallery-img/<id>   Image Gallery photos edited in the panel (worker/gallery.js)
 //   /api/research               Researcher table rows edited in the panel (worker/research.js)
+//   /api/panel/approve/status   browser waiting for the Mac app to approve a panel login (worker/device.js)
+//   /api/panel/device/pending, /api/panel/device/decide   the webiste_panel Mac app (worker/device.js)
 import { pageId, TOGGLED } from './pages.js';
 import * as gallery from './gallery.js';
 import * as research from './research.js';
 import * as panel from './panel.js';
 import * as settings from './site_settings.js';
 import * as session from './session.js';
+import * as device from './device.js';
 
 function pick(mod, method) {
   if (method === 'GET' || method === 'HEAD') return mod.onRequestGet;
@@ -53,6 +56,10 @@ export default {
       const handler = pick(session, request.method);
       return handler ? handler({ request, env, ctx }) : notAllowed();
     }
+
+    if (path === '/api/panel/approve/status') return request.method === 'GET' ? device.onStatus({ request, env }) : notAllowed();
+    if (path === '/api/panel/device/pending') return request.method === 'GET' ? device.onDevicePending({ request, env }) : notAllowed();
+    if (path === '/api/panel/device/decide') return request.method === 'POST' ? device.onDeviceDecide({ request, env }) : notAllowed();
 
     if (path === '/api/pages') return settings.onRequestPages({ env });
 

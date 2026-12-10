@@ -1,6 +1,6 @@
 /* Blog page, "illustrated timeline" design (from blog-timeline.html, 2026-12-09).
    Scoped to body.blog-tl. Mode follows the site theme (html[data-theme]); the colour style comes from
-   html[data-blog-style] = navy (default) | wine | copper, chosen in the private /panel/blog page. */
+   html[data-blog-style] = navy (default) | wine | copper | red | dune | doomsday | christmas | newyear | white | black | lightblue | darkblue, chosen in the private /panel/blog page. */
 
 body.blog-tl {
   /* Navy, dark (default) */
@@ -31,6 +31,124 @@ html[data-blog-style="copper"] body.blog-tl {
 html[data-theme="light"][data-blog-style="copper"] body.blog-tl {
   --b-bg: #f4efe9; --b-panel: #fffdfa; --b-ink: #221c1a; --b-muted: #665951; --b-accent: #9c2007; --b-line: #dfd3ca;
   --b-glass: #fffaf0b8; --b-glint: #ffffffcf; --b-depth: #78635132; --b-ambient: #e5b79e70;
+}
+/* Red (rust red, #701705) */
+html[data-blog-style="red"] body.blog-tl {
+  --b-bg: #1a0b08; --b-panel: #2c120c; --b-ink: #fff3ee; --b-muted: #e3c3b8; --b-accent: #ffad99; --b-line: #5e2a1d;
+  --b-glass: #3a1810c9; --b-glint: #ffd2c443; --b-depth: #0008; --b-ambient: #70170566;
+}
+html[data-theme="light"][data-blog-style="red"] body.blog-tl {
+  --b-bg: #f8eeeb; --b-panel: #fffcfb; --b-ink: #2a1410; --b-muted: #6b4a42; --b-accent: #701705; --b-line: #ead4cd;
+  --b-glass: #fff6f3bf; --b-glint: #ffffffcf; --b-depth: #70170530; --b-ambient: #d9917c55;
+}
+/* Dune (desert sand and brown) */
+html[data-blog-style="dune"] body.blog-tl {
+  --b-bg: #17100a; --b-panel: #2a1d12; --b-ink: #fbf1e4; --b-muted: #dcc6a8; --b-accent: #f2b766; --b-line: #5b4027;
+  --b-glass: #33241699; --b-glint: #ffe2b840; --b-depth: #0008; --b-ambient: #8a5a2a5c;
+}
+html[data-theme="light"][data-blog-style="dune"] body.blog-tl {
+  --b-bg: #f5ecdf; --b-panel: #fffbf4; --b-ink: #2b1d10; --b-muted: #66513b; --b-accent: #7a4a1c; --b-line: #e3d2bb;
+  --b-glass: #fff8edbf; --b-glint: #ffffffcf; --b-depth: #7a573332; --b-ambient: #e2b77a66;
+}
+/* Doomsday (dark green-black, green glow) */
+html[data-blog-style="doomsday"] body.blog-tl {
+  --b-bg: #08100c; --b-panel: #16231d; --b-ink: #eefcf3; --b-muted: #b5d4c2; --b-accent: #8ef0b0; --b-line: #2e4a3c;
+  --b-glass: #1a2b23c9; --b-glint: #b8ffd23a; --b-depth: #000a; --b-ambient: #1f8a4e4d;
+}
+html[data-theme="light"][data-blog-style="doomsday"] body.blog-tl {
+  --b-bg: #edf5f0; --b-panel: #fbfefc; --b-ink: #102419; --b-muted: #43594c; --b-accent: #16693a; --b-line: #cbded2;
+  --b-glass: #f4fbf6bf; --b-glint: #ffffffcf; --b-depth: #1d4a3230; --b-ambient: #8fd6a855;
+}
+/* Christmas (deep red with green) */
+html[data-blog-style="christmas"] body.blog-tl {
+  --b-bg: #1d0707; --b-panel: #3a0e0e; --b-ink: #fff5f0; --b-muted: #ecc9c2; --b-accent: #7fdca2; --b-line: #6a2424;
+  --b-glass: #470f10c9; --b-glint: #ffd8cf40; --b-depth: #0009; --b-ambient: #8b151566;
+}
+html[data-theme="light"][data-blog-style="christmas"] body.blog-tl {
+  --b-bg: #f9efed; --b-panel: #fffdfc; --b-ink: #2a0f0f; --b-muted: #6a4040; --b-accent: #1f7a45; --b-line: #ead0cc;
+  --b-glass: #fff7f5bf; --b-glint: #ffffffcf; --b-depth: #8b151530; --b-ambient: #e0909066;
+}
+/* New Year (midnight blue with gold) */
+html[data-blog-style="newyear"] body.blog-tl {
+  --b-bg: #070b1f; --b-panel: #0f1838; --b-ink: #f4f3ff; --b-muted: #c4c8e4; --b-accent: #f5c451; --b-line: #2c3766;
+  --b-glass: #141e44c9; --b-glint: #ffe7a83d; --b-depth: #0009; --b-ambient: #3d3a8a5c;
+}
+html[data-theme="light"][data-blog-style="newyear"] body.blog-tl {
+  --b-bg: #f1f2f9; --b-panel: #fefeff; --b-ink: #0f1533; --b-muted: #4a5072; --b-accent: #7a5a00; --b-line: #d6d9ea;
+  --b-glass: #f7f8ffbf; --b-glint: #ffffffcf; --b-depth: #0b123330; --b-ambient: #e6c46a55;
+}
+/* White (white surfaces, near-black ink; same in both themes) */
+html[data-blog-style="white"] body.blog-tl {
+  --b-bg: #ffffff; --b-panel: #f6f6f6; --b-ink: #111111; --b-muted: #555555; --b-accent: #111111; --b-line: #dddddd;
+  --b-glass: #f8f8f8d9; --b-glint: #ffffffcf; --b-depth: #0000001f; --b-ambient: #e6e6e680;
+}
+html[data-theme="light"][data-blog-style="white"] body.blog-tl {
+  --b-bg: #ffffff; --b-panel: #f6f6f6; --b-ink: #111111; --b-muted: #555555; --b-accent: #111111; --b-line: #dddddd;
+  --b-glass: #f8f8f8d9; --b-glint: #ffffffcf; --b-depth: #0000001f; --b-ambient: #e6e6e680;
+}
+/* Black (black surfaces, white ink; same in both themes) */
+html[data-blog-style="black"] body.blog-tl {
+  --b-bg: #0a0a0a; --b-panel: #151515; --b-ink: #f5f5f5; --b-muted: #b5b5b5; --b-accent: #ffffff; --b-line: #333333;
+  --b-glass: #1a1a1ad9; --b-glint: #ffffff2e; --b-depth: #000a; --b-ambient: #44444466;
+}
+html[data-theme="light"][data-blog-style="black"] body.blog-tl {
+  --b-bg: #0a0a0a; --b-panel: #151515; --b-ink: #f5f5f5; --b-muted: #b5b5b5; --b-accent: #ffffff; --b-line: #333333;
+  --b-glass: #1a1a1ad9; --b-glint: #ffffff2e; --b-depth: #000a; --b-ambient: #44444466;
+}
+/* Light blue (pale blue surfaces, blue accent; pale in both themes) */
+html[data-blog-style="lightblue"] body.blog-tl {
+  --b-bg: #eef4fa; --b-panel: #f9fbfe; --b-ink: #15304b; --b-muted: #46607a; --b-accent: #2a6db3; --b-line: #c4d5e6;
+  --b-glass: #f4f8fcbf; --b-glint: #ffffffcf; --b-depth: #2a6db32b; --b-ambient: #a9c9ea66;
+}
+html[data-theme="light"][data-blog-style="lightblue"] body.blog-tl {
+  --b-bg: #eef4fa; --b-panel: #f9fbfe; --b-ink: #15304b; --b-muted: #46607a; --b-accent: #2a6db3; --b-line: #c4d5e6;
+  --b-glass: #f4f8fcbf; --b-glint: #ffffffcf; --b-depth: #2a6db32b; --b-ambient: #a9c9ea66;
+}
+/* Dark blue (deep navy, light-blue accent) */
+html[data-blog-style="darkblue"] body.blog-tl {
+  --b-bg: #070e18; --b-panel: #0e1a2b; --b-ink: #eaf2ff; --b-muted: #a9bcd6; --b-accent: #7fb6ff; --b-line: #24395a;
+  --b-glass: #122239d0; --b-glint: #bcd9ff38; --b-depth: #000a; --b-ambient: #1d4f9a55;
+}
+html[data-theme="light"][data-blog-style="darkblue"] body.blog-tl {
+  --b-bg: #e8eef7; --b-panel: #f8fbff; --b-ink: #0e1a2b; --b-muted: #3c4f6b; --b-accent: #1a4f99; --b-line: #c3d1e4;
+  --b-glass: #f1f5fbbf; --b-glint: #ffffffcf; --b-depth: #0e1a2b30; --b-ambient: #7fa6db55;
+}
+/* Hogwarts houses (Harry Potter): Gryffindor, Hufflepuff, Ravenclaw, Slytherin */
+/* Gryffindor: scarlet and gold */
+html[data-blog-style="gryffindor"] body.blog-tl {
+  --b-bg: #1d0a08; --b-panel: #2e110d; --b-ink: #fff4ea; --b-muted: #e6c9b8; --b-accent: #f0c75e; --b-line: #5e2a1f;
+  --b-glass: #2e110d99; --b-glint: #f0c75e40; --b-depth: #0008; --b-ambient: #74000166;
+}
+html[data-theme="light"][data-blog-style="gryffindor"] body.blog-tl {
+  --b-bg: #f3e9e2; --b-panel: #fffbf7; --b-ink: #2a0f0a; --b-muted: #6a4636; --b-accent: #740001; --b-line: #ead3c4;
+  --b-glass: #fffbf7bf; --b-glint: #ffffffcf; --b-depth: #7400012b; --b-ambient: #d3a62555;
+}
+/* Hufflepuff: yellow and black */
+html[data-blog-style="hufflepuff"] body.blog-tl {
+  --b-bg: #1a1610; --b-panel: #29231a; --b-ink: #fff8e8; --b-muted: #ddd0b0; --b-accent: #ecb939; --b-line: #554832;
+  --b-glass: #29231a99; --b-glint: #ecb93940; --b-depth: #0008; --b-ambient: #372e2966;
+}
+html[data-theme="light"][data-blog-style="hufflepuff"] body.blog-tl {
+  --b-bg: #f6f0de; --b-panel: #fffdf6; --b-ink: #231d12; --b-muted: #5e5235; --b-accent: #7a5a00; --b-line: #e8dcb8;
+  --b-glass: #fffdf6bf; --b-glint: #ffffffcf; --b-depth: #372e292b; --b-ambient: #ecb93955;
+}
+/* Ravenclaw: blue and bronze */
+html[data-blog-style="ravenclaw"] body.blog-tl {
+  --b-bg: #0c1226; --b-panel: #141d3a; --b-ink: #eef1fb; --b-muted: #bfc6dd; --b-accent: #d1a467; --b-line: #2e3a63;
+  --b-glass: #141d3a99; --b-glint: #d1a46740; --b-depth: #0008; --b-ambient: #0e1a4066;
+}
+html[data-theme="light"][data-blog-style="ravenclaw"] body.blog-tl {
+  --b-bg: #e8ebf4; --b-panel: #fbfcff; --b-ink: #0e1a40; --b-muted: #46506e; --b-accent: #7a5522; --b-line: #d3d9ea;
+  --b-glass: #fbfcffbf; --b-glint: #ffffffcf; --b-depth: #0e1a402b; --b-ambient: #946b2d55;
+}
+/* Slytherin: green and silver */
+html[data-blog-style="slytherin"] body.blog-tl {
+  --b-bg: #0b1a11; --b-panel: #12291b; --b-ink: #eef6f0; --b-muted: #bccbc1; --b-accent: #c8ccce; --b-line: #2b4a37;
+  --b-glass: #12291b99; --b-glint: #c8ccce40; --b-depth: #0008; --b-ambient: #1a472a66;
+}
+html[data-theme="light"][data-blog-style="slytherin"] body.blog-tl {
+  --b-bg: #e7efe9; --b-panel: #fbfdfb; --b-ink: #0f2618; --b-muted: #46594c; --b-accent: #1a472a; --b-line: #d2e0d6;
+  --b-glass: #fbfdfbbf; --b-glint: #ffffffcf; --b-depth: #1a472a2b; --b-ambient: #aaaaaa55;
 }
 
 body.blog-tl a { color: inherit; text-underline-offset: .2em; }
@@ -138,3 +256,8 @@ body.blog-tl .site-logo { color: var(--b-ink); }
   .blog-tl .bt-watch { margin-inline-start: 0; }
   .blog-tl .bt-intro { margin-top: 18px; }
 }
+
+/* Set in /panel/blog: the banner bar or single animations switched off, and the MCP box (panel only) */
+.blog-mcp[hidden], .bt-banner-buttons[hidden], .bt-banner-buttons button[hidden] { display: none !important; }
+.blog-tl .blog-mcp--public p { margin: .4rem 0 0; }
+.blog-tl .blog-mcp--public a { overflow-wrap: anywhere; }

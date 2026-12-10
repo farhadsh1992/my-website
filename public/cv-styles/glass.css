@@ -1,0 +1,217 @@
+/* CV style "glass" (Control Panel). Active when html[data-cv-layout="glass"]; see public/cv-styles/README.md. */
+/* After the My Projects glass gallery (projects-gallery.css): soft colour blobs behind the page, frosted rounded
+   cards with a sheen on top, a centred big bold intro with a round portrait, and a floating pill for the section bar.
+   Colours come only from the --x-* palette of cv-exec.css, so every colour chosen in /panel/cv and both themes work. */
+
+html[data-cv-layout="glass"] body.cv-exec {
+  --g-glass: color-mix(in srgb, var(--x-page) 70%, transparent);
+  --g-tile: color-mix(in srgb, var(--x-surface) 52%, transparent);
+  --g-sheen: color-mix(in srgb, var(--x-hero-ink) 14%, transparent);
+  --g-edge: color-mix(in srgb, var(--x-line) 80%, transparent);
+  --g-shadow: color-mix(in srgb, var(--x-hero) 30%, transparent);
+  --g-blob-1: color-mix(in srgb, var(--x-accent) 30%, transparent);
+  --g-blob-2: color-mix(in srgb, var(--x-hero) 62%, transparent);
+  --g-blob-3: color-mix(in srgb, var(--x-glow-hero) 18%, transparent);
+  --g-radius: 24px;
+  background:
+    radial-gradient(42rem 32rem at 8% 6%, var(--g-blob-1), transparent 70%),
+    radial-gradient(46rem 36rem at 92% 18%, var(--g-blob-2), transparent 70%),
+    radial-gradient(56rem 40rem at 50% 108%, var(--g-blob-3), transparent 70%),
+    var(--x-app-bg);
+  background-attachment: fixed;
+}
+/* pale palettes: light theme (except Dark blue and Black, dark in both themes), and White / Light blue in both */
+html[data-theme="light"][data-cv-layout="glass"]:not([data-cv-accent|="darkblue"]):not([data-cv-accent|="black"]) body.cv-exec,
+html[data-cv-layout="glass"][data-cv-accent|="white"] body.cv-exec,
+html[data-cv-layout="glass"][data-cv-accent|="lightblue"] body.cv-exec {
+  --g-glass: color-mix(in srgb, var(--x-page) 62%, transparent);
+  --g-tile: color-mix(in srgb, var(--x-page) 55%, transparent);
+  --g-sheen: color-mix(in srgb, var(--x-hero-ink) 70%, transparent);
+  --g-shadow: color-mix(in srgb, var(--x-hero) 16%, transparent);
+  --g-blob-1: color-mix(in srgb, var(--x-accent) 26%, transparent);
+  --g-blob-2: color-mix(in srgb, var(--x-hero) 22%, transparent);
+  --g-blob-3: color-mix(in srgb, var(--x-glow-hero) 30%, transparent);
+}
+
+/* top bar and contact values follow the CV palette (White / Light blue stay pale in the dark theme) */
+html[data-cv-layout="glass"] body.cv-exec .site-logo,
+html[data-cv-layout="glass"] body.cv-exec:not(.cv-m) .site-nav-links a.active,
+html[data-cv-layout="glass"] body.cv-exec:not(.cv-m) .site-nav-links a:hover { color: var(--x-ink); }
+html[data-cv-layout="glass"] body.cv-exec:not(.cv-m) .site-nav-links a:not(.active):not(:hover) { color: var(--x-muted); }
+html[data-cv-layout="glass"] body.cv-exec .site-nav .icon-btn,
+html[data-cv-layout="glass"] body.cv-exec .site-nav select { color: var(--x-ink); border-color: var(--x-line); }
+html[data-cv-layout="glass"] body.cv-exec .sidebar-content span:last-child:not(.sidebar-label) { color: var(--x-ink); }
+
+/* the page itself is see-through: the cards are the surfaces */
+html[data-cv-layout="glass"] body.cv-exec .cv-stage {
+  width: min(100% - 2 * clamp(10px, 3vw, 32px), 1180px);
+  background: transparent; box-shadow: none; border-radius: 0; overflow: visible;
+}
+html[data-cv-layout="glass"] body.cv-exec .cv { background: transparent; color: var(--x-ink); }
+
+/* glass surface (shared by the header pill, the nav, every card) */
+html[data-cv-layout="glass"] body.cv-exec .section-nav,
+html[data-cv-layout="glass"] body.cv-exec .cv-content > .cv-section,
+html[data-cv-layout="glass"] body.cv-exec .career > .cv-section,
+html[data-cv-layout="glass"] body.cv-exec .cv-content > .cv-sidebar {
+  background: linear-gradient(155deg, var(--g-sheen), transparent 58%) var(--g-glass);
+  border: 1px solid var(--g-edge);
+  box-shadow: inset 0 1px 0 var(--g-sheen), 0 4px 0 var(--g-edge), 0 18px 34px var(--g-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* ---- centred intro ---- */
+html[data-cv-layout="glass"] body.cv-exec .cv-header {
+  background: transparent; background-image: none; box-shadow: none; color: var(--x-ink);
+  padding: clamp(24px, 4.6cqi, 60px) var(--pad) clamp(18px, 3cqi, 34px); text-align: center;
+}
+html[data-cv-layout="glass"] body.cv-exec .profile-row { display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 2.4cqi, 26px); }
+html[data-cv-layout="glass"] body.cv-exec .profile-info { display: flex; flex-direction: column; align-items: center; text-align: center; }
+html[data-cv-layout="glass"] body.cv-exec .avatar-frame { --frame-radius: 999px; width: clamp(118px, 15cqi, 168px); }
+html[data-cv-layout="glass"] body.cv-exec .avatar {
+  border: 1px solid var(--g-edge);
+  background: linear-gradient(155deg, var(--g-sheen), transparent 60%) var(--g-glass);
+  box-shadow: inset 0 1px 0 var(--g-sheen), 0 14px 34px var(--g-shadow), 0 0 44px color-mix(in srgb, var(--x-accent) 28%, transparent);
+}
+html[data-cv-layout="glass"] body.cv-exec .avatar-frame { --x-glow: var(--x-accent); }
+html[data-cv-layout="glass"] body.cv-exec .cv h1 {
+  color: var(--x-ink); font-size: clamp(2.7rem, 9cqi, 6.6rem); line-height: .96; letter-spacing: -.072em; font-weight: 800;
+}
+html[data-cv-layout="glass"] body.cv-exec .title-row { justify-content: center; margin-top: .9rem; }
+html[data-cv-layout="glass"] body.cv-exec .cv .title { color: var(--x-accent); }
+html[data-cv-layout="glass"] body.cv-exec .cv .specialty { color: var(--x-muted); opacity: 1; margin-inline: auto; }
+html[data-cv-layout="glass"] body.cv-exec .cv .tagline {
+  margin-top: .9rem; padding: .3rem .8rem; border: 1px solid var(--g-edge); border-radius: 999px;
+  color: var(--x-ink); background: var(--g-tile);
+}
+html[data-cv-layout="glass"] body.cv-exec .download-buttons { justify-content: center; }
+html[data-cv-layout="glass"] body.cv-exec .cv-header .download-btn {
+  --x-btn-glow: var(--x-accent); color: var(--x-ink); border-color: var(--g-edge);
+  background: linear-gradient(155deg, var(--g-sheen), transparent 60%) var(--g-glass);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+
+/* ---- floating pill for the section bar ---- */
+html[data-cv-layout="glass"] body.cv-exec .section-nav {
+  top: 10px; width: fit-content; max-width: 100%; margin: 0 auto; padding: .3rem .45rem;
+  justify-content: center; gap: .15rem; border-radius: 28px;
+}
+html[data-cv-layout="glass"] body.cv-exec .section-nav a { border-radius: 999px; color: var(--x-muted); padding: 0 .85rem; }
+html[data-cv-layout="glass"] body.cv-exec .section-nav a:hover { color: var(--x-ink); text-decoration: none; background: var(--g-tile); }
+html[data-cv-layout="glass"] body.cv-exec .section-nav a.active {
+  color: var(--x-ink); background: color-mix(in srgb, var(--x-accent) 20%, transparent);
+  box-shadow: inset 0 1px 0 var(--g-sheen), 0 0 0 1px color-mix(in srgb, var(--x-accent) 40%, transparent);
+}
+html[data-cv-layout="glass"] body.cv-exec .section-nav a.active::after { content: none; }
+
+/* ---- cards ---- */
+html[data-cv-layout="glass"] body.cv-exec .cv-content { padding: clamp(20px, 3cqi, 34px) 0 clamp(36px, 5cqi, 64px); gap: clamp(16px, 2.2cqi, 26px); }
+html[data-cv-layout="glass"] body.cv-exec .career { gap: clamp(16px, 2.2cqi, 26px); }
+html[data-cv-layout="glass"] body.cv-exec .cv-content > .cv-section,
+html[data-cv-layout="glass"] body.cv-exec .career > .cv-section,
+html[data-cv-layout="glass"] body.cv-exec .cv-content > .cv-sidebar {
+  padding: clamp(20px, 3cqi, 36px); border-radius: var(--g-radius);
+}
+html[data-cv-layout="glass"] body.cv-exec .cv-sidebar { border-top: 1px solid var(--g-edge); top: 5.5rem; }
+html[data-cv-layout="glass"] body.cv-exec .cv-sidebar:hover { transform: none; }
+html[data-cv-layout="glass"] body.cv-exec .cv h2 { color: var(--x-ink); font-size: clamp(1.4rem, 2.4cqi, 1.8rem); font-weight: 800; letter-spacing: -.045em; }
+html[data-cv-layout="glass"] body.cv-exec:not(.cv-m) .cv-section > h2::after,
+html[data-cv-layout="glass"] body.cv-exec:not(.cv-m) .cv-sidebar > h2::after {
+  content: ""; display: block; width: 2.2rem; height: 4px; margin-top: .55rem; border-radius: 4px;
+  background: linear-gradient(90deg, var(--x-accent), color-mix(in srgb, var(--x-accent) 20%, transparent));
+}
+html[data-cv-layout="glass"] body.cv-exec .sidebar-icon { color: var(--x-accent); }
+
+/* entries are small glass tiles inside the cards */
+html[data-cv-layout="glass"] body.cv-exec .cv-entry,
+html[data-cv-layout="glass"] body.cv-exec .cv-entry:first-of-type {
+  margin: 0 0 12px; padding: clamp(14px, 2cqi, 20px); border: 1px solid var(--g-edge); border-radius: 16px;
+  background: linear-gradient(155deg, var(--g-sheen), transparent 45%) var(--g-tile);
+  box-shadow: inset 0 1px 0 var(--g-sheen);
+}
+html[data-cv-layout="glass"] body.cv-exec .cv-entry:last-child { margin-bottom: 0; }
+html[data-cv-layout="glass"] body.cv-exec .cv-dates {
+  border-radius: 999px; color: var(--x-accent); background: color-mix(in srgb, var(--x-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--x-accent) 28%, transparent); box-shadow: none;
+}
+html[data-cv-layout="glass"] body.cv-exec .cv-focus-list li,
+html[data-cv-layout="glass"] body.cv-exec .skills li {
+  color: var(--x-ink); background: var(--g-tile); border-color: var(--g-edge); box-shadow: inset 0 1px 0 var(--g-sheen);
+}
+html[data-cv-layout="glass"] body.cv-exec .cv-focus-list li[aria-pressed="true"] { color: #fff; background: var(--x-hl); border-color: var(--x-hl); }
+html[data-cv-layout="glass"] body.cv-exec .cv .download-btn--sm { color: var(--x-accent); background: var(--g-tile); }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-cv-layout="glass"] body.cv-exec:not(.cv-m) .career > .cv-section,
+  html[data-cv-layout="glass"] body.cv-exec:not(.cv-m) .cv-content > .cv-section { transition: transform .2s ease-out, box-shadow .2s ease-out; }
+  html[data-cv-layout="glass"] body.cv-exec:not(.cv-m) .career > .cv-section:hover,
+  html[data-cv-layout="glass"] body.cv-exec:not(.cv-m) .cv-content > .cv-section:hover {
+    transform: translateY(-3px);
+    box-shadow: inset 0 1px 0 var(--g-sheen), 0 6px 0 var(--g-edge), 0 26px 44px var(--g-shadow);
+  }
+}
+
+/* ---- phones (body.cv-m): centred glass profile card, glass accordion cards ---- */
+html[data-cv-layout="glass"] body.cv-exec.cv-m .cv-stage { width: calc(100% - 20px); padding: 0; background: transparent; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .cv-header {
+  padding: 22px 16px 16px; border-radius: 22px;
+  background: linear-gradient(155deg, var(--g-sheen), transparent 58%) var(--g-glass);
+  border: 1px solid var(--g-edge);
+  box-shadow: inset 0 1px 0 var(--g-sheen), 0 4px 0 var(--g-edge), 0 18px 34px var(--g-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+}
+html[data-cv-layout="glass"] body.cv-exec.cv-m .profile-row { display: flex; flex-direction: column; align-items: center; gap: 0; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .profile-info { display: contents; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .profile-row > *, html[data-cv-layout="glass"] body.cv-exec.cv-m .profile-info > * { align-self: center; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .profile-info > .profile-links { align-self: stretch; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .avatar-frame { --frame-radius: 999px; width: 112px; margin-bottom: 14px; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .avatar { width: 112px; aspect-ratio: 1; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .avatar-frame::before { border-radius: 999px; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .cv h1 { font-size: clamp(2rem, 10vw, 2.6rem); line-height: 1; letter-spacing: -.06em; text-align: center; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .title-row { justify-content: center; margin-top: .5rem; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .cv .title { font-size: .88rem; text-align: center; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .cv .specialty { margin-top: .45rem; font-size: .78rem; text-align: center; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .cv .tagline { margin-top: .7rem; font-size: .74rem; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .download-buttons { justify-content: center; margin-top: .8rem; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .cv-header .download-btn {
+  min-height: 40px; padding: .35rem 1.2rem; border-color: transparent; color: var(--x-page); background: var(--x-accent);
+}
+html[data-cv-layout="glass"] body.cv-exec.cv-m .profile-links { width: 100%; margin-top: .9rem; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .profile-links a { color: var(--x-ink); background: var(--g-tile); }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .profile-links a + a { border-inline-start: 1px solid var(--g-edge); }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .profile-links a:hover { color: var(--x-accent); background: color-mix(in srgb, var(--x-accent) 14%, transparent); }
+
+html[data-cv-layout="glass"] body.cv-exec.cv-m .cv-content { gap: 11px; margin-top: 12px; padding: 0 0 8px; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .cv-section,
+html[data-cv-layout="glass"] body.cv-exec.cv-m .cv-content > .cv-sidebar { padding: 0 14px; border-radius: 18px; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .cv-acc > summary h2 { font-size: 1.14rem; letter-spacing: -.03em; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .cv-acc-icon,
+html[data-cv-layout="glass"] body.cv-exec.cv-m .cv-acc-toggle {
+  background: linear-gradient(155deg, var(--g-sheen), transparent 60%) color-mix(in srgb, var(--x-accent) 16%, transparent);
+  box-shadow: inset 0 1px 0 var(--g-sheen);
+}
+html[data-cv-layout="glass"] body.cv-exec.cv-m .cv-acc[open] > summary { border-bottom: 1px solid var(--g-edge); margin-bottom: .7rem; }
+html[data-cv-layout="glass"] body.cv-exec.cv-m .cv-entry,
+html[data-cv-layout="glass"] body.cv-exec.cv-m .cv-acc-body > .cv-entry:first-child { padding: 13px; border-radius: 14px; }
+
+/* ---- print: plain black on white ---- */
+@media print {
+  html[data-cv-layout="glass"] body.cv-exec { background: #fff !important; }
+  html[data-cv-layout="glass"] body.cv-exec .cv, html[data-cv-layout="glass"] body.cv-exec .cv * { transition: none !important; animation: none !important; }
+  html[data-cv-layout="glass"] body.cv-exec .cv .specialty { margin-inline: 0; }
+  html[data-cv-layout="glass"] body.cv-exec .cv-dates { background: none !important; border: 0 !important; }
+  html[data-cv-layout="glass"] body.cv-exec .cv-header,
+  html[data-cv-layout="glass"] body.cv-exec .cv-section,
+  html[data-cv-layout="glass"] body.cv-exec .cv-sidebar,
+  html[data-cv-layout="glass"] body.cv-exec .cv-entry,
+  html[data-cv-layout="glass"] body.cv-exec .cv .tagline {
+    background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; transform: none !important;
+  }
+  html[data-cv-layout="glass"] body.cv-exec .cv-header { text-align: start; }
+  html[data-cv-layout="glass"] body.cv-exec .profile-row, html[data-cv-layout="glass"] body.cv-exec .profile-info { display: block; text-align: start; }
+  html[data-cv-layout="glass"] body.cv-exec .title-row { justify-content: flex-start; }
+  html[data-cv-layout="glass"] body.cv-exec .cv-entry { padding: 5pt 0 !important; border-top: 1px solid #ccc !important; border-radius: 0; }
+  html[data-cv-layout="glass"] body.cv-exec .cv-section > h2::after, html[data-cv-layout="glass"] body.cv-exec .cv-sidebar > h2::after { content: none !important; }
+}

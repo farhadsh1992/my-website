@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en" data-themes="blue green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-pt="Implementações em Python, NumPy, PyTorch e Hugging Face | Modelos de linguagem de grande escala — Da tokenização ao RAG agêntico" data-fa="پیاده‌سازی با پایتون، NumPy، PyTorch و Hugging Face | مدل‌های زبانی بزرگ — از توکن‌سازی تا RAG عاملی">Python, NumPy, PyTorch and Hugging Face implementations | Large Language Models — From Tokenization to Agentic RAG</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../side-menu.css">
+<link rel="stylesheet" href="../css/diagrams.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/interactive-demos.css">
+<script src="../ui.js"></script>
+<script src="../side-menu.js" defer></script>
+<script src="../javascripts/navigation.js" defer></script>
+<script src="../javascripts/animations.js" defer></script>
+<script src="../javascripts/tokenizer.js" defer></script>
+<script src="../javascripts/embeddings.js" defer></script>
+<script src="../javascripts/attention.js" defer></script>
+<script src="../javascripts/transformer.js" defer></script>
+<script src="../javascripts/kv-cache.js" defer></script>
+<script src="../javascripts/rag-pipeline.js" defer></script>
+<script src="../javascripts/calculators.js" defer></script>
+<script src="../javascripts/copy-latex.js" defer></script>
+<!-- T-801 uses the blog's root assets when hosted by the blog. -->
+<script>
+(() => {
+  'use strict';
+  if (!['farhadshad.com','www.farhadshad.com'].includes(location.hostname)) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = '/t801.css';
+  const widget = document.createElement('script');
+  widget.src = '/t801.js';
+  document.head.append(css);
+  document.addEventListener('DOMContentLoaded', () => document.head.append(widget), {once:true});
+})();
+</script>
+</head>
+<body>
+<a class="llm-skip" href="#main" data-pt="Saltar para o conteúdo" data-fa="رفتن به محتوا">Skip to content</a><header id="top"><div class="wrap"><p><a href="../index.html" data-pt="Todos os temas" data-fa="همهٔ موضوع‌ها">All topics</a> / <a href="../index.html#practice" data-pt="Implementação e recursos" data-fa="پیاده‌سازی و منابع">Implementation and resources</a></p><h1 data-pt="Implementações em Python, NumPy, PyTorch e Hugging Face" data-fa="پیاده‌سازی با پایتون، NumPy، PyTorch و Hugging Face">Python, NumPy, PyTorch and Hugging Face implementations</h1><p class="llm-lesson-summary" data-pt="Executar modelos pequenos e exemplos completos." data-fa="اجرای مدل‌های کوچک و نمونه‌های کامل">Run small models and end-to-end examples.</p></div></header>
+<main class="wrap lesson" id="main"><nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#intro" data-pt="Introdução e objetivos" data-fa="مقدمه و اهداف">Introduction and objectives</a></li><li><a href="#intuition" data-pt="Intuição e fluxo" data-fa="درک شهودی و جریان کار">Intuition and workflow</a></li><li><a href="#mechanics" data-pt="Mecanismo e matemática" data-fa="سازوکار و ریاضیات">Mechanics and mathematics</a></li><li><a href="#example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#lab" data-pt="Laboratório interativo" data-fa="آزمایشگاه تعاملی">Interactive lab</a></li><li><a href="#practice" data-pt="Variantes, limites e aplicações" data-fa="گونه‌ها، محدودیت‌ها و کاربردها">Variants, limits and applications</a></li><li><a href="#code" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#interview" data-pt="Questão de entrevista" data-fa="سؤال مصاحبه">Interview question</a></li><li><a href="#references" data-pt="Referências e vídeos" data-fa="مراجع و ویدیوها">References and videos</a></li><li><a href="#summary" data-pt="Ideias principais" data-fa="نکات کلیدی">Key takeaways</a></li></ol></nav><article lang="en" dir="ltr"><section id="intro" class="level2"><h2>1. Introduction and objectives</h2>
+<p><strong>The examples progress from explicit arrays to model APIs.</strong> Use them to reproduce dimensions, verify a cache against full recomputation, and trace documents through an evidence-based answer.</p></section>
+<section id="intuition" class="level2"><h2>2. Intuition and workflow</h2>
+<p>Begin with embeddings.py and attention.py for row selection and a causal attention matrix. sampling.py tests normalized output under temperature and truncation. tiny_transformer.py constructs two pre-norm blocks, computes shifted-target cross-entropy, and runs a backward pass.</p><figure class="llm-diagram"><svg viewBox="0 0 520 220" role="img" aria-label="Numerical reference → Tiny Transformer → Verify cached generation → Run local RAG" xmlns="http://www.w3.org/2000/svg"><rect class="llm-current" x="20" y="10" width="480" height="31" rx="6"/><text x="260" y="30" text-anchor="middle">Numerical reference</text><text x="260" y="56" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="62" width="480" height="31" rx="6"/><text x="260" y="82" text-anchor="middle">Tiny Transformer</text><text x="260" y="108" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="114" width="480" height="31" rx="6"/><text x="260" y="134" text-anchor="middle">Verify cached generation</text><text x="260" y="160" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="166" width="480" height="31" rx="6"/><text x="260" y="186" text-anchor="middle">Run local RAG</text></svg><figcaption>Numerical reference → Tiny Transformer → Verify cached generation → Run local RAG</figcaption></figure></section>
+<section id="mechanics" class="level2"><h2>3. Mechanics and mathematics</h2>
+<p>In cached_numpy.py, the first forward pass consumes three IDs. Every later cached forward consumes one token, with mask positions offset by prior cache length. An assertion compares the final cached logits against full-prefix recomputation before each next-token choice.</p><div class="llm-math" tabindex="0" role="region" aria-label="Equation 1" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>ℒ</mi><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi>log</mi><msub><mi>p</mi><mi>t</mi></msub><mo>(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>)</mo></math><textarea id="latex-1" hidden>\mathcal{L}=-\frac{1}{N}\sum_{t=1}^N \log p_t(y_t)</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-1">Copy LaTeX</button><span role="status"></span></div><p>N is the number of supervised target positions. yₜ is the true next-token ID at position t.</p></div><div class="llm-math" tabindex="0" role="region" aria-label="Equation 2" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>M</mi><mi>KV</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>B</mi><mi>L</mi><mi>T</mi><msub><mi>H</mi><mi>KV</mi></msub><msub><mi>d</mi><mi>h</mi></msub><mi>w</mi></mrow><mn>8</mn></mfrac></math><textarea id="latex-2" hidden>M_{\rm KV}=2 B L T H_{\rm KV}d_h\, w/8</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-2">Copy LaTeX</button><span role="status"></span></div><p>B is batch size, L is layer count, T is cached length, Hₖᵥ is KV heads, dₕ is head width and w is bits per scalar.</p></div></section>
+<section id="example" class="level2"><h2>4. Worked example</h2>
+<div class="llm-example"><p>hf_cached.py accepts a local GPT-2 checkpoint and tokenizer. The attention mask covers the full history, input_ids holds the new token, and past_key_values carries the earlier states. Models with custom templates, multimodal inputs or specialized position APIs can need additional arguments.</p></div></section>
+<section id="lab" class="level2"><h2>5. Interactive lab</h2>
+<div class="llm-lab" data-demo="blocks" role="group" aria-label="Data flow through two decoder layers"><h3>Data flow through two decoder layers</h3></div>
+<div class="llm-lab" data-demo="endtoend" role="group" aria-label="End-to-end RAG trace"><h3>End-to-end RAG trace</h3></div></section>
+<section id="practice" class="level2"><h2>6. Variants, limits and applications</h2>
+<p>rag.py runs indexing, retrieval and extractive synthesis in offline Python and can generate with a locally installed checkpoint. Install dependencies separately and supply the checkpoint path for the model-backed examples. The site itself bundles the code, example data and visualizations.</p><p>Hypothetical application: build a local QA notebook that saves retrieved passages before generation and runs paired cached/uncached comparisons. Pin dependency, checkpoint and tokenizer versions before comparing results.</p></section>
+<section id="code" class="level2"><h2>7. Python implementation</h2>
+<h3>tiny_transformer.py</h3><div class="llm-copy-row"><button type="button" data-copy="code-1">Copy code</button><a href="../examples/tiny_transformer.py" download>Download Python</a><span role="status"></span></div><pre class="python" tabindex="0" dir="ltr"><code id="code-1">&quot;&quot;&quot;Toy pre-norm causal Transformer. Requires PyTorch.&quot;&quot;&quot;
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+class Block(nn.Module):
+    def __init__(self, width, heads):
+        super().__init__()
+        self.heads = heads
+        self.norm1 = nn.LayerNorm(width)
+        self.norm2 = nn.LayerNorm(width)
+        self.qkv = nn.Linear(width, 3 * width)
+        self.proj = nn.Linear(width, width)
+        self.ffn = nn.Sequential(nn.Linear(width, 4 * width), nn.GELU(),
+                                 nn.Linear(4 * width, width))
+
+    def forward(self, x):
+        batch, time, width = x.shape
+        def split(t):
+            return t.reshape(batch, time, self.heads, width // self.heads).transpose(1, 2)
+
+        q, k, v = map(split, self.qkv(self.norm1(x)).chunk(3, dim=-1))
+        attn = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        x = x + self.proj(attn.transpose(1, 2).reshape(batch, time, width))
+        return x + self.ffn(self.norm2(x))
+
+class TinyGPT(nn.Module):
+    def __init__(self, vocab=16, width=32, max_len=64):
+        super().__init__()
+        self.tokens = nn.Embedding(vocab, width)
+        self.positions = nn.Embedding(max_len, width)
+        self.blocks = nn.Sequential(Block(width, 4), Block(width, 4))
+        self.output = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, vocab))
+
+    def forward(self, ids):
+        pos = torch.arange(ids.size(-1), device=ids.device)
+        return self.output(self.blocks(self.tokens(ids) + self.positions(pos)))
+
+if __name__ == &quot;__main__&quot;:
+    torch.manual_seed(7)
+    model = TinyGPT()
+    batch = torch.tensor([[2, 4, 7, 5, 3], [3, 9, 8, 0, 4]])
+    logits = model(batch[:, :-1])
+    loss = F.cross_entropy(logits.flatten(0, 1), batch[:, 1:].reshape(-1))
+    loss.backward()
+    assert logits.shape == (2, 4, 16)
+    print(f&quot;Logits: {tuple(logits.shape)}, loss: {loss.item():.3f}&quot;)</code></pre>
+<h3>cached_numpy.py</h3><div class="llm-copy-row"><button type="button" data-copy="code-2">Copy code</button><a href="../examples/cached_numpy.py" download>Download Python</a><span role="status"></span></div><pre class="python" tabindex="0" dir="ltr"><code id="code-2">&quot;&quot;&quot;One attention-layer, greedy autoregressive decoder. Requires NumPy.&quot;&quot;&quot;
+import numpy as np
+
+rng = np.random.default_rng(7)
+embedding = rng.normal(size=(8, 4))
+wq, wk, wv = rng.normal(size=(3, 4, 4))
+output = rng.normal(size=(4, 8))
+
+def forward(ids, cache=None):
+    x = embedding[ids]
+    q, new_k, new_v = x @ wq, x @ wk, x @ wv
+    offset = 0 if cache is None else len(cache[0])
+    keys = new_k if cache is None else np.concatenate((cache[0], new_k))
+    values = new_v if cache is None else np.concatenate((cache[1], new_v))
+    scores = q @ keys.T / np.sqrt(q.shape[-1])
+    allowed = np.arange(len(keys))[None, :] &lt;= offset + np.arange(len(q))[:, None]
+    scores = np.where(allowed, scores, -np.inf)
+    weights = np.exp(scores - scores.max(axis=-1, keepdims=True))
+    weights /= weights.sum(axis=-1, keepdims=True)
+    return (x + weights @ values) @ output, (keys, values)
+
+history = [1, 3, 6]
+logits, cache = forward(history)
+for _ in range(5):
+    full_logits, _ = forward(history)
+    assert np.allclose(full_logits[-1], logits[-1])
+    next_id = int(np.argmax(logits[-1]))
+    history.append(next_id)
+    logits, cache = forward([next_id], cache)
+print(&quot;Generated token IDs:&quot;, history[3:])
+# NumPy concatenate copies arrays. Production caches preallocate or page storage.</code></pre>
+<h3>hf_cached.py</h3><div class="llm-copy-row"><button type="button" data-copy="code-3">Copy code</button><a href="../examples/hf_cached.py" download>Download Python</a><span role="status"></span></div><pre class="python" tabindex="0" dir="ltr"><code id="code-3">&quot;&quot;&quot;Requires PyTorch, Transformers and predownloaded GPT-2 files.&quot;&quot;&quot;
+import argparse
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+parser = argparse.ArgumentParser()
+parser.add_argument(&quot;model_dir&quot;, help=&quot;Local GPT-2 checkpoint and tokenizer&quot;)
+parser.add_argument(&quot;--steps&quot;, type=int, default=15)
+args = parser.parse_args()
+tokenizer = AutoTokenizer.from_pretrained(args.model_dir, local_files_only=True)
+model = AutoModelForCausalLM.from_pretrained(args.model_dir, local_files_only=True).eval()
+inputs = tokenizer(&quot;The purpose of a KV cache is&quot;, return_tensors=&quot;pt&quot;)
+history = inputs[&quot;input_ids&quot;]
+mask = inputs[&quot;attention_mask&quot;]
+with torch.inference_mode():
+    output = model(input_ids=history, attention_mask=mask, use_cache=True)
+    for step in range(args.steps):
+        token = output.logits[:, -1].argmax(dim=-1, keepdim=True)
+        history = torch.cat((history, token), dim=-1)
+        if token.item() == tokenizer.eos_token_id or step + 1 == args.steps:
+            break
+        mask = torch.cat((mask, torch.ones_like(token)), dim=-1)
+        output = model(input_ids=token, attention_mask=mask,
+                       past_key_values=output.past_key_values, use_cache=True)
+print(tokenizer.decode(history[0], skip_special_tokens=True))</code></pre>
+<h3>rag.py</h3><div class="llm-copy-row"><button type="button" data-copy="code-4">Copy code</button><a href="../examples/rag.py" download>Download Python</a><span role="status"></span></div><pre class="python" tabindex="0" dir="ltr"><code id="code-4">&quot;&quot;&quot;Offline RAG lab. Default synthesis is extractive. --model-dir enables local generation.&quot;&quot;&quot;
+import argparse
+from collections import Counter
+import math
+from pathlib import Path
+import re
+
+DOCUMENTS = {
+    &quot;D1&quot;: &quot;Returns: Customers may return unused items within 30 days.&quot;,
+    &quot;D2&quot;: &quot;Shipping: Standard shipping usually takes 3 business days.&quot;,
+    &quot;D3&quot;: &quot;Returns: Custom items are excluded from the standard return policy.&quot;,
+    &quot;D4&quot;: &quot;Repairs: Submit a receipt to open a repair request.&quot;,
+}
+ALIASES = {&quot;refunded&quot;: &quot;return&quot;, &quot;refund&quot;: &quot;return&quot;, &quot;returns&quot;: &quot;return&quot;}
+STOP = {&quot;the&quot;, &quot;a&quot;, &quot;are&quot;, &quot;can&quot;, &quot;may&quot;, &quot;how&quot;, &quot;what&quot;, &quot;is&quot;, &quot;in&quot;, &quot;to&quot;, &quot;of&quot;, &quot;i&quot;}
+
+def tokens(text):
+    return [ALIASES.get(word, word) for word in re.findall(r&quot;[a-z0-9]+&quot;, text.lower())
+            if word not in STOP]
+
+def chunks(text, size=32, overlap=6):
+    words = text.split()
+    for start in range(0, len(words), size - overlap):
+        yield &quot; &quot;.join(words[start:start + size])
+        if start + size &gt;= len(words):
+            break
+
+def cosine(a, b):
+    norm = math.sqrt(sum(x * x for x in a.values()) * sum(y * y for y in b.values()))
+    return sum(value * b.get(term, 0) for term, value in a.items()) / norm if norm else 0.
+
+def retrieve(question, top_k=2):
+    query = Counter(tokens(question))
+    entries = [(f&quot;{key}.{i}&quot;, chunk, Counter(tokens(chunk)))
+               for key, text in DOCUMENTS.items() for i, chunk in enumerate(chunks(text), 1)]
+    scored = [(cosine(query, vec), key, chunk) for key, chunk, vec in entries]
+    return sorted((entry for entry in scored if entry[0] &gt; 0),
+                  key=lambda entry: (-entry[0], entry[1]))[:top_k]
+
+def build_prompt(question, evidence):
+    context = &quot;\n&quot;.join(f&quot;[{key}] {text}&quot; for _, key, text in evidence)
+    return (&quot;Use these references as evidence. Cite their IDs. Say when evidence is insufficient.&quot;
+            f&quot;\n\nReferences:\n{context}\n\nQuestion: {question}\nAnswer:&quot;)
+
+def answer(question, model_dir=None):
+    evidence = retrieve(question)
+    if not evidence:
+        return &quot;Insufficient evidence.&quot;
+    if model_dir:
+        from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline
+        local = str(Path(model_dir).resolve(strict=True))
+        model = AutoModelForCausalLM.from_pretrained(local, local_files_only=True)
+        tokenizer = AutoTokenizer.from_pretrained(local, local_files_only=True)
+        generate = pipeline(&quot;text-generation&quot;, model=model, tokenizer=tokenizer, device=-1)
+        return generate(build_prompt(question, evidence), max_new_tokens=80,
+                        do_sample=False, return_full_text=False)[0][&quot;generated_text&quot;].strip()
+    return &quot;\n&quot;.join(f&quot;{text} [{key}]&quot; for _, key, text in evidence)
+
+if __name__ == &quot;__main__&quot;:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(&quot;question&quot;, nargs=&quot;?&quot;, default=&quot;How many days do I have to return unused items?&quot;)
+    parser.add_argument(&quot;--model-dir&quot;)
+    args = parser.parse_args()
+    assert &quot;30 days&quot; in answer(&quot;return unused items&quot;)
+    assert answer(&quot;temperature&quot;) == &quot;Insufficient evidence.&quot;
+    print(answer(args.question, args.model_dir))</code></pre></section>
+<section id="interview" class="level2"><h2>8. Interview question</h2>
+<details><summary>Why show both NumPy and PyTorch?</summary><p>NumPy exposes indexing and explicit operations. PyTorch adds autograd, optimized attention operations and model-level training/inference APIs.</p></details></section>
+<section id="references" class="level2"><h2>9. References and videos</h2>
+<ul><li>PyTorch contributors (Living documentation). <cite><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html">scaled_dot_product_attention</a></cite>. Documents query/key/value shapes, mask conventions and kernel options.</li><li>Hugging Face (Living documentation). <cite><a href="https://huggingface.co/docs/transformers/main/en/cache_explanation">Transformers: Caching</a></cite>. Explains K/V reuse, mask length and cache behavior during generation.</li><li>vLLM contributors (Living documentation). <cite><a href="https://docs.vllm.ai/en/stable/">vLLM documentation</a></cite>. Documents inference, serving, and scheduler and cache configuration.</li></ul><h3>Video lessons</h3><ul><li>Andrej Karpathy. <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY">Let’s build GPT: from scratch, in code, spelled out</a>. Build causal attention, a training loop and a small generator.</li></ul></section>
+<section id="summary" class="level2"><h2>10. Key takeaways</h2>
+<ul><li>The examples progress from explicit arrays to model APIs.</li><li>In cached_numpy.py, the first forward pass consumes three IDs.</li><li>rag.py runs indexing, retrieval and extractive synthesis in offline Python and can generate with a locally installed checkpoint.</li></ul></section>
+</article><nav class="chapter-nav" aria-label="Lesson navigation"><a rel="prev" href="29-local-ai-assistant.html" data-pt="← Arquitetura de um assistente de IA local" data-fa="→ معماری دستیار هوشمند محلی">← Architecture of an intelligent local AI assistant</a><a rel="next" href="31-scientific-papers.html" data-pt="Artigos científicos e referências académicas →" data-fa="مقاله‌های علمی و مراجع دانشگاهی ←">Scientific papers and academic references →</a></nav><footer class="llm-footer"><a class="back-top" href="#top" data-pt="↑ Voltar ao início" data-fa="↑ بازگشت به بالا">↑ Back to top</a></footer></main></body></html>

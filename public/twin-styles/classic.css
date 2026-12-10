@@ -1,0 +1,130 @@
+/* AI Twin style "classic" (Control Panel). Active when html[data-twin-layout="classic"] (on the Glass base:
+   data-twin-style="glass", so the --tw-* palette of ai-twin-glass.css follows the chosen colour and theme).
+   After the CV's standard executive design (cv-exec.css): the page as one sheet on a plain background, a solid
+   dark header band in the colour's hero tone with a round portrait and a bold white title, then clean flat cards
+   (hairline border, small radius, no glass) for the chat and the trajectory. */
+
+/* Hero tone + glow of each colour (the CV's --x-hero / --x-glow-hero). Shared: cinema.css and spotlight.css read
+   --tw-hero and --tw-hero-glow too. */
+html body.twin-page { --tw-hero: #18395f; --tw-hero-glow: #9cc8ff; }
+html[data-twin-color="red"] body.twin-page { --tw-hero: #701705; --tw-hero-glow: #ffad99; }
+html[data-twin-color="dune"] body.twin-page { --tw-hero: #5b3519; --tw-hero-glow: #ffcf8a; }
+html[data-twin-color="doomsday"] body.twin-page { --tw-hero: #16231d; --tw-hero-glow: #7dffaa; }
+html[data-twin-color="christmas"] body.twin-page { --tw-hero: #8b1515; --tw-hero-glow: #ffd6d0; }
+html[data-twin-color="newyear"] body.twin-page { --tw-hero: #0b1233; --tw-hero-glow: #ffe08a; }
+html[data-twin-color="wine"] body.twin-page { --tw-hero: #5c1a3a; --tw-hero-glow: #ffadc9; }
+html[data-twin-color="white"] body.twin-page { --tw-hero: #161616; --tw-hero-glow: #d6d6d6; }
+html[data-twin-color="black"] body.twin-page { --tw-hero: #1c1c1c; --tw-hero-glow: #ffffff; }
+html[data-twin-color="lightblue"] body.twin-page { --tw-hero: #2a6db3; --tw-hero-glow: #cfe6ff; }
+html[data-twin-color="darkblue"] body.twin-page { --tw-hero: #0a1f40; --tw-hero-glow: #7fb6ff; }
+html[data-twin-color="gryffindor"] body.twin-page { --tw-hero: #740001; --tw-hero-glow: #d3a625; }
+html[data-twin-color="hufflepuff"] body.twin-page { --tw-hero: #372e29; --tw-hero-glow: #ecb939; }
+html[data-twin-color="ravenclaw"] body.twin-page { --tw-hero: #0e1a40; --tw-hero-glow: #c9a063; }
+html[data-twin-color="slytherin"] body.twin-page { --tw-hero: #1a472a; --tw-hero-glow: #c8ccce; }
+
+html[data-twin-layout="classic"] body.twin-page {
+  --cl-page: color-mix(in srgb, var(--tw-solid) 45%, var(--tw-bg));
+  --cl-card: var(--tw-solid);
+  --cl-line: color-mix(in srgb, var(--tw-edge) 80%, transparent);
+  --cl-radius: 10px;
+  background: var(--tw-bg);
+  font-family: system-ui, sans-serif;
+}
+html[data-theme="light"][data-twin-layout="classic"] body.twin-page {
+  --cl-page: color-mix(in srgb, var(--tw-solid) 70%, #fff);
+  --cl-card: #fff;
+}
+html[data-twin-layout="classic"][data-twin-color="white"] body.twin-page { --cl-page: #fff; --cl-card: #fff; }
+
+/* no robot artwork: the portrait is in the header band */
+html[data-twin-layout="classic"] body.twin-page .twin-bg-figure { display: none; }
+
+/* the sheet */
+html[data-twin-layout="classic"] body.twin-page main.cv {
+  width: min(1200px, calc(100% - 2 * clamp(10px, 3vw, 32px)));
+  margin: clamp(4px, 1vw, 10px) auto clamp(10px, 2vw, 24px); padding: 0;
+  background: var(--cl-page);
+  box-shadow: 0 20px 60px #0000002e, 0 0 0 1px #0000001a;
+}
+
+/* header band: hero tone, portrait left, bold white title */
+html[data-twin-layout="classic"] body.twin-page .cv-header--centered {
+  position: relative; margin: 0; text-align: start;
+  padding: clamp(18px, 3vh, 34px) clamp(20px, 4vw, 48px) clamp(18px, 3vh, 34px) calc(clamp(20px, 4vw, 48px) + clamp(58px, 6vw, 84px) + clamp(16px, 2vw, 28px));
+  background-color: var(--tw-hero);
+  background-image: linear-gradient(180deg, #ffffff14, transparent 45%, #00000014);
+  box-shadow: inset 0 1px 0 #ffffff2e, inset 0 -1px 0 #00000026;
+  color: #fff;
+}
+html[data-twin-layout="classic"] body.twin-page .cv-header--centered h1 {
+  display: block; color: #fff; font-family: system-ui, sans-serif;
+  font-size: clamp(1.9rem, 3.6vw, 3rem); font-weight: 760; letter-spacing: -.045em; line-height: 1.05;
+}
+html[data-twin-layout="classic"] body.twin-page .twin-title-icon {
+  position: absolute; top: 50%; left: clamp(20px, 4vw, 48px); translate: 0 -50%; margin: 0;
+  width: clamp(58px, 6vw, 84px); height: clamp(58px, 6vw, 84px); border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--tw-hero-glow) 55%, #fff); background: #0003;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--tw-hero-glow) 18%, transparent), 0 10px 24px #0000004d;
+}
+html[data-twin-layout="classic"] body.twin-page .twin-glass-sub {
+  margin: .45rem 0 0; color: color-mix(in srgb, #fff 86%, var(--tw-hero-glow)); text-shadow: none;
+  font-size: clamp(.95rem, 1.3vw, 1.12rem); font-weight: 600; letter-spacing: -.01em; text-wrap: pretty;
+}
+
+/* body of the sheet */
+html[data-twin-layout="classic"] body.twin-page .twin-workspace {
+  gap: clamp(14px, 1.8vw, 22px); padding: clamp(14px, 2vw, 26px) clamp(14px, 2.6vw, 34px) 0;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, .85fr);
+}
+html[data-twin-layout="classic"] body.twin-page .twin-credit {
+  margin: 10px auto 12px; padding: 0; background: none; color: var(--tw-muted);
+}
+
+/* flat cards */
+html[data-twin-layout="classic"] body.twin-page .chat-widget,
+html[data-twin-layout="classic"] body.twin-page .twin-trace {
+  background: var(--cl-card); border: 1px solid var(--cl-line); border-radius: var(--cl-radius);
+  box-shadow: 0 1px 2px #0000000f, 0 8px 22px -14px #0000004d;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-twin-layout="classic"] body.twin-page .twin-glass-head,
+html[data-twin-layout="classic"] body.twin-page .twin-trace-head {
+  background: color-mix(in srgb, var(--tw-accent) 6%, var(--cl-card)); border-bottom: 1px solid var(--cl-line);
+}
+html[data-twin-layout="classic"] body.twin-page .twin-glass-icon { border-radius: 8px; background: var(--cl-card); border-color: var(--cl-line); }
+html[data-twin-layout="classic"] body.twin-page .twin-trace-title { color: var(--tw-accent); font-weight: 750; letter-spacing: -.02em; font-size: 1.08rem; }
+html[data-twin-layout="classic"] body.twin-page .twin-trace-badge { border-radius: 4px; }
+
+/* messages */
+html[data-twin-layout="classic"] body.twin-page .chat-message--assistant .chat-bubble {
+  background: var(--cl-page); border: 1px solid var(--cl-line); box-shadow: none; border-radius: 10px 10px 10px 3px;
+}
+html[data-twin-layout="classic"] body.twin-page .chat-message--user .chat-bubble { background: var(--tw-hero); color: #fff; border-radius: 10px 10px 3px 10px; }
+html[data-twin-layout="classic"] body.twin-page .chat-avatar { border: 2px solid var(--cl-line); }
+html[data-twin-layout="classic"] body.twin-page .twin-sources { border-top-color: var(--cl-line); }
+
+/* composer */
+html[data-twin-layout="classic"] body.twin-page .chat-form { background: var(--cl-card); border-top: 1px solid var(--cl-line); }
+html[data-twin-layout="classic"] body.twin-page .chat-form input { border-radius: 8px; border-color: var(--cl-line); background: var(--cl-page); }
+html[data-twin-layout="classic"] body.twin-page .chat-form .download-btn { border-radius: 8px; background: var(--tw-hero); color: #fff; padding-inline: 1.3rem; }
+html[data-theme="light"][data-twin-layout="classic"] body.twin-page .chat-form .download-btn { background: var(--tw-accent); color: var(--cl-card); }
+
+/* dialogs: flat as well */
+html[data-twin-layout="classic"] .twin-settings-dialog,
+html[data-twin-layout="classic"] body.twin-page .twin-info { border-radius: 12px; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 24px 60px #00000059; }
+
+/* house colours: the band in both house colours with the scarf stripes (as the CV's Classic header) */
+html[data-twin-layout="classic"]:is([data-site-color="gryffindor"], [data-site-color="hufflepuff"], [data-site-color="ravenclaw"], [data-site-color="slytherin"]) body.twin-page .cv-header--centered {
+  background-image: var(--house-stripes-r), linear-gradient(110deg, var(--tw-hero) 0%, var(--tw-hero) 52%, color-mix(in srgb, var(--h2) 55%, var(--tw-hero)) 100%);
+  background-size: 110px 110px, 100% 100%; background-position: right top, 0 0; background-repeat: no-repeat;
+}
+
+@media (max-width: 760px) {
+  html[data-twin-layout="classic"] body.twin-page main.cv { width: calc(100% - 16px); margin: 2px auto 8px; }
+  html[data-twin-layout="classic"] body.twin-page .cv-header--centered { padding: 12px 14px 12px 76px; }
+  html[data-twin-layout="classic"] body.twin-page .twin-title-icon { left: 14px; width: 50px; height: 50px; border-width: 2px; }
+  html[data-twin-layout="classic"] body.twin-page .cv-header--centered h1 { font-size: 1.6rem; }
+  html[data-twin-layout="classic"] body.twin-page .twin-glass-sub { margin-top: .2rem; font-size: .82rem; line-height: 1.3; }
+  html[data-twin-layout="classic"] body.twin-page .twin-workspace { padding: 8px 8px 0; grid-template-columns: minmax(0, 1fr); }
+  html[data-twin-layout="classic"] body.twin-page .twin-credit { margin: 6px auto; }
+}

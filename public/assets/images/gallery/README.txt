@@ -10,5 +10,11 @@ photos.json in this folder is only the starting list, used until the list is fir
   { "src": "assets/images/gallery/visteam-2024.jpg", "album": "VisTeam", "caption": "Lab retreat", "alt": "VisTeam members at ISR Coimbra", "year": "2024" }
 
 album   groups the photos; the Album filter appears when there are two or more albums
-sample  true only for the placeholder sample-N.webp images; while any is listed the page says they are samples.
+sample  true only for placeholder images; while any is listed the page says they are samples.
+video   optional: assets/videos/gallery/<name>.mp4; then src is its poster image. The tile gets a play mark and the
+        lightbox plays it. Safari/iPhone get assets/videos/gallery/hls/<name>/index.m3u8 (make it with
+        ffmpeg -i <name>.mp4 -c copy -f hls -hls_time 6 -hls_playlist_type vod …; the clip needs an audio track).
+
+The photos are kept in the order of docs/Image-Filenames.md (Order 1 first; same number = newest first;
+no number = last, newest first). Images: ≤1800 px WebP, metadata (GPS) stripped.
 The top image of the page shows a random photo from the list and changes every 7 seconds.

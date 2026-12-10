@@ -1,0 +1,140 @@
+/* My Projects style "classic" (Control Panel). Active when html[data-projects-layout="classic"].
+   The CV's standard executive design (cv-exec.css) on the projects page: the page is one framed sheet on a darker
+   backdrop, a solid colour header band with the big bold title, a sticky section bar under it holding the filters
+   (accent links, the active one tinted with a bar underneath), then clean square-cornered cards with a thin rule,
+   small uppercase affiliation and an outlined "View project" button. Follows the chosen colour: the page colours
+   come from projects-gallery.css (--pg-*), the band colour per colour below (the CV's --x-hero values). */
+
+html[data-projects-layout="classic"] body.projects-page {
+  --cl-app: color-mix(in srgb, var(--pg-bg) 74%, #000);
+  --cl-page: var(--pg-bg);
+  --cl-surface: var(--pg-panel);
+  --cl-card: color-mix(in srgb, var(--pg-panel) 55%, var(--pg-bg));
+  --cl-hero: #18395f;
+  --cl-hero-ink: #fff;
+  --cl-hero-muted: color-mix(in srgb, #fff 84%, var(--cl-hero));
+  --cl-glow: var(--pg-accent);
+  --cl-pad: clamp(18px, 4.6vw, 60px);
+  background: var(--cl-app);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+/* light theme, and the colours that are light in both themes */
+html[data-theme="light"][data-projects-layout="classic"] body.projects-page,
+html[data-projects-layout="classic"]:is([data-projects-style^="white-"], [data-projects-style^="lightblue-"]) body.projects-page {
+  --cl-app: var(--pg-bg);
+  --cl-page: var(--pg-panel);
+  --cl-surface: color-mix(in srgb, var(--pg-accent) 7%, var(--pg-panel));
+  --cl-card: var(--pg-panel);
+}
+html[data-theme="light"][data-projects-layout="classic"] body.projects-page { --cl-hero: #152c4b; --cl-glow: #9cc8ff; }
+html[data-projects-layout="classic"][data-projects-style^="red-"] body.projects-page { --cl-hero: #701705; --cl-glow: #ffad99; }
+html[data-projects-layout="classic"][data-projects-style^="dune-"] body.projects-page { --cl-hero: #5b3519; --cl-glow: #f2b766; }
+html[data-projects-layout="classic"][data-projects-style^="doomsday-"] body.projects-page { --cl-hero: #16231d; --cl-glow: #8ef0b0; }
+html[data-projects-layout="classic"][data-projects-style^="christmas-"] body.projects-page { --cl-hero: #8b1515; --cl-glow: #7fdca2; }
+html[data-projects-layout="classic"][data-projects-style^="newyear-"] body.projects-page { --cl-hero: #0b1233; --cl-glow: #f5c451; }
+html[data-projects-layout="classic"][data-projects-style^="wine-"] body.projects-page { --cl-hero: #5c1a3a; --cl-glow: #ffadc9; }
+html[data-projects-layout="classic"][data-projects-style^="white-"] body.projects-page { --cl-hero: #161616; --cl-glow: #ffffff; }
+html[data-projects-layout="classic"][data-projects-style^="black-"] body.projects-page { --cl-hero: #1c1c1c; --cl-glow: #ffffff; --cl-app: #000; }
+html[data-projects-layout="classic"][data-projects-style^="lightblue-"] body.projects-page { --cl-hero: #2a6db3; --cl-glow: #cfe6ff; }
+html[data-projects-layout="classic"][data-projects-style^="darkblue-"] body.projects-page { --cl-hero: #0a1f40; --cl-glow: #7fb6ff; }
+html[data-projects-layout="classic"][data-projects-style^="gryffindor-"] body.projects-page { --cl-hero: #740001; --cl-glow: #d3a625; }
+html[data-projects-layout="classic"][data-projects-style^="hufflepuff-"] body.projects-page { --cl-hero: #372e29; --cl-glow: #ecb939; }
+html[data-projects-layout="classic"][data-projects-style^="ravenclaw-"] body.projects-page { --cl-hero: #0e1a40; --cl-glow: #946b2d; }
+html[data-projects-layout="classic"][data-projects-style^="slytherin-"] body.projects-page { --cl-hero: #1a472a; --cl-glow: #aaaaaa; }
+
+/* ---- the sheet ---- */
+html[data-projects-layout="classic"] body.projects-page main.pg-shell {
+  width: min(100% - 2 * clamp(10px, 3vw, 32px), 1200px); margin: clamp(4px, 1.5vw, 16px) auto clamp(24px, 4vw, 48px); padding: 0;
+  background: var(--cl-page); box-shadow: 0 20px 60px #0000002e, 0 0 0 1px #0000001a;
+}
+
+/* ---- header band ---- */
+html[data-projects-layout="classic"] body.projects-page .pg-intro {
+  position: relative; overflow: hidden; text-align: start;
+  padding: clamp(30px, 5vw, 64px) var(--cl-pad) clamp(28px, 4.6vw, 58px);
+  background:
+    radial-gradient(ellipse 46% 120% at 100% 0%, color-mix(in srgb, var(--cl-glow) 22%, transparent), transparent 70%),
+    var(--cl-hero);
+  color: var(--cl-hero-ink);
+}
+/* a thin accent rule under the title, as the CV's header separates name and title */
+html[data-projects-layout="classic"] body.projects-page .pg-intro h1 {
+  color: var(--cl-hero-ink); font-size: clamp(2.3rem, 5.6vw, 4.6rem); line-height: 1.05; letter-spacing: -.045em; font-weight: 760;
+}
+html[data-projects-layout="classic"] body.projects-page .pg-intro h1::after {
+  content: ""; display: block; width: 3.2rem; height: 3px; margin-top: clamp(12px, 1.6vw, 18px); border-radius: 3px;
+  background: color-mix(in srgb, var(--cl-glow) 80%, #fff);
+}
+html[data-projects-layout="classic"] body.projects-page .pg-intro p {
+  margin: clamp(10px, 1.4vw, 16px) 0 0; max-width: 64ch; color: var(--cl-hero-muted); font-size: clamp(.95rem, 1.6vw, 1.1rem); font-weight: 500;
+}
+
+/* ---- section bar with the filters ---- */
+html[data-projects-layout="classic"] body.projects-page .pg-toolbar {
+  position: sticky; top: 0; z-index: 40; justify-content: flex-start; gap: 0 .45rem; margin: 0;
+  padding: .35rem var(--cl-pad); background: var(--cl-surface); border-bottom: 1px solid var(--pg-line);
+  box-shadow: 0 6px 14px -12px #0008;
+}
+html[data-projects-layout="classic"] body.projects-page .pg-toolbar .project-filter-btn {
+  position: relative; min-height: 44px; padding: 0 .6rem; border: 0; border-radius: 0; background: transparent;
+  color: var(--pg-accent); font: 700 .9rem/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; transition: color .2s ease, background-color .2s ease;
+}
+html[data-projects-layout="classic"] body.projects-page .pg-toolbar .project-filter-btn:hover { text-decoration: underline; text-underline-offset: .2em; border: 0; }
+html[data-projects-layout="classic"] body.projects-page .pg-toolbar .project-filter-btn.is-active {
+  color: var(--pg-ink); background: color-mix(in srgb, var(--pg-accent) 16%, transparent); text-decoration: none;
+}
+html[data-projects-layout="classic"] body.projects-page .pg-toolbar .project-filter-btn.is-active::after {
+  content: ""; position: absolute; left: .4rem; right: .4rem; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--pg-accent);
+}
+
+/* ---- cards ---- */
+html[data-projects-layout="classic"] body.projects-page .projects-grid.pg-gallery {
+  padding: clamp(22px, 4vw, 52px) var(--cl-pad) clamp(30px, 5vw, 64px); gap: clamp(16px, 2.4vw, 28px);
+}
+html[data-projects-layout="classic"] body.projects-page .pg-card { perspective: none; }
+html[data-projects-layout="classic"] body.projects-page.pg .pg-surface {
+  padding: 0; overflow: hidden; border: 1px solid var(--pg-line); border-radius: 4px; background: var(--cl-card);
+  box-shadow: 0 1px 2px #0000000f; transform: none; transition: box-shadow .2s ease, border-color .2s ease;
+}
+html[data-projects-layout="classic"] body.projects-page .pg-card:hover .pg-surface,
+html[data-projects-layout="classic"] body.projects-page .pg-card:focus-within .pg-surface {
+  transform: none; border-color: color-mix(in srgb, var(--pg-accent) 55%, var(--pg-line)); box-shadow: 0 14px 30px -16px var(--pg-shadow);
+}
+html[data-projects-layout="classic"] body.projects-page .pg-art { border-radius: 0; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--pg-line); }
+html[data-projects-layout="classic"] body.projects-page .pg-art::after { content: none; }
+html[data-projects-layout="classic"] body.projects-page .pg-art .project-card-logo { border-radius: 6px; }
+html[data-projects-layout="classic"] body.projects-page .pg-copy { padding: 16px 18px 18px; }
+html[data-projects-layout="classic"] body.projects-page .pg-aff {
+  margin: 0 0 .45rem; color: var(--pg-accent); font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; line-height: 1.35;
+}
+html[data-projects-layout="classic"] body.projects-page .pg-card h2 { font-size: clamp(1.1rem, 1.7vw, 1.3rem); line-height: 1.25; letter-spacing: -.02em; font-weight: 750; }
+html[data-projects-layout="classic"] body.projects-page .pg-summary { margin: .45rem 0 1rem; font-size: .92rem; line-height: 1.55; }
+html[data-projects-layout="classic"] body.projects-page .pg-open {
+  min-height: 44px; padding: .48rem .78rem; border: 1px solid currentColor; border-radius: 4px; background: transparent;
+  color: var(--pg-accent); font: 650 .88rem system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+html[data-projects-layout="classic"] body.projects-page .pg-open:hover,
+html[data-projects-layout="classic"] body.projects-page .pg-card:focus-within .pg-open { border-color: currentColor; color: var(--pg-accent); text-decoration: underline; text-underline-offset: .2em; }
+
+/* ---- popup ---- */
+html[data-projects-layout="classic"] body.projects-page.pg .project-modal-dialog {
+  border-radius: 6px; background: var(--cl-page); border: 1px solid var(--pg-line); box-shadow: 0 30px 70px -20px #000a;
+}
+html[data-projects-layout="classic"] body.projects-page.pg .project-modal-media { border-radius: 6px 6px 0 0; }
+html[data-projects-layout="classic"] body.projects-page.pg .project-modal-video { border-radius: 6px 6px 0 0; }
+html[data-projects-layout="classic"] body.projects-page.pg .project-modal-body h2 { font-size: 1.6rem; letter-spacing: -.03em; font-weight: 760; }
+html[data-projects-layout="classic"] body.projects-page.pg .project-modal-affiliation { font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+html[data-projects-layout="classic"] body.projects-page.pg .project-modal-role { border-top-color: var(--pg-line); }
+html[data-projects-layout="classic"] body.projects-page.pg .project-modal-role h3 { color: var(--pg-accent); }
+html[data-projects-layout="classic"] body.projects-page.pg .project-modal-close { border-radius: 4px; }
+html[data-projects-layout="classic"] body.projects-page.pg .project-tech-chip { border-radius: 4px; background: var(--cl-surface); font-weight: 600; }
+html[data-projects-layout="classic"] body.projects-page.pg .project-modal-links .download-btn { border-radius: 4px; border-color: currentColor; background: transparent; }
+
+/* ---- phones ---- */
+@media (max-width: 640px) {
+  html[data-projects-layout="classic"] body.projects-page main.pg-shell { width: calc(100% - 20px); }
+  html[data-projects-layout="classic"] body.projects-page .pg-intro { text-align: start; }
+  html[data-projects-layout="classic"] body.projects-page .pg-toolbar { position: static; padding-inline: 10px; gap: 0 .1rem; }
+  html[data-projects-layout="classic"] body.projects-page .pg-toolbar .project-filter-btn { padding-inline: .5rem; }
+  html[data-projects-layout="classic"] body.projects-page .projects-grid.pg-gallery { padding-inline: 12px; }
+}

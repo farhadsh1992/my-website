@@ -11,17 +11,6 @@
     "url": "https://doi.org/10.1109/ACCESS.2026.3680290"
   },
   {
-    "title": "Ph.D. research",
-    "meta": "2026 · University of Coimbra",
-    "type": "Thesis",
-    "problem": "Keep embedded messages recoverable when visual media are printed or displayed on screens and then recaptured.",
-    "method": "Designed deep learning encoder–decoder models and evaluated how media transformations affect visual quality and decoding.",
-    "role": "Doctoral researcher. Designed, trained and evaluated models for watermarking and information hiding.",
-    "outcome": "Completed a dissertation on robust deep learning for information hiding in printed and screened media.",
-    "label": "CV",
-    "url": "cv.html"
-  },
-  {
     "title": "RiemStega",
     "meta": "2025 · WACV",
     "type": "Publications",
@@ -86,38 +75,5 @@
     "outcome": "Published a printer-proof method for face portraits and developed a prototype for document verification.",
     "label": "Paper",
     "url": "https://ieeexplore.ieee.org/document/9634021/"
-  },
-  {
-    "title": "FACING",
-    "meta": "VisTeam · ISR Coimbra · INCM",
-    "type": "Collaborations",
-    "problem": "Evaluate facial-image tools used in identity and travel document workflows.",
-    "method": "The project covers face verification and identification, photo compliance, background segmentation and liveness.",
-    "role": "Contributed as a VisTeam researcher working in computer vision and facial biometrics.",
-    "outcome": "The team evaluated facial-image tools for INCM under practical enrollment and verification conditions.",
-    "label": "Project",
-    "url": "https://isr.uc.pt/projects/facing"
-  },
-  {
-    "title": "VISUAL-ID",
-    "meta": "VisTeam · ISR Coimbra · INCM",
-    "type": "Collaborations",
-    "problem": "Make products and identity documents easier to authenticate with everyday cameras.",
-    "method": "Uses image-based identifiers, visual security features and mobile computer vision.",
-    "role": "Contributed as a VisTeam researcher to the visual identification and authentication project.",
-    "outcome": "The project developed approaches for mobile validation of printed identifiers and document imagery.",
-    "label": "Project",
-    "url": "https://visteam.isr.uc.pt/projects/visual-id-unique-visual-identities-in-graphics-images-and-faces-2/"
-  },
-  {
-    "title": "TruIM",
-    "meta": "VisTeam · ISR Coimbra · Trulyt Technologies",
-    "type": "Collaborations",
-    "problem": "Authenticate physical objects such as printed products and fabrics in photographs.",
-    "method": "Embeds a steganographic signature in a printed pattern that can be checked in a captured image.",
-    "role": "Contributed as a VisTeam researcher to the image authentication project.",
-    "outcome": "The project investigated verification of printed signatures for certified images.",
-    "label": "Project",
-    "url": "https://visteam.isr.uc.pt/projects/truim-trust-image-understanding/"
   }
 ]

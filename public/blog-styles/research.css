@@ -1,0 +1,113 @@
+/* Blog style "research" (Control Panel). Active when html[data-blog-layout="research"].
+   After the Atlas theme of the portfolio design file (docs/Farhad-Researcher-Gallery-Styles.html), shown as "Research"
+   in the panel: a technical lab notebook. Monospaced headings and labels, small 4px radii, graph-paper grid behind the
+   banner and the intro, accent top rules, and the lessons as a log: a timeline line with square markers, each lesson a
+   row with its figure on the left and the abstract on the right. Colours come from the --b-* palette of
+   blog-timeline.css, so every colour and both themes apply. */
+
+html[data-blog-layout="research"] body.blog-tl {
+  --rs-mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+  --rs-grid: color-mix(in srgb, var(--b-accent) 9%, transparent);
+  --rs-r: 4px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background:
+    linear-gradient(var(--rs-grid) 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(90deg, var(--rs-grid) 1px, transparent 1px) 0 0 / 26px 26px,
+    var(--b-bg);
+  background-attachment: scroll;
+}
+html[data-blog-layout="research"] body.blog-tl .site-nav { border-bottom: 1px solid var(--b-line); }
+html[data-blog-layout="research"] body.blog-tl .site-logo { font-family: var(--rs-mono); font-weight: 700; font-size: .95rem; letter-spacing: -.02em; }
+html[data-blog-layout="research"] body.blog-tl .site-logo::before { content: "~/"; color: var(--b-accent); }
+html[data-blog-layout="research"] body.blog-tl .site-nav-links .site-menu a { font-family: var(--rs-mono); font-size: .8rem; letter-spacing: .02em; }
+html[data-blog-layout="research"] body.blog-tl .icon-btn { border-radius: var(--rs-r); }
+
+/* ---- banner ---- */
+html[data-blog-layout="research"] body.blog-tl .bt-banner { box-shadow: none; border-bottom: 2px solid var(--b-accent); }
+html[data-blog-layout="research"] body.blog-tl .bt-banner-buttons { border-radius: var(--rs-r); padding: 5px; }
+html[data-blog-layout="research"] body.blog-tl .bt-banner-buttons button {
+  min-height: 34px; border-radius: var(--rs-r); box-shadow: none; font-family: var(--rs-mono); font-size: .74rem; font-weight: 600;
+}
+html[data-blog-layout="research"] body.blog-tl .bt-banner-buttons button[data-cover]::before { content: "["; opacity: .55; }
+html[data-blog-layout="research"] body.blog-tl .bt-banner-buttons button[data-cover]::after { content: "]"; opacity: .55; }
+
+/* ---- intro: square figure left, copy right, on the grid ---- */
+html[data-blog-layout="research"] body.blog-tl .bt-intro {
+  margin: clamp(26px, 4vw, 48px) 0 clamp(30px, 4vw, 52px); padding: clamp(16px, 2.4vw, 26px);
+  display: grid; grid-template-columns: clamp(170px, 24vw, 280px) minmax(0, 1fr); grid-template-areas: "art title" "art deck";
+  column-gap: clamp(20px, 4vw, 48px); align-items: center; text-align: left;
+  border: 1px solid var(--b-line); border-top: 2px solid var(--b-accent); border-radius: var(--rs-r);
+  background: color-mix(in srgb, var(--b-panel) 82%, transparent);
+}
+html[data-blog-layout="research"] body.blog-tl .bt-portrait {
+  grid-area: art; width: 100%; height: auto; aspect-ratio: 1; margin: 0; border-radius: var(--rs-r);
+  box-shadow: 0 0 0 1px var(--b-line), 8px 8px 0 color-mix(in srgb, var(--b-accent) 25%, transparent);
+}
+html[data-blog-layout="research"] body.blog-tl .bt-intro h1 {
+  grid-area: title; align-self: end; font-family: var(--rs-mono); font-weight: 700; letter-spacing: -.06em; line-height: 1;
+  font-size: clamp(2.6rem, 6.8vw, 5.4rem); text-shadow: none;
+}
+html[data-blog-layout="research"] body.blog-tl .bt-intro h1::before {
+  content: "/* 00 */"; display: block; margin-bottom: 12px; color: var(--b-accent);
+  font-size: .72rem; font-weight: 600; letter-spacing: .14em;
+}
+html[data-blog-layout="research"] body.blog-tl .bt-intro h1::after { content: "_"; color: var(--b-accent); font-weight: 400; }
+html[data-blog-layout="research"] body.blog-tl .bt-intro p {
+  grid-area: deck; align-self: start; margin: 14px 0 0; max-width: 52ch; padding-left: 12px; border-left: 2px solid var(--b-accent);
+  font-size: clamp(.95rem, 1.4vw, 1.1rem);
+}
+
+/* ---- headings ---- */
+html[data-blog-layout="research"] body.blog-tl .bt-section-title,
+html[data-blog-layout="research"] body.blog-tl .bt-card h3,
+html[data-blog-layout="research"] body.blog-tl .blog-mcp h2 { font-family: var(--rs-mono); font-weight: 700; letter-spacing: -.04em; }
+html[data-blog-layout="research"] body.blog-tl .bt-section-title { font-size: 1.35rem; margin-bottom: 18px; }
+html[data-blog-layout="research"] body.blog-tl .bt-section-title::before { content: "## "; color: var(--b-accent); }
+
+/* ---- the log: line with square markers, rows with the figure on the left ---- */
+html[data-blog-layout="research"] body.blog-tl .bt-timeline { border-left: 1px dashed var(--b-line); counter-reset: rs; }
+html[data-blog-layout="research"] body.blog-tl .bt-entry { counter-increment: rs; padding-bottom: 18px; }
+html[data-blog-layout="research"] body.blog-tl .bt-entry::before { border-radius: 1px; width: 9px; height: 9px; top: 5px; }
+html[data-blog-layout="research"] body.blog-tl .bt-entry time { font-family: var(--rs-mono); font-size: .74rem; font-weight: 600; letter-spacing: .02em; }
+html[data-blog-layout="research"] body.blog-tl .bt-entry time::before { content: "#" counter(rs, decimal-leading-zero) "  ·  "; white-space: pre; color: var(--b-muted); }
+html[data-blog-layout="research"] body.blog-tl .bt-card {
+  display: grid; grid-template-columns: minmax(150px, .38fr) minmax(0, 1fr); align-items: stretch;
+  border-radius: var(--rs-r); border-top: 2px solid var(--b-accent); box-shadow: 0 8px 18px -12px var(--b-depth);
+}
+html[data-blog-layout="research"] body.blog-tl .bt-cover { border-right: 1px solid var(--b-line); min-height: 100%; }
+html[data-blog-layout="research"] body.blog-tl .bt-cover img,
+html[data-blog-layout="research"] body.blog-tl .bt-cover video { width: 100%; height: 100%; min-height: 140px; object-fit: cover; }
+html[data-blog-layout="research"] body.blog-tl .bt-cover[hidden] + .bt-copy { grid-column: 1 / -1; }
+html[data-blog-layout="research"] body.blog-tl .bt-copy { background: none; padding: 14px 16px 16px; align-self: center; }
+html[data-blog-layout="research"] body.blog-tl .bt-card h3 { font-size: clamp(1.05rem, 1.8vw, 1.3rem); line-height: 1.2; }
+html[data-blog-layout="research"] body.blog-tl .bt-copy p { font-size: .88rem; -webkit-line-clamp: 4; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-blog-layout="research"] body.blog-tl .bt-card:hover { transform: translateX(4px); border-color: var(--b-accent); }
+}
+
+/* ---- side ---- */
+html[data-blog-layout="research"] body.blog-tl .bt-contents,
+html[data-blog-layout="research"] body.blog-tl .blog-mcp { border-radius: var(--rs-r); border-top: 2px solid var(--b-accent); box-shadow: none; }
+html[data-blog-layout="research"] body.blog-tl .bt-contents ol { counter-reset: rst; }
+html[data-blog-layout="research"] body.blog-tl .bt-contents nav li { counter-increment: rst; }
+html[data-blog-layout="research"] body.blog-tl .bt-contents nav a { gap: 10px; font-weight: 600; font-size: .86rem; border-top-style: dashed; }
+html[data-blog-layout="research"] body.blog-tl .bt-contents nav a::before {
+  content: counter(rst, decimal-leading-zero); flex: none; color: var(--b-accent); font: 600 .72rem/1 var(--rs-mono);
+}
+html[data-blog-layout="research"] body.blog-tl .bt-planned summary { font-family: var(--rs-mono); font-size: .8rem; border-top-style: dashed; }
+html[data-blog-layout="research"] body.blog-tl .blog-mcp h2 { font-size: 1.05rem; }
+html[data-blog-layout="research"] body.blog-tl .blog-mcp-url code,
+html[data-blog-layout="research"] body.blog-tl .blog-mcp-copy { border-radius: var(--rs-r); }
+
+/* ---- phones ---- */
+@media (max-width: 680px) {
+  html[data-blog-layout="research"] body.blog-tl .bt-intro {
+    margin-top: 18px; grid-template-columns: 110px minmax(0, 1fr); grid-template-areas: "art title" "deck deck"; column-gap: 16px;
+  }
+  html[data-blog-layout="research"] body.blog-tl .bt-portrait { width: 110px; height: 110px; box-shadow: 0 0 0 1px var(--b-line), 5px 5px 0 color-mix(in srgb, var(--b-accent) 25%, transparent); }
+  html[data-blog-layout="research"] body.blog-tl .bt-intro h1 { font-size: clamp(2rem, 10vw, 2.8rem); }
+  html[data-blog-layout="research"] body.blog-tl .bt-card { grid-template-columns: minmax(0, 1fr); }
+  html[data-blog-layout="research"] body.blog-tl .bt-cover { border-right: 0; border-bottom: 1px solid var(--b-line); }
+  html[data-blog-layout="research"] body.blog-tl .bt-cover img,
+  html[data-blog-layout="research"] body.blog-tl .bt-cover video { height: auto; aspect-ratio: 16 / 9; }
+}

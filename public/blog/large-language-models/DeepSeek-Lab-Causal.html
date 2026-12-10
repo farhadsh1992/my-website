@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transformer Attention and DeepSeek Lab | Large Language Models</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f5f4f9;
+      --paper: #fff;
+      --ink: #1d1930;
+      --muted: #625c72;
+      --line: #e5e0ed;
+      --accent: #5836ad;
+      --accent-dark: #422489;
+      --tint: #f1eafd;
+      --subtle: #f9f7fc;
+      --mono: ui-monospace, "SF Mono", Consolas, monospace;
+      font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    button, input, select { font: inherit; }
+    button, select, input[type="range"] { cursor: pointer; }
+    :focus-visible { outline: 3px solid #845bd9; outline-offset: 3px; }
+    h1, h2, p { margin: 0; }
+    code, output, .formula, .vector, td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    main { width: min(1240px, calc(100% - 48px)); margin: 34px auto 42px; }
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 36px;
+      min-height: 230px;
+      padding: 32px 38px;
+      border-radius: 24px;
+      background: radial-gradient(ellipse at 86% 12%, #432b6f 0%, transparent 58%), #211632;
+      color: #fff;
+    }
+    .eyebrow {
+      margin-bottom: 8px;
+      color: #ddd0fa;
+      font-size: .73rem;
+      font-weight: 750;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1 { font-size: clamp(2.4rem, 5.2vw, 4.65rem); line-height: 1.03; letter-spacing: -.065em; }
+    .hero-summary { margin-top: 15px; color: #e9dff7; font-size: 1rem; line-height: 1.55; }
+    .hero-link { display: inline-block; margin-top: 10px; color: #ebdcff; font-size: .82rem; text-underline-offset: .22em; }
+    .mask-example {
+      display: grid;
+      grid-template-columns: auto auto;
+      align-items: center;
+      gap: 17px;
+      flex: 0 0 auto;
+      margin: 0;
+      padding: 15px 19px 15px 15px;
+      border: 1px solid #6b5489;
+      border-radius: 16px;
+      background: #261b3b;
+    }
+    .mask-grid { display: grid; grid-template-columns: repeat(4, 17px); gap: 4px; }
+    .mask-grid span { width: 17px; height: 17px; border: 1px solid #58476e; border-radius: 4px; background: #332647; }
+    .mask-grid .allowed { background: #b991f4; border-color: #b991f4; }
+    .mask-example strong { display: block; font-size: .85rem; }
+    .mask-example code { display: block; margin-top: 4px; color: #ddc5ff; font-size: .86rem; }
+
+    .panel {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--paper);
+      box-shadow: 0 2px 6px #21163208;
+    }
+    .controls { margin-top: 18px; padding: 21px 24px 17px; }
+    .control-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(140px, .7fr) minmax(145px, .85fr); gap: 22px; }
+    .control-label { display: block; margin-bottom: 7px; color: var(--ink); font-size: .84rem; font-weight: 750; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .form-row input { min-width: 100px; flex: 1 1 130px; }
+    .form-row button { white-space: nowrap; }
+    button, input[type="text"], select { min-height: 41px; border-radius: 8px; }
+    input[type="text"], select {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid #cec6db;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: .9rem;
+    }
+    input[type="text"]::placeholder { color: #6f687e; }
+    input[aria-invalid="true"] { border-color: #b52642; }
+    button { padding: 8px 13px; border: 1px solid transparent; font-size: .86rem; font-weight: 750; }
+    .primary { background: var(--accent); color: #fff; }
+    .primary:hover { background: var(--accent-dark); }
+    .secondary { border-color: #d7d0e2; background: var(--paper); color: var(--ink); }
+    .secondary:hover { background: var(--subtle); }
+    .temp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+    .temp-head output { color: var(--accent-dark); font-size: .79rem; }
+    .range-controls { display: flex; min-height: 41px; flex-direction: column; justify-content: center; gap: 4px; }
+    input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
+    .range-ends { display: flex; justify-content: space-between; color: var(--muted); font: .67rem var(--mono); }
+    .form-message { margin-top: 7px; color: #9c1e39; font-size: .8rem; }
+    .sentence-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--line); }
+    .token-count { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+    .token-list { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; margin: 0; padding: 0; list-style: none; }
+    .token {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      min-width: 0;
+      max-width: 100%;
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--subtle);
+      font-size: .8rem;
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+    .token:last-child { border-color: #d8c6f4; background: var(--tint); color: var(--accent-dark); }
+    .index { color: var(--muted); font: .68rem var(--mono); }
+
+    .result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+    .projection { grid-column: 1 / -1; }
+    .heading { display: flex; align-items: flex-start; gap: 10px; padding: 16px 18px 12px; }
+    .step {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--tint);
+      color: var(--accent-dark);
+      font: 700 .77rem var(--mono);
+    }
+    h2 { font-size: 1.06rem; line-height: 1.55; letter-spacing: -.023em; }
+    .heading p { margin-top: 2px; color: var(--muted); font-size: .81rem; line-height: 1.5; }
+    .formula { color: var(--accent-dark); font-size: .8rem; }
+    .table-scroll { margin: 0 18px; overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .82rem; }
+    thead th { background: #f2eff7; color: #3e3654; font-weight: 750; }
+    th, td { border-bottom: 1px solid var(--line); }
+    tr > :not(:last-child) { border-right: 1px solid var(--line); }
+    tbody tr:last-child > * { border-bottom: 0; }
+    th { text-align: left; }
+    .vectors th, .vectors td { padding: 7px 12px; }
+    .vectors tbody th { background: var(--subtle); }
+    .vectors tbody td { color: #372b53; white-space: nowrap; }
+    .vectors thead th:not(:first-child) { width: 25%; }
+    .vectors .index, .matrix .index { margin-right: 5px; }
+    .word-label { display: inline-block; max-width: 15ch; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; white-space: nowrap; }
+    .matrix th, .matrix td { padding: 7px 6px; white-space: nowrap; }
+    .matrix .row-label { position: sticky; left: 0; z-index: 1; min-width: 86px; padding-inline: 8px; }
+    .matrix tbody .row-label { background: var(--subtle); }
+    .matrix .word-label { max-width: 11ch; }
+    .matrix .column-label, .matrix td, .matrix .sum-heading { min-width: 48px; text-align: center; }
+    .matrix td { font-size: .77rem; }
+    .matrix .sum { background: var(--subtle); color: var(--accent-dark); font-weight: 750; }
+    .matrix .masked {
+      background: #e4f1fb;
+      color: #39576b;
+    }
+    .matrix .score { background: #f0eafa; color: #422773; }
+    .matrix .weight { background: var(--weight-bg); color: var(--weight-ink); font-weight: 650; }
+    .panel-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      min-height: 44px;
+      padding: 8px 18px;
+      color: var(--muted);
+      font-size: .75rem;
+      line-height: 1.45;
+    }
+    .legend { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .ramp { display: inline-block; width: 56px; height: 8px; border: 1px solid #d5cae6; border-radius: 9px; background: linear-gradient(90deg, hsl(263 66% 97%), hsl(263 66% 35%)); }
+    .empty { margin-top: 16px; padding: 23px 24px; color: var(--muted); font-size: .93rem; }
+
+    .walkthrough { margin-top: 16px; padding: 22px 24px; scroll-margin-top: 15px; }
+    .walkthrough h2 { font-size: 1.42rem; }
+    .walkthrough h3 { margin: 0 0 5px; font-size: 1rem; }
+    .walkthrough p { color: var(--muted); font-size: .86rem; line-height: 1.55; }
+    .walkthrough p + p { margin-top: 7px; }
+    .walkthrough-controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      gap: 12px 18px;
+      margin-top: 15px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--subtle);
+    }
+    .walk-step { margin-top: 20px; padding-top: 17px; border-top: 1px solid var(--line); }
+    .walkthrough .detail { margin-top: 9px; overflow-wrap: anywhere; }
+    .projection-demo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    .projection-card { padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--subtle); }
+    .projection-card h4 { margin: 0 0 7px; font-size: .85rem; }
+    .projection-equation { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; color: var(--accent-dark); font: .78rem var(--mono); }
+    .operand { display: grid; justify-items: center; gap: 4px; }
+    .operand-matrix {
+      display: grid;
+      grid-template-columns: repeat(var(--columns), max-content);
+      gap: 4px 8px;
+      padding: 4px 6px;
+      border-inline: 1px solid #a68bcc;
+      border-radius: 2px;
+      background: var(--paper);
+      color: var(--ink);
+      text-align: right;
+    }
+    .calculation { display: block; margin-top: 8px; color: var(--accent-dark); font-size: .79rem; line-height: 1.55; overflow-wrap: anywhere; }
+    .walkthrough .table-scroll { margin: 10px 0 0; }
+    .walkthrough-table th, .walkthrough-table td { min-width: 62px; padding: 8px; white-space: nowrap; }
+    .walkthrough-table td { text-align: right; }
+    .walkthrough-table .selected > * { box-shadow: inset 0 -2px #a587d6; }
+    .walkthrough-table .masked td { color: #39576b; background: #e4f1fb; }
+    .probability-pair { display: inline-flex; gap: 7px; align-items: center; }
+    .pair-bar {
+      display: inline-block;
+      width: 52px;
+      height: 7px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--accent) var(--first), #d9c8ef var(--first));
+    }
+    .lab-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 12px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+    }
+    .lab-nav a {
+      padding: 7px 10px;
+      border-radius: 7px;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .lab-nav a:hover, .lab-nav a[aria-current="page"] { color: var(--accent-dark); background: var(--tint); }
+    [data-lab-page] { scroll-margin-top: 78px; }
+    .suggestions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; }
+    .suggestions .control-label { margin: 0 2px 0 0; color: var(--muted); font-size: .73rem; font-weight: 650; }
+    .suggestion-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .suggestion { min-height: 28px; padding: 3px 8px; border-color: #dfd1f6; background: var(--subtle); color: var(--accent-dark); font-size: .76rem; }
+    .suggestion:hover { background: var(--tint); }
+    .lab-page .hero { min-height: 184px; }
+    .lab-page .hero-summary { max-width: 720px; }
+    .lab-page .walkthrough { display: flow-root; }
+    .lab-page .walkthrough p { overflow-wrap: anywhere; }
+    .lab-page .walkthrough-controls { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+    .lab-page .walkthrough-controls .temp-control { grid-column: auto; }
+    .lab-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 13px; }
+    .lab-actions button:disabled { cursor: default; opacity: .58; }
+    .lab-note { margin-top: 10px; padding: 10px 12px; border-left: 3px solid #bca3e6; border-radius: 5px; background: var(--subtle); }
+    .lab-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr)); gap: 9px; margin-top: 12px; }
+    .lab-card { min-width: 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--subtle); }
+    .lab-card h3 { margin-bottom: 4px; font-size: .85rem; }
+    .lab-card code { display: block; color: var(--accent-dark); font-size: .82rem; overflow-wrap: anywhere; }
+    .lab-table .active > * { background: #f3edfd; }
+    .lab-table .active th { color: var(--accent-dark); }
+    .lab-table .muted-row > * { color: var(--muted); }
+    .probability-meter { display: flex; justify-content: flex-end; align-items: center; gap: 7px; }
+    .probability-track { width: 52px; height: 7px; border-radius: 6px; background: #e8def3; overflow: hidden; }
+    .probability-fill { display: block; width: var(--fraction); height: 100%; background: var(--accent); }
+    .practice { margin-top: 13px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--subtle); }
+    .practice summary { cursor: pointer; color: var(--accent-dark); font-size: .84rem; font-weight: 720; }
+    .practice p { margin-top: 6px; }
+    .source-note { margin-top: 13px; }
+    .source-note a { color: var(--accent-dark); text-underline-offset: .18em; }
+
+    .architecture-graph {
+      margin: 15px 0 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--subtle);
+    }
+    .architecture-flow {
+      --wire: #82748f;
+      max-width: 860px;
+      margin: 12px auto 0;
+      text-align: center;
+    }
+    .moe-lanes { display: grid; grid-template-columns: minmax(0, 24fr) minmax(0, 52fr) minmax(0, 24fr); }
+    .moe-lane { display: flex; flex-direction: column; min-width: 0; padding-inline: 5px; }
+    .architecture-rail { margin-inline: var(--rail-inset, 12%); border-top: 2px solid var(--wire); }
+    .architecture-edge { position: relative; width: 2px; min-height: 15px; flex-shrink: 0; margin-inline: auto; background: var(--wire); }
+    .architecture-edge.stretch { flex-grow: 1; }
+    .architecture-edge.arrow::after {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid var(--wire);
+      border-bottom: 2px solid var(--wire);
+      transform: translateX(-50%) rotate(45deg);
+      content: "";
+    }
+    .architecture-node {
+      min-width: 0;
+      padding: 7px 5px;
+      border: 1px solid #d5cadf;
+      border-radius: 8px;
+      background: var(--paper);
+      overflow-wrap: anywhere;
+    }
+    .architecture-node strong { display: block; font-size: .79rem; line-height: 1.3; }
+    .architecture-node small, .architecture-node code { display: block; margin-top: 3px; color: var(--muted); font-size: .7rem; }
+    .architecture-terminal { width: min(100%, 284px); margin-inline: auto; }
+    .moe-lane.shared { --wire: #438077; }
+    .moe-lane.shared .architecture-node { border-color: #9dc9bf; background: #ecf8f4; }
+    .moe-lane.routed { --wire: #7a51bf; }
+    .moe-lane.routed .architecture-node { border-color: #d3bdf1; background: #f5eefc; }
+    .moe-lane.residual { --wire: #597187; }
+    .moe-lane.residual .architecture-node { border-color: #b7c8db; background: #eff5fa; }
+    .moe-experts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 5px 0 0; padding: 0; list-style: none; }
+    .moe-expert {
+      min-width: 0;
+      padding: 4px 2px;
+      border: 1px dashed #c3b9cf;
+      border-radius: 6px;
+      background: var(--paper);
+      color: var(--muted);
+      font: .69rem var(--mono);
+    }
+    .moe-expert b, .moe-expert span { display: block; }
+    .moe-expert.active { border: 1px solid #a789d4; background: #e8dafa; color: var(--accent-dark); }
+    .architecture-output { border-color: #c3acdf; background: #eee3fa; }
+    .architecture-output code { color: var(--accent-dark); }
+    .walkthrough .architecture-details-title { margin-top: 15px; }
+    .mla-flow { --rail-inset: 25%; }
+    .mla-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mla-branch { display: flex; flex-direction: column; min-width: 0; padding-inline: 5px; }
+    .mla-query-path { --wire: #7a51bf; }
+    .mla-query-path .architecture-node { border-color: #d3bdf1; background: #f5eefc; }
+    .mla-cache-path { --wire: #438077; }
+    .mla-cache-path .architecture-node { border-color: #9dc9bf; background: #ecf8f4; }
+    .mla-delivery { width: min(100%, 520px); margin-inline: auto; }
+    .mla-head-node { flex-grow: 1; }
+    .mla-head-node[aria-current="true"] { border-color: #a789d4; background: #f2eafb; }
+    .mla-head-node .mla-selected { display: inline-block; margin: 3px 0 0; color: var(--accent-dark); font-weight: 720; }
+    .gpt-flow { display: grid; grid-template-columns: minmax(0, 2fr) 22px minmax(0, 1fr); align-items: center; }
+    .gpt-main { grid-column: 1; }
+    .gpt-layer { background: #f5eefc; border-color: #d3bdf1; }
+    .gpt-cache { grid-column: 3; background: #ecf8f4; border-color: #9dc9bf; }
+    .gpt-cache-arrow { grid-column: 2; position: relative; height: 2px; background: #438077; }
+    .gpt-cache-arrow::before {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-left: 2px solid #438077;
+      border-bottom: 2px solid #438077;
+      transform: translateY(-50%) rotate(45deg);
+      content: "";
+    }
+    .gpt-tables .walk-step:first-child { margin-top: 15px; }
+    .generation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .generation-prefix { margin: 11px 0; }
+    .generation-prefix .token:last-child { background: var(--subtle); border-color: var(--line); color: var(--ink); }
+    .generation-prefix .token.query-token { background: var(--tint); border-color: #d8c6f4; color: var(--accent-dark); }
+    .generation-prefix .token.next-placeholder { border-color: #ebbdc5; background: #fff3f4; color: #96263b; }
+    .generation-prefix .token.selected-token { border-color: #b7d4ca; background: #edf8f3; color: #205949; }
+    .generation-token { font-family: var(--mono); white-space: pre; }
+    .generation-controls select { width: auto; }
+    .generation-controls .control-label { margin-bottom: 0; }
+    @media (max-width: 1000px) {
+      .generation-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    }
+    @media (max-width: 540px) {
+      .architecture-graph { padding: 9px; }
+      .moe-lane, .mla-branch { padding-inline: 3px; }
+      .moe-experts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 1010px) {
+      .result-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 920px) {
+      .projection-demo { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 760px) {
+      main { width: calc(100% - 30px); margin-top: 15px; }
+      .hero { gap: 16px; min-height: 0; padding: 25px; border-radius: 18px; }
+      .mask-example { grid-template-columns: auto; gap: 8px; padding: 10px; }
+      .mask-grid { grid-template-columns: repeat(4, 13px); }
+      .mask-grid span { width: 13px; height: 13px; border-radius: 3px; }
+      .mask-example strong { font-size: .7rem; }
+      .mask-example code { font-size: .73rem; }
+      .controls { padding: 17px; }
+      .control-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .word-control { grid-column: 1 / -1; }
+      .walkthrough { padding: 17px; }
+      .walkthrough-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .walkthrough-controls .temp-control { grid-column: 1 / -1; }
+    }
+    @media (max-width: 420px) {
+      .hero { align-items: flex-start; padding: 20px; }
+      h1 { font-size: 2.15rem; overflow-wrap: anywhere; }
+      .eyebrow { font-size: .65rem; }
+      .hero-summary { margin-top: 9px; font-size: .83rem; }
+      .mask-example { margin-top: 3px; }
+      .form-row input { flex-basis: 100%; }
+      .heading { padding-inline: 13px; }
+      .table-scroll { margin-inline: 13px; }
+      .panel-foot { padding-inline: 13px; }
+    }
+    .lab-back { display: inline-block; margin: 0 0 14px; color: var(--accent); font-weight: 650; font-size: .9rem; text-decoration: none; }
+    .lab-back:hover { text-decoration: underline; }
+  </style>
+<script>
+(() => {
+  'use strict';
+  if (!['farhadshad.com','www.farhadshad.com'].includes(location.hostname)) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = '/t801.css';
+  const widget = document.createElement('script');
+  widget.src = '/t801.js';
+  document.head.append(css);
+  document.addEventListener('DOMContentLoaded', () => document.head.append(widget), {once:true});
+})();
+</script>
+</head>
+<body>
+  <main>
+    <a class="lab-back" href="index.html#deepseek-lab">← Large Language Models: all topics</a>
+    <nav class="lab-nav" aria-label="Transformer lab pages">
+      <a href="#attention" data-lab-route="attention" aria-current="page">Self-attention</a>
+      <a href="#layer-kv" data-lab-route="layer-kv">Layer-by-layer KV cache</a>
+      <a href="#next-token" data-lab-route="next-token">Next-token prediction</a>
+      <a href="#top-k" data-lab-route="top-k">Top-k sampling</a>
+      <a href="#moe" data-lab-route="moe">DeepSeek MoE</a>
+      <a href="#mla" data-lab-route="mla">DeepSeek MLA</a>
+    </nav>
+    <div id="attention" data-lab-page>
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Transformer visualizer</p>
+        <h1>Self-attention</h1>
+        <p class="hero-summary">GPT-style causal attention lets each token see itself and earlier tokens. The top-right triangle is masked.</p>
+        <a class="hero-link" href="#attention-walkthrough">See how the numbers are calculated ↓</a>
+      </div>
+      <figure class="mask-example">
+        <div class="mask-grid" role="img" aria-label="Four-by-four causal mask with eligible cells on and below the diagonal">
+          <span class="allowed"></span><span></span><span></span><span></span>
+          <span class="allowed"></span><span class="allowed"></span><span></span><span></span>
+          <span class="allowed"></span><span class="allowed"></span><span class="allowed"></span><span></span>
+          <span class="allowed"></span><span class="allowed"></span><span class="allowed"></span><span class="allowed"></span>
+        </div>
+        <figcaption><strong>Causal mask</strong><code>Allow j ≤ i</code></figcaption>
+      </figure>
+    </header>
+
+    <section class="panel controls" aria-label="Sentence builder and attention controls">
+      <div class="control-grid">
+        <form class="word-control" id="word-form" novalidate>
+          <label class="control-label" for="word-input">Append a word</label>
+          <div class="form-row">
+            <input id="word-input" type="text" placeholder="Type one word" autocomplete="off" spellcheck="false" aria-describedby="form-message">
+            <button type="submit" class="primary">Add Word</button>
+            <button type="button" class="secondary" id="reset">Reset</button>
+          </div>
+          <p class="form-message" id="form-message" role="status" hidden></p>
+          <div class="suggestions">
+            <span class="control-label" id="suggestions-label">Suggested next words</span>
+            <div class="suggestion-list" id="word-suggestions" role="group" aria-labelledby="suggestions-label"></div>
+          </div>
+        </form>
+        <div>
+          <label class="control-label" for="head">Attention head</label>
+          <select id="head">
+            <option value="0">Head 1</option>
+            <option value="1">Head 2</option>
+            <option value="2">Head 3</option>
+          </select>
+        </div>
+        <div>
+          <div class="temp-head">
+            <label class="control-label" for="temperature">Temperature (τ)</label>
+            <output id="temperature-value" for="temperature">1.00</output>
+          </div>
+          <div class="range-controls">
+            <input id="temperature" type="range" min="0.10" max="3.00" step="0.05" value="1.00">
+            <div class="range-ends" aria-hidden="true"><span>0.10</span><span>3.00</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="sentence-strip">
+        <span class="token-count" id="token-count" role="status"></span>
+        <ol class="token-list" id="token-list" aria-label="Sentence tokens"></ol>
+      </div>
+    </section>
+
+    <div class="result-grid" id="results">
+      <section class="panel projection" aria-labelledby="vectors-title">
+        <div class="heading">
+          <span class="step" aria-hidden="true">1</span>
+          <div>
+            <h2 id="vectors-title">Q, K &amp; V vectors</h2>
+            <p>Each head projects the same token embeddings into three components per vector (<span class="formula">dₖ = 3</span>).</p>
+          </div>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable Q, K, and V vectors table">
+          <table class="vectors" aria-labelledby="vectors-title">
+            <thead>
+              <tr><th scope="col">Token</th><th scope="col">Query (Q)</th><th scope="col">Key (K)</th><th scope="col">Value (V)</th></tr>
+            </thead>
+            <tbody id="vector-rows"></tbody>
+          </table>
+        </div>
+        <div class="panel-foot">Toy embeddings and fixed head projections give repeatable values.</div>
+      </section>
+
+      <section class="panel" aria-labelledby="scores-title">
+        <div class="heading">
+          <span class="step" aria-hidden="true">2</span>
+          <div>
+            <h2 id="scores-title">Scaled dot-product scores</h2>
+            <p><span class="formula">Q · Kᵀ / √3</span> with <span class="formula">−∞</span> for future keys (<span class="formula">j &gt; i</span>).</p>
+          </div>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable scores table">
+          <table class="matrix" id="score-table" aria-labelledby="scores-title"></table>
+        </div>
+        <div class="panel-foot">Rows are queries (i). Columns are keys (j).</div>
+      </section>
+
+      <section class="panel" aria-labelledby="weights-title">
+        <div class="heading">
+          <span class="step" aria-hidden="true">3</span>
+          <div>
+            <h2 id="weights-title">Softmax attention weights</h2>
+            <p><span class="formula">softmax(scores / τ)</span> across each row. Future keys in the top-right triangle get <span class="formula">0.00</span>.</p>
+          </div>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable attention weights table">
+          <table class="matrix" id="weight-table" aria-labelledby="weights-title"></table>
+        </div>
+        <div class="panel-foot">
+          <span>Each row sums to 1.00. The first token attends only to itself.</span>
+          <span class="legend" aria-label="Heatmap scale from zero to one"><span aria-hidden="true">0</span><span class="ramp" aria-hidden="true"></span><span aria-hidden="true">1</span></span>
+        </div>
+      </section>
+    </div>
+
+    <p class="panel empty" id="empty" hidden>Add a word to see it attend to itself.</p>
+
+    <section class="panel walkthrough" id="attention-walkthrough" aria-labelledby="walkthrough-title">
+      <h2 id="walkthrough-title">How the numbers are calculated</h2>
+      <p>Follow one token through the selected head, from its embedding to its attention probabilities.</p>
+      <div class="walkthrough-controls">
+        <div>
+          <label class="control-label" for="example-query">Query token (i)</label>
+          <select id="example-query"></select>
+        </div>
+        <div>
+          <label class="control-label" for="example-key">Key token (j)</label>
+          <select id="example-key"></select>
+        </div>
+        <div class="temp-control">
+          <div class="temp-head">
+            <label class="control-label" for="example-temperature">Temperature (τ)</label>
+            <output id="example-temperature-value" for="example-temperature">1.00</output>
+          </div>
+          <div class="range-controls">
+            <input id="example-temperature" type="range" min="0.10" max="3.00" step="0.05" value="1.00">
+            <div class="range-ends" aria-hidden="true"><span>0.10</span><span>3.00</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="detail" id="example-empty" hidden>Add a word to see its projections and follow it through the attention row.</p>
+
+      <div id="example-live">
+        <section class="walk-step">
+          <h3>1. Build Q, K, and V from the embedding</h3>
+          <p>Start with the token’s embedding <code>x</code>. Multiply it by three weight matrices to get <code>Q = W<sub>Q</sub>x</code>, <code>K = W<sub>K</sub>x</code>, and <code>V = W<sub>V</sub>x</code>. Here <code>x</code> has three components and the matrices are <code>3 × 3</code>. Each row of a matrix produces one component of the result.</p>
+          <p>During training, backpropagation computes how each entry in these matrices affects the loss, and the optimizer updates the entries. Each head has its own matrices and reuses them for every token. This demo uses fixed matrices and simple, repeatable embeddings.</p>
+          <p class="detail" id="example-embedding"></p>
+          <div class="projection-demo" id="example-projections"></div>
+        </section>
+
+        <section class="walk-step">
+          <h3>2. Multiply, add, and scale</h3>
+          <p><code>dₖ = 3</code> means each query and key has three components. Multiply the matching components, add the three products, then divide by <code>√3 ≈ 1.732</code>. The square-root scale helps control the typical size of dot products as the number of components grows.</p>
+          <p class="detail" id="example-pair"></p>
+          <code class="calculation" id="example-dot"></code>
+          <p class="detail" id="example-mask"></p>
+        </section>
+
+        <section class="walk-step">
+          <h3>3. Turn the selected row into probabilities</h3>
+          <p>Divide each allowed score by <code>τ</code>, subtract the largest resulting logit, and take <code>exp</code>. Divide each exponential by the row’s total. A masked score of <code>−∞</code> contributes exactly zero.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable softmax calculation">
+            <table class="walkthrough-table" aria-label="Softmax calculation for the selected query">
+              <thead>
+                <tr>
+                  <th scope="col">Key (j)</th>
+                  <th scope="col">Masked score</th>
+                  <th scope="col">Logit (score / τ)</th>
+                  <th scope="col">exp(logit − max)</th>
+                  <th scope="col">Probability</th>
+                </tr>
+              </thead>
+              <tbody id="example-softmax"></tbody>
+            </table>
+          </div>
+          <p class="detail" id="example-total"></p>
+          <p>The first token gives its own key probability <code>1.00</code> at any temperature. Later tokens use these probabilities to weight their own and earlier tokens’ <code>V</code> vectors. The main heatmap rounds its displayed values so each row still adds to <code>1.00</code>.</p>
+        </section>
+      </div>
+
+      <section class="walk-step">
+        <h3>What changes when dₖ or temperature changes?</h3>
+        <p>The number of tokens sets the matrix size. With <code>N</code> tokens, the attention matrix is <code>N × N</code>. Changing <code>dₖ</code> changes the length of Q and K. Temperature changes how concentrated the probabilities are across allowed positions.</p>
+        <p>The logit for an allowed key is <code>(Q · K) / (√dₖ × τ)</code>. In this comparison, two allowed keys have fixed raw dot products of <code>4</code> and <code>2</code>. The table uses the current <code>τ</code> and varies <code>√dₖ</code> so you can see the effect of scaling on its own.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable dimension and temperature comparison">
+          <table class="walkthrough-table" aria-label="Effect of dimension and temperature on two fixed scores">
+            <thead>
+              <tr>
+                <th scope="col">dₖ</th>
+                <th scope="col">√dₖ</th>
+                <th scope="col">Logits at current τ</th>
+                <th scope="col">Probabilities for keys A and B</th>
+              </tr>
+            </thead>
+            <tbody id="example-scaling"></tbody>
+          </table>
+        </div>
+        <p class="detail">A lower <code>τ</code> sharpens the distribution. A higher <code>τ</code> flattens it. With these raw dot products held fixed, a larger <code>dₖ</code> also flattens the distribution by shrinking the gap between the logits.</p>
+      </section>
+    </section>
+    </div>
+
+    <div class="lab-page" id="top-k" data-lab-page hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Next-token generation</p>
+          <h1>Top-k sampling</h1>
+          <p class="hero-summary">Rank words by logit, keep the highest <strong>k</strong>, then sample from the remaining probabilities.</p>
+        </div>
+      </header>
+      <section class="panel walkthrough" aria-labelledby="sampling-title">
+        <h2 id="sampling-title">Filter the next-word candidates</h2>
+        <p id="sampling-context"></p>
+        <p>The word builder shows the three highest-scoring words from this same toy predictor. The scores come from a small context lookup built into the file.</p>
+        <div class="walkthrough-controls">
+          <div class="temp-control">
+            <div class="temp-head">
+              <label class="control-label" for="sampling-k">Candidates to keep (k)</label>
+              <output id="sampling-k-value" for="sampling-k">3</output>
+            </div>
+            <div class="range-controls">
+              <input id="sampling-k" type="range" min="1" max="6" step="1" value="3">
+              <div class="range-ends" aria-hidden="true"><span>1</span><span>6</span></div>
+            </div>
+          </div>
+          <div class="temp-control">
+            <div class="temp-head">
+              <label class="control-label" for="sampling-temperature">Sampling temperature (τ)</label>
+              <output id="sampling-temperature-value" for="sampling-temperature">1.00</output>
+            </div>
+            <div class="range-controls">
+              <input id="sampling-temperature" type="range" min="0.10" max="3.00" step="0.05" value="1.00">
+              <div class="range-ends" aria-hidden="true"><span>0.10</span><span>3.00</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable top-k probabilities">
+          <table class="walkthrough-table lab-table" aria-label="Word logits and sampling probabilities">
+            <thead>
+              <tr><th scope="col">Candidate</th><th scope="col">Raw logit</th><th scope="col">P before filter</th><th scope="col">Filtered logit / τ</th><th scope="col">P after filter</th></tr>
+            </thead>
+            <tbody id="sampling-rows"></tbody>
+          </table>
+        </div>
+        <p class="detail">Both probability columns use the selected temperature. The second runs softmax with discarded logits set to <code>−∞</code>, giving those candidates exactly zero probability.</p>
+        <div class="lab-actions">
+          <button type="button" class="primary" id="sampling-draw">Sample one word</button>
+          <button type="button" class="secondary" id="sampling-append" disabled>Append sampled word</button>
+        </div>
+        <p class="lab-note" id="sampling-result" role="status">Sample a word to see which probability interval contains the random draw.</p>
+        <details class="practice">
+          <summary>Practice · Set k = 1, then k = 6. What changes?</summary>
+          <p>At <code>k = 1</code> the highest-ranked word has probability 1, so every draw returns it. At <code>k = 6</code> all candidates are kept and the two probability columns match. Raising τ flattens the probabilities among the kept candidates.</p>
+        </details>
+        <p class="source-note"><a href="https://huggingface.co/docs/transformers/main/internal/generation_utils" target="_blank" rel="noopener">Reference · Hugging Face generation utilities</a></p>
+      </section>
+    </div>
+
+    <div class="lab-page" id="moe" data-lab-page hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">DeepSeek-V3 architecture</p>
+          <h1>Mixture of experts</h1>
+          <p class="hero-summary">Route a token’s hidden vector to a few feed-forward experts and combine their outputs with the shared expert.</p>
+        </div>
+      </header>
+      <section class="panel walkthrough" aria-labelledby="moe-title">
+        <h2 id="moe-title">Route one token</h2>
+        <p>After attention mixes information across positions, the MoE feed-forward layer processes each position’s vector. DeepSeek-V3 has 256 routed experts and one shared expert in each MoE layer, and activates eight routed experts per token.</p>
+        <p>This exercise uses six toy experts, adjustable k, simple ReLU feed-forward networks, and unit routing scale. It omits node-limited routing.</p>
+        <div class="walkthrough-controls">
+          <div>
+            <label class="control-label" for="moe-token">Input token</label>
+            <select id="moe-token">
+              <option value="0">invoice</option>
+              <option value="1">attention</option>
+              <option value="2">translate</option>
+            </select>
+          </div>
+          <div class="temp-control">
+            <div class="temp-head">
+              <label class="control-label" for="moe-k">Routed experts (k)</label>
+              <output id="moe-k-value" for="moe-k">2</output>
+            </div>
+            <div class="range-controls">
+              <input id="moe-k" type="range" min="1" max="6" step="1" value="2">
+              <div class="range-ends" aria-hidden="true"><span>1</span><span>6</span></div>
+            </div>
+          </div>
+          <div class="temp-control">
+            <div class="temp-head">
+              <label class="control-label" for="moe-bias">Selection bias for E6</label>
+              <output id="moe-bias-value" for="moe-bias">0.00</output>
+            </div>
+            <div class="range-controls">
+              <input id="moe-bias" type="range" min="-0.60" max="0.60" step="0.05" value="0">
+              <div class="range-ends" aria-hidden="true"><span>−0.60</span><span>+0.60</span></div>
+            </div>
+          </div>
+        </div>
+        <figure class="architecture-graph" aria-labelledby="moe-graph-title">
+          <figcaption>
+            <h3 id="moe-graph-title">Mixture of Experts architecture</h3>
+            <p>The token’s hidden vector feeds the router, the shared expert, and the residual connection. The router selects which routed experts process that same vector.</p>
+          </figcaption>
+          <div class="architecture-flow">
+            <div class="architecture-node architecture-terminal"><strong>Input hidden vector</strong><code id="moe-input"></code></div>
+            <div class="architecture-edge" aria-hidden="true"></div>
+            <div class="architecture-rail" aria-hidden="true"></div>
+            <div class="moe-lanes">
+              <div class="moe-lane shared">
+                <div class="architecture-edge arrow" aria-hidden="true"></div>
+                <div class="architecture-node">
+                  <strong>Shared expert</strong>
+                  <small>Always runs</small>
+                  <code id="moe-shared"></code>
+                </div>
+                <div class="architecture-edge stretch" aria-hidden="true"></div>
+              </div>
+              <div class="moe-lane routed">
+                <div class="architecture-edge arrow" aria-hidden="true"></div>
+                <div class="architecture-node">
+                  <strong>Router · Top-k</strong>
+                  <small>Sigmoid affinity → add bias → rank</small>
+                </div>
+                <div class="architecture-edge arrow" aria-hidden="true"></div>
+                <div class="architecture-node">
+                  <strong>Routed experts</strong>
+                  <small id="moe-graph-count"></small>
+                  <ul class="moe-experts" id="moe-graph-experts" aria-label="Routed expert gates"></ul>
+                </div>
+                <div class="architecture-edge arrow" aria-hidden="true"></div>
+                <div class="architecture-node">
+                  <strong>Weighted routed sum</strong>
+                  <small>Gate × expert output, summed</small>
+                  <code id="moe-routed"></code>
+                </div>
+                <div class="architecture-edge stretch" aria-hidden="true"></div>
+              </div>
+              <div class="moe-lane residual">
+                <div class="architecture-edge arrow" aria-hidden="true"></div>
+                <div class="architecture-node"><strong>Residual</strong><small>Pass through <code>u</code></small></div>
+                <div class="architecture-edge stretch" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="architecture-rail" aria-hidden="true"></div>
+            <div class="architecture-edge arrow" aria-hidden="true"></div>
+            <div class="architecture-node architecture-terminal architecture-output">
+              <strong>MoE layer output</strong>
+              <small>Input + shared output + routed sum</small>
+              <code id="moe-output"></code>
+            </div>
+          </div>
+        </figure>
+        <h3 class="architecture-details-title">Routing scores and contributions</h3>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable expert routing table">
+          <table class="walkthrough-table lab-table" aria-label="Expert selection, gates and outputs">
+            <thead>
+              <tr><th scope="col">Expert</th><th scope="col">Router row e</th><th scope="col">u · e</th><th scope="col">Affinity σ(u · e)</th><th scope="col">Rank score s + b</th><th scope="col">Gate</th><th scope="col">Expert output</th><th scope="col">Contribution</th></tr>
+            </thead>
+            <tbody id="moe-rows"></tbody>
+          </table>
+        </div>
+        <p class="detail">Rank by <code>s + b</code>. For an active expert, divide its original affinity <code>s</code> by the sum of the active affinities. Only active routed experts compute an output.</p>
+        <details class="practice">
+          <summary>Practice · Can a lower-affinity expert enter the top k?</summary>
+          <p>Choose “invoice” and <code>k = 2</code>. Move E6’s bias from zero to <code>+0.60</code>. E6 enters the selected set although its raw affinity stays fixed. Its gate uses that original affinity and the new sum of selected affinities.</p>
+        </details>
+        <p class="source-note"><a href="https://arxiv.org/html/2412.19437v2#S2.SS1.SSS2" target="_blank" rel="noopener">Source · DeepSeek-V3 Technical Report §2.1.2</a></p>
+      </section>
+    </div>
+
+    <div class="lab-page" id="mla" data-lab-page hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">DeepSeek-V3 architecture</p>
+          <h1>Multi-head latent attention</h1>
+          <p class="hero-summary">Two heads read the same compact KV cache. Each head forms its own query, scores the cached tokens, and mixes their values.</p>
+        </div>
+      </header>
+      <section class="panel walkthrough" aria-labelledby="cache-title">
+        <h2 id="cache-title">1. Inspect the KV cache</h2>
+        <p>For each token, a linear projection of <code>h</code> produces the two-component latent vector <code>cᴷⱽ</code>. A second projection followed by a position-dependent rotation (RoPE) produces the two-component positional key <code>kᴿ</code>. The cache stores both vectors. Each head derives its content key and value from the shared latent.</p>
+        <p>DeepSeek-V3 uses a 512-component KV latent and a separate 64-component positional key per token per layer.</p>
+        <div class="lab-actions">
+          <button type="button" class="primary" id="mla-append">Cache next token</button>
+          <button type="button" class="secondary" id="mla-reset">Reset cache</button>
+        </div>
+        <div class="lab-steps">
+          <div class="lab-card"><h3>Toy MLA cache · scalar count</h3><code id="mla-latent-count"></code></div>
+          <div class="lab-card"><h3>Full per-head K/V cache · scalar count</h3><code id="mla-full-count"></code></div>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable latent KV cache">
+          <table class="walkthrough-table lab-table" aria-label="Cached latent and positional vectors">
+            <thead><tr><th scope="col">Position and token</th><th scope="col">Demo input h</th><th scope="col">Cached cᴷⱽ</th><th scope="col">Cached kᴿ</th></tr></thead>
+            <tbody id="mla-cache"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel walkthrough" aria-labelledby="mla-title">
+        <h2 id="mla-title">2. Compare the attention heads</h2>
+        <p>Each head projects a compressed query into content and rotary components. A head’s score combines the two dot products and divides by <code>√4 = 2</code>. The decoder’s causal mask allows positions <code>j ≤ i</code>, including the query’s own position.</p>
+        <div class="walkthrough-controls">
+          <div>
+            <label class="control-label" for="mla-query">Query position (i)</label>
+            <select id="mla-query"></select>
+          </div>
+          <div>
+            <label class="control-label" for="mla-head">Head to inspect</label>
+            <select id="mla-head"><option value="0">Head 1</option><option value="1">Head 2</option></select>
+          </div>
+          <div>
+            <label class="control-label" for="mla-path">Content dot product</label>
+            <select id="mla-path"><option value="expanded">Expand key · qᶜ · (Wₖ c)</option><option value="absorbed">Absorb projection · (Wₖᵀ qᶜ) · c</option></select>
+          </div>
+        </div>
+        <figure class="architecture-graph" aria-labelledby="mla-graph-title">
+          <figcaption>
+            <h3 id="mla-graph-title">Multi-head latent attention architecture</h3>
+            <p>The query projection and shared cache feed both heads. Each head computes its own attention weights, and the output projection combines their results.</p>
+          </figcaption>
+          <div class="architecture-flow mla-flow">
+            <div class="mla-branches">
+              <div class="mla-branch mla-query-path">
+                <div class="architecture-node">
+                  <strong>Query token</strong>
+                  <small id="mla-graph-query-token"></small>
+                  <code id="mla-graph-query-input"></code>
+                </div>
+                <div class="architecture-edge arrow" aria-hidden="true"></div>
+                <div class="architecture-node">
+                  <strong>Compress the query</strong>
+                  <small>Project the query token into a latent vector</small>
+                  <code id="mla-graph-query-latent"></code>
+                </div>
+                <div class="architecture-edge stretch" aria-hidden="true"></div>
+              </div>
+              <div class="mla-branch mla-cache-path">
+                <div class="architecture-node">
+                  <strong>KV input for each cached token</strong>
+                  <code>hⱼ → cᴷⱽⱼ and kᴿⱼ</code>
+                  <small>Compress K and V together, with a separate rotary key</small>
+                </div>
+                <div class="architecture-edge arrow" aria-hidden="true"></div>
+                <div class="architecture-node">
+                  <strong>Shared KV cache</strong>
+                  <small>Two latent and two rotary components per demo token</small>
+                  <code id="mla-graph-cache"></code>
+                </div>
+                <div class="architecture-edge stretch" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="architecture-rail" aria-hidden="true"></div>
+            <div class="architecture-edge arrow" aria-hidden="true"></div>
+            <div class="architecture-node mla-delivery">
+              <strong>Each head reads both inputs</strong>
+              <small>Project its own content and rotary queries, add both dot products, then scale and apply causal softmax</small>
+              <code id="mla-graph-dot-path"></code>
+              <code id="mla-graph-value-path"></code>
+              <small id="mla-graph-mask"></small>
+            </div>
+            <div class="architecture-edge" aria-hidden="true"></div>
+            <div class="architecture-rail" aria-hidden="true"></div>
+            <div class="mla-branches">
+              <div class="mla-branch">
+                <div class="architecture-edge arrow" aria-hidden="true"></div>
+                <div class="architecture-node mla-head-node" id="mla-graph-head-1">
+                  <strong>Head 1</strong>
+                  <small class="mla-selected" id="mla-graph-selected-1" hidden>Selected for inspection</small>
+                  <code id="mla-graph-q-1"></code>
+                  <code id="mla-output-1"></code>
+                </div>
+                <div class="architecture-edge" aria-hidden="true"></div>
+              </div>
+              <div class="mla-branch">
+                <div class="architecture-edge arrow" aria-hidden="true"></div>
+                <div class="architecture-node mla-head-node" id="mla-graph-head-2">
+                  <strong>Head 2</strong>
+                  <small class="mla-selected" id="mla-graph-selected-2" hidden>Selected for inspection</small>
+                  <code id="mla-graph-q-2"></code>
+                  <code id="mla-output-2"></code>
+                </div>
+                <div class="architecture-edge" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="architecture-rail" aria-hidden="true"></div>
+            <div class="architecture-edge arrow" aria-hidden="true"></div>
+            <div class="architecture-node architecture-terminal">
+              <strong>Concatenate the head outputs</strong>
+              <code id="mla-concat"></code>
+            </div>
+            <div class="architecture-edge arrow" aria-hidden="true"></div>
+            <div class="architecture-node architecture-terminal architecture-output">
+              <strong>Output projection Wₒ</strong>
+              <code id="mla-output"></code>
+            </div>
+          </div>
+        </figure>
+        <h3 class="architecture-details-title">Selected head scores and weights</h3>
+        <code class="calculation" id="mla-query-vectors"></code>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable attention scores and weights">
+          <table class="walkthrough-table lab-table" aria-label="Selected MLA head scores and weights">
+            <thead><tr><th scope="col">Key (j)</th><th scope="col">Expanded kᶜ</th><th scope="col">Expanded v</th><th scope="col">Content dot</th><th scope="col">Rotary dot</th><th scope="col">Masked score</th><th scope="col">Weight</th></tr></thead>
+            <tbody id="mla-attention"></tbody>
+          </table>
+        </div>
+        <p class="lab-note" id="mla-equivalence"></p>
+        <details class="practice">
+          <summary>Practice · What changes when you switch heads or cache a token?</summary>
+          <p>Select the first query. Only its own key has weight 1. Select the newest query and switch heads to compare their distributions over the available keys. Add a token to grow the cache by four scalars in this demo. Switch between the two dot-product paths to check that the probabilities agree.</p>
+        </details>
+        <p class="source-note"><a href="https://arxiv.org/html/2412.19437v2#S2.SS1.SSS1" target="_blank" rel="noopener">Source · DeepSeek-V3 Technical Report §2.1.1</a></p>
+      </section>
+    </div>
+    <div class="lab-page" id="layer-kv" data-lab-page hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">GPT decoding</p>
+          <h1>KV cache across layers</h1>
+          <p class="hero-summary">Follow a new token from Layer 1 to Layer 2. Each layer reads its own history and passes the new token’s representation forward.</p>
+        </div>
+      </header>
+      <section class="panel walkthrough" aria-labelledby="gpt-step-title">
+        <h2 id="gpt-step-title">Decode one layer at a time</h2>
+        <p>Start with the prefilled prompt <code>A B</code>. Layer 1 built its cache from the token embeddings. Layer 2 built its cache from Layer 1’s outputs for <code>A</code> and <code>B</code>. The demo uses two-dimensional vectors, one attention head per layer, and a residual addition. It omits normalization and the feed-forward networks.</p>
+        <div class="lab-actions">
+          <button type="button" class="primary" id="gpt-run-1">Run Layer 1</button>
+          <button type="button" class="primary" id="gpt-run-2" disabled>Run Layer 2</button>
+          <button type="button" class="secondary" id="gpt-reset">Reset to A B</button>
+        </div>
+        <p class="lab-note" id="gpt-status" role="status"></p>
+
+        <figure class="architecture-graph" aria-labelledby="gpt-graph-title">
+          <figcaption>
+            <h3 id="gpt-graph-title">The new token moves down through both layers</h3>
+            <p>The arrows from the side show where each layer reads its cached keys and values. The downward arrows carry the current token’s representation.</p>
+          </figcaption>
+          <div class="architecture-flow gpt-flow">
+            <div class="architecture-node gpt-main">
+              <strong id="gpt-current-token"></strong>
+              <code id="gpt-embedding"></code>
+            </div>
+            <div class="architecture-edge arrow gpt-main" aria-hidden="true"></div>
+            <div class="architecture-node gpt-main gpt-layer">
+              <strong>Layer 1 attention</strong>
+              <small>Projects the token embedding into Q₁, K₁, and V₁</small>
+              <code id="gpt-query-1"></code>
+            </div>
+            <span class="gpt-cache-arrow" aria-hidden="true"></span>
+            <div class="architecture-node gpt-cache">
+              <strong>Layer 1 KV cache</strong>
+              <small id="gpt-cache-1"></small>
+            </div>
+            <div class="architecture-edge arrow gpt-main" aria-hidden="true"></div>
+            <div class="architecture-node gpt-main">
+              <strong>Layer 1 output · Layer 2 input</strong>
+              <code id="gpt-handoff"></code>
+            </div>
+            <div class="architecture-edge arrow gpt-main" aria-hidden="true"></div>
+            <div class="architecture-node gpt-main gpt-layer">
+              <strong>Layer 2 attention</strong>
+              <small>Projects Layer 1’s output into Q₂, K₂, and V₂</small>
+              <code id="gpt-query-2"></code>
+            </div>
+            <span class="gpt-cache-arrow" aria-hidden="true"></span>
+            <div class="architecture-node gpt-cache">
+              <strong>Layer 2 KV cache</strong>
+              <small id="gpt-cache-2"></small>
+            </div>
+            <div class="architecture-edge arrow gpt-main" aria-hidden="true"></div>
+            <div class="architecture-node gpt-main architecture-output">
+              <strong>Layer 2 output</strong>
+              <code id="gpt-output"></code>
+            </div>
+          </div>
+        </figure>
+
+        <div class="gpt-tables">
+          <section class="walk-step" aria-labelledby="gpt-layer1-title">
+            <h3 id="gpt-layer1-title">Layer 1 · KV cache built from embeddings</h3>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable Layer 1 KV cache">
+              <table class="walkthrough-table lab-table" aria-labelledby="gpt-layer1-title">
+                <thead><tr><th scope="col">Token</th><th scope="col">Input h⁽⁰⁾</th><th scope="col">Cached K₁</th><th scope="col">Cached V₁</th><th scope="col">Weight for this query</th><th scope="col">Output h⁽¹⁾</th><th scope="col">Cache entry</th></tr></thead>
+                <tbody id="gpt-rows-1"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="walk-step" aria-labelledby="gpt-layer2-title">
+            <h3 id="gpt-layer2-title">Layer 2 · KV cache built from Layer 1’s outputs</h3>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable Layer 2 KV cache">
+              <table class="walkthrough-table lab-table" aria-labelledby="gpt-layer2-title">
+                <thead><tr><th scope="col">Token</th><th scope="col">Input h⁽¹⁾</th><th scope="col">Cached K₂</th><th scope="col">Cached V₂</th><th scope="col">Weight for this query</th><th scope="col">Output h⁽²⁾</th><th scope="col">Cache entry</th></tr></thead>
+                <tbody id="gpt-rows-2"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <p class="detail">Each layer computes <code>softmax(Q · Kᵀ / √2)</code> over positions through the current token. The weight column belongs to the current query. The input and output columns show where the cached entries came from. Each cache stores only K and V.</p>
+        <details class="practice">
+          <summary>Practice · Why does Layer 2 keep its old cache?</summary>
+          <p>After running Layer 1 on <code>C</code>, compare its output with the input Layer 2 receives when you run the next step. Then compare the <code>A</code> and <code>B</code> rows before and after the step. Causal attention kept those earlier representations independent of <code>C</code>, so both layers can reuse their cached entries.</p>
+        </details>
+      </section>
+    </div>
+    <div class="lab-page" id="next-token" data-lab-page hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">GPT decoding</p>
+          <h1>How GPT picks the next token</h1>
+          <p class="hero-summary">Read the input with attention, score the vocabulary with the language-model head, then choose a token ID.</p>
+        </div>
+      </header>
+
+      <section class="panel walkthrough" aria-labelledby="generation-prefix-title">
+        <h2 id="generation-prefix-title">Current input</h2>
+        <ol class="token-list generation-prefix" id="generation-prefix" aria-label="Current tokens and next position"></ol>
+        <p id="generation-context"></p>
+        <p>The numbers come from a toy decoder with one attention layer, two-dimensional vectors, and eight vocabulary IDs. In GPT, the language-model head receives the final hidden state after the full Transformer stack.</p>
+      </section>
+
+      <div class="generation-grid">
+        <section class="panel walkthrough" aria-labelledby="generation-attention-title">
+          <h2 id="generation-attention-title">1. Attention softmax</h2>
+          <p>Softmax runs over the input positions the query can see. Each weight controls how much that position’s value vector contributes.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable attention weights for the last input token">
+            <table class="walkthrough-table lab-table" aria-labelledby="generation-attention-title">
+              <thead>
+                <tr><th scope="col">Position</th><th scope="col">Score Q · K / √2</th><th scope="col">Attention weight</th><th scope="col">Value V</th></tr>
+              </thead>
+              <tbody id="generation-attention-rows"></tbody>
+            </table>
+          </div>
+          <code class="calculation" id="generation-attended"></code>
+          <code class="calculation" id="generation-hidden"></code>
+        </section>
+
+        <section class="panel walkthrough" aria-labelledby="generation-vocab-title">
+          <h2 id="generation-vocab-title">2. Next-token softmax</h2>
+          <p>Each row of the language-model head <code>W<sub>vocab</sub></code> projects the same final hidden state into one logit. Softmax runs over the resulting vocabulary logits.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable vocabulary logits and probabilities">
+            <table class="walkthrough-table lab-table" aria-labelledby="generation-vocab-title">
+              <thead>
+                <tr><th scope="col">Token ID</th><th scope="col">Token text</th><th scope="col">Output row</th><th scope="col">Logit</th><th scope="col">Next-token probability</th></tr>
+              </thead>
+              <tbody id="generation-vocab-rows"></tbody>
+            </table>
+          </div>
+          <code class="calculation" id="generation-projection"></code>
+        </section>
+      </div>
+
+      <section class="panel walkthrough" aria-labelledby="generation-select-title">
+        <h2 id="generation-select-title">3. Choose an ID, decode it, and continue</h2>
+        <p>Greedy decoding picks the highest logit. Sampling draws an ID from the probability distribution. The tokenizer maps the chosen ID to its token text, including any leading space shown in quotes.</p>
+        <div class="lab-actions generation-controls">
+          <label for="generation-method" class="control-label">Decoding method</label>
+          <select id="generation-method">
+            <option value="greedy">Greedy</option>
+            <option value="sample">Sample from softmax</option>
+          </select>
+          <button type="button" class="primary" id="generation-choose">Choose next token</button>
+          <button type="button" class="secondary" id="generation-append" disabled>Append chosen token</button>
+          <button type="button" class="secondary" id="generation-reset">Reset example</button>
+        </div>
+        <p class="lab-note" id="generation-result" role="status"></p>
+        <p class="detail">Appending looks up the chosen token’s embedding and processes it as the next input. Its new attention row and hidden state drive the following prediction.</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+
+    const DIMENSIONS = 3;
+    const HEADS = [
+      {
+        query: [[1, -1, 0], [1, 1, 0], [0, 1, 2]],
+        key:   [[1, 1, 0], [0, 1, -1], [1, 0, 1]],
+        value: [[1, 0, 1], [0, 2, 1], [-1, 0, 1]]
+      },
+      {
+        query: [[1, 0, 1], [-1, 1, 0], [0, 1, 1]],
+        key:   [[0, -2, 1], [1, 0, 1], [2, 1, 0]],
+        value: [[0, 1, 1], [1, -1, 1], [1, 1, 0]]
+      },
+      {
+        query: [[2, 1, 0], [0, -1, 1], [1, 0, 1]],
+        key:   [[1, 0, -2], [1, 1, 0], [0, 1, 1]],
+        value: [[1, 1, 1], [1, 0, -1], [0, 1, -1]]
+      }
+    ];
+
+    const tokens = ["Small", "models", "learn", "fast"];
+    const wordForm = document.getElementById("word-form");
+    const wordInput = document.getElementById("word-input");
+    const formMessage = document.getElementById("form-message");
+    const tokenList = document.getElementById("token-list");
+    const tokenCount = document.getElementById("token-count");
+    const headSelect = document.getElementById("head");
+    const temperatureInput = document.getElementById("temperature");
+    const temperatureValue = document.getElementById("temperature-value");
+    const vectorRows = document.getElementById("vector-rows");
+    const scoreTable = document.getElementById("score-table");
+    const weightTable = document.getElementById("weight-table");
+    const exampleQuery = document.getElementById("example-query");
+    const exampleKey = document.getElementById("example-key");
+    const exampleTemperature = document.getElementById("example-temperature");
+    const exampleTemperatureValue = document.getElementById("example-temperature-value");
+    const exampleProjections = document.getElementById("example-projections");
+    const exampleSoftmax = document.getElementById("example-softmax");
+    const exampleScaling = document.getElementById("example-scaling");
+
+    let vectors = [];
+    let scores = [];
+    let distributions = [];
+
+    function embedding(word) {
+      let hash = 2166136261;
+      for (const character of word) {
+        hash = Math.imul(hash ^ character.codePointAt(0), 16777619);
+      }
+      return Array.from({ length: DIMENSIONS }, (_, component) => {
+        const mixed = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b)
+          + Math.imul(component + 1, 0x9e3779b9);
+        hash = Math.imul(mixed ^ (mixed >>> 16), 0x45d9f3b);
+        return ((hash >>> 0) % 9 - 4) / 4;
+      });
+    }
+
+    function dot(left, right) {
+      return left.reduce((sum, component, index) => sum + component * right[index], 0);
+    }
+
+    function project(vector, matrix) {
+      return matrix.map(row => dot(row, vector));
+    }
+
+    function maskedScores(queries, keys) {
+      const scale = Math.sqrt(DIMENSIONS);
+      return queries.map((query, i) => keys.map((key, j) => (
+        j <= i ? dot(query, key) / scale : -Infinity
+      )));
+    }
+
+    function softmax(row, temperature) {
+      const maximum = row.reduce((peak, score) => Math.max(peak, score), -Infinity);
+      // Subtract the maximum before applying temperature to keep exp bounded.
+      const exponentials = maximum === -Infinity
+        ? row.map(() => 0)
+        : row.map(score => Math.exp((score - maximum) / temperature));
+      const total = exponentials.reduce((sum, value) => sum + value, 0);
+      const weights = total === 0 ? exponentials : exponentials.map(value => value / total);
+      return { exponentials, total, weights };
+    }
+
+    function displayHundredths(weights) {
+      // Assign the remaining hundredths to the largest remainders so the
+      // visible cells sum to 1.00 without changing the underlying softmax.
+      const exact = weights.map(weight => 100 * weight);
+      const hundredths = exact.map(Math.floor);
+      const ranking = exact.flatMap((value, j) => value > 0
+        ? [{ j, fraction: value - hundredths[j] }]
+        : []);
+      if (ranking.length === 0) return hundredths;
+
+      ranking.sort((a, b) => b.fraction - a.fraction || a.j - b.j);
+      const remaining = 100 - hundredths.reduce((sum, value) => sum + value, 0);
+      for (const { j } of ranking.slice(0, remaining)) {
+        hundredths[j] += 1;
+      }
+      return hundredths;
+    }
+
+    function element(tag, value, className) {
+      const node = document.createElement(tag);
+      if (value !== undefined) node.textContent = value;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function addHeader(row, value, scope, className) {
+      const header = element("th", value, className);
+      header.scope = scope;
+      row.append(header);
+      return header;
+    }
+
+    function fillTokenLabel(node, index, matrix = false) {
+      node.append(
+        element("span", (matrix ? "" : "#") + (index + 1), "index"),
+        element("span", tokens[index], "word-label")
+      );
+      node.title = tokens[index];
+    }
+
+    function formatVector(vector) {
+      return "[" + vector.map(component => component.toFixed(2)).join(", ") + "]";
+    }
+
+    function formatProbability(value) {
+      return value > 0 && value < 0.0001 ? value.toExponential(2) : value.toFixed(4);
+    }
+
+    function renderVectors(vectors) {
+      const rows = vectors.map(({ query, key, value }, i) => {
+        const row = element("tr");
+        fillTokenLabel(addHeader(row, undefined, "row"), i);
+        for (const vector of [query, key, value]) {
+          row.append(element("td", formatVector(vector)));
+        }
+        return row;
+      });
+      vectorRows.replaceChildren(...rows);
+    }
+
+    function renderMatrix(table, makeCell, totals) {
+      const header = element("tr");
+      addHeader(header, "i ↓ · j →", "col", "row-label");
+      tokens.forEach((_, j) => {
+        fillTokenLabel(addHeader(header, undefined, "col", "column-label"), j, true);
+      });
+      if (totals) addHeader(header, "Sum", "col", "sum-heading");
+
+      const head = element("thead");
+      head.append(header);
+      const body = element("tbody");
+      scores.forEach((values, i) => {
+        const row = element("tr");
+        fillTokenLabel(addHeader(row, undefined, "row", "row-label"), i, true);
+        values.forEach((score, j) => row.append(makeCell(score, i, j)));
+        if (totals) {
+          const sum = totals[i];
+          row.append(element("td", (sum / 100).toFixed(2), "sum"));
+        }
+        body.append(row);
+      });
+      table.replaceChildren(head, body);
+    }
+
+    function scoreCell(score) {
+      const masked = score === -Infinity;
+      const cell = element("td", masked ? "−∞" : score.toFixed(3), masked ? "masked" : "score");
+      cell.title = masked ? "Masked future key (j > i)" : "Scaled score " + score.toPrecision(8);
+      return cell;
+    }
+
+    function renderExampleSelectors() {
+      for (const [select, defaultIndex] of [[exampleQuery, tokens.length - 1], [exampleKey, 0]]) {
+        const selectedIndex = select.value === "" ? defaultIndex : Number(select.value);
+        const options = tokens.map((word, i) => {
+          const option = element("option", (i + 1) + " · " + word);
+          option.value = String(i);
+          return option;
+        });
+        select.replaceChildren(...options);
+        select.disabled = tokens.length === 0;
+        if (tokens.length) select.value = String(Math.min(selectedIndex, tokens.length - 1));
+      }
+      document.getElementById("example-live").hidden = tokens.length === 0;
+      document.getElementById("example-empty").hidden = tokens.length !== 0;
+    }
+
+    function operand(label, rows) {
+      const wrapper = element("div", undefined, "operand");
+      const name = element("span", label.startsWith("W") ? "W" : label);
+      if (label.startsWith("W")) name.append(element("sub", label.slice(1)));
+      const matrix = element("div", undefined, "operand-matrix");
+      matrix.style.setProperty("--columns", rows[0].length);
+      for (const entry of rows.flat()) matrix.append(element("span", entry));
+      wrapper.append(name, matrix);
+      return wrapper;
+    }
+
+    function column(vector) {
+      return vector.map(component => [component.toFixed(2)]);
+    }
+
+    function productSum(left, right) {
+      return left.map((factor, d) => "(" + factor + " × " + right[d] + ")").join(" + ");
+    }
+
+    function projectionCard(title, symbol, matrix, input, result) {
+      const card = element("div", undefined, "projection-card");
+      const equation = element("div", undefined, "projection-equation");
+      equation.append(
+        operand("W" + symbol, matrix),
+        element("span", "×"),
+        operand("x", column(input)),
+        element("span", "="),
+        operand(symbol, column(result))
+      );
+      const firstComponent = symbol + "₁ = " + productSum(matrix[0], input.map(value => value.toFixed(2)))
+        + " = " + result[0].toFixed(2);
+      card.append(element("h4", title), equation, element("code", firstComponent, "calculation"));
+      return card;
+    }
+
+    function renderExampleProjections() {
+      if (!tokens.length) return;
+      const i = Number(exampleQuery.value);
+      const head = HEADS[Number(headSelect.value)];
+      const { input, query, key, value } = vectors[i];
+      document.getElementById("example-embedding").textContent =
+        "Embedding for token " + (i + 1) + " (“" + tokens[i] + "”) · x = " + formatVector(input);
+      exampleProjections.replaceChildren(
+        projectionCard("Query", "Q", head.query, input, query),
+        projectionCard("Key", "K", head.key, input, key),
+        projectionCard("Value", "V", head.value, input, value)
+      );
+    }
+
+    function renderExampleDot() {
+      if (!tokens.length) return;
+      const i = Number(exampleQuery.value);
+      const j = Number(exampleKey.value);
+      const query = vectors[i].query;
+      const key = vectors[j].key;
+      const raw = dot(query, key);
+      document.getElementById("example-pair").textContent =
+        "Q from token " + (i + 1) + " = " + formatVector(query)
+        + " · K from token " + (j + 1) + " = " + formatVector(key);
+      const products = productSum(query.map(value => value.toFixed(2)), key.map(value => value.toFixed(2)));
+      document.getElementById("example-dot").textContent =
+        "Q · K = " + products + " = " + raw.toFixed(4)
+        + " → " + raw.toFixed(4) + " / √3 = " + (raw / Math.sqrt(DIMENSIONS)).toFixed(3);
+      document.getElementById("example-mask").textContent = scores[i][j] === -Infinity
+        ? "The key comes after the query. The causal mask sets its score to −∞ before softmax."
+        : "The key is at or before the query, so this scaled score goes into softmax.";
+    }
+
+    function renderExampleSoftmax(temperature) {
+      if (!tokens.length) return;
+      const i = Number(exampleQuery.value);
+      const selectedKey = Number(exampleKey.value);
+      const { exponentials, total, weights } = distributions[i];
+      const rows = scores[i].map((score, j) => {
+        const row = element("tr");
+        const masked = score === -Infinity;
+        row.className = [masked ? "masked" : "", j === selectedKey ? "selected" : ""].join(" ").trim();
+        fillTokenLabel(addHeader(row, undefined, "row"), j);
+        row.append(
+          element("td", masked ? "−∞" : score.toFixed(3)),
+          element("td", masked ? "−∞" : (score / temperature).toFixed(3)),
+          element("td", formatProbability(exponentials[j])),
+          element("td", formatProbability(weights[j]))
+        );
+        return row;
+      });
+      exampleSoftmax.replaceChildren(...rows);
+      document.getElementById("example-total").textContent =
+        "The exponentials add to " + total.toFixed(4) + ". Divide each exponential by this total to get its probability.";
+    }
+
+    function renderExampleScaling(temperature) {
+      const rows = [1, DIMENSIONS, 12].map(dimensions => {
+        const divisor = Math.sqrt(dimensions);
+        const scaled = [4 / divisor, 2 / divisor];
+        const [first, second] = softmax(scaled, temperature).weights;
+        const row = element("tr", undefined, dimensions === DIMENSIONS ? "selected" : "");
+        addHeader(row, String(dimensions), "row");
+        const probabilities = element("td");
+        const pair = element("span", undefined, "probability-pair");
+        const bar = element("span", undefined, "pair-bar");
+        bar.setAttribute("aria-hidden", "true");
+        bar.style.setProperty("--first", (first * 100) + "%");
+        pair.append(element("span", formatProbability(first)), bar, element("span", formatProbability(second)));
+        probabilities.append(pair);
+        row.append(
+          element("td", divisor.toFixed(3)),
+          element("td", formatVector(scaled.map(score => score / temperature))),
+          probabilities
+        );
+        return row;
+      });
+      exampleScaling.replaceChildren(...rows);
+    }
+
+    function renderWeights() {
+      const temperature = Number(temperatureInput.value);
+      temperatureValue.value = temperature.toFixed(2);
+      exampleTemperature.value = temperatureInput.value;
+      exampleTemperatureValue.value = temperatureValue.value;
+      distributions = scores.map(row => softmax(row, temperature));
+      const weights = distributions.map(distribution => distribution.weights);
+      const display = weights.map(displayHundredths);
+      const totals = display.map(row => row.reduce((sum, value) => sum + value, 0));
+
+      renderMatrix(weightTable, (score, i, j) => {
+        const masked = score === -Infinity;
+        const cell = element("td", (display[i][j] / 100).toFixed(2), masked ? "masked" : "weight");
+        if (masked) {
+          cell.title = "Masked future key (j > i)";
+        } else {
+          const weight = weights[i][j];
+          const lightness = 97 - 62 * Math.sqrt(weight);
+          cell.style.setProperty("--weight-bg", "hsl(263 66% " + lightness + "%)");
+          cell.style.setProperty("--weight-ink", lightness >= 63 ? "#251542" : "#fff");
+          cell.title = "Softmax weight before display rounding: " + weight.toPrecision(8);
+        }
+        return cell;
+      }, totals);
+      renderExampleSoftmax(temperature);
+      renderExampleScaling(temperature);
+    }
+
+    function renderHead() {
+      const head = HEADS[Number(headSelect.value)];
+      vectors = tokens.map(word => {
+        const input = embedding(word);
+        return {
+          input,
+          query: project(input, head.query),
+          key: project(input, head.key),
+          value: project(input, head.value)
+        };
+      });
+      scores = maskedScores(vectors.map(vector => vector.query), vectors.map(vector => vector.key));
+      renderVectors(vectors);
+      renderMatrix(scoreTable, scoreCell);
+      renderExampleProjections();
+      renderExampleDot();
+      renderWeights();
+    }
+
+    function renderSentence() {
+      const chips = tokens.map((word, i) => {
+        const chip = element("li", undefined, "token");
+        chip.append(element("span", "#" + (i + 1), "index"), element("span", word));
+        return chip;
+      });
+      tokenList.replaceChildren(...chips);
+      tokenCount.textContent = tokens.length + (tokens.length === 1 ? " token" : " tokens");
+      document.getElementById("results").hidden = tokens.length === 0;
+      document.getElementById("empty").hidden = tokens.length !== 0;
+      renderExampleSelectors();
+      renderHead();
+      renderWordSuggestions();
+      renderSampling();
+    }
+
+    function showWordError(message) {
+      const invalid = Boolean(message);
+      formMessage.textContent = message;
+      formMessage.hidden = !invalid;
+      if (invalid) {
+        wordInput.setAttribute("aria-invalid", "true");
+      } else {
+        wordInput.removeAttribute("aria-invalid");
+      }
+    }
+
+    const WORD_CONTINUATIONS = new Map([
+      ["", ["The", "Small", "A", "These", "Some", "Many"]],
+      ["the", ["model", "tokens", "system", "cache", "router", "network"]],
+      ["a", ["model", "word", "token", "router", "network", "question"]],
+      ["small", ["models", "networks", "systems", "batches", "tokens", "devices"]],
+      ["models", ["learn", "predict", "generate", "process", "use", "encode"]],
+      ["model", ["learns", "reads", "predicts", "generates", "processes", "uses"]],
+      ["learn", ["fast", "patterns", "quickly", "representations", "from", "embeddings"]],
+      ["learns", ["patterns", "quickly", "representations", "from", "embeddings", "fast"]],
+      ["fast", ["with", "and", "because", "when", "on", "during"]],
+      ["learn fast", ["when", "with", "and", "because", "on", "during"]],
+      ["with", ["feedback", "examples", "attention", "data", "training", "tokens"]],
+      ["when", ["they", "training", "data", "examples", "models", "tokens"]],
+      ["and", ["predict", "adapt", "improve", "generate", "respond", "reason"]],
+      ["because", ["they", "training", "feedback", "context", "data", "examples"]],
+      ["they", ["use", "learn", "predict", "read", "process", "generate"]],
+      ["attention", ["weights", "heads", "scores", "mechanisms", "layers", "maps"]],
+      ["from", ["data", "examples", "tokens", "feedback", "context", "text"]],
+      ["use", ["attention", "tokens", "data", "feedback", "embeddings", "context"]],
+      ["reads", ["tokens", "text", "context", "words", "examples", "data"]],
+      ["predicts", ["tokens", "words", "answers", "sequences", "labels", "outputs"]],
+      ["generates", ["tokens", "words", "answers", "output", "text", "sequences"]]
+    ]);
+    const FALLBACK_WORDS = [
+      ["and", "with", "because", "when", "then", "while"],
+      ["in", "can", "also", "and", "with", "then"],
+      ["often", "then", "and", "with", "when", "can"]
+    ];
+    const WORD_LOGITS = [2.45, 1.90, 1.55, 1.00, 0.45, -0.25];
+
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
+    function highestIndices(values, count) {
+      return values.map((value, i) => ({ value, i }))
+        .sort((a, b) => b.value - a.value || a.i - b.i)
+        .slice(0, count)
+        .map(entry => entry.i);
+    }
+
+    function nextWordCandidates(sequence) {
+      const lastWords = sequence.slice(-2).map(word => word.toLowerCase().replace(/^\p{P}+|\p{P}+$/gu, ""));
+      const last = lastWords.at(-1) ?? "";
+      const fallback = FALLBACK_WORDS[(Array.from(last).reduce((sum, char) => sum + char.codePointAt(0), 0)) % FALLBACK_WORDS.length];
+      const words = WORD_CONTINUATIONS.get(lastWords.join(" ")) ?? WORD_CONTINUATIONS.get(last) ?? fallback;
+      return words.map((word, i) => ({ word, logit: WORD_LOGITS[i] }));
+    }
+
+    function appendWord(word) {
+      tokens.push(word);
+      wordInput.value = "";
+      showWordError("");
+      renderSentence();
+    }
+
+    function renderWordSuggestions() {
+      const candidates = nextWordCandidates(tokens);
+      const suggestions = highestIndices(candidates.map(candidate => candidate.logit), 3).map(i => {
+        const { word } = candidates[i];
+        const button = element("button", word, "suggestion");
+        button.type = "button";
+        button.setAttribute("aria-label", "Append suggested word " + word);
+        button.addEventListener("click", () => {
+          appendWord(word);
+          wordInput.focus();
+        });
+        return button;
+      });
+      byId("word-suggestions").replaceChildren(...suggestions);
+    }
+
+    function probabilityCell(value) {
+      const cell = element("td");
+      const meter = element("span", undefined, "probability-meter");
+      const track = element("span", undefined, "probability-track");
+      const fill = element("span", undefined, "probability-fill");
+      track.setAttribute("aria-hidden", "true");
+      fill.style.setProperty("--fraction", value * 100 + "%");
+      track.append(fill);
+      meter.append(track, element("span", formatProbability(value)));
+      cell.append(meter);
+      return cell;
+    }
+
+    function samplingDistribution(candidates, k, temperature) {
+      const logits = candidates.map(candidate => candidate.logit);
+      const kept = new Set(highestIndices(logits, k));
+      const filtered = logits.map((logit, i) => kept.has(i) ? logit : -Infinity);
+      return {
+        filtered,
+        full: softmax(logits, temperature).weights,
+        weights: softmax(filtered, temperature).weights
+      };
+    }
+
+    function sampleIndex(weights, draw) {
+      let end = 0;
+      let last = -1;
+      for (let i = 0; i < weights.length; i++) {
+        if (weights[i] === 0) continue;
+        last = i;
+        end += weights[i];
+        if (draw < end) return i;
+      }
+      return last;
+    }
+
+    let sampledWord = "";
+
+    function renderSampling() {
+      const candidates = nextWordCandidates(tokens);
+      const k = Number(byId("sampling-k").value);
+      const temperature = Number(byId("sampling-temperature").value);
+      const { filtered, full, weights } = samplingDistribution(candidates, k, temperature);
+      byId("sampling-k-value").value = String(k);
+      byId("sampling-temperature-value").value = temperature.toFixed(2);
+      const context = tokens.slice(-6).join(" ");
+      byId("sampling-context").textContent = context
+        ? "Sentence context · " + (tokens.length > 6 ? "… " : "") + context
+        : "Sentence context · Start of sentence";
+      const rows = highestIndices(candidates.map(candidate => candidate.logit), candidates.length).map(i => {
+        const active = filtered[i] !== -Infinity;
+        const row = element("tr", undefined, active ? "active" : "muted-row");
+        addHeader(row, candidates[i].word, "row");
+        row.append(
+          element("td", candidates[i].logit.toFixed(2)),
+          element("td", formatProbability(full[i])),
+          element("td", active ? (filtered[i] / temperature).toFixed(3) : "−∞"),
+          probabilityCell(weights[i])
+        );
+        return row;
+      });
+      byId("sampling-rows").replaceChildren(...rows);
+      sampledWord = "";
+      byId("sampling-append").disabled = true;
+      byId("sampling-result").textContent = "Sample a word to see which probability interval contains the random draw.";
+    }
+
+    function drawNextWord() {
+      const candidates = nextWordCandidates(tokens);
+      const { weights } = samplingDistribution(candidates, Number(byId("sampling-k").value), Number(byId("sampling-temperature").value));
+      const draw = Math.random();
+      const index = sampleIndex(weights, draw);
+      sampledWord = candidates[index].word;
+      const lower = weights.slice(0, index).reduce((sum, weight) => sum + weight, 0);
+      const upper = lower + weights[index];
+      byId("sampling-append").disabled = false;
+      byId("sampling-result").textContent = "The draw selects “" + sampledWord + "”. Draw ≈ " + draw.toFixed(6)
+        + " · interval ≈ [" + lower.toFixed(6) + ", " + upper.toFixed(6) + ").";
+    }
+
+    const MOE_INPUTS = [[1, 0.25, 0], [0.20, 1, 0.10], [0.15, 0.20, 1]];
+    const MOE_ROUTER = [
+      [2, -0.40, 0.15], [0.25, 2, 0.10], [0.05, -0.35, 2.10],
+      [1.20, 0.90, -0.70], [-0.40, 0.80, 1.30], [-0.60, 0.15, 1.15]
+    ];
+    const MOE_NETWORKS = [
+      { input: [[1.1, 0.1, 0], [0.2, 0.7, -0.3]], output: [[1, 0.2], [0.3, 0.7], [-0.1, 0.5]] },
+      { input: [[0.1, 1, 0.1], [0.6, 0.8, 0]], output: [[0.2, 0.6], [1, 0.2], [0.1, 0.5]] },
+      { input: [[0, 0.3, 1.1], [0.1, -0.2, 0.9]], output: [[0.3, -0.3], [0.1, 0.6], [0.9, 0.3]] },
+      { input: [[0.9, 0.5, 0.3], [0.2, -0.2, 0.5]], output: [[0.7, 0.5], [0.5, 0.1], [0, 0.7]] },
+      { input: [[0.1, 0.8, 0.4], [0.2, 0.4, 0.7]], output: [[-0.1, 0.5], [0.6, 0.1], [0.3, 0.8]] },
+      { input: [[0.8, 0.1, 0.2], [0.2, 0.5, 0.9]], output: [[0.2, 0.4], [-0.3, 0.6], [0.9, 0.2]] }
+    ];
+    const MOE_SHARED = { input: [[0.4, 0.4, 0.4], [0.2, 0.3, 0.2]], output: [[0.3, 0.2], [0.3, 0.3], [0.2, 0.3]] };
+
+    function runExpert(input, network) {
+      const hidden = project(input, network.input).map(value => Math.max(0, value));
+      return project(hidden, network.output);
+    }
+
+    function routeExperts(input, k, bias) {
+      const logits = project(input, MOE_ROUTER);
+      const affinities = logits.map(logit => 1 / (1 + Math.exp(-logit)));
+      const ranking = affinities.map((affinity, i) => affinity + (i === affinities.length - 1 ? bias : 0));
+      const selected = new Set(highestIndices(ranking, k));
+      const total = [...selected].reduce((sum, i) => sum + affinities[i], 0);
+      return MOE_NETWORKS.map((network, i) => {
+        const active = selected.has(i);
+        const gate = active ? affinities[i] / total : 0;
+        const output = active ? runExpert(input, network) : null;
+        return { active, logit: logits[i], affinity: affinities[i], rank: ranking[i], gate, output };
+      });
+    }
+
+    function weightedVectorSum(vectors, weights) {
+      return vectors[0].map((_, component) => vectors.reduce(
+        (sum, vector, i) => sum + weights[i] * vector[component], 0
+      ));
+    }
+
+    function renderMoeGraph(input, experts) {
+      const active = experts.filter(expert => expert.active);
+      const nodes = experts.map((expert, i) => {
+        const label = "E" + (i + 1);
+        const gate = expert.active ? formatProbability(expert.gate) : "Off";
+        const node = element("li", undefined, expert.active ? "moe-expert active" : "moe-expert");
+        node.setAttribute("aria-label", expert.active ? label + ", active, gate " + gate : label + ", inactive");
+        node.append(element("b", label), element("span", gate));
+        return node;
+      });
+      const routed = weightedVectorSum(active.map(expert => expert.output), active.map(expert => expert.gate));
+      const shared = runExpert(input, MOE_SHARED);
+      byId("moe-input").textContent = "u = " + formatVector(input);
+      byId("moe-graph-experts").replaceChildren(...nodes);
+      byId("moe-graph-count").textContent = active.length + " of " + experts.length + " active · gate weights";
+      byId("moe-shared").textContent = formatVector(shared);
+      byId("moe-routed").textContent = formatVector(routed);
+      byId("moe-output").textContent = formatVector(input.map((value, i) => value + shared[i] + routed[i]));
+    }
+
+    function renderMoe() {
+      const input = MOE_INPUTS[Number(byId("moe-token").value)];
+      const k = Number(byId("moe-k").value);
+      const bias = Number(byId("moe-bias").value);
+      const experts = routeExperts(input, k, bias);
+      byId("moe-k-value").value = String(k);
+      byId("moe-bias-value").value = (bias > 0 ? "+" : "") + bias.toFixed(2);
+      renderMoeGraph(input, experts);
+      const rows = highestIndices(experts.map(expert => expert.rank), experts.length).map(i => {
+        const expert = experts[i];
+        const row = element("tr", undefined, expert.active ? "active" : "muted-row");
+        addHeader(row, "E" + (i + 1) + (expert.active ? " · active" : ""), "row");
+        row.append(
+          element("td", formatVector(MOE_ROUTER[i])),
+          element("td", expert.logit.toFixed(3)),
+          element("td", formatProbability(expert.affinity)),
+          element("td", expert.rank.toFixed(4)),
+          probabilityCell(expert.gate),
+          element("td", expert.output ? formatVector(expert.output) : "—"),
+          element("td", expert.output ? formatVector(expert.output.map(value => expert.gate * value)) : "—")
+        );
+        return row;
+      });
+      byId("moe-rows").replaceChildren(...rows);
+    }
+
+    const MLA_TOKENS = [
+      { word: "A", input: [1, 0.25, 0, 0.5] },
+      { word: "model", input: [0.25, 0.75, 0.5, 0] },
+      { word: "reads", input: [0, 0.25, 1, 0.5] },
+      { word: "tokens", input: [0.5, 0, 0.25, 1] },
+      { word: "in", input: [0.25, 0.5, 0.25, 0.75] },
+      { word: "context", input: [0.75, 0.25, 0.75, 0.25] }
+    ];
+    const MLA_KEY_VALUE_DOWN = [[0.8, 0, 0.4, 0], [0, 0.6, 0, 0.6]];
+    const MLA_QUERY_DOWN = [[0.7, 0.3, 0.6, 0], [0, 0.8, 0.2, 0.5]];
+    const MLA_ROPE_KEY = [[0.5, 0.1, 0, 0.3], [0, 0.4, 0.4, 0]];
+    const MLA_HEADS = [
+      { query: [[1.2, 0.2], [-0.4, 1.1]], rotaryQuery: [[0.6, 0.1], [0.1, 0.5]],
+        key: [[1.3, 0.2], [0.4, 1.1]], value: [[1.1, 0.2], [0.2, 0.8]] },
+      { query: [[-0.8, 1.1], [0.3, 1.2]], rotaryQuery: [[-0.5, 0.2], [0.3, -0.4]],
+        key: [[-0.6, 1.2], [0.8, -0.3]], value: [[0.4, 0.9], [1.0, -0.5]] }
+    ];
+    const MLA_OUTPUT = [[0.8, 0.2, 0.1, 0], [0, 0.9, 0.3, -0.2], [0.4, 0, 0.8, 0], [0, 0.2, 0.1, 1]];
+    const MLA_PREFILL = 3;
+    let mlaCache = MLA_TOKENS.slice(0, MLA_PREFILL).map((_, position) => mlaCacheEntry(position));
+
+    function rotaryPair([a, b], position) {
+      const sine = Math.sin(position);
+      const cosine = Math.cos(position);
+      return [a * cosine - b * sine, a * sine + b * cosine];
+    }
+
+    function mlaCacheEntry(position) {
+      const input = MLA_TOKENS[position].input;
+      return {
+        latent: project(input, MLA_KEY_VALUE_DOWN),
+        positional: rotaryPair(project(input, MLA_ROPE_KEY), position)
+      };
+    }
+
+    function transposeProject(vector, matrix) {
+      return matrix[0].map((_, col) => matrix.reduce((sum, row, r) => sum + row[col] * vector[r], 0));
+    }
+
+    function inspectMlaHead(cache, queryIndex, head, absorbed) {
+      const input = MLA_TOKENS[queryIndex].input;
+      const compressed = project(input, MLA_QUERY_DOWN);
+      const query = project(compressed, head.query);
+      const rotaryQuery = rotaryPair(project(compressed, head.rotaryQuery), queryIndex);
+      const absorbedQuery = transposeProject(query, head.key);
+      const entries = cache.map(({ latent, positional }, j) => {
+        const key = project(latent, head.key);
+        const value = project(latent, head.value);
+        const expandedDot = dot(query, key);
+        const absorbedDot = dot(absorbedQuery, latent);
+        const rotaryDot = dot(rotaryQuery, positional);
+        const contentDot = absorbed ? absorbedDot : expandedDot;
+        const score = j <= queryIndex ? (contentDot + rotaryDot) / 2 : -Infinity;
+        return { key, value, expandedDot, absorbedDot, contentDot, rotaryDot, score };
+      });
+      const weights = softmax(entries.map(entry => entry.score), 1).weights;
+      const expandedOutput = weightedVectorSum(entries.map(entry => entry.value), weights);
+      const latentOutput = weightedVectorSum(cache.map(entry => entry.latent), weights);
+      const absorbedOutput = project(latentOutput, head.value);
+      return {
+        compressed, query, rotaryQuery, absorbedQuery, entries, weights, expandedOutput, absorbedOutput,
+        output: absorbed ? absorbedOutput : expandedOutput
+      };
+    }
+
+    function renderMlaCache(queryIndex) {
+      const queryPicker = byId("mla-query");
+      const labels = mlaCache.map((_, i) => (i + 1) + " · " + MLA_TOKENS[i].word);
+      queryPicker.replaceChildren(...labels.map((label, i) => {
+        const option = element("option", label);
+        option.value = String(i);
+        return option;
+      }));
+      queryPicker.value = String(queryIndex);
+      const rows = mlaCache.map(({ latent, positional }, i) => {
+        const row = element("tr");
+        addHeader(row, labels[i], "row");
+        row.append(
+          element("td", formatVector(MLA_TOKENS[i].input)),
+          element("td", formatVector(latent)),
+          element("td", formatVector(positional))
+        );
+        return row;
+      });
+      byId("mla-cache").replaceChildren(...rows);
+      const count = mlaCache.length;
+      byId("mla-latent-count").textContent = count + " tokens × (2 + 2) = " + count * 4;
+      byId("mla-full-count").textContent = count + " tokens × 2 heads × (4 + 2) = " + count * 12;
+      const appendButton = byId("mla-append");
+      const next = MLA_TOKENS[count];
+      appendButton.disabled = !next;
+      appendButton.textContent = next ? "Cache “" + next.word + "”" : "All example tokens cached";
+    }
+
+    function renderMlaGraph(queryIndex, headIndex, absorbed, analyses) {
+      const { word, input } = MLA_TOKENS[queryIndex];
+      byId("mla-graph-query-token").textContent = "Position " + (queryIndex + 1) + " · " + word;
+      byId("mla-graph-query-input").textContent = "h = " + formatVector(input);
+      byId("mla-graph-query-latent").textContent = "cᵠ = " + formatVector(analyses[headIndex].compressed);
+      byId("mla-graph-cache").textContent = mlaCache.length + " tokens · " + mlaCache.length * 4 + " cached scalars";
+      byId("mla-graph-dot-path").textContent = absorbed
+        ? "Absorbed key · (Wₖᵀqᶜ) · cᴷⱽⱼ"
+        : "Expanded key · qᶜ · (Wₖcᴷⱽⱼ)";
+      byId("mla-graph-value-path").textContent = absorbed
+        ? "Head output · Wᵥ(Σⱼ aⱼ cᴷⱽⱼ)"
+        : "Head output · Σⱼ aⱼ (Wᵥcᴷⱽⱼ)";
+      byId("mla-graph-mask").textContent =
+        "Causal mask allows " + (queryIndex + 1) + " of " + mlaCache.length + " cached positions (j ≤ i)";
+      analyses.forEach((analysis, index) => {
+        const number = index + 1;
+        const selected = index === headIndex;
+        byId("mla-graph-head-" + number).setAttribute("aria-current", String(selected));
+        byId("mla-graph-selected-" + number).hidden = !selected;
+        byId("mla-graph-q-" + number).textContent =
+          "qᶜ = " + formatVector(analysis.query) + " · qᴿ = " + formatVector(analysis.rotaryQuery);
+        byId("mla-output-" + number).textContent = "o = " + formatVector(analysis.output);
+      });
+      const concatenated = analyses.flatMap(analysis => analysis.output);
+      byId("mla-concat").textContent = formatVector(concatenated);
+      byId("mla-output").textContent = formatVector(project(concatenated, MLA_OUTPUT));
+    }
+
+    function renderMlaAttention() {
+      const i = Number(byId("mla-query").value);
+      const headIndex = Number(byId("mla-head").value);
+      const absorbed = byId("mla-path").value === "absorbed";
+      const analyses = MLA_HEADS.map(head => inspectMlaHead(mlaCache, i, head, absorbed));
+      const head = analyses[headIndex];
+      renderMlaGraph(i, headIndex, absorbed, analyses);
+      byId("mla-query-vectors").textContent =
+        "cᵠ = " + formatVector(head.compressed) + " · qᶜ = " + formatVector(head.query)
+        + " · qᴿ = " + formatVector(head.rotaryQuery) + " · Wₖᵀqᶜ = " + formatVector(head.absorbedQuery);
+      const rows = head.entries.map((entry, j) => {
+        const row = element("tr", undefined, j <= i ? "active" : "muted-row");
+        addHeader(row, (j + 1) + " · " + MLA_TOKENS[j].word, "row");
+        row.append(
+          element("td", formatVector(entry.key)),
+          element("td", formatVector(entry.value)),
+          element("td", entry.contentDot.toFixed(4)),
+          element("td", entry.rotaryDot.toFixed(4)),
+          element("td", j <= i ? entry.score.toFixed(4) : "−∞"),
+          probabilityCell(head.weights[j])
+        );
+        return row;
+      });
+      byId("mla-attention").replaceChildren(...rows);
+      const dotError = Math.max(...head.entries.map(entry => Math.abs(entry.expandedDot - entry.absorbedDot)));
+      const outputError = Math.max(...head.expandedOutput.map((value, d) => Math.abs(value - head.absorbedOutput[d])));
+      byId("mla-equivalence").textContent =
+        "Maximum difference between expanded and absorbed calculations · content dot "
+        + dotError.toExponential(1) + " · weighted value output " + outputError.toExponential(1)
+        + ". In the absorbed path the values are projected after weighting the latent vectors.";
+    }
+
+    const GPT_TOKENS = [
+      { word: "A", embedding: [1, 0] },
+      { word: "B", embedding: [0, 1] },
+      { word: "C", embedding: [1, 1] },
+      { word: "D", embedding: [0.5, -0.5] }
+    ];
+    const GPT_HEADS = [
+      { query: [[1, 0.25], [0, 1]], key: [[1, 0], [0.25, 1]], value: [[0.5, 0.25], [-0.25, 0.5]] },
+      { query: [[0.75, -0.25], [0.5, 0.5]], key: [[0.25, 0.75], [-0.5, 0.5]], value: [[0.5, -0.25], [0.25, 0.5]] }
+    ];
+    const GPT_PREFILL = 2;
+    let gptLayers;
+
+    function gptKeyValue(input, head) {
+      return { key: project(input, head.key), value: project(input, head.value) };
+    }
+
+    function gptAttentionStep(input, cache, head) {
+      const query = project(input, head.query);
+      const scores = cache.map(entry => dot(query, entry.key) / Math.sqrt(query.length));
+      const weights = softmax(scores, 1).weights;
+      const attended = weightedVectorSum(cache.map(entry => entry.value), weights);
+      const output = input.map((component, i) => component + attended[i]);
+      return { input, query, scores, weights, attended, output };
+    }
+
+    function prefillGptLayer(inputs, head) {
+      const cache = inputs.map(input => gptKeyValue(input, head));
+      // The prefix of each row implements causal attention during prefill.
+      const steps = inputs.map((input, i) => gptAttentionStep(input, cache.slice(0, i + 1), head));
+      return { cache, steps };
+    }
+
+    function resetGptDemo() {
+      const embeddings = GPT_TOKENS.slice(0, GPT_PREFILL).map(token => token.embedding);
+      const firstLayer = prefillGptLayer(embeddings, GPT_HEADS[0]);
+      const secondLayer = prefillGptLayer(firstLayer.steps.map(step => step.output), GPT_HEADS[1]);
+      gptLayers = [firstLayer, secondLayer];
+      renderGptDemo();
+    }
+
+    function appendAttentionToken(layer, input, head) {
+      layer.cache.push(gptKeyValue(input, head));
+      layer.steps.push(gptAttentionStep(input, layer.cache, head));
+    }
+
+    function renderGptCache(layerIndex, tokenIndex) {
+      const layer = gptLayers[layerIndex];
+      const current = layer.steps[tokenIndex];
+      const number = layerIndex + 1;
+      byId("gpt-cache-" + number).textContent = layer.cache.map((_, i) => GPT_TOKENS[i].word).join(" · ");
+      const rows = layer.cache.map(({ key, value }, i) => {
+        const row = element("tr", undefined, i === tokenIndex ? "active" : "");
+        const { input, output } = layer.steps[i];
+        const state = current ? (i === tokenIndex ? "New" : "Reused") : (i < GPT_PREFILL ? "Prefilled" : "Cached");
+        addHeader(row, GPT_TOKENS[i].word, "row");
+        row.append(
+          element("td", formatVector(input)),
+          element("td", formatVector(key)),
+          element("td", formatVector(value)),
+          current ? probabilityCell(current.weights[i]) : element("td", "—"),
+          element("td", formatVector(output)),
+          element("td", state)
+        );
+        return row;
+      });
+      byId("gpt-rows-" + number).replaceChildren(...rows);
+    }
+
+    function renderGptDemo() {
+      const [first, second] = gptLayers;
+      const count = first.cache.length;
+      const waiting = count > second.cache.length;
+      const tokenIndex = Math.max(GPT_PREFILL, count - 1);
+      const { word, embedding } = GPT_TOKENS[tokenIndex];
+      const firstStep = first.steps[tokenIndex];
+      const secondStep = second.steps[tokenIndex];
+      const runFirst = byId("gpt-run-1");
+      const runSecond = byId("gpt-run-2");
+      runFirst.disabled = waiting || count === GPT_TOKENS.length;
+      runFirst.textContent = waiting ? "Layer 1 finished for " + word
+        : (GPT_TOKENS[count] ? "Run Layer 1 on " + GPT_TOKENS[count].word : "All example tokens decoded");
+      runSecond.disabled = !waiting;
+      runSecond.textContent = "Run Layer 2 on " + (waiting ? word : (GPT_TOKENS[count]?.word ?? word));
+      byId("gpt-status").textContent = waiting
+        ? "Layer 1 added " + word + " to its cache. Layer 2 can now use h⁽¹⁾(" + word + ") to create its own new entry."
+        : secondStep
+          ? "Both layers have processed " + word + ". Each reused its earlier KV entries and added its own K and V for " + word + "."
+          : "Both caches already hold A and B. Run Layer 1 on C to begin decoding.";
+      byId("gpt-current-token").textContent = "Current token · " + word;
+      byId("gpt-embedding").textContent = "h⁽⁰⁾(" + word + ") = " + formatVector(embedding);
+      byId("gpt-query-1").textContent = firstStep ? "Q₁ = " + formatVector(firstStep.query) : "Ready to run";
+      byId("gpt-handoff").textContent = firstStep ? "h⁽¹⁾(" + word + ") = " + formatVector(firstStep.output) : "Waiting for Layer 1";
+      byId("gpt-query-2").textContent = secondStep ? "Q₂ = " + formatVector(secondStep.query)
+        : (waiting ? "Ready with h⁽¹⁾(" + word + ")" : "Waiting for Layer 1");
+      byId("gpt-output").textContent = secondStep ? "h⁽²⁾(" + word + ") = " + formatVector(secondStep.output) : "Waiting for Layer 2";
+      renderGptCache(0, tokenIndex);
+      renderGptCache(1, tokenIndex);
+    }
+
+    const NEXT_VOCABULARY = [
+      { id: 11, text: "The", embedding: [2, 0], outputRow: [-4, -1] },
+      { id: 12, text: " model", embedding: [0, 1], outputRow: [-3, -1] },
+      { id: 13, text: " reads", embedding: [2, 2], outputRow: [-4, 0] },
+      { id: 14, text: " tokens", embedding: [-2, 0], outputRow: [-3, -2] },
+      { id: 15, text: " in", embedding: [1, 1], outputRow: [-2, -3] },
+      { id: 101, text: " context", embedding: [0.75, 0.5], outputRow: [1, 1] },
+      { id: 102, text: " sequence", embedding: [0.25, 1.25], outputRow: [1, 0] },
+      { id: 103, text: " batches", embedding: [-0.75, 1.25], outputRow: [0, 1] }
+    ];
+    const NEXT_TOKENS_BY_ID = new Map(NEXT_VOCABULARY.map(token => [token.id, token]));
+    const NEXT_PROMPT_IDS = [11, 12, 13, 14, 15];
+    // The scaled scores on the initial prompt are log(1), log(2), log(4), log(1), log(2).
+    const NEXT_HEAD = {
+      query: [[1, 0], [0, 0]],
+      key: [[0, Math.sqrt(2) * Math.LN2], [0, 0]],
+      value: [[1, 0], [0, 0]]
+    };
+    let generationIds;
+    let generationLayer;
+    let generationCandidates;
+    let generationSelection = null;
+
+    function renderGenerationChoice(message) {
+      const lastPosition = generationIds.length;
+      const chips = generationIds.map((id, i) => {
+        const chip = element("li", undefined, i === lastPosition - 1 ? "token query-token" : "token");
+        chip.append(element("span", "#" + (i + 1), "index"), element("span", NEXT_TOKENS_BY_ID.get(id).text.trimStart()));
+        return chip;
+      });
+      const pending = element("li", undefined, generationSelection ? "token selected-token" : "token next-placeholder");
+      pending.append(element("span", "#" + (lastPosition + 1), "index"),
+        element("span", generationSelection ? generationSelection.text.trimStart() : "?"));
+      pending.title = generationSelection ? "Chosen token ready to append" : "Next token to predict";
+      byId("generation-prefix").replaceChildren(...chips, pending);
+      byId("generation-append").disabled = generationSelection === null;
+      byId("generation-result").textContent = message
+        ?? ("Choose a token to fill position " + (lastPosition + 1) + ".");
+    }
+
+    function renderGenerationDemo(message) {
+      const position = generationIds.length;
+      const lastToken = NEXT_TOKENS_BY_ID.get(generationIds.at(-1));
+      const { input, scores, weights, attended, output } = generationLayer.steps.at(-1);
+      const logits = NEXT_VOCABULARY.map(token => dot(token.outputRow, output));
+      const probabilities = softmax(logits, 1).weights;
+      generationCandidates = highestIndices(logits, logits.length).map(i => ({
+        ...NEXT_VOCABULARY[i], logit: logits[i], probability: probabilities[i]
+      }));
+      byId("generation-context").textContent =
+        "Position " + position + " (“" + lastToken.text.trimStart() + "”) supplies the hidden state for predicting position "
+        + (position + 1) + ".";
+
+      const attentionRows = generationIds.map((id, i) => {
+        const row = element("tr", undefined, i === position - 1 ? "active" : "");
+        addHeader(row, (i + 1) + " · " + NEXT_TOKENS_BY_ID.get(id).text.trimStart(), "row");
+        row.append(element("td", scores[i].toFixed(3)), probabilityCell(weights[i]),
+          element("td", formatVector(generationLayer.cache[i].value)));
+        return row;
+      });
+      byId("generation-attention-rows").replaceChildren(...attentionRows);
+      byId("generation-attended").textContent = "Weighted sum Σⱼ aⱼ Vⱼ = " + formatVector(attended);
+      byId("generation-hidden").textContent =
+        "h(" + position + ") = " + formatVector(input) + " + " + formatVector(attended) + " = " + formatVector(output);
+
+      const vocabRows = generationCandidates.map((candidate, rank) => {
+        const row = element("tr", undefined, rank === 0 ? "active" : "");
+        addHeader(row, String(candidate.id), "row");
+        const tokenCell = element("td");
+        tokenCell.append(element("code", JSON.stringify(candidate.text), "generation-token"));
+        row.append(tokenCell, element("td", formatVector(candidate.outputRow)),
+          element("td", candidate.logit.toFixed(3)), probabilityCell(candidate.probability));
+        return row;
+      });
+      byId("generation-vocab-rows").replaceChildren(...vocabRows);
+      const top = generationCandidates[0];
+      byId("generation-projection").textContent = "ID " + top.id + " · logit = "
+        + productSum(top.outputRow, output.map(value => value.toFixed(2))) + " = " + top.logit.toFixed(3);
+      generationSelection = null;
+      renderGenerationChoice(message);
+    }
+
+    function resetGenerationDemo() {
+      generationIds = [...NEXT_PROMPT_IDS];
+      generationLayer = prefillGptLayer(generationIds.map(id => NEXT_TOKENS_BY_ID.get(id).embedding), NEXT_HEAD);
+      byId("generation-method").value = "greedy";
+      renderGenerationDemo();
+    }
+
+    function chooseGenerationToken() {
+      const sampled = byId("generation-method").value === "sample";
+      const draw = sampled ? Math.random() : 0;
+      const index = sampled ? sampleIndex(generationCandidates.map(token => token.probability), draw) : 0;
+      generationSelection = generationCandidates[index];
+      renderGenerationChoice((sampled ? "Sampled with draw ≈ " + draw.toFixed(4) : "Greedy selection")
+        + " · ID " + generationSelection.id + " → " + JSON.stringify(generationSelection.text)
+        + " · probability " + formatProbability(generationSelection.probability) + ".");
+    }
+
+    function appendGenerationToken() {
+      if (generationSelection === null) return;
+      const { id, text, embedding } = NEXT_TOKENS_BY_ID.get(generationSelection.id);
+      generationIds.push(id);
+      appendAttentionToken(generationLayer, embedding, NEXT_HEAD);
+      const position = generationIds.length;
+      renderGenerationDemo("Appended ID " + id + " (" + JSON.stringify(text) + ") at position " + position
+        + " using embedding " + formatVector(embedding) + ". Its new hidden state predicts position " + (position + 1) + ".");
+      byId("generation-choose").focus();
+    }
+
+    function showLabPage() {
+      const hash = window.location.hash.slice(1);
+      const page = ["layer-kv", "next-token", "top-k", "moe", "mla"].includes(hash) ? hash : "attention";
+      const pageChanged = byId(page).hidden;
+      for (const section of document.querySelectorAll("[data-lab-page]")) {
+        section.hidden = section.id !== page;
+      }
+      for (const link of document.querySelectorAll("[data-lab-route]")) {
+        if (link.dataset.labRoute === page) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+      if (pageChanged) {
+        if (hash === "attention-walkthrough") byId(hash).scrollIntoView();
+        else window.scrollTo(0, 0);
+      }
+    }
+
+    wordForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const word = wordInput.value.trim();
+      if (!word || /\s/u.test(word)) {
+        showWordError("Enter one word at a time.");
+        wordInput.focus();
+        return;
+      }
+      appendWord(word);
+      wordInput.focus();
+    });
+
+    wordInput.addEventListener("input", () => showWordError(""));
+    document.getElementById("reset").addEventListener("click", () => {
+      tokens.length = 0;
+      wordInput.value = "";
+      showWordError("");
+      renderSentence();
+      wordInput.focus();
+    });
+    headSelect.addEventListener("change", renderHead);
+    temperatureInput.addEventListener("input", renderWeights);
+    exampleTemperature.addEventListener("input", () => {
+      temperatureInput.value = exampleTemperature.value;
+      renderWeights();
+    });
+    exampleQuery.addEventListener("change", () => {
+      exampleKey.value = String(Math.max(Number(exampleQuery.value) - 1, 0));
+      renderExampleProjections();
+      renderExampleDot();
+      renderExampleSoftmax(Number(temperatureInput.value));
+    });
+    exampleKey.addEventListener("change", () => {
+      renderExampleDot();
+      renderExampleSoftmax(Number(temperatureInput.value));
+    });
+
+    byId("sampling-k").addEventListener("input", renderSampling);
+    byId("sampling-temperature").addEventListener("input", renderSampling);
+    byId("sampling-draw").addEventListener("click", drawNextWord);
+    byId("sampling-append").addEventListener("click", () => {
+      if (!sampledWord) return;
+      const word = sampledWord;
+      appendWord(word);
+      byId("sampling-result").textContent = "Added “" + word + "”. The candidates now use the updated sentence.";
+    });
+
+    byId("moe-token").addEventListener("change", renderMoe);
+    byId("moe-k").addEventListener("input", renderMoe);
+    byId("moe-bias").addEventListener("input", renderMoe);
+
+    for (const id of ["mla-query", "mla-head", "mla-path"]) {
+      byId(id).addEventListener("change", renderMlaAttention);
+    }
+    byId("mla-append").addEventListener("click", () => {
+      if (mlaCache.length === MLA_TOKENS.length) return;
+      mlaCache.push(mlaCacheEntry(mlaCache.length));
+      renderMlaCache(mlaCache.length - 1);
+      renderMlaAttention();
+    });
+    byId("mla-reset").addEventListener("click", () => {
+      mlaCache = MLA_TOKENS.slice(0, MLA_PREFILL).map((_, position) => mlaCacheEntry(position));
+      renderMlaCache(MLA_PREFILL - 1);
+      renderMlaAttention();
+    });
+
+    byId("gpt-run-1").addEventListener("click", () => {
+      const index = gptLayers[0].cache.length;
+      if (index !== gptLayers[1].cache.length || index === GPT_TOKENS.length) return;
+      appendAttentionToken(gptLayers[0], GPT_TOKENS[index].embedding, GPT_HEADS[0]);
+      renderGptDemo();
+      byId("gpt-run-2").focus();
+    });
+    byId("gpt-run-2").addEventListener("click", () => {
+      const index = gptLayers[1].cache.length;
+      if (index === gptLayers[0].cache.length) return;
+      appendAttentionToken(gptLayers[1], gptLayers[0].steps[index].output, GPT_HEADS[1]);
+      renderGptDemo();
+      byId(index + 1 < GPT_TOKENS.length ? "gpt-run-1" : "gpt-reset").focus();
+    });
+    byId("gpt-reset").addEventListener("click", resetGptDemo);
+    byId("generation-method").addEventListener("change", () => {
+      generationSelection = null;
+      renderGenerationChoice();
+    });
+    byId("generation-choose").addEventListener("click", chooseGenerationToken);
+    byId("generation-append").addEventListener("click", appendGenerationToken);
+    byId("generation-reset").addEventListener("click", resetGenerationDemo);
+
+    window.addEventListener("hashchange", showLabPage);
+    renderSentence();
+    renderMoe();
+    renderMlaCache(MLA_PREFILL - 1);
+    renderMlaAttention();
+    resetGptDemo();
+    resetGenerationDemo();
+    showLabPage();
+  </script>
+</body>
+</html>

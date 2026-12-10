@@ -1,0 +1,133 @@
+/* My Projects, style "journal" (Control Panel). Active when html[data-projects-layout="journal"].
+   Paper Journal (after the "journal" style of portfolio.css and cv-styles/journal.css): an academic, editorial page.
+   Serif type throughout on a faint paper grain, a masthead between double rules, filters as a small-caps table of
+   contents, the first project as the lead article across the page and the rest as two columns of articles with
+   framed, slightly faded pictures, italic affiliations and an italic "View project" link. Follows the chosen colour
+   (--pg-* palette of projects-gallery.css) in both themes. */
+
+html[data-projects-layout="journal"] body.projects-page.pg {
+  --jr-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --jr-paper: color-mix(in srgb, var(--pg-accent) 4%, var(--pg-bg));
+  --jr-grain:
+    radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--pg-ink) 6%, transparent) .6px, transparent 1.2px),
+    radial-gradient(circle at 70% 60%, color-mix(in srgb, var(--pg-ink) 5%, transparent) .5px, transparent 1px);
+  --jr-double: 4px double color-mix(in srgb, var(--pg-ink) 55%, transparent);
+  --jr-frame: color-mix(in srgb, var(--pg-panel) 85%, var(--pg-line));
+  font-family: var(--jr-serif);
+  background-color: var(--jr-paper); background-image: var(--jr-grain); background-size: 5px 5px, 7px 9px; background-attachment: scroll;
+}
+html[data-projects-layout="journal"] body.projects-page.pg .site-nav { border-bottom: 1px solid var(--pg-line); }
+html[data-projects-layout="journal"] body.projects-page.pg .site-logo { font-family: var(--jr-serif); font-style: italic; font-weight: 600; letter-spacing: 0; }
+html[data-projects-layout="journal"] body.projects-page.pg .site-nav-links a { font-family: var(--jr-serif); font-variant: small-caps; letter-spacing: .04em; font-size: 1.02rem; }
+html[data-projects-layout="journal"] body.projects-page.pg main.pg-shell { width: min(1060px, calc(100% - 32px)); }
+
+/* ---- masthead ---- */
+html[data-projects-layout="journal"] body.projects-page.pg .pg-intro {
+  margin-top: clamp(16px, 3vw, 34px); padding: clamp(20px, 3.4vw, 40px) 0 clamp(18px, 2.8vw, 32px);
+  border-top: var(--jr-double); border-bottom: var(--jr-double);
+}
+html[data-projects-layout="journal"] body.projects-page.pg .pg-intro h1 {
+  font-family: var(--jr-serif); font-weight: 500; font-style: italic; letter-spacing: -.045em; line-height: .95;
+  font-size: clamp(2.9rem, 9vw, 6.6rem);
+}
+html[data-projects-layout="journal"] body.projects-page.pg .pg-intro h1::first-letter { color: var(--pg-accent); }
+html[data-projects-layout="journal"] body.projects-page.pg .pg-intro p {
+  display: flex; align-items: center; gap: .9rem; max-width: 46rem; margin: 1rem auto 0;
+  color: var(--pg-muted); font-style: italic; font-size: clamp(.98rem, 1.6vw, 1.14rem);
+}
+html[data-projects-layout="journal"] body.projects-page.pg .pg-intro p::before,
+html[data-projects-layout="journal"] body.projects-page.pg .pg-intro p::after { content: ""; flex: 1; min-width: 18px; border-top: 1px solid var(--pg-line); }
+
+/* ---- filters: a small-caps table of contents ---- */
+html[data-projects-layout="journal"] body.projects-page.pg .pg-toolbar {
+  gap: 0; margin: 0 0 clamp(22px, 3.4vw, 38px); padding: .3rem 0; border-bottom: 1px solid var(--pg-line);
+}
+html[data-projects-layout="journal"] body.projects-page.pg .pg-toolbar .project-filter-btn {
+  position: relative; min-height: 44px; padding: 4px 16px; border: 0; border-radius: 0; background: transparent;
+  color: var(--pg-ink); font: 400 1.05rem var(--jr-serif); font-variant: small-caps; letter-spacing: .05em;
+}
+html[data-projects-layout="journal"] body.projects-page.pg .pg-toolbar .project-filter-btn + .project-filter-btn::before {
+  content: "·"; position: absolute; left: -.2rem; color: var(--pg-muted);
+}
+html[data-projects-layout="journal"] body.projects-page.pg .pg-toolbar .project-filter-btn:hover { color: var(--pg-accent); }
+html[data-projects-layout="journal"] body.projects-page.pg .pg-toolbar .project-filter-btn.is-active {
+  color: var(--pg-accent); background: transparent; font-style: italic; text-decoration: underline 1px; text-underline-offset: .3em;
+}
+
+/* ---- articles: lead story + two columns with a column rule ---- */
+html[data-projects-layout="journal"] body.projects-page.pg .projects-grid.pg-gallery {
+  grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(26px, 4vw, 48px);
+}
+html[data-projects-layout="journal"] body.projects-page.pg .pg-card { perspective: none; }
+html[data-projects-layout="journal"] body.projects-page.pg .pg-card .pg-surface {
+  padding: clamp(18px, 2.6vw, 28px) 0; border: 0; border-bottom: 1px solid var(--pg-line); border-radius: 0;
+  background: transparent; box-shadow: none; transform: none;
+}
+html[data-projects-layout="journal"] body.projects-page.pg .pg-art {
+  border-radius: 0; border: 8px solid var(--jr-frame); outline: 1px solid var(--pg-line); box-shadow: 0 10px 22px -16px #0000006b;
+}
+html[data-projects-layout="journal"] body.projects-page.pg .pg-art video,
+html[data-projects-layout="journal"] body.projects-page.pg .pg-art img.pg-still { filter: saturate(.72) sepia(.1); transition: filter .3s; }
+html[data-projects-layout="journal"] body.projects-page.pg .pg-card:hover .pg-art :is(video, img.pg-still) { filter: none; }
+html[data-projects-layout="journal"] body.projects-page.pg .pg-art::after { display: none; }
+html[data-projects-layout="journal"] body.projects-page.pg .pg-art .project-card-logo { border-radius: 0; }
+html[data-projects-layout="journal"] body.projects-page.pg .pg-copy { padding: 16px 0 0; }
+html[data-projects-layout="journal"] body.projects-page.pg .pg-aff {
+  order: 1; margin: .1rem 0 .55rem; color: var(--pg-muted); font: italic 400 .95rem/1.4 var(--jr-serif);
+}
+html[data-projects-layout="journal"] body.projects-page.pg .pg-card h2 {
+  font-family: var(--jr-serif); font-weight: 600; letter-spacing: -.02em; font-size: clamp(1.4rem, 2.4vw, 1.85rem); line-height: 1.12;
+}
+html[data-projects-layout="journal"] body.projects-page.pg .pg-summary { order: 2; margin: 0 0 .9rem; color: var(--pg-ink); font-size: 1.02rem; line-height: 1.6; }
+html[data-projects-layout="journal"] body.projects-page.pg .pg-open {
+  order: 3; min-height: 40px; margin-top: auto; padding: 0; border: 0; border-radius: 0; background: transparent;
+  color: var(--pg-accent); font: italic 600 1rem var(--jr-serif); text-decoration: underline 1px; text-underline-offset: .25em;
+}
+html[data-projects-layout="journal"] body.projects-page.pg .pg-open:hover,
+html[data-projects-layout="journal"] body.projects-page.pg .pg-card:focus-within .pg-open { color: var(--pg-ink); border: 0; }
+
+/* the lead article: picture left, text right, drop cap */
+html[data-projects-layout="journal"] body.projects-page.pg .pg-card:not([hidden]):first-child { grid-column: 1 / -1; }
+html[data-projects-layout="journal"] body.projects-page.pg .pg-card:first-child .pg-surface {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(20px, 3.4vw, 44px); align-items: center;
+  padding-top: 0; border-bottom: var(--jr-double);
+}
+html[data-projects-layout="journal"] body.projects-page.pg .pg-card:first-child .pg-copy { padding: 0; }
+html[data-projects-layout="journal"] body.projects-page.pg .pg-card:first-child h2 { font-size: clamp(1.9rem, 4vw, 3.1rem); font-weight: 500; font-style: italic; }
+html[data-projects-layout="journal"] body.projects-page.pg .pg-card:first-child .pg-summary { font-size: 1.12rem; }
+html[data-projects-layout="journal"] body.projects-page.pg .pg-card:first-child .pg-summary::first-letter {
+  float: left; font-size: 3.3em; line-height: .82; padding: .05em .08em 0 0; color: var(--pg-accent); font-weight: 600;
+}
+/* a thin rule between the two columns (on the right edge of the left-hand articles) */
+@media (min-width: 541px) {
+  html[data-projects-layout="journal"] body.projects-page.pg .pg-card:not(:first-child) { position: relative; }
+  html[data-projects-layout="journal"] body.projects-page.pg .pg-card:nth-child(even)::after {
+    content: ""; position: absolute; top: clamp(18px, 2.6vw, 28px); bottom: clamp(18px, 2.6vw, 28px); right: calc(clamp(26px, 4vw, 48px) / -2);
+    border-right: 1px solid var(--pg-line); pointer-events: none;
+  }
+}
+
+/* ---- project window: a page of the journal ---- */
+html[data-projects-layout="journal"] body.projects-page.pg .project-modal-dialog {
+  border-radius: 2px; font-family: var(--jr-serif);
+  background-color: var(--jr-paper); background-image: var(--jr-grain); background-size: 5px 5px, 7px 9px;
+  border: 1px solid var(--pg-line); border-top: var(--jr-double); box-shadow: 0 30px 70px #00000066;
+}
+html[data-projects-layout="journal"] body.projects-page.pg .project-modal-media { border-radius: 0; }
+html[data-projects-layout="journal"] body.projects-page.pg .project-modal-body h2 { font-family: var(--jr-serif); font-weight: 500; font-style: italic; letter-spacing: -.02em; }
+html[data-projects-layout="journal"] body.projects-page.pg .project-modal-affiliation { font-style: italic; font-weight: 400; }
+html[data-projects-layout="journal"] body.projects-page.pg .project-modal-body p { line-height: 1.65; }
+html[data-projects-layout="journal"] body.projects-page.pg .project-modal-role h3 { font-family: var(--jr-serif); font-variant: small-caps; letter-spacing: .06em; color: var(--pg-accent); }
+html[data-projects-layout="journal"] body.projects-page.pg .project-tech-chip { border-radius: 0; font-family: var(--jr-serif); font-style: italic; }
+html[data-projects-layout="journal"] body.projects-page.pg .project-modal-links .download-btn { border-radius: 0; background: transparent; border-color: var(--pg-accent); font-family: var(--jr-serif); font-style: italic; }
+html[data-projects-layout="journal"] body.projects-page.pg .project-modal-close { border-radius: 50%; }
+
+/* ---- phones ---- */
+@media (max-width: 640px) {
+  html[data-projects-layout="journal"] body.projects-page.pg .pg-toolbar .project-filter-btn { padding-inline: 10px; font-size: .98rem; }
+  html[data-projects-layout="journal"] body.projects-page.pg .pg-card:first-child .pg-surface { grid-template-columns: minmax(0, 1fr); }
+  html[data-projects-layout="journal"] body.projects-page.pg .pg-art { border-width: 6px; }
+}
+@media (max-width: 540px) {
+  html[data-projects-layout="journal"] body.projects-page.pg .projects-grid.pg-gallery { grid-template-columns: minmax(0, 1fr); }
+}

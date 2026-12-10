@@ -1,0 +1,122 @@
+/* Blog style "bento" (Control Panel). Active when html[data-blog-layout="bento"].
+   After the Bento theme of the portfolio design file (docs/Farhad-Researcher-Gallery-Styles.html): everything is a
+   rounded tile in a tight grid. The banner is a tile, the intro is a bento box (portrait tile, title tile and an
+   accent-filled tile for the deck), and the lessons are a two-column grid of tiles with the newest one spanning both
+   columns; the date is a pill on the tile. Avenir-like sans throughout. Colours come from the --b-* palette of
+   blog-timeline.css, so every colour and both themes apply. */
+
+html[data-blog-layout="bento"] body.blog-tl {
+  --bn-sans: "Avenir Next", Avenir, "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --bn-r: 22px;
+  --bn-gap: 12px;
+  font-family: var(--bn-sans);
+  background: var(--b-bg);
+}
+html[data-blog-layout="bento"] body.blog-tl .site-logo { font-family: var(--bn-sans); font-weight: 750; }
+
+/* ---- banner: a rounded tile ---- */
+html[data-blog-layout="bento"] body.blog-tl .bt-banner {
+  width: min(100% - 32px, 1120px); margin: 6px auto 0; border-radius: var(--bn-r); overflow: hidden;
+  border: 1px solid var(--b-line); box-shadow: none;
+}
+html[data-blog-layout="bento"] body.blog-tl .bt-banner img,
+html[data-blog-layout="bento"] body.blog-tl .bt-banner video { aspect-ratio: 4.2 / 1; }
+html[data-blog-layout="bento"] body.blog-tl .bt-banner-buttons { inset: 12px auto auto 12px; border-radius: 99px; padding: 5px; }
+html[data-blog-layout="bento"] body.blog-tl .bt-banner-buttons button {
+  min-height: 36px; border-radius: 99px; border: 0; box-shadow: none; font-family: var(--bn-sans); font-weight: 650;
+}
+html[data-blog-layout="bento"] body.blog-tl .bt-banner-buttons button[data-cover][aria-pressed="true"] { color: var(--b-bg); }
+
+/* ---- intro: bento box ---- */
+html[data-blog-layout="bento"] body.blog-tl .bt-intro {
+  margin: var(--bn-gap) 0 clamp(30px, 4vw, 46px); padding: 0;
+  display: grid; gap: var(--bn-gap); text-align: left;
+  grid-template-columns: clamp(170px, 22vw, 250px) minmax(0, 1fr); grid-template-areas: "art title" "art deck";
+}
+html[data-blog-layout="bento"] body.blog-tl .bt-intro > * {
+  border: 1px solid var(--b-line); border-radius: var(--bn-r); background: var(--b-panel);
+}
+html[data-blog-layout="bento"] body.blog-tl .bt-portrait {
+  grid-area: art; width: 100%; height: 100%; min-height: 210px; margin: 0; object-fit: cover; object-position: 50% 30%;
+  box-shadow: none; aspect-ratio: auto;
+}
+html[data-blog-layout="bento"] body.blog-tl .bt-intro h1 {
+  grid-area: title; margin: 0; padding: clamp(18px, 3vw, 34px) clamp(18px, 3vw, 36px);
+  font-family: var(--bn-sans); font-weight: 750; letter-spacing: -.055em; line-height: .95; text-shadow: none;
+  font-size: clamp(3rem, 8.5vw, 6.6rem); display: flex; align-items: end;
+  background: radial-gradient(ellipse at 90% 10%, var(--b-ambient), transparent 70%), var(--b-panel);
+}
+html[data-blog-layout="bento"] body.blog-tl .bt-intro p {
+  grid-area: deck; margin: 0; max-width: none; padding: 16px clamp(18px, 3vw, 36px);
+  background: var(--b-accent); border-color: var(--b-accent); color: var(--b-bg);
+  font-size: clamp(1rem, 1.6vw, 1.2rem); font-weight: 650; line-height: 1.4;
+}
+
+/* ---- headings ---- */
+html[data-blog-layout="bento"] body.blog-tl .bt-section-title,
+html[data-blog-layout="bento"] body.blog-tl .bt-card h3,
+html[data-blog-layout="bento"] body.blog-tl .blog-mcp h2 { font-family: var(--bn-sans); font-weight: 720; letter-spacing: -.04em; }
+html[data-blog-layout="bento"] body.blog-tl .bt-section-title { font-size: 1.7rem; margin-bottom: 14px; }
+
+/* ---- lessons: a grid of tiles ---- */
+html[data-blog-layout="bento"] body.blog-tl .bt-content { gap: clamp(18px, 3vw, 30px); }
+html[data-blog-layout="bento"] body.blog-tl .bt-timeline {
+  padding: 0; border: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bn-gap);
+}
+html[data-blog-layout="bento"] body.blog-tl .bt-entry {
+  padding: 0; display: flex; flex-direction: column; min-width: 0;
+  border: 1px solid var(--b-line); border-radius: var(--bn-r); background: var(--b-panel); overflow: hidden;
+}
+html[data-blog-layout="bento"] body.blog-tl .bt-entry:first-child { grid-column: 1 / -1; }
+html[data-blog-layout="bento"] body.blog-tl .bt-entry::before { display: none; }
+html[data-blog-layout="bento"] body.blog-tl .bt-entry time {
+  position: absolute; z-index: 2; top: 12px; left: 12px; margin: 0; padding: 5px 11px; border-radius: 99px;
+  background: var(--b-accent); color: var(--b-bg); font-size: .74rem; font-weight: 750; box-shadow: 0 2px 8px var(--b-depth);
+}
+html[data-blog-layout="bento"] body.blog-tl .bt-card {
+  flex: 1; display: flex; flex-direction: column; border: 0; border-radius: 0; box-shadow: none; background: transparent;
+}
+html[data-blog-layout="bento"] body.blog-tl .bt-cover img,
+html[data-blog-layout="bento"] body.blog-tl .bt-cover video { aspect-ratio: 16 / 10; object-fit: cover; }
+html[data-blog-layout="bento"] body.blog-tl .bt-entry:first-child .bt-cover img,
+html[data-blog-layout="bento"] body.blog-tl .bt-entry:first-child .bt-cover video { aspect-ratio: 2.3 / 1; }
+/* a lesson without a picture: leave room for the date pill */
+html[data-blog-layout="bento"] body.blog-tl .bt-cover[hidden] + .bt-copy { padding-top: 54px; }
+html[data-blog-layout="bento"] body.blog-tl .bt-copy { flex: 1; padding: 16px 18px 18px; }
+html[data-blog-layout="bento"] body.blog-tl .bt-card h3 { font-size: clamp(1.2rem, 2vw, 1.45rem); line-height: 1.15; }
+html[data-blog-layout="bento"] body.blog-tl .bt-entry:first-child .bt-card h3 { font-size: clamp(1.5rem, 3vw, 2.2rem); }
+html[data-blog-layout="bento"] body.blog-tl .bt-copy p { font-size: .9rem; }
+html[data-blog-layout="bento"] body.blog-tl .bt-entry:target,
+html[data-blog-layout="bento"] body.blog-tl .bt-entry:focus { outline: 2px solid var(--b-accent); outline-offset: 3px; }
+html[data-blog-layout="bento"] body.blog-tl .bt-entry:target .bt-card,
+html[data-blog-layout="bento"] body.blog-tl .bt-entry:focus .bt-card { outline: 0; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-blog-layout="bento"] body.blog-tl .bt-entry { transition: transform .16s ease-out, border-color .16s; }
+  html[data-blog-layout="bento"] body.blog-tl .bt-entry:hover { transform: translateY(-3px); border-color: var(--b-accent); }
+  html[data-blog-layout="bento"] body.blog-tl .bt-card:hover { transform: none; }
+}
+
+/* ---- side tiles ---- */
+html[data-blog-layout="bento"] body.blog-tl .bt-side { gap: var(--bn-gap); }
+html[data-blog-layout="bento"] body.blog-tl .bt-contents,
+html[data-blog-layout="bento"] body.blog-tl .blog-mcp { border-radius: var(--bn-r); box-shadow: none; }
+html[data-blog-layout="bento"] body.blog-tl .bt-contents nav a { border-top: 0; margin-top: 4px; padding: 6px 12px; border-radius: 12px; background: color-mix(in srgb, var(--b-ink) 5%, transparent); font-weight: 600; font-size: .86rem; }
+html[data-blog-layout="bento"] body.blog-tl .bt-contents nav a:hover { background: color-mix(in srgb, var(--b-accent) 18%, transparent); text-decoration: none; }
+html[data-blog-layout="bento"] body.blog-tl .bt-planned summary { border-top: 0; }
+html[data-blog-layout="bento"] body.blog-tl .blog-mcp { background: color-mix(in srgb, var(--b-accent) 12%, var(--b-panel)); }
+html[data-blog-layout="bento"] body.blog-tl .blog-mcp-url code { border-radius: 10px; }
+
+/* ---- phones ---- */
+@media (max-width: 680px) {
+  html[data-blog-layout="bento"] body.blog-tl .bt-banner { width: calc(100% - 24px); }
+  html[data-blog-layout="bento"] body.blog-tl .bt-banner img,
+  html[data-blog-layout="bento"] body.blog-tl .bt-banner video { aspect-ratio: auto; height: 160px; }
+  html[data-blog-layout="bento"] body.blog-tl .bt-banner-buttons { border-radius: 0; }
+  html[data-blog-layout="bento"] body.blog-tl .bt-intro { grid-template-columns: 118px minmax(0, 1fr); grid-template-areas: "art title" "deck deck"; }
+  html[data-blog-layout="bento"] body.blog-tl .bt-portrait { width: 118px; height: 118px; min-height: 0; }
+  html[data-blog-layout="bento"] body.blog-tl .bt-intro h1 { font-size: clamp(2.2rem, 11vw, 3rem); padding: 14px; }
+  html[data-blog-layout="bento"] body.blog-tl .bt-intro p { padding: 14px; font-size: .95rem; }
+  html[data-blog-layout="bento"] body.blog-tl .bt-timeline { grid-template-columns: minmax(0, 1fr); }
+  html[data-blog-layout="bento"] body.blog-tl .bt-entry:first-child .bt-cover img,
+  html[data-blog-layout="bento"] body.blog-tl .bt-entry:first-child .bt-cover video { aspect-ratio: 16 / 10; }
+}

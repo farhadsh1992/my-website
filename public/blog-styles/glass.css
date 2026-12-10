@@ -1,0 +1,121 @@
+/* "glass" style for blog.html (html[data-blog-layout="glass"]).
+   After the My Projects glass gallery (projects-gallery.css) and the CV's glass style (cv-styles/glass.css):
+   soft colour blobs behind the page, the banner as a rounded frosted frame with a floating pill of buttons,
+   a centred big bold intro under a round portrait, the lessons as a two-column gallery of frosted cards
+   (picture on top, date and title under it, a sheen across the top) and a frosted Contents card beside them.
+   Colours come only from the --b-* palette of blog-timeline.css, so every colour and both themes work. */
+
+html[data-blog-layout="glass"] body.blog-tl {
+  --g-glass: color-mix(in srgb, var(--b-panel) 62%, transparent);
+  --g-sheen: color-mix(in srgb, var(--b-glint) 70%, transparent);
+  --g-edge: color-mix(in srgb, var(--b-line) 85%, transparent);
+  --g-blob-1: color-mix(in srgb, var(--b-accent) 24%, transparent);
+  --g-blob-2: var(--b-ambient);
+  --g-blob-3: color-mix(in srgb, var(--b-accent) 14%, transparent);
+  --g-radius: 22px;
+  background:
+    radial-gradient(42rem 32rem at 6% 4%, var(--g-blob-1), transparent 70%),
+    radial-gradient(46rem 36rem at 94% 30%, var(--g-blob-2), transparent 70%),
+    radial-gradient(56rem 40rem at 40% 105%, var(--g-blob-3), transparent 70%),
+    var(--b-bg);
+  background-attachment: fixed;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+html[data-blog-layout="glass"] body.blog-tl .site-nav .icon-btn { color: var(--b-ink); border-color: var(--b-line); background: var(--g-glass); }
+
+/* the shared frosted surface */
+html[data-blog-layout="glass"] body.blog-tl :is(.bt-entry, .bt-contents, .blog-mcp, .bt-banner, .bt-banner-buttons) {
+  background: linear-gradient(155deg, var(--g-sheen), transparent 58%) var(--g-glass);
+  border: 1px solid var(--g-edge);
+  box-shadow: inset 0 1px 0 var(--g-sheen), 0 4px 0 var(--g-edge), 0 16px 27px var(--b-depth);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* banner: a rounded frame with a 10px glass rim, the buttons in a floating pill */
+html[data-blog-layout="glass"] body.blog-tl .bt-banner {
+  width: min(100% - 32px, 1120px); margin: 6px auto 0; padding: 10px; border-radius: calc(var(--g-radius) + 4px);
+}
+html[data-blog-layout="glass"] body.blog-tl .bt-banner img,
+html[data-blog-layout="glass"] body.blog-tl .bt-banner video { border-radius: calc(var(--g-radius) - 6px); aspect-ratio: 4.4 / 1; }
+html[data-blog-layout="glass"] body.blog-tl .bt-banner-buttons {
+  inset: 20px auto auto 20px; max-width: calc(100% - 40px); padding: 5px; gap: 4px; border-radius: 999px;
+}
+html[data-blog-layout="glass"] body.blog-tl .bt-banner-buttons button {
+  min-height: 38px; padding: 4px 14px; border-radius: 999px; border-color: transparent; background: transparent; box-shadow: none;
+  font-size: .84rem; font-weight: 680;
+}
+html[data-blog-layout="glass"] body.blog-tl .bt-banner-buttons button:hover { border-color: var(--b-line); }
+html[data-blog-layout="glass"] body.blog-tl .bt-banner-buttons button[data-cover][aria-pressed="true"] { color: var(--b-bg); background: var(--b-accent); }
+html[data-blog-layout="glass"] body.blog-tl .bt-watch { background: var(--b-panel) !important; border-color: var(--b-line) !important; }
+
+/* intro: round portrait in a glass ring, big bold title */
+html[data-blog-layout="glass"] body.blog-tl .bt-intro { margin-top: -70px; padding-bottom: clamp(24px, 4vw, 44px); }
+html[data-blog-layout="glass"] body.blog-tl .bt-portrait {
+  width: 168px; height: 168px; padding: 6px; background: var(--g-glass);
+  box-shadow: inset 0 1px 0 var(--g-sheen), 0 0 0 1px var(--g-edge), 0 18px 34px var(--b-depth);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
+html[data-blog-layout="glass"] body.blog-tl .bt-intro h1 {
+  font-family: inherit; font-size: clamp(3rem, 9vw, 7rem); font-weight: 800; line-height: .96; letter-spacing: -.06em; text-shadow: none;
+}
+html[data-blog-layout="glass"] body.blog-tl .bt-intro p { margin-top: .85rem; font-size: 1.02rem; }
+html[data-blog-layout="glass"] body.blog-tl :is(.bt-section-title, .blog-mcp h2, .bt-card h3) {
+  font-family: inherit; font-weight: 780; letter-spacing: -.035em;
+}
+html[data-blog-layout="glass"] body.blog-tl .bt-section-title { font-size: 1.6rem; }
+
+/* lessons: a two-column gallery of frosted cards */
+html[data-blog-layout="glass"] body.blog-tl .bt-content { grid-template-columns: minmax(0, 2.2fr) minmax(240px, 1fr); gap: clamp(18px, 3vw, 34px); }
+html[data-blog-layout="glass"] body.blog-tl .bt-timeline {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(13px, 2vw, 22px); padding: 0; border: 0;
+}
+html[data-blog-layout="glass"] body.blog-tl .bt-entry {
+  display: flex; flex-direction: column; padding: 10px; border-radius: var(--g-radius); min-width: 0;
+}
+html[data-blog-layout="glass"] body.blog-tl .bt-entry::before { content: none; }
+html[data-blog-layout="glass"] body.blog-tl .bt-card { display: contents; }
+html[data-blog-layout="glass"] body.blog-tl .bt-cover {
+  order: 0; position: relative; overflow: hidden; aspect-ratio: 16 / 10; border-radius: calc(var(--g-radius) - 6px); background: var(--b-bg);
+}
+html[data-blog-layout="glass"] body.blog-tl .bt-cover::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(ellipse at 12% 0%, var(--g-sheen), transparent 58%); box-shadow: inset 0 1px 0 var(--g-sheen);
+}
+html[data-blog-layout="glass"] body.blog-tl .bt-cover img,
+html[data-blog-layout="glass"] body.blog-tl .bt-cover video { width: 100%; height: 100%; object-fit: cover; }
+html[data-blog-layout="glass"] body.blog-tl .bt-entry time { order: 1; margin: 12px 6px 0; font-size: .76rem; font-weight: 700; }
+html[data-blog-layout="glass"] body.blog-tl .bt-copy { order: 2; padding: 4px 6px 6px; background: none; }
+html[data-blog-layout="glass"] body.blog-tl .bt-card h3 { font-size: clamp(1.15rem, 1.8vw, 1.45rem); line-height: 1.14; }
+html[data-blog-layout="glass"] body.blog-tl .bt-copy p { font-size: .9rem; }
+html[data-blog-layout="glass"] body.blog-tl .bt-entry:target,
+html[data-blog-layout="glass"] body.blog-tl .bt-entry:focus { outline: 2px solid var(--b-accent); outline-offset: 3px; }
+html[data-blog-layout="glass"] body.blog-tl .bt-entry:target .bt-card,
+html[data-blog-layout="glass"] body.blog-tl .bt-entry:focus .bt-card { outline: 0; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-blog-layout="glass"] body.blog-tl .bt-entry { transition: transform 170ms ease-out, border-color 170ms; }
+  html[data-blog-layout="glass"] body.blog-tl .bt-entry:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--b-accent) 55%, transparent); }
+  html[data-blog-layout="glass"] body.blog-tl .bt-card:hover { transform: none; }
+}
+
+/* side cards */
+html[data-blog-layout="glass"] body.blog-tl :is(.bt-contents, .blog-mcp) { border-radius: var(--g-radius); }
+html[data-blog-layout="glass"] body.blog-tl .bt-contents nav a { border-top-color: var(--g-edge); }
+html[data-blog-layout="glass"] body.blog-tl .bt-contents nav a:hover { color: var(--b-accent); text-decoration: none; }
+html[data-blog-layout="glass"] body.blog-tl .blog-mcp-url code { background: var(--g-glass); border: 1px solid var(--g-edge); }
+html[data-blog-layout="glass"] body.blog-tl .blog-mcp-copy { border-radius: 999px; background: var(--b-accent); color: var(--b-bg); border: 0; }
+
+@media (max-width: 900px) {
+  html[data-blog-layout="glass"] body.blog-tl .bt-timeline { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 680px) {
+  html[data-blog-layout="glass"] body.blog-tl .bt-banner { width: calc(100% - 20px); padding: 6px; margin-top: 2px; }
+  html[data-blog-layout="glass"] body.blog-tl .bt-banner img,
+  html[data-blog-layout="glass"] body.blog-tl .bt-banner video { aspect-ratio: auto; height: 160px; border-radius: 16px; }
+  html[data-blog-layout="glass"] body.blog-tl .bt-banner-buttons {
+    position: static; max-width: none; justify-content: center; margin-top: 6px; padding: 4px; gap: 2px;
+    background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  html[data-blog-layout="glass"] body.blog-tl .bt-banner-buttons button { min-height: 34px; padding-inline: 10px; font-size: .76rem; }
+  html[data-blog-layout="glass"] body.blog-tl .bt-intro { margin-top: 18px; }
+  html[data-blog-layout="glass"] body.blog-tl .bt-portrait { width: 140px; height: 140px; }
+}

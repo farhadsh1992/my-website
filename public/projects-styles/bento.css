@@ -1,0 +1,143 @@
+/* My Projects, style "bento" (Control Panel). Active when html[data-projects-layout="bento"].
+   Bento Lab (after the "bento" style of portfolio.css and cv-styles/bento.css): the page is a bento box of rounded
+   modular tiles of different sizes. The intro is a title tile tinted with the colour next to a text tile, the
+   filters sit in a rounded pill bar, and the projects fill a 12-column grid: the first project is a large 2x2
+   tile, two projects are wide tiles with the picture beside the text, the rest are small tiles. Follows the chosen
+   colour (--pg-* palette of projects-gallery.css) in both themes. */
+
+html[data-projects-layout="bento"] body.projects-page.pg {
+  --bn-r: 24px;
+  --bn-gap: clamp(9px, 1.2vw, 14px);
+  --bn-head: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --bn-card: var(--pg-panel);
+  --bn-hero: color-mix(in srgb, var(--pg-accent) 22%, var(--pg-panel));
+  --bn-tile: color-mix(in srgb, var(--pg-accent) 7%, var(--pg-panel));
+  background: radial-gradient(ellipse at 85% 0%, var(--pg-ambient), transparent 42rem), var(--pg-bg);
+}
+html[data-theme="light"][data-projects-layout="bento"] body.projects-page.pg { --bn-hero: color-mix(in srgb, var(--pg-accent) 13%, var(--pg-panel)); }
+html[data-projects-layout="bento"] body.projects-page.pg :is(.pg-intro h1, .pg-card h2, .project-modal-body h2) { font-family: var(--bn-head); }
+
+/* ---- intro: a title tile and a text tile ---- */
+html[data-projects-layout="bento"] body.projects-page.pg .pg-intro {
+  display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--bn-gap);
+  margin-top: clamp(10px, 2vw, 24px); padding: 0 0 var(--bn-gap); text-align: left;
+}
+html[data-projects-layout="bento"] body.projects-page.pg .pg-intro h1 {
+  position: relative; overflow: hidden; display: flex; align-items: flex-end; min-height: clamp(150px, 20vw, 250px);
+  padding: clamp(20px, 3vw, 38px); border-radius: var(--bn-r); background: var(--bn-hero); border: 1px solid var(--pg-line);
+  box-shadow: inset 0 1px 0 var(--pg-sheen);
+  font-size: clamp(2.7rem, 7.6vw, 6rem); font-weight: 700; letter-spacing: -.055em; line-height: .92;
+}
+/* a small dot grid in the corner of the title tile */
+html[data-projects-layout="bento"] body.projects-page.pg .pg-intro h1::after {
+  content: ""; position: absolute; top: 18px; right: 18px; width: 74px; height: 74px; pointer-events: none;
+  background: radial-gradient(circle, var(--pg-accent) 0 2.4px, transparent 3px) 0 0 / 18.5px 18.5px;
+  opacity: .55;
+}
+html[data-projects-layout="bento"] body.projects-page.pg .pg-intro p {
+  display: flex; align-items: flex-end; margin: 0; padding: clamp(20px, 2.6vw, 32px);
+  border-radius: var(--bn-r); background: var(--bn-tile); border: 1px solid var(--pg-line);
+  color: var(--pg-ink); font-size: clamp(1rem, 1.6vw, 1.22rem); line-height: 1.45; font-weight: 500;
+  background-image: radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--pg-accent) 20%, transparent), transparent 55%);
+}
+
+/* ---- filters: a rounded pill bar ---- */
+html[data-projects-layout="bento"] body.projects-page.pg .pg-toolbar {
+  justify-content: flex-start; gap: 4px; margin: 0 0 var(--bn-gap); padding: 5px;
+  border: 1px solid var(--pg-line); border-radius: 999px; background: var(--bn-card);
+}
+html[data-projects-layout="bento"] body.projects-page.pg .pg-toolbar .project-filter-btn {
+  min-height: 42px; padding: 5px 17px; border: 0; border-radius: 999px; background: transparent; color: var(--pg-muted);
+  font: 650 .88rem var(--bn-head);
+}
+html[data-projects-layout="bento"] body.projects-page.pg .pg-toolbar .project-filter-btn:hover { color: var(--pg-ink); background: var(--bn-tile); }
+html[data-projects-layout="bento"] body.projects-page.pg .pg-toolbar .project-filter-btn.is-active { color: var(--pg-bg); background: var(--pg-accent); }
+
+/* ---- the bento grid ---- */
+html[data-projects-layout="bento"] body.projects-page.pg .projects-grid.pg-gallery {
+  grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: row dense; gap: var(--bn-gap);
+}
+html[data-projects-layout="bento"] body.projects-page.pg .pg-card { grid-column: span 4; perspective: none; }
+html[data-projects-layout="bento"] body.projects-page.pg .pg-card .pg-surface {
+  padding: 9px; border-radius: var(--bn-r); background: var(--bn-card); border: 1px solid var(--pg-line);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--pg-sheen) 60%, transparent);
+}
+html[data-projects-layout="bento"] body.projects-page.pg .pg-art { border-radius: calc(var(--bn-r) - 8px); aspect-ratio: 4 / 3; }
+html[data-projects-layout="bento"] body.projects-page.pg .pg-art::after { background: none; box-shadow: inset 0 0 0 1px #ffffff12; }
+html[data-projects-layout="bento"] body.projects-page.pg .pg-art .project-card-logo { border-radius: 12px; }
+html[data-projects-layout="bento"] body.projects-page.pg .pg-copy { padding: 14px 10px 8px; }
+html[data-projects-layout="bento"] body.projects-page.pg .pg-aff {
+  padding: .2rem .65rem; border-radius: 999px; background: var(--bn-tile); border: 1px solid var(--pg-line);
+  color: var(--pg-accent); font-size: .7rem; line-height: 1.35;
+}
+html[data-projects-layout="bento"] body.projects-page.pg .pg-card h2 { margin-top: .2rem; font-weight: 700; letter-spacing: -.04em; font-size: clamp(1.2rem, 1.9vw, 1.55rem); }
+html[data-projects-layout="bento"] body.projects-page.pg .pg-summary { font-size: .9rem; }
+html[data-projects-layout="bento"] body.projects-page.pg .pg-open {
+  min-height: 40px; padding: 5px 15px; border-radius: 999px; border: 0; background: var(--bn-tile); color: var(--pg-ink); font-family: var(--bn-head);
+}
+html[data-projects-layout="bento"] body.projects-page.pg .pg-open:hover,
+html[data-projects-layout="bento"] body.projects-page.pg .pg-card:focus-within .pg-open { background: var(--pg-accent); color: var(--pg-bg); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-projects-layout="bento"] body.projects-page.pg .pg-card .pg-surface { transition: transform 170ms ease-out, border-color 170ms; }
+  html[data-projects-layout="bento"] body.projects-page.pg .pg-card:hover .pg-surface { transform: scale(1.012); border-color: var(--pg-accent); }
+}
+
+/* the big tile: first project, 8 columns x 2 rows */
+html[data-projects-layout="bento"] body.projects-page.pg .pg-card:first-child { grid-column: span 8; grid-row: span 2; }
+html[data-projects-layout="bento"] body.projects-page.pg .pg-card:first-child .pg-surface { background: var(--bn-hero); }
+html[data-projects-layout="bento"] body.projects-page.pg .pg-card:first-child .pg-art { flex: 1; aspect-ratio: auto; min-height: 260px; }
+html[data-projects-layout="bento"] body.projects-page.pg .pg-card:first-child .pg-copy {
+  flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 18px; align-items: end; padding: 16px 12px 8px;
+}
+html[data-projects-layout="bento"] body.projects-page.pg .pg-card:first-child .pg-copy > * { grid-column: 1; }
+html[data-projects-layout="bento"] body.projects-page.pg .pg-card:first-child .pg-aff { justify-self: start; }
+html[data-projects-layout="bento"] body.projects-page.pg .pg-card:first-child h2 { font-size: clamp(1.7rem, 3.4vw, 2.7rem); }
+html[data-projects-layout="bento"] body.projects-page.pg .pg-card:first-child .pg-summary { margin-bottom: 0; font-size: 1rem; }
+html[data-projects-layout="bento"] body.projects-page.pg .pg-card:first-child .pg-open { grid-column: 2; grid-row: 1 / span 3; align-self: end; background: var(--pg-accent); color: var(--pg-bg); }
+
+/* wide tiles: picture beside the text */
+html[data-projects-layout="bento"] body.projects-page.pg .pg-card:is(:nth-child(4), :nth-child(5)) { grid-column: span 6; }
+html[data-projects-layout="bento"] body.projects-page.pg .pg-card:is(:nth-child(4), :nth-child(5)) .pg-surface {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 6px; align-items: stretch;
+}
+html[data-projects-layout="bento"] body.projects-page.pg .pg-card:is(:nth-child(4), :nth-child(5)) .pg-art { aspect-ratio: auto; min-height: 200px; }
+html[data-projects-layout="bento"] body.projects-page.pg .pg-card:is(:nth-child(4), :nth-child(5)) .pg-copy { padding: 12px 10px 8px; }
+
+/* ---- project window ---- */
+html[data-projects-layout="bento"] body.projects-page.pg .project-modal-dialog {
+  border-radius: var(--bn-r); background: var(--bn-card); padding: 0; box-shadow: 0 30px 70px #00000070;
+}
+html[data-projects-layout="bento"] body.projects-page.pg .project-modal-media { border-radius: calc(var(--bn-r) - 8px); width: auto; margin: 9px; overflow: hidden; }
+html[data-projects-layout="bento"] body.projects-page.pg .project-modal-body h2 { font-weight: 700; letter-spacing: -.04em; }
+html[data-projects-layout="bento"] body.projects-page.pg .project-modal-role {
+  padding: 14px 16px; border-radius: 16px; background: var(--bn-tile); border: 1px solid var(--pg-line);
+}
+html[data-projects-layout="bento"] body.projects-page.pg .project-tech-chip { border-radius: 999px; background: var(--bn-tile); }
+html[data-projects-layout="bento"] body.projects-page.pg .project-modal-links .download-btn { border-radius: 999px; }
+html[data-projects-layout="bento"] body.projects-page.pg .project-modal-close { border-radius: 50%; }
+
+/* ---- smaller screens ---- */
+@media (max-width: 900px) {
+  html[data-projects-layout="bento"] body.projects-page.pg .projects-grid.pg-gallery { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  html[data-projects-layout="bento"] body.projects-page.pg .pg-card { grid-column: span 3; }
+  html[data-projects-layout="bento"] body.projects-page.pg .pg-card:first-child { grid-column: 1 / -1; grid-row: auto; }
+  html[data-projects-layout="bento"] body.projects-page.pg .pg-card:first-child .pg-art { aspect-ratio: 16 / 9; min-height: 0; }
+  html[data-projects-layout="bento"] body.projects-page.pg .pg-card:is(:nth-child(4), :nth-child(5)) { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  html[data-projects-layout="bento"] body.projects-page.pg { --bn-r: 20px; }
+  html[data-projects-layout="bento"] body.projects-page.pg .pg-intro { grid-template-columns: minmax(0, 1fr); }
+  html[data-projects-layout="bento"] body.projects-page.pg .pg-intro h1 { min-height: 130px; }
+  html[data-projects-layout="bento"] body.projects-page.pg .pg-intro p { padding: 16px 20px; }
+  html[data-projects-layout="bento"] body.projects-page.pg .pg-toolbar { border-radius: 22px; }
+  html[data-projects-layout="bento"] body.projects-page.pg .pg-toolbar .project-filter-btn { padding-inline: 12px; }
+}
+@media (max-width: 540px) {
+  html[data-projects-layout="bento"] body.projects-page.pg .projects-grid.pg-gallery { grid-template-columns: minmax(0, 1fr); }
+  html[data-projects-layout="bento"] body.projects-page.pg .pg-card,
+  html[data-projects-layout="bento"] body.projects-page.pg .pg-card:is(:first-child, :nth-child(4), :nth-child(5)) { grid-column: 1 / -1; }
+  html[data-projects-layout="bento"] body.projects-page.pg .pg-card:is(:nth-child(4), :nth-child(5)) .pg-surface { grid-template-columns: minmax(0, 1fr); }
+  html[data-projects-layout="bento"] body.projects-page.pg .pg-card:is(:nth-child(4), :nth-child(5)) .pg-art { aspect-ratio: 4 / 3; min-height: 0; }
+  html[data-projects-layout="bento"] body.projects-page.pg .pg-card:first-child .pg-copy { display: flex; align-items: flex-start; }
+  html[data-projects-layout="bento"] body.projects-page.pg .pg-card:first-child .pg-open { align-self: flex-start; margin-top: .9rem; }
+}

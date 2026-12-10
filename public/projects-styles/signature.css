@@ -1,0 +1,127 @@
+/* My Projects, style "signature" (Control Panel). Active when html[data-projects-layout="signature"].
+   Site Signature (after the "signature" style of portfolio.css and cv-styles/signature.css): a full-width charcoal
+   band tinted with the chosen colour holds a very large grotesque title on an accent bar, monospaced uppercase
+   labels and concentric rings on the right; the filters are flat mono tabs; the cards are flat, square-cornered
+   panels numbered "01 /", with an accent rule on top. Colours come from the --pg-* palette (projects-gallery.css),
+   so every colour and both themes apply. */
+
+html[data-projects-layout="signature"] body.projects-page.pg {
+  --sg-head: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --sg-mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  --sg-hot: var(--pg-accent);
+  --sg-band: color-mix(in srgb, var(--pg-accent) 13%, #131315);
+  --pg-radius: 8px;
+  background: var(--pg-bg);
+  font-family: var(--sg-head);
+}
+/* light theme: the band stays charcoal, so its accent is lightened to stay readable on it */
+html[data-theme="light"][data-projects-layout="signature"] body.projects-page.pg { --sg-hot: color-mix(in srgb, var(--pg-accent) 62%, #fff); }
+html[data-projects-layout="signature"][data-projects-style^="white-"] body.projects-page.pg { --sg-hot: #d4d4d4; --sg-band: #18181a; }
+
+/* ---- intro: the charcoal band, full width ---- */
+html[data-projects-layout="signature"] body.projects-page.pg .pg-intro {
+  position: relative; isolation: isolate; overflow: visible;
+  margin: 6px 0 0; padding: clamp(34px, 6vw, 78px) 0 clamp(30px, 5vw, 62px); text-align: left;
+  background: var(--sg-band);
+  box-shadow: 0 0 0 100vmax var(--sg-band); clip-path: inset(0 -100vmax);
+  border-bottom: 4px solid var(--sg-hot);
+}
+html[data-projects-layout="signature"] body.projects-page.pg .pg-intro::before {
+  content: ""; display: block; width: 54px; height: 5px; margin-bottom: clamp(16px, 2.4vw, 28px); background: var(--sg-hot);
+}
+/* concentric rings and a soft glow on the right, painted inside the band (nothing reaches past the page edge) */
+html[data-projects-layout="signature"] body.projects-page.pg .pg-intro {
+  --sg-ring: clamp(240px, 36vw, 460px);
+  background:
+    radial-gradient(circle at calc(100% - var(--sg-ring) / 2) 50%, color-mix(in srgb, var(--sg-hot) 28%, transparent) 0 calc(var(--sg-ring) * .09), transparent calc(var(--sg-ring) * .095)),
+    repeating-radial-gradient(circle at calc(100% - var(--sg-ring) / 2) 50%, color-mix(in srgb, var(--sg-hot) 30%, transparent) 0 1px, transparent 2px 24px),
+    radial-gradient(circle at calc(100% - var(--sg-ring) / 2) 50%, color-mix(in srgb, var(--sg-hot) 20%, transparent), transparent calc(var(--sg-ring) / 2));
+  background-color: var(--sg-band);
+  background-repeat: no-repeat;
+}
+/* the rings only inside a circle */
+html[data-projects-layout="signature"] body.projects-page.pg .pg-intro::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; inset: 0;
+  background: radial-gradient(circle at calc(100% - var(--sg-ring) / 2) 50%, transparent calc(var(--sg-ring) / 2 - 30px), var(--sg-band) calc(var(--sg-ring) / 2));
+}
+html[data-projects-layout="signature"] body.projects-page.pg .pg-intro h1 {
+  position: relative; color: #fff; font-family: var(--sg-head); font-weight: 800;
+  font-size: clamp(3.1rem, 10vw, 8rem); letter-spacing: -.062em; line-height: .9;
+}
+html[data-projects-layout="signature"] body.projects-page.pg .pg-intro p {
+  position: relative; max-width: 40rem; margin-top: clamp(16px, 2vw, 24px);
+  color: #e9e6e8; font: 600 clamp(.72rem, 1.3vw, .86rem)/1.6 var(--sg-mono); text-transform: uppercase; letter-spacing: .07em;
+}
+
+/* ---- filters: flat monospaced tabs ---- */
+html[data-projects-layout="signature"] body.projects-page.pg .pg-toolbar {
+  justify-content: flex-start; gap: 0; margin: clamp(22px, 3vw, 34px) 0 clamp(20px, 3vw, 30px);
+  border-bottom: 1px solid var(--pg-line);
+}
+html[data-projects-layout="signature"] body.projects-page.pg .pg-toolbar .project-filter-btn {
+  position: relative; min-height: 44px; padding: 6px 14px; border: 0; border-radius: 0; background: transparent;
+  color: var(--pg-muted); font: 600 .72rem var(--sg-mono); text-transform: uppercase; letter-spacing: .09em;
+}
+html[data-projects-layout="signature"] body.projects-page.pg .pg-toolbar .project-filter-btn:hover { color: var(--pg-ink); }
+html[data-projects-layout="signature"] body.projects-page.pg .pg-toolbar .project-filter-btn.is-active { color: var(--pg-ink); background: transparent; }
+html[data-projects-layout="signature"] body.projects-page.pg .pg-toolbar .project-filter-btn.is-active::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 3px; background: var(--pg-accent);
+}
+
+/* ---- cards: flat numbered panels ---- */
+html[data-projects-layout="signature"] body.projects-page.pg .projects-grid.pg-gallery { counter-reset: sg; gap: clamp(14px, 2vw, 22px); }
+html[data-projects-layout="signature"] body.projects-page.pg .pg-card { counter-increment: sg; perspective: none; }
+html[data-projects-layout="signature"] body.projects-page.pg .pg-card .pg-surface {
+  padding: 0; overflow: hidden; border-radius: var(--pg-radius);
+  background: var(--pg-panel); border: 1px solid var(--pg-line); border-top: 4px solid var(--pg-accent);
+  box-shadow: 0 1px 2px #00000014, 0 10px 22px -16px var(--pg-shadow);
+}
+html[data-projects-layout="signature"] body.projects-page.pg .pg-art { border-radius: 0; }
+html[data-projects-layout="signature"] body.projects-page.pg .pg-art::after { background: none; box-shadow: inset 0 -1px 0 var(--pg-line); }
+html[data-projects-layout="signature"] body.projects-page.pg .pg-art .project-card-logo { border-radius: 4px; }
+html[data-projects-layout="signature"] body.projects-page.pg .pg-copy { padding: 16px 18px 18px; }
+html[data-projects-layout="signature"] body.projects-page.pg .pg-copy::before {
+  content: counter(sg, decimal-leading-zero) " /"; display: block; margin-bottom: .6rem;
+  color: var(--pg-accent); font: 600 .72rem/1 var(--sg-mono); letter-spacing: .12em;
+}
+html[data-projects-layout="signature"] body.projects-page.pg .pg-aff {
+  color: var(--pg-muted); font: 600 .64rem/1.45 var(--sg-mono); text-transform: uppercase; letter-spacing: .1em;
+}
+html[data-projects-layout="signature"] body.projects-page.pg .pg-card h2 {
+  font-family: var(--sg-head); font-weight: 800; letter-spacing: -.045em; font-size: clamp(1.3rem, 2.1vw, 1.75rem);
+}
+html[data-projects-layout="signature"] body.projects-page.pg .pg-summary { font-size: .92rem; }
+html[data-projects-layout="signature"] body.projects-page.pg .pg-open {
+  min-height: 40px; padding: 5px 12px; border-radius: 4px; background: transparent; border: 1px solid var(--pg-line);
+  font: 600 .7rem var(--sg-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--pg-ink);
+}
+html[data-projects-layout="signature"] body.projects-page.pg .pg-open:hover,
+html[data-projects-layout="signature"] body.projects-page.pg .pg-card:focus-within .pg-open {
+  background: var(--pg-accent); border-color: var(--pg-accent); color: var(--pg-bg);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-projects-layout="signature"] body.projects-page.pg .pg-card:hover .pg-surface { transform: translateY(-3px); border-color: var(--pg-accent); }
+}
+
+/* ---- project window ---- */
+html[data-projects-layout="signature"] body.projects-page.pg .project-modal-dialog {
+  border-radius: 8px; background: var(--pg-panel); box-shadow: 0 30px 70px #0000007a; border-top: 4px solid var(--pg-accent);
+}
+html[data-projects-layout="signature"] body.projects-page.pg .project-modal-body h2 { font-family: var(--sg-head); font-weight: 800; letter-spacing: -.04em; }
+html[data-projects-layout="signature"] body.projects-page.pg .project-modal-affiliation,
+html[data-projects-layout="signature"] body.projects-page.pg .project-modal-role h3 {
+  font-family: var(--sg-mono); text-transform: uppercase; letter-spacing: .08em; font-size: .7rem;
+}
+html[data-projects-layout="signature"] body.projects-page.pg .project-tech-chip { border-radius: 3px; font-family: var(--sg-mono); font-size: .72rem; }
+html[data-projects-layout="signature"] body.projects-page.pg .project-modal-links .download-btn { border-radius: 4px; font-family: var(--sg-mono); text-transform: uppercase; letter-spacing: .05em; font-size: .74rem; }
+html[data-projects-layout="signature"] body.projects-page.pg .project-modal-close { border-radius: 4px; }
+
+/* ---- phones ---- */
+@media (max-width: 640px) {
+  html[data-projects-layout="signature"] body.projects-page.pg .pg-intro { padding: 28px 0 26px; }
+  html[data-projects-layout="signature"] body.projects-page.pg .pg-intro { --sg-ring: 220px; }
+  html[data-projects-layout="signature"] body.projects-page.pg .pg-toolbar { flex-wrap: wrap; }
+  html[data-projects-layout="signature"] body.projects-page.pg .pg-toolbar .project-filter-btn { padding-inline: 10px; }
+  html[data-projects-layout="signature"] body.projects-page.pg .pg-toolbar .project-filter-btn.is-active::after { left: 10px; right: 10px; }
+}
+html[data-projects-layout="signature"] body.projects-page.pg .project-modal-media { border-radius: 4px 4px 0 0; }

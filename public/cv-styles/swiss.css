@@ -1,0 +1,168 @@
+/* CV style "swiss" (Control Panel). Active when html[data-cv-layout="swiss"]; see public/cv-styles/README.md.
+   Swiss Grid (after the Researcher/Image Gallery "swiss" style in portfolio.css): International Typographic Style.
+   Heavy Helvetica, a thick accent bar on top, a huge left-aligned name, a square grayscale portrait, strong ink
+   rules, numbered sections laid out on a grid (heading left, content right), square chips and no rounded corners.
+   Takes the colour chosen in the panel: the accent is --x-accent, rules are --x-ink (cv-exec.css). */
+
+html[data-cv-layout="swiss"] body.cv-exec {
+  --sw-font: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --sw-rule: 3px solid var(--x-ink);
+}
+html[data-cv-layout="swiss"] body.cv-exec .cv-stage { --radius: 0px; border-radius: 0; }
+html[data-cv-layout="swiss"] body.cv-exec .cv { font-family: var(--sw-font); counter-reset: sw-sec; }
+html[data-cv-layout="swiss"] body.cv-exec .cv :is(h1, h2, h3) { font-family: var(--sw-font); }
+
+/* header: page colour, accent bar, 12-column grid */
+html[data-cv-layout="swiss"] body.cv-exec .cv-header {
+  background: var(--x-page); background-image: none; box-shadow: none; color: var(--x-ink);
+  border-top: 14px solid var(--x-accent); border-bottom: var(--sw-rule);
+  padding: clamp(28px, 4.5cqi, 60px) var(--pad) clamp(24px, 3.5cqi, 44px);
+}
+html[data-cv-layout="swiss"] body.cv-exec .profile-row {
+  grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 clamp(10px, 1.8cqi, 22px); align-items: end;
+}
+html[data-cv-layout="swiss"] body.cv-exec .profile-info { grid-column: 1 / 10; }
+html[data-cv-layout="swiss"] body.cv-exec .avatar-frame { --frame-radius: 0px; grid-column: 10 / -1; }
+html[data-cv-layout="swiss"] body.cv-exec .avatar-frame::before { content: none; }
+html[data-cv-layout="swiss"] body.cv-exec .avatar { border: 0; border-radius: 0; box-shadow: none; background: var(--x-surface); aspect-ratio: 4 / 5; }
+html[data-cv-layout="swiss"] body.cv-exec .avatar-img { border-radius: 0; filter: grayscale(1) contrast(1.05); }
+html[data-cv-layout="swiss"] body.cv-exec .cv h1 {
+  color: var(--x-ink); font-weight: 900; font-size: clamp(2.6rem, 8.6cqi, 6.6rem); line-height: .9; letter-spacing: -.055em;
+  background: none; -webkit-background-clip: border-box; background-clip: border-box;
+}
+html[data-cv-layout="swiss"] body.cv-exec .cv-surname { display: block; color: var(--x-accent); }
+html[data-cv-layout="swiss"] body.cv-exec .title-row { margin-top: clamp(16px, 2.4cqi, 28px); padding-top: .7rem; border-top: 1px solid var(--x-ink); }
+html[data-cv-layout="swiss"] body.cv-exec .cv .title { color: var(--x-ink); font-weight: 700; text-transform: uppercase; letter-spacing: .01em; font-size: clamp(.95rem, 1.7cqi, 1.2rem); }
+html[data-cv-layout="swiss"] body.cv-exec .cv .specialty { color: var(--x-muted); opacity: 1; font-weight: 500; }
+html[data-cv-layout="swiss"] body.cv-exec .cv .tagline { color: var(--x-ink); font-weight: 700; text-transform: uppercase; font-size: .74rem; letter-spacing: .06em; }
+html[data-cv-layout="swiss"] body.cv-exec .status-dot { border-radius: 0; }
+html[data-cv-layout="swiss"] body.cv-exec .cv .download-btn {
+  border-radius: 0; border: 2px solid var(--x-ink); background: transparent; color: var(--x-ink); box-shadow: none;
+  font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: .78rem;
+}
+html[data-cv-layout="swiss"] body.cv-exec .cv .download-btn::before { content: none; }
+html[data-cv-layout="swiss"] body.cv-exec .cv .download-btn:hover { background: var(--x-ink); color: var(--x-page); text-decoration: none; transform: none; box-shadow: none; }
+html[data-cv-layout="swiss"] body.cv-exec .cv-header .download-btn { background: var(--x-accent); border-color: var(--x-accent); color: var(--x-page); }
+
+/* section bar: numbered, uppercase, square */
+html[data-cv-layout="swiss"] body.cv-exec .section-nav {
+  counter-reset: sw-nav; gap: 0; padding-block: 0; background: var(--x-page); border-bottom: 1px solid var(--x-ink); box-shadow: none;
+}
+html[data-cv-layout="swiss"] body.cv-exec .section-nav a {
+  counter-increment: sw-nav; border-radius: 0; color: var(--x-ink); font-weight: 800; font-size: .74rem; letter-spacing: .03em; text-transform: uppercase;
+}
+html[data-cv-layout="swiss"] body.cv-exec .section-nav a::before { content: counter(sw-nav, decimal-leading-zero); margin-inline-end: .4rem; color: var(--x-accent); }
+html[data-cv-layout="swiss"] body.cv-exec .section-nav a:hover { text-decoration: none; color: var(--x-accent); }
+html[data-cv-layout="swiss"] body.cv-exec .section-nav a.active { background: var(--x-ink); color: var(--x-page); box-shadow: none; }
+html[data-cv-layout="swiss"] body.cv-exec .section-nav a.active::after { content: none; }
+html[data-cv-layout="swiss"] body.cv-exec .section-nav a.active::before { color: inherit; opacity: .65; }
+
+/* content: one column; every section is a grid row: number + heading left, content right */
+html[data-cv-layout="swiss"] body.cv-exec .cv-content { grid-template-columns: minmax(0, 1fr); gap: clamp(30px, 4.5cqi, 56px); }
+html[data-cv-layout="swiss"] body.cv-exec .career { gap: clamp(30px, 4.5cqi, 56px); }
+html[data-cv-layout="swiss"] body.cv-exec .cv-section { counter-increment: sw-sec; }
+html[data-cv-layout="swiss"] body.cv-exec :is(.cv-section, .cv-sidebar) {
+  display: grid; grid-template-columns: minmax(9.5rem, 3fr) minmax(0, 9fr); column-gap: clamp(16px, 3cqi, 40px); row-gap: 0;
+  border-top: var(--sw-rule); padding-top: 1rem; align-items: start;
+}
+html[data-cv-layout="swiss"] body.cv-exec .career > section { border-top: var(--sw-rule); padding-block-start: 1rem; }
+html[data-cv-layout="swiss"] body.cv-exec :is(.cv-section, .cv-sidebar) > :not(h2) { grid-column: 2; }
+html[data-cv-layout="swiss"] body.cv-exec .cv h2 {
+  grid-column: 1; grid-row: 1 / span 40; margin: 0;
+  color: var(--x-ink); font-weight: 900; font-size: clamp(1.05rem, 2.1cqi, 1.6rem); line-height: 1; letter-spacing: -.03em; text-transform: uppercase;
+  overflow-wrap: normal; hyphens: auto;
+}
+html[data-cv-layout="swiss"] body.cv-exec .cv h2::before {
+  content: counter(sw-sec, decimal-leading-zero); display: block; margin-bottom: .45rem;
+  color: var(--x-accent); font-size: .8rem; letter-spacing: .02em;
+}
+html[data-cv-layout="swiss"] body.cv-exec .cv h3 { font-weight: 800; letter-spacing: -.01em; }
+html[data-cv-layout="swiss"] body.cv-exec #about > p:first-of-type { font-size: 1.18rem; font-weight: 700; line-height: 1.4; letter-spacing: -.01em; }
+
+/* contacts: a strip of four columns, not a box */
+html[data-cv-layout="swiss"] body.cv-exec .cv-sidebar {
+  grid-column: 1; grid-row: auto; position: static; background: transparent; background-image: none; border-radius: 0;
+  border-inline: 0; border-bottom: 0; box-shadow: none; padding-inline: 0; padding-bottom: 0;
+}
+html[data-cv-layout="swiss"] body.cv-exec .cv-sidebar:hover { transform: none; }
+html[data-cv-layout="swiss"] body.cv-exec .cv-sidebar h2::before { content: "+"; }
+
+html[data-cv-layout="swiss"] body.cv-exec .sidebar-list { grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 0; }
+html[data-cv-layout="swiss"] body.cv-exec .sidebar-list li { padding: .55rem .6rem .7rem 0; border-top: 1px solid var(--x-ink); }
+html[data-cv-layout="swiss"] body.cv-exec .sidebar-icon { color: var(--x-ink); }
+html[data-cv-layout="swiss"] body.cv-exec .sidebar-label { color: var(--x-accent); font-weight: 800; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; }
+
+/* entries, dates, chips */
+html[data-cv-layout="swiss"] body.cv-exec .cv-entry { border-top: 1px solid var(--x-ink); padding-block: 1.1rem; }
+html[data-cv-layout="swiss"] body.cv-exec .cv-entry:first-of-type { border-top: 0; }
+html[data-cv-layout="swiss"] body.cv-exec .cv-dates {
+  order: -1; flex-basis: 100%; background: transparent; box-shadow: none; padding: 0; border-radius: 0;
+  color: var(--x-accent); font-weight: 800; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; font-variant-numeric: tabular-nums;
+}
+html[data-cv-layout="swiss"] body.cv-exec .cv-entry-title-row .cv-dates { order: 0; flex-basis: auto; }
+html[data-cv-layout="swiss"] body.cv-exec .cv-org-logo { border-radius: 0; filter: grayscale(1); }
+html[data-cv-layout="swiss"] body.cv-exec .cv-entry li::marker, html[data-cv-layout="swiss"] body.cv-exec .pub-list li::marker { content: "— "; color: var(--x-accent); font-weight: 800; }
+html[data-cv-layout="swiss"] body.cv-exec .cv-entry ul, html[data-cv-layout="swiss"] body.cv-exec .pub-list { padding-inline-start: 1.4rem; }
+html[data-cv-layout="swiss"] body.cv-exec :is(.cv-focus h3, .skill-group h3, .proj-group h3) {
+  font-size: .76rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--x-ink);
+}
+html[data-cv-layout="swiss"] body.cv-exec .skill-group { padding-top: .7rem; border-top: 1px solid var(--x-line); }
+html[data-cv-layout="swiss"] body.cv-exec .skill-group:first-of-type { padding-top: 0; border-top: 0; }
+html[data-cv-layout="swiss"] body.cv-exec :is(.cv-focus-list, .skills) { gap: 0; }
+html[data-cv-layout="swiss"] body.cv-exec :is(.cv-focus-list, .skills) li {
+  border-radius: 0; background: transparent; color: var(--x-ink); border: 1px solid var(--x-ink); margin: 0 -1px -1px 0;
+  font-weight: 600; font-size: .8rem; padding: .3rem .6rem;
+}
+html[data-cv-layout="swiss"] body.cv-exec .cv-focus-list li[role="button"]:hover { background: var(--x-ink); color: var(--x-page); transform: none; }
+html[data-cv-layout="swiss"] body.cv-exec .cv-focus-list li[aria-pressed="true"] { background: var(--x-hl); color: #fff; }
+html[data-cv-layout="swiss"] body.cv-exec .cv-hl, html[data-cv-layout="swiss"] body.cv-exec .skills li.cv-hl { border-radius: 0; }
+html[data-cv-layout="swiss"] body.cv-exec .cv a { text-decoration-thickness: 2px; }
+
+@container cv (max-width: 719px) {
+  html[data-cv-layout="swiss"] body.cv-exec :is(.cv-section, .cv-sidebar) { grid-template-columns: minmax(0, 1fr); }
+  html[data-cv-layout="swiss"] body.cv-exec :is(.cv-section, .cv-sidebar) > :not(h2) { grid-column: 1; }
+  html[data-cv-layout="swiss"] body.cv-exec .cv h2 { grid-row: auto; margin-bottom: 1rem; }
+}
+
+/* phones (body.cv-m): square cards with an ink rule, numbered headings */
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .cv-stage { border-radius: 0; }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .cv-header { border-radius: 0; border-top-width: 10px; border-bottom: 0; padding: 16px 14px 14px; }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .profile-row { grid-template-columns: 104px minmax(0, 1fr); gap: 3px 12px; align-items: end; }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .avatar-frame { grid-column: 1; grid-row: 1 / span 2; width: 104px; align-self: end; }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .avatar { width: 104px; box-shadow: none; }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .cv h1 { grid-column: 2; grid-row: 1 / span 2; align-self: end; font-size: 2.15rem; line-height: .9; letter-spacing: -.05em; }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .title-row { grid-column: 1 / -1; grid-row: 3; margin-top: .8rem; padding-top: .5rem; }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .cv .title { font-size: .82rem; }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .cv .specialty { grid-column: 1 / -1; grid-row: 4; font-size: .76rem; margin-top: .4rem; }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .cv .tagline { grid-column: 1 / -1; grid-row: 5; margin-top: .5rem; font-size: .7rem; }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .download-buttons { grid-row: 6; justify-content: flex-start; }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .cv-header .download-btn { background: var(--x-accent); color: var(--x-page); border: 2px solid var(--x-accent); }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .profile-links { grid-row: 7; border: 1px solid var(--x-ink); }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .profile-links a { background: transparent; color: var(--x-ink); border-radius: 0 !important; }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .profile-links a + a { border-inline-start: 1px solid var(--x-ink); }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .profile-links a:hover { background: var(--x-ink); color: var(--x-page); }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .cv-content { gap: 0; margin-top: 12px; }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m :is(.cv-section, .cv-content > .cv-sidebar) {
+  display: block; background: transparent; box-shadow: none; border: 0; border-top: var(--sw-rule); border-radius: 0; padding: 0;
+}
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .cv-content > :last-child { border-bottom: var(--sw-rule); }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .cv-acc > summary h2 { grid-row: auto; display: flex; align-items: baseline; gap: .5rem; font-size: 1.15rem; color: var(--x-ink); }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .cv-acc > summary h2::before { display: inline; margin: 0; }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .cv-acc-icon { display: none; }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .cv-acc-toggle { border-radius: 0; background: var(--x-ink); color: var(--x-page); }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .cv-acc[open] .cv-acc-toggle { background: var(--x-accent); }
+html[data-cv-layout="swiss"] body.cv-exec.cv-m .sidebar-list { grid-template-columns: minmax(0, 1fr); }
+
+@media print {
+  html[data-cv-layout="swiss"] body.cv-exec .cv-header { border-top: 0 !important; border-bottom: 2px solid #000 !important; }
+  html[data-cv-layout="swiss"] body.cv-exec .cv h1 { font: 900 28pt/1 var(--sw-font) !important; }
+  html[data-cv-layout="swiss"] body.cv-exec .cv h2 { font: 900 13pt/1.2 var(--sw-font) !important; text-transform: uppercase; border-bottom: 2px solid #000; }
+  html[data-cv-layout="swiss"] body.cv-exec .cv-surname { display: inline; }
+  html[data-cv-layout="swiss"] body.cv-exec :is(.cv-section, .cv-sidebar) { border-top: 0 !important; padding-top: 0; }
+  html[data-cv-layout="swiss"] body.cv-exec .cv-dates { order: 0; flex-basis: auto; }
+}
+
+/* the colour styles' header decorations (snow, suns, sparkles, candy stripe) belong to the dark header band */
+html[data-cv-layout="swiss"] body.cv-exec .cv-header::after { content: none; }
+html[data-cv-layout="swiss"] body.cv-exec .cv-header { border-image: none; }
+@media print { html[data-cv-layout="swiss"] body.cv-exec .cv-header { padding: 0 0 8pt; } }

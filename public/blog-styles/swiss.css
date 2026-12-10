@@ -1,0 +1,124 @@
+/* Blog style "swiss" (Control Panel). Active when html[data-blog-layout="swiss"].
+   After the Swiss theme of the portfolio design file (docs/Farhad-Researcher-Gallery-Styles.html): International
+   Typographic Style. Helvetica, heavy uppercase headlines, no radii and no shadows, a thick ink rule under the intro,
+   a black-and-white portrait, and the lessons on a strict two-column grid of ruled cells with large index numbers;
+   pictures turn to colour on hover. Colours come from the --b-* palette of blog-timeline.css, so every colour and both
+   themes apply. */
+
+html[data-blog-layout="swiss"] body.blog-tl {
+  --sw-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--sw-sans);
+  background: var(--b-bg);
+}
+html[data-blog-layout="swiss"] body.blog-tl .site-nav { border-bottom: 1px solid var(--b-ink); }
+html[data-blog-layout="swiss"] body.blog-tl .site-logo { font-family: var(--sw-sans); font-weight: 900; text-transform: uppercase; letter-spacing: -.02em; }
+html[data-blog-layout="swiss"] body.blog-tl .site-nav-links .site-menu a { font-weight: 700; }
+html[data-blog-layout="swiss"] body.blog-tl .site-nav-links .site-menu a.active { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .45em; text-decoration-color: var(--b-accent); }
+html[data-blog-layout="swiss"] body.blog-tl .icon-btn { border-radius: 0; }
+
+/* ---- banner: flat, flush buttons ---- */
+html[data-blog-layout="swiss"] body.blog-tl .bt-banner { box-shadow: none; border-bottom: 1px solid var(--b-ink); }
+html[data-blog-layout="swiss"] body.blog-tl .bt-banner-buttons {
+  inset: 0 auto auto 0; border-radius: 0; padding: 0; gap: 0; background: var(--b-bg); box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; border-right: 1px solid var(--b-ink); border-bottom: 1px solid var(--b-ink);
+}
+html[data-blog-layout="swiss"] body.blog-tl .bt-banner-buttons button {
+  min-height: 40px; border: 0; border-radius: 0; box-shadow: none; background: transparent; color: var(--b-ink);
+  font-family: var(--sw-sans); font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding-inline: 14px;
+}
+html[data-blog-layout="swiss"] body.blog-tl .bt-banner-buttons button + button { border-left: 1px solid var(--b-line); }
+html[data-blog-layout="swiss"] body.blog-tl .bt-banner-buttons button:hover { color: var(--b-accent); }
+html[data-blog-layout="swiss"] body.blog-tl .bt-banner-buttons button[data-cover][aria-pressed="true"] { background: var(--b-accent); color: var(--b-bg); }
+html[data-blog-layout="swiss"] body.blog-tl .bt-watch { margin-inline-start: 0; }
+
+/* ---- intro on a 12-column grid ---- */
+html[data-blog-layout="swiss"] body.blog-tl .bt-intro {
+  margin: clamp(28px, 4vw, 54px) 0 clamp(32px, 5vw, 60px); padding: 0 0 clamp(18px, 2.4vw, 28px);
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 0; align-items: end; text-align: left;
+  border-bottom: 3px solid var(--b-ink);
+}
+html[data-blog-layout="swiss"] body.blog-tl .bt-intro h1 {
+  grid-column: 1 / 10; grid-row: 1; z-index: 1;
+  font-family: var(--sw-sans); font-weight: 900; text-transform: uppercase; letter-spacing: -.055em; line-height: .84;
+  font-size: clamp(3.6rem, 12.5vw, 10.5rem); text-shadow: none;
+}
+html[data-blog-layout="swiss"] body.blog-tl .bt-intro p {
+  grid-column: 1 / 8; grid-row: 2; margin: 18px 0 0; max-width: 40ch;
+  font-size: clamp(1rem, 1.5vw, 1.22rem); font-weight: 700; line-height: 1.3; color: var(--b-ink);
+}
+html[data-blog-layout="swiss"] body.blog-tl .bt-intro p::before { content: ""; display: block; width: 28px; height: 28px; margin-bottom: 12px; background: var(--b-accent); }
+html[data-blog-layout="swiss"] body.blog-tl .bt-portrait {
+  grid-column: 10 / -1; grid-row: 1 / span 2; justify-self: end; align-self: end;
+  width: 100%; height: auto; aspect-ratio: .76; margin: 0; border-radius: 0; box-shadow: none; filter: grayscale(1) contrast(1.05);
+}
+
+/* ---- headings ---- */
+html[data-blog-layout="swiss"] body.blog-tl .bt-section-title,
+html[data-blog-layout="swiss"] body.blog-tl .bt-card h3,
+html[data-blog-layout="swiss"] body.blog-tl .blog-mcp h2 { font-family: var(--sw-sans); font-weight: 800; letter-spacing: -.03em; }
+html[data-blog-layout="swiss"] body.blog-tl .bt-section-title {
+  text-transform: uppercase; font-weight: 900; font-size: clamp(1.2rem, 2.4vw, 1.9rem); margin-bottom: 0; padding-bottom: 10px;
+}
+
+/* ---- lessons: ruled grid cells with index numbers ---- */
+html[data-blog-layout="swiss"] body.blog-tl .bt-timeline {
+  padding: 0; border: 0; border-top: 1px solid var(--b-ink); border-left: 1px solid var(--b-line);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); counter-reset: sw;
+}
+html[data-blog-layout="swiss"] body.blog-tl .bt-entry {
+  counter-increment: sw; display: flex; flex-direction: column; min-width: 0;
+  padding: 16px 16px 20px; border-right: 1px solid var(--b-line); border-bottom: 1px solid var(--b-line);
+}
+html[data-blog-layout="swiss"] body.blog-tl .bt-entry::before {
+  content: counter(sw, decimal-leading-zero); position: absolute; left: auto; right: 14px; top: 8px;
+  width: auto; height: auto; border-radius: 0; background: none; box-shadow: none;
+  font: 900 clamp(2rem, 3.6vw, 3rem)/1 var(--sw-sans); letter-spacing: -.06em; color: var(--b-accent);
+}
+html[data-blog-layout="swiss"] body.blog-tl .bt-entry time {
+  margin: 0 0 14px; min-height: 2.2rem; padding-right: 4.4rem;
+  font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--b-ink);
+}
+html[data-blog-layout="swiss"] body.blog-tl .bt-card {
+  flex: 1; border: 0; border-radius: 0; box-shadow: none; background: transparent; overflow: visible;
+}
+html[data-blog-layout="swiss"] body.blog-tl .bt-cover { overflow: hidden; }
+html[data-blog-layout="swiss"] body.blog-tl .bt-cover img,
+html[data-blog-layout="swiss"] body.blog-tl .bt-cover video {
+  aspect-ratio: 1.3; object-fit: cover; filter: grayscale(1); transition: filter .25s ease;
+}
+html[data-blog-layout="swiss"] body.blog-tl .bt-card:hover .bt-cover img,
+html[data-blog-layout="swiss"] body.blog-tl .bt-card:hover .bt-cover video,
+html[data-blog-layout="swiss"] body.blog-tl .bt-entry:focus-within .bt-cover img { filter: none; }
+html[data-blog-layout="swiss"] body.blog-tl .bt-copy { background: none; padding: 14px 0 0; }
+html[data-blog-layout="swiss"] body.blog-tl .bt-card h3 { font-size: clamp(1.1rem, 1.8vw, 1.4rem); line-height: 1.12; }
+html[data-blog-layout="swiss"] body.blog-tl .bt-copy p { font-size: .88rem; color: var(--b-muted); }
+html[data-blog-layout="swiss"] body.blog-tl .bt-entry:target .bt-card,
+html[data-blog-layout="swiss"] body.blog-tl .bt-entry:focus .bt-card { outline-offset: 6px; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-blog-layout="swiss"] body.blog-tl .bt-card:hover { transform: none; }
+}
+
+/* ---- side: plain ruled lists ---- */
+html[data-blog-layout="swiss"] body.blog-tl .bt-contents,
+html[data-blog-layout="swiss"] body.blog-tl .blog-mcp { border-radius: 0; box-shadow: none; }
+html[data-blog-layout="swiss"] body.blog-tl .bt-contents { border: 0; border-top: 3px solid var(--b-ink); background: transparent; padding: 12px 0 0; }
+html[data-blog-layout="swiss"] body.blog-tl .bt-contents ol { counter-reset: swt; }
+html[data-blog-layout="swiss"] body.blog-tl .bt-contents nav li { counter-increment: swt; }
+html[data-blog-layout="swiss"] body.blog-tl .bt-contents nav a { gap: 12px; font-weight: 700; font-size: .88rem; }
+html[data-blog-layout="swiss"] body.blog-tl .bt-contents nav a::before { content: counter(swt, decimal-leading-zero); flex: none; min-width: 1.6em; font-weight: 900; color: var(--b-accent); }
+html[data-blog-layout="swiss"] body.blog-tl .bt-planned summary { text-transform: uppercase; font-size: .78rem; letter-spacing: .05em; font-weight: 800; }
+html[data-blog-layout="swiss"] body.blog-tl .blog-mcp { border: 1px solid var(--b-ink); background: var(--b-panel); }
+html[data-blog-layout="swiss"] body.blog-tl .blog-mcp h2 { text-transform: uppercase; font-size: 1.05rem; font-weight: 900; }
+html[data-blog-layout="swiss"] body.blog-tl .blog-mcp-url code,
+html[data-blog-layout="swiss"] body.blog-tl .blog-mcp-copy { border-radius: 0; }
+
+/* ---- phones ---- */
+@media (max-width: 680px) {
+  html[data-blog-layout="swiss"] body.blog-tl .bt-banner-buttons { border: 0; border-bottom: 1px solid var(--b-ink); justify-content: stretch; }
+  html[data-blog-layout="swiss"] body.blog-tl .bt-banner-buttons button { flex: 1 1 auto; min-height: 38px; padding-inline: 8px; font-size: .66rem; }
+  html[data-blog-layout="swiss"] body.blog-tl .bt-intro { margin-top: 22px; }
+  html[data-blog-layout="swiss"] body.blog-tl .bt-intro h1 { grid-column: 1 / -1; font-size: clamp(3rem, 17vw, 4.6rem); }
+  html[data-blog-layout="swiss"] body.blog-tl .bt-intro p { grid-column: 1 / 9; font-size: .95rem; }
+  html[data-blog-layout="swiss"] body.blog-tl .bt-portrait { grid-column: 9 / -1; grid-row: 2; width: 100%; height: auto; margin-top: 18px; }
+  html[data-blog-layout="swiss"] body.blog-tl .bt-timeline { grid-template-columns: minmax(0, 1fr); }
+}

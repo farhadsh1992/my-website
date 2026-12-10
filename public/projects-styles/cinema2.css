@@ -1,0 +1,187 @@
+/* My Projects style "cinema2" (Control Panel). Active when html[data-projects-layout="cinema2"].
+   Cinema 2 (the "Cinema" theme of docs/Farhad-Researcher-Gallery-Styles.html; the CV's cv-styles/cinema2.css): the
+   whole page as a film still. Warm near-black brown, cream ink, a gold accent, Iowan Old Style serif, monospaced
+   capitals, hairline rules and 2px corners. A tall hero with the cut-out portrait, slightly sepia, on a dim gold glow
+   and a faint film grid, under a dark 78deg gradient, with the serif title bottom-left. The gallery keeps the design
+   file's rhythm: two columns, every third project across the full width with a letterbox (2.8:1) still; each still is
+   numbered (01, 02, …) and its text sits under it, below a single rule. Keeps its own colours whatever colour is
+   chosen, and stays dark in both themes. */
+
+html[data-projects-layout="cinema2"] { color-scheme: dark; }
+html[data-projects-layout="cinema2"] body.projects-page,
+html[data-theme="light"][data-projects-layout="cinema2"] body.projects-page {
+  --c2-bg: #1a1512; --c2-panel: #221b16; --c2-ink: #fff5e3; --c2-quiet: #d8cbb8; --c2-accent: #fac77e;
+  --c2-line: #594635; --c2-art: #3d271e; --c2-glow: #8c6339;
+  --c2-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --c2-meta: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  --c2-r: 2px;
+  /* the gallery's shared variables, so the top bar and ☰ menu follow */
+  --pg-bg: var(--c2-bg); --pg-panel: var(--c2-panel); --pg-ink: var(--c2-ink); --pg-muted: var(--c2-quiet);
+  --pg-accent: var(--c2-accent); --pg-line: var(--c2-line); --pg-glass: var(--c2-panel); --pg-sheen: transparent;
+  --pg-shadow: #000000b3; --pg-ambient: #3d271e8c;
+  --menu-hover: #fac77e1f;
+  background: radial-gradient(ellipse 70% 40% at 80% 0%, #3d271e8c, transparent 70%), #120e0c;
+  background-attachment: fixed;
+  color: var(--c2-ink);
+}
+
+/* ---- top bar ---- */
+html[data-projects-layout="cinema2"] body.projects-page .site-nav .site-logo { color: var(--c2-ink); font-family: var(--c2-serif); font-weight: 500; font-size: 1.08rem; letter-spacing: -.01em; }
+html[data-projects-layout="cinema2"] body.projects-page .site-nav-links a:not(.panel-public-btn) { color: var(--c2-quiet); }
+html[data-projects-layout="cinema2"] body.projects-page .site-nav-links a:not(.panel-public-btn):hover,
+html[data-projects-layout="cinema2"] body.projects-page .site-nav-links a.active:not(.panel-public-btn) { color: var(--c2-accent); }
+html[data-projects-layout="cinema2"] body.projects-page .site-nav .icon-btn { color: var(--c2-ink); border-color: var(--c2-line); background: transparent; }
+html[data-projects-layout="cinema2"] body.projects-page .site-nav .icon-btn:hover { color: var(--c2-accent); border-color: var(--c2-accent); }
+html[data-projects-layout="cinema2"] body.projects-page .site-nav .lang-select option { background: var(--c2-panel); color: var(--c2-ink); }
+html[data-projects-layout="cinema2"] body.projects-page .nav-burger { color: var(--c2-ink); border-color: var(--c2-line); background: var(--c2-panel); }
+html[data-projects-layout="cinema2"] body.projects-page :focus-visible { outline: 2px solid var(--c2-accent); outline-offset: 3px; }
+
+/* ---- the frame ---- */
+html[data-projects-layout="cinema2"] body.projects-page main.pg-shell {
+  width: min(1200px, calc(100% - 32px)); margin-top: clamp(6px, 1.5vw, 18px); padding: 0 0 clamp(36px, 5vw, 70px);
+  background: var(--c2-bg); box-shadow: 0 0 0 1px var(--c2-line), 0 30px 80px -20px #000000b3, 0 10px 24px #00000066; border-radius: 3px;
+  counter-reset: c2-reel;
+}
+
+/* ---- hero ---- */
+html[data-projects-layout="cinema2"] body.projects-page .pg-intro {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; text-align: start;
+  min-height: clamp(440px, 50vw, 640px); overflow: hidden;
+  padding: clamp(40px, 6vw, 80px) clamp(22px, 5vw, 64px) clamp(110px, 10vw, 136px);
+  background:
+    linear-gradient(0deg, var(--c2-bg) 0%, #1a151299 9%, transparent 30%),
+    linear-gradient(78deg, #1a1512 1%, #1a1512e8 27%, #1a151285 56%, #1a151205 100%),
+    url("../assets/images/cv-cinema-portrait.webp") right -4% bottom 0 / auto 96% no-repeat,
+    radial-gradient(ellipse 62% 78% at 74% 92%, var(--c2-glow), transparent 68%),
+    var(--c2-art);
+}
+/* the portrait is a background: tint it sepia with a soft-light wash, and lay the faint film grid on top */
+html[data-projects-layout="cinema2"] body.projects-page .pg-intro::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 34px, #fff5e314 34px 35px),
+    repeating-linear-gradient(0deg, transparent 0 34px, #fff5e314 34px 35px);
+  -webkit-mask-image: radial-gradient(ellipse at 72% 60%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 72% 60%, #000 10%, transparent 75%);
+}
+html[data-projects-layout="cinema2"] body.projects-page .pg-intro::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; background: #a0784433; mix-blend-mode: color;
+}
+html[data-projects-layout="cinema2"] body.projects-page .pg-intro > * { position: relative; z-index: 1; }
+html[data-projects-layout="cinema2"] body.projects-page .pg-intro h1 {
+  max-width: 11ch; color: var(--c2-ink); font-family: var(--c2-serif); font-weight: 500;
+  font-size: clamp(3.4rem, 9vw, 7rem); line-height: .94; letter-spacing: -.058em; margin-left: -.04em;
+  text-wrap: balance; text-shadow: 0 2px 30px #1a151280;
+}
+html[data-projects-layout="cinema2"] body.projects-page .pg-intro h1::before {
+  content: ""; display: block; width: 23px; height: 1px; margin: 0 0 clamp(16px, 2.4vw, 26px) .06em; background: var(--c2-accent);
+}
+html[data-projects-layout="cinema2"] body.projects-page .pg-intro p {
+  max-width: 46ch; margin-top: clamp(14px, 2.2vw, 24px); color: var(--c2-ink);
+  font-family: var(--c2-serif); font-style: italic; font-weight: 500; font-size: clamp(1.05rem, 1.9vw, 1.45rem); line-height: 1.3;
+}
+
+/* ---- filters: monospaced capitals on the hero's foot ---- */
+html[data-projects-layout="cinema2"] body.projects-page .pg-toolbar {
+  position: relative; z-index: 2; justify-content: flex-start; gap: 6px;
+  margin: calc(-1 * clamp(84px, 7.5vw, 100px)) clamp(22px, 5vw, 64px) clamp(40px, 6vw, 70px);
+}
+html[data-projects-layout="cinema2"] body.projects-page .pg-toolbar .project-filter-btn {
+  min-height: 42px; padding: 6px 14px; border: 1px solid var(--c2-line); border-radius: var(--c2-r);
+  background: #1a151299; color: var(--c2-quiet); font: 600 11px/1.4 var(--c2-meta); letter-spacing: .12em; text-transform: uppercase;
+}
+html[data-projects-layout="cinema2"] body.projects-page .pg-toolbar .project-filter-btn:hover { border-color: var(--c2-accent); color: var(--c2-accent); }
+html[data-projects-layout="cinema2"] body.projects-page .pg-toolbar .project-filter-btn.is-active { background: var(--c2-accent); border-color: var(--c2-accent); color: var(--c2-bg); }
+
+/* ---- gallery ---- */
+html[data-projects-layout="cinema2"] body.projects-page .projects-grid.pg-gallery {
+  grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: clamp(30px, 4vw, 50px) 14px;
+  padding: 0 clamp(16px, 3vw, 36px);
+}
+html[data-projects-layout="cinema2"] body.projects-page .pg-card { perspective: none; counter-increment: c2-reel; }
+html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) { grid-column: 1 / -1; }
+html[data-projects-layout="cinema2"] body.projects-page.pg .pg-surface {
+  padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; transform: none;
+}
+html[data-projects-layout="cinema2"] body.projects-page .pg-art {
+  aspect-ratio: 1.6; border-radius: var(--c2-r); background-color: var(--c2-art);
+  box-shadow: 0 0 0 1px var(--c2-line), 0 22px 40px -24px #000;
+}
+html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-art { aspect-ratio: 2.8; }
+html[data-projects-layout="cinema2"] body.projects-page .pg-art video,
+html[data-projects-layout="cinema2"] body.projects-page .pg-art img.pg-still { filter: sepia(.24) saturate(.92); transition: filter .4s ease, transform .6s ease; }
+html[data-projects-layout="cinema2"] body.projects-page .pg-art::after {
+  background: linear-gradient(0deg, #1a1512b3 0%, transparent 38%), linear-gradient(78deg, #1a151266, transparent 45%); box-shadow: none;
+}
+/* the reel number, bottom-left on the still */
+html[data-projects-layout="cinema2"] body.projects-page .pg-art::before {
+  content: counter(c2-reel, decimal-leading-zero); position: absolute; left: 14px; bottom: 10px; z-index: 2;
+  color: var(--c2-accent); font: 700 11px/1 var(--c2-meta); letter-spacing: .14em;
+}
+html[data-projects-layout="cinema2"] body.projects-page .pg-art .project-card-logo { border-radius: var(--c2-r); }
+html[data-projects-layout="cinema2"] body.projects-page .pg-copy {
+  margin-top: 16px; padding: 14px 2px 0; border-top: 1px solid var(--c2-line);
+}
+html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-copy {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 4px clamp(20px, 4vw, 50px); align-items: start;
+}
+html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-copy > * { grid-column: 1; }
+html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-summary { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-open { justify-self: start; }
+html[data-projects-layout="cinema2"] body.projects-page .pg-aff {
+  margin: 0 0 .6rem; color: var(--c2-accent); font: 700 10.5px/1.5 var(--c2-meta); letter-spacing: .14em; text-transform: uppercase;
+}
+html[data-projects-layout="cinema2"] body.projects-page .pg-card h2 {
+  color: var(--c2-ink); font-family: var(--c2-serif); font-weight: 500; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.05; letter-spacing: -.03em;
+}
+html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) h2 { font-size: clamp(1.9rem, 3.6vw, 3rem); }
+html[data-projects-layout="cinema2"] body.projects-page .pg-summary { margin: .55rem 0 1rem; color: var(--c2-quiet); font-size: .93rem; line-height: 1.6; text-wrap: pretty; }
+html[data-projects-layout="cinema2"] body.projects-page .pg-open {
+  min-height: 40px; padding: 6px 12px; border: 1px solid var(--c2-line); border-radius: var(--c2-r); background: transparent;
+  color: var(--c2-ink); font: 600 11px/1.4 var(--c2-meta); letter-spacing: .12em; text-transform: uppercase;
+}
+html[data-projects-layout="cinema2"] body.projects-page .pg-open:hover,
+html[data-projects-layout="cinema2"] body.projects-page .pg-card:focus-within .pg-open { border-color: var(--c2-accent); color: var(--c2-accent); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-projects-layout="cinema2"] body.projects-page .pg-card:hover .pg-surface { transform: none; }
+  html[data-projects-layout="cinema2"] body.projects-page .pg-card:hover .pg-art :is(video, img.pg-still) { filter: none; transform: scale(1.03); }
+}
+
+/* ---- popup ---- */
+html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-backdrop { background: #0c0907c7; }
+html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-dialog {
+  border-radius: var(--c2-r); background: var(--c2-bg); border: 1px solid var(--c2-line); color: var(--c2-ink); box-shadow: 0 40px 90px -20px #000;
+}
+html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-media { border-radius: var(--c2-r) var(--c2-r) 0 0; background-color: var(--c2-art); }
+html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-video { border-radius: var(--c2-r) var(--c2-r) 0 0; }
+html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-body h2 { color: var(--c2-ink); font-family: var(--c2-serif); font-weight: 500; font-size: 2.1rem; letter-spacing: -.035em; line-height: 1.05; }
+html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-affiliation { color: var(--c2-accent) !important; font: 700 10.5px/1.5 var(--c2-meta); letter-spacing: .14em; text-transform: uppercase; }
+html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-body p,
+html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-role p { color: var(--c2-quiet); }
+html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-description a { color: var(--c2-accent); }
+html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-role { border-top-color: var(--c2-line); }
+html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-role h3 { color: var(--c2-ink); font-family: var(--c2-serif); font-weight: 500; font-style: italic; font-size: 1.2rem; }
+html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-close { border-radius: var(--c2-r); background: #1a1512cc; color: var(--c2-ink); border-color: var(--c2-line); }
+html[data-projects-layout="cinema2"] body.projects-page.pg .project-tech-chip { border-radius: var(--c2-r); color: var(--c2-quiet); border-color: var(--c2-line); font: 600 11px/1.4 var(--c2-meta); letter-spacing: .06em; }
+html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-links .download-btn { border-radius: var(--c2-r); background: var(--c2-accent); border-color: var(--c2-accent); color: var(--c2-bg); }
+
+/* ---- phones ---- */
+@media (max-width: 640px) {
+  html[data-projects-layout="cinema2"] body.projects-page main.pg-shell { width: calc(100% - 20px); }
+  html[data-projects-layout="cinema2"] body.projects-page .pg-intro {
+    min-height: 0; padding: clamp(250px, 66vw, 330px) 20px 22px;
+    background:
+      linear-gradient(0deg, var(--c2-bg) 0%, var(--c2-bg) calc(100% - clamp(250px, 66vw, 330px) + 10px), #1a151255 calc(100% - clamp(180px, 46vw, 240px)), transparent 100%),
+      url("../assets/images/cv-cinema-portrait.webp") center top 16px / auto clamp(240px, 64vw, 320px) no-repeat,
+      radial-gradient(ellipse 70% 60% at 50% 40%, var(--c2-glow), transparent 70%),
+      var(--c2-art);
+  }
+  html[data-projects-layout="cinema2"] body.projects-page .pg-intro h1 { font-size: clamp(3rem, 15vw, 4.2rem); }
+  html[data-projects-layout="cinema2"] body.projects-page .pg-toolbar { margin: 0 0 26px; padding: 0 20px 20px; background: var(--c2-bg); }
+  html[data-projects-layout="cinema2"] body.projects-page .pg-toolbar .project-filter-btn { padding-inline: 11px; }
+  html[data-projects-layout="cinema2"] body.projects-page .projects-grid.pg-gallery { grid-template-columns: 1fr; padding-inline: 14px; }
+  html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-art { aspect-ratio: 1.6; }
+  html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-copy { display: flex; }
+  html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-summary { margin-top: .55rem; }
+  html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) h2 { font-size: 1.9rem; }
+}

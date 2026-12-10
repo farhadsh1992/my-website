@@ -1,0 +1,7 @@
+Large Language Models: From Tokenization to Agentic RAG
+December 10, 2026
+Link: blog/large-language-models/
+
+A study-notes collection that follows text through a large language model, starting with a hands-on Transformer and DeepSeek lab (causal self-attention, the KV cache layer by layer, next-token prediction, top-k sampling, mixture of experts and multi-head latent attention), then 34 lessons: tokenization and embeddings, positional encoding and RoPE, the Transformer block and causal attention, autoregressive generation, the KV cache, prefill and decode, MQA and GQA, retrieval-augmented generation from offline indexing to active, graph and agentic RAG, and the architecture of a local AI assistant.
+
+Each lesson explains the idea in plain words, works through the mathematics, and adds interactive demos in the page, diagrams and short Python labs in NumPy and PyTorch, with papers, documentation and videos to read next.

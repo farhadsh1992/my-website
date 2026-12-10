@@ -1,0 +1,126 @@
+/* AI Twin style "bento" (Control Panel). Active when html[data-twin-layout="bento"] (with data-twin-style="glass").
+   After the "bento" theme of portfolio.css and public/cv-styles/bento.css: the page is a bento box of rounded modular
+   cards on a darker tray. The header is a row of three tiles (the robot portrait, the "T-801" title, and the subtitle
+   on an accent-filled tile), then the chat and the trajectory are two big cards with pill-shaped heads, rounded
+   message tiles and a pill composer. Avenir Next / system sans. Colours come from the --tw-* palette of
+   ai-twin-glass.css, so every colour and both themes apply. */
+
+html[data-twin-layout="bento"] body.twin-page {
+  --bn-r: 22px;
+  --bn-gap: 10px;
+  --bn-font: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --bn-tray: color-mix(in srgb, var(--tw-bg) 72%, var(--tw-solid));
+  --bn-card: var(--tw-solid);
+  --bn-tile: color-mix(in srgb, var(--tw-accent) 7%, var(--tw-solid));
+  --bn-line: color-mix(in srgb, var(--tw-edge) 70%, transparent);
+  font-family: var(--bn-font);
+  background: var(--tw-bg);
+}
+html[data-twin-layout="bento"] body.twin-page :is(h1, h2, h3, button, input, select) { font-family: var(--bn-font); }
+html[data-twin-layout="bento"] body.twin-page .twin-bg-figure { display: none; }
+
+/* top bar: pill links */
+html[data-twin-layout="bento"] body.twin-page .site-logo { font-weight: 700; letter-spacing: -.02em; }
+html[data-twin-layout="bento"] body.twin-page .site-nav-links a.active {
+  color: var(--tw-bg); background: var(--tw-accent); padding: .3rem .8rem; border-radius: 99px;
+}
+
+/* the tray */
+html[data-twin-layout="bento"] body.twin-page main.cv {
+  width: min(1180px, calc(100% - 28px)); padding: var(--bn-gap); margin-bottom: 12px;
+  background: var(--bn-tray); border: 1px solid var(--bn-line); border-radius: calc(var(--bn-r) + var(--bn-gap));
+}
+
+/* header: three tiles */
+html[data-twin-layout="bento"] body.twin-page .cv-header--centered {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--bn-gap);
+  margin: 0 0 var(--bn-gap); padding: 0; text-align: left;
+}
+html[data-twin-layout="bento"] body.twin-page .cv-header--centered h1 { display: contents; }
+html[data-twin-layout="bento"] body.twin-page .twin-title-icon {
+  width: 104px; height: 104px; border-radius: var(--bn-r); border: 1px solid var(--bn-line);
+  background: var(--bn-card); box-shadow: none; margin: 0;
+}
+html[data-twin-layout="bento"] body.twin-page .cv-header--centered h1 > span:not(.model-status) {
+  display: flex; align-items: end; padding: 14px 20px; border-radius: var(--bn-r);
+  background: var(--bn-card); border: 1px solid var(--bn-line); color: var(--tw-ink);
+  font-size: clamp(2rem, 4.4vw, 3.4rem); font-weight: 700; letter-spacing: -.055em; line-height: .95;
+}
+html[data-twin-layout="bento"] body.twin-page .twin-glass-sub {
+  display: flex; align-items: center; margin: 0; padding: 14px 22px; border-radius: var(--bn-r);
+  background: var(--tw-accent); color: var(--tw-bg); text-shadow: none; font-weight: 600; font-size: 1.05rem; line-height: 1.35; text-wrap: balance;
+}
+
+/* workspace: two big cards */
+html[data-twin-layout="bento"] body.twin-page .twin-workspace { grid-template-columns: minmax(0, 1.4fr) minmax(0, .82fr); gap: var(--bn-gap); }
+html[data-twin-layout="bento"] body.twin-page .chat-widget,
+html[data-twin-layout="bento"] body.twin-page .twin-trace {
+  background: var(--bn-card); border: 1px solid var(--bn-line); border-radius: var(--bn-r); box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-twin-layout="bento"] body.twin-page .twin-glass-head,
+html[data-twin-layout="bento"] body.twin-page .twin-trace-head { margin: 8px 8px 0; padding: 4px 6px 4px 14px; min-height: 48px; border: 0; border-radius: 99px; background: var(--bn-tile); }
+html[data-twin-layout="bento"] body.twin-page .twin-glass-model,
+html[data-twin-layout="bento"] body.twin-page .twin-trace-title { font-weight: 700; font-size: .92rem; color: var(--tw-ink); }
+html[data-twin-layout="bento"] body.twin-page .twin-glass-icon { border-radius: 50%; width: 38px; height: 38px; border: 0; background: var(--bn-card); color: var(--tw-accent); }
+html[data-twin-layout="bento"] body.twin-page .twin-glass-icon:hover { background: var(--tw-accent); color: var(--tw-bg); }
+html[data-twin-layout="bento"] body.twin-page .twin-trace-badge { border-radius: 99px; padding: .3rem .8rem; margin-right: 4px; background: var(--tw-accent); color: var(--tw-bg); }
+html[data-twin-layout="bento"] body.twin-page .twin-trace-badge.is-generation { background: #d69e2e; color: #1a1306; }
+html[data-twin-layout="bento"] body.twin-page .twin-trace-badge.is-done { background: #48bb78; color: #06200f; }
+
+/* messages: rounded tiles */
+html[data-twin-layout="bento"] body.twin-page .chat-log { padding: 14px; gap: 10px; }
+html[data-twin-layout="bento"] body.twin-page .chat-avatar { border-radius: 12px; width: 36px; height: 36px; }
+html[data-twin-layout="bento"] body.twin-page .chat-message--assistant .chat-bubble {
+  background: var(--bn-tile); color: var(--tw-ink); border: 1px solid var(--bn-line); border-radius: 18px; box-shadow: none;
+}
+html[data-twin-layout="bento"] body.twin-page .chat-message--user .chat-bubble { background: var(--tw-accent); color: var(--tw-bg); border-radius: 18px; font-weight: 600; }
+html[data-twin-layout="bento"] body.twin-page .twin-sources { border-top: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+html[data-twin-layout="bento"] body.twin-page .twin-sources-label { width: 100%; margin: 0; color: var(--tw-muted); }
+html[data-twin-layout="bento"] body.twin-page .twin-source { margin: 0 !important; }
+html[data-twin-layout="bento"] body.twin-page .twin-source a {
+  display: inline-block; padding: .3rem .75rem; border-radius: 99px; background: var(--bn-card); border: 1px solid var(--bn-line); color: var(--tw-accent);
+}
+html[data-twin-layout="bento"] body.twin-page .twin-source a:hover { text-decoration: none; border-color: var(--tw-accent); }
+
+/* composer: a pill in its own tile */
+html[data-twin-layout="bento"] body.twin-page .chat-form { margin: 0 8px 8px; padding: 6px; border: 0; border-radius: 99px; background: var(--bn-tile); }
+html[data-twin-layout="bento"] body.twin-page .chat-form input { border-radius: 99px; border: 1px solid transparent; background: var(--bn-card); padding-inline: 1.1rem; }
+html[data-twin-layout="bento"] body.twin-page .chat-form .download-btn { border-radius: 99px; padding-inline: 1.4rem; background: var(--tw-accent); color: var(--tw-bg); }
+
+/* trajectory: each step a small tile */
+html[data-twin-layout="bento"] body.twin-page .twin-trace-steps { padding: 10px; display: grid; gap: 6px; align-content: start; }
+html[data-twin-layout="bento"] body.twin-page .twin-step { padding: 9px 12px 9px 34px; border-radius: 14px; background: var(--bn-tile); }
+html[data-twin-layout="bento"] body.twin-page .twin-step::before { display: none; }
+html[data-twin-layout="bento"] body.twin-page .twin-step-dot { left: 12px; top: 12px; width: 12px; height: 12px; }
+html[data-twin-layout="bento"] body.twin-page .twin-step-top { color: var(--tw-ink); }
+html[data-twin-layout="bento"] body.twin-page .twin-step-items .n { color: var(--tw-accent); }
+html[data-twin-layout="bento"] body.twin-page .twin-trace-empty { padding: 12px; border-radius: 14px; background: var(--bn-tile); }
+
+/* credit and dialogs */
+html[data-twin-layout="bento"] body.twin-page .twin-credit { margin-top: var(--bn-gap); padding: 3px 12px; border-radius: 99px; background: var(--bn-card); }
+html[data-twin-layout="bento"] body.twin-page .twin-info,
+html[data-twin-layout="bento"] body.twin-page .twin-settings-dialog {
+  border-radius: 28px; background: var(--bn-tray); border: 1px solid var(--bn-line); box-shadow: 0 24px 60px #00000070;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-twin-layout="bento"] body.twin-page .twin-model { border-radius: 18px; background: var(--bn-card); }
+html[data-twin-layout="bento"] body.twin-page .twin-model:first-child { background: var(--tw-accent); }
+html[data-twin-layout="bento"] body.twin-page .twin-model:first-child :is(h3, p) { color: var(--tw-bg) !important; }
+html[data-twin-layout="bento"] body.twin-page .twin-settings-body .t801-settings,
+html[data-twin-layout="bento"] body.twin-page .twin-settings-row { padding: 10px 14px; border-radius: 16px; background: var(--bn-card); }
+
+@media (max-width: 760px) {
+  html[data-twin-layout="bento"] body.twin-page { --bn-gap: 7px; --bn-r: 18px; }
+  html[data-twin-layout="bento"] body.twin-page main.cv { width: calc(100% - 16px); margin-bottom: 6px; }
+  html[data-twin-layout="bento"] body.twin-page .cv-header--centered { grid-template-columns: auto minmax(0, 1fr); }
+  html[data-twin-layout="bento"] body.twin-page .twin-title-icon { width: 62px; height: 62px; }
+  html[data-twin-layout="bento"] body.twin-page .cv-header--centered h1 > span:not(.model-status) { align-items: center; padding: 8px 14px; font-size: 2.2rem; }
+  html[data-twin-layout="bento"] body.twin-page .twin-glass-sub { grid-column: 1 / -1; padding: 8px 14px; font-size: .86rem; }
+  html[data-twin-layout="bento"] body.twin-page .twin-workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.4fr) minmax(0, .6fr); }
+  html[data-twin-layout="bento"] body.twin-page .twin-glass-head,
+  html[data-twin-layout="bento"] body.twin-page .twin-trace-head { margin: 6px 6px 0; min-height: 0; }
+  html[data-twin-layout="bento"] body.twin-page .chat-log { padding: 8px; }
+  html[data-twin-layout="bento"] body.twin-page .chat-form { margin: 0 6px 6px; padding: 4px; }
+  html[data-twin-layout="bento"] body.twin-page .twin-trace-steps { padding: 6px; }
+}

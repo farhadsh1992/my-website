@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-themes="blue green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-pt="Prefill e descodificação | Modelos de linguagem de grande escala — Da tokenização ao RAG agêntico" data-fa="مراحل پیش‌پرکردن و رمزگشایی | مدل‌های زبانی بزرگ — از توکن‌سازی تا RAG عاملی">Prefill and decode phases | Large Language Models — From Tokenization to Agentic RAG</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../side-menu.css">
+<link rel="stylesheet" href="../css/diagrams.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/interactive-demos.css">
+<script src="../ui.js"></script>
+<script src="../side-menu.js" defer></script>
+<script src="../javascripts/navigation.js" defer></script>
+<script src="../javascripts/animations.js" defer></script>
+<script src="../javascripts/tokenizer.js" defer></script>
+<script src="../javascripts/embeddings.js" defer></script>
+<script src="../javascripts/attention.js" defer></script>
+<script src="../javascripts/transformer.js" defer></script>
+<script src="../javascripts/kv-cache.js" defer></script>
+<script src="../javascripts/rag-pipeline.js" defer></script>
+<script src="../javascripts/calculators.js" defer></script>
+<script src="../javascripts/copy-latex.js" defer></script>
+<!-- T-801 uses the blog's root assets when hosted by the blog. -->
+<script>
+(() => {
+  'use strict';
+  if (!['farhadshad.com','www.farhadshad.com'].includes(location.hostname)) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = '/t801.css';
+  const widget = document.createElement('script');
+  widget.src = '/t801.js';
+  document.head.append(css);
+  document.addEventListener('DOMContentLoaded', () => document.head.append(widget), {once:true});
+})();
+</script>
+</head>
+<body>
+<a class="llm-skip" href="#main" data-pt="Saltar para o conteúdo" data-fa="رفتن به محتوا">Skip to content</a><header id="top"><div class="wrap"><p><a href="../index.html" data-pt="Todos os temas" data-fa="همهٔ موضوع‌ها">All topics</a> / <a href="../index.html#inference" data-pt="Cache KV e inferência eficiente" data-fa="کش KV و استنتاج کارآمد">KV cache and efficient inference</a></p><h1 data-pt="Prefill e descodificação" data-fa="مراحل پیش‌پرکردن و رمزگشایی">Prefill and decode phases</h1><p class="llm-lesson-summary" data-pt="Separar latência inicial e geração em fluxo." data-fa="جداسازی تأخیر توکن اول و جریان خروجی">Separate first-token latency and streaming.</p></div></header>
+<main class="wrap lesson" id="main"><nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#intro" data-pt="Introdução e objetivos" data-fa="مقدمه و اهداف">Introduction and objectives</a></li><li><a href="#intuition" data-pt="Intuição e fluxo" data-fa="درک شهودی و جریان کار">Intuition and workflow</a></li><li><a href="#mechanics" data-pt="Mecanismo e matemática" data-fa="سازوکار و ریاضیات">Mechanics and mathematics</a></li><li><a href="#example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#lab" data-pt="Laboratório interativo" data-fa="آزمایشگاه تعاملی">Interactive lab</a></li><li><a href="#practice" data-pt="Variantes, limites e aplicações" data-fa="گونه‌ها، محدودیت‌ها و کاربردها">Variants, limits and applications</a></li><li><a href="#code" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#interview" data-pt="Questão de entrevista" data-fa="سؤال مصاحبه">Interview question</a></li><li><a href="#references" data-pt="Referências e vídeos" data-fa="مراجع و ویدیوها">References and videos</a></li><li><a href="#summary" data-pt="Ideias principais" data-fa="نکات کلیدی">Key takeaways</a></li></ol></nav><article lang="en" dir="ltr"><section id="intro" class="level2"><h2>1. Introduction and objectives</h2>
+<p><strong>Prefill processes known input tokens and normally builds the cache.</strong> Decode appends newly generated tokens. These phases have different bottlenecks and affect different user-visible metrics.</p></section>
+<section id="intuition" class="level2"><h2>2. Intuition and workflow</h2>
+<p>A prompt with 800 known tokens can enter the model as a sequence in one forward pass or as chunks. Attention masks still enforce order. The first sampled token usually comes straight from the prefill logits for the last valid prompt position.</p><figure class="llm-diagram"><svg viewBox="0 0 520 220" role="img" aria-label="Queue and retrieval → Prefill known prompt → First token → Repeated decode" xmlns="http://www.w3.org/2000/svg"><rect class="llm-current" x="20" y="10" width="480" height="31" rx="6"/><text x="260" y="30" text-anchor="middle">Queue and retrieval</text><text x="260" y="56" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="62" width="480" height="31" rx="6"/><text x="260" y="82" text-anchor="middle">Prefill known prompt</text><text x="260" y="108" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="114" width="480" height="31" rx="6"/><text x="260" y="134" text-anchor="middle">First token</text><text x="260" y="160" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="166" width="480" height="31" rx="6"/><text x="260" y="186" text-anchor="middle">Repeated decode</text></svg><figcaption>Queue and retrieval → Prefill known prompt → First token → Repeated decode</figcaption></figure></section>
+<section id="mechanics" class="level2"><h2>3. Mechanics and mathematics</h2>
+<p>Time to first token (TTFT) can include queueing, tokenization, retrieval, prompt assembly, prefill, sampling and transport. Time per output token after the first reflects decode and scheduling. Use end-to-end TTFT for user experience and separately record engine prefill time.</p><div class="llm-math" tabindex="0" role="region" aria-label="Equation 1" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>t</mi><mi>response</mi></msub><mo>≈</mo><mi>TTFT</mi><mo>+</mo><mfrac><mrow><msub><mi>N</mi><mi>out</mi></msub><mo>−</mo><mn>1</mn></mrow><msub><mi>r</mi><mi>dec</mi></msub></mfrac></math><textarea id="latex-1" hidden>t_{\rm response}\approx\mathrm{TTFT}+(N_{\rm out}-1)/r_{\rm dec}</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-1">Copy LaTeX</button><span role="status"></span></div><p>TTFT is time to first streamed token and r₍dec₎ is decode throughput in tokens per second thereafter.</p></div></section>
+<section id="example" class="level2"><h2>4. Worked example</h2>
+<div class="llm-example"><p>For 20 ms queueing, 80 ms retrieval, 25 ms tokenization and prompt work, 235 ms prefill and 40 ms sampling/transport, TTFT is 400 ms under a serial budget. At 25 output tokens/s thereafter, 101 tokens take an estimated 0.4+100/25=4.4 s.</p></div></section>
+<section id="lab" class="level2"><h2>5. Interactive lab</h2>
+<div class="llm-lab" data-demo="prefill" role="group" aria-label="Prefill and decode"><h3>Prefill and decode</h3></div><div class="llm-lab" data-calc="inference" role="group" aria-label="Inference and cache calculator"><h3>Inference and cache calculator</h3><p>Theoretical dense causal attention counts and nominal packed payloads. Allocator overhead, weights, quantization metadata and runtime activations are excluded. TTFT and decode time are supplied measurements or estimates. The final first-pass output may not yet be present in cache when generation stops.</p></div></section>
+<section id="practice" class="level2"><h2>6. Variants, limits and applications</h2>
+<p>Prefill typically has larger matrix operations and more arithmetic parallelism. Decode at small batch sizes can be limited by reading weights and much of the cache. Chunked prefill trades scheduler interleaving against overhead and may protect streaming latency.</p><p>Hypothetical application: compare direct questions against RAG prompts and report p50/p95 TTFT, decode throughput, and concurrent requests per second. Specify whether the system prefix was warm.</p></section>
+<section id="code" class="level2"><h2>7. Python implementation</h2>
+<h3>memory.py</h3><div class="llm-copy-row"><button type="button" data-copy="code-1">Copy code</button><a href="../examples/memory.py" download>Download Python</a><span role="status"></span></div><pre class="python" tabindex="0" dir="ltr"><code id="code-1">&quot;&quot;&quot;Theoretical KV payload and latency models; excludes runtime allocation overhead.&quot;&quot;&quot;
+def kv_bytes(batch, layers, length, kv_heads, head_dim, bits):
+    if min(batch, layers, length, kv_heads, head_dim, bits) &lt;= 0:
+        raise ValueError(&quot;positive dimensions and precision are required&quot;)
+    total_bits = 2 * batch * layers * length * kv_heads * head_dim * bits
+    return (total_bits + 7) // 8
+
+def response_seconds(first_token_s, output_tokens, decode_tokens_per_s):
+    if output_tokens &lt; 1 or decode_tokens_per_s &lt;= 0:
+        raise ValueError(&quot;positive token count and decode speed are required&quot;)
+    return first_token_s + (output_tokens - 1) / decode_tokens_per_s
+
+assert kv_bytes(1, 32, 4096, 8, 128, 16) == 512 * 2**20
+assert response_seconds(.4, 101, 25) == 4.4
+print(&quot;512 MiB cache payload and 4.4 s estimated response&quot;)</code></pre></section>
+<section id="interview" class="level2"><h2>8. Interview question</h2>
+<details><summary>If a user asks for just one token, how many decode passes follow prefill?</summary><p>Zero in the standard loop, because the first output is sampled from prefill logits.</p></details></section>
+<section id="references" class="level2"><h2>9. References and videos</h2>
+<ul><li>Hugging Face (Living documentation). <cite><a href="https://huggingface.co/docs/transformers/main/en/cache_explanation">Transformers: Caching</a></cite>. Explains K/V reuse, mask length and cache behavior during generation.</li><li>Woosuk Kwon et al. (2023-09-12). <cite><a href="https://arxiv.org/abs/2309.06180">Efficient Memory Management for Large Language Model Serving with PagedAttention</a></cite>. Manages inference KV cache in blocks to support flexible sharing and allocation.</li></ul><h3>Video lessons</h3><ul><li>Andrej Karpathy. <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY">Let’s build GPT: from scratch, in code, spelled out</a>. Build causal attention, a training loop and a small generator.</li></ul></section>
+<section id="summary" class="level2"><h2>10. Key takeaways</h2>
+<ul><li>Prefill processes known input tokens and normally builds the cache.</li><li>Time to first token (TTFT) can include queueing, tokenization, retrieval, prompt assembly, prefill, sampling and transport.</li><li>Prefill typically has larger matrix operations and more arithmetic parallelism.</li></ul></section>
+</article><nav class="chapter-nav" aria-label="Lesson navigation"><a rel="prev" href="15-generation-with-and-without-cache.html" data-pt="← Geração com e sem cache KV" data-fa="→ تولید با کش و بدون کش">← Generation with and without KV cache</a><a rel="next" href="17-kv-cache-memory.html" data-pt="Memória e cálculos da cache KV →" data-fa="نیاز حافظه و محاسبات کش KV ←">KV cache memory requirements and calculations →</a></nav><footer class="llm-footer"><a class="back-top" href="#top" data-pt="↑ Voltar ao início" data-fa="↑ بازگشت به بالا">↑ Back to top</a></footer></main></body></html>

@@ -1,0 +1,167 @@
+/* CV style "bento" (Control Panel). Active when html[data-cv-layout="bento"]; see public/cv-styles/README.md. */
+/* Bento Lab (after the "bento" style of portfolio.css): the CV is laid out as a bento box of rounded modular cards
+   on a darker tray. Header: a profile card (tinted with the header colour) next to a portrait card; the section bar
+   is a rounded pill bar; the body is a 12-column grid where each section is a card of its own size (About 8 +
+   Contacts 4, Experiences full width with its jobs as tiles, Skills 8 + Languages 4, Educations, Patents,
+   Publications, Projects). Cards follow the page order. Colours come from the --x-* palette (cv-exec.css).
+   Screen only: printing keeps the classic print layout. */
+
+@media screen {
+  html[data-cv-layout="bento"] body.cv-exec {
+    --bn-r: 22px;
+    --bn-gap: clamp(8px, 1.1cqi, 14px);
+    --bn-tray: color-mix(in srgb, var(--x-app-bg) 70%, var(--x-page));
+    --bn-card: var(--x-page);
+    --bn-tile: color-mix(in srgb, var(--x-surface) 70%, var(--x-page));
+    --bn-head: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  }
+
+  /* ---- the tray ---- */
+  html[data-cv-layout="bento"] body.cv-exec .cv-stage { --radius: 30px; }
+  html[data-cv-layout="bento"] body.cv-exec .cv { background: var(--bn-tray); padding: var(--bn-gap); }
+  html[data-cv-layout="bento"] body.cv-exec .cv h1,
+  html[data-cv-layout="bento"] body.cv-exec .cv h2,
+  html[data-cv-layout="bento"] body.cv-exec .cv h3 { font-family: var(--bn-head); }
+
+  /* ---- header: profile card + portrait card ---- */
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .cv-header { padding: 0; background: transparent; background-image: none; box-shadow: none; }
+  /* the colour's header decoration (dune, christmas, …) would fill the gaps between the cards: phones only */
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .cv-header::after { content: none; }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .profile-row {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, .8fr) minmax(0, .65fr); gap: var(--bn-gap); align-items: stretch;
+  }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .profile-info {
+    grid-column: 1 / 3; display: flex; flex-direction: column; justify-content: center;
+    padding: clamp(22px, 3.6cqi, 46px); border-radius: var(--bn-r);
+    background: var(--x-hero); background-image: radial-gradient(circle at 92% 8%, #ffffff1f, transparent 44%);
+    box-shadow: inset 0 1px 0 #ffffff26;
+  }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .avatar-frame { grid-column: 3; --frame-radius: var(--bn-r); }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .avatar { height: 100%; min-height: 220px; aspect-ratio: auto; border: 0; background: var(--x-surface); box-shadow: none; }
+  html[data-cv-layout="bento"] body.cv-exec .cv h1 { letter-spacing: -.05em; font-weight: 700; }
+  /* the social links: shown as a small icon tile on computers too */
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .profile-links {
+    display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.1rem;
+  }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .profile-links a {
+    display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+    background: #ffffff1c; color: var(--x-hero-ink); box-shadow: inset 0 1px 0 #ffffff1f;
+  }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .profile-links a:hover { background: #ffffff33; }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .profile-links svg { width: 18px; height: 18px; }
+  html[data-cv-layout="bento"] body.cv-exec .cv-header .download-btn { background: var(--x-hero-ink); color: var(--x-hero); border-color: transparent; }
+  html[data-cv-layout="bento"] body.cv-exec .cv .tagline {
+    padding: .25rem .7rem; border-radius: 999px; background: #ffffff1a; width: fit-content;
+  }
+
+  /* ---- section bar: a rounded pill bar ---- */
+  html[data-cv-layout="bento"] body.cv-exec .section-nav {
+    top: 8px; margin: var(--bn-gap) 0; padding: .3rem; gap: .2rem; border: 1px solid var(--x-line); border-radius: 999px;
+    background: color-mix(in srgb, var(--bn-card) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  html[data-cv-layout="bento"] body.cv-exec .section-nav a { border-radius: 999px; min-height: 38px; padding: 0 .9rem; font-size: .86rem; }
+  html[data-cv-layout="bento"] body.cv-exec .section-nav a.active { background: var(--x-accent); color: var(--x-page); }
+  html[data-cv-layout="bento"] body.cv-exec .section-nav a.active::after { content: none; }
+
+  /* ---- body: 12-column bento grid ---- */
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .cv-content {
+    grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--bn-gap); padding: 0; align-items: stretch;
+  }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .career { display: contents; }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) :is(.cv-section, .cv-sidebar) {
+    grid-column: span 12; grid-row: auto; position: static; transform: none; margin: 0;
+    padding: clamp(18px, 2.8cqi, 34px); border: 1px solid var(--x-line); border-radius: var(--bn-r);
+    background: var(--bn-card); background-image: none;
+    box-shadow: 0 1px 2px #00000012, 0 10px 24px -14px #0000004d;
+  }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) #about { grid-column: span 8; }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .cv-sidebar { grid-column: span 4; background: var(--x-surface); }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) #skills { grid-column: span 8; }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) #languages { grid-column: span 4; background: var(--x-surface); }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) #patents { grid-column: span 5; background: var(--x-surface); }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) #publications { grid-column: span 7; }
+  @container cv (max-width: 860px) {
+    html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) :is(#about, .cv-sidebar, #skills, #languages, #patents, #publications) { grid-column: span 12; }
+    html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .profile-row { grid-template-columns: minmax(0, 1fr) minmax(0, .5fr); }
+    html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .profile-info { grid-column: 1; }
+    html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .avatar-frame { grid-column: 2; }
+  }
+  @container cv (max-width: 520px) {
+    html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .profile-row { display: grid; grid-template-columns: minmax(0, 1fr); }
+    html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .avatar-frame { grid-column: 1; grid-row: 1; width: 140px; }
+    html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .profile-info { grid-row: 2; }
+  }
+
+  /* section headings: a small accent chip before the title */
+  html[data-cv-layout="bento"] body.cv-exec .cv h2 { color: var(--x-ink); font-size: 1.3rem; font-weight: 650; letter-spacing: -.03em; display: flex; align-items: center; gap: .6rem; }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) :is(.cv-section, .cv-sidebar) > h2::before {
+    content: ""; flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--x-accent);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--x-accent) 18%, transparent);
+  }
+  html[data-cv-layout="bento"] body.cv-exec .cv-sidebar h2 { font-size: 1.3rem; }
+
+  /* entries as tiles: jobs two per row, the rest one per row */
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) #experience {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bn-gap); align-items: stretch;
+  }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) #experience > h2 { grid-column: 1 / -1; margin-bottom: .2rem; }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) #experience > .cv-entry:first-of-type { grid-column: 1 / -1; }
+  @container cv (max-width: 860px) {
+    html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) #experience { grid-template-columns: minmax(0, 1fr); }
+  }
+  html[data-cv-layout="bento"] body.cv-exec .cv-entry,
+  html[data-cv-layout="bento"] body.cv-exec .cv-entry:first-of-type {
+    padding: clamp(14px, 2cqi, 22px); border: 1px solid color-mix(in srgb, var(--x-line) 70%, transparent);
+    border-radius: 16px; background: var(--bn-tile);
+  }
+  html[data-cv-layout="bento"] body.cv-exec .cv-entry + .cv-entry { margin-top: var(--bn-gap); }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) #experience > .cv-entry + .cv-entry { margin-top: 0; }
+  html[data-cv-layout="bento"] body.cv-exec .cv-entry > :last-child { margin-bottom: 0; }
+  html[data-cv-layout="bento"] body.cv-exec .cv-dates { border-radius: 999px; background: color-mix(in srgb, var(--x-accent) 16%, transparent); box-shadow: none; }
+
+  /* skills: each group a small tile */
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) #skills {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: var(--bn-gap); align-content: start;
+  }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) #skills > h2 { grid-column: 1 / -1; margin-bottom: .2rem; }
+  html[data-cv-layout="bento"] body.cv-exec .skill-group { padding: 12px 14px; border-radius: 16px; background: var(--bn-tile); }
+  html[data-cv-layout="bento"] body.cv-exec .skill-group + .skill-group { margin-top: 0; }
+  html[data-cv-layout="bento"] body.cv-exec.cv-m .skill-group + .skill-group { margin-top: 8px; }
+  html[data-cv-layout="bento"] body.cv-exec :is(.cv-focus-list, .skills) li { border-radius: 10px; }
+  html[data-cv-layout="bento"] body.cv-exec .skills li.cv-hl { border-radius: 10px; }
+  html[data-cv-layout="bento"] body.cv-exec .skill-group .skills li { background: var(--bn-card); }
+
+  /* contacts and languages as stacked mini-tiles */
+  html[data-cv-layout="bento"] body.cv-exec .sidebar-list { gap: 8px; grid-template-columns: minmax(0, 1fr); }
+  html[data-cv-layout="bento"] body.cv-exec .sidebar-list li { padding: 9px 12px; border-radius: 14px; background: var(--bn-card); align-items: center; }
+  html[data-cv-layout="bento"] body.cv-exec .sidebar-icon { align-self: center; margin: 0; }
+  html[data-cv-layout="bento"] body.cv-exec #languages ul { display: grid; gap: 8px; }
+  html[data-cv-layout="bento"] body.cv-exec #languages li { margin: 0; padding: 10px 12px; border-radius: 14px; border: 0; background: var(--bn-card); font-size: .92rem; }
+
+  /* publications and projects: rows as tiles */
+  html[data-cv-layout="bento"] body.cv-exec .pub-list { list-style: none; padding: 0; display: grid; gap: 8px; }
+  html[data-cv-layout="bento"] body.cv-exec .pub-list li + li { margin: 0; }
+  html[data-cv-layout="bento"] body.cv-exec .pub-list > li { padding: 10px 14px; border-radius: 14px; background: var(--bn-tile); }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .proj-list { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+  html[data-cv-layout="bento"] body.cv-exec .proj-group h3 { font-size: .95rem; }
+
+  /* ---- phones (body.cv-m): rounder cards on the tray ---- */
+  html[data-cv-layout="bento"] body.cv-exec.cv-m .cv-stage { padding: 0; background: var(--bn-tray); border-radius: 26px; }
+  html[data-cv-layout="bento"] body.cv-exec.cv-m .cv { padding: 8px; }
+  html[data-cv-layout="bento"] body.cv-exec.cv-m .cv-header { border-radius: 20px; background-image: radial-gradient(circle at 92% 8%, #ffffff1f, transparent 44%); }
+  html[data-cv-layout="bento"] body.cv-exec.cv-m .avatar { border-radius: 16px; }
+  html[data-cv-layout="bento"] body.cv-exec.cv-m .cv .tagline { padding: .15rem .5rem; }
+  html[data-cv-layout="bento"] body.cv-exec.cv-m .profile-links { gap: 6px; }
+  html[data-cv-layout="bento"] body.cv-exec.cv-m .profile-links a,
+  html[data-cv-layout="bento"] body.cv-exec.cv-m .profile-links a:first-child,
+  html[data-cv-layout="bento"] body.cv-exec.cv-m .profile-links a:last-child { border-radius: 12px; border: 0; }
+  html[data-cv-layout="bento"] body.cv-exec.cv-m .cv-content { gap: 8px; margin-top: 8px; }
+  html[data-cv-layout="bento"] body.cv-exec.cv-m :is(.cv-section, .cv-content > .cv-sidebar) { border-radius: 20px; background: var(--bn-card); padding: 0 12px; }
+  html[data-cv-layout="bento"] body.cv-exec.cv-m .cv-acc-icon { border-radius: 10px; background: var(--x-accent); color: var(--x-page); }
+  html[data-cv-layout="bento"] body.cv-exec.cv-m .cv-acc-toggle { border-radius: 999px; }
+  html[data-cv-layout="bento"] body.cv-exec.cv-m .cv-acc-body .cv-entry,
+  html[data-cv-layout="bento"] body.cv-exec.cv-m .cv-acc-body > .cv-entry:first-child { padding: 12px; }
+}
+
+/* contact values that are plain text (Citizenship): style.css gives them a fixed colour that vanishes on Black in light mode */
+@media screen { html[data-cv-layout="bento"] body.cv-exec .sidebar-content > span:not(.sidebar-label) { color: var(--x-ink); } }

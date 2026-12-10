@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-themes="blue green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-pt="RAG padrão, ativo, híbrido, com grafos e agêntico | Modelos de linguagem de grande escala — Da tokenização ao RAG agêntico" data-fa="RAG استاندارد، فعال، ترکیبی، گرافی و عاملی | مدل‌های زبانی بزرگ — از توکن‌سازی تا RAG عاملی">Standard, Active, Hybrid, Graph and Agentic RAG | Large Language Models — From Tokenization to Agentic RAG</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../side-menu.css">
+<link rel="stylesheet" href="../css/diagrams.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/interactive-demos.css">
+<script src="../ui.js"></script>
+<script src="../side-menu.js" defer></script>
+<script src="../javascripts/navigation.js" defer></script>
+<script src="../javascripts/animations.js" defer></script>
+<script src="../javascripts/tokenizer.js" defer></script>
+<script src="../javascripts/embeddings.js" defer></script>
+<script src="../javascripts/attention.js" defer></script>
+<script src="../javascripts/transformer.js" defer></script>
+<script src="../javascripts/kv-cache.js" defer></script>
+<script src="../javascripts/rag-pipeline.js" defer></script>
+<script src="../javascripts/calculators.js" defer></script>
+<script src="../javascripts/copy-latex.js" defer></script>
+<!-- T-801 uses the blog's root assets when hosted by the blog. -->
+<script>
+(() => {
+  'use strict';
+  if (!['farhadshad.com','www.farhadshad.com'].includes(location.hostname)) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = '/t801.css';
+  const widget = document.createElement('script');
+  widget.src = '/t801.js';
+  document.head.append(css);
+  document.addEventListener('DOMContentLoaded', () => document.head.append(widget), {once:true});
+})();
+</script>
+</head>
+<body>
+<a class="llm-skip" href="#main" data-pt="Saltar para o conteúdo" data-fa="رفتن به محتوا">Skip to content</a><header id="top"><div class="wrap"><p><a href="../index.html" data-pt="Todos os temas" data-fa="همهٔ موضوع‌ها">All topics</a> / <a href="../index.html#retrieval" data-pt="Geração aumentada por recuperação" data-fa="تولید تقویت‌شده با بازیابی">Retrieval-augmented generation</a></p><h1 data-pt="RAG padrão, ativo, híbrido, com grafos e agêntico" data-fa="RAG استاندارد، فعال، ترکیبی، گرافی و عاملی">Standard, Active, Hybrid, Graph and Agentic RAG</h1><p class="llm-lesson-summary" data-pt="Comparar padrões de pesquisa e orquestração." data-fa="مقایسهٔ الگوهای بازیابی و هماهنگ‌سازی">Compare retrieval and orchestration patterns.</p></div></header>
+<main class="wrap lesson" id="main"><nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#intro" data-pt="Introdução e objetivos" data-fa="مقدمه و اهداف">Introduction and objectives</a></li><li><a href="#intuition" data-pt="Intuição e fluxo" data-fa="درک شهودی و جریان کار">Intuition and workflow</a></li><li><a href="#mechanics" data-pt="Mecanismo e matemática" data-fa="سازوکار و ریاضیات">Mechanics and mathematics</a></li><li><a href="#example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#lab" data-pt="Laboratório interativo" data-fa="آزمایشگاه تعاملی">Interactive lab</a></li><li><a href="#practice" data-pt="Variantes, limites e aplicações" data-fa="گونه‌ها، محدودیت‌ها و کاربردها">Variants, limits and applications</a></li><li><a href="#code" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#interview" data-pt="Questão de entrevista" data-fa="سؤال مصاحبه">Interview question</a></li><li><a href="#references" data-pt="Referências e vídeos" data-fa="مراجع و ویدیوها">References and videos</a></li><li><a href="#summary" data-pt="Ideias principais" data-fa="نکات کلیدی">Key takeaways</a></li></ol></nav><article lang="en" dir="ltr"><section id="intro" class="level2"><h2>1. Introduction and objectives</h2>
+<p><strong>RAG variants describe different design choices.</strong> Standard describes a retrieve-then-generate flow, hybrid describes search methods, GraphRAG describes structured retrieval, and active or agentic describe decisions across time.</p></section>
+<section id="intuition" class="level2"><h2>2. Intuition and workflow</h2>
+<p>Standard RAG retrieves once before generation. Hybrid RAG combines dense and sparse evidence for broader recall. GraphRAG represents entities and relationships, sometimes with community summaries for global questions. Active RAG can fetch more evidence when available support is weak.</p><figure class="llm-diagram"><svg viewBox="0 0 520 220" role="img" aria-label="Classify query → Select one-shot or loop → Retrieve from compatible indexes → Verify" xmlns="http://www.w3.org/2000/svg"><rect class="llm-current" x="20" y="10" width="480" height="31" rx="6"/><text x="260" y="30" text-anchor="middle">Classify query</text><text x="260" y="56" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="62" width="480" height="31" rx="6"/><text x="260" y="82" text-anchor="middle">Select one-shot or loop</text><text x="260" y="108" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="114" width="480" height="31" rx="6"/><text x="260" y="134" text-anchor="middle">Retrieve from compatible indexes</text><text x="260" y="160" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="166" width="480" height="31" rx="6"/><text x="260" y="186" text-anchor="middle">Verify</text></svg><figcaption>Classify query → Select one-shot or loop → Retrieve from compatible indexes → Verify</figcaption></figure></section>
+<section id="mechanics" class="level2"><h2>3. Mechanics and mathematics</h2>
+<p>An agentic controller can plan subquestions, route them to search or tools, rewrite queries, merge evidence and verify the answer. These designs can be combined. A planner might use a graph to find a supplier relationship, dense retrieval for its policy, and a calculator for an amount.</p><div class="llm-math" tabindex="0" role="region" aria-label="Equation 1" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>RRF</mi><mo>(</mo><mi>d</mi><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>m</mi><mo>:</mo><mi>d</mi><mo>∈</mo><msub><mi>R</mi><mi>m</mi></msub></mrow></munder><mfrac><msub><mi>w</mi><mi>m</mi></msub><mrow><mi>k</mi><mo>+</mo><msub><mi>r</mi><mi>m</mi></msub><mo>(</mo><mi>d</mi><mo>)</mo></mrow></mfrac></math><textarea id="latex-1" hidden>\operatorname{RRF}(d)=\sum_{m:\,d\in R_m}\frac{w_m}{k+r_m(d)}</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-1">Copy LaTeX</button><span role="status"></span></div><p>Ranking Rₘ gives one-based rank rₘ. k is a smoothing constant and wₘ weights that ranking.</p></div></section>
+<section id="example" class="level2"><h2>4. Worked example</h2>
+<div class="llm-example"><p>Consider “Which suppliers tied to product X also changed their terms last quarter?” A graph can identify related suppliers. Versioned passages can confirm policy dates. An agent can verify whether each relationship and date has evidence before reporting that supplier.</p></div><div class="llm-table" tabindex="0" role="region" aria-label="RAG patterns can be composed"><table><caption>RAG patterns can be composed</caption><thead><tr><th scope="col">Pattern</th><th scope="col">Decision</th><th scope="col">Example</th></tr></thead><tbody><tr><td>Standard</td><td>Retrieve before generation</td><td>Handbook lookup</td></tr><tr><td>Hybrid</td><td>Combine retrieval signals</td><td>Invoice ID and paraphrase</td></tr><tr><td>GraphRAG</td><td>Use structured relationships</td><td>Supplier networks</td></tr><tr><td>Active</td><td>Retrieve if support is missing</td><td>Look up exceptions</td></tr><tr><td>Agentic</td><td>Plan and orchestrate multiple steps</td><td>Trace documents and calculate totals</td></tr></tbody></table></div></section>
+<section id="lab" class="level2"><h2>5. Interactive lab</h2>
+<div class="llm-lab" data-demo="sparse" role="group" aria-label="Dense and sparse retrieval"><h3>Dense and sparse retrieval</h3></div>
+<div class="llm-lab" data-demo="hybrid" role="group" aria-label="Hybrid retrieval and reranking"><h3>Hybrid retrieval and reranking</h3></div>
+<div class="llm-lab" data-demo="agent" role="group" aria-label="Active retrieval and continuation"><h3>Active retrieval and continuation</h3></div></section>
+<section id="practice" class="level2"><h2>6. Variants, limits and applications</h2>
+<p>Graphs add extraction/indexing complexity. A hybrid baseline may handle many queries with less latency. Agent loops need explicit budgets and appropriate tool boundaries. Measure more than quality averages by tracking which query families gain.</p><p>Hypothetical application: route direct policy lookups to a hybrid retriever and multi-hop questions to a graph-plus-text planner. Compare outcomes under a fixed evidence budget.</p></section>
+<section id="code" class="level2"><h2>7. Python implementation</h2>
+<h3>routing.py</h3><div class="llm-copy-row"><button type="button" data-copy="code-1">Copy code</button><a href="../examples/routing.py" download>Download Python</a><span role="status"></span></div><pre class="python" tabindex="0" dir="ltr"><code id="code-1">&quot;&quot;&quot;Educational dry-run router.&quot;&quot;&quot;
+def route(text):
+    text = text.lower().strip()
+    if text.startswith((&quot;translate&quot;, &quot;rewrite&quot;, &quot;traduza&quot;)):
+        return &quot;direct LLM&quot;, False
+    if text.startswith((&quot;send email&quot;, &quot;send message&quot;, &quot;book appointment&quot;, &quot;add calendar&quot;)):
+        return &quot;prepare tool action&quot;, True
+    if text.startswith((&quot;summarize&quot;, &quot;summarise&quot;)):
+        return &quot;selected document&quot;, False
+    if any(term in text for term in (&quot;our policy&quot;, &quot;our handbook&quot;, &quot;invoice&quot;)):
+        return &quot;local retrieval&quot;, False
+    return &quot;direct LLM&quot;, False
+
+assert route(&quot;Rewrite Portuguese: Are you home?&quot;) == (&quot;direct LLM&quot;, False)
+assert route(&quot;Send email to Ana&quot;)[1]
+assert route(&quot;What does our policy say?&quot;)[0] == &quot;local retrieval&quot;
+for prompt in (&quot;Rewrite Portuguese: Are you home?&quot;, &quot;Send email to Ana&quot;, &quot;Our policy on returns&quot;):
+    print(prompt, &quot;→&quot;, route(prompt))</code></pre></section>
+<section id="interview" class="level2"><h2>8. Interview question</h2>
+<details><summary>Does an agentic approach require internet?</summary><p>The planner, indexes and tools can run locally. Internet is only needed when the configured data sources, tools, services or model inference require it.</p></details></section>
+<section id="references" class="level2"><h2>9. References and videos</h2>
+<ul><li>Patrick Lewis et al. (2020-05-22). <cite><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></cite>. Combines parametric generation and retrieved text for knowledge-intensive tasks.</li><li>Akari Asai et al. (2023-10-17). <cite><a href="https://arxiv.org/abs/2310.11511">Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection</a></cite>. Trains a model to retrieve and critique using designated reflection tokens.</li><li>Darren Edge et al. (2024-04-24). <cite><a href="https://arxiv.org/abs/2404.16130">From Local to Global: A Graph RAG Approach to Query-Focused Summarization</a></cite>. Uses entity graphs and community summaries for corpus-level questions.</li><li>Shunyu Yao et al. (2022-10-06). <cite><a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a></cite>. Studies interleaved model reasoning, actions and observations.</li></ul><h3>Video lessons</h3><ul><li>3Blue1Brown. <a href="https://www.youtube.com/watch?v=wjZofJX0v4M">Transformers, the tech behind LLMs</a>. Follow the visual path from token embeddings to next-token sampling.</li></ul></section>
+<section id="summary" class="level2"><h2>10. Key takeaways</h2>
+<ul><li>RAG variants describe different design choices.</li><li>An agentic controller can plan subquestions, route them to search or tools, rewrite queries, merge evidence and verify the answer.</li><li>Graphs add extraction/indexing complexity.</li></ul></section>
+</article><nav class="chapter-nav" aria-label="Lesson navigation"><a rel="prev" href="25-retrieval-vs-token-embeddings.html" data-pt="← Embeddings de recuperação e de tokens do LLM" data-fa="→ تفاوت بردارهای بازیابی و تعبیهٔ توکن">← Retrieval embeddings versus LLM token embeddings</a><a rel="next" href="27-active-retrieval-during-generation.html" data-pt="Adicionar informação durante a geração →" data-fa="افزودن اطلاعات جدید حین تولید ←">Adding new information during generation →</a></nav><footer class="llm-footer"><a class="back-top" href="#top" data-pt="↑ Voltar ao início" data-fa="↑ بازگشت به بالا">↑ Back to top</a></footer></main></body></html>

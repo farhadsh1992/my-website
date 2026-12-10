@@ -1,0 +1,102 @@
+/* My Projects, style "swiss" (Control Panel). Active when html[data-projects-layout="swiss"].
+   Swiss Grid (after the "swiss" style of portfolio.css and cv-styles/swiss.css): International Typographic Style.
+   Flat page, black-weight Helvetica, uppercase headings, thick ink rules, a strict grid with no rounded corners and
+   no shadows. The intro is a huge flush-left title over a 3px rule with the text set in the right-hand columns
+   next to an accent square; filters are plain uppercase words; the projects sit in a ruled three-column grid with a
+   large index number in the accent colour, pictures in greyscale that turn to colour on hover. Follows the chosen
+   colour (--pg-* palette of projects-gallery.css) in both themes. */
+
+html[data-projects-layout="swiss"] body.projects-page.pg {
+  --sw-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --sw-rule: 3px solid var(--pg-ink);
+  --pg-radius: 0px;
+  background: var(--pg-bg);
+  font-family: var(--sw-font);
+}
+html[data-projects-layout="swiss"] body.projects-page.pg .site-logo { font-family: var(--sw-font); font-weight: 900; text-transform: uppercase; letter-spacing: -.01em; }
+html[data-projects-layout="swiss"] body.projects-page.pg .site-nav-links a { font-family: var(--sw-font); font-weight: 700; }
+
+/* ---- intro ---- */
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-intro {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; column-gap: 0;
+  padding: clamp(26px, 5vw, 70px) 0 clamp(14px, 2vw, 22px); text-align: left; border-bottom: var(--sw-rule);
+}
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-intro h1 {
+  grid-column: 1 / -1; font-family: var(--sw-font); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(3rem, 11.4vw, 9.4rem); letter-spacing: -.065em; line-height: .84; margin-left: -.04em;
+}
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-intro::before {
+  content: ""; grid-column: 1 / 2; grid-row: 2; align-self: end; width: clamp(26px, 4vw, 52px); aspect-ratio: 1; background: var(--pg-accent);
+}
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-intro p {
+  grid-column: 7 / -1; grid-row: 2; margin: clamp(18px, 2.6vw, 32px) 0 0;
+  color: var(--pg-ink); font-size: clamp(1rem, 1.6vw, 1.2rem); font-weight: 500; line-height: 1.3; letter-spacing: -.01em;
+}
+
+/* ---- filters: plain uppercase words ---- */
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-toolbar {
+  justify-content: flex-start; gap: 0 clamp(4px, 1.4vw, 16px); margin: 0 0 clamp(26px, 4vw, 48px); padding: 10px 0;
+  border-bottom: 1px solid var(--pg-ink);
+}
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-toolbar .project-filter-btn {
+  min-height: 40px; padding: 4px 10px; border: 0; border-radius: 0; background: transparent; color: var(--pg-ink);
+  font: 700 .82rem var(--sw-font); text-transform: uppercase; letter-spacing: .02em;
+}
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-toolbar .project-filter-btn:hover { color: var(--pg-accent); }
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-toolbar .project-filter-btn.is-active { background: var(--pg-accent); color: var(--pg-bg); }
+
+/* ---- the ruled grid ---- */
+html[data-projects-layout="swiss"] body.projects-page.pg .projects-grid.pg-gallery { counter-reset: sw; gap: clamp(30px, 4vw, 48px) clamp(16px, 2.4vw, 28px); }
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-card { counter-increment: sw; perspective: none; }
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-card .pg-surface {
+  padding: 12px 0 0; border: 0; border-top: var(--sw-rule); border-radius: 0; background: transparent; box-shadow: none; transform: none;
+}
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-card .pg-surface::before {
+  content: counter(sw, decimal-leading-zero); display: block; margin: 0 0 12px;
+  color: var(--pg-accent); font: 900 clamp(2.2rem, 3.6vw, 3.2rem)/.85 var(--sw-font); letter-spacing: -.06em;
+}
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-art { border-radius: 0; aspect-ratio: 4 / 3; }
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-art :is(video, img.pg-still) { filter: grayscale(1) contrast(1.06); transition: filter .25s; }
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-card:is(:hover, :focus-within) .pg-art :is(video, img.pg-still) { filter: none; }
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-art::after { background: none; box-shadow: none; }
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-art .project-card-logo { top: 0; right: 0; border-radius: 0; }
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-copy { padding: 14px 0 0; }
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-aff {
+  order: 1; margin: .5rem 0 0; padding-top: .45rem; border-top: 1px solid var(--pg-line); width: 100%;
+  color: var(--pg-muted); font: 700 .68rem/1.4 var(--sw-font); text-transform: uppercase; letter-spacing: .04em;
+}
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-card h2 {
+  font-family: var(--sw-font); font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: .95;
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+}
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-summary { order: 2; margin: .7rem 0 1rem; color: var(--pg-ink); font-size: .95rem; line-height: 1.4; }
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-open {
+  order: 3; min-height: 40px; padding: 4px 12px; border: 2px solid var(--pg-ink); border-radius: 0; background: transparent; color: var(--pg-ink);
+  font: 800 .78rem var(--sw-font); text-transform: uppercase; letter-spacing: .02em;
+}
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-open:hover,
+html[data-projects-layout="swiss"] body.projects-page.pg .pg-card:focus-within .pg-open { background: var(--pg-ink); color: var(--pg-bg); border-color: var(--pg-ink); }
+
+/* ---- project window: flat, ruled ---- */
+html[data-projects-layout="swiss"] body.projects-page.pg .project-modal-dialog {
+  border-radius: 0; background: var(--pg-bg); border: 0; border-top: 6px solid var(--pg-accent); box-shadow: 0 30px 70px #00000066; font-family: var(--sw-font);
+}
+html[data-projects-layout="swiss"] body.projects-page.pg .project-modal-body h2 { font-family: var(--sw-font); font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; }
+html[data-projects-layout="swiss"] body.projects-page.pg .project-modal-affiliation { text-transform: uppercase; letter-spacing: .03em; font-size: .76rem; }
+html[data-projects-layout="swiss"] body.projects-page.pg .project-modal-role { border-top: var(--sw-rule); padding-top: .8rem; }
+html[data-projects-layout="swiss"] body.projects-page.pg .project-modal-role h3 { text-transform: uppercase; font-weight: 900; }
+html[data-projects-layout="swiss"] body.projects-page.pg .project-tech-chip { border-radius: 0; border-color: var(--pg-ink); font-weight: 700; }
+html[data-projects-layout="swiss"] body.projects-page.pg .project-modal-links .download-btn { border-radius: 0; border: 2px solid var(--pg-ink); color: var(--pg-ink); background: transparent; text-transform: uppercase; font-weight: 800; }
+html[data-projects-layout="swiss"] body.projects-page.pg .project-modal-close { border-radius: 0; }
+
+/* ---- phones ---- */
+@media (max-width: 640px) {
+  html[data-projects-layout="swiss"] body.projects-page.pg .pg-intro p { grid-column: 3 / -1; font-size: .98rem; }
+  html[data-projects-layout="swiss"] body.projects-page.pg .pg-intro::before { width: 24px; }
+  html[data-projects-layout="swiss"] body.projects-page.pg .pg-toolbar .project-filter-btn { padding-inline: 8px; font-size: .76rem; }
+}
+/* phones have no hover: show the pictures in colour */
+@media (hover: none) {
+  html[data-projects-layout="swiss"] body.projects-page.pg .pg-art :is(video, img.pg-still) { filter: grayscale(.35); }
+}
+html[data-projects-layout="swiss"] body.projects-page.pg .project-modal-media { border-radius: 0; }

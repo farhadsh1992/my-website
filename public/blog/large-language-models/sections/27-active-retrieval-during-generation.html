@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-themes="blue green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-pt="Adicionar informação durante a geração | Modelos de linguagem de grande escala — Da tokenização ao RAG agêntico" data-fa="افزودن اطلاعات جدید حین تولید | مدل‌های زبانی بزرگ — از توکن‌سازی تا RAG عاملی">Adding new information during generation | Large Language Models — From Tokenization to Agentic RAG</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../side-menu.css">
+<link rel="stylesheet" href="../css/diagrams.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/interactive-demos.css">
+<script src="../ui.js"></script>
+<script src="../side-menu.js" defer></script>
+<script src="../javascripts/navigation.js" defer></script>
+<script src="../javascripts/animations.js" defer></script>
+<script src="../javascripts/tokenizer.js" defer></script>
+<script src="../javascripts/embeddings.js" defer></script>
+<script src="../javascripts/attention.js" defer></script>
+<script src="../javascripts/transformer.js" defer></script>
+<script src="../javascripts/kv-cache.js" defer></script>
+<script src="../javascripts/rag-pipeline.js" defer></script>
+<script src="../javascripts/calculators.js" defer></script>
+<script src="../javascripts/copy-latex.js" defer></script>
+<!-- T-801 uses the blog's root assets when hosted by the blog. -->
+<script>
+(() => {
+  'use strict';
+  if (!['farhadshad.com','www.farhadshad.com'].includes(location.hostname)) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = '/t801.css';
+  const widget = document.createElement('script');
+  widget.src = '/t801.js';
+  document.head.append(css);
+  document.addEventListener('DOMContentLoaded', () => document.head.append(widget), {once:true});
+})();
+</script>
+</head>
+<body>
+<a class="llm-skip" href="#main" data-pt="Saltar para o conteúdo" data-fa="رفتن به محتوا">Skip to content</a><header id="top"><div class="wrap"><p><a href="../index.html" data-pt="Todos os temas" data-fa="همهٔ موضوع‌ها">All topics</a> / <a href="../index.html#retrieval" data-pt="Geração aumentada por recuperação" data-fa="تولید تقویت‌شده با بازیابی">Retrieval-augmented generation</a></p><h1 data-pt="Adicionar informação durante a geração" data-fa="افزودن اطلاعات جدید حین تولید">Adding new information during generation</h1><p class="llm-lesson-summary" data-pt="Pausar, recuperar, acrescentar e retomar." data-fa="توقف، بازیابی، افزودن و ادامه">Pause, retrieve, append and resume.</p></div></header>
+<main class="wrap lesson" id="main"><nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#intro" data-pt="Introdução e objetivos" data-fa="مقدمه و اهداف">Introduction and objectives</a></li><li><a href="#intuition" data-pt="Intuição e fluxo" data-fa="درک شهودی و جریان کار">Intuition and workflow</a></li><li><a href="#mechanics" data-pt="Mecanismo e matemática" data-fa="سازوکار و ریاضیات">Mechanics and mathematics</a></li><li><a href="#example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#lab" data-pt="Laboratório interativo" data-fa="آزمایشگاه تعاملی">Interactive lab</a></li><li><a href="#practice" data-pt="Variantes, limites e aplicações" data-fa="گونه‌ها، محدودیت‌ها و کاربردها">Variants, limits and applications</a></li><li><a href="#code" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#interview" data-pt="Questão de entrevista" data-fa="سؤال مصاحبه">Interview question</a></li><li><a href="#references" data-pt="Referências e vídeos" data-fa="مراجع و ویدیوها">References and videos</a></li><li><a href="#summary" data-pt="Ideias principais" data-fa="نکات کلیدی">Key takeaways</a></li></ol></nav><article lang="en" dir="ltr"><section id="intro" class="level2"><h2>1. Introduction and objectives</h2>
+<p><strong>A system can gather evidence after generation begins by interrupting or staging the model’s work.</strong> A controller issues a validated query or tool call, then adds a result to the next model input.</p></section>
+<section id="intuition" class="level2"><h2>2. Intuition and workflow</h2>
+<p>An agent starts a draft for “Does the 30-day rule apply to custom items?” It finds a general return window but no exception. The host can request evidence about custom items and stream the final answer only after checking whether the new citation supports it.</p><figure class="llm-diagram"><svg viewBox="0 0 520 272" role="img" aria-label="Generate a query or tool call → Pause → Fetch evidence → Append result → Resume" xmlns="http://www.w3.org/2000/svg"><rect class="llm-current" x="20" y="10" width="480" height="31" rx="6"/><text x="260" y="30" text-anchor="middle">Generate a query or tool call</text><text x="260" y="56" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="62" width="480" height="31" rx="6"/><text x="260" y="82" text-anchor="middle">Pause</text><text x="260" y="108" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="114" width="480" height="31" rx="6"/><text x="260" y="134" text-anchor="middle">Fetch evidence</text><text x="260" y="160" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="166" width="480" height="31" rx="6"/><text x="260" y="186" text-anchor="middle">Append result</text><text x="260" y="212" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="218" width="480" height="31" rx="6"/><text x="260" y="238" text-anchor="middle">Resume</text></svg><figcaption>Generate a query or tool call → Pause → Fetch evidence → Append result → Resume</figcaption></figure></section>
+<section id="mechanics" class="level2"><h2>3. Mechanics and mathematics</h2>
+<p>A tool-call pattern emits a structured request and ends the current generation phase. The host invokes an authorized operation and serializes the tool result into the transcript. A subsequent prefill processes the new suffix and the model continues under a new conditional distribution.</p><div class="llm-math" tabindex="0" role="region" aria-label="Equation 1" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>T</mi><mi>prefill</mi></msub><mo>=</mo><msub><mi>T</mi><mi>instructions</mi></msub><mo>+</mo><msub><mi>T</mi><mi>evidence</mi></msub><mo>+</mo><msub><mi>T</mi><mi>question</mi></msub><mo>+</mo><msub><mi>T</mi><mi>template</mi></msub></math><textarea id="latex-1" hidden>T_{\rm prefill}=T_{\rm instructions}+T_{\rm evidence}+T_{\rm question}+T_{\rm template}</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-1">Copy LaTeX</button><span role="status"></span></div><p>The blocks must be counted after the chat template with the target tokenizer. Aggregate counts are exact only with consistent boundaries.</p></div><div class="llm-math" tabindex="0" role="region" aria-label="Equation 2" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>M</mi><mi>KV</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>B</mi><mi>L</mi><mi>T</mi><msub><mi>H</mi><mi>KV</mi></msub><msub><mi>d</mi><mi>h</mi></msub><mi>w</mi></mrow><mn>8</mn></mfrac></math><textarea id="latex-2" hidden>M_{\rm KV}=2 B L T H_{\rm KV}d_h\, w/8</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-2">Copy LaTeX</button><span role="status"></span></div><p>B is batch size, L is layer count, T is cached length, Hₖᵥ is KV heads, dₕ is head width and w is bits per scalar.</p></div></section>
+<section id="example" class="level2"><h2>4. Worked example</h2>
+<div class="llm-example"><p>For a stable 384-token prefix and a 160-token appended tool result, compatible prefix caching can avoid repeating the first 384 positions. If the controller inserts context inside the existing prompt, recomputation starts at or before the insertion point, depending on cache block boundaries.</p></div></section>
+<section id="lab" class="level2"><h2>5. Interactive lab</h2>
+<div class="llm-lab" data-demo="agent" role="group" aria-label="Active retrieval and continuation"><h3>Active retrieval and continuation</h3></div></section>
+<section id="practice" class="level2"><h2>6. Variants, limits and applications</h2>
+<p>Other systems retrieve when an uncertainty heuristic triggers or after each research stage. Impose limits on rounds, token consumption and latency, deduplicate queries, and make unsupported answers abstain. A language-model probability is not a calibrated measure of evidence sufficiency by default.</p><p>Hypothetical application: a local invoice assistant asks for a candidate record, checks dates and amounts through a read-only tool, then asks for a second record if the first lacks a tax field.</p></section>
+<section id="code" class="level2"><h2>7. Python implementation</h2>
+<h3>routing.py</h3><div class="llm-copy-row"><button type="button" data-copy="code-1">Copy code</button><a href="../examples/routing.py" download>Download Python</a><span role="status"></span></div><pre class="python" tabindex="0" dir="ltr"><code id="code-1">&quot;&quot;&quot;Educational dry-run router.&quot;&quot;&quot;
+def route(text):
+    text = text.lower().strip()
+    if text.startswith((&quot;translate&quot;, &quot;rewrite&quot;, &quot;traduza&quot;)):
+        return &quot;direct LLM&quot;, False
+    if text.startswith((&quot;send email&quot;, &quot;send message&quot;, &quot;book appointment&quot;, &quot;add calendar&quot;)):
+        return &quot;prepare tool action&quot;, True
+    if text.startswith((&quot;summarize&quot;, &quot;summarise&quot;)):
+        return &quot;selected document&quot;, False
+    if any(term in text for term in (&quot;our policy&quot;, &quot;our handbook&quot;, &quot;invoice&quot;)):
+        return &quot;local retrieval&quot;, False
+    return &quot;direct LLM&quot;, False
+
+assert route(&quot;Rewrite Portuguese: Are you home?&quot;) == (&quot;direct LLM&quot;, False)
+assert route(&quot;Send email to Ana&quot;)[1]
+assert route(&quot;What does our policy say?&quot;)[0] == &quot;local retrieval&quot;
+for prompt in (&quot;Rewrite Portuguese: Are you home?&quot;, &quot;Send email to Ana&quot;, &quot;Our policy on returns&quot;):
+    print(prompt, &quot;→&quot;, route(prompt))</code></pre></section>
+<section id="interview" class="level2"><h2>8. Interview question</h2>
+<details><summary>Can new evidence change tokens already streamed to the user?</summary><p>Already emitted text stays emitted. A product can explicitly revise its displayed draft, restart, or wait to stream until evidence arrives.</p></details></section>
+<section id="references" class="level2"><h2>9. References and videos</h2>
+<ul><li>Akari Asai et al. (2023-10-17). <cite><a href="https://arxiv.org/abs/2310.11511">Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection</a></cite>. Trains a model to retrieve and critique using designated reflection tokens.</li><li>Shunyu Yao et al. (2022-10-06). <cite><a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a></cite>. Studies interleaved model reasoning, actions and observations.</li><li>Hugging Face (Living documentation). <cite><a href="https://huggingface.co/docs/transformers/main/en/cache_explanation">Transformers: Caching</a></cite>. Explains K/V reuse, mask length and cache behavior during generation.</li></ul><h3>Video lessons</h3><ul><li>3Blue1Brown. <a href="https://www.youtube.com/watch?v=wjZofJX0v4M">Transformers, the tech behind LLMs</a>. Follow the visual path from token embeddings to next-token sampling.</li></ul></section>
+<section id="summary" class="level2"><h2>10. Key takeaways</h2>
+<ul><li>A system can gather evidence after generation begins by interrupting or staging the model’s work.</li><li>A tool-call pattern emits a structured request and ends the current generation phase.</li><li>Other systems retrieve when an uncertainty heuristic triggers or after each research stage.</li></ul></section>
+</article><nav class="chapter-nav" aria-label="Lesson navigation"><a rel="prev" href="26-rag-variants.html" data-pt="← RAG padrão, ativo, híbrido, com grafos e agêntico" data-fa="→ RAG استاندارد، فعال، ترکیبی، گرافی و عاملی">← Standard, Active, Hybrid, Graph and Agentic RAG</a><a rel="next" href="28-retrieval-quality-cost.html" data-pt="Qualidade da recuperação e custo computacional →" data-fa="کیفیت بازیابی در برابر هزینهٔ محاسباتی ←">Retrieval quality versus computational cost →</a></nav><footer class="llm-footer"><a class="back-top" href="#top" data-pt="↑ Voltar ao início" data-fa="↑ بازگشت به بالا">↑ Back to top</a></footer></main></body></html>

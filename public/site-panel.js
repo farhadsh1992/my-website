@@ -1,73 +1,20 @@
-// Site panel: loaded only by /panel/<page> (worker/panel.js adds it to the live page after login and sets
-// window.SITE_PANEL = { page, title, attr, styles, pages }).
-// - Click a style to preview it here; "Set as default" makes it the style visitors see.
-// - Schedule: between two dates (both included, Lisbon time) visitors see another style instead.
+// Control Panel: loaded only by /panel/<page> (worker/panel.js adds it to the live page after login and sets
+// window.SITE_PANEL = { page, title, styles, colors, catalog: { styles, colors, ownColor }, pages, paths, … }).
+// - Website | Mobile: computers and phones (640px and narrower) each have their own style + colour. Mobile shows the
+//   page in a phone-sized frame (/panel/<page>?embed=1), so the phone layout is what you check.
+// - Style and Colour list every style and colour of the site; the ones not built for this page are greyed out
+//   (worker/pages.js says which are built). Click to preview; "Save" makes it what visitors of that size see.
+// - Schedule: between two dates (both included, Lisbon time) visitors see another style + colour.
+// - The card's width can be changed (drag its right edge, or ⇠ ⇢); it is remembered.
 // Everything is stored on Cloudflare through /api/settings/<page> (worker/site_settings.js).
 (function () {
-  var CATALOG = {
-    cv: [
-      { id: 'blue', name: 'Blue', note: 'Default', sw: ['#18395f', '#a7d0ff'] },
-      { id: 'red', name: 'Red', note: '#701705', sw: ['#701705', '#ffad99'] },
-      { id: 'dune', name: 'Dune', note: 'Dune: Part Three', sw: ['#5b3519', '#f2b766'] },
-      { id: 'avengers', name: 'Doomsday', note: 'Avengers: Doomsday', sw: ['#16231d', '#8ef0b0'] },
-      { id: 'christmas', name: 'Christmas', note: 'Snow and candy cane', sw: ['#8b1515', '#1f7a45'] },
-      { id: 'newyear', name: 'New Year', note: 'Midnight and gold', sw: ['#0b1233', '#f5c451'] },
-      { id: 'blue-cinema', name: 'Cinema · Blue', note: 'Large portrait header', sw: ['#0b1524', '#a7d0ff'] },
-      { id: 'red-cinema', name: 'Cinema · Red', note: 'Large portrait header', sw: ['#1c0703', '#ffad99'] },
-      { id: 'dune-cinema', name: 'Cinema · Dune', note: 'Large portrait header', sw: ['#170d06', '#f2b766'] },
-      { id: 'avengers-cinema', name: 'Cinema · Doomsday', note: 'Large portrait header', sw: ['#070d0a', '#8ef0b0'] },
-      { id: 'christmas-cinema', name: 'Cinema · Christmas', note: 'Large portrait header', sw: ['#1f0505', '#ffb0a6'] },
-      { id: 'newyear-cinema', name: 'Cinema · New Year', note: 'Large portrait header', sw: ['#05081c', '#f5c451'] },
-    ],
-    blog: [
-      { id: 'navy', name: 'Navy', note: 'Blue, default', sw: ['#1a2841', '#a9cbff'] },
-      { id: 'wine', name: 'Wine', note: 'Plum and rose', sw: ['#2a1b27', '#ffadc9'] },
-      { id: 'copper', name: 'Copper', note: 'Warm rust #9c2007', sw: ['#211b1b', '#ffa98e'] },
-    ],
-    'my-projects': [
-      { id: 'blue-glass', name: 'Blue · Glass', note: 'Default, 3-column gallery', sw: ['#172338', '#b6d8ff'] },
-      { id: 'blue-spotlight', name: 'Blue · Spotlight', note: '2 columns, Edge Shore wide', sw: ['#0c1424', '#b6d8ff'] },
-      { id: 'wine-glass', name: 'Wine · Glass', note: '3-column gallery', sw: ['#2b1d2b', '#ffc0d8'] },
-      { id: 'wine-spotlight', name: 'Wine · Spotlight', note: '2 columns, Edge Shore wide', sw: ['#1b1019', '#ffc0d8'] },
-    ],
-    researcher: [
-      { id: 'arctic', name: 'Arctic Minimal', note: 'Default · cool tones and space', sw: ['#e6f0f8', '#4a85ac'] },
-      { id: 'signature', name: 'Site Signature', note: 'Charcoal and red', sw: ['#1e1b21', '#ff727a'] },
-      { id: 'journal', name: 'Paper Journal', note: 'Academic editorial', sw: ['#f3eddf', '#3a633e'] },
-      { id: 'bento', name: 'Bento Lab', note: 'Modular research cards', sw: ['#183127', '#a9ef94'] },
-      { id: 'cinema', name: 'Cinema', note: 'Full-width imagery', sw: ['#281d18', '#e0a45f'] },
-      { id: 'atlas', name: 'Research Atlas', note: 'Blueprint and timeline', sw: ['#132c48', '#72d9f3'] },
-      { id: 'swiss', name: 'Swiss Grid', note: 'Bold type and rules', sw: ['#fffaf7', '#c52b42'] },
-      { id: 'masonry', name: 'Studio Masonry', note: 'Asymmetric image wall', sw: ['#f6e5e6', '#b26087'] },
-    ],
-    'image-gallery': [
-      { id: 'cinema', name: 'Cinema', note: 'Default · full-width imagery', sw: ['#281d18', '#e0a45f'] },
-      { id: 'signature', name: 'Site Signature', note: 'Charcoal and red', sw: ['#1e1b21', '#ff727a'] },
-      { id: 'journal', name: 'Paper Journal', note: 'Academic editorial', sw: ['#f3eddf', '#3a633e'] },
-      { id: 'bento', name: 'Bento Lab', note: 'Modular research cards', sw: ['#183127', '#a9ef94'] },
-      { id: 'atlas', name: 'Research Atlas', note: 'Blueprint and timeline', sw: ['#132c48', '#72d9f3'] },
-      { id: 'swiss', name: 'Swiss Grid', note: 'Bold type and rules', sw: ['#fffaf7', '#c52b42'] },
-      { id: 'masonry', name: 'Studio Masonry', note: 'Asymmetric image wall', sw: ['#f6e5e6', '#b26087'] },
-      { id: 'arctic', name: 'Arctic Minimal', note: 'Cool tones and space', sw: ['#e6f0f8', '#4a85ac'] },
-    ],
-    'ai-twin': [
-      { id: 'glass', name: 'Glass', note: 'Default, new design', sw: ['#1f304a', '#b4d7ff'] },
-      { id: 'old', name: 'Old', note: 'The original page', sw: ['#0b0b0c', '#e63946'] },
-    ],
-  };
-  // Colour palettes for pages with `colors` in worker/pages.js (Researcher, Image Gallery), set in html[CFG.colorAttr].
-  var COLORS = [
-    { id: 'own', name: 'Style colours', note: 'The style’s own palette', sw: ['#5b5b66', '#d9d9de'] },
-    { id: 'darkblue', name: 'Dark blue', note: 'Navy, light-blue accent', sw: ['#0e1a2b', '#7fb6ff'] },
-    { id: 'lightblue', name: 'Light blue', note: 'Pale blue, blue accent', sw: ['#eef4fa', '#2a6db3'] },
-    { id: 'wine', name: 'Wine red', note: 'Plum, rose accent', sw: ['#1e0f15', '#ff8fb0'] },
-    { id: 'black', name: 'Black', note: 'Black and white', sw: ['#0a0a0a', '#ffffff'] },
-    { id: 'white', name: 'White', note: 'White and black', sw: ['#ffffff', '#111111'] },
-  ];
-  var CFG = window.SITE_PANEL || { page: 'cv', title: 'CV', attr: 'data-cv-accent', styles: [], pages: {} };
+  var CFG = window.SITE_PANEL || { page: 'cv', title: 'CV', styles: [], colors: [], pages: {}, catalog: { styles: [], colors: [], ownColor: [] } };
+  var CAT = CFG.catalog || { styles: [], colors: [], ownColor: [] };
   var API = '/api/settings/' + CFG.page;
-  var LIVE_KEY = CFG.page + '-style-live';
-  var STYLES = (CATALOG[CFG.page] || []).filter(function (s) { return CFG.styles.indexOf(s.id) >= 0; });
+  var root = document.documentElement;
+  var SL = window.SiteLook || { apply: function () {} };
+
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   // Under /panel/<page> the page has <base href="/">: keep its in-page "#section" links on this page.
   document.addEventListener('click', function (e) {
@@ -77,10 +24,28 @@
     var t = id && document.getElementById(id);
     e.preventDefault();
     if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    history.replaceState(null, '', location.pathname + (id ? '#' + id : ''));
+    history.replaceState(null, '', location.pathname + location.search + (id ? '#' + id : ''));
   });
-  // Links to another page that has a panel (the menu: CV, My Projects, Blog, AI Twin, the logo) open that
-  // page's panel instead, so the whole site can be browsed in panel mode. Other links leave it.
+
+  // ---- Inside the phone preview frame: show the look the Control Panel sends, and stay on this page. ----
+  if (CFG.embed) {
+    window.addEventListener('message', function (e) {
+      if (e.origin !== location.origin || !e.data || e.data.type !== 'site-look') return;
+      SL.apply({ style: e.data.style, color: e.data.color });
+    });
+    window.addEventListener('message', function (e) {
+      if (e.origin === location.origin && e.data && e.data.type === 'cv-sections' && window.cvPages) window.cvPages.set(e.data.sections);
+    });
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (a && !/^#/.test(a.getAttribute('href'))) e.preventDefault();
+    }, true);
+    try { parent.postMessage({ type: 'site-embed-ready' }, location.origin); } catch (e) {}
+    return;
+  }
+
+  // Links to another page that has a Control Panel (the menu: CV, My Projects, Blog, AI Twin, the logo) open that
+  // page's panel instead, so the whole site can be browsed in the Control Panel. Other links leave it.
   var PANEL_OF = {};
   Object.keys(CFG.paths || {}).forEach(function (id) { PANEL_OF[CFG.paths[id]] = id; });
   function panelHref(a) {
@@ -128,28 +93,70 @@
   })();
   markLinks();
   new MutationObserver(markLinks).observe(document.body, { childList: true, subtree: true });
-  var root = document.documentElement;
-  var state = null; // { style, base, schedule, active, today }
 
+  // ---- Catalogue ----
+  var BUILT_S = CFG.styles || [], BUILT_C = CFG.colors || [];
+  var COLORS = (CAT.colors || []).filter(function (c) { return c.id !== 'own' || BUILT_C.indexOf('own') >= 0; });
+  var SIZES = { web: 'Website', mobile: 'Mobile' };
+  var ICON = { web: '🖥', mobile: '📱' };
+  function find(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
+  function sName(id) { var s = find(CAT.styles, id); return s ? s.name : id; }
+  function cName(id) { var c = find(CAT.colors, id); return c ? c.name : id; }
+  function ownColor(style) { return (CAT.ownColor || []).indexOf(style) >= 0; }
+  function lookName(l) { return l ? sName(l.style) + (ownColor(l.style) ? '' : ' · ' + cName(l.color)) : '—'; }
+  function same(a, b) { return !!a && !!b && a.style === b.style && (a.color === b.color || ownColor(a.style)); }
+  function nice(d) {
+    var p = d.split('-');
+    return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  }
+  function sw(x) { return '<span class="cvp-sw" style="--a:' + x.sw[0] + ';--b:' + x.sw[1] + '"></span>'; }
+
+  var state = null;          // the saved settings (GET /api/settings/<page>)
+  var size = 'web';          // the size being edited
+  var picks = { web: null, mobile: null }; // what is being previewed for each size
+
+  // ---- The card ----
   var box = document.createElement('aside');
   box.className = 'cvp';
-  box.setAttribute('aria-label', CFG.title + ' panel');
+  box.setAttribute('aria-label', 'Control Panel · ' + CFG.title);
   box.innerHTML =
-    '<div class="cvp-head"><strong>' + CFG.title + ' panel</strong><select class="cvp-pages" aria-label="Open the panel of another page"></select><button type="button" class="cvp-min" aria-expanded="true" title="Hide/show">–</button></div>' +
+    '<div class="cvp-head"><strong>Control Panel</strong><select class="cvp-pages" aria-label="Open the Control Panel of another page"></select>' +
+    '<button type="button" class="cvp-w" data-d="-60" title="Narrower" aria-label="Make the panel narrower">⇠</button>' +
+    '<button type="button" class="cvp-w" data-d="60" title="Wider" aria-label="Make the panel wider">⇢</button>' +
+    '<button type="button" class="cvp-min" aria-expanded="true" title="Hide/show">–</button></div>' +
+    '<div class="cvp-resize" title="Drag to change the width" aria-hidden="true"></div>' +
     '<div class="cvp-body">' +
-    '<p class="cvp-live">Visitors see: <b>…</b></p>' +
+    '<div class="cvp-size" role="tablist" aria-label="Screen size">' +
+    '<button type="button" role="tab" data-size="web"><span aria-hidden="true">🖥</span> Website</button>' +
+    '<button type="button" role="tab" data-size="mobile"><span aria-hidden="true">📱</span> Mobile</button></div>' +
+    '<p class="cvp-live">Reading the live settings…</p>' +
     '<fieldset class="cvp-dl cvp-vis" hidden><legend>Public page</legend>' +
-    '<label><input type="checkbox" class="cvp-vis-box"> <span><b>Show this page to visitors</b><small>When off, the page answers “not found” and its menu links are hidden on every page. This panel still shows it.</small></span></label>' +
+    '<label class="cvp-switch"><input type="checkbox" role="switch" class="cvp-vis-box"><span class="cvp-switch-track" aria-hidden="true"></span>' +
+    '<span><b class="cvp-switch-state">Active</b><small>Active: visitors can open the page. Inactive: it answers “not found” and its menu links are hidden on every page. The Control Panel still shows it.</small></span></label>' +
     '</fieldset>' +
-    '<div class="cvp-grid" role="radiogroup" aria-label="Colour style"></div>' +
-    '<button type="button" class="cvp-save" disabled>Default</button>' +
-    '<p class="cvp-msg" role="status"></p>' +
-    '<fieldset class="cvp-dl cvp-col" hidden><legend>Colour (all styles)</legend>' +
+    '<h3 class="cvp-h">Style <small class="cvp-for"></small></h3>' +
+    '<div class="cvp-grid cvp-styles" role="radiogroup" aria-label="Style"></div>' +
+    '<h3 class="cvp-h">Colour <small class="cvp-for"></small></h3>' +
+    '<p class="cvp-hint cvp-colnote" hidden></p>' +
     '<div class="cvp-grid cvp-colors" role="radiogroup" aria-label="Colour"></div>' +
-    '</fieldset>' +
-    '<fieldset class="cvp-dl" hidden><legend>Download CV button gives</legend>' +
+    '<div class="cvp-savebar"><button type="button" class="cvp-save" disabled>Saved</button>' +
+    '<button type="button" class="cvp-both" disabled title="Save this style and colour for computers and phones">Save for both</button></div>' +
+    '<p class="cvp-msg" role="status"></p>' +
+    '<fieldset class="cvp-dl cvp-dlc" hidden><legend>Download CV button gives</legend>' +
     '<label><input type="radio" name="cvp-dl" value="page"> <span><b>PDF made from this page</b><small>Opens the print window (Save as PDF)</small></span></label>' +
     '<label><input type="radio" name="cvp-dl" value="pdf"> <span><b>Résumé file</b><small><a href="/assets/documents/farhad-shadmand-resume.pdf" target="_blank" rel="noopener">farhad-shadmand-resume.pdf</a></small></span></label>' +
+    '</fieldset>' +
+    '<fieldset class="cvp-dl cvp-secs" hidden><legend>Sections on <span class="cvp-secs-size">computers</span></legend>' +
+    '<label><input type="radio" name="cvp-secs" value="scroll"> <span><b>Scroll</b><small>One long page, scroll down through every section</small></span></label>' +
+    '<label><input type="radio" name="cvp-secs" value="pages"> <span><b>Pages</b><small>One section at a time, turned left and right (section bar, ← → buttons, arrow keys, swipe)</small></span></label>' +
+    '</fieldset>' +
+    '<fieldset class="cvp-dl cvp-banner" hidden><legend>Banner (top of the blog)</legend>' +
+    '<label><input type="checkbox" name="bar"> <span><b>Show the banner menu bar</b><small>Flags · Physics · Deep learning · Play animation. Off: visitors cannot switch or pause.</small></span></label>' +
+    '<label><input type="checkbox" name="autoplay"> <span><b>Play the animation always</b><small>Plays by itself. Off: a still picture until the visitor presses Play.</small></span></label>' +
+    '<p class="cvp-banner-k">Animations shown to visitors <small>(one picked at random each visit)</small></p>' +
+    '<label class="cvp-banner-t"><input type="checkbox" name="topic" value="flags"> <span><b>Flags</b></span></label>' +
+    '<label class="cvp-banner-t"><input type="checkbox" name="topic" value="physics"> <span><b>Physics</b></span></label>' +
+    '<label class="cvp-banner-t"><input type="checkbox" name="topic" value="dl"> <span><b>Deep learning</b></span></label>' +
     '</fieldset>' +
     '<fieldset class="cvp-dl cvp-fx" hidden><legend>Focus area highlights</legend>' +
     '<p class="cvp-fx-text">Click a focus area on the CV. Then every part of the CV gets a small button: <b>−</b> removes a highlighted part from that area, <b>+</b> adds a part. Saved for all visitors.</p>' +
@@ -158,15 +165,17 @@
     '</fieldset>' +
     '<details class="cvp-sched" open><summary>Schedule a style</summary>' +
     '<form class="cvp-form">' +
-    '<label class="cvp-field cvp-field--wide">Style<select name="style"></select></label>' +
+    '<label class="cvp-field">Style<select name="style"></select></label>' +
+    '<label class="cvp-field">Colour<select name="color"></select></label>' +
+    '<label class="cvp-field cvp-field--wide">For<select name="size"><option value="both">Website and mobile</option><option value="web">Website (computers)</option><option value="mobile">Mobile (phones)</option></select></label>' +
     '<label class="cvp-field">From<input type="date" name="from" required></label>' +
     '<label class="cvp-field">To<input type="date" name="to" required></label>' +
     '<button type="submit" class="cvp-add">Add period</button>' +
     '</form>' +
     '<ul class="cvp-list"></ul>' +
-    '<p class="cvp-hint">Both days are included (Lisbon time). Outside every period visitors see the default.</p>' +
+    '<p class="cvp-hint">Both days are included (Lisbon time). Outside every period visitors see the saved style.</p>' +
     '</details>' +
-    '<p class="cvp-foot"><a href="' + (CFG.path || '/') + '" class="cvp-public" target="_blank" rel="noopener">Open the public page</a> · <a href="/panel">All panels</a> · <a href="/panel?logout">Lock now</a></p>' +
+    '<p class="cvp-foot"><a href="' + (CFG.path || '/') + '" class="cvp-public" target="_blank" rel="noopener">Open the public page</a> · <a href="/panel">All pages</a> · <a href="/panel?logout">Lock now</a></p>' +
     '<p class="cvp-foot cvp-lock"><label>Auto-lock after <select class="panel-lock-min" aria-label="Auto-lock after">' +
     (CFG.lockChoices || [1, 2, 5, 10, 15, 30, 60]).map(function (n) { return '<option value="' + n + '"' + (n === CFG.lockMinutes ? ' selected' : '') + '>' + n + ' min</option>'; }).join('') +
     '</select> idle</label> <span class="panel-lock-left"></span></p>' +
@@ -183,113 +192,188 @@
   });
   pagesSel.addEventListener('change', function () { location.href = '/panel/' + pagesSel.value; });
 
-  var grid = box.querySelector('.cvp-grid');
-  var save = box.querySelector('.cvp-save');
+  // ---- Width: drag the right edge, or ⇠ ⇢ (remembered in localStorage) ----
+  var MIN_W = 280;
+  function maxW() { return Math.max(MIN_W, Math.min(820, window.innerWidth - 32)); }
+  function setWidth(w, keep) {
+    w = Math.round(Math.max(MIN_W, Math.min(maxW(), w)));
+    box.style.width = w + 'px';
+    if (keep) try { localStorage.setItem('cvp-width', String(w)); } catch (e) {}
+    placePhone();
+  }
+  var savedW = 0;
+  try { savedW = parseInt(localStorage.getItem('cvp-width') || '0', 10); } catch (e) {}
+  if (savedW) setWidth(savedW);
+  box.querySelectorAll('.cvp-w').forEach(function (b) {
+    b.addEventListener('click', function () { setWidth(box.getBoundingClientRect().width + parseInt(b.dataset.d, 10), true); });
+  });
+  (function () {
+    var grip = box.querySelector('.cvp-resize');
+    var startX = 0, startW = 0;
+    function move(e) { setWidth(startW + e.clientX - startX, false); }
+    function up(e) {
+      grip.releasePointerCapture && grip.releasePointerCapture(e.pointerId);
+      grip.removeEventListener('pointermove', move);
+      grip.removeEventListener('pointerup', up);
+      box.classList.remove('is-resizing');
+      setWidth(box.getBoundingClientRect().width, true);
+    }
+    grip.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      startX = e.clientX; startW = box.getBoundingClientRect().width;
+      grip.setPointerCapture && grip.setPointerCapture(e.pointerId);
+      box.classList.add('is-resizing');
+      grip.addEventListener('pointermove', move);
+      grip.addEventListener('pointerup', up);
+    });
+  })();
+  window.addEventListener('resize', function () { if (box.style.width) setWidth(parseInt(box.style.width, 10)); else placePhone(); });
+
+  // ---- Phone preview (Mobile): the page in a 390 × 844 frame ----
+  var phone = null, frame = null, frameReady = false;
+  function placePhone() {
+    if (!phone || phone.hidden) return;
+    var left = box.getBoundingClientRect().right + 24;
+    var w = Math.max(240, window.innerWidth - left - 24);
+    var k = Math.min(1, (window.innerHeight - 90) / 844, w / 390);
+    phone.style.left = left + 'px';
+    phone.style.setProperty('--k', k.toFixed(3));
+  }
+  function showPhone(on) {
+    if (on && !phone) {
+      phone = document.createElement('div');
+      phone.className = 'cvp-phone';
+      phone.innerHTML = '<div class="cvp-phone-frame"><iframe title="Phone preview of this page" src="/panel/' + CFG.page + '?embed=1"></iframe></div>' +
+        '<p class="cvp-phone-cap">Phone preview · 390 × 844 · what visitors on phones see</p>';
+      document.body.appendChild(phone);
+      frame = phone.querySelector('iframe');
+      window.addEventListener('message', function (e) {
+        if (e.origin === location.origin && e.data && e.data.type === 'site-embed-ready' && e.source === frame.contentWindow) { frameReady = true; sendToPhone(); }
+      });
+    }
+    if (!phone) return;
+    phone.hidden = !on;
+    document.body.classList.toggle('cvp-phone-on', on);
+    placePhone();
+  }
+  function sendToPhone() {
+    if (frameReady && frame && picks.mobile) frame.contentWindow.postMessage({ type: 'site-look', style: picks.mobile.style, color: picks.mobile.color }, location.origin);
+    if (frameReady && frame && state && state.sections) frame.contentWindow.postMessage({ type: 'cv-sections', sections: state.sections }, location.origin);
+  }
+
+  // ---- Style and colour grids ----
+  var sGrid = box.querySelector('.cvp-styles');
+  var cGrid = box.querySelector('.cvp-colors');
+  var colNote = box.querySelector('.cvp-colnote');
+  var saveBtn = box.querySelector('.cvp-save');
+  var bothBtn = box.querySelector('.cvp-both');
   var msg = box.querySelector('.cvp-msg');
   var liveEl = box.querySelector('.cvp-live');
   var form = box.querySelector('.cvp-form');
   var list = box.querySelector('.cvp-list');
 
-  STYLES.forEach(function (s) {
+  function option(x, kind, built) {
     var b = document.createElement('button');
     b.type = 'button';
-    b.className = 'cvp-opt';
-    b.dataset.style = s.id;
+    b.className = 'cvp-opt' + (built ? '' : ' is-off');
+    b.dataset[kind] = x.id;
     b.setAttribute('role', 'radio');
-    b.innerHTML = '<span class="cvp-sw" style="--a:' + s.sw[0] + ';--b:' + s.sw[1] + '"></span><span class="cvp-name">' + s.name + '</span><span class="cvp-note">' + s.note + '</span>';
-    b.addEventListener('click', function () { preview(s.id); });
-    grid.appendChild(b);
-    var o = document.createElement('option');
-    o.value = s.id;
-    o.textContent = s.name;
-    form.elements.style.appendChild(o);
-  });
-
-  // Pages with `toggle`: show or hide the public page. Pages with `colors`: the colour palette (saved at once).
-  var vis = box.querySelector('.cvp-vis');
-  var visBox = box.querySelector('.cvp-vis-box');
-  var col = box.querySelector('.cvp-col');
-  var colorGrid = box.querySelector('.cvp-colors');
-  function colorName(id) { var c = COLORS.filter(function (x) { return x.id === id; })[0]; return c ? c.name : id; }
-  COLORS.forEach(function (c) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'cvp-opt';
-    b.dataset.color = c.id;
-    b.setAttribute('role', 'radio');
-    b.innerHTML = '<span class="cvp-sw" style="--a:' + c.sw[0] + ';--b:' + c.sw[1] + '"></span><span class="cvp-name">' + c.name + '</span><span class="cvp-note">' + c.note + '</span>';
+    if (!built) { b.setAttribute('aria-disabled', 'true'); b.title = 'Not built for this page yet'; }
+    b.innerHTML = sw(x) + '<span class="cvp-name">' + esc(x.name) + '</span><span class="cvp-note">' + esc(built ? x.note : 'Not built for this page yet') + '</span>';
     b.addEventListener('click', function () {
-      if (!state || !state.colors || state.colors.indexOf(c.id) < 0) return;
-      root.setAttribute(CFG.colorAttr, c.id);
-      send({ color: c.id }, 'Colour is now ' + c.name + ' for every style.').then(function (ok) {
-        if (ok) try { localStorage.setItem(CFG.page + '-color-live', state.color); } catch (e) {}
-        root.setAttribute(CFG.colorAttr, state.color);
-        refresh();
-      });
+      if (b.classList.contains('is-off') || !picks[size]) return;
+      var next = { style: picks[size].style, color: picks[size].color };
+      next[kind] = x.id;
+      preview(next);
     });
-    colorGrid.appendChild(b);
+    return b;
+  }
+  CAT.styles.forEach(function (s) { sGrid.appendChild(option(s, 'style', BUILT_S.indexOf(s.id) >= 0)); });
+  COLORS.forEach(function (c) { cGrid.appendChild(option(c, 'color', BUILT_C.indexOf(c.id) >= 0)); });
+  BUILT_S.forEach(function (id) { var o = document.createElement('option'); o.value = id; o.textContent = sName(id); form.elements.style.appendChild(o); });
+  BUILT_C.forEach(function (id) { var o = document.createElement('option'); o.value = id; o.textContent = cName(id); form.elements.color.appendChild(o); });
+
+  box.querySelectorAll('.cvp-size button').forEach(function (b) {
+    b.addEventListener('click', function () { setSize(b.dataset.size); });
   });
-  visBox.addEventListener('change', function () {
-    var on = visBox.checked;
-    send({ visible: on }, on ? 'The page is now public, and its menu links show on every page.' : 'The page is now hidden: visitors get “not found”.');
-  });
-  function showExtras() {
-    if (!state) return;
-    vis.hidden = !('visible' in state);
-    col.hidden = !state.colors;
-    if (state.colors && CFG.colorAttr) root.setAttribute(CFG.colorAttr, state.color);
+  function setSize(s) {
+    size = s;
+    showPhone(s === 'mobile');
+    if (s === 'mobile') sendToPhone();
+    msg.textContent = '';
+    showSections();
+    refresh();
   }
 
-  function current() { return (CFG.attr && root.getAttribute(CFG.attr)) || (STYLES[0] && STYLES[0].id); }
-  function nameOf(id) { var s = STYLES.filter(function (x) { return x.id === id; })[0]; return s ? s.name : id; }
-  function nice(d) {
-    var p = d.split('-');
-    return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  function preview(look) {
+    picks[size] = look;
+    if (size === 'web') SL.apply(look); else sendToPhone();
+    msg.textContent = state && state.looks && !same(look, state.looks[size]) ? 'Preview only. Visitors on ' + (size === 'web' ? 'computers' : 'phones') + ' see ' + lookName(state.looks[size]) + '.' : '';
+    refresh();
   }
-  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   function refresh() {
-    var cur = current();
-    grid.querySelectorAll('.cvp-opt').forEach(function (b) {
-      b.setAttribute('aria-checked', String(b.dataset.style === cur));
-      b.classList.toggle('is-live', !!state && b.dataset.style === state.style);
-      b.classList.toggle('is-base', !!state && b.dataset.style === state.base);
+    box.querySelectorAll('.cvp-size button').forEach(function (b) {
+      var on = b.dataset.size === size;
+      b.setAttribute('aria-selected', String(on));
+      b.classList.toggle('is-on', on);
+    });
+    box.querySelectorAll('.cvp-for').forEach(function (el) { el.textContent = '· ' + SIZES[size]; });
+    var p = picks[size];
+    var live = state && state.looks ? state.looks[size] : null;
+    var base = state && state.base ? state.base[size] : null;
+    sGrid.querySelectorAll('.cvp-opt').forEach(function (b) {
+      b.setAttribute('aria-checked', String(!!p && b.dataset.style === p.style));
+      b.classList.toggle('is-live', !!live && b.dataset.style === live.style);
+      b.classList.toggle('is-base', !!base && b.dataset.style === base.style);
+    });
+    var own = !!p && ownColor(p.style);
+    colNote.hidden = !own;
+    if (own) colNote.textContent = sName(p.style) + ' keeps its own colours: the colour choice does not change it.';
+    cGrid.classList.toggle('is-muted', own);
+    cGrid.querySelectorAll('.cvp-opt').forEach(function (b) {
+      b.setAttribute('aria-checked', String(!!p && b.dataset.color === p.color));
+      b.classList.toggle('is-live', !!live && !ownColor(live.style) && b.dataset.color === live.color);
+      b.classList.toggle('is-base', !!base && !ownColor(base.style) && b.dataset.color === base.color);
     });
     if (!state) return;
-    if (state.colors) {
-      var curColor = (CFG.colorAttr && root.getAttribute(CFG.colorAttr)) || state.color;
-      colorGrid.querySelectorAll('.cvp-opt').forEach(function (b) {
-        b.setAttribute('aria-checked', String(b.dataset.color === curColor));
-        b.classList.toggle('is-live', b.dataset.color === state.color);
-      });
+    if (!BUILT_S.length) {
+      liveEl.innerHTML = 'No style is built for <b>' + esc(CFG.title) + '</b> yet. All styles and colours are listed so you can see what is planned.';
+      saveBtn.disabled = bothBtn.disabled = true;
+      saveBtn.textContent = 'Nothing to save';
+      return;
     }
-    if ('visible' in state) visBox.checked = state.visible;
+    var line = function (s) {
+      var a = state.active && state.active[s];
+      return '<span class="cvp-line' + (s === size ? ' is-on' : '') + '"><span aria-hidden="true">' + ICON[s] + '</span> ' + SIZES[s] + ': <b>' + esc(lookName(state.looks[s])) + '</b>' +
+        (a ? ' <span class="cvp-tag">scheduled until ' + esc(nice(a.to)) + '</span>' : '') + '</span>';
+    };
     liveEl.innerHTML = ('visible' in state && !state.visible ? '<span class="cvp-tag cvp-tag--off">Hidden from the public</span><br>' : '') +
-      'Visitors see: <b>' + esc(nameOf(state.style)) + '</b>' +
-      (state.colors ? ' · ' + esc(colorName(state.color)) : '') +
-      (state.active ? ' <span class="cvp-tag">scheduled until ' + esc(nice(state.active.to)) + '</span>' : '') +
-      '<br><span class="cvp-sub">Default: ' + esc(nameOf(state.base)) + '</span>';
-    save.disabled = cur === state.base;
-    save.textContent = save.disabled ? 'Default: ' + nameOf(state.base) : 'Set “' + nameOf(cur) + '” as default';
+      'Visitors see now:<br>' + line('web') + '<br>' + line('mobile');
+    var changed = !!p && !same(p, base);
+    saveBtn.disabled = !changed;
+    saveBtn.textContent = changed ? 'Save for ' + SIZES[size] : 'Saved for ' + SIZES[size];
+    var other = size === 'web' ? 'mobile' : 'web';
+    bothBtn.disabled = !p || (same(p, base) && same(p, state.base[other]));
     renderSchedule();
   }
 
   function renderSchedule() {
     list.innerHTML = '';
-    if (!state.schedule.length) {
-      list.innerHTML = '<li class="cvp-empty">No scheduled periods.</li>';
-      return;
-    }
+    if (!state.schedule.length) { list.innerHTML = '<li class="cvp-empty">No scheduled periods.</li>'; return; }
     state.schedule.forEach(function (p, i) {
       var li = document.createElement('li');
       var status = p.to < state.today ? 'past' : p.from > state.today ? 'upcoming' : 'now';
+      var c = find(CAT.colors, p.color) || find(CAT.styles, p.style);
       li.className = 'cvp-period is-' + status;
-      li.innerHTML =
-        '<span class="cvp-sw cvp-sw--sm" style="--a:' + STYLES.filter(function (s) { return s.id === p.style; })[0].sw.join(';--b:') + '"></span>' +
-        '<span class="cvp-period-text"><b>' + esc(nameOf(p.style)) + '</b> <span class="cvp-badge">' + status + '</span><br>' +
-        esc(nice(p.from)) + ' → ' + esc(nice(p.to)) + '</span>' +
+      li.innerHTML = sw(ownColor(p.style) ? find(CAT.styles, p.style) : c).replace('cvp-sw', 'cvp-sw cvp-sw--sm') +
+        '<span class="cvp-period-text"><b>' + esc(lookName(p)) + '</b> <span class="cvp-badge">' + status + '</span><br>' +
+        esc(p.size === 'both' ? 'Website and mobile' : SIZES[p.size]) + ' · ' + esc(nice(p.from)) + ' → ' + esc(nice(p.to)) + '</span>' +
         '<button type="button" class="cvp-del" aria-label="Remove this period" title="Remove">✕</button>';
-      li.querySelector('.cvp-period-text').addEventListener('click', function () { preview(p.style); });
+      li.querySelector('.cvp-period-text').addEventListener('click', function () {
+        if (p.size !== 'both' && p.size !== size) setSize(p.size);
+        preview({ style: p.style, color: p.color });
+      });
       li.querySelector('.cvp-del').addEventListener('click', function () {
         var next = state.schedule.slice();
         next.splice(i, 1);
@@ -299,12 +383,6 @@
     });
   }
 
-  function preview(id) {
-    root.setAttribute(CFG.attr, id);
-    msg.textContent = state && id !== state.style ? 'Preview only. Visitors see ' + nameOf(state.style) + '.' : '';
-    refresh();
-  }
-
   function send(body, okText) {
     msg.textContent = 'Saving…';
     return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' })
@@ -312,7 +390,7 @@
       .then(function (res) {
         if (!res.ok) throw new Error(res.d.error || 'Save failed');
         state = res.d;
-        try { localStorage.setItem(LIVE_KEY, state.style); } catch (e) {}
+        if (state.looks) try { localStorage.setItem('look:' + CFG.page, JSON.stringify(state.looks)); } catch (e) {}
         msg.textContent = okText;
         refresh();
         return true;
@@ -320,26 +398,69 @@
       .catch(function (e) { msg.textContent = e.message.indexOf('Not logged in') === 0 ? 'Session ended: reload to log in again.' : e.message; refresh(); return false; });
   }
 
-  if (!STYLES.length) {
-    var feet = box.querySelectorAll('.cvp-foot');
-    box.querySelector('.cvp-body').innerHTML = '<p class="cvp-live">This page has no colour styles yet.</p>';
-    feet.forEach(function (f) { box.querySelector('.cvp-body').appendChild(f); });
-  } else fetch(API, { cache: 'no-store' })
+  saveBtn.addEventListener('click', function () {
+    var p = picks[size];
+    if (p) send({ look: { size: size, style: p.style, color: p.color } }, SIZES[size] + ' visitors now get ' + lookName(p) + '.');
+  });
+  bothBtn.addEventListener('click', function () {
+    var p = picks[size];
+    if (!p) return;
+    picks.web = picks.mobile = { style: p.style, color: p.color };
+    SL.apply(picks.web); sendToPhone();
+    send({ look: { size: 'both', style: p.style, color: p.color } }, 'Computers and phones now get ' + lookName(p) + '.');
+  });
+
+  // Pages with `toggle`: show or hide the public page.
+  var vis = box.querySelector('.cvp-vis');
+  var visBox = box.querySelector('.cvp-vis-box');
+  function showVis() { box.querySelector('.cvp-switch-state').textContent = visBox.checked ? 'Active — shown to visitors' : 'Inactive — hidden from visitors'; }
+  visBox.addEventListener('change', function () {
+    var on = visBox.checked;
+    showVis();
+    send({ visible: on }, on ? 'The page is now public, and its menu links show on every page.' : 'The page is now hidden: visitors get “not found”.');
+  });
+
+  form.elements.from.addEventListener('change', function () {
+    if (form.elements.to.value < form.elements.from.value) form.elements.to.value = form.elements.from.value;
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!state) return;
+    var p = { style: form.elements.style.value, color: form.elements.color.value, size: form.elements.size.value, from: form.elements.from.value, to: form.elements.to.value };
+    if (!p.from || !p.to || p.from > p.to) { msg.textContent = 'The start date must be on or before the end date.'; return; }
+    var clash = state.schedule.filter(function (q) { return q.from <= p.to && p.from <= q.to && (q.size === 'both' || p.size === 'both' || q.size === p.size); })[0];
+    send({ schedule: state.schedule.concat([p]) },
+      lookName(p) + ' scheduled ' + nice(p.from) + ' → ' + nice(p.to) + '.' +
+      (clash ? ' It overlaps ' + lookName(clash) + '; the period that starts first wins.' : ''));
+  });
+
+  refresh();
+  fetch(API, { cache: 'no-store' })
     .then(function (r) { return r.json(); })
     .then(function (d) {
       state = d;
-      root.setAttribute(CFG.attr, d.style);
+      if (d.base) {
+        picks.web = { style: d.base.web.style, color: d.base.web.color };
+        picks.mobile = { style: d.base.mobile.style, color: d.base.mobile.color };
+        SL.apply(picks.web);
+      }
       form.elements.from.value = d.today;
       form.elements.to.value = d.today;
+      box.querySelector('.cvp-sched').hidden = !BUILT_S.length;
+      vis.hidden = !('visible' in d);
+      if ('visible' in d) { visBox.checked = d.visible; showVis(); }
       showDownload();
-      showExtras();
+      showSections();
+      showBanner();
+      setupSecBars();
+      setupProjectBars();
       setupFocus();
       refresh();
     })
     .catch(function () { msg.textContent = 'Could not read the live settings.'; });
 
   // CV only: what the Download CV button gives, for every visitor (state.download: 'page' or 'pdf').
-  var dl = box.querySelector('.cvp-dl');
+  var dl = box.querySelector('.cvp-dlc');
   function showDownload() {
     if (!state || !state.downloads) return;
     dl.hidden = false;
@@ -350,6 +471,208 @@
     var v = e.target.value;
     send({ download: v }, 'Download CV now gives ' + (v === 'pdf' ? 'the résumé file.' : 'a PDF made from the page.')).then(showDownload);
   });
+
+  // Blog only: the banner bar, autoplay and which animations visitors get (state.banner; worker/site_settings.js).
+  var bnr = box.querySelector('.cvp-banner');
+  function showBanner() {
+    if (!state || !state.banner) return;
+    bnr.hidden = false;
+    var b = state.banner;
+    bnr.querySelector('[name="bar"]').checked = b.bar;
+    bnr.querySelector('[name="autoplay"]').checked = b.autoplay;
+    bnr.querySelectorAll('[name="topic"]').forEach(function (c) { c.checked = b.topics.indexOf(c.value) >= 0; });
+    if (window.blogBanner) window.blogBanner.set(b);
+  }
+  bnr.addEventListener('change', function (e) {
+    var topics = [].filter.call(bnr.querySelectorAll('[name="topic"]'), function (c) { return c.checked; }).map(function (c) { return c.value; });
+    if (!topics.length) { e.target.checked = true; msg.textContent = 'Keep at least one animation.'; return; }
+    var b = { bar: bnr.querySelector('[name="bar"]').checked, autoplay: bnr.querySelector('[name="autoplay"]').checked, topics: topics };
+    send({ banner: b }, 'Banner saved for all visitors.').then(showBanner);
+  });
+
+  // CV only: Scroll or Pages for the size being edited (state.sections = {web, mobile}); the page in the panel and
+  // the phone frame show it at once.
+  var secs = box.querySelector('.cvp-secs');
+  function showSections() {
+    if (!state || !state.sections) return;
+    secs.hidden = false;
+    secs.querySelector('.cvp-secs-size').textContent = size === 'web' ? 'computers' : 'phones';
+    secs.querySelectorAll('input').forEach(function (r) { r.checked = r.value === state.sections[size]; });
+    if (window.cvPages) window.cvPages.set(state.sections);
+    sendToPhone();
+  }
+  secs.addEventListener('change', function (e) {
+    var v = e.target.value;
+    send({ sections: { size: size, mode: v } }, 'The CV now ' + (v === 'pages' ? 'turns its sections as pages' : 'scrolls through its sections') + ' on ' + (size === 'web' ? 'computers.' : 'phones.')).then(showSections);
+  });
+
+  // CV only: a bar on each section (cv-content.js). The switch shows or hides the section for visitors; Edit makes
+  // its texts editable right on the page, Save stores them for the language being shown (state.content).
+  var secReady = false;
+  function setupSecBars() {
+    var C = window.cvContent;
+    if (secReady || !C || !state || !state.content) return;
+    secReady = true;
+    C.apply(state.content, true);
+    var NAMES = { about: 'About me', contacts: 'Contacts', experience: 'Experiences', skills: 'Skills', languages: 'Languages', education: 'Educations', patents: 'Patents', publications: 'Publications', projects: 'Projects' };
+    var LANG_NAME = { en: 'English', pt: 'Portuguese', nl: 'Dutch', de: 'German', fr: 'French', it: 'Italian', es: 'Spanish' };
+    function copy() { return JSON.parse(JSON.stringify(state.content)); }
+    function save(c, text) {
+      return send({ content: c }, text).then(function (ok) { if (ok) C.apply(state.content, true); paintAll(); return ok; });
+    }
+    var bars = [];
+    function paintAll() { bars.forEach(function (b) { b.paint(); }); }
+    C.sections().forEach(function (s) {
+      var sec = s.el, key = s.key, name = NAMES[key] || key;
+      var bar = document.createElement('div');
+      bar.className = 'cvp-secbar';
+      bar.setAttribute('contenteditable', 'false');
+      bar.innerHTML =
+        '<label class="cvp-secbar-sw" title="Show this section to visitors"><input type="checkbox" role="switch"><span class="cvp-switch-track" aria-hidden="true"></span><span class="cvp-secbar-state"></span></label>' +
+        '<button type="button" class="cvp-secbar-btn cvp-secbar-edit">✎ Edit</button>' +
+        '<button type="button" class="cvp-secbar-btn cvp-secbar-save" hidden>Save</button>' +
+        '<button type="button" class="cvp-secbar-btn cvp-secbar-cancel" hidden>Cancel</button>' +
+        '<button type="button" class="cvp-secbar-btn cvp-secbar-reset" hidden title="Put this section\'s texts back to the ones in cv.html">Reset texts</button>' +
+        '<span class="cvp-secbar-note" hidden></span>';
+      sec.classList.add('cvp-has-secbar');
+      sec.prepend(bar);
+      var sw = bar.querySelector('input'), stateEl = bar.querySelector('.cvp-secbar-state');
+      var bEdit = bar.querySelector('.cvp-secbar-edit'), bSave = bar.querySelector('.cvp-secbar-save'),
+        bCancel = bar.querySelector('.cvp-secbar-cancel'), bReset = bar.querySelector('.cvp-secbar-reset'), note = bar.querySelector('.cvp-secbar-note');
+      var editing = false, before = null;
+      var edited = function () { return C.parts(sec).some(function (el) { return state.content.text[C.idOf(el)]; }); };
+      bar.paint = function () {
+        var on = state.content.hidden.indexOf(key) < 0;
+        sw.checked = on;
+        stateEl.textContent = on ? 'Public' : 'Hidden';
+        bar.classList.toggle('is-hidden', !on);
+        bReset.hidden = editing || !edited();
+      };
+      sw.addEventListener('change', function () {
+        var c = copy();
+        c.hidden = c.hidden.filter(function (x) { return x !== key; });
+        if (!sw.checked) c.hidden.push(key);
+        save(c, name + (sw.checked ? ' is shown to visitors again.' : ' is now hidden from visitors.'));
+      });
+      function setEditing(on) {
+        editing = on;
+        sec.classList.toggle('cvp-editing', on);
+        bEdit.hidden = on; bSave.hidden = !on; bCancel.hidden = !on;
+        note.hidden = !on;
+        note.textContent = on ? 'Editing in ' + LANG_NAME[C.lang()] + '. Other languages keep their text.' : '';
+        C.parts(sec).forEach(function (el) {
+          if (on) { el.setAttribute('contenteditable', 'plaintext-only'); el.spellcheck = true; }
+          else el.removeAttribute('contenteditable');
+        });
+        bar.paint();
+      }
+      bEdit.addEventListener('click', function () {
+        before = new Map();
+        C.parts(sec).forEach(function (el) { before.set(el, el.textContent); });
+        bSave.textContent = 'Save (' + C.lang().toUpperCase() + ')';
+        setEditing(true);
+        var firstPart = C.parts(sec)[0];
+        if (firstPart) firstPart.focus();
+      });
+      bCancel.addEventListener('click', function () {
+        before.forEach(function (t, el) { el.textContent = t; });
+        setEditing(false);
+      });
+      bSave.addEventListener('click', function () {
+        var lang = C.lang(), c = copy(), n = 0;
+        C.parts(sec).forEach(function (el) {
+          var t = el.textContent;
+          if (t === before.get(el)) return;
+          var id = C.idOf(el), orig = C.original(el), k = orig.all !== undefined ? 'all' : lang;
+          var entry = c.text[id] || {};
+          if (t.trim() === '' || t === (k === 'all' ? orig.all : orig[lang])) delete entry[k]; else entry[k] = t;
+          if (Object.keys(entry).length) c.text[id] = entry; else delete c.text[id];
+          n++;
+        });
+        if (!n) { setEditing(false); return; }
+        save(c, name + ': ' + n + ' text' + (n > 1 ? 's' : '') + ' saved for visitors.').then(function (ok) { if (ok) setEditing(false); });
+      });
+      bReset.addEventListener('click', function () {
+        if (!confirm('Put every text of ' + name + ' back to the original in cv.html, in all languages?')) return;
+        var c = copy();
+        C.parts(sec).forEach(function (el) { delete c.text[C.idOf(el)]; });
+        save(c, name + ': texts are back to the originals.');
+      });
+      // while editing: links do not navigate, Enter does not add lines
+      sec.addEventListener('click', function (e) { if (editing && e.target.closest('a') && !e.target.closest('.cvp-secbar')) e.preventDefault(); }, true);
+      sec.addEventListener('keydown', function (e) {
+        if (!editing) return;
+        if (e.key === 'Enter' && e.target.isContentEditable) { e.preventDefault(); }
+        if (e.key === 'Escape') bCancel.click();
+      });
+      bars.push(bar);
+      bar.paint();
+    });
+  }
+
+  // My Projects only: a bar on every project card (my-projects.js, window.myProjects). The switch shows or hides the
+  // project for visitors; Edit opens its popup in edit mode, where every text, the keywords and the links are typed
+  // into directly. Only what differs from my-projects.js is saved (state.content.edits), story texts per language.
+  var projReady = false;
+  function setupProjectBars() {
+    var M = window.myProjects;
+    if (projReady || !M || !state || !state.content || CFG.page !== 'my-projects') return;
+    projReady = true;
+    M.apply(state.content);
+    function copy() { return JSON.parse(JSON.stringify(state.content)); }
+    function save(c, text) { return send({ content: c }, text).then(function (ok) { if (ok) M.apply(state.content); return ok; }); }
+    function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+    M.onRender(function (grid) {
+      grid.querySelectorAll('.pg-card').forEach(function (card) {
+        if (card.querySelector('.cvp-secbar')) return;
+        var id = card.getAttribute('data-project-id'), p = M.project(id);
+        var bar = document.createElement('div');
+        bar.className = 'cvp-secbar';
+        bar.innerHTML = '<label class="cvp-secbar-sw" title="Show this project to visitors"><input type="checkbox" role="switch"><span class="cvp-switch-track" aria-hidden="true"></span><span class="cvp-secbar-state"></span></label>' +
+          '<button type="button" class="cvp-secbar-btn cvp-secbar-edit">✎ Edit</button>' +
+          '<button type="button" class="cvp-secbar-btn cvp-secbar-reset" title="Put this project back to the texts in my-projects.js">Reset</button>';
+        ['click', 'pointerdown', 'keydown'].forEach(function (t) { bar.addEventListener(t, function (e) { e.stopPropagation(); }); });
+        var sw = bar.querySelector('input'), on = state.content.hidden.indexOf(id) < 0;
+        sw.checked = on;
+        bar.querySelector('.cvp-secbar-state').textContent = on ? 'Public' : 'Hidden';
+        bar.classList.toggle('is-hidden', !on);
+        bar.querySelector('.cvp-secbar-reset').hidden = !state.content.edits[id];
+        sw.addEventListener('change', function () {
+          var c = copy();
+          c.hidden = c.hidden.filter(function (x) { return x !== id; });
+          if (!sw.checked) c.hidden.push(id);
+          save(c, p.title + (sw.checked ? ' is shown to visitors again.' : ' is now hidden from visitors.'));
+        });
+        bar.querySelector('.cvp-secbar-reset').addEventListener('click', function () {
+          if (!confirm('Put ' + p.title + ' back to the texts, keywords and links in my-projects.js (all languages)?')) return;
+          var c = copy(); delete c.edits[id];
+          save(c, p.title + ' is back to the original.');
+        });
+        bar.querySelector('.cvp-secbar-edit').addEventListener('click', function () {
+          M.edit(id, function (v) {
+            var base = M.base(id), c = copy(), e = c.edits[id] || {};
+            if (v.title && v.title !== base.title) e.title = v.title; else delete e.title;
+            if (v.short && v.short !== (base.shortDescription || '')) e.short = v.short; else delete e.short;
+            M.parts.forEach(function (k) {
+              if (!(k in v.story)) return;
+              var t = v.story[k], orig = base.story && base.story[k] ? (base.story[k][v.lang] || base.story[k].en) : '';
+              e.story = e.story || {};
+              var one = e.story[k] || {};
+              if (!t || t === orig) delete one[v.lang]; else one[v.lang] = t;
+              if (Object.keys(one).length) e.story[k] = one; else delete e.story[k];
+            });
+            if (e.story && !Object.keys(e.story).length) delete e.story;
+            if (v.keywords && !same(v.keywords, base.tech || [])) e.keywords = v.keywords; else delete e.keywords;
+            var baseLinks = (base.links || []).map(function (l) { return { label: l.label, url: l.url }; });
+            if (v.links && !same(v.links, baseLinks)) e.links = v.links; else delete e.links;
+            if (Object.keys(e).length) c.edits[id] = e; else delete c.edits[id];
+            save(c, p.title + ': saved for visitors (' + v.lang.toUpperCase() + ').').then(function (ok) { if (ok) M.close(); });
+          });
+        });
+        card.appendChild(bar);
+      });
+    });
+  }
 
   // CV only: add parts to, or remove parts from, a focus area's highlight (cv.html exposes window.cvFocus).
   var fx = box.querySelector('.cvp-fx');
@@ -384,7 +707,7 @@
         toggleFocus(key, el, on);
       });
       el.classList.add('cv-hl-editable');
-      el.appendChild(b);
+      (el.tagName === 'TR' ? el.firstElementChild : el).appendChild(b); // a table row: inside its first cell
     });
   }
   function saveFocus(key, c, text) {
@@ -420,24 +743,6 @@
     drawFocus();
   }
 
-  save.addEventListener('click', function () {
-    var id = current();
-    send({ style: id }, 'Default is now ' + nameOf(id) + '.');
-  });
-
-  form.elements.from.addEventListener('change', function () {
-    if (form.elements.to.value < form.elements.from.value) form.elements.to.value = form.elements.from.value;
-  });
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (!state) return;
-    var p = { style: form.elements.style.value, from: form.elements.from.value, to: form.elements.to.value };
-    if (!p.from || !p.to || p.from > p.to) { msg.textContent = 'The start date must be on or before the end date.'; return; }
-    var clash = state.schedule.filter(function (q) { return q.from <= p.to && p.from <= q.to; })[0];
-    send({ schedule: state.schedule.concat([p]) },
-      nameOf(p.style) + ' scheduled ' + nice(p.from) + ' → ' + nice(p.to) + '.' +
-      (clash ? ' It overlaps ' + nameOf(clash.style) + '; the period that starts first wins.' : ''));
-  });
 
   // Image Gallery only (CFG.gallery): replace, add and remove photos and edit their text (worker/gallery.js).
   // Images are made at most 1800 px and WebP (JPEG where the browser cannot write WebP) before upload.
@@ -475,6 +780,7 @@
           '<input name="caption" maxlength="200" placeholder="Caption" value="' + esc(p.caption || '') + '" aria-label="Caption">' +
           '<input name="year" maxlength="4" inputmode="numeric" placeholder="Year" value="' + esc(p.year || '') + '" aria-label="Year">' +
           (p.sample ? '<span class="cvp-badge">sample</span>' : '') +
+          (p.video ? '<span class="cvp-badge">video</span>' : '') +
           '</div>' +
           '<div class="cvp-gal-btns"><label class="cvp-gal-rep" title="Replace this photo">Replace<input type="file" accept="image/*" hidden></label>' +
           '<button type="button" class="cvp-del" aria-label="Remove this photo" title="Remove">✕</button></div>';
@@ -582,7 +888,7 @@
     sec.className = 'cvp-sched cvp-res';
     sec.open = true;
     sec.innerHTML = '<summary>Table rows</summary>' +
-      '<p class="cvp-hint">Add, edit, remove or move the rows of the research table. Saved for all visitors.</p>' +
+      '<p class="cvp-hint">Add, edit, remove or move the papers. Saved for all visitors. Only rows of type Publications are shown on the page; the four research areas above the papers are written in researcher.html.</p>' +
       '<button type="button" class="cvp-add cvp-res-new">Add row</button>' +
       '<ul class="cvp-res-list"><li class="cvp-empty">Loading…</li></ul>' +
       '<p class="cvp-msg cvp-res-msg" role="status"></p>';

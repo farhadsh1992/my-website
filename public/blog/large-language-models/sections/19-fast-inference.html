@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-themes="blue green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-pt="Porque a inferência moderna de LLMs é rápida | Modelos de linguagem de grande escala — Da tokenização ao RAG agêntico" data-fa="دلایل سرعت استنتاج مدل‌های زبانی جدید | مدل‌های زبانی بزرگ — از توکن‌سازی تا RAG عاملی">Why modern LLM inference is fast | Large Language Models — From Tokenization to Agentic RAG</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../side-menu.css">
+<link rel="stylesheet" href="../css/diagrams.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/interactive-demos.css">
+<script src="../ui.js"></script>
+<script src="../side-menu.js" defer></script>
+<script src="../javascripts/navigation.js" defer></script>
+<script src="../javascripts/animations.js" defer></script>
+<script src="../javascripts/tokenizer.js" defer></script>
+<script src="../javascripts/embeddings.js" defer></script>
+<script src="../javascripts/attention.js" defer></script>
+<script src="../javascripts/transformer.js" defer></script>
+<script src="../javascripts/kv-cache.js" defer></script>
+<script src="../javascripts/rag-pipeline.js" defer></script>
+<script src="../javascripts/calculators.js" defer></script>
+<script src="../javascripts/copy-latex.js" defer></script>
+<!-- T-801 uses the blog's root assets when hosted by the blog. -->
+<script>
+(() => {
+  'use strict';
+  if (!['farhadshad.com','www.farhadshad.com'].includes(location.hostname)) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = '/t801.css';
+  const widget = document.createElement('script');
+  widget.src = '/t801.js';
+  document.head.append(css);
+  document.addEventListener('DOMContentLoaded', () => document.head.append(widget), {once:true});
+})();
+</script>
+</head>
+<body>
+<a class="llm-skip" href="#main" data-pt="Saltar para o conteúdo" data-fa="رفتن به محتوا">Skip to content</a><header id="top"><div class="wrap"><p><a href="../index.html" data-pt="Todos os temas" data-fa="همهٔ موضوع‌ها">All topics</a> / <a href="../index.html#inference" data-pt="Cache KV e inferência eficiente" data-fa="کش KV و استنتاج کارآمد">KV cache and efficient inference</a></p><h1 data-pt="Porque a inferência moderna de LLMs é rápida" data-fa="دلایل سرعت استنتاج مدل‌های زبانی جدید">Why modern LLM inference is fast</h1><p class="llm-lesson-summary" data-pt="Explorar kernels paralelos e especulação." data-fa="بررسی کرنل‌های موازی و رمزگشایی حدسی">Explore parallel kernels and speculation.</p></div></header>
+<main class="wrap lesson" id="main"><nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#intro" data-pt="Introdução e objetivos" data-fa="مقدمه و اهداف">Introduction and objectives</a></li><li><a href="#intuition" data-pt="Intuição e fluxo" data-fa="درک شهودی و جریان کار">Intuition and workflow</a></li><li><a href="#mechanics" data-pt="Mecanismo e matemática" data-fa="سازوکار و ریاضیات">Mechanics and mathematics</a></li><li><a href="#example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#lab" data-pt="Laboratório interativo" data-fa="آزمایشگاه تعاملی">Interactive lab</a></li><li><a href="#practice" data-pt="Variantes, limites e aplicações" data-fa="گونه‌ها، محدودیت‌ها و کاربردها">Variants, limits and applications</a></li><li><a href="#code" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#interview" data-pt="Questão de entrevista" data-fa="سؤال مصاحبه">Interview question</a></li><li><a href="#references" data-pt="Referências e vídeos" data-fa="مراجع و ویدیوها">References and videos</a></li><li><a href="#summary" data-pt="Ideias principais" data-fa="نکات کلیدی">Key takeaways</a></li></ol></nav><article lang="en" dir="ltr"><section id="intro" class="level2"><h2>1. Introduction and objectives</h2>
+<p><strong>Sequential sampling leaves ample work for GPU parallelism.</strong> Distinguish compute optimizations, memory optimizations and scheduling techniques, then explore how speculative decoding verifies multiple positions together.</p></section>
+<section id="intuition" class="level2"><h2>2. Intuition and workflow</h2>
+<p>A decode step runs many matrix multiplications, dot products and reductions. GPUs parallelize this within a step. KV cache avoids repeated old states. Quantization reduces bytes moved for weights or cache and can speed inference when hardware kernels fit the format.</p><figure class="llm-diagram"><svg viewBox="0 0 520 220" role="img" aria-label="Draft candidate tokens → Target verifies together → Accept prefix → Correct mismatch" xmlns="http://www.w3.org/2000/svg"><rect class="llm-current" x="20" y="10" width="480" height="31" rx="6"/><text x="260" y="30" text-anchor="middle">Draft candidate tokens</text><text x="260" y="56" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="62" width="480" height="31" rx="6"/><text x="260" y="82" text-anchor="middle">Target verifies together</text><text x="260" y="108" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="114" width="480" height="31" rx="6"/><text x="260" y="134" text-anchor="middle">Accept prefix</text><text x="260" y="160" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="166" width="480" height="31" rx="6"/><text x="260" y="186" text-anchor="middle">Correct mismatch</text></svg><figcaption>Draft candidate tokens → Target verifies together → Accept prefix → Correct mismatch</figcaption></figure></section>
+<section id="mechanics" class="level2"><h2>3. Mechanics and mathematics</h2>
+<p>FlashAttention tiles exact attention to reduce memory traffic. PagedAttention manages cache in blocks. Continuous batching admits and removes requests between iterations and improves utilization; a heavily loaded scheduler can trade higher throughput for longer queueing.</p><div class="llm-math" tabindex="0" role="region" aria-label="Equation 1" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>t</mi><mi>response</mi></msub><mo>≈</mo><mi>TTFT</mi><mo>+</mo><mfrac><mrow><msub><mi>N</mi><mi>out</mi></msub><mo>−</mo><mn>1</mn></mrow><msub><mi>r</mi><mi>dec</mi></msub></mfrac></math><textarea id="latex-1" hidden>t_{\rm response}\approx\mathrm{TTFT}+(N_{\rm out}-1)/r_{\rm dec}</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-1">Copy LaTeX</button><span role="status"></span></div><p>TTFT is time to first streamed token and r₍dec₎ is decode throughput in tokens per second thereafter.</p></div></section>
+<section id="example" class="level2"><h2>4. Worked example</h2>
+<div class="llm-example"><p>Speculative decoding lets a draft model propose k tokens. The target evaluates candidates in one forward pass; for greedy decoding it accepts until the first disagreement, then emits the target choice. Distribution-preserving sampling uses an acceptance/correction procedure based on draft and target probabilities.</p></div></section>
+<section id="lab" class="level2"><h2>5. Interactive lab</h2>
+<div class="llm-lab" data-demo="speculate" role="group" aria-label="Greedy speculative decoding"><h3>Greedy speculative decoding</h3></div></section>
+<section id="practice" class="level2"><h2>6. Variants, limits and applications</h2>
+<p>If a draft proposes four tokens and the target agrees on the first three, one target verification can emit the three accepted tokens plus the corrected fourth. Whether this is faster than four original steps depends on acceptance rate, draft cost, batch load and target implementation. This example is illustrative.</p><p>Hypothetical application: benchmark a warmed engine at multiple batch sizes. Track decode time, total requests/s, median and tail TTFT, and token agreement when changing precision or enabling a speculative draft.</p></section>
+<section id="code" class="level2"><h2>7. Python implementation</h2>
+<h3>memory.py</h3><div class="llm-copy-row"><button type="button" data-copy="code-1">Copy code</button><a href="../examples/memory.py" download>Download Python</a><span role="status"></span></div><pre class="python" tabindex="0" dir="ltr"><code id="code-1">&quot;&quot;&quot;Theoretical KV payload and latency models; excludes runtime allocation overhead.&quot;&quot;&quot;
+def kv_bytes(batch, layers, length, kv_heads, head_dim, bits):
+    if min(batch, layers, length, kv_heads, head_dim, bits) &lt;= 0:
+        raise ValueError(&quot;positive dimensions and precision are required&quot;)
+    total_bits = 2 * batch * layers * length * kv_heads * head_dim * bits
+    return (total_bits + 7) // 8
+
+def response_seconds(first_token_s, output_tokens, decode_tokens_per_s):
+    if output_tokens &lt; 1 or decode_tokens_per_s &lt;= 0:
+        raise ValueError(&quot;positive token count and decode speed are required&quot;)
+    return first_token_s + (output_tokens - 1) / decode_tokens_per_s
+
+assert kv_bytes(1, 32, 4096, 8, 128, 16) == 512 * 2**20
+assert response_seconds(.4, 101, 25) == 4.4
+print(&quot;512 MiB cache payload and 4.4 s estimated response&quot;)</code></pre></section>
+<section id="interview" class="level2"><h2>8. Interview question</h2>
+<details><summary>Does forcing more draft tokens always improve throughput?</summary><p>Low acceptance can waste draft and target work. Use representative prompts to find an appropriate speculation budget.</p></details></section>
+<section id="references" class="level2"><h2>9. References and videos</h2>
+<ul><li>Tri Dao et al. (2022-05-27). <cite><a href="https://arxiv.org/abs/2205.14135">FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</a></cite>. Tiles attention to reduce memory traffic while retaining dense attention semantics.</li><li>Yaniv Leviathan, Matan Kalman and Yossi Matias (2022-11-30). <cite><a href="https://arxiv.org/abs/2211.17192">Fast Inference from Transformers via Speculative Decoding</a></cite>. Verifies draft candidates in parallel with a target and provides a sampling correction.</li><li>Woosuk Kwon et al. (2023-09-12). <cite><a href="https://arxiv.org/abs/2309.06180">Efficient Memory Management for Large Language Model Serving with PagedAttention</a></cite>. Manages inference KV cache in blocks to support flexible sharing and allocation.</li><li>vLLM contributors (Living documentation). <cite><a href="https://docs.vllm.ai/en/stable/">vLLM documentation</a></cite>. Documents inference, serving, and scheduler and cache configuration.</li><li>ggml-org and llama.cpp contributors (Living repository). <cite><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></cite>. Provides a local inference runtime and GGUF model loading.</li></ul><h3>Video lessons</h3><ul><li>Andrej Karpathy. <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY">Let’s build GPT: from scratch, in code, spelled out</a>. Build causal attention, a training loop and a small generator.</li></ul></section>
+<section id="summary" class="level2"><h2>10. Key takeaways</h2>
+<ul><li>Sequential sampling leaves ample work for GPU parallelism.</li><li>FlashAttention tiles exact attention to reduce memory traffic.</li><li>If a draft proposes four tokens and the target agrees on the first three, one target verification can emit the three accepted tokens plus the corrected fourth.</li></ul></section>
+</article><nav class="chapter-nav" aria-label="Lesson navigation"><a rel="prev" href="18-multi-head-mqa-gqa.html" data-pt="← Atenção multi-cabeça, MQA e GQA" data-fa="→ توجه چندسری، MQA و GQA">← Multi-Head Attention, MQA and GQA</a><a rel="next" href="20-rag-improves-responses.html" data-pt="Como o RAG melhora as respostas →" data-fa="چگونه RAG پاسخ‌ها را بهبود می‌دهد ←">How RAG improves LLM responses →</a></nav><footer class="llm-footer"><a class="back-top" href="#top" data-pt="↑ Voltar ao início" data-fa="↑ بازگشت به بالا">↑ Back to top</a></footer></main></body></html>

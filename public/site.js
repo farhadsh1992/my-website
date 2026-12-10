@@ -22,9 +22,14 @@
   // Menu links to pages the private panel can hide (a[data-gate="<page>"]: Researcher, Image Gallery) stay
   // hidden (style.css) until /api/pages says the page is public; the last answer is cached so they do not
   // flash. In the panel (window.SITE_PANEL_PREVIEW) they are always shown, to reach those panels.
+  // Links to pages that are public until switched off (a[data-hide-gate="<page>"]: CV, My Projects, Blog, AI Twin)
+  // show by default and are hidden only when /api/pages says false.
   function openGates(map) {
     document.querySelectorAll('a[data-gate]').forEach(function (a) {
       a.classList.toggle('gate-open', !!window.SITE_PANEL_PREVIEW || !!(map && map[a.getAttribute('data-gate')]));
+    });
+    document.querySelectorAll('a[data-hide-gate]').forEach(function (a) {
+      a.classList.toggle('gate-closed', !window.SITE_PANEL_PREVIEW && !!map && map[a.getAttribute('data-hide-gate')] === false);
     });
   }
   function gates() {

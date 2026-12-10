@@ -3,6 +3,7 @@
    Colours use their own --x-* variables so the site header keeps the site's palette.
    Modes follow the site theme (html[data-theme="light"] or dark by default);
    the colour style comes from html[data-cv-accent] (blue default, red, dune, avengers, christmas, newyear,
+   wine, white, black, lightblue, darkblue,
    and each of them with the cinema header: blue-cinema, red-cinema, …; `|=` matches "red" and "red-cinema");
    it is chosen in the private /panel/cv page and read by cv.html from /api/settings/cv (worker/). */
 
@@ -421,6 +422,130 @@ html[data-theme="light"][data-cv-accent|="newyear"] body.cv-exec {
   --x-hero-muted: #e9ecff;
 }
 
+/* Wine: plum surfaces, rose accent (follows the light/dark theme like the colours above) */
+html[data-cv-accent|="wine"] body.cv-exec {
+  --x-app-bg: #120b11;
+  --x-page: #1c1219;
+  --x-surface: #2a1b27;
+  --x-ink: #fbeff4;
+  --x-muted: #dcc2cf;
+  --x-accent: #ffadc9;
+  --x-line: #5a3a4f;
+  --x-hero: #5c1a3a;
+  --x-hero-muted: #fdeaf2;
+  --x-glow-hero: #ffadc9;
+}
+html[data-theme="light"][data-cv-accent|="wine"] body.cv-exec {
+  --x-app-bg: #efe4ea;
+  --x-page: #fffcfd;
+  --x-surface: #f8ecf1;
+  --x-ink: #2a1320;
+  --x-muted: #634a57;
+  --x-accent: #8e2453;
+  --x-line: #ead2dd;
+  --x-hero: #5c1a3a;
+  --x-hero-muted: #fdeaf2;
+}
+/* Hogwarts houses (Harry Potter): Gryffindor, Hufflepuff, Ravenclaw, Slytherin */
+/* Gryffindor: scarlet and gold */
+html[data-cv-accent|="gryffindor"] body.cv-exec {
+  --x-app-bg: #140605; --x-page: #1d0a08; --x-surface: #2e110d; --x-ink: #fff4ea; --x-muted: #e6c9b8;
+  --x-accent: #f0c75e; --x-line: #5e2a1f; --x-hero: #740001; --x-hero-ink: #fff; --x-hero-muted: #ffe9d6; --x-glow-hero: #d3a625;
+}
+html[data-theme="light"][data-cv-accent|="gryffindor"] body.cv-exec {
+  --x-app-bg: #f3e9e2; --x-page: #fffbf7; --x-surface: #f9ede4; --x-ink: #2a0f0a; --x-muted: #6a4636;
+  --x-accent: #740001; --x-line: #ead3c4; --x-hero: #740001; --x-hero-muted: #ffe9d6;
+}
+/* Hufflepuff: yellow and black */
+html[data-cv-accent|="hufflepuff"] body.cv-exec {
+  --x-app-bg: #120f0a; --x-page: #1a1610; --x-surface: #29231a; --x-ink: #fff8e8; --x-muted: #ddd0b0;
+  --x-accent: #ecb939; --x-line: #554832; --x-hero: #372e29; --x-hero-ink: #fff; --x-hero-muted: #fff1cc; --x-glow-hero: #ecb939;
+}
+html[data-theme="light"][data-cv-accent|="hufflepuff"] body.cv-exec {
+  --x-app-bg: #f6f0de; --x-page: #fffdf6; --x-surface: #fbf4df; --x-ink: #231d12; --x-muted: #5e5235;
+  --x-accent: #7a5a00; --x-line: #e8dcb8; --x-hero: #372e29; --x-hero-muted: #fff1cc;
+}
+/* Ravenclaw: blue and bronze */
+html[data-cv-accent|="ravenclaw"] body.cv-exec {
+  --x-app-bg: #070b1a; --x-page: #0c1226; --x-surface: #141d3a; --x-ink: #eef1fb; --x-muted: #bfc6dd;
+  --x-accent: #d1a467; --x-line: #2e3a63; --x-hero: #0e1a40; --x-hero-ink: #fff; --x-hero-muted: #e6eaf7; --x-glow-hero: #946b2d;
+}
+html[data-theme="light"][data-cv-accent|="ravenclaw"] body.cv-exec {
+  --x-app-bg: #e8ebf4; --x-page: #fbfcff; --x-surface: #eef1f9; --x-ink: #0e1a40; --x-muted: #46506e;
+  --x-accent: #7a5522; --x-line: #d3d9ea; --x-hero: #0e1a40; --x-hero-muted: #e6eaf7;
+}
+/* Slytherin: green and silver */
+html[data-cv-accent|="slytherin"] body.cv-exec {
+  --x-app-bg: #06110b; --x-page: #0b1a11; --x-surface: #12291b; --x-ink: #eef6f0; --x-muted: #bccbc1;
+  --x-accent: #c8ccce; --x-line: #2b4a37; --x-hero: #1a472a; --x-hero-ink: #fff; --x-hero-muted: #e3efe7; --x-glow-hero: #aaaaaa;
+}
+html[data-theme="light"][data-cv-accent|="slytherin"] body.cv-exec {
+  --x-app-bg: #e7efe9; --x-page: #fbfdfb; --x-surface: #eef5f0; --x-ink: #0f2618; --x-muted: #46594c;
+  --x-accent: #1a472a; --x-line: #d2e0d6; --x-hero: #1a472a; --x-hero-muted: #e3efe7;
+}
+/* White: white page, near-black ink and accents, charcoal header band; the same in both themes
+   (like data-portfolio-color="white" in portfolio.css) */
+html[data-cv-accent|="white"] body.cv-exec,
+html[data-theme="light"][data-cv-accent|="white"] body.cv-exec {
+  --x-app-bg: #e9e9e9;
+  --x-page: #ffffff;
+  --x-surface: #f6f6f6;
+  --x-ink: #111111;
+  --x-muted: #555555;
+  --x-accent: #111111;
+  --x-line: #dddddd;
+  --x-hero: #161616;
+  --x-hero-ink: #ffffff;
+  --x-hero-muted: #ececec;
+  --x-glow-hero: #d6d6d6;
+}
+/* Black: black surfaces, white ink and accents; the same in both themes */
+html[data-cv-accent|="black"] body.cv-exec,
+html[data-theme="light"][data-cv-accent|="black"] body.cv-exec {
+  --x-app-bg: #000000;
+  --x-page: #0a0a0a;
+  --x-surface: #161616;
+  --x-ink: #f5f5f5;
+  --x-muted: #b5b5b5;
+  --x-accent: #ffffff;
+  --x-line: #333333;
+  --x-hero: #1c1c1c;
+  --x-hero-ink: #ffffff;
+  --x-hero-muted: #e0e0e0;
+  --x-glow-hero: #ffffff;
+}
+/* Light blue: pale blue surfaces, mid-blue accent and header; the same in both themes */
+html[data-cv-accent|="lightblue"] body.cv-exec,
+html[data-theme="light"][data-cv-accent|="lightblue"] body.cv-exec {
+  --x-app-bg: #dce7f3;
+  --x-page: #f8fbfe;
+  --x-surface: #eef4fa;
+  --x-ink: #10233a;
+  --x-muted: #43586f;
+  --x-accent: #2a6db3;
+  --x-line: #c9d9ea;
+  --x-hero: #2a6db3;
+  --x-hero-ink: #ffffff;
+  --x-hero-muted: #eaf3fd;
+  --x-glow-hero: #cfe6ff;
+}
+/* Dark blue: deep saturated navy, light-blue accent (darker and bluer than the default blue);
+   the same in both themes */
+html[data-cv-accent|="darkblue"] body.cv-exec,
+html[data-theme="light"][data-cv-accent|="darkblue"] body.cv-exec {
+  --x-app-bg: #060d18;
+  --x-page: #0e1a2b;
+  --x-surface: #142844;
+  --x-ink: #eef5ff;
+  --x-muted: #b4c6de;
+  --x-accent: #7fb6ff;
+  --x-line: #2a4670;
+  --x-hero: #0a1f40;
+  --x-hero-ink: #ffffff;
+  --x-hero-muted: #dce9fb;
+  --x-glow-hero: #7fb6ff;
+}
+
 /* header decoration layer per style (drawn under the header content) */
 body.cv-exec .cv-header { position: relative; isolation: isolate; }
 body.cv-exec .cv-header > * { position: relative; z-index: 1; }
@@ -556,7 +681,7 @@ body.cv-exec.cv-m .site-nav { position: relative; z-index: 60; padding: .7rem 1r
 body.cv-exec.cv-m .site-logo { display: none; }
 body.cv-exec.cv-m .site-nav-links { flex: 1; gap: .55rem; }
 body.cv-exec.cv-m .nav-burger {
-  display: inline-grid; align-content: center; justify-items: center; gap: 4px; margin-inline-end: auto;
+  display: inline-grid; align-content: center; justify-items: center; gap: 4px; order: 99; margin-inline-start: auto; /* ☰ on the right */
   width: 2.5rem; height: 2.5rem; padding: 0; border-radius: 12px; cursor: pointer;
   border: 1px solid var(--x-line); background: var(--x-surface); color: var(--x-ink);
   box-shadow: 0 1px 2px #0000001a, inset 0 1px 0 #ffffff1a;
@@ -603,6 +728,46 @@ body.cv-exec .proj-group + .proj-group { margin-top: .9rem; }
 body.cv-exec .proj-group h3 { margin-top: .2rem; }
 body.cv-exec .proj-list .pub-venue { display: inline; margin: 0; }
 
+/* ---- Projects tables (one per group): Project + Problem, Complexity, Ownership, Approach, Obstacles,
+   Persistence, Outcome. Computers: the table scrolls sideways inside its box, project names stay in place.
+   Phones (body.cv-m) and print: each row becomes a card, every cell with its own label (.pt-lab). ---- */
+body.cv-exec .proj-table-wrap { overflow-x: auto; margin: .3rem 0 .4rem; border: 1px solid var(--x-line); border-radius: 12px; background: var(--x-surface); }
+body.cv-exec .proj-table-wrap:focus-visible { outline: 2px solid var(--x-accent); outline-offset: 2px; }
+body.cv-exec .proj-table { table-layout: fixed; width: 100%; min-width: calc(9rem + 7 * 13.5rem); border-collapse: separate; border-spacing: 0; font-size: .86rem; line-height: 1.45; color: var(--x-ink); }
+body.cv-exec .proj-table th, body.cv-exec .proj-table td { padding: .6rem .7rem; overflow-wrap: normal; word-break: normal; hyphens: manual; text-align: start; vertical-align: top; border-bottom: 1px solid var(--x-line); }
+body.cv-exec .proj-table tbody tr:last-child > * { border-bottom: 0; }
+body.cv-exec .proj-table thead th { background: color-mix(in srgb, var(--x-accent) 12%, var(--x-surface)); font-weight: 700; }
+body.cv-exec .proj-table .pt-h { display: block; color: var(--x-accent); font-size: .86rem; letter-spacing: .01em; }
+body.cv-exec .proj-table .pt-q { display: block; margin-top: .15rem; font-size: .72rem; font-weight: 400; line-height: 1.3; color: var(--x-muted); }
+body.cv-exec .proj-table .pt-lab { display: none; }
+body.cv-exec .proj-table th:first-child { position: sticky; left: 0; z-index: 1; width: 9rem; min-width: 9rem; background: var(--x-surface); border-right: 1px solid var(--x-line); }
+body.cv-exec .proj-table thead th:first-child { z-index: 2; background: color-mix(in srgb, var(--x-accent) 12%, var(--x-surface)); }
+body.cv-exec .proj-table tbody th a { font-weight: 700; color: var(--x-accent); text-decoration: none; }
+body.cv-exec .proj-table tbody th a:hover { text-decoration: underline; }
+body.cv-exec .proj-table tbody tr:hover > * { background-color: color-mix(in srgb, var(--x-accent) 5%, var(--x-surface)); }
+body.cv-exec .proj-table tr.cv-hl { outline-offset: -2px; }
+body.cv-exec .proj-table tr.cv-hl > * { background-color: color-mix(in srgb, var(--x-hl) 10%, var(--x-surface)); }
+body.cv-exec .proj-table th { position: relative; }
+body.cv-exec .proj-table th:first-child { position: sticky; }
+tr.cv-hl-editable:hover > th > .cv-hl-toggle { opacity: 1; transform: scale(1.12); }
+
+body.cv-exec.cv-m .proj-table-wrap { overflow: visible; border: 0; background: none; }
+body.cv-exec.cv-m .proj-table, body.cv-exec.cv-m .proj-table :is(tbody, tr, th, td) { display: block; min-width: 0; width: auto; }
+body.cv-exec.cv-m .proj-table thead { display: none; }
+body.cv-exec.cv-m .proj-table tbody tr { margin: 0 0 .7rem; border: 1px solid var(--x-line); border-radius: 12px; background: var(--x-surface); overflow: hidden; }
+body.cv-exec.cv-m .proj-table th:first-child { position: relative; width: auto; border-right: 0; background: color-mix(in srgb, var(--x-accent) 12%, var(--x-surface)); font-size: .95rem; }
+body.cv-exec.cv-m .proj-table td { border-bottom: 1px dashed var(--x-line); }
+body.cv-exec.cv-m .proj-table .pt-lab { display: block; margin-bottom: .1rem; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--x-accent); }
+@media print {
+  body.cv-exec .proj-table-wrap { overflow: visible; border: 0; background: none; }
+  body.cv-exec .proj-table, body.cv-exec .proj-table :is(tbody, tr, th, td) { display: block; min-width: 0; width: auto; position: static; }
+  body.cv-exec .proj-table thead { display: none; }
+  body.cv-exec .proj-table tbody tr { margin: 0 0 .5rem; padding-bottom: .3rem; border-bottom: 1px solid #ccc; break-inside: avoid; }
+  body.cv-exec .proj-table th, body.cv-exec .proj-table td { padding: .1rem 0; border: 0; background: none !important; }
+  body.cv-exec .proj-table td { display: grid; grid-template-columns: 7.5rem 1fr; gap: .6rem; }
+  body.cv-exec .proj-table .pt-lab { display: block; font-size: .75rem; color: #555; }
+}
+
 /* ---- Cinema header (html[data-cv-accent="<colour>-cinema"]): any colour style with a cinema header ----
    After ~/Documents/VisTeamPro/Farhad-CV-Cinema-Header.html: large portrait on the right of a dark band,
    serif name with the surname in italic accent, "Curriculum vitae" kicker, filled Download button and the
@@ -633,6 +798,39 @@ html[data-cv-accent="christmas-cinema"] body.cv-exec {
 html[data-cv-accent="newyear-cinema"] body.cv-exec {
   --cin-deep: #05081c; --cin-deep2: #141c4a; --cin-g1: #3a4590; --cin-g2: #232c6b; --cin-hero: #0b1233;
   --cin-accent: #f5c451; --cin-btn-ink: #2a1f05; --cin-btn-hover: #ffe08a; --cin-ink: #fffaf0; --cin-muted: #e9ecff;
+}
+html[data-cv-accent="wine-cinema"] body.cv-exec {
+  --cin-deep: #170811; --cin-deep2: #3a1428; --cin-g1: #b0507a; --cin-g2: #8a2d57; --cin-hero: #5c1a3a;
+  --cin-accent: #ffadc9; --cin-btn-ink: #4a0f2a; --cin-btn-hover: #ffd3e3; --cin-ink: #fff7fa; --cin-muted: #fdeaf2;
+}
+html[data-cv-accent="white-cinema"] body.cv-exec {
+  --cin-deep: #0d0d0d; --cin-deep2: #262626; --cin-g1: #8a8a8a; --cin-g2: #5a5a5a; --cin-hero: #2a2a2a;
+  --cin-accent: #ffffff; --cin-btn-ink: #111111; --cin-btn-hover: #dcdcdc; --cin-ink: #ffffff; --cin-muted: #e6e6e6;
+}
+html[data-cv-accent="black-cinema"] body.cv-exec {
+  --cin-deep: #000000; --cin-deep2: #141414; --cin-g1: #4a4a4a; --cin-g2: #2c2c2c; --cin-hero: #121212;
+  --cin-accent: #ffffff; --cin-btn-ink: #000000; --cin-btn-hover: #d0d0d0; --cin-ink: #ffffff; --cin-muted: #d9d9d9;
+}
+html[data-cv-accent="lightblue-cinema"] body.cv-exec {
+  --cin-deep: #0d2440; --cin-deep2: #1d4a7a; --cin-g1: #7fb0e3; --cin-g2: #4a88c8; --cin-hero: #2a6db3;
+  --cin-accent: #cfe6ff; --cin-btn-ink: #12365e; --cin-btn-hover: #e8f3ff; --cin-ink: #f6faff; --cin-muted: #eaf3fd;
+}
+html[data-cv-accent="darkblue-cinema"] body.cv-exec {
+  --cin-deep: #040b17; --cin-deep2: #0c1e3c; --cin-g1: #2f5f9e; --cin-g2: #1b3f73; --cin-hero: #0a1f40;
+  --cin-accent: #7fb6ff; --cin-btn-ink: #0a1f40; --cin-btn-hover: #b8d8ff; --cin-ink: #f2f7ff; --cin-muted: #dce9fb;
+}
+/* Hogwarts houses, cinema header */
+html[data-cv-accent="gryffindor-cinema"] body.cv-exec {
+  --cin-deep: #140303; --cin-deep2: #3d0a06; --cin-g1: #b8862b; --cin-g2: #740001; --cin-hero: #740001; --cin-accent: #f0c75e; --cin-btn-ink: #3d0600; --cin-btn-hover: #ffe08f; --cin-ink: #fff7ee; --cin-muted: #ffe9d6;
+}
+html[data-cv-accent="hufflepuff-cinema"] body.cv-exec {
+  --cin-deep: #0f0c08; --cin-deep2: #2e261d; --cin-g1: #ecb939; --cin-g2: #8a6a1c; --cin-hero: #372e29; --cin-accent: #ecb939; --cin-btn-ink: #231a05; --cin-btn-hover: #ffd770; --cin-ink: #fffaf0; --cin-muted: #fff1cc;
+}
+html[data-cv-accent="ravenclaw-cinema"] body.cv-exec {
+  --cin-deep: #050817; --cin-deep2: #121d45; --cin-g1: #946b2d; --cin-g2: #22346e; --cin-hero: #0e1a40; --cin-accent: #d1a467; --cin-btn-ink: #1d1205; --cin-btn-hover: #e8c08a; --cin-ink: #f3f5ff; --cin-muted: #e6eaf7;
+}
+html[data-cv-accent="slytherin-cinema"] body.cv-exec {
+  --cin-deep: #040d07; --cin-deep2: #10301d; --cin-g1: #aaaaaa; --cin-g2: #1f5a35; --cin-hero: #1a472a; --cin-accent: #c8ccce; --cin-btn-ink: #0b1f12; --cin-btn-hover: #e4e7e8; --cin-ink: #f1f8f3; --cin-muted: #e3efe7;
 }
 body.cv-exec .cinema-portrait, body.cv-exec .cinema-kicker { display: none; }
 html[data-cv-accent$="-cinema"] body.cv-exec .cv-header {
@@ -724,3 +922,74 @@ html[data-cv-accent$="-cinema"] body.cv-exec.cv-m .profile-links svg { width: 20
   html[data-cv-accent$="-cinema"] body.cv-exec .profile-info { display: block; }
   html[data-cv-accent$="-cinema"] body.cv-exec .cv-surname { display: inline; color: inherit; font-style: normal; }
 }
+
+/* Contact values and, on pale palettes (White, Light blue, which stay pale in dark theme), the top bar take the
+   palette's ink, so they are never white on white */
+body.cv-exec .sidebar-content > span:not(.sidebar-label) { color: var(--x-ink); }
+html[data-theme="dark"][data-cv-accent|="white"] body.cv-exec .site-nav .site-logo,
+html[data-theme="dark"][data-cv-accent|="white"] body.cv-exec .site-nav-links a,
+html[data-theme="dark"][data-cv-accent|="white"] body.cv-exec .site-nav .icon-btn,
+html[data-theme="dark"][data-cv-accent|="lightblue"] body.cv-exec .site-nav .site-logo,
+html[data-theme="dark"][data-cv-accent|="lightblue"] body.cv-exec .site-nav-links a,
+html[data-theme="dark"][data-cv-accent|="lightblue"] body.cv-exec .site-nav .icon-btn { color: var(--x-ink); }
+html[data-theme="dark"][data-cv-accent|="white"] body.cv-exec .site-nav-links a:not(.active):not(.panel-public-btn),
+html[data-theme="dark"][data-cv-accent|="lightblue"] body.cv-exec .site-nav-links a:not(.active):not(.panel-public-btn) { color: var(--x-muted); }
+html[data-theme="dark"][data-cv-accent|="white"] body.cv-exec .site-nav .icon-btn,
+html[data-theme="dark"][data-cv-accent|="lightblue"] body.cv-exec .site-nav .icon-btn { border-color: var(--x-line); background: var(--x-page); }
+
+/* ---- Pages mode (html[data-cv-nav="pages"], cv-pages.js): one section at a time, turned left and right with the
+   section bar, the pager under the content, the side arrows, the arrow keys or a swipe. About and Contacts share
+   the first page. Only hides sections, so every CV style keeps its own look; printing shows the whole CV. ---- */
+.cv-pager, .cv-side-arrow { display: none; }
+@media screen {
+  html[data-cv-nav="pages"] body.cv-exec .cv-content .cv-section:not(.is-page),
+  html[data-cv-nav="pages"] body.cv-exec .cv-content > .cv-sidebar:not(.is-page),
+  html[data-cv-nav="pages"] body.cv-exec .cv-content .career:not(:has(.is-page)) { display: none !important; }
+  html[data-cv-nav="pages"] body.cv-exec:not(.cv-m) .cv-content { min-height: 45vh; }
+  html[data-cv-nav="pages"] body.cv-exec .cv-pager {
+    display: flex; align-items: center; justify-content: space-between; gap: .8rem;
+    margin: 1.2rem clamp(12px, 3vw, 40px) 1.6rem; padding-top: 1rem; border-top: 1px solid var(--x-line);
+  }
+  html[data-cv-nav="pages"] body.cv-exec .cv-pager-btn {
+    display: inline-flex; align-items: center; gap: .5rem; min-height: 42px; max-width: 40%; padding: .5rem .95rem;
+    border: 1px solid var(--x-line); border-radius: 999px; background: var(--x-surface); color: var(--x-ink);
+    font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; transition: border-color .15s, color .15s, transform .15s;
+  }
+  html[data-cv-nav="pages"] body.cv-exec .cv-pager-btn:hover:not(:disabled) { border-color: var(--x-accent); color: var(--x-accent); }
+  html[data-cv-nav="pages"] body.cv-exec .cv-pager-prev:hover:not(:disabled) { transform: translateX(-2px); }
+  html[data-cv-nav="pages"] body.cv-exec .cv-pager-next:hover:not(:disabled) { transform: translateX(2px); }
+  html[data-cv-nav="pages"] body.cv-exec .cv-pager-btn:disabled { visibility: hidden; }
+  html[data-cv-nav="pages"] body.cv-exec .cv-pager-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html[data-cv-nav="pages"] body.cv-exec .cv-pager-dots { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; }
+  html[data-cv-nav="pages"] body.cv-exec .cv-pager-dot {
+    width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+    background: color-mix(in srgb, var(--x-muted) 45%, transparent); transition: width .2s, background .2s;
+  }
+  html[data-cv-nav="pages"] body.cv-exec .cv-pager-dot.is-on { width: 24px; border-radius: 6px; background: var(--x-accent); }
+  html[data-cv-nav="pages"] body.cv-exec .cv-pager-btn:focus-visible, html[data-cv-nav="pages"] body.cv-exec .cv-pager-dot:focus-visible,
+  html[data-cv-nav="pages"] body.cv-exec .cv-side-arrow:focus-visible { outline: 2px solid var(--x-accent); outline-offset: 2px; }
+  /* side arrows, computers only */
+  html[data-cv-nav="pages"] body.cv-exec:not(.cv-m) .cv-side-arrow {
+    display: grid; place-items: center; position: fixed; top: 55%; z-index: 30; width: 46px; height: 46px; padding: 0 0 3px;
+    border: 1px solid var(--x-line); border-radius: 50%; background: color-mix(in srgb, var(--x-surface) 88%, transparent);
+    color: var(--x-ink); font-size: 1.9rem; line-height: 1; cursor: pointer; backdrop-filter: blur(6px);
+    box-shadow: 0 6px 20px rgb(0 0 0 / .18); transition: color .15s, border-color .15s, opacity .2s;
+  }
+  html[data-cv-nav="pages"] body.cv-exec .cv-side-prev { left: max(8px, calc(50% - 680px)); }
+  html[data-cv-nav="pages"] body.cv-exec .cv-side-next { right: max(8px, calc(50% - 680px)); }
+  html[data-cv-nav="pages"] body.cv-exec .cv-side-arrow:hover:not(:disabled) { color: var(--x-accent); border-color: var(--x-accent); }
+  html[data-cv-nav="pages"] body.cv-exec .cv-side-arrow:disabled { opacity: 0; pointer-events: none; }
+  @media (max-width: 1180px) { html[data-cv-nav="pages"] body.cv-exec:not(.cv-m) .cv-side-arrow { display: none; } }
+  /* phones: the open section's card stays open, the pager sits under it */
+  html[data-cv-nav="pages"] body.cv-exec.cv-m .cv-content .is-page > details.cv-acc > summary { pointer-events: none; }
+  html[data-cv-nav="pages"] body.cv-exec.cv-m .cv-content .is-page > details.cv-acc > summary .cv-acc-toggle { display: none; }
+  html[data-cv-nav="pages"] body.cv-exec.cv-m .cv-pager { margin: 1rem 4px 1.2rem; }
+  html[data-cv-nav="pages"] body.cv-exec.cv-m .cv-pager-btn { max-width: 44%; font-size: .84rem; padding: .45rem .75rem; }
+  html[data-cv-nav="pages"] body.cv-exec.cv-m .cv-pager-dots { gap: 5px; }
+  html[data-cv-nav="pages"] body.cv-exec.cv-m .cv-pager-dot { width: 7px; height: 7px; }
+  html[data-cv-nav="pages"] body.cv-exec.cv-m .cv-pager-dot.is-on { width: 18px; }
+}
+
+/* Sections hidden in /panel/cv (cv-content.js): gone for visitors, dimmed in the panel */
+body.cv-exec .cv-off { display: none !important; }
+body.cv-exec .cv-off-panel { opacity: .45; filter: grayscale(.6); }

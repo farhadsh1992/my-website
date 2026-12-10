@@ -1,0 +1,136 @@
+/* CV style "masonry" (Control Panel). Active when html[data-cv-layout="masonry"]; see public/cv-styles/README.md. */
+/* Studio Masonry (after the "masonry" style of portfolio.css): an asymmetric wall of blocks. Serif headings with an
+   italic accent surname, an arch-shaped portrait, and a body set in two columns where every section is a block of
+   its own size, tint and corner shape (About, Contacts, then Experiences across the full width with its jobs
+   stacked as a masonry of cards, then Skills, Languages, Educations, Patents, Publications, Projects). The page
+   order reads down each column. Colours come from the --x-* palette (cv-exec.css), so every colour and both themes
+   apply. Screen only: printing keeps the classic print layout. */
+
+@media screen {
+  html[data-cv-layout="masonry"] body.cv-exec {
+    --ms-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --ms-gap: clamp(10px, 1.6cqi, 18px);
+    --ms-tint: color-mix(in srgb, var(--x-accent) 12%, var(--x-page));
+    --ms-soft: color-mix(in srgb, var(--x-surface) 75%, var(--x-page));
+  }
+
+  /* ---- frame and type ---- */
+  html[data-cv-layout="masonry"] body.cv-exec .cv-stage { --radius: 32px; }
+  html[data-cv-layout="masonry"] body.cv-exec .cv h1,
+  html[data-cv-layout="masonry"] body.cv-exec .cv h2,
+  html[data-cv-layout="masonry"] body.cv-exec .cv h3 { font-family: var(--ms-serif); }
+  html[data-cv-layout="masonry"] body.cv-exec .cv h1 { font-weight: 500; letter-spacing: -.055em; font-size: clamp(2.3rem, 6.4cqi, 5.2rem); line-height: .98; }
+  html[data-cv-layout="masonry"] body.cv-exec .cv-surname { font-style: italic; color: var(--x-glow-hero); }
+  html[data-cv-layout="masonry"] body.cv-exec .cv h2 { font-weight: 500; font-size: 1.75rem; letter-spacing: -.035em; color: var(--x-ink); }
+  html[data-cv-layout="masonry"] body.cv-exec .cv h3 { font-weight: 600; font-size: 1.08rem; }
+  html[data-cv-layout="masonry"] body.cv-exec .cv .title { font-family: var(--ms-serif); font-style: italic; font-weight: 500; letter-spacing: 0; }
+
+  /* ---- header: a rounded block inset in the page, arch portrait ---- */
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) .cv-header {
+    margin: var(--ms-gap) var(--ms-gap) 0; border-radius: 26px 26px 26px 120px; overflow: hidden;
+    padding-inline: clamp(24px, 5cqi, 64px);
+  }
+  html[data-cv-layout="masonry"] body.cv-exec .cv-header {
+    background-image: radial-gradient(circle at 78% 110%, color-mix(in srgb, var(--x-glow-hero) 30%, transparent), transparent 52%);
+  }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) .profile-row { grid-template-columns: minmax(0, 1.1fr) minmax(0, .62fr); }
+  html[data-cv-layout="masonry"] body.cv-exec .avatar-frame { --frame-radius: 14px; }
+  html[data-cv-layout="masonry"] body.cv-exec .avatar-frame::before { border-radius: 999px 999px 18px 18px; }
+  html[data-cv-layout="masonry"] body.cv-exec .avatar { border-radius: 999px 999px 14px 14px; overflow: hidden; }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) .avatar { aspect-ratio: .82; max-width: 300px; margin-inline-start: auto; }
+  html[data-cv-layout="masonry"] body.cv-exec .avatar-img { border-radius: 999px 999px 13px 13px; }
+  html[data-cv-layout="masonry"] body.cv-exec .cv-header .download-btn { background: var(--x-hero-ink); color: var(--x-hero); border-color: transparent; }
+
+  /* ---- section bar ---- */
+  html[data-cv-layout="masonry"] body.cv-exec .section-nav {
+    margin: var(--ms-gap) var(--ms-gap) 0; border: 1px solid var(--x-line); border-radius: 18px; background: var(--x-page);
+  }
+  html[data-cv-layout="masonry"] body.cv-exec .section-nav a { font-family: var(--ms-serif); font-size: .98rem; font-weight: 500; border-radius: 999px; }
+  html[data-cv-layout="masonry"] body.cv-exec .section-nav a.active { font-style: italic; }
+
+  /* ---- body: a two-column wall of blocks ---- */
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) .cv-content {
+    display: block; columns: 2; column-gap: var(--ms-gap); padding: var(--ms-gap);
+  }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) .career { display: contents; }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) :is(.cv-section, .cv-sidebar) {
+    display: block; break-inside: avoid; margin: 0 0 var(--ms-gap); position: static; transform: none;
+    padding: clamp(20px, 3cqi, 36px); border: 1px solid var(--x-line); border-radius: 22px;
+    background: var(--ms-soft); background-image: none; box-shadow: 0 1px 2px #00000010, 0 12px 26px -18px #00000059;
+  }
+  @container cv (max-width: 719px) {
+    html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) .cv-content { columns: 1; }
+  }
+  /* each block its own tint and corner shape */
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #about { border-radius: 22px 22px 22px 70px; background: var(--x-page); }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) .cv-sidebar { border-radius: 70px 22px 22px 22px; background: var(--ms-tint); }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #experience { column-span: all; background: var(--x-page); border-radius: 28px; }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #skills { background: var(--x-page); border-radius: 22px 70px 22px 22px; }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #languages {
+    background: var(--x-hero); color: var(--x-hero-ink); border-color: transparent; border-radius: 999px 999px 22px 22px; text-align: center;
+    padding-top: clamp(30px, 4.5cqi, 54px);
+  }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #languages h2,
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #languages li { color: var(--x-hero-ink); }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #languages ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.2rem; }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #education { background: var(--ms-tint); border-radius: 22px 22px 70px 22px; }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #patents { background: transparent; border-style: dashed; border-width: 2px; }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #publications { background: var(--x-page); border-radius: 70px 22px 22px 22px; }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #projects { background: var(--ms-tint); border-radius: 22px 22px 22px 70px; }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) .cv-sidebar h2 { font-size: 1.75rem; }
+
+  /* experiences: the jobs as a masonry of cards inside the full-width block */
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #experience { columns: 2; column-gap: var(--ms-gap); }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #experience > h2 { column-span: all; }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #experience > .cv-entry,
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #experience > .cv-entry:first-of-type {
+    break-inside: avoid; margin: 0 0 var(--ms-gap); padding: clamp(16px, 2.2cqi, 24px);
+    border: 0; border-radius: 18px; background: var(--ms-soft);
+  }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #experience > .cv-entry:nth-of-type(3n+2) { background: var(--ms-tint); border-radius: 18px 18px 18px 54px; }
+  html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #experience > .cv-entry:nth-of-type(3n) { border-radius: 54px 18px 18px 18px; }
+  @container cv (max-width: 860px) {
+    html[data-cv-layout="masonry"] body.cv-exec:not(.cv-m) #experience { columns: 1; }
+  }
+  html[data-cv-layout="masonry"] body.cv-exec .cv-entry > :last-child { margin-bottom: 0; }
+
+  /* details */
+  html[data-cv-layout="masonry"] body.cv-exec .cv-dates {
+    border-radius: 999px; background: var(--x-page); border: 1px solid var(--x-line); box-shadow: none;
+    font-family: var(--ms-serif); font-style: italic; font-weight: 600;
+  }
+  html[data-cv-layout="masonry"] body.cv-exec :is(.cv-focus, .skill-group, .proj-group) h3 { font-style: italic; font-weight: 500; font-size: 1.08rem; color: var(--x-accent); }
+  html[data-cv-layout="masonry"] body.cv-exec :is(.cv-focus-list, .skills) li { border-radius: 999px; background: var(--ms-tint); border-color: transparent; color: var(--x-ink); }
+  html[data-cv-layout="masonry"] body.cv-exec .cv-focus-list li[aria-pressed="true"] { background: var(--x-hl); border-color: var(--x-hl); color: #fff; }
+  html[data-cv-layout="masonry"] body.cv-exec .pub-list > li { padding-bottom: .35rem; border-bottom: 1px solid color-mix(in srgb, var(--x-line) 70%, transparent); }
+  html[data-cv-layout="masonry"] body.cv-exec .pub-list > li:last-child { border-bottom: 0; }
+  html[data-cv-layout="masonry"] body.cv-exec .cv-org-logo { border-radius: 50%; }
+  html[data-cv-layout="masonry"] body.cv-exec .sidebar-list li { align-items: center; }
+  html[data-cv-layout="masonry"] body.cv-exec .sidebar-icon { width: 1.9rem; height: 1.9rem; padding: .42rem; margin: 0; border-radius: 50%; background: var(--x-page); align-self: center; }
+  html[data-cv-layout="masonry"] body.cv-exec .sidebar-content > span:not(.sidebar-label) { color: var(--x-ink); }
+
+  /* ---- phones (body.cv-m): blocks of different tints and corners ---- */
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m .cv-stage { border-radius: 26px; }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m .cv-header { border-radius: 20px 20px 20px 56px; }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m .profile-row { grid-template-columns: 112px minmax(0, 1fr); }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m .avatar-frame,
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m .avatar { width: 112px; }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m .avatar { aspect-ratio: .78; }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m .cv h1 { font-size: 1.55rem; line-height: 1; letter-spacing: -.045em; }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m .cv-surname { display: block; }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m .cv .title { font-size: .86rem; }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m :is(.cv-section, .cv-content > .cv-sidebar) { border-radius: 18px; background: var(--ms-soft); }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m :is(.career > .cv-section:nth-child(even), .cv-content > .cv-sidebar) { background: var(--ms-tint); }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m :is(#about, #skills, #publications) { border-radius: 18px 18px 18px 44px; }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m :is(#experience, #education, #projects) { border-radius: 44px 18px 18px 18px; }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m :is(#experience, #education, #projects) .cv-acc > summary { padding-inline-start: 8px; }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m #languages { background: var(--x-hero); border-color: transparent; }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m #languages :is(h2, li) { color: var(--x-hero-ink); }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m #languages :is(.cv-acc-icon, .cv-acc-toggle) { background: #ffffff26; color: var(--x-hero-ink); }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m .cv-acc > summary h2 { font-size: 1.3rem; font-weight: 500; }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m .cv-acc-icon { border-radius: 999px 999px 8px 8px; }
+  html[data-cv-layout="masonry"] body.cv-exec.cv-m .cv-acc-toggle { border-radius: 50%; }
+}
+@media screen {
+  html[data-cv-layout="masonry"] body.cv-exec #languages .skills li { background: #ffffff1f; border-color: #ffffff33; color: var(--x-hero-ink); }
+}

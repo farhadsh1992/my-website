@@ -1,0 +1,152 @@
+/* AI Twin style "research" (Control Panel). Active when html[data-twin-layout="research"] (with data-twin-style="glass").
+   Research Atlas (after the "atlas" theme of portfolio.css and public/cv-styles/research.css): a blueprint sheet. A fine
+   grid is drawn over the page, headings and labels are monospaced and technical ("SEC.01 // QWEN3 1.7B"), the robot
+   portrait sits on the left inside crop marks with the title on the right, panels are squared off with a 2px accent top
+   rule, the trajectory runs down a timeline with square nodes, and sources are numbered like references [1], [2].
+   Colours come from the --tw-* palette of ai-twin-glass.css (chosen colour, both themes). */
+
+html[data-twin-layout="research"] body.twin-page {
+  --rs-mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+  --rs-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rs-grid: color-mix(in srgb, var(--tw-accent) 9%, transparent);
+  --rs-grid2: color-mix(in srgb, var(--tw-accent) 4%, transparent);
+  --rs-panel: color-mix(in srgb, var(--tw-solid) 88%, transparent);
+  --rs-line: var(--tw-edge);
+  --rs-r: 4px;
+  font-family: var(--rs-sans);
+  background-color: var(--tw-bg);
+  background-image:
+    linear-gradient(var(--rs-grid) 1px, transparent 1px), linear-gradient(90deg, var(--rs-grid) 1px, transparent 1px),
+    linear-gradient(var(--rs-grid2) 1px, transparent 1px), linear-gradient(90deg, var(--rs-grid2) 1px, transparent 1px);
+  background-size: 104px 104px, 104px 104px, 26px 26px, 26px 26px;
+}
+html[data-twin-layout="research"] body.twin-page :is(h1, h2, h3) { font-family: var(--rs-mono); }
+html[data-twin-layout="research"] body.twin-page .twin-bg-figure { display: none; }
+
+/* top bar */
+html[data-twin-layout="research"] body.twin-page .site-nav { border-bottom: 1px solid var(--rs-line); background: color-mix(in srgb, var(--tw-bg) 80%, transparent); }
+html[data-twin-layout="research"] body.twin-page .site-logo { font-family: var(--rs-mono); font-size: .95rem; letter-spacing: -.02em; }
+html[data-twin-layout="research"] body.twin-page .site-logo::before { content: "◆ "; color: var(--tw-accent); }
+html[data-twin-layout="research"] body.twin-page .site-menu a { font-family: var(--rs-mono); font-size: .8rem; }
+html[data-twin-layout="research"] body.twin-page .site-nav-links a.active { color: var(--tw-accent); }
+html[data-twin-layout="research"] body.twin-page .icon-btn { border-radius: var(--rs-r); }
+
+/* header: portrait in crop marks on the left, title on the right */
+html[data-twin-layout="research"] body.twin-page .cv-header--centered {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 28px; align-items: center;
+  margin: 14px 0 14px; padding: 14px 20px 14px 26px; text-align: left;
+  border: 1px solid var(--rs-line); border-radius: var(--rs-r); background: var(--rs-panel);
+}
+html[data-twin-layout="research"] body.twin-page .cv-header--centered h1 { display: contents; }
+html[data-twin-layout="research"] body.twin-page .twin-title-icon {
+  grid-column: 1; grid-row: 1 / span 3; width: 92px; height: 92px; margin: 8px; border-radius: 0; border: 1px solid var(--rs-line);
+  padding: 4px; background:
+    linear-gradient(var(--tw-accent), var(--tw-accent)) 0 0 / 14px 2px, linear-gradient(var(--tw-accent), var(--tw-accent)) 0 0 / 2px 14px,
+    linear-gradient(var(--tw-accent), var(--tw-accent)) 100% 0 / 14px 2px, linear-gradient(var(--tw-accent), var(--tw-accent)) 100% 0 / 2px 14px,
+    linear-gradient(var(--tw-accent), var(--tw-accent)) 0 100% / 14px 2px, linear-gradient(var(--tw-accent), var(--tw-accent)) 0 100% / 2px 14px,
+    linear-gradient(var(--tw-accent), var(--tw-accent)) 100% 100% / 14px 2px, linear-gradient(var(--tw-accent), var(--tw-accent)) 100% 100% / 2px 14px,
+    var(--tw-bg);
+  background-repeat: no-repeat; outline: 1px dashed color-mix(in srgb, var(--tw-accent) 50%, transparent); outline-offset: 7px; box-shadow: none;
+}
+html[data-twin-layout="research"] body.twin-page .cv-header--centered::before {
+  content: "SEC.00 // HYBRID RAG · BM25 + VEC · RRF"; grid-column: 2; grid-row: 1;
+  font: 700 .7rem/1.4 var(--rs-mono); letter-spacing: .12em; color: var(--tw-accent);
+}
+html[data-twin-layout="research"] body.twin-page .cv-header--centered h1 > span:not(.model-status) {
+  grid-column: 2; grid-row: 2; font: 700 clamp(2rem, 4.6vw, 3.4rem)/1 var(--rs-mono); letter-spacing: -.06em; color: var(--tw-ink); margin: 4px 0;
+}
+html[data-twin-layout="research"] body.twin-page .cv-header--centered h1 > span:not(.model-status)::after {
+  content: "_"; color: var(--tw-accent); animation: rs-blink 1.1s steps(1) infinite;
+}
+@keyframes rs-blink { 50% { opacity: 0; } }
+html[data-twin-layout="research"] body.twin-page .twin-glass-sub {
+  grid-column: 2; grid-row: 3; margin: 0; padding-left: 12px; border-left: 2px solid var(--tw-accent); color: var(--tw-muted); text-shadow: none; font-size: .95rem;
+}
+
+/* workspace panels */
+html[data-twin-layout="research"] body.twin-page .twin-workspace { grid-template-columns: minmax(0, 1.4fr) minmax(0, .85fr); gap: 14px; }
+html[data-twin-layout="research"] body.twin-page .chat-widget,
+html[data-twin-layout="research"] body.twin-page .twin-trace {
+  background: var(--rs-panel); border: 1px solid var(--rs-line); border-top: 2px solid var(--tw-accent); border-radius: var(--rs-r);
+  box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-twin-layout="research"] body.twin-page .twin-glass-head,
+html[data-twin-layout="research"] body.twin-page .twin-trace-head { min-height: 46px; padding: 4px 8px 4px 14px; border-bottom: 1px dashed var(--rs-line); }
+html[data-twin-layout="research"] body.twin-page .twin-glass-model,
+html[data-twin-layout="research"] body.twin-page .twin-trace-title {
+  font: 700 .74rem/1 var(--rs-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--tw-ink);
+}
+html[data-twin-layout="research"] body.twin-page .twin-glass-model::before,
+html[data-twin-layout="research"] body.twin-page .twin-trace-title::before { color: var(--tw-accent); }
+html[data-twin-layout="research"] body.twin-page .twin-glass-model::before { content: "SEC.01 // "; }
+html[data-twin-layout="research"] body.twin-page .twin-trace-title::before { content: "SEC.02 // "; }
+html[data-twin-layout="research"] body.twin-page .twin-glass-icon { width: 36px; height: 36px; border-radius: var(--rs-r); background: transparent; border-color: var(--rs-line); color: var(--tw-accent); }
+html[data-twin-layout="research"] body.twin-page .twin-glass-icon:hover { background: color-mix(in srgb, var(--tw-accent) 16%, transparent); }
+html[data-twin-layout="research"] body.twin-page .twin-trace-badge {
+  border-radius: 2px; font-family: var(--rs-mono); background: transparent; color: var(--tw-accent); border: 1px solid currentColor; padding: .15rem .5rem;
+}
+html[data-twin-layout="research"] body.twin-page .twin-trace-badge.is-generation { color: #e0a43a; }
+html[data-twin-layout="research"] body.twin-page .twin-trace-badge.is-done { color: #48bb78; }
+
+/* messages */
+html[data-twin-layout="research"] body.twin-page .chat-log { padding: 14px 16px; gap: 12px; }
+html[data-twin-layout="research"] body.twin-page .chat-avatar { border-radius: 2px; border: 1px solid var(--rs-line); padding: 2px; background: var(--tw-bg); }
+html[data-twin-layout="research"] body.twin-page .chat-message--assistant .chat-bubble {
+  background: var(--tw-bg); color: var(--tw-ink); border: 1px solid var(--rs-line); border-left: 2px solid var(--tw-accent); border-radius: 2px; box-shadow: none;
+}
+html[data-twin-layout="research"] body.twin-page .chat-message--user .chat-bubble {
+  background: color-mix(in srgb, var(--tw-accent) 16%, var(--tw-bg)); color: var(--tw-ink); border: 1px solid var(--tw-accent); border-radius: 2px;
+  font-family: var(--rs-mono); font-size: .86rem;
+}
+html[data-twin-layout="research"] body.twin-page .chat-message--user .chat-bubble::before { content: "> "; color: var(--tw-accent); }
+html[data-twin-layout="research"] body.twin-page .twin-sources { border-top: 1px dashed var(--rs-line); counter-reset: rs-ref; }
+html[data-twin-layout="research"] body.twin-page .twin-sources-label { font-family: var(--rs-mono); color: var(--tw-accent); letter-spacing: .1em; }
+html[data-twin-layout="research"] body.twin-page .twin-source { counter-increment: rs-ref; }
+html[data-twin-layout="research"] body.twin-page .twin-source a { font-family: var(--rs-mono); font-size: .8rem; color: var(--tw-accent); }
+html[data-twin-layout="research"] body.twin-page .twin-source a::before { content: "[" counter(rs-ref) "] "; color: var(--tw-muted); }
+
+/* composer: a command line */
+html[data-twin-layout="research"] body.twin-page .chat-form { background: transparent; border-top: 1px dashed var(--rs-line); padding: 10px 12px; }
+html[data-twin-layout="research"] body.twin-page .chat-form input { border-radius: 2px; background: var(--tw-bg); border-color: var(--rs-line); font-family: var(--rs-mono); font-size: .88rem; }
+html[data-twin-layout="research"] body.twin-page .chat-form .download-btn {
+  border-radius: 2px; font-family: var(--rs-mono); text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; background: var(--tw-accent); color: var(--tw-bg);
+}
+
+/* trajectory: square nodes on a timeline */
+html[data-twin-layout="research"] body.twin-page .twin-trace-steps { padding: 12px 14px; }
+html[data-twin-layout="research"] body.twin-page .twin-step-dot { border-radius: 1px; width: .7rem; height: .7rem; left: .08rem; top: .25rem; transform: rotate(45deg); box-shadow: 0 0 0 3px color-mix(in srgb, #2f855a 22%, transparent); }
+html[data-twin-layout="research"] body.twin-page .twin-step::before { background: none; border-left: 1px dashed var(--rs-line); }
+html[data-twin-layout="research"] body.twin-page .twin-step-top { font-family: var(--rs-mono); font-size: .78rem; color: var(--tw-ink); }
+html[data-twin-layout="research"] body.twin-page .twin-step-ms,
+html[data-twin-layout="research"] body.twin-page .twin-step-items { font-family: var(--rs-mono); font-size: .72rem; }
+html[data-twin-layout="research"] body.twin-page .twin-step-items .n { color: var(--tw-accent); }
+
+/* credit and dialogs */
+html[data-twin-layout="research"] body.twin-page .twin-credit { background: transparent; border-radius: 0; font: .68rem/1.4 var(--rs-mono); letter-spacing: .08em; }
+html[data-twin-layout="research"] body.twin-page .twin-credit::before { content: "// "; color: var(--tw-accent); }
+html[data-twin-layout="research"] body.twin-page .twin-info,
+html[data-twin-layout="research"] body.twin-page .twin-settings-dialog {
+  border-radius: var(--rs-r); background-color: var(--tw-solid); border: 1px solid var(--rs-line); border-top: 2px solid var(--tw-accent);
+  background-image: linear-gradient(var(--rs-grid2) 1px, transparent 1px), linear-gradient(90deg, var(--rs-grid2) 1px, transparent 1px); background-size: 26px 26px;
+  box-shadow: 0 24px 60px #0000007a; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-twin-layout="research"] body.twin-page .twin-info h2,
+html[data-twin-layout="research"] body.twin-page .twin-settings-head h2 { font-family: var(--rs-mono); letter-spacing: -.03em; }
+html[data-twin-layout="research"] body.twin-page .twin-steps li::before { border-radius: 2px; font-family: var(--rs-mono); }
+html[data-twin-layout="research"] body.twin-page .twin-model { border-radius: 2px; border-top: 2px solid var(--tw-accent); }
+
+@media (max-width: 760px) {
+  html[data-twin-layout="research"] body.twin-page .cv-header--centered { margin: 4px 0 8px; padding: 8px 12px; column-gap: 16px; }
+  html[data-twin-layout="research"] body.twin-page .cv-header--centered::before { content: "SEC.00 // HYBRID RAG"; font-size: .6rem; }
+  html[data-twin-layout="research"] body.twin-page .twin-title-icon { width: 60px; height: 60px; margin: 6px; padding: 3px; outline-offset: 4px; }
+  html[data-twin-layout="research"] body.twin-page .cv-header--centered h1 > span:not(.model-status) { font-size: 2rem; }
+  html[data-twin-layout="research"] body.twin-page .twin-glass-sub { font-size: .8rem; padding-left: 8px; }
+  html[data-twin-layout="research"] body.twin-page .twin-workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.4fr) minmax(0, .6fr); gap: 8px; }
+  html[data-twin-layout="research"] body.twin-page .twin-glass-head,
+  html[data-twin-layout="research"] body.twin-page .twin-trace-head { min-height: 0; padding: 3px 6px 3px 10px; }
+  html[data-twin-layout="research"] body.twin-page .chat-log { padding: 8px 10px; }
+  html[data-twin-layout="research"] body.twin-page .chat-form { padding: 6px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-twin-layout="research"] body.twin-page .cv-header--centered h1 > span:not(.model-status)::after { animation: none; }
+}

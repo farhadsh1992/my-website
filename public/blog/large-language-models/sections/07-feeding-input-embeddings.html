@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-themes="blue green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-pt="Como os embeddings entram num LLM | Modelos de linguagem de grande escala — Da tokenização ao RAG agêntico" data-fa="ورود بردارهای ورودی به مدل زبانی | مدل‌های زبانی بزرگ — از توکن‌سازی تا RAG عاملی">How input embeddings are fed into an LLM | Large Language Models — From Tokenization to Agentic RAG</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../side-menu.css">
+<link rel="stylesheet" href="../css/diagrams.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/interactive-demos.css">
+<script src="../ui.js"></script>
+<script src="../side-menu.js" defer></script>
+<script src="../javascripts/navigation.js" defer></script>
+<script src="../javascripts/animations.js" defer></script>
+<script src="../javascripts/tokenizer.js" defer></script>
+<script src="../javascripts/embeddings.js" defer></script>
+<script src="../javascripts/attention.js" defer></script>
+<script src="../javascripts/transformer.js" defer></script>
+<script src="../javascripts/kv-cache.js" defer></script>
+<script src="../javascripts/rag-pipeline.js" defer></script>
+<script src="../javascripts/calculators.js" defer></script>
+<script src="../javascripts/copy-latex.js" defer></script>
+<!-- T-801 uses the blog's root assets when hosted by the blog. -->
+<script>
+(() => {
+  'use strict';
+  if (!['farhadshad.com','www.farhadshad.com'].includes(location.hostname)) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = '/t801.css';
+  const widget = document.createElement('script');
+  widget.src = '/t801.js';
+  document.head.append(css);
+  document.addEventListener('DOMContentLoaded', () => document.head.append(widget), {once:true});
+})();
+</script>
+</head>
+<body>
+<a class="llm-skip" href="#main" data-pt="Saltar para o conteúdo" data-fa="رفتن به محتوا">Skip to content</a><header id="top"><div class="wrap"><p><a href="../index.html" data-pt="Todos os temas" data-fa="همهٔ موضوع‌ها">All topics</a> / <a href="../index.html#fundamentals" data-pt="Fundamentos dos LLMs" data-fa="مبانی مدل‌های زبانی">LLM fundamentals</a></p><h1 data-pt="Como os embeddings entram num LLM" data-fa="ورود بردارهای ورودی به مدل زبانی">How input embeddings are fed into an LLM</h1><p class="llm-lesson-summary" data-pt="Seguir os eixos de lote, tempo e largura." data-fa="دنبال‌کردن ابعاد دسته، زمان و عرض">Track the batch, time and width axes.</p></div></header>
+<main class="wrap lesson" id="main"><nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#intro" data-pt="Introdução e objetivos" data-fa="مقدمه و اهداف">Introduction and objectives</a></li><li><a href="#intuition" data-pt="Intuição e fluxo" data-fa="درک شهودی و جریان کار">Intuition and workflow</a></li><li><a href="#mechanics" data-pt="Mecanismo e matemática" data-fa="سازوکار و ریاضیات">Mechanics and mathematics</a></li><li><a href="#example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#lab" data-pt="Laboratório interativo" data-fa="آزمایشگاه تعاملی">Interactive lab</a></li><li><a href="#practice" data-pt="Variantes, limites e aplicações" data-fa="گونه‌ها، محدودیت‌ها و کاربردها">Variants, limits and applications</a></li><li><a href="#code" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#interview" data-pt="Questão de entrevista" data-fa="سؤال مصاحبه">Interview question</a></li><li><a href="#references" data-pt="Referências e vídeos" data-fa="مراجع و ویدیوها">References and videos</a></li><li><a href="#summary" data-pt="Ideias principais" data-fa="نکات کلیدی">Key takeaways</a></li></ol></nav><article lang="en" dir="ltr"><section id="intro" class="level2"><h2>1. Introduction and objectives</h2>
+<p><strong>Inputs are usually integer IDs plus masks and positions.</strong> Track the conversion to continuous tensors, including batch padding, residual widths and the final vocabulary dimension.</p></section>
+<section id="intuition" class="level2"><h2>2. Intuition and workflow</h2>
+<p>A batch with two prompts of lengths 3 and 5 might use a padded [2,5] token tensor. The mask identifies valid positions. With width 32, the first hidden tensor is [2,5,32]; each decoder layer keeps this residual-stream shape even if its feed-forward projection expands internally.</p><figure class="llm-diagram"><svg viewBox="0 0 520 220" role="img" aria-label="IDs and masks → [B,T,D] embeddings → Per-head attention → [B,T,V] logits" xmlns="http://www.w3.org/2000/svg"><rect class="llm-current" x="20" y="10" width="480" height="31" rx="6"/><text x="260" y="30" text-anchor="middle">IDs and masks</text><text x="260" y="56" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="62" width="480" height="31" rx="6"/><text x="260" y="82" text-anchor="middle">[B,T,D] embeddings</text><text x="260" y="108" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="114" width="480" height="31" rx="6"/><text x="260" y="134" text-anchor="middle">Per-head attention</text><text x="260" y="160" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="166" width="480" height="31" rx="6"/><text x="260" y="186" text-anchor="middle">[B,T,V] logits</text></svg><figcaption>IDs and masks → [B,T,D] embeddings → Per-head attention → [B,T,V] logits</figcaption></figure></section>
+<section id="mechanics" class="level2"><h2>3. Mechanics and mathematics</h2>
+<p>For a four-head model with head dimension 8, query activations can be reshaped into [2,4,5,8]. Each head calculates [5,5] attention scores during prefill. The head outputs return to [2,5,32], and a final projection to V=128 gives [2,5,128].</p><div class="llm-math" tabindex="0" role="region" aria-label="Equation 1" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>I</mi><mo>∈</mo><msup><mrow><mo>{</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>V</mi><mo>−</mo><mn>1</mn><mo>}</mo></mrow><mrow><mi>B</mi><mo>×</mo><mi>T</mi></mrow></msup><mo>,</mo><mi>X</mi><mo>=</mo><mi>E</mi><mo>[</mo><mi>I</mi><mo>]</mo><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>B</mi><mo>×</mo><mi>T</mi><mo>×</mo><mi>D</mi></mrow></msup></math><textarea id="latex-1" hidden>I\in\{0,\ldots,V-1\}^{B\times T},\quad X=E[I]\in\mathbb R^{B\times T\times D}</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-1">Copy LaTeX</button><span role="status"></span></div><p>B is batch size, T is input length, V is vocabulary size and D is hidden width.</p></div></section>
+<section id="example" class="level2"><h2>4. Worked example</h2>
+<div class="llm-example"><p>If the right-padded first prompt has two trailing pad positions, pin its next-token readout to its last real position or use a framework’s recommended padding strategy. Left padding and explicit position IDs usually require consistent masks during prefill and cache updates.</p></div></section>
+<section id="lab" class="level2"><h2>5. Interactive lab</h2>
+<div class="llm-lab" data-demo="shapes" role="group" aria-label="Transformer tensor dimensions"><h3>Transformer tensor dimensions</h3></div><div class="llm-lab" data-calc="shapes" role="group" aria-label="Input, attention and output tensor dimensions"><h3>Input, attention and output tensor dimensions</h3><p>Shapes assume uniform layers. Full [B,H,T,T] attention scores are conceptual. Fused kernels may avoid materializing them.</p></div></section>
+<section id="practice" class="level2"><h2>6. Variants, limits and applications</h2>
+<p>Some open models expose an inputs_embeds entry point for adapted representations. These vectors must follow the generator’s expected shape, scale and positional conventions. A retrieval embedding of equal dimension does not automatically fit the generator’s token embedding space.</p><p>Hypothetical application: batch short translation prompts with long document QA prompts. Bucket by length to limit padding, keep per-sample masks, and test that batched generation matches the expected unbatched output.</p></section>
+<section id="code" class="level2"><h2>7. Python implementation</h2>
+<h3>tiny_transformer.py</h3><div class="llm-copy-row"><button type="button" data-copy="code-1">Copy code</button><a href="../examples/tiny_transformer.py" download>Download Python</a><span role="status"></span></div><pre class="python" tabindex="0" dir="ltr"><code id="code-1">&quot;&quot;&quot;Toy pre-norm causal Transformer. Requires PyTorch.&quot;&quot;&quot;
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+class Block(nn.Module):
+    def __init__(self, width, heads):
+        super().__init__()
+        self.heads = heads
+        self.norm1 = nn.LayerNorm(width)
+        self.norm2 = nn.LayerNorm(width)
+        self.qkv = nn.Linear(width, 3 * width)
+        self.proj = nn.Linear(width, width)
+        self.ffn = nn.Sequential(nn.Linear(width, 4 * width), nn.GELU(),
+                                 nn.Linear(4 * width, width))
+
+    def forward(self, x):
+        batch, time, width = x.shape
+        def split(t):
+            return t.reshape(batch, time, self.heads, width // self.heads).transpose(1, 2)
+
+        q, k, v = map(split, self.qkv(self.norm1(x)).chunk(3, dim=-1))
+        attn = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        x = x + self.proj(attn.transpose(1, 2).reshape(batch, time, width))
+        return x + self.ffn(self.norm2(x))
+
+class TinyGPT(nn.Module):
+    def __init__(self, vocab=16, width=32, max_len=64):
+        super().__init__()
+        self.tokens = nn.Embedding(vocab, width)
+        self.positions = nn.Embedding(max_len, width)
+        self.blocks = nn.Sequential(Block(width, 4), Block(width, 4))
+        self.output = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, vocab))
+
+    def forward(self, ids):
+        pos = torch.arange(ids.size(-1), device=ids.device)
+        return self.output(self.blocks(self.tokens(ids) + self.positions(pos)))
+
+if __name__ == &quot;__main__&quot;:
+    torch.manual_seed(7)
+    model = TinyGPT()
+    batch = torch.tensor([[2, 4, 7, 5, 3], [3, 9, 8, 0, 4]])
+    logits = model(batch[:, :-1])
+    loss = F.cross_entropy(logits.flatten(0, 1), batch[:, 1:].reshape(-1))
+    loss.backward()
+    assert logits.shape == (2, 4, 16)
+    print(f&quot;Logits: {tuple(logits.shape)}, loss: {loss.item():.3f}&quot;)</code></pre></section>
+<section id="interview" class="level2"><h2>8. Interview question</h2>
+<details><summary>Which axis changes from the final hidden state to logits?</summary><p>The final vocabulary projection maps each position’s D-dimensional state to V scores, leaving batch and time unchanged.</p></details></section>
+<section id="references" class="level2"><h2>9. References and videos</h2>
+<ul><li>Ashish Vaswani et al. (2017-06-12). <cite><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a></cite>. Introduces the Transformer and scaled dot-product attention in an encoder–decoder architecture.</li><li>PyTorch contributors (Living documentation). <cite><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html">scaled_dot_product_attention</a></cite>. Documents query/key/value shapes, mask conventions and kernel options.</li><li>Hugging Face (Living documentation). <cite><a href="https://huggingface.co/docs/transformers/main/en/cache_explanation">Transformers: Caching</a></cite>. Explains K/V reuse, mask length and cache behavior during generation.</li></ul><h3>Video lessons</h3><ul><li>3Blue1Brown. <a href="https://www.youtube.com/watch?v=wjZofJX0v4M">Transformers, the tech behind LLMs</a>. Follow the visual path from token embeddings to next-token sampling.</li></ul></section>
+<section id="summary" class="level2"><h2>10. Key takeaways</h2>
+<ul><li>Inputs are usually integer IDs plus masks and positions.</li><li>For a four-head model with head dimension 8, query activations can be reshaped into [2,4,5,8].</li><li>Some open models expose an inputs_embeds entry point for adapted representations.</li></ul></section>
+</article><nav class="chapter-nav" aria-label="Lesson navigation"><a rel="prev" href="06-positional-encoding-rope.html" data-pt="← Codificação posicional e RoPE" data-fa="→ کدگذاری موقعیت و چرخش RoPE">← Positional encoding and RoPE</a><a rel="next" href="08-transformer-block.html" data-pt="Dentro de um bloco Transformer →" data-fa="درون بلوک ترنسفورمر ←">Inside a Transformer block →</a></nav><footer class="llm-footer"><a class="back-top" href="#top" data-pt="↑ Voltar ao início" data-fa="↑ بازگشت به بالا">↑ Back to top</a></footer></main></body></html>

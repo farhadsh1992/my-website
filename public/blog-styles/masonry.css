@@ -1,0 +1,119 @@
+/* Blog style "masonry" (Control Panel). Active when html[data-blog-layout="masonry"].
+   After the Masonry theme of the portfolio design file (docs/Farhad-Researcher-Gallery-Styles.html): soft and airy.
+   A warm serif, generous 18px radii, the portrait in an arch, the contents as rounded chips, and the lessons as a
+   Pinterest-like masonry of cards in columns with pictures of varying height and the date as a pill. Colours come from
+   the --b-* palette of blog-timeline.css, so every colour and both themes apply. */
+
+html[data-blog-layout="masonry"] body.blog-tl {
+  --ms-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --ms-r: 18px;
+  --ms-soft: color-mix(in srgb, var(--b-accent) 14%, var(--b-panel));
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: radial-gradient(ellipse at 12% 8%, var(--b-ambient), transparent 42rem), radial-gradient(ellipse at 92% 60%, var(--b-ambient), transparent 40rem), var(--b-bg);
+  background-attachment: fixed;
+}
+html[data-blog-layout="masonry"] body.blog-tl .site-logo { font-family: var(--ms-serif); font-weight: 600; font-size: 1.15rem; letter-spacing: -.02em; }
+
+/* ---- banner: a rounded, inset picture ---- */
+html[data-blog-layout="masonry"] body.blog-tl .bt-banner {
+  width: min(100% - 32px, 1120px); margin: 6px auto 0; border-radius: var(--ms-r) var(--ms-r) 60px 60px; overflow: hidden;
+  box-shadow: 0 18px 40px -20px var(--b-depth);
+}
+html[data-blog-layout="masonry"] body.blog-tl .bt-banner img,
+html[data-blog-layout="masonry"] body.blog-tl .bt-banner video { aspect-ratio: 4.4 / 1; }
+html[data-blog-layout="masonry"] body.blog-tl .bt-banner-buttons { border-radius: 99px; padding: 5px; inset: 12px auto auto 14px; }
+html[data-blog-layout="masonry"] body.blog-tl .bt-banner-buttons button {
+  min-height: 36px; border-radius: 99px; box-shadow: none; font-family: var(--ms-serif); font-size: .9rem; font-weight: 600;
+}
+
+/* ---- intro: copy left, portrait in an arch right ---- */
+html[data-blog-layout="masonry"] body.blog-tl .bt-intro {
+  margin: clamp(26px, 4vw, 50px) 0 clamp(30px, 4vw, 56px); padding: 0;
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .6fr); grid-template-areas: "title art" "deck art";
+  column-gap: clamp(24px, 5vw, 72px); align-items: center; text-align: left;
+}
+html[data-blog-layout="masonry"] body.blog-tl .bt-intro h1 {
+  grid-area: title; align-self: end; font-family: var(--ms-serif); font-weight: 500; letter-spacing: -.065em; line-height: .95;
+  font-size: clamp(3.4rem, 9.4vw, 7.4rem); text-shadow: none;
+}
+html[data-blog-layout="masonry"] body.blog-tl .bt-intro p {
+  grid-area: deck; align-self: start; margin: 18px 0 0; max-width: 40ch; font-family: var(--ms-serif); font-style: italic;
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.5;
+}
+html[data-blog-layout="masonry"] body.blog-tl .bt-portrait {
+  grid-area: art; justify-self: center; width: 100%; max-width: 320px; height: auto; aspect-ratio: .86; margin: 0;
+  border-radius: 48% 48% 14px 14px / 40% 40% 14px 14px; object-position: 50% 25%;
+  border: 8px solid var(--b-panel);
+  box-shadow: 0 0 0 1px var(--b-line), 0 26px 50px -18px var(--b-depth), 18px 18px 0 -2px var(--ms-soft);
+}
+
+/* ---- headings ---- */
+html[data-blog-layout="masonry"] body.blog-tl .bt-section-title,
+html[data-blog-layout="masonry"] body.blog-tl .bt-card h3,
+html[data-blog-layout="masonry"] body.blog-tl .blog-mcp h2 { font-family: var(--ms-serif); font-weight: 500; letter-spacing: -.035em; }
+html[data-blog-layout="masonry"] body.blog-tl .bt-section-title { font-size: clamp(1.8rem, 3.2vw, 2.4rem); }
+
+/* ---- lessons: masonry columns ---- */
+html[data-blog-layout="masonry"] body.blog-tl .bt-content { grid-template-columns: minmax(0, 2.3fr) minmax(220px, 1fr); gap: clamp(22px, 4vw, 48px); }
+html[data-blog-layout="masonry"] body.blog-tl .bt-timeline { padding: 0; border: 0; columns: 2; column-gap: 14px; }
+html[data-blog-layout="masonry"] body.blog-tl .bt-entry {
+  break-inside: avoid; display: block; margin: 0 0 14px; padding: 0;
+}
+html[data-blog-layout="masonry"] body.blog-tl .bt-entry::before { display: none; }
+html[data-blog-layout="masonry"] body.blog-tl .bt-entry time {
+  position: absolute; z-index: 2; top: 10px; left: 10px; margin: 0; padding: 4px 11px; border-radius: 99px;
+  background: var(--b-panel); color: var(--b-accent); font-size: .74rem; font-weight: 700;
+  box-shadow: 0 2px 10px var(--b-depth);
+}
+html[data-blog-layout="masonry"] body.blog-tl .bt-card {
+  border-radius: var(--ms-r); box-shadow: 0 1px 0 var(--b-line), 0 16px 30px -18px var(--b-depth);
+}
+html[data-blog-layout="masonry"] body.blog-tl .bt-cover img,
+html[data-blog-layout="masonry"] body.blog-tl .bt-cover video { object-fit: cover; }
+/* every fourth picture is cropped square, the rest keep their own shape: columns of uneven height */
+html[data-blog-layout="masonry"] body.blog-tl .bt-entry:nth-child(4n+1) .bt-cover img,
+html[data-blog-layout="masonry"] body.blog-tl .bt-entry:nth-child(4n+1) .bt-cover video { aspect-ratio: 1; }
+html[data-blog-layout="masonry"] body.blog-tl .bt-cover[hidden] + .bt-copy { padding-top: 48px; }
+html[data-blog-layout="masonry"] body.blog-tl .bt-copy { padding: 14px 16px 18px; background: none; }
+html[data-blog-layout="masonry"] body.blog-tl .bt-card h3 { font-size: clamp(1.2rem, 2vw, 1.5rem); line-height: 1.12; }
+html[data-blog-layout="masonry"] body.blog-tl .bt-copy p { font-size: .88rem; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-blog-layout="masonry"] body.blog-tl .bt-card:hover { transform: translateY(-4px); }
+}
+
+/* ---- side: chips ---- */
+html[data-blog-layout="masonry"] body.blog-tl .bt-contents,
+html[data-blog-layout="masonry"] body.blog-tl .blog-mcp { border-radius: var(--ms-r); box-shadow: 0 16px 30px -20px var(--b-depth); }
+html[data-blog-layout="masonry"] body.blog-tl .bt-contents nav ol { display: flex; flex-wrap: wrap; gap: 7px; }
+html[data-blog-layout="masonry"] body.blog-tl .bt-contents nav a {
+  min-height: 0; padding: 7px 12px; border: 1px solid var(--b-line); border-radius: 99px; background: var(--ms-soft);
+  font-size: .8rem; font-weight: 600; line-height: 1.3;
+}
+html[data-blog-layout="masonry"] body.blog-tl .bt-contents nav a:hover { border-color: var(--b-accent); text-decoration: none; }
+html[data-blog-layout="masonry"] body.blog-tl .bt-planned { margin-top: 14px; }
+html[data-blog-layout="masonry"] body.blog-tl .bt-planned summary { font-family: var(--ms-serif); font-style: italic; font-weight: 600; }
+html[data-blog-layout="masonry"] body.blog-tl .blog-mcp { background: var(--ms-soft); }
+html[data-blog-layout="masonry"] body.blog-tl .blog-mcp-url code,
+html[data-blog-layout="masonry"] body.blog-tl .blog-mcp-copy { border-radius: 10px; }
+
+/* ---- tablets and phones ---- */
+@media (max-width: 900px) and (min-width: 681px) {
+  html[data-blog-layout="masonry"] body.blog-tl .bt-timeline { columns: 1; }
+  html[data-blog-layout="masonry"] body.blog-tl .bt-entry:nth-child(4n+1) .bt-cover img,
+  html[data-blog-layout="masonry"] body.blog-tl .bt-entry:nth-child(4n+1) .bt-cover video { aspect-ratio: auto; }
+}
+@media (max-width: 680px) {
+  html[data-blog-layout="masonry"] body.blog-tl .bt-banner { width: calc(100% - 24px); border-radius: var(--ms-r); }
+  html[data-blog-layout="masonry"] body.blog-tl .bt-banner img,
+  html[data-blog-layout="masonry"] body.blog-tl .bt-banner video { aspect-ratio: auto; height: 160px; }
+  html[data-blog-layout="masonry"] body.blog-tl .bt-banner-buttons { border-radius: 0; }
+  html[data-blog-layout="masonry"] body.blog-tl .bt-intro {
+    margin-top: 24px; grid-template-columns: minmax(0, 1fr) 118px; grid-template-areas: "title art" "deck deck"; column-gap: 14px;
+  }
+  html[data-blog-layout="masonry"] body.blog-tl .bt-portrait { width: 118px; height: auto; border-width: 5px; box-shadow: 0 0 0 1px var(--b-line), 10px 10px 0 -2px var(--ms-soft); }
+  html[data-blog-layout="masonry"] body.blog-tl .bt-intro h1 { font-size: clamp(2.8rem, 14vw, 3.8rem); }
+  html[data-blog-layout="masonry"] body.blog-tl .bt-intro p { margin-top: 14px; font-size: 1rem; }
+  html[data-blog-layout="masonry"] body.blog-tl .bt-timeline { columns: 1; }
+  html[data-blog-layout="masonry"] body.blog-tl .bt-entry:nth-child(4n+1) .bt-cover img,
+  html[data-blog-layout="masonry"] body.blog-tl .bt-entry:nth-child(4n+1) .bt-cover video { aspect-ratio: auto; }
+}

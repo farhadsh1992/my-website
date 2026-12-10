@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-themes="blue green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-pt="Embeddings de recuperação e de tokens do LLM | Modelos de linguagem de grande escala — Da tokenização ao RAG agêntico" data-fa="تفاوت بردارهای بازیابی و تعبیهٔ توکن | مدل‌های زبانی بزرگ — از توکن‌سازی تا RAG عاملی">Retrieval embeddings versus LLM token embeddings | Large Language Models — From Tokenization to Agentic RAG</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../side-menu.css">
+<link rel="stylesheet" href="../css/diagrams.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/interactive-demos.css">
+<script src="../ui.js"></script>
+<script src="../side-menu.js" defer></script>
+<script src="../javascripts/navigation.js" defer></script>
+<script src="../javascripts/animations.js" defer></script>
+<script src="../javascripts/tokenizer.js" defer></script>
+<script src="../javascripts/embeddings.js" defer></script>
+<script src="../javascripts/attention.js" defer></script>
+<script src="../javascripts/transformer.js" defer></script>
+<script src="../javascripts/kv-cache.js" defer></script>
+<script src="../javascripts/rag-pipeline.js" defer></script>
+<script src="../javascripts/calculators.js" defer></script>
+<script src="../javascripts/copy-latex.js" defer></script>
+<!-- T-801 uses the blog's root assets when hosted by the blog. -->
+<script>
+(() => {
+  'use strict';
+  if (!['farhadshad.com','www.farhadshad.com'].includes(location.hostname)) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = '/t801.css';
+  const widget = document.createElement('script');
+  widget.src = '/t801.js';
+  document.head.append(css);
+  document.addEventListener('DOMContentLoaded', () => document.head.append(widget), {once:true});
+})();
+</script>
+</head>
+<body>
+<a class="llm-skip" href="#main" data-pt="Saltar para o conteúdo" data-fa="رفتن به محتوا">Skip to content</a><header id="top"><div class="wrap"><p><a href="../index.html" data-pt="Todos os temas" data-fa="همهٔ موضوع‌ها">All topics</a> / <a href="../index.html#retrieval" data-pt="Geração aumentada por recuperação" data-fa="تولید تقویت‌شده با بازیابی">Retrieval-augmented generation</a></p><h1 data-pt="Embeddings de recuperação e de tokens do LLM" data-fa="تفاوت بردارهای بازیابی و تعبیهٔ توکن">Retrieval embeddings versus LLM token embeddings</h1><p class="llm-lesson-summary" data-pt="Distinguir codificação para pesquisa e geração." data-fa="جداسازی کدگذاری جست‌وجو از تولید">Separate encoding for search from generation.</p></div></header>
+<main class="wrap lesson" id="main"><nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#intro" data-pt="Introdução e objetivos" data-fa="مقدمه و اهداف">Introduction and objectives</a></li><li><a href="#intuition" data-pt="Intuição e fluxo" data-fa="درک شهودی و جریان کار">Intuition and workflow</a></li><li><a href="#mechanics" data-pt="Mecanismo e matemática" data-fa="سازوکار و ریاضیات">Mechanics and mathematics</a></li><li><a href="#example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#lab" data-pt="Laboratório interativo" data-fa="آزمایشگاه تعاملی">Interactive lab</a></li><li><a href="#practice" data-pt="Variantes, limites e aplicações" data-fa="گونه‌ها، محدودیت‌ها و کاربردها">Variants, limits and applications</a></li><li><a href="#code" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#interview" data-pt="Questão de entrevista" data-fa="سؤال مصاحبه">Interview question</a></li><li><a href="#references" data-pt="Referências e vídeos" data-fa="مراجع و ویدیوها">References and videos</a></li><li><a href="#summary" data-pt="Ideias principais" data-fa="نکات کلیدی">Key takeaways</a></li></ol></nav><article lang="en" dir="ltr"><section id="intro" class="level2"><h2>1. Introduction and objectives</h2>
+<p><strong>A token embedding is a lookup result used at one generator position.</strong> A retrieval embedding represents a query or a passage for similarity search. Even when both are called embeddings, their shapes, objectives and spaces differ.</p></section>
+<section id="intuition" class="level2"><h2>2. Intuition and workflow</h2>
+<p>A generator may map a 40-token input to 40 vectors with D=4,096, then contextualize each position. A retrieval encoder can pool the same text into one vector of width 768. Some retrieval systems store several vectors or sparse term weights per passage instead of one.</p><figure class="llm-diagram"><svg viewBox="0 0 520 220" role="img" aria-label="Question embedding → Vector search → Fetch source text → Generator tokenization" xmlns="http://www.w3.org/2000/svg"><rect class="llm-current" x="20" y="10" width="480" height="31" rx="6"/><text x="260" y="30" text-anchor="middle">Question embedding</text><text x="260" y="56" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="62" width="480" height="31" rx="6"/><text x="260" y="82" text-anchor="middle">Vector search</text><text x="260" y="108" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="114" width="480" height="31" rx="6"/><text x="260" y="134" text-anchor="middle">Fetch source text</text><text x="260" y="160" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="166" width="480" height="31" rx="6"/><text x="260" y="186" text-anchor="middle">Generator tokenization</text></svg><figcaption>Question embedding → Vector search → Fetch source text → Generator tokenization</figcaption></figure></section>
+<section id="mechanics" class="level2"><h2>3. Mechanics and mathematics</h2>
+<p>Query/document vectors often learn to align relevant pairs through contrastive training. The generator input table learns through language-model loss. Padding, normalization, pooling and any query/passage instructions should follow the retrieval model configuration.</p><div class="llm-math" tabindex="0" role="region" aria-label="Equation 1" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>cosim</mi><mo>(</mo><mi>q</mi><mo>,</mo><mi>d</mi><mo>)</mo><mo>=</mo><mfrac><mrow><msup><mi>q</mi><mi>T</mi></msup><mi>d</mi></mrow><mrow><msub><mrow><mo>‖</mo><mi>q</mi><mo>‖</mo></mrow><mn>2</mn></msub><msub><mrow><mo>‖</mo><mi>d</mi><mo>‖</mo></mrow><mn>2</mn></msub></mrow></mfrac></math><textarea id="latex-1" hidden>\operatorname{cosim}(q,d)=\frac{q^{\mathsf T}d}{\lVert q\rVert_2\lVert d\rVert_2}</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-1">Copy LaTeX</button><span role="status"></span></div><p>q and d are nonzero query and document vectors in the same retrieval space.</p></div><div class="llm-math" tabindex="0" role="region" aria-label="Equation 2" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><msup><msub><mi>e</mi><mi>i</mi></msub><mi>T</mi></msup><mi>E</mi><mo>=</mo><msub><mi>E</mi><mrow><mi>i</mi><mo>,</mo><mo>:</mo></mrow></msub></math><textarea id="latex-2" hidden>e_i^{\mathsf T}E=E_{i,:}</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-2">Copy LaTeX</button><span role="status"></span></div><p>The V×D matrix E has a row for each of V vocabulary entries.</p></div></section>
+<section id="example" class="level2"><h2>4. Worked example</h2>
+<div class="llm-example"><p>For 10,000 passages with one 768-dimensional float32 vector each, vector payload is 30,720,000 bytes, about 29.30 MiB, before search overhead. Generator KV capacity follows the number of selected source tokens, with a different memory formula.</p></div><div class="llm-table" tabindex="0" role="region" aria-label="Representations used across RAG"><table><caption>Representations used across RAG</caption><thead><tr><th scope="col">Representation</th><th scope="col">Unit</th><th scope="col">Primary job</th></tr></thead><tbody><tr><td>Generator embedding</td><td>Token</td><td>Initialize a decoder position</td></tr><tr><td>Contextual state</td><td>Token in context</td><td>Predict continuation through later layers</td></tr><tr><td>Retrieval embedding</td><td>Query, chunk or several subunits</td><td>Rank evidence</td></tr></tbody></table></div></section>
+<section id="lab" class="level2"><h2>5. Interactive lab</h2>
+<div class="llm-lab" data-demo="vectors" role="group" aria-label="Embedding geometry and similarity"><h3>Embedding geometry and similarity</h3></div></section>
+<section id="practice" class="level2"><h2>6. Variants, limits and applications</h2>
+<p>A standard text RAG system passes retrieved text and metadata into the generator. External embeddings can be consumed with an explicitly designed and trained adapter or a specialized architecture. Equal dimensionality alone gives no reliable correspondence between spaces.</p><p>Hypothetical application: use multilingual retrieval embeddings for Portuguese manuals and an English-capable decoder. Retrieve passages in their original language, cite the source, then generate a Portuguese answer if asked.</p></section>
+<section id="code" class="level2"><h2>7. Python implementation</h2>
+<h3>embeddings.py</h3><div class="llm-copy-row"><button type="button" data-copy="code-1">Copy code</button><a href="../examples/embeddings.py" download>Download Python</a><span role="status"></span></div><pre class="python" tabindex="0" dir="ltr"><code id="code-1">&quot;&quot;&quot;One-hot multiplication, embedding gather, cosine and 2D RoPE. Requires NumPy.&quot;&quot;&quot;
+import numpy as np
+
+E = np.array([[.2, -.1], [.8, .4], [-.3, .7], [.1, -.6]])
+ids = np.array([1, 3, 1])
+assert np.allclose(np.eye(len(E))[ids] @ E, E[ids])
+print(E[ids])
+
+query = np.array([1., 1.])
+scores = E @ query / (np.linalg.norm(E, axis=1) * np.linalg.norm(query))
+print(np.round(scores, 3))
+
+def rotate(vector, angle):
+    c, s = np.cos(angle), np.sin(angle)
+    return np.array([[c, -s], [s, c]]) @ vector
+
+q, k = np.array([1., 0.]), np.array([1., 0.])
+assert np.isclose(rotate(q, .3) @ rotate(k, .6), q @ rotate(k, .3))</code></pre></section>
+<section id="interview" class="level2"><h2>8. Interview question</h2>
+<details><summary>Could I pass the query vector into the generator’s inputs_embeds slot?</summary><p>A matching shape verifies an interface condition only. A trained mapping and appropriate positions are required for meaningful behavior.</p></details></section>
+<section id="references" class="level2"><h2>9. References and videos</h2>
+<ul><li>Jianlyu Chen et al. (2024-02-05). <cite><a href="https://arxiv.org/abs/2402.03216">M3-Embedding: Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation</a></cite>. Supports multilingual dense, sparse and multi-vector retrieval representations.</li><li>Vladimir Karpukhin et al. (2020-04-10). <cite><a href="https://arxiv.org/abs/2004.04906">Dense Passage Retrieval for Open-Domain Question Answering</a></cite>. Trains dual encoders for passage retrieval in open-domain QA.</li><li>Hugging Face (Living documentation). <cite><a href="https://huggingface.co/docs/transformers/main/en/cache_explanation">Transformers: Caching</a></cite>. Explains K/V reuse, mask length and cache behavior during generation.</li></ul><h3>Video lessons</h3><ul><li>3Blue1Brown. <a href="https://www.youtube.com/watch?v=wjZofJX0v4M">Transformers, the tech behind LLMs</a>. Follow the visual path from token embeddings to next-token sampling.</li></ul></section>
+<section id="summary" class="level2"><h2>10. Key takeaways</h2>
+<ul><li>A token embedding is a lookup result used at one generator position.</li><li>Query/document vectors often learn to align relevant pairs through contrastive training.</li><li>A standard text RAG system passes retrieved text and metadata into the generator.</li></ul></section>
+</article><nav class="chapter-nav" aria-label="Lesson navigation"><a rel="prev" href="24-rag-and-kv-cache.html" data-pt="← Como os documentos recuperados afetam a cache KV" data-fa="→ اثر اسناد بازیابی‌شده بر کش KV">← How retrieved documents affect the KV cache</a><a rel="next" href="26-rag-variants.html" data-pt="RAG padrão, ativo, híbrido, com grafos e agêntico →" data-fa="RAG استاندارد، فعال، ترکیبی، گرافی و عاملی ←">Standard, Active, Hybrid, Graph and Agentic RAG →</a></nav><footer class="llm-footer"><a class="back-top" href="#top" data-pt="↑ Voltar ao início" data-fa="↑ بازگشت به بالا">↑ Back to top</a></footer></main></body></html>

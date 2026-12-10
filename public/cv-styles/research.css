@@ -1,0 +1,186 @@
+/* CV style "research" (Control Panel). Active when html[data-cv-layout="research"]; see public/cv-styles/README.md. */
+/* Research Atlas (after the "atlas" style of portfolio.css): a blueprint sheet. A fine grid is drawn over the page
+   and the header, headings and labels are monospaced and technical ("SEC.03 // EXPERIENCES"), the portrait sits on
+   the left inside crop marks with the name on the right, the contacts are a spec sheet in a sticky left column,
+   Experiences and Educations run down a timeline with a node per entry, and Publications are numbered like
+   references [1], [2]. Colours come from the --x-* palette (cv-exec.css), so every colour and both themes apply.
+   Screen only: printing keeps the classic print layout. */
+
+@media screen {
+  html[data-cv-layout="research"] body.cv-exec {
+    --rs-mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+    --rs-grid: color-mix(in srgb, var(--x-accent) 9%, transparent);
+    --rs-grid-hero: color-mix(in srgb, var(--x-hero-ink) 10%, transparent);
+    --rs-r: 4px;
+  }
+
+  /* ---- the sheet: grid paper ---- */
+  html[data-cv-layout="research"] body.cv-exec .cv-stage { --radius: 6px; }
+  html[data-cv-layout="research"] body.cv-exec .cv {
+    background-color: var(--x-page);
+    background-image: linear-gradient(var(--rs-grid) 1px, transparent 1px), linear-gradient(90deg, var(--rs-grid) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+  html[data-cv-layout="research"] body.cv-exec .cv h1,
+  html[data-cv-layout="research"] body.cv-exec .cv h2 { font-family: var(--rs-mono); }
+
+  /* ---- header: portrait left in crop marks, name right, on a blueprint grid ---- */
+  html[data-cv-layout="research"] body.cv-exec .cv-header {
+    background-color: var(--x-hero);
+    background-image: linear-gradient(var(--rs-grid-hero) 1px, transparent 1px), linear-gradient(90deg, var(--rs-grid-hero) 1px, transparent 1px),
+      linear-gradient(color-mix(in srgb, var(--x-hero-ink) 5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--x-hero-ink) 5%, transparent) 1px, transparent 1px);
+    background-size: 104px 104px, 104px 104px, 26px 26px, 26px 26px;
+    box-shadow: none; border-bottom: 2px solid var(--x-glow-hero);
+  }
+  html[data-cv-layout="research"] body.cv-exec:not(.cv-m) .profile-row { grid-template-columns: clamp(140px, 22cqi, 260px) minmax(0, 1fr); }
+  html[data-cv-layout="research"] body.cv-exec:not(.cv-m) .avatar-frame { grid-column: 1; }
+  html[data-cv-layout="research"] body.cv-exec:not(.cv-m) .profile-info { grid-column: 2; }
+  html[data-cv-layout="research"] body.cv-exec .avatar-frame { --frame-radius: 3px; padding: 12px; }
+  html[data-cv-layout="research"] body.cv-exec .avatar-frame::before { inset: 7px; border-radius: 6px; }
+  /* crop marks at the four corners of the portrait */
+  html[data-cv-layout="research"] body.cv-exec .avatar-frame::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; --c: var(--x-glow-hero);
+    background:
+      linear-gradient(var(--c), var(--c)) top left / 18px 2px, linear-gradient(var(--c), var(--c)) top left / 2px 18px,
+      linear-gradient(var(--c), var(--c)) top right / 18px 2px, linear-gradient(var(--c), var(--c)) top right / 2px 18px,
+      linear-gradient(var(--c), var(--c)) bottom left / 18px 2px, linear-gradient(var(--c), var(--c)) bottom left / 2px 18px,
+      linear-gradient(var(--c), var(--c)) bottom right / 18px 2px, linear-gradient(var(--c), var(--c)) bottom right / 2px 18px;
+    background-repeat: no-repeat;
+  }
+  html[data-cv-layout="research"] body.cv-exec .avatar { border-radius: 3px; border: 1px solid color-mix(in srgb, var(--x-hero-ink) 35%, transparent); background: color-mix(in srgb, var(--x-hero-ink) 8%, transparent); box-shadow: none; }
+  html[data-cv-layout="research"] body.cv-exec .avatar-img { border-radius: 2px; filter: saturate(.85) contrast(1.03); }
+  html[data-cv-layout="research"] body.cv-exec .profile-info::before {
+    content: "FIG.01 \2014  CV"; display: block; margin-bottom: .9rem;
+    font: 600 .7rem/1.2 var(--rs-mono); letter-spacing: .16em; color: var(--x-glow-hero);
+  }
+  html[data-cv-layout="research"] body.cv-exec .cv h1 { font-weight: 700; letter-spacing: -.06em; font-size: clamp(2rem, 5.4cqi, 4.2rem); }
+  html[data-cv-layout="research"] body.cv-exec .cv-surname { color: var(--x-glow-hero); }
+  html[data-cv-layout="research"] body.cv-exec .cv .title { font-family: var(--rs-mono); font-weight: 600; letter-spacing: -.02em; font-size: clamp(.95rem, 1.9cqi, 1.2rem); }
+  html[data-cv-layout="research"] body.cv-exec .cv .specialty { border-inline-start: 2px solid var(--x-glow-hero); padding-inline-start: .8rem; }
+  html[data-cv-layout="research"] body.cv-exec .cv .tagline { font-family: var(--rs-mono); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; }
+  html[data-cv-layout="research"] body.cv-exec .cv .download-btn,
+  html[data-cv-layout="research"] body.cv-exec .cv .download-btn::before { border-radius: var(--rs-r); }
+  html[data-cv-layout="research"] body.cv-exec .cv .download-btn { font-family: var(--rs-mono); font-size: .76rem; text-transform: uppercase; letter-spacing: .06em; }
+  html[data-cv-layout="research"] body.cv-exec .cv-header .download-btn::after { content: " \2193"; white-space: pre; }
+
+  /* ---- section bar: index tabs ---- */
+  html[data-cv-layout="research"] body.cv-exec .section-nav { background: var(--x-surface); border-bottom: 1px dashed var(--x-line); counter-reset: rs-nav; }
+  html[data-cv-layout="research"] body.cv-exec .section-nav a {
+    font-family: var(--rs-mono); font-size: .74rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-radius: var(--rs-r);
+  }
+  html[data-cv-layout="research"] body.cv-exec .section-nav a::before { counter-increment: rs-nav; content: counter(rs-nav, decimal-leading-zero) "."; margin-inline-end: .35em; color: var(--x-muted); }
+  html[data-cv-layout="research"] body.cv-exec .section-nav a.active { background: transparent; box-shadow: inset 0 0 0 1px var(--x-accent); }
+  html[data-cv-layout="research"] body.cv-exec .section-nav a.active::after { content: none; }
+
+  /* ---- headings: technical labels ---- */
+  html[data-cv-layout="research"] body.cv-exec .cv-content { counter-reset: rs-sec; }
+  html[data-cv-layout="research"] body.cv-exec .cv h2 {
+    font-size: 1.05rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--x-ink);
+    display: flex; align-items: center; gap: .7rem;
+  }
+  html[data-cv-layout="research"] body.cv-exec .cv-section > h2::before {
+    counter-increment: rs-sec; content: "SEC." counter(rs-sec, decimal-leading-zero) " //"; flex: none; color: var(--x-accent); font-weight: 600;
+  }
+  html[data-cv-layout="research"] body.cv-exec .cv-section > h2::after,
+  html[data-cv-layout="research"] body.cv-exec .cv-sidebar > h2::after {
+    content: ""; flex: 1; height: 0; border-top: 1px dashed var(--x-line);
+  }
+  html[data-cv-layout="research"] body.cv-exec .cv-sidebar h2 { font-size: 1.05rem; }
+
+  /* ---- body: spec sheet on the left, content on the right ---- */
+  html[data-cv-layout="research"] body.cv-exec:not(.cv-m) .cv-content { grid-template-columns: minmax(190px, 27%) minmax(0, 1fr); }
+  @container cv (min-width: 720px) {
+    html[data-cv-layout="research"] body.cv-exec:not(.cv-m) #about { grid-column: 2; grid-row: 1; }
+    html[data-cv-layout="research"] body.cv-exec:not(.cv-m) .cv-sidebar { grid-column: 1; grid-row: 1 / span 2; top: calc(var(--cv-nav-h, 56px) + 16px); }
+    html[data-cv-layout="research"] body.cv-exec:not(.cv-m) .career { grid-column: 2; grid-row: 2; }
+  }
+  @container cv (max-width: 719px) {
+    html[data-cv-layout="research"] body.cv-exec:not(.cv-m) .cv-content { grid-template-columns: minmax(0, 1fr); }
+  }
+  html[data-cv-layout="research"] body.cv-exec .career > section { border-top: 0; padding-block-start: 0; }
+  html[data-cv-layout="research"] body.cv-exec .cv-sidebar {
+    border-radius: var(--rs-r); border: 1px solid var(--x-line); border-top: 1px solid var(--x-line);
+    background: color-mix(in srgb, var(--x-surface) 88%, transparent); background-image: none; box-shadow: none;
+  }
+  html[data-cv-layout="research"] body.cv-exec .cv-sidebar:hover { transform: none; }
+  html[data-cv-layout="research"] body.cv-exec .sidebar-list { gap: 0; }
+  html[data-cv-layout="research"] body.cv-exec .sidebar-list li { padding: .6rem 0; border-top: 1px dashed var(--x-line); }
+  html[data-cv-layout="research"] body.cv-exec .sidebar-list li:first-child { border-top: 0; padding-top: 0; }
+  html[data-cv-layout="research"] body.cv-exec .sidebar-label { font: 600 .66rem/1.3 var(--rs-mono); text-transform: uppercase; letter-spacing: .12em; }
+  html[data-cv-layout="research"] body.cv-exec .sidebar-content a { font-family: var(--rs-mono); font-size: .8rem; }
+
+  /* ---- timeline: Experiences and Educations ---- */
+  html[data-cv-layout="research"] body.cv-exec :is(#experience, #education) .cv-entry {
+    position: relative; border-top: 0; padding: 0 0 1.6rem 1.9rem; margin: 0;
+  }
+  html[data-cv-layout="research"] body.cv-exec :is(#experience, #education) .cv-entry::before {
+    content: ""; position: absolute; left: 5px; top: .45rem; bottom: -.45rem; width: 0; border-left: 2px solid color-mix(in srgb, var(--x-accent) 45%, transparent);
+  }
+  html[data-cv-layout="research"] body.cv-exec :is(#experience, #education) .cv-entry:last-of-type::before { border-left-style: dashed; bottom: .6rem; }
+  html[data-cv-layout="research"] body.cv-exec :is(#experience, #education) .cv-entry::after {
+    content: ""; position: absolute; left: 0; top: .3rem; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--x-page); border: 2px solid var(--x-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--x-accent) 18%, transparent);
+  }
+  html[data-cv-layout="research"] body.cv-exec :is(#experience, #education) .cv-entry:first-of-type::after { background: var(--x-accent); }
+  html[data-cv-layout="research"] body.cv-exec .cv-entry { border-top: 1px dashed var(--x-line); }
+  html[data-cv-layout="research"] body.cv-exec .cv-dates {
+    order: -1; flex: none; padding: .1rem .45rem; border-radius: 2px; box-shadow: none;
+    background: transparent; border: 1px solid color-mix(in srgb, var(--x-accent) 55%, transparent);
+    font: 600 .7rem/1.4 var(--rs-mono); letter-spacing: .06em; text-transform: uppercase;
+  }
+  html[data-cv-layout="research"] body.cv-exec .cv-entry-head > h3 { flex-basis: 100%; }
+  html[data-cv-layout="research"] body.cv-exec .cv-entry-title-row .cv-dates { order: 0; }
+  html[data-cv-layout="research"] body.cv-exec .cv .cv-meta:first-of-type { font-family: var(--rs-mono); font-size: .8rem; }
+  html[data-cv-layout="research"] body.cv-exec .cv-org-logo { border-radius: 3px; }
+  html[data-cv-layout="research"] body.cv-exec .cv-entry li::marker { content: "\2013  "; color: var(--x-accent); }
+
+  /* ---- chips: bracketed tags ---- */
+  html[data-cv-layout="research"] body.cv-exec :is(.cv-focus-list, .skills) li {
+    border-radius: 2px; background: color-mix(in srgb, var(--x-page) 70%, transparent); color: var(--x-ink);
+    font: 500 .76rem/1.5 var(--rs-mono); border: 1px solid var(--x-line);
+  }
+  html[data-cv-layout="research"] body.cv-exec .skills li.cv-hl { border-radius: 2px; }
+  html[data-cv-layout="research"] body.cv-exec .cv-focus-list li[aria-pressed="true"] { background: var(--x-hl); border-color: var(--x-hl); color: #fff; }
+  html[data-cv-layout="research"] body.cv-exec :is(.cv-focus, .skill-group, .proj-group) h3 {
+    font: 600 .72rem/1.3 var(--rs-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--x-accent);
+  }
+  html[data-cv-layout="research"] body.cv-exec :is(.cv-focus, .skill-group, .proj-group) h3::before { content: "> "; color: var(--x-muted); }
+
+  /* ---- publications: numbered references ---- */
+  html[data-cv-layout="research"] body.cv-exec #publications .pub-list { list-style: none; padding: 0; counter-reset: rs-ref; }
+  html[data-cv-layout="research"] body.cv-exec #publications .pub-list > li { position: relative; padding-inline-start: 2.6rem; counter-increment: rs-ref; }
+  html[data-cv-layout="research"] body.cv-exec #publications .pub-list > li::before {
+    content: "[" counter(rs-ref) "]"; position: absolute; left: 0; top: 0; font: 600 .8rem/1.55 var(--rs-mono); color: var(--x-accent);
+  }
+  html[data-cv-layout="research"] body.cv-exec #publications .pub-venue { font-family: var(--rs-mono); font-size: .78rem; }
+  html[data-cv-layout="research"] body.cv-exec .proj-list { list-style: square; }
+
+  /* ---- phones (body.cv-m): the same sheet, square cards, timeline kept ---- */
+  html[data-cv-layout="research"] body.cv-exec.cv-m .cv-stage { border-radius: 6px; background: var(--x-page); }
+  html[data-cv-layout="research"] body.cv-exec.cv-m .cv-header { border-radius: 4px; background-size: 78px 78px, 78px 78px, 26px 26px, 26px 26px; }
+  html[data-cv-layout="research"] body.cv-exec.cv-m .profile-info::before { display: none; }
+  html[data-cv-layout="research"] body.cv-exec.cv-m .avatar-frame { padding: 7px; width: 118px; }
+  html[data-cv-layout="research"] body.cv-exec.cv-m .avatar-frame::before { inset: 3px; }
+  html[data-cv-layout="research"] body.cv-exec.cv-m .avatar { width: 104px; }
+  html[data-cv-layout="research"] body.cv-exec.cv-m .profile-row { grid-template-columns: 118px minmax(0, 1fr); }
+  html[data-cv-layout="research"] body.cv-exec.cv-m .cv h1 { font-size: 1.2rem; letter-spacing: -.05em; }
+  html[data-cv-layout="research"] body.cv-exec.cv-m .cv .title { font-size: .74rem; }
+  html[data-cv-layout="research"] body.cv-exec.cv-m .cv .specialty { padding-inline-start: .5rem; }
+  html[data-cv-layout="research"] body.cv-exec.cv-m .cv-header .download-btn::after { content: none; }
+  html[data-cv-layout="research"] body.cv-exec.cv-m .profile-links a,
+  html[data-cv-layout="research"] body.cv-exec.cv-m .profile-links a:first-child,
+  html[data-cv-layout="research"] body.cv-exec.cv-m .profile-links a:last-child { border-radius: 0; }
+  html[data-cv-layout="research"] body.cv-exec.cv-m :is(.cv-section, .cv-content > .cv-sidebar) {
+    border-radius: 4px; border-style: solid; background: color-mix(in srgb, var(--x-surface) 82%, transparent); box-shadow: none;
+  }
+  html[data-cv-layout="research"] body.cv-exec.cv-m .cv-acc > summary h2 { font-size: .9rem; letter-spacing: .08em; }
+  html[data-cv-layout="research"] body.cv-exec.cv-m .cv-acc > summary h2::after { content: none; }
+  html[data-cv-layout="research"] body.cv-exec.cv-m .cv-acc-icon { border-radius: 2px; background: transparent; border: 1px solid var(--x-accent); }
+  html[data-cv-layout="research"] body.cv-exec.cv-m .cv-acc-toggle { border-radius: 2px; }
+  html[data-cv-layout="research"] body.cv-exec.cv-m :is(#experience, #education) .cv-acc-body > .cv-entry:first-child { padding-top: 0; }
+  html[data-cv-layout="research"] body.cv-exec.cv-m :is(#experience, #education) .cv-entry { padding-inline-start: 1.45rem; }
+}
+
+/* contact values that are plain text (Citizenship): style.css gives them a fixed colour that vanishes on Black in light mode */
+@media screen { html[data-cv-layout="research"] body.cv-exec .sidebar-content > span:not(.sidebar-label) { color: var(--x-ink); } }
+@media screen { html[data-cv-layout="research"] body.cv-exec.cv-m .cv-entry ul { padding-inline-start: .6rem; } }

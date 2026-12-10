@@ -1,0 +1,107 @@
+/* My Projects, style "masonry" (Control Panel). Active when html[data-projects-layout="masonry"].
+   Soft Masonry (after the "masonry" style of portfolio.css and cv-styles/masonry.css): a soft, airy pinboard.
+   Serif title next to an arch-shaped colour window, filters as soft pills, and the projects in three flowing
+   columns of rounded cards whose pictures have different heights (tall, wide, square; some with an arched top),
+   so the columns interlock like a masonry wall. Follows the chosen colour (--pg-* palette of projects-gallery.css)
+   in both themes. */
+
+html[data-projects-layout="masonry"] body.projects-page.pg {
+  --ms-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --ms-r: 20px;
+  --ms-soft: color-mix(in srgb, var(--pg-accent) 10%, var(--pg-panel));
+  background:
+    radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--pg-accent) 10%, transparent), transparent 36rem),
+    radial-gradient(ellipse at 95% 30%, var(--pg-ambient), transparent 40rem),
+    var(--pg-bg);
+}
+html[data-projects-layout="masonry"] body.projects-page.pg :is(.pg-intro h1, .pg-card h2, .project-modal-body h2) { font-family: var(--ms-serif); }
+
+/* ---- intro: serif title beside an arch window ---- */
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-intro {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(150px, 24vw, 280px); grid-template-rows: 1fr auto; column-gap: clamp(20px, 4vw, 56px);
+  align-items: end; padding-block: clamp(22px, 4vw, 54px) clamp(22px, 3vw, 36px); text-align: left;
+}
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-intro h1 {
+  grid-column: 1; align-self: end; font-weight: 500; font-size: clamp(3rem, 9vw, 7.2rem); letter-spacing: -.065em; line-height: .9;
+}
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-intro p {
+  grid-column: 1; align-self: start; max-width: 32rem; margin-top: 1rem; font-family: var(--ms-serif); font-style: italic; font-size: clamp(1.02rem, 1.7vw, 1.22rem); line-height: 1.5;
+}
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-intro::after {
+  content: ""; grid-column: 2; grid-row: 1 / span 2; align-self: stretch; min-height: clamp(150px, 22vw, 290px);
+  border-radius: 999px 999px 18px 18px; border: 1px solid var(--pg-line);
+  background:
+    radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--pg-sheen) 80%, transparent) 0 14%, transparent 15%),
+    repeating-linear-gradient(180deg, transparent 0 14px, color-mix(in srgb, var(--pg-accent) 12%, transparent) 14px 15px),
+    linear-gradient(170deg, color-mix(in srgb, var(--pg-accent) 46%, var(--pg-panel)), color-mix(in srgb, var(--pg-accent) 12%, var(--pg-panel)));
+  box-shadow: 0 18px 40px -22px var(--pg-shadow), inset 0 0 0 8px color-mix(in srgb, var(--pg-panel) 70%, transparent);
+}
+
+/* ---- filters: soft pills ---- */
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-toolbar { justify-content: flex-start; gap: 8px; margin-bottom: clamp(18px, 2.6vw, 28px); }
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-toolbar .project-filter-btn {
+  min-height: 42px; padding: 5px 18px; border-radius: 999px; border: 1px solid var(--pg-line); background: var(--pg-panel);
+  color: var(--pg-ink); font-weight: 600; box-shadow: 0 4px 12px -8px var(--pg-shadow);
+}
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-toolbar .project-filter-btn.is-active { background: var(--pg-accent); border-color: var(--pg-accent); color: var(--pg-bg); }
+
+/* ---- the wall: three flowing columns ---- */
+html[data-projects-layout="masonry"] body.projects-page.pg .projects-grid.pg-gallery {
+  display: block; columns: 3; column-gap: clamp(12px, 1.8vw, 20px);
+}
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-card {
+  display: block; break-inside: avoid; margin: 0 0 clamp(12px, 1.8vw, 20px); perspective: none;
+}
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-card[hidden] { display: none; }
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-card .pg-surface {
+  height: auto; padding: 8px; border-radius: var(--ms-r); background: var(--pg-panel); border: 1px solid var(--pg-line);
+  box-shadow: 0 1px 2px #0000000f, 0 14px 30px -20px var(--pg-shadow);
+}
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-art { border-radius: calc(var(--ms-r) - 6px); }
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-art::after { background: none; box-shadow: none; }
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-art .project-card-logo { border-radius: 50%; }
+/* different picture heights make the wall */
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-card:nth-child(4n+1) .pg-art { aspect-ratio: 4 / 5; }
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-card:nth-child(4n+2) .pg-art { aspect-ratio: 4 / 3; }
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-card:nth-child(4n+3) .pg-art { aspect-ratio: 1; border-radius: 999px 999px 14px 14px; }
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-card:nth-child(4n+3) .project-card-logo { top: auto; bottom: 10px; }
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-card:nth-child(4n) .pg-art { aspect-ratio: 16 / 10; }
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-copy { padding: 12px 8px 6px; }
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-aff {
+  padding: .2rem .7rem; border-radius: 999px; background: var(--ms-soft); color: var(--pg-accent); font-size: .7rem; line-height: 1.35;
+}
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-card h2 { margin-top: .25rem; font-weight: 500; letter-spacing: -.035em; font-size: clamp(1.35rem, 2.2vw, 1.8rem); }
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-summary { margin: .35rem 0 .9rem; font-size: .92rem; }
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-open {
+  min-height: 40px; padding: 5px 16px; border-radius: 999px; border: 0; background: var(--ms-soft); color: var(--pg-ink);
+}
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-open:hover,
+html[data-projects-layout="masonry"] body.projects-page.pg .pg-card:focus-within .pg-open { background: var(--pg-accent); color: var(--pg-bg); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-projects-layout="masonry"] body.projects-page.pg .pg-card .pg-surface { transition: transform 200ms ease-out, box-shadow 200ms; }
+  html[data-projects-layout="masonry"] body.projects-page.pg .pg-card:hover .pg-surface { transform: translateY(-4px); box-shadow: 0 1px 2px #0000000f, 0 22px 40px -20px var(--pg-shadow); }
+}
+
+/* ---- project window ---- */
+html[data-projects-layout="masonry"] body.projects-page.pg .project-modal-dialog { border-radius: 26px; background: var(--pg-panel); box-shadow: 0 30px 70px #00000066; }
+html[data-projects-layout="masonry"] body.projects-page.pg .project-modal-body h2 { font-weight: 500; letter-spacing: -.035em; }
+html[data-projects-layout="masonry"] body.projects-page.pg .project-modal-affiliation { font-style: italic; font-family: var(--ms-serif); }
+html[data-projects-layout="masonry"] body.projects-page.pg .project-tech-chip { border-radius: 999px; background: var(--ms-soft); border-color: transparent; }
+html[data-projects-layout="masonry"] body.projects-page.pg .project-modal-links .download-btn { border-radius: 999px; }
+html[data-projects-layout="masonry"] body.projects-page.pg .project-modal-close { border-radius: 50%; }
+
+/* ---- smaller screens ---- */
+@media (max-width: 800px) {
+  html[data-projects-layout="masonry"] body.projects-page.pg .projects-grid.pg-gallery { columns: 2; }
+}
+@media (max-width: 640px) {
+  html[data-projects-layout="masonry"] body.projects-page.pg .pg-intro { grid-template-columns: minmax(0, 1fr) 96px; column-gap: 16px; }
+  html[data-projects-layout="masonry"] body.projects-page.pg .pg-intro::after { grid-row: 1; min-height: 120px; }
+  html[data-projects-layout="masonry"] body.projects-page.pg .pg-intro p { grid-column: 1 / -1; }
+  html[data-projects-layout="masonry"] body.projects-page.pg .pg-toolbar .project-filter-btn { padding-inline: 13px; }
+}
+@media (max-width: 540px) {
+  html[data-projects-layout="masonry"] body.projects-page.pg .projects-grid.pg-gallery { columns: 1; }
+  html[data-projects-layout="masonry"] body.projects-page.pg .pg-card:nth-child(4n+1) .pg-art { aspect-ratio: 1; }
+}
+html[data-projects-layout="masonry"] body.projects-page.pg .project-modal-media { border-radius: 25px 25px 0 0; }

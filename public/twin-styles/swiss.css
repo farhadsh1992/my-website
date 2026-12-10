@@ -1,0 +1,148 @@
+/* AI Twin style "swiss" (Control Panel). Active when html[data-twin-layout="swiss"] (with data-twin-style="glass").
+   Swiss Grid (after the "swiss" theme of portfolio.css and public/cv-styles/swiss.css): International Typographic
+   Style. Heavy Helvetica, a thick accent bar on top of the page, a huge left-aligned "T-801" on a 12-column grid with a
+   square grayscale portrait on the right, strong ink rules, numbered column heads, square blocks and no rounded
+   corners anywhere. Colours come from the --tw-* palette of ai-twin-glass.css: the accent is the chosen colour, rules
+   are the ink colour; both themes apply. */
+
+html[data-twin-layout="swiss"] body.twin-page {
+  --sw-font: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --sw-ink: var(--tw-ink);
+  --sw-rule: 3px solid var(--tw-ink);
+  --sw-hair: 1px solid color-mix(in srgb, var(--tw-ink) 40%, transparent);
+  --sw-page: color-mix(in srgb, var(--tw-solid) 60%, var(--tw-bg));
+  --menu-bg: var(--sw-page);
+  font-family: var(--sw-font);
+  background: var(--sw-page);
+}
+html[data-twin-layout="swiss"] body.twin-page :is(h1, h2, h3, button, input, select, output) { font-family: var(--sw-font); }
+html[data-twin-layout="swiss"] body.twin-page .twin-bg-figure { display: none; }
+
+/* top bar with the accent bar above it */
+html[data-twin-layout="swiss"] body.twin-page .site-nav { border-top: 12px solid var(--tw-accent); padding-top: .75rem; padding-bottom: .75rem; }
+html[data-twin-layout="swiss"] body.twin-page .site-logo { font-weight: 800; letter-spacing: -.03em; }
+html[data-twin-layout="swiss"] body.twin-page .site-menu a { font-weight: 700; letter-spacing: -.01em; }
+html[data-twin-layout="swiss"] body.twin-page .site-nav-links a.active { color: var(--tw-accent); }
+html[data-twin-layout="swiss"] body.twin-page .icon-btn,
+html[data-twin-layout="swiss"] body.twin-page .nav-burger { border-radius: 0; }
+
+/* header: 12-column grid, huge name, square grayscale portrait */
+html[data-twin-layout="swiss"] body.twin-page main.cv { width: min(1180px, calc(100% - 48px)); }
+html[data-twin-layout="swiss"] body.twin-page .cv-header--centered {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 18px; align-items: end;
+  margin: 4px 0 0; padding: 0 0 14px; text-align: left; border-bottom: var(--sw-rule);
+}
+html[data-twin-layout="swiss"] body.twin-page .cv-header--centered h1 { display: contents; }
+html[data-twin-layout="swiss"] body.twin-page .cv-header--centered h1 > span:not(.model-status) {
+  grid-column: 1 / 10; grid-row: 1; color: var(--sw-ink);
+  font: 900 clamp(3.2rem, 9vw, 7.4rem)/.82 var(--sw-font); letter-spacing: -.065em; margin-left: -.04em;
+}
+html[data-twin-layout="swiss"] body.twin-page .twin-title-icon {
+  grid-column: 11 / -1; grid-row: 1 / span 2; justify-self: end; align-self: end;
+  width: 100%; max-width: 132px; height: auto; aspect-ratio: 1; border-radius: 0; border: 0; box-shadow: none; margin: 0;
+  filter: grayscale(1) contrast(1.1); background: var(--tw-solid); object-fit: cover;
+}
+html[data-twin-layout="swiss"] body.twin-page .twin-glass-sub {
+  grid-column: 1 / 9; grid-row: 2; margin: 12px 0 0; max-width: none; text-shadow: none; text-wrap: balance;
+  color: var(--sw-ink); font-size: 1.15rem; font-weight: 500; line-height: 1.3; letter-spacing: -.01em;
+}
+html[data-twin-layout="swiss"] body.twin-page .cv-header--centered::after {
+  content: ""; grid-column: 10 / -1; grid-row: 1 / span 2; align-self: stretch; min-height: 40px; margin-right: 146px;
+  background: var(--tw-accent);
+}
+
+/* workspace: two columns divided by rules, no boxes */
+html[data-twin-layout="swiss"] body.twin-page .twin-workspace { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 0; margin-top: 0; }
+html[data-twin-layout="swiss"] body.twin-page .chat-widget,
+html[data-twin-layout="swiss"] body.twin-page .twin-trace {
+  background: transparent; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-twin-layout="swiss"] body.twin-page .chat-widget { border-right: var(--sw-hair); padding-right: 18px; }
+html[data-twin-layout="swiss"] body.twin-page .twin-trace { padding-left: 18px; }
+html[data-twin-layout="swiss"] body.twin-page .twin-glass-head,
+html[data-twin-layout="swiss"] body.twin-page .twin-trace-head { min-height: 50px; padding: 6px 0; border-bottom: var(--sw-hair); }
+html[data-twin-layout="swiss"] body.twin-page .twin-glass-head::before,
+html[data-twin-layout="swiss"] body.twin-page .twin-trace-title::before {
+  font: 900 1.5rem/1 var(--sw-font); letter-spacing: -.05em; color: var(--tw-accent); margin-right: 12px;
+}
+html[data-twin-layout="swiss"] body.twin-page .twin-glass-head::before { content: "1"; order: -2; }
+html[data-twin-layout="swiss"] body.twin-page .twin-glass-head .model-status { order: -1; }
+html[data-twin-layout="swiss"] body.twin-page .twin-trace-title::before { content: "2"; }
+html[data-twin-layout="swiss"] body.twin-page .twin-glass-model,
+html[data-twin-layout="swiss"] body.twin-page .twin-trace-title {
+  display: inline-flex; align-items: baseline; font-weight: 800; font-size: .95rem; text-transform: uppercase; letter-spacing: .02em; color: var(--sw-ink);
+}
+html[data-twin-layout="swiss"] body.twin-page .twin-glass-icon { border-radius: 0; background: transparent; border: 2px solid var(--sw-ink); color: var(--sw-ink); width: 38px; height: 38px; }
+html[data-twin-layout="swiss"] body.twin-page .twin-glass-icon:hover { background: var(--sw-ink); color: var(--sw-page); }
+html[data-twin-layout="swiss"] body.twin-page .twin-trace-badge { border-radius: 0; background: var(--sw-ink); color: var(--sw-page); font-weight: 800; letter-spacing: .06em; }
+html[data-twin-layout="swiss"] body.twin-page .twin-trace-badge.is-generation { background: #c98a1b; color: #fff; }
+html[data-twin-layout="swiss"] body.twin-page .twin-trace-badge.is-done { background: #2f855a; color: #fff; }
+
+/* messages: square blocks */
+html[data-twin-layout="swiss"] body.twin-page .chat-log { padding: 16px 0; gap: 14px; }
+html[data-twin-layout="swiss"] body.twin-page .chat-bubble { font-size: .98rem; }
+html[data-twin-layout="swiss"] body.twin-page .chat-avatar { border-radius: 0; filter: grayscale(1); width: 34px; height: 34px; align-self: flex-start; }
+html[data-twin-layout="swiss"] body.twin-page .chat-message--assistant .chat-bubble {
+  background: transparent; color: var(--sw-ink); border: 0; border-top: 2px solid var(--sw-ink); border-radius: 0; box-shadow: none; padding: .55rem 0 0 0; margin-left: .2rem;
+}
+html[data-twin-layout="swiss"] body.twin-page .chat-message--user .chat-bubble {
+  background: var(--tw-accent); color: var(--tw-bg); border-radius: 0; font-weight: 700; padding: .6rem 1rem;
+}
+html[data-twin-layout="swiss"] body.twin-page .twin-sources { border-top: var(--sw-hair); }
+html[data-twin-layout="swiss"] body.twin-page .twin-sources-label { color: var(--sw-ink); font-weight: 800; letter-spacing: .04em; }
+html[data-twin-layout="swiss"] body.twin-page .twin-source a { color: var(--tw-accent); font-weight: 700; }
+
+/* composer */
+html[data-twin-layout="swiss"] body.twin-page .chat-form { background: transparent; border-top: var(--sw-rule); padding: 10px 0 0; gap: 0; }
+html[data-twin-layout="swiss"] body.twin-page .chat-form input { border-radius: 0; background: transparent; border: 2px solid var(--sw-ink); border-right: 0; font-size: 1rem; }
+html[data-twin-layout="swiss"] body.twin-page .chat-form input:focus { border-color: var(--tw-accent); }
+html[data-twin-layout="swiss"] body.twin-page .chat-form .download-btn {
+  border-radius: 0; background: var(--sw-ink); color: var(--sw-page); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding-inline: 1.4rem;
+}
+html[data-twin-layout="swiss"] body.twin-page .chat-form .download-btn:hover { background: var(--tw-accent); filter: none; }
+
+/* trajectory */
+html[data-twin-layout="swiss"] body.twin-page .twin-trace { font-size: .84rem; }
+html[data-twin-layout="swiss"] body.twin-page .twin-trace-steps { padding: 14px 0; counter-reset: sw-step; }
+html[data-twin-layout="swiss"] body.twin-page .twin-step { counter-increment: sw-step; padding: 0 0 .7rem 2rem; margin-bottom: .6rem; border-bottom: var(--sw-hair); }
+html[data-twin-layout="swiss"] body.twin-page .twin-step::before { display: none; }
+html[data-twin-layout="swiss"] body.twin-page .twin-step-dot {
+  width: auto; height: auto; top: 0; border-radius: 0; background: none !important; box-shadow: none; color: var(--tw-accent);
+  font: 900 1.05rem/1 var(--sw-font);
+}
+html[data-twin-layout="swiss"] body.twin-page .twin-step-dot::before { content: counter(sw-step, decimal-leading-zero); }
+html[data-twin-layout="swiss"] body.twin-page .twin-step.is-running .twin-step-dot { color: #c98a1b; }
+html[data-twin-layout="swiss"] body.twin-page .twin-step-top { color: var(--sw-ink); font-weight: 800; }
+html[data-twin-layout="swiss"] body.twin-page .twin-step-items .n { color: var(--tw-accent); font-weight: 700; }
+
+/* credit and dialogs */
+html[data-twin-layout="swiss"] body.twin-page .twin-credit { background: transparent; border-radius: 0; margin: 6px 0 0; width: auto; text-align: left; padding: 4px 0 0; border-top: var(--sw-hair); font-weight: 600; }
+html[data-twin-layout="swiss"] body.twin-page .twin-info,
+html[data-twin-layout="swiss"] body.twin-page .twin-settings-dialog {
+  border-radius: 0; background: var(--sw-page); border: 0; border-top: 12px solid var(--tw-accent); box-shadow: 0 24px 60px #0000006a;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-twin-layout="swiss"] body.twin-page .twin-info h2,
+html[data-twin-layout="swiss"] body.twin-page .twin-settings-head h2 { font-weight: 900; letter-spacing: -.04em; font-size: 1.6rem; }
+html[data-twin-layout="swiss"] body.twin-page .twin-steps li::before,
+html[data-twin-layout="swiss"] body.twin-page .twin-model,
+html[data-twin-layout="swiss"] body.twin-page .twin-settings-body .model-select,
+html[data-twin-layout="swiss"] body.twin-page .twin-info-close { border-radius: 0; }
+
+@media (max-width: 760px) {
+  html[data-twin-layout="swiss"] body.twin-page main.cv { width: calc(100% - 24px); }
+  html[data-twin-layout="swiss"] body.twin-page .site-nav { border-top-width: 8px; padding-top: .55rem; padding-bottom: .55rem; }
+  html[data-twin-layout="swiss"] body.twin-page .cv-header--centered { column-gap: 10px; padding-bottom: 8px; }
+  html[data-twin-layout="swiss"] body.twin-page .cv-header--centered h1 > span:not(.model-status) { grid-column: 1 / 9; font-size: 3.4rem; }
+  html[data-twin-layout="swiss"] body.twin-page .cv-header--centered::after { grid-column: 9 / 10; margin-right: 0; }
+  html[data-twin-layout="swiss"] body.twin-page .twin-title-icon { grid-column: 10 / -1; max-width: 84px; }
+  html[data-twin-layout="swiss"] body.twin-page .twin-glass-sub { grid-column: 1 / 9; font-size: .88rem; margin-top: 8px; }
+  html[data-twin-layout="swiss"] body.twin-page .twin-workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.4fr) minmax(0, .6fr); }
+  html[data-twin-layout="swiss"] body.twin-page .chat-widget { border-right: 0; padding-right: 0; }
+  html[data-twin-layout="swiss"] body.twin-page .twin-trace { padding-left: 0; border-top: var(--sw-rule); }
+  html[data-twin-layout="swiss"] body.twin-page .twin-glass-head,
+  html[data-twin-layout="swiss"] body.twin-page .twin-trace-head { min-height: 0; padding: 4px 0; }
+  html[data-twin-layout="swiss"] body.twin-page .chat-log { padding: 8px 0; }
+  html[data-twin-layout="swiss"] body.twin-page .chat-form { padding-top: 6px; }
+  html[data-twin-layout="swiss"] body.twin-page .twin-trace-steps { padding: 8px 0; }
+}

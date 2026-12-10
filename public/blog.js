@@ -205,9 +205,13 @@
     var buttons = [].slice.call(fig.querySelectorAll('[data-cover]'));
     var apple = /^Apple/.test(navigator.vendor || '');
     var useHls = apple && video.canPlayType('application/vnd.apple.mpegurl');
+    var bar = fig.querySelector('.bt-banner-buttons');
     var topic = 'flags';
-    try { topic = localStorage.getItem('blog-cover') || 'flags'; } catch (e) {}
-    if (!NAMES[topic]) topic = 'flags';
+    // Set in /panel/blog (GET /api/settings/blog -> banner): the bar on or off, play by itself or wait for
+    // Play, and which animations a visitor can get (a random one of them; with the bar on, the visitor's last
+    // choice if it is still allowed). Cached in localStorage "blog-banner-live".
+    var cfg = { bar: true, autoplay: true, topics: ['flags', 'physics', 'dl'] };
+    try { cfg = JSON.parse(localStorage.getItem('blog-banner-live') || 'null') || cfg; } catch (e) {}
 
     var mode = function () { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; };
     function still() {
@@ -244,9 +248,38 @@
     watch.addEventListener('click', function () { if (video.hidden) play(); else still(); });
     new MutationObserver(function () { if (video.hidden) still(); else play(); })
       .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-    mark();
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (calm) still(); else play();
+    function apply(c, first) {
+      if (!c || !Array.isArray(c.topics) || !c.topics.length) return;
+      var changed = !first && JSON.stringify(c) === JSON.stringify(cfg) ? false : true;
+      cfg = c;
+      if (!changed) return;
+      bar.hidden = !cfg.bar;
+      buttons.forEach(function (b) { b.hidden = cfg.topics.indexOf(b.dataset.cover) < 0; });
+      var saved = null;
+      try { saved = localStorage.getItem('blog-cover'); } catch (e) {}
+      topic = cfg.bar && cfg.topics.indexOf(saved) >= 0 ? saved : cfg.topics[Math.floor(Math.random() * cfg.topics.length)];
+      if (!NAMES[topic]) topic = 'flags';
+      mark();
+      if (cfg.autoplay && !calm) play(); else still();
+    }
+    apply(cfg, true);
+    window.blogBanner = { set: function (c) { apply(c, true); } };
+    if (window.SiteLook && window.SiteLook.ready) {
+      window.SiteLook.ready.then(function (d) {
+        if (!d || !d.banner) return;
+        try { localStorage.setItem('blog-banner-live', JSON.stringify(d.banner)); } catch (e) {}
+        apply(d.banner, false);
+      }, function () {});
+    }
+  }
+
+  // MCP box: the full "Use this blog from your AI tools" box only in the Control Panel; visitors see a short
+  // note that access can be requested by email.
+  function setupMcpBox() {
+    var panel = !!window.SITE_PANEL_PREVIEW;
+    [].forEach.call(document.querySelectorAll('[data-mcp-panel]'), function (e) { e.hidden = !panel; });
+    [].forEach.call(document.querySelectorAll('[data-mcp-public]'), function (e) { e.hidden = panel; });
   }
 
   // "Use this blog from your AI tools" box: copy the MCP endpoint.
@@ -276,6 +309,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     loadPosts();
     setupBanner();
+    setupMcpBox();
     setupMcpCopy();
   });
 })();

@@ -1,4 +1,4 @@
-// /panel/<page>: Farhad's private settings panels (cv, blog, home, my-projects, ai-twin). Not linked anywhere.
+// /panel/<page>: Farhad's private Control Panel (cv, blog, home, my-projects, ai-twin). Not linked anywhere.
 //
 // GET  without a session -> password screen
 // POST password          -> checks it against the PANEL_PASSWORD secret, starts a session (cookie + KV), valid for
@@ -9,8 +9,11 @@
 //
 // Needs on the Cloudflare Worker: KV binding CV_SETTINGS (wrangler.toml) and the secret PANEL_PASSWORD.
 // Wrong passwords are limited to 8 per hour per IP address.
-import { PAGES } from './pages.js';
+// Second step (when the secret PANEL_DEVICE_KEY is set): after the right password the browser waits until the login is
+// approved in the webiste_panel Mac app (worker/device.js; app source outside this repo, ../webiste_panel); ?cancel gives up waiting.
+import { PAGES, STYLES, COLORS, OWN_COLOR_STYLES } from './pages.js';
 import { checkSession, startSession, endSession, LOCK_CHOICES } from './session.js';
+import { deviceOn, startApproval, ownRequest, cancelApproval, clearPendingCookie } from './device.js';
 
 const COOKIE_AGE = 60 * 60 * 24 * 7; // the cookie may live long: the KV session behind it locks when idle
 const MAX_FAILS = 8;
@@ -47,6 +50,10 @@ function page(title, inner, status = 200, extraHeaders = {}, cls = '') {
   input { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; border: 1px solid #ffffff2e; background: #0b1220; color: inherit; font: inherit; font-size: 1.2rem; letter-spacing: .3em; text-align: center; }
   input:focus { outline: 2px solid #7fb4ff; outline-offset: 1px; }
   button { margin-top: 14px; width: 100%; padding: 12px; border: 0; border-radius: 999px; background: #3d7ddb; color: #fff; font: inherit; font-weight: 650; cursor: pointer; box-shadow: 0 6px 16px #3d7ddb55; }
+  .code { margin: 6px 0 14px; font: 700 3.2rem/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; color: #fff; }
+  .wait { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border-radius: 50%; border: 2px solid #7fb4ff55; border-top-color: #7fb4ff; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  a.btn { display: block; margin-top: 14px; padding: 11px; border-radius: 999px; border: 1px solid #ffffff2e; color: #c4d2e3; text-decoration: none; }
   .err { margin: 14px 0 0; color: #ff9d9d; font-size: .9rem; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; }
   .card.wide { width: min(94vw, 720px); }
@@ -64,21 +71,46 @@ function page(title, inner, status = 200, extraHeaders = {}, cls = '') {
 
 function loginPage(action, label, error = '', status = 200) {
   return page('Panel',
-    `<h1>${esc(label)} panel</h1><p>Enter the password to open the settings.</p>
+    `<h1>Control Panel</h1><p>${esc(label)} · enter the password to open the settings.</p>
      <form method="post" action="${esc(action)}"><input type="password" name="password" inputmode="numeric" autocomplete="current-password" aria-label="Password" autofocus required>
      <button type="submit">Open</button></form>${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}`, status);
 }
 
+function waitPage(action, label, rec) {
+  const left = Math.max(0, Math.ceil((120000 - (Date.now() - rec.t)) / 1000));
+  return page('Approve on your Mac',
+    `<h1>Control Panel</h1><p>${esc(label)} · password accepted. Approve this login in the <b>webiste_panel</b> app on your Mac. Check that it shows the same number:</p>
+     <div class="code" aria-label="Code">${esc(rec.code)}</div>
+     <p id="st" role="status"><span class="wait" aria-hidden="true"></span>Waiting for approval… <span id="left">${left}</span> s</p>
+     <a class="btn" href="${esc(action)}?cancel">Cancel</a>
+     <noscript><p class="err">Reload this page after approving.</p></noscript>
+     <script>
+     (() => {
+       const st = document.getElementById('st');
+       const tick = async () => {
+         let d;
+         try { d = await (await fetch('/api/panel/approve/status', { cache: 'no-store', credentials: 'same-origin' })).json(); } catch { return setTimeout(tick, 3000); }
+         if (d.state === 'pending') { document.getElementById('left').textContent = d.left; return setTimeout(tick, 2000); }
+         if (d.state === 'approved') { st.textContent = 'Approved. Opening…'; return location.replace(location.pathname); }
+         st.className = 'err';
+         st.textContent = d.state === 'denied' ? 'The login was denied on your Mac.' : 'The request expired. Enter the password again.';
+         document.querySelector('a.btn').textContent = 'Back to the password';
+       };
+       setTimeout(tick, 1500);
+     })();
+     </script>`);
+}
+
 function notSetUp() {
-  return page('Panel', '<h1>Panel</h1><p>The panel is not set up yet: the KV binding CV_SETTINGS or the secret PANEL_PASSWORD is missing on the Cloudflare Worker.</p>', 503);
+  return page('Control Panel', '<h1>Control Panel</h1><p>The Control Panel is not set up yet: the KV binding CV_SETTINGS or the secret PANEL_PASSWORD is missing on the Cloudflare Worker.</p>', 503);
 }
 
 function indexPage(minutes) {
   const blurb = { cv: 'Colour style and schedule', blog: 'Colour style and schedule', home: 'The start page', 'my-projects': 'Project cards', 'ai-twin': 'T-801 chat', researcher: 'Research table', 'image-gallery': 'Photo gallery' };
-  const items = Object.entries(PAGES).map(([id, p]) =>
+  const items = Object.entries(PAGES).filter(([, p]) => !p.widget).map(([id, p]) =>
     `<li><a class="box" href="/panel/${id}"><b>${esc(p.title)}</b><span>${esc(blurb[id] || '')}</span>` +
-    `<small>${p.styles.length ? p.styles.length + ' colour styles' : 'no styles yet'}</small><em>/panel/${id}</em></a></li>`).join('');
-  return page('Panels', `<h1>Panels</h1><p>Choose a page. Its menu links stay in panel mode.</p><ul class="boxes">${items}` +
+    `<small>${p.styles.length ? p.styles.length + ' of ' + STYLES.length + ' styles · ' + p.colors.filter((c) => c !== 'own').length + ' of ' + (COLORS.length - 1) + ' colours' : 'no styles built yet'}</small><em>/panel/${id}</em></a></li>`).join('');
+  return page('Control Panel', `<h1>Control Panel</h1><p>Choose a page. Its menu links stay in the Control Panel. Each page has a style and a colour for computers and one for phones.</p><ul class="boxes">${items}` +
     `<li><a class="box site" href="/"><b>Public website</b><span>farhadshad.com, as visitors see it</span><small>leaves panel mode</small><em>/</em></a></li></ul>` +
     `<p class="foot"><label>Auto-lock after <select class="panel-lock-min" aria-label="Auto-lock after">` +
     LOCK_CHOICES.map((n) => `<option value="${n}"${n === minutes ? ' selected' : ''}>${n} min</option>`).join('') +
@@ -93,18 +125,31 @@ export async function onRequestGet({ request, env, id }) {
 
   if (url.searchParams.has('logout')) {
     await endSession(request, env);
-    return new Response(null, { status: 303, headers: { location: url.pathname + (url.searchParams.get('locked') ? '?locked=' + encodeURIComponent(url.searchParams.get('locked').slice(0, 3)) : ''), 'set-cookie': 'cvp_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict', ...noStore } });
+    const h = new Headers({ location: url.pathname + (url.searchParams.get('locked') ? '?locked=' + encodeURIComponent(url.searchParams.get('locked').slice(0, 3)) : ''), ...noStore });
+    h.append('set-cookie', 'cvp_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict');
+    h.append('set-cookie', clearPendingCookie);
+    return new Response(null, { status: 303, headers: h });
+  }
+  if (url.searchParams.has('cancel')) {
+    await cancelApproval(request, env);
+    return new Response(null, { status: 303, headers: { location: url.pathname, 'set-cookie': clearPendingCookie, ...noStore } });
   }
 
-  const label = id ? PAGES[id].title : 'Site';
+  const label = id ? PAGES[id].title : 'All pages';
   const minutes = await checkSession(request, env);
+  if (!minutes && deviceOn(env)) {
+    const rec = await ownRequest(request, env);
+    if (rec && rec.state === 'pending') return waitPage(url.pathname, label, rec);
+  }
   if (!minutes) return loginPage(url.pathname, label, url.searchParams.has('locked') ? 'Locked after ' + parseInt(url.searchParams.get('locked'), 10) + (url.searchParams.get('locked') === '1' ? ' idle minute.' : ' idle minutes.') : '');
   if (!id) return indexPage(minutes);
 
   // Serve the real page and add the panel to it. <base href="/"> keeps the page's relative links working.
   const cfg = PAGES[id];
   const live = await env.ASSETS.fetch(new Request(new URL(cfg.path, url), { headers: { accept: 'text/html' } }));
-  const boot = { page: id, path: cfg.path, title: cfg.title, attr: cfg.attr, colorAttr: cfg.colorAttr || null, gallery: !!cfg.gallery, research: !!cfg.research, styles: cfg.styles, pages: Object.fromEntries(Object.entries(PAGES).map(([k, p]) => [k, p.title])), paths: Object.fromEntries(Object.entries(PAGES).map(([k, p]) => [k, p.path])), lockMinutes: minutes, lockChoices: LOCK_CHOICES };
+  // ?embed=1: the page inside the Control Panel's phone preview (no panel card; the parent page sends the look)
+  const embed = url.searchParams.has('embed');
+  const boot = { page: id, path: cfg.path, title: cfg.title, embed, gallery: !!cfg.gallery, research: !!cfg.research, styles: cfg.styles, colors: cfg.colors, catalog: { styles: STYLES, colors: COLORS, ownColor: OWN_COLOR_STYLES }, pages: Object.fromEntries(Object.entries(PAGES).filter(([, p]) => !p.widget).map(([k, p]) => [k, p.title])), paths: Object.fromEntries(Object.entries(PAGES).filter(([, p]) => !p.widget).map(([k, p]) => [k, p.path])), lockMinutes: minutes, lockChoices: LOCK_CHOICES };
   const out = new HTMLRewriter()
     .on('head', {
       element(el) {
@@ -112,8 +157,8 @@ export async function onRequestGet({ request, env, id }) {
         el.append('<link rel="stylesheet" href="/site-panel.css">', { html: true });
       },
     })
-    .on('title', { element(el) { el.setInnerContent(`${cfg.title} panel | Farhad Shadmand`); } })
-    .on('body', { element(el) { el.append('<script src="/site-panel.js" defer></script><script src="/panel-lock.js" defer></script>', { html: true }); } })
+    .on('title', { element(el) { el.setInnerContent(`${cfg.title} · Control Panel | Farhad Shadmand`); } })
+    .on('body', { element(el) { el.append('<script src="/site-panel.js" defer></script>' + (embed ? '' : '<script src="/panel-lock.js" defer></script>'), { html: true }); } })
     .transform(live);
   const headers = new Headers(out.headers);
   Object.entries(noStore).forEach(([k, v]) => headers.set(k, v));
@@ -124,7 +169,7 @@ export async function onRequestGet({ request, env, id }) {
 export async function onRequestPost({ request, env, id }) {
   if (!env.CV_SETTINGS || !env.PANEL_PASSWORD) return notSetUp();
   const url = new URL(request.url);
-  const label = id ? PAGES[id].title : 'Site';
+  const label = id ? PAGES[id].title : 'All pages';
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   const failKey = 'fail:' + ip;
   const fails = parseInt((await env.CV_SETTINGS.get(failKey)) || '0', 10);
@@ -136,6 +181,11 @@ export async function onRequestPost({ request, env, id }) {
   if (!(await samePassword(password, String(env.PANEL_PASSWORD)))) {
     await env.CV_SETTINGS.put(failKey, String(fails + 1), { expirationTtl: 3600 });
     return loginPage(url.pathname, label, 'Wrong password.', 401);
+  }
+
+  if (deviceOn(env)) {
+    const { cookie } = await startApproval(request, env, id || 'panel');
+    return new Response(null, { status: 303, headers: { location: url.pathname, 'set-cookie': cookie, ...noStore } });
   }
 
   const token = randomToken();

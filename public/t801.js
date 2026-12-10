@@ -574,9 +574,119 @@
     react(typeof d === 'string' ? d : d && d.reaction);
   });
 
+  // ---- Look and visibility, set in the Control Panel (worker/pages.js "t801", GET/POST /api/settings/t801) ----
+  // looks = { web: {style, color}, mobile: {…} } (phones = 640px and narrower); visible = false hides the button
+  // for visitors. Cached in localStorage "t801-look" so the button keeps its look before the answer arrives.
+  var LOOK_KEY = 't801-look';
+  var OWN = ['old', 'copper', 'cinema2'];          // styles with their own colours (the colour is ignored)
+  var PANEL = !!window.SITE_PANEL_PREVIEW;
+  var phoneMq = window.matchMedia ? matchMedia('(max-width: 640px)') : { matches: false };
+  var lookState = null;                           // last state from the server
+  var previewSize = null;                         // panel: the size being edited (shown on the button)
+  function cachedLook() { try { return JSON.parse(localStorage.getItem(LOOK_KEY) || 'null'); } catch (e) { return null; } }
+  function applyLook(st) {
+    if (!root || !st) return;
+    var size = previewSize || (phoneMq.matches ? 'mobile' : 'web');
+    var l = (st.looks && st.looks[size]) || { style: 'old', color: 'blue' };
+    root.setAttribute('data-t8-style', l.style);
+    root.setAttribute('data-t8-color', OWN.indexOf(l.style) >= 0 ? 'own' : l.color);
+    var off = st.visible === false;
+    root.classList.toggle('t801--off', off && PANEL);
+    root.hidden = off && !PANEL;
+  }
+  function loadLook() {
+    applyLook(cachedLook());
+    return fetch('/api/settings/t801', { cache: 'no-store', credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (st) {
+        if (!st || !st.looks) return lookState;
+        lookState = st;
+        try { localStorage.setItem(LOOK_KEY, JSON.stringify({ looks: st.looks, visible: st.visible })); } catch (e) {}
+        applyLook(st);
+        return st;
+      }, function () { return lookState; });
+  }
+  if (phoneMq.addEventListener) phoneMq.addEventListener('change', function () { applyLook(lookState || cachedLook()); });
+
+  // ---- Panel only: the chatbot's Control Panel, beside the open chat ----
+  var ctl = null;
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function buildControls() {
+    var CFG = window.SITE_PANEL || {};
+    if (!PANEL || CFG.embed || ctl) return;
+    var cat = CFG.catalog || { styles: [], colors: [] };
+    ctl = el('aside', 't801-ctl');
+    ctl.setAttribute('aria-label', 'T-801 chatbot Control Panel');
+    ctl.hidden = true;
+    ctl.innerHTML =
+      '<div class="t801-ctl-head"><strong>Chatbot Control Panel</strong><small>T-801 on every page</small></div>' +
+      '<label class="t801-ctl-switch"><input type="checkbox" class="t801-ctl-vis"><span class="t801-ctl-track" aria-hidden="true"></span><span class="t801-ctl-vis-text"></span></label>' +
+      '<div class="t801-ctl-sizes" role="group" aria-label="Size"><button type="button" data-size="web">Website</button><button type="button" data-size="mobile">Mobile</button></div>' +
+      '<p class="t801-ctl-label">Style</p><div class="t801-ctl-grid t801-ctl-styles"></div>' +
+      '<p class="t801-ctl-label">Colour <small class="t801-ctl-own"></small></p><div class="t801-ctl-grid t801-ctl-colors"></div>' +
+      '<p class="t801-ctl-msg" role="status"></p>';
+    root.insertBefore(ctl, root.firstChild);
+    var size = 'web';
+    var msg = ctl.querySelector('.t801-ctl-msg');
+    var vis = ctl.querySelector('.t801-ctl-vis');
+    function say(t) { msg.textContent = t; }
+    function draw() {
+      var st = lookState;
+      if (!st) { say('Loading…'); return; }
+      var cur = st.looks[size];
+      vis.checked = st.visible !== false;
+      ctl.querySelector('.t801-ctl-vis-text').textContent = vis.checked ? 'Active — shown to visitors' : 'Inactive — hidden from visitors';
+      [].forEach.call(ctl.querySelectorAll('[data-size]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.size === size)); });
+      var own = OWN.indexOf(cur.style) >= 0;
+      ctl.querySelector('.t801-ctl-own').textContent = own ? '(this style keeps its own colours)' : '';
+      ctl.querySelector('.t801-ctl-styles').innerHTML = cat.styles.map(function (x) {
+        var ok = st.styles.indexOf(x.id) >= 0;
+        return '<button type="button" data-style="' + esc(x.id) + '" aria-pressed="' + (x.id === cur.style) + '"' + (ok ? '' : ' disabled title="Not built for the chatbot yet"') + '>' +
+          '<i style="background:linear-gradient(135deg,' + esc(x.sw[0]) + ' 50%,' + esc(x.sw[1]) + ' 50%)"></i><span>' + esc(x.name) + '</span></button>';
+      }).join('');
+      ctl.querySelector('.t801-ctl-colors').innerHTML = cat.colors.filter(function (x) { return x.id !== 'own'; }).map(function (x) {
+        var ok = st.colors.indexOf(x.id) >= 0 && !own;
+        return '<button type="button" data-color="' + esc(x.id) + '" aria-pressed="' + (!own && x.id === cur.color) + '"' + (ok ? '' : ' disabled') + ' title="' + esc(x.name + ' — ' + x.note) + '">' +
+          '<i style="background:linear-gradient(135deg,' + esc(x.sw[0]) + ' 50%,' + esc(x.sw[1]) + ' 50%)"></i><span>' + esc(x.name) + '</span></button>';
+      }).join('');
+      previewSize = size;
+      applyLook(st);
+    }
+    function send(body, ok) {
+      say('Saving…');
+      return fetch('/api/settings/t801', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' })
+        .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Could not save.'); return d; }); })
+        .then(function (d) {
+          lookState = d;
+          try { localStorage.setItem(LOOK_KEY, JSON.stringify({ looks: d.looks, visible: d.visible })); } catch (e) {}
+          draw(); say(ok);
+        }, function (err) { draw(); say(err.message); });
+    }
+    ctl.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button');
+      if (!b || b.disabled || !lookState) return;
+      var cur = lookState.looks[size];
+      if (b.dataset.size) { size = b.dataset.size; draw(); say(''); return; }
+      if (b.dataset.style) send({ look: { size: size, style: b.dataset.style, color: cur.color } }, 'Saved: visitors on ' + (size === 'web' ? 'computers' : 'phones') + ' see this style.');
+      if (b.dataset.color) send({ look: { size: size, style: cur.style, color: b.dataset.color } }, 'Saved: visitors on ' + (size === 'web' ? 'computers' : 'phones') + ' see this colour.');
+    });
+    vis.addEventListener('change', function () {
+      send({ visible: vis.checked }, vis.checked ? 'The chatbot is shown to visitors.' : 'The chatbot is hidden from visitors (still shown here).');
+    });
+    lookReady.then(draw);
+  }
+  var lookReady = null;
+
   function start() {
     if (document.body.classList.contains('twin-page')) return;
     build();
+    lookReady = loadLook();
+    if (PANEL) {
+      buildControls();
+      launcher.addEventListener('click', function () { if (ctl) ctl.hidden = panel.hidden; });
+      closeBtn.addEventListener('click', function () { if (ctl) ctl.hidden = true; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ctl) ctl.hidden = true; });
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

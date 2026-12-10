@@ -1,0 +1,58 @@
+main { padding-bottom: 3rem; }
+.llm-skip { position: absolute; inset-inline-start: .75rem; top: .5rem; transform: translateY(-180%); z-index: 20; padding: .5rem; background: var(--surface); color: var(--accent); }
+.llm-skip:focus { transform: none; }
+.llm-lede { max-width: 62ch; }
+.llm-lesson-summary { margin-block: .8rem 0; }
+.llm-index-overview { margin: 1.5rem 0; }
+.llm-card-list { margin-top: 1.5rem; }
+.llm-index-overview h2 { margin-top: 0; }
+.llm-table, .llm-math, pre { max-width: 100%; overflow-x: auto; }
+.llm-table { margin-block: 1rem; }
+.llm-table table { width: 100%; border-collapse: collapse; }
+.llm-table th,.llm-table td { border-bottom: 1px solid var(--line); padding: .55rem .65rem; text-align: start; vertical-align: top; }
+.llm-table caption { text-align: start; color: var(--muted, var(--ink)); padding-block: .4rem; }
+.llm-table a { color: var(--accent); }
+.llm-math, .llm-example { background: var(--panel, var(--bg)); padding: .85rem 1rem; border-inline-start: 3px solid var(--accent); border-radius: .35rem; margin-block: 1rem; }
+.llm-math math { width: max-content; min-width: max-content; margin: .4rem auto .7rem; }
+.llm-copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-block: .5rem; }
+.llm-copy-row textarea { flex-basis: 100%; }
+.llm-clipboard { position: fixed; opacity: 0; inset: 0 auto auto 0; }
+.llm-lab { border: 1px solid var(--line); border-radius: .65rem; background: var(--bg); padding: clamp(.55rem,2vw,1.05rem); margin-block: 1.1rem; color: var(--ink); }
+.llm-lab h3 { margin-top: 0; }
+.llm-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.llm-actions label { display: inline-flex; gap: .4rem; align-items: center; }
+.llm-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: .75rem; margin-block: .75rem; }
+.llm-fields label { min-width: 0; display: flex; flex-direction: column; gap: .25rem; font-size: .92rem; }
+.llm-fields input, .llm-fields select { min-width: 0; width: 100%; box-sizing: border-box; }
+.llm-actions button, .llm-actions select, .llm-fields input:not([type=range]), .llm-fields select, .llm-copy-row button {
+  font: inherit; padding: .28rem .56rem; min-height: 2rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: .35rem;
+}
+button[data-copy], .llm-actions button { cursor: pointer; }
+.llm-actions button:disabled { opacity: .48; cursor: default; }
+.llm-demo-caption { display: block; margin-top: .65rem; line-height: 1.55; min-height: 3.1em; }
+.llm-readings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0,.8fr); gap: .35rem .7rem; margin: 1rem 0 0; }
+.llm-readings dt,.llm-readings dd { border-top: 1px solid var(--line); margin: 0; padding-block: .32rem; overflow-wrap: anywhere; }
+.llm-readings dt { font-weight: 650; }
+.llm-lesson-extras { flex-wrap: wrap; display: flex; gap: .5rem; }
+.llm-footer { margin-block: 2rem; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+header :focus-visible { outline-color: var(--head-link); }
+@media (max-width: 420px) {
+  .llm-lab, .llm-math { padding: .55rem; }
+  .llm-table th, .llm-table td { padding: .4rem .42rem; }
+  .llm-actions { gap: .3rem; }
+  .llm-actions button { padding: .22rem .34rem; min-height: 2.5rem; }
+}
+
+/* Index: the DeepSeek lab section at the top (links to DeepSeek-Lab-Causal.html) */
+.llm-lab-intro > p { margin: .4rem 0 .8rem; }
+.llm-lab-links { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .6rem; }
+.llm-lab-links li { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; padding: .7rem .85rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--bg); }
+.llm-lab-links li a { font-weight: 650; }
+.llm-lab-links li small { flex-basis: 100%; color: var(--muted, inherit); opacity: .85; }
+.llm-lab-open { display: inline-block; margin-top: .4rem; padding: .45rem .9rem; border-radius: 999px; background: var(--accent); color: var(--surface) !important; font-weight: 650; text-decoration: none; }
+.llm-lab-open:hover { filter: brightness(1.1); }
+.llm-lab-intro { margin: 1.5rem 0; }
+.llm-lab-intro h2 { margin-top: 0; }
+.group .llm-lab-links li + li { margin-top: 0; }
+.llm-lab-links li .badge { margin-left: auto; }

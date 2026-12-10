@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-themes="blue green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-pt="Previsão do próximo token, logits e amostragem | Modelos de linguagem de grande escala — Da tokenização ao RAG agêntico" data-fa="پیش‌بینی توکن بعدی، لاجیت و نمونه‌گیری | مدل‌های زبانی بزرگ — از توکن‌سازی تا RAG عاملی">Next-token prediction, logits, softmax and sampling | Large Language Models — From Tokenization to Agentic RAG</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../side-menu.css">
+<link rel="stylesheet" href="../css/diagrams.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/interactive-demos.css">
+<script src="../ui.js"></script>
+<script src="../side-menu.js" defer></script>
+<script src="../javascripts/navigation.js" defer></script>
+<script src="../javascripts/animations.js" defer></script>
+<script src="../javascripts/tokenizer.js" defer></script>
+<script src="../javascripts/embeddings.js" defer></script>
+<script src="../javascripts/attention.js" defer></script>
+<script src="../javascripts/transformer.js" defer></script>
+<script src="../javascripts/kv-cache.js" defer></script>
+<script src="../javascripts/rag-pipeline.js" defer></script>
+<script src="../javascripts/calculators.js" defer></script>
+<script src="../javascripts/copy-latex.js" defer></script>
+<!-- T-801 uses the blog's root assets when hosted by the blog. -->
+<script>
+(() => {
+  'use strict';
+  if (!['farhadshad.com','www.farhadshad.com'].includes(location.hostname)) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = '/t801.css';
+  const widget = document.createElement('script');
+  widget.src = '/t801.js';
+  document.head.append(css);
+  document.addEventListener('DOMContentLoaded', () => document.head.append(widget), {once:true});
+})();
+</script>
+</head>
+<body>
+<a class="llm-skip" href="#main" data-pt="Saltar para o conteúdo" data-fa="رفتن به محتوا">Skip to content</a><header id="top"><div class="wrap"><p><a href="../index.html" data-pt="Todos os temas" data-fa="همهٔ موضوع‌ها">All topics</a> / <a href="../index.html#transformer" data-pt="Arquitetura Transformer" data-fa="معماری ترنسفورمر">Transformer architecture</a></p><h1 data-pt="Previsão do próximo token, logits e amostragem" data-fa="پیش‌بینی توکن بعدی، لاجیت و نمونه‌گیری">Next-token prediction, logits, softmax and sampling</h1><p class="llm-lesson-summary" data-pt="Converter logits em escolhas de tokens." data-fa="تبدیل لاجیت‌ها به انتخاب توکن">Convert logits to token choices.</p></div></header>
+<main class="wrap lesson" id="main"><nav class="toc" aria-label="Lesson contents"><h2 data-pt="Conteúdo" data-fa="فهرست مطالب">Contents</h2><ol><li><a href="#intro" data-pt="Introdução e objetivos" data-fa="مقدمه و اهداف">Introduction and objectives</a></li><li><a href="#intuition" data-pt="Intuição e fluxo" data-fa="درک شهودی و جریان کار">Intuition and workflow</a></li><li><a href="#mechanics" data-pt="Mecanismo e matemática" data-fa="سازوکار و ریاضیات">Mechanics and mathematics</a></li><li><a href="#example" data-pt="Exemplo resolvido" data-fa="مثال حل‌شده">Worked example</a></li><li><a href="#lab" data-pt="Laboratório interativo" data-fa="آزمایشگاه تعاملی">Interactive lab</a></li><li><a href="#practice" data-pt="Variantes, limites e aplicações" data-fa="گونه‌ها، محدودیت‌ها و کاربردها">Variants, limits and applications</a></li><li><a href="#code" data-pt="Implementação em Python" data-fa="پیاده‌سازی پایتون">Python implementation</a></li><li><a href="#interview" data-pt="Questão de entrevista" data-fa="سؤال مصاحبه">Interview question</a></li><li><a href="#references" data-pt="Referências e vídeos" data-fa="مراجع و ویدیوها">References and videos</a></li><li><a href="#summary" data-pt="Ideias principais" data-fa="نکات کلیدی">Key takeaways</a></li></ol></nav><article lang="en" dir="ltr"><section id="intro" class="level2"><h2>1. Introduction and objectives</h2>
+<p><strong>Logits are unnormalized scores for the next token.</strong> Softmax turns them into a probability distribution for training or decoding. Explore greedy selection, temperature, top-k and nucleus sampling.</p></section>
+<section id="intuition" class="level2"><h2>2. Intuition and workflow</h2>
+<p>For logits [2,1,0], subtracting the maximum gives [0,−1,−2] before exponentiation. The exponentials are [1,0.368,0.135] and their sum is 1.503, giving probabilities approximately [0.665,0.245,0.090].</p><figure class="llm-diagram"><svg viewBox="0 0 520 272" role="img" aria-label="Vocabulary logits → Scale by temperature → Filter candidates → Renormalize → Select token" xmlns="http://www.w3.org/2000/svg"><rect class="llm-current" x="20" y="10" width="480" height="31" rx="6"/><text x="260" y="30" text-anchor="middle">Vocabulary logits</text><text x="260" y="56" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="62" width="480" height="31" rx="6"/><text x="260" y="82" text-anchor="middle">Scale by temperature</text><text x="260" y="108" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="114" width="480" height="31" rx="6"/><text x="260" y="134" text-anchor="middle">Filter candidates</text><text x="260" y="160" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="166" width="480" height="31" rx="6"/><text x="260" y="186" text-anchor="middle">Renormalize</text><text x="260" y="212" text-anchor="middle">↓</text><rect class="llm-neutral" x="20" y="218" width="480" height="31" rx="6"/><text x="260" y="238" text-anchor="middle">Select token</text></svg><figcaption>Vocabulary logits → Scale by temperature → Filter candidates → Renormalize → Select token</figcaption></figure></section>
+<section id="mechanics" class="level2"><h2>3. Mechanics and mathematics</h2>
+<p>Greedy selection chooses the largest score directly. Temperature T divides logits before softmax: T=0.5 changes the example to ≈[0.867,0.117,0.016]. Top-k limits the support to k candidates. Top-p keeps the shortest probability-ranked prefix that reaches p, including the boundary token, then renormalizes.</p><div class="llm-math" tabindex="0" role="region" aria-label="Equation 1" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><mi>exp</mi><mo>(</mo><msub><mi>z</mi><mi>i</mi></msub><mo>−</mo><msub><mi>max</mi><mi>j</mi></msub><msub><mi>z</mi><mi>j</mi></msub><mo>)</mo></mrow><mrow><munder><mo>∑</mo><mi>j</mi></munder><mi>exp</mi><mo>(</mo><msub><mi>z</mi><mi>j</mi></msub><mo>−</mo><msub><mi>max</mi><mi>k</mi></msub><msub><mi>z</mi><mi>k</mi></msub><mo>)</mo></mrow></mfrac></math><textarea id="latex-1" hidden>p_i=\frac{\exp(z_i-\max_j z_j)}{\sum_j \exp(z_j-\max_k z_k)}</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-1">Copy LaTeX</button><span role="status"></span></div><p>z contains logits. Subtracting a common maximum stabilizes the exponentials.</p></div><div class="llm-math" tabindex="0" role="region" aria-label="Equation 2" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>p</mi><mi>i</mi></msub><mo>(</mo><mi>T</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>exp</mi><mo>(</mo><msub><mi>z</mi><mi>i</mi></msub><mo>/</mo><mi>T</mi><mo>)</mo></mrow><mrow><munder><mo>∑</mo><mi>j</mi></munder><mi>exp</mi><mo>(</mo><msub><mi>z</mi><mi>j</mi></msub><mo>/</mo><mi>T</mi><mo>)</mo></mrow></mfrac><mo>,</mo><mi>T</mi><mo>&gt;</mo><mn>0</mn></math><textarea id="latex-2" hidden>p_i(T)=\frac{\exp(z_i/T)}{\sum_j\exp(z_j/T)},\quad T&gt;0</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-2">Copy LaTeX</button><span role="status"></span></div><p>T is temperature. Top-k and top-p filter the resulting distribution according to a decoding policy.</p></div><div class="llm-math" tabindex="0" role="region" aria-label="Equation 3" dir="ltr"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>ℒ</mi><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi>log</mi><msub><mi>p</mi><mi>t</mi></msub><mo>(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>)</mo></math><textarea id="latex-3" hidden>\mathcal{L}=-\frac{1}{N}\sum_{t=1}^N \log p_t(y_t)</textarea><div class="llm-copy-row"><button type="button" data-copy="latex-3">Copy LaTeX</button><span role="status"></span></div><p>N is the number of supervised target positions. yₜ is the true next-token ID at position t.</p></div></section>
+<section id="example" class="level2"><h2>4. Worked example</h2>
+<div class="llm-example"><p>If the correct next token has probability 0.245, the negative log-likelihood is −ln(0.245)≈1.407 nats. The cross-entropy over teacher-forced positions trains the model, while filtering after training changes how the next token is sampled.</p></div></section>
+<section id="lab" class="level2"><h2>5. Interactive lab</h2>
+<div class="llm-lab" data-demo="softmax" role="group" aria-label="Logits and softmax"><h3>Logits and softmax</h3></div>
+<div class="llm-lab" data-demo="sampling" role="group" aria-label="Temperature, top-k and top-p"><h3>Temperature, top-k and top-p</h3></div></section>
+<section id="practice" class="level2"><h2>6. Variants, limits and applications</h2>
+<p>Production frameworks may apply filters in a particular order and support repetition penalties, structured-output constraints or beam search. A token’s probability measures model preference given the prefix. Evidence verification and calibration are separate tasks.</p><p>Hypothetical application: use low randomness for extracting a currency value from policy text, and compare output validity under a grammar-constrained decoder. Evaluate the tokenization of punctuation and units as well.</p></section>
+<section id="code" class="level2"><h2>7. Python implementation</h2>
+<h3>sampling.py</h3><div class="llm-copy-row"><button type="button" data-copy="code-1">Copy code</button><a href="../examples/sampling.py" download>Download Python</a><span role="status"></span></div><pre class="python" tabindex="0" dir="ltr"><code id="code-1">&quot;&quot;&quot;Temperature, top-k and nucleus sampling in that order. Requires NumPy.&quot;&quot;&quot;
+import numpy as np
+
+def probabilities(logits, temperature=1., top_k=0, top_p=1.):
+    if temperature &lt;= 0 or not 0 &lt; top_p &lt;= 1 or top_k &lt; 0:
+        raise ValueError(&quot;invalid sampling parameters&quot;)
+    logits = np.asarray(logits, dtype=float)
+    order = np.argsort(-logits, kind=&quot;stable&quot;)
+    if top_k:
+        order = order[:top_k]
+    scaled = (logits[order] - logits[order[0]]) / temperature
+    p = np.exp(scaled)
+    p /= p.sum()
+    cutoff = min(len(p), np.searchsorted(np.cumsum(p), top_p) + 1)
+    result = np.zeros_like(logits)
+    result[order[:cutoff]] = p[:cutoff] / p[:cutoff].sum()
+    return result
+
+p = probabilities([2., 1., 0.], .8, 3, .9)
+assert np.isclose(p.sum(), 1.)
+print(p, np.random.default_rng(42).choice(len(p), p=p))</code></pre></section>
+<section id="interview" class="level2"><h2>8. Interview question</h2>
+<details><summary>Why subtract the largest logit?</summary><p>Softmax is invariant to adding or subtracting a common constant. This keeps exponentials numerically stable.</p></details></section>
+<section id="references" class="level2"><h2>9. References and videos</h2>
+<ul><li>Tom B. Brown et al. (2020-05-28). <cite><a href="https://arxiv.org/abs/2005.14165">Language Models are Few-Shot Learners</a></cite>. Studies scaling and in-context learning with a decoder-only model.</li><li>Hugging Face (Living documentation). <cite><a href="https://huggingface.co/docs/transformers/main/en/cache_explanation">Transformers: Caching</a></cite>. Explains K/V reuse, mask length and cache behavior during generation.</li></ul><h3>Video lessons</h3><ul><li>Andrej Karpathy. <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY">Let’s build GPT: from scratch, in code, spelled out</a>. Build causal attention, a training loop and a small generator.</li></ul></section>
+<section id="summary" class="level2"><h2>10. Key takeaways</h2>
+<ul><li>Logits are unnormalized scores for the next token.</li><li>Greedy selection chooses the largest score directly.</li><li>Production frameworks may apply filters in a particular order and support repetition penalties, structured-output constraints or beam search.</li></ul></section>
+</article><nav class="chapter-nav" aria-label="Lesson navigation"><a rel="prev" href="10-causal-attention.html" data-pt="← Atenção causal e máscaras" data-fa="→ توجه علّی و ماسک‌های توجه">← Causal attention and attention masks</a><a rel="next" href="12-autoregressive-generation.html" data-pt="Geração autorregressiva de tokens →" data-fa="تولید خودرگرسیو توکن ←">Autoregressive token generation →</a></nav><footer class="llm-footer"><a class="back-top" href="#top" data-pt="↑ Voltar ao início" data-fa="↑ بازگشت به بالا">↑ Back to top</a></footer></main></body></html>
