@@ -14,7 +14,7 @@ export const STYLES = [
   { id: 'old', name: 'Old', note: 'The original version', sw: ['#0b0b0c', '#e63946'] },
   { id: 'classic', name: 'Classic', note: 'Standard layout', sw: ['#18395f', '#a7d0ff'] },
   { id: 'cinema', name: 'Cinema', note: 'Large imagery', sw: ['#281d18', '#e0a45f'] },
-  { id: 'cinema2', name: 'Cinema 2', note: 'Full-page cinema, own colours', sw: ['#1a1512', '#fac77e'] },
+  { id: 'cinema2', name: 'Cinema 2', note: 'Full-page cinema, any colour', sw: ['#1a1512', '#fac77e'] },
   { id: 'glass', name: 'Glass', note: 'Frosted glass cards', sw: ['#1f304a', '#b4d7ff'] },
   { id: 'spotlight', name: 'Spotlight', note: 'Two wide columns', sw: ['#0c1424', '#b6d8ff'] },
   { id: 'arctic', name: 'Arctic', note: 'Cool tones and space', sw: ['#e6f0f8', '#4a85ac'] },
@@ -48,7 +48,7 @@ export const COLORS = [
 ];
 
 // Styles that keep their own colours: the colour choice does not change them.
-export const OWN_COLOR_STYLES = ['old', 'copper', 'cinema2'];
+export const OWN_COLOR_STYLES = ['old', 'copper'];
 
 export const SIZES = ['web', 'mobile']; // computers and phones (640px and narrower)
 
@@ -65,7 +65,7 @@ export const PAGES = {
   // Researcher and Image Gallery share portfolio.css. toggle: the panel can hide the page from the public; shown: public until switched off (otherwise hidden by
   // default; worker/index.js answers 404 and site.js hides its menu links). gallery: the panel edits the photos
   // (worker/gallery.js). research: the panel edits the table rows (worker/research.js).
-  researcher: { path: '/researcher', title: 'Researcher', styles: PORTFOLIO, colors: ['own', ...ALL_COLORS], toggle: true, research: true },
+  researcher: { path: '/researcher', title: 'Researcher', styles: PORTFOLIO, colors: ['own', ...ALL_COLORS], toggle: true, research: true, portrait: true, content: 'researcher' },
   'image-gallery': { path: '/image-gallery', title: 'Image Gallery', styles: ['cinema', ...PORTFOLIO.filter((s) => s !== 'cinema')], colors: ['own', ...ALL_COLORS], toggle: true, gallery: true },
   blog: { path: '/blog', title: 'Blog', styles: ['classic', 'copper', 'cinema', 'cinema2', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry'], colors: ALL_COLORS, toggle: true, shown: true, banner: true },
   'ai-twin': { path: '/ai-twin', title: 'AI Twin', styles: ['glass', 'old', 'classic', 'cinema', 'cinema2', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },

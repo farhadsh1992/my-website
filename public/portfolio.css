@@ -403,3 +403,12 @@ html[data-portfolio-style="cinema"] .portfolio .team-hero.no-cover { background:
 .port-tile-play { position: absolute; top: 10px; left: 10px; width: 38px; height: 38px; display: grid; place-items: center; padding-left: 3px; border-radius: 50%; background: #000a; color: #fff; font-size: 15px; pointer-events: none; }
 .port-lightbox video { width: 100%; max-height: 50dvh; background: #000; display: block; margin: 10px 0 13px; }
 .port-lightbox [hidden] { display: none !important; }
+
+/* Researcher: portrait hidden in /panel/researcher (visitors: gone, one column; panel: faded) */
+.portfolio .research-hero.no-portrait { grid-template-columns: minmax(0,1fr); }
+.portfolio .port-art.pf-off-panel { opacity: .35; filter: grayscale(.7); }
+.portfolio .port-art[hidden] { display: none !important; }
+
+/* Researcher: sections and area rows hidden in /panel/researcher (public/pf-content.js) */
+.portfolio .pf-off, .portfolio tr[hidden] { display: none !important; }
+.portfolio .pf-off-panel { opacity: .45; filter: grayscale(.6); }

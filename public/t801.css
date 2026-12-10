@@ -284,9 +284,7 @@ html[dir="rtl"] .sm-toggle { bottom: 88px; }
 .t801[data-t8-style="cinema"] .t801-title { font-size: 21px; font-weight: 600; letter-spacing: .01em; }
 .t801[data-t8-style="cinema"] .t801-launcher { border-width: 3px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--t8-accent) 25%, transparent), 0 8px 26px #0007; }
 /* Cinema 2: own warm palette */
-.t801[data-t8-style="cinema2"] { --t8-bg: #241d18; --t8-panel: #1a1512; --t8-fg: #f6eee5; --t8-muted: #bfae9c; --t8-accent: #fac77e; --t8-on-accent: #1a1512; --t8-line: #fac77e30; --t8-chip: #fac77e14;
-  --t8-radius: 4px; --t8-bubble-r: 4px; --t8-head-font: Georgia, "Times New Roman", serif; }
-:root[data-theme="light"] .t801[data-t8-style="cinema2"] { --t8-bg: #f4ebe0; --t8-panel: #fbf6f0; --t8-fg: #2a2018; --t8-muted: #6e5c4a; --t8-accent: #9a5f16; --t8-on-accent: #fff; --t8-line: #9a5f1633; --t8-chip: #9a5f1612; }
+.t801[data-t8-style="cinema2"] { --t8-radius: 4px; --t8-bubble-r: 4px; --t8-head-font: Georgia, "Times New Roman", serif; }
 .t801[data-t8-style="cinema2"] .t801-title { font-size: 20px; font-style: italic; font-weight: 500; }
 .t801[data-t8-style="cinema2"] .t801-head { border-bottom: 1px solid var(--t8-accent); }
 /* Glass: frosted, see-through panel */

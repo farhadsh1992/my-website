@@ -104,6 +104,7 @@ async function readState(env, id) {
   }
   if (P.toggle) state.visible = await isVisible(env, id);
   if (P.banner) state.banner = await readBanner(env, id);
+  if (P.portrait) state.portrait = await readPortrait(env, id);
   if (P.focus) {
     const saved = env.CV_SETTINGS ? await env.CV_SETTINGS.get('focus:' + id, 'json') : null;
     state.focus = cleanFocus(saved) || {};
@@ -199,6 +200,18 @@ export async function onRequestPost({ request, env, page }) {
     for (const s of sizes) base[s] = { style: l.style, color: l.color };
     await env.CV_SETTINGS.put('look:' + page, JSON.stringify(base));
   }
+  if ('portrait' in body) {
+    if (!P.portrait) return json({ error: 'This page has no portrait.' }, 400);
+    const x = cleanPortrait(body.portrait);
+    if (!x) return json({ error: 'portrait needs show (true or false) and src (an uploaded image, or null for the original).' }, 400);
+    const before = await readPortrait(env, page);
+    await env.CV_SETTINGS.put('portrait:' + page, JSON.stringify(x));
+    // a replaced upload is deleted, unless the Image Gallery uses it too
+    if (before.src && before.src !== x.src) {
+      const list = (await env.CV_SETTINGS.get('gallery:list', 'json')) || [];
+      if (!list.some((g) => g && g.src === before.src)) await env.CV_SETTINGS.delete('gimg:' + before.src.split('/').pop());
+    }
+  }
   if ('banner' in body) {
     if (!P.banner) return json({ error: 'This page has no banner.' }, 400);
     const b = cleanBanner(body.banner);
@@ -210,8 +223,21 @@ export async function onRequestPost({ request, env, page }) {
     if (!schedule) return json({ error: 'Bad schedule: each period needs a built style and colour, a size, and a start date on or before the end date (at most ' + MAX_PERIODS + ').' }, 400);
     await env.CV_SETTINGS.put('schedule:' + page, JSON.stringify(schedule));
   }
-  if (!['look', 'schedule', 'download', 'focus', 'visible', 'sections', 'content', 'banner'].some((k) => k in body)) return json({ error: 'Nothing to save.' }, 400);
+  if (!['look', 'schedule', 'download', 'focus', 'visible', 'sections', 'content', 'banner', 'portrait'].some((k) => k in body)) return json({ error: 'Nothing to save.' }, 400);
   return json({ ok: true, ...(await readState(env, page)) });
+}
+
+// Researcher portrait (KV "portrait:<page>"): show = shown to visitors, src = an image uploaded in the panel
+// (/gallery-img/<id>, stored by worker/gallery.js) or null for the original assets/images/researcher-portrait.webp.
+const PORTRAIT_SRC = /^\/gallery-img\/[a-f0-9]{24}$/;
+function cleanPortrait(x) {
+  if (!x || typeof x !== 'object' || typeof x.show !== 'boolean') return null;
+  if (x.src !== null && x.src !== undefined && !(typeof x.src === 'string' && PORTRAIT_SRC.test(x.src))) return null;
+  return { show: x.show, src: x.src || null };
+}
+async function readPortrait(env, id) {
+  const saved = env.CV_SETTINGS ? await env.CV_SETTINGS.get('portrait:' + id, 'json') : null;
+  return cleanPortrait(saved) || { show: true, src: null };
 }
 
 // Blog banner (KV "banner:<page>"): bar = show the Flags / Physics / Deep learning / Play bar to visitors,
@@ -235,6 +261,34 @@ async function readSections(env, id) {
   const out = {};
   for (const z of SIZES) out[z] = saved && SECTION_MODES.includes(saved[z]) ? saved[z] : 'scroll';
   return out;
+}
+
+// Researcher content edited in the panel (public/pf-content.js): { hidden: [hero|areas|research], text: like the CV,
+// rows: { removed: [area row ids], added: [{ area, date, focus, work }] } } — the Main research areas table.
+const RESEARCHER_SECTIONS = ['hero', 'areas', 'research'];
+function cleanResearcherContent(c) {
+  if (!c || typeof c !== 'object') return null;
+  const base = cleanContent({ text: c.text });
+  if (!base) return null;
+  const hidden = Array.isArray(c.hidden) ? [...new Set(c.hidden)] : [];
+  if (hidden.some((x) => !RESEARCHER_SECTIONS.includes(x))) return null;
+  const r = c.rows && typeof c.rows === 'object' ? c.rows : {};
+  const removed = Array.isArray(r.removed) ? [...new Set(r.removed)] : [];
+  if (removed.length > 50 || removed.some((x) => typeof x !== 'string' || !/^[a-z0-9]{1,13}$/.test(x))) return null;
+  const added = Array.isArray(r.added) ? r.added : [];
+  if (added.length > 30) return null;
+  const rows = [];
+  for (const a of added) {
+    if (!a || typeof a !== 'object') return null;
+    const row = {};
+    for (const k of ['area', 'date', 'focus', 'work']) {
+      if (a[k] !== undefined && typeof a[k] !== 'string') return null;
+      row[k] = (a[k] || '').trim().slice(0, k === 'date' ? 60 : 800);
+    }
+    if (!row.area) return null;
+    rows.push(row);
+  }
+  return { hidden, text: base.text, rows: { removed, added: rows } };
 }
 
 // CV content edited in the panel: { hidden: [section ids], text: { <part id>: { <lang>|all: text } } }.
@@ -304,4 +358,4 @@ function cleanProjectsContent(c) {
   }
   return { hidden, edits };
 }
-const CLEAN_CONTENT = { cv: (c) => cleanContent(c || {}), projects: cleanProjectsContent };
+const CLEAN_CONTENT = { cv: (c) => cleanContent(c || {}), projects: cleanProjectsContent, researcher: (c) => cleanResearcherContent(c || {}) };

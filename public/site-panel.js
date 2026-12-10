@@ -452,6 +452,8 @@
       showDownload();
       showSections();
       showBanner();
+      setupPortraitBar();
+      setupResearchBars();
       setupSecBars();
       setupProjectBars();
       setupFocus();
@@ -471,6 +473,273 @@
     var v = e.target.value;
     send({ download: v }, 'Download CV now gives ' + (v === 'pdf' ? 'the résumé file.' : 'a PDF made from the page.')).then(showDownload);
   });
+
+  // Researcher only: a bar above the portrait — Shown/Hidden switch, upload a new photo from this computer
+  // (shrunk to ≤ 1400 px WebP, stored by POST /api/gallery/upload) and Reset to the original.
+  var portraitReady = false;
+  function setupPortraitBar() {
+    if (portraitReady || !state || !state.portrait || CFG.page !== 'researcher') return;
+    var fig = document.querySelector('.research-hero .port-art.is-portrait');
+    if (!fig) return;
+    portraitReady = true;
+    var hero = fig.closest('.research-hero');
+    hero.classList.add('cvp-has-secbar');
+    var bar = document.createElement('div');
+    bar.className = 'cvp-secbar cvp-portrait-bar';
+    bar.innerHTML = '<label class="cvp-secbar-sw" title="Show my photo to visitors"><input type="checkbox" role="switch"><span class="cvp-switch-track" aria-hidden="true"></span><span class="cvp-secbar-state"></span></label>' +
+      '<label class="cvp-secbar-btn cvp-portrait-up" title="Upload a new photo from this computer">⬆︎ Change photo<input type="file" accept="image/*" hidden></label>' +
+      '<button type="button" class="cvp-secbar-btn cvp-portrait-reset" title="Use the original photo again">Reset</button>';
+    hero.appendChild(bar);
+    // keep the bar just above the photo, centred on it (the photo moves between styles and sizes)
+    function place() {
+      var h = hero.getBoundingClientRect(), r = fig.getBoundingClientRect();
+      if (!r.width) { bar.style.top = '8px'; bar.style.left = ''; bar.style.right = '8px'; return; }
+      var top = Math.max(4, r.top - h.top - bar.offsetHeight - 6);
+      var left = Math.min(Math.max(4, r.left - h.left + r.width / 2 - bar.offsetWidth / 2), h.width - bar.offsetWidth - 4);
+      bar.style.top = top + 'px'; bar.style.left = left + 'px'; bar.style.right = 'auto';
+    }
+    window.addEventListener('resize', place);
+    new MutationObserver(place).observe(document.documentElement, { attributes: true, attributeFilter: ['data-portfolio-style', 'data-portfolio-color', 'data-site-size'] });
+    setTimeout(place, 50); setTimeout(place, 600);
+    var sw = bar.querySelector('input[type="checkbox"]');
+    function draw() {
+      var p = state.portrait;
+      sw.checked = p.show;
+      bar.querySelector('.cvp-secbar-state').textContent = p.show ? 'Photo shown' : 'Photo hidden';
+      bar.classList.toggle('is-hidden', !p.show);
+      bar.querySelector('.cvp-portrait-reset').hidden = !p.src;
+      if (window.pfPortrait) window.pfPortrait.apply(p);
+      setTimeout(place, 30);
+    }
+    function save(p, text) { return send({ portrait: p }, text).then(draw); }
+    sw.addEventListener('change', function () {
+      save({ show: sw.checked, src: state.portrait.src }, sw.checked ? 'Your photo is shown to visitors.' : 'Your photo is hidden from visitors.');
+    });
+    bar.querySelector('.cvp-portrait-reset').addEventListener('click', function () {
+      if (!confirm('Use the original photo again?')) return;
+      save({ show: state.portrait.show, src: null }, 'The original photo is back.');
+    });
+    bar.querySelector('.cvp-portrait-up input').addEventListener('change', function (e) {
+      var f = e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      msg.textContent = 'Uploading the photo…';
+      shrinkImage(f, 1400).then(function (blob) {
+        return fetch('/api/gallery/upload', { method: 'POST', headers: { 'content-type': blob.type || 'application/octet-stream' }, body: blob, credentials: 'same-origin' });
+      }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Upload failed.'); return d; }); })
+        .then(function (d) { return save({ show: state.portrait.show, src: d.src }, 'New photo saved for all visitors.'); })
+        .catch(function (err) { msg.textContent = err.message; });
+    });
+    draw();
+  }
+  // Researcher only: a bar on each section (top, Main research areas, Papers; public/pf-content.js): Public/Hidden
+  // switch and ✎ Edit. While editing, texts are written in place and both tables get "+ Add row" and a ✕ on every
+  // row. Texts and the areas table go to state.content (KV content:researcher); the Papers rows to /api/research.
+  var resReady = false;
+  function setupResearchBars() {
+    var C = window.pfContent, R = window.pfResearch;
+    if (resReady || !C || !state || !state.content || CFG.page !== 'researcher') return;
+    resReady = true;
+    C.apply(state.content, true);
+    var NAMES = { hero: 'Top of the page', areas: 'Main research areas', research: 'Papers' };
+    var LANG_NAME = { en: 'English', pt: 'Portuguese', nl: 'Dutch', de: 'German', fr: 'French', it: 'Italian', es: 'Spanish' };
+    var FIELDS = ['title', 'meta', 'problem', 'method', 'role', 'outcome'];
+    var allPapers = null; // the full /api/research list (other types are kept as they are)
+    fetch('/api/research', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      allPapers = (d && d.rows) || [];
+      if (R) R.show(allPapers);
+    }).catch(function () {});
+    function copy() { return JSON.parse(JSON.stringify(state.content)); }
+    function save(c, text) { return send({ content: c }, text).then(function (ok) { if (ok) C.apply(state.content, true); paintAll(); return ok; }); }
+    var bars = [];
+    function paintAll() { bars.forEach(function (b) { b.paint(); }); }
+    C.sections().forEach(function (s) {
+      var sec = s.el, key = s.key, name = NAMES[key];
+      var table = key === 'hero' ? null : sec.querySelector('.port-table tbody');
+      var bar = document.createElement('div');
+      bar.className = 'cvp-secbar cvp-res-secbar';
+      bar.setAttribute('contenteditable', 'false');
+      bar.innerHTML =
+        '<label class="cvp-secbar-sw" title="Show this section to visitors"><input type="checkbox" role="switch"><span class="cvp-switch-track" aria-hidden="true"></span><span class="cvp-secbar-state"></span></label>' +
+        '<button type="button" class="cvp-secbar-btn cvp-secbar-edit">✎ Edit</button>' +
+        (table ? '<button type="button" class="cvp-secbar-btn cvp-secbar-add" hidden>+ Add row</button>' : '') +
+        '<button type="button" class="cvp-secbar-btn cvp-secbar-save" hidden>Save</button>' +
+        '<button type="button" class="cvp-secbar-btn cvp-secbar-cancel" hidden>Cancel</button>' +
+        '<button type="button" class="cvp-secbar-btn cvp-secbar-reset" hidden title="Put this section back to researcher.html">Reset</button>' +
+        '<span class="cvp-secbar-note" hidden></span>';
+      sec.classList.add('cvp-has-secbar');
+      sec.prepend(bar);
+      if (key === 'hero') bar.classList.add('cvp-res-herobar');
+      var sw = bar.querySelector('input'), stateEl = bar.querySelector('.cvp-secbar-state');
+      var bEdit = bar.querySelector('.cvp-secbar-edit'), bAdd = bar.querySelector('.cvp-secbar-add'), bSave = bar.querySelector('.cvp-secbar-save'),
+        bCancel = bar.querySelector('.cvp-secbar-cancel'), bReset = bar.querySelector('.cvp-secbar-reset'), note = bar.querySelector('.cvp-secbar-note');
+      var editing = false, before = null;
+      var edited = function () {
+        var c = state.content;
+        return C.parts(sec).some(function (el) { return c.text[C.idOf(el)]; }) ||
+          (key === 'areas' && (c.rows.removed.length || c.rows.added.length));
+      };
+      bar.paint = function () {
+        var on = state.content.hidden.indexOf(key) < 0;
+        sw.checked = on;
+        stateEl.textContent = on ? 'Public' : 'Hidden';
+        bar.classList.toggle('is-hidden', !on);
+        bReset.hidden = editing || !edited();
+      };
+      bars.push(bar);
+      sw.addEventListener('change', function () {
+        var c = copy();
+        c.hidden = c.hidden.filter(function (x) { return x !== key; });
+        if (!sw.checked) c.hidden.push(key);
+        save(c, name + (sw.checked ? ' is shown to visitors again.' : ' is now hidden from visitors.'));
+      });
+      function rowEditables(tr) { return [].slice.call(tr.querySelectorAll('[data-f]')); }
+      function rows() { return table ? [].slice.call(table.rows) : []; }
+      function editables() {
+        var list = C.parts(sec).slice();
+        rows().forEach(function (tr) { if (key === 'research' || tr.hasAttribute('data-added')) list = list.concat(rowEditables(tr)); });
+        return list;
+      }
+      function addX(tr) {
+        if (tr.querySelector('.pf-row-x')) return;
+        var x = document.createElement('button');
+        x.type = 'button'; x.className = 'pf-row-x'; x.setAttribute('contenteditable', 'false');
+        x.title = 'Remove this row (click again to keep it)'; x.textContent = '✕';
+        x.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          if (tr.hasAttribute('data-new')) { tr.remove(); return; }
+          tr.classList.toggle('pf-row-off');
+        });
+        (tr.querySelector('th') || tr.firstElementChild).prepend(x);
+        if (key === 'research' && !tr.querySelector('.pf-url')) {
+          var i = tr.getAttribute('data-i'), p = i !== null && R && R.rows ? R.rows[+i] : null;
+          var u = document.createElement('span');
+          u.className = 'pf-url'; u.setAttribute('data-f', 'url'); u.title = 'Link (https://… or a page of this site); empty = no link';
+          u.textContent = p && p.url ? p.url : '';
+          tr.querySelector('th').appendChild(u);
+        }
+      }
+      function setEditing(on) {
+        editing = on;
+        sec.classList.toggle('cvp-editing', on);
+        bEdit.hidden = on; bSave.hidden = !on; bCancel.hidden = !on;
+        if (bAdd) bAdd.hidden = !on;
+        note.hidden = !on;
+        note.textContent = on ? 'Editing in ' + LANG_NAME[C.lang()] + '.' + (table ? ' ✕ removes a row.' : '') : '';
+        if (on) rows().forEach(addX);
+        else sec.querySelectorAll('.pf-row-x, .pf-url').forEach(function (x) { x.remove(); });
+        editables().forEach(function (el) {
+          if (on) { el.setAttribute('contenteditable', 'plaintext-only'); el.spellcheck = true; if (el.hidden) { el.hidden = false; el.setAttribute('data-was-hidden', ''); } }
+          else { el.removeAttribute('contenteditable'); if (el.hasAttribute('data-was-hidden') && !el.textContent.trim()) el.hidden = true; el.removeAttribute('data-was-hidden'); }
+        });
+        bar.paint();
+      }
+      bEdit.addEventListener('click', function () {
+        before = new Map();
+        C.parts(sec).forEach(function (el) { before.set(el, el.textContent); });
+        bSave.textContent = 'Save (' + C.lang().toUpperCase() + ')';
+        setEditing(true);
+      });
+      function restore() {
+        before.forEach(function (t, el) { el.textContent = t; });
+        setEditing(false);
+        C.apply(state.content, true);
+        if (key === 'research' && R && allPapers) R.show(allPapers);
+        paintAll();
+      }
+      bCancel.addEventListener('click', restore);
+      if (bAdd) bAdd.addEventListener('click', function () {
+        var tr;
+        if (key === 'areas') {
+          tr = C.addedRow({ area: 'New area', date: '', focus: 'What this area is about.', work: 'Papers and projects' });
+          tr.setAttribute('data-new', '');
+        } else {
+          var labels = [].slice.call(sec.querySelectorAll('thead th span[data-en]')).slice(1).map(function (h) {
+            var l = h.cloneNode(true); l.className = 'port-cell-label'; l.setAttribute('aria-hidden', 'true'); return l.outerHTML;
+          });
+          tr = document.createElement('tr');
+          tr.setAttribute('data-new', ''); tr.setAttribute('data-research-type', 'Publications');
+          tr.innerHTML = '<th scope="row"><strong data-f="title">New paper</strong><span class="port-research-meta" data-f="meta">Year · Venue</span></th>' +
+            ['problem', 'method', 'role', 'outcome'].map(function (k, i) { return '<td>' + (labels[i] || '') + '<span data-f="' + k + '"></span></td>'; }).join('');
+        }
+        table.appendChild(tr);
+        addX(tr);
+        rowEditables(tr).forEach(function (el) { el.setAttribute('contenteditable', 'plaintext-only'); });
+        var first = tr.querySelector('[data-f]');
+        if (first) { first.focus(); try { document.getSelection().selectAllChildren(first); } catch (e) {} }
+      });
+      bSave.addEventListener('click', function () {
+        var lang = C.lang(), c = copy(), n = 0;
+        C.parts(sec).forEach(function (el) {
+          var t = el.textContent;
+          if (t === before.get(el)) return;
+          var id = C.idOf(el), orig = C.original(el), k = orig.all !== undefined ? 'all' : lang;
+          var entry = c.text[id] || {};
+          if (t.trim() === '' || t === (k === 'all' ? orig.all : orig[lang])) delete entry[k]; else entry[k] = t;
+          if (Object.keys(entry).length) c.text[id] = entry; else delete c.text[id];
+          n++;
+        });
+        var field = function (tr, f) { var el = tr.querySelector('[data-f="' + f + '"]'); return el ? el.textContent.trim() : ''; };
+        var jobs = [];
+        if (key === 'areas') {
+          c.rows.removed = rows().filter(function (tr) { return !tr.hasAttribute('data-added') && tr.classList.contains('pf-row-off'); }).map(C.rowId);
+          c.rows.added = rows().filter(function (tr) { return tr.hasAttribute('data-added') && !tr.classList.contains('pf-row-off') && field(tr, 'area'); })
+            .map(function (tr) { return { area: field(tr, 'area'), date: field(tr, 'date'), focus: field(tr, 'focus'), work: field(tr, 'work') }; });
+          n++;
+        }
+        if (n) jobs.push(function () { return save(c, name + ' saved for visitors.'); });
+        if (key === 'research') {
+          var pubs = rows().filter(function (tr) { return !tr.classList.contains('pf-row-off') && field(tr, 'title'); }).map(function (tr) {
+            var i = tr.getAttribute('data-i'), base = i !== null && R.rows ? JSON.parse(JSON.stringify(R.rows[+i])) : { type: 'Publications', label: '', url: '' };
+            FIELDS.forEach(function (f) { base[f] = field(tr, f); });
+            var url = field(tr, 'url');
+            if (url !== (base.url || '')) { base.url = url; base.label = url ? base.label || 'Paper' : ''; }
+            return base;
+          });
+          var others = (allPapers || []).filter(function (r) { return r.type !== 'Publications'; });
+          var list = pubs.concat(others);
+          jobs.push(function () {
+            msg.textContent = 'Saving the papers…';
+            return fetch('/api/research', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rows: list }), credentials: 'same-origin' })
+              .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Could not save the papers.'); return d; }); })
+              .then(function () { allPapers = list; msg.textContent = 'Papers saved for visitors.'; return true; }, function (err) { msg.textContent = err.message; return false; });
+          });
+        }
+        if (!jobs.length) { setEditing(false); return; }
+        jobs.reduce(function (p, job) { return p.then(function (ok) { return ok === false ? false : job(); }); }, Promise.resolve(true))
+          .then(function (ok) { if (ok !== false) { setEditing(false); C.apply(state.content, true); if (key === 'research' && R) R.show(allPapers); paintAll(); } });
+      });
+      bReset.addEventListener('click', function () {
+        if (!confirm('Put ' + name + ' back to researcher.html (texts in all languages' + (key === 'areas' ? ', and the table rows' : '') + ')?')) return;
+        var c = copy();
+        C.parts(sec).forEach(function (el) { delete c.text[C.idOf(el)]; });
+        if (key === 'areas') c.rows = { removed: [], added: [] };
+        save(c, name + ' is back to the original.');
+      });
+      sec.addEventListener('click', function (e) { if (editing && e.target.closest('a') && !e.target.closest('.cvp-secbar')) e.preventDefault(); }, true);
+      sec.addEventListener('keydown', function (e) {
+        if (!editing) return;
+        if (e.key === 'Enter' && e.target.isContentEditable) e.preventDefault();
+        if (e.key === 'Escape') restore();
+      });
+      bar.paint();
+    });
+  }
+  function shrinkImage(file, MAX) {
+    var original = function () {
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('This browser cannot read that image; use JPEG, PNG or WebP (Safari can also read HEIC).');
+      return file;
+    };
+    if (!window.createImageBitmap) return Promise.resolve().then(original);
+    return createImageBitmap(file).then(function (bmp) {
+      var k = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
+      var c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      var blob = function (type, q) { return new Promise(function (res) { c.toBlob(res, type, q); }); };
+      return blob('image/webp', 0.88).then(function (b) { return b && b.type === 'image/webp' ? b : blob('image/jpeg', 0.88); });
+    }, original);
+  }
 
   // Blog only: the banner bar, autoplay and which animations visitors get (state.banner; worker/site_settings.js).
   var bnr = box.querySelector('.cvp-banner');

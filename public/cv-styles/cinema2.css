@@ -21,10 +21,11 @@
     --c2-line: #594635;
     --c2-art: #3d271e;
     --c2-glow: #8c6339;
+    --c2-deep: #120e0c;
     --c2-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     --c2-meta: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
     --c2-r: 2px;
-    --x-app-bg: #120e0c;
+    --x-app-bg: var(--c2-deep);
     --x-page: var(--c2-bg);
     --x-surface: var(--c2-panel);
     --x-ink: var(--c2-ink);
@@ -36,7 +37,7 @@
     --x-hero-muted: var(--c2-quiet);
     --x-glow-hero: var(--c2-accent);
     --x-hl: #b8483c;
-    background: radial-gradient(ellipse 70% 40% at 80% 0%, #3d271e8c, transparent 70%), var(--x-app-bg);
+    background: radial-gradient(ellipse 70% 40% at 80% 0%, color-mix(in srgb, var(--c2-art) 55%, transparent), transparent 70%), var(--x-app-bg);
     color: var(--c2-ink);
   }
 
@@ -77,8 +78,8 @@
   html[data-cv-layout="cinema2"] body.cv-exec .cinema-portrait::before {
     content: ""; position: absolute; inset: 0;
     background:
-      repeating-linear-gradient(90deg, transparent 0 34px, #fff5e314 34px 35px),
-      repeating-linear-gradient(0deg, transparent 0 34px, #fff5e314 34px 35px);
+      repeating-linear-gradient(90deg, transparent 0 34px, color-mix(in srgb, var(--c2-ink) 8%, transparent) 34px 35px),
+      repeating-linear-gradient(0deg, transparent 0 34px, color-mix(in srgb, var(--c2-ink) 8%, transparent) 34px 35px);
     -webkit-mask-image: radial-gradient(ellipse at 72% 60%, #000 10%, transparent 75%);
     mask-image: radial-gradient(ellipse at 72% 60%, #000 10%, transparent 75%);
   }
@@ -89,8 +90,8 @@
   html[data-cv-layout="cinema2"] body.cv-exec .cv-header::before {
     content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background:
-      linear-gradient(0deg, var(--c2-bg) 0%, #1a151299 9%, transparent 30%),
-      linear-gradient(78deg, #1a1512 1%, #1a1512e8 27%, #1a151285 56%, #1a151205 100%);
+      linear-gradient(0deg, var(--c2-bg) 0%, color-mix(in srgb, var(--c2-bg) 60%, transparent) 9%, transparent 30%),
+      linear-gradient(78deg, var(--c2-bg) 1%, color-mix(in srgb, var(--c2-bg) 91%, transparent) 27%, color-mix(in srgb, var(--c2-bg) 52%, transparent) 56%, color-mix(in srgb, var(--c2-bg) 2%, transparent) 100%);
   }
   html[data-cv-layout="cinema2"] body.cv-exec .cv-header > .profile-row { z-index: 2; display: block; width: min(65%, 760px); margin: 0; }
   html[data-cv-layout="cinema2"] body.cv-exec .avatar-frame { display: none; }
@@ -103,7 +104,7 @@
   html[data-cv-layout="cinema2"] body.cv-exec .cinema-kicker::before { content: ""; width: 23px; height: 1px; background: currentColor; flex: none; }
   html[data-cv-layout="cinema2"] body.cv-exec .cv h1 {
     font-size: clamp(52px, 8.5cqi, 110px); line-height: .94; letter-spacing: -.058em; margin-left: -.04em;
-    text-wrap: balance; background: none; color: var(--c2-ink); text-shadow: 0 2px 30px #1a151280;
+    text-wrap: balance; background: none; color: var(--c2-ink); text-shadow: 0 2px 30px color-mix(in srgb, var(--c2-bg) 50%, transparent);
   }
   html[data-cv-layout="cinema2"] body.cv-exec .cv-surname { color: var(--c2-accent); }
   html[data-cv-layout="cinema2"] body.cv-exec .title-row { margin-top: clamp(14px, 2.4cqi, 26px); }
@@ -130,14 +131,14 @@
   html[data-cv-layout="cinema2"] body.cv-exec:not(.cv-m) .profile-links { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 24px; }
   html[data-cv-layout="cinema2"] body.cv-exec .profile-links a {
     display: inline-grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--c2-line); border-radius: var(--c2-r);
-    color: var(--c2-ink); background: #1a151299;
+    color: var(--c2-ink); background: color-mix(in srgb, var(--c2-bg) 60%, transparent);
   }
   html[data-cv-layout="cinema2"] body.cv-exec .profile-links a:hover { color: var(--c2-accent); border-color: var(--c2-accent); }
   html[data-cv-layout="cinema2"] body.cv-exec .profile-links svg { width: 15px; height: 15px; }
 
   /* ---- section bar: a dark strip with monospaced capitals ---- */
   html[data-cv-layout="cinema2"] body.cv-exec .section-nav {
-    gap: 0 .2rem; padding-block: .2rem; background: #1a1512eb; border-top: 1px solid var(--c2-line); border-bottom: 1px solid var(--c2-line);
+    gap: 0 .2rem; padding-block: .2rem; background: color-mix(in srgb, var(--c2-bg) 92%, transparent); border-top: 1px solid var(--c2-line); border-bottom: 1px solid var(--c2-line);
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 10px 22px -16px #000;
   }
   html[data-cv-layout="cinema2"] body.cv-exec .section-nav a {
@@ -197,11 +198,11 @@
 
   /* contacts: hairline list */
   html[data-cv-layout="cinema2"] body.cv-exec .sidebar-list { gap: 0; }
-  html[data-cv-layout="cinema2"] body.cv-exec .sidebar-list li { padding-block: .7rem; border-top: 1px solid #59463599; font-size: .9rem; }
+  html[data-cv-layout="cinema2"] body.cv-exec .sidebar-list li { padding-block: .7rem; border-top: 1px solid color-mix(in srgb, var(--c2-line) 60%, transparent); font-size: .9rem; }
   html[data-cv-layout="cinema2"] body.cv-exec .sidebar-list li:first-child { border-top: 0; padding-top: 0; }
   html[data-cv-layout="cinema2"] body.cv-exec .sidebar-icon { color: var(--c2-quiet); }
   html[data-cv-layout="cinema2"] body.cv-exec .sidebar-content > span:not(.sidebar-label) { color: var(--c2-ink); }
-  html[data-cv-layout="cinema2"] body.cv-exec .sidebar-content a { color: var(--c2-ink); text-decoration-color: #fac77e80; }
+  html[data-cv-layout="cinema2"] body.cv-exec .sidebar-content a { color: var(--c2-ink); text-decoration-color: color-mix(in srgb, var(--c2-accent) 50%, transparent); }
   html[data-cv-layout="cinema2"] body.cv-exec .sidebar-content a:hover { color: var(--c2-accent); }
 
   /* chips: tiny-cornered tags */
@@ -220,7 +221,7 @@
   html[data-cv-layout="cinema2"] body.cv-exec .cv-entry,
   html[data-cv-layout="cinema2"] body.cv-exec .cv-entry:first-of-type {
     padding: clamp(16px, 2.2cqi, 24px); border: 1px solid var(--c2-line); border-radius: var(--c2-r);
-    background: radial-gradient(ellipse 60% 90% at 100% 0%, #3d271e73, transparent 70%), var(--c2-panel);
+    background: radial-gradient(ellipse 60% 90% at 100% 0%, color-mix(in srgb, var(--c2-art) 45%, transparent), transparent 70%), var(--c2-panel);
   }
   /* style.css draws a hairline under each Experience/Education entry and each paper (ID selectors): undo it */
   html[data-cv-layout="cinema2"] body.cv-exec :is(#experience, #education) .cv-entry:not(:last-child) {
@@ -240,9 +241,9 @@
   html[data-cv-layout="cinema2"] body.cv-exec .cv-entry li { color: #f1e6d3; line-height: 1.55; }
   html[data-cv-layout="cinema2"] body.cv-exec .cv-entry ul { list-style: square; }
   html[data-cv-layout="cinema2"] body.cv-exec .cv-entry li::marker { color: var(--c2-accent); }
-  html[data-cv-layout="cinema2"] body.cv-exec .cv-org-logo { border-radius: var(--c2-r); background: #fff5e3; }
+  html[data-cv-layout="cinema2"] body.cv-exec .cv-org-logo { border-radius: var(--c2-r); background: var(--c2-ink); }
   html[data-cv-layout="cinema2"] body.cv-exec .cv .download-btn--sm {
-    border-radius: var(--c2-r); color: var(--c2-accent); border-color: var(--c2-line); background: #1a151280;
+    border-radius: var(--c2-r); color: var(--c2-accent); border-color: var(--c2-line); background: color-mix(in srgb, var(--c2-bg) 50%, transparent);
     font: 700 10.5px/1 var(--c2-meta); text-transform: uppercase; letter-spacing: .1em; padding-inline: .9rem;
   }
   html[data-cv-layout="cinema2"] body.cv-exec .cv .download-btn--sm::before { border-radius: 4px; }
@@ -270,7 +271,7 @@
     html[data-cv-layout="cinema2"] body.cv-exec:not(.cv-m) #skills > h2 { margin-bottom: 0; }
   }
   html[data-cv-layout="cinema2"] body.cv-exec .skill-group + .skill-group { margin-top: 0; }
-  html[data-cv-layout="cinema2"] body.cv-exec .skill-group { padding-top: .9rem; border-top: 1px solid #59463599; }
+  html[data-cv-layout="cinema2"] body.cv-exec .skill-group { padding-top: .9rem; border-top: 1px solid color-mix(in srgb, var(--c2-line) 60%, transparent); }
   html[data-cv-layout="cinema2"] body.cv-exec:not(.cv-m) #skills > h2 + .skill-group { border-top: 0; padding-top: 0; }
   @container cv (max-width: 719px) {
     html[data-cv-layout="cinema2"] body.cv-exec:not(.cv-m) .cv-entry + .cv-entry { margin-top: 12px; }
@@ -285,7 +286,7 @@
   html[data-cv-layout="cinema2"] body.cv-exec .pub-list:not(.proj-list) { list-style: none; padding: 0; margin: 0; counter-reset: c2p; }
   html[data-cv-layout="cinema2"] body.cv-exec .pub-list:not(.proj-list) > li {
     counter-increment: c2p; display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); column-gap: .4rem;
-    margin: 0; padding: 1rem 0; border-top: 1px solid #59463599;
+    margin: 0; padding: 1rem 0; border-top: 1px solid color-mix(in srgb, var(--c2-line) 60%, transparent);
   }
   html[data-cv-layout="cinema2"] body.cv-exec .pub-list:not(.proj-list) > li:first-child { border-top: 0; padding-top: .2rem; }
   html[data-cv-layout="cinema2"] body.cv-exec .pub-list:not(.proj-list) > li::before {
@@ -314,7 +315,7 @@
   /* ---- phones (body.cv-m): a full-bleed poster hero, then open hairline sections ---- */
   html[data-cv-layout="cinema2"] body.cv-exec.cv-m {
     --m-card: transparent;
-    --m-tint: #fac77e1f;
+    --m-tint: color-mix(in srgb, var(--c2-accent) 12%, transparent);
   }
   html[data-cv-layout="cinema2"] body.cv-exec.cv-m .cv-stage {
     width: 100%; margin: 0 0 30px; padding: 0 0 12px; border-radius: 0; background: var(--c2-bg); box-shadow: none;
@@ -329,8 +330,8 @@
   }
   html[data-cv-layout="cinema2"] body.cv-exec.cv-m .cv-header::before {
     background:
-      linear-gradient(0deg, var(--c2-bg) 0%, #1a1512f2 36%, #1a151299 50%, transparent 64%),
-      linear-gradient(80deg, #1a1512ee 0%, #1a1512a8 40%, #1a151250 100%);
+      linear-gradient(0deg, var(--c2-bg) 0%, color-mix(in srgb, var(--c2-bg) 95%, transparent) 36%, color-mix(in srgb, var(--c2-bg) 60%, transparent) 50%, transparent 64%),
+      linear-gradient(80deg, color-mix(in srgb, var(--c2-bg) 93%, transparent) 0%, color-mix(in srgb, var(--c2-bg) 66%, transparent) 40%, color-mix(in srgb, var(--c2-bg) 31%, transparent) 100%);
   }
   html[data-cv-layout="cinema2"] body.cv-exec.cv-m .cv-header > .profile-row { width: 100%; max-width: 84%; }
   html[data-cv-layout="cinema2"] body.cv-exec.cv-m .profile-row { display: block; }
@@ -351,7 +352,7 @@
   html[data-cv-layout="cinema2"] body.cv-exec.cv-m .profile-links a,
   html[data-cv-layout="cinema2"] body.cv-exec.cv-m .profile-links a:first-child,
   html[data-cv-layout="cinema2"] body.cv-exec.cv-m .profile-links a:last-child {
-    width: auto; height: auto; min-height: 44px; border: 1px solid var(--c2-line); border-radius: var(--c2-r); background: #221b16cc; color: var(--c2-ink);
+    width: auto; height: auto; min-height: 44px; border: 1px solid var(--c2-line); border-radius: var(--c2-r); background: color-mix(in srgb, var(--c2-panel) 80%, transparent); color: var(--c2-ink);
   }
   html[data-cv-layout="cinema2"] body.cv-exec.cv-m .profile-links svg { width: 18px; height: 18px; }
 
@@ -386,3 +387,27 @@
   html[data-cv-layout="cinema2"] body.cv-exec.cv-m .site-menu a { border-radius: var(--c2-r); color: var(--c2-ink); }
   html[data-cv-layout="cinema2"] body.cv-exec.cv-m .site-menu a.active { color: var(--c2-accent); }
 }
+
+/* ---- Colours: the Control Panel colour sets the film palette (Dune = the original gold look).
+   Selected by html[data-site-style="cinema2"][data-site-color] (public/site-style.js); same block on every page. ---- */
+html[data-site-style="cinema2"][data-site-color="blue"] body.cv-exec[class] { --c2-bg: #0f1a2a; --c2-panel: #16243a; --c2-ink: #eef4ff; --c2-quiet: #b9c8dc; --c2-accent: #a7d0ff; --c2-line: #34496a; --c2-art: #1d3150; --c2-glow: #3f6fa8;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="red"] body.cv-exec[class] { --c2-bg: #1c0d0a; --c2-panel: #26130f; --c2-ink: #fff0ea; --c2-quiet: #dcc0b6; --c2-accent: #ffad99; --c2-line: #5c2e24; --c2-art: #4a1a10; --c2-glow: #a0412a;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="dune"] body.cv-exec[class] { --c2-bg: #1a1512; --c2-panel: #221b16; --c2-ink: #fff5e3; --c2-quiet: #d8cbb8; --c2-accent: #fac77e; --c2-line: #594635; --c2-art: #3d271e; --c2-glow: #8c6339;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="doomsday"] body.cv-exec[class] { --c2-bg: #0d1612; --c2-panel: #142019; --c2-ink: #effff5; --c2-quiet: #bcd6c6; --c2-accent: #8ef0b0; --c2-line: #2f4a3b; --c2-art: #1b3327; --c2-glow: #3f8a5f;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="christmas"] body.cv-exec[class] { --c2-bg: #1a0b0b; --c2-panel: #231010; --c2-ink: #fff3ef; --c2-quiet: #dcc3bd; --c2-accent: #3fbf72; --c2-line: #5a2a2a; --c2-art: #3a1212; --c2-glow: #8b1515;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="newyear"] body.cv-exec[class] { --c2-bg: #070b1f; --c2-panel: #0e1430; --c2-ink: #fdf7e6; --c2-quiet: #cfc8b0; --c2-accent: #f5c451; --c2-line: #3a3c5a; --c2-art: #1c2048; --c2-glow: #8a6d1f;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="wine"] body.cv-exec[class] { --c2-bg: #1a1018; --c2-panel: #241822; --c2-ink: #fff0f6; --c2-quiet: #dcc1cf; --c2-accent: #ffadc9; --c2-line: #55384b; --c2-art: #3d2234; --c2-glow: #8e4566;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="white"] body.cv-exec[class] { --c2-bg: #f7f5f2; --c2-panel: #ffffff; --c2-ink: #141414; --c2-quiet: #555555; --c2-accent: #111111; --c2-line: #d8d4ce; --c2-art: #e8e4de; --c2-glow: #bdb6aa;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="black"] body.cv-exec[class] { --c2-bg: #080808; --c2-panel: #121212; --c2-ink: #ffffff; --c2-quiet: #bdbdbd; --c2-accent: #ffffff; --c2-line: #3a3a3a; --c2-art: #1e1e1e; --c2-glow: #5a5a5a;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="lightblue"] body.cv-exec[class] { --c2-bg: #eef4fa; --c2-panel: #f9fbfe; --c2-ink: #13263d; --c2-quiet: #4f6278; --c2-accent: #2a6db3; --c2-line: #c9d8e8; --c2-art: #dde8f4; --c2-glow: #8fb3d9;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="darkblue"] body.cv-exec[class] { --c2-bg: #070f1b; --c2-panel: #0e1a2b; --c2-ink: #eaf2ff; --c2-quiet: #b3c3d8; --c2-accent: #7fb6ff; --c2-line: #2c4260; --c2-art: #142640; --c2-glow: #356aa8;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="gryffindor"] body.cv-exec[class] { --c2-bg: #1d0606; --c2-panel: #2a0a0a; --c2-ink: #fff3e6; --c2-quiet: #e0c9a8; --c2-accent: #d3a625; --c2-line: #5a2a1a; --c2-art: #740001; --c2-glow: #9a6b10;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="hufflepuff"] body.cv-exec[class] { --c2-bg: #17130f; --c2-panel: #221c17; --c2-ink: #fff8e6; --c2-quiet: #d9ccae; --c2-accent: #ecb939; --c2-line: #4d4130; --c2-art: #372e29; --c2-glow: #8a6d1f;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="ravenclaw"] body.cv-exec[class] { --c2-bg: #070d22; --c2-panel: #0e1a40; --c2-ink: #f0f3ff; --c2-quiet: #c2c9de; --c2-accent: #c99b5a; --c2-line: #2e3a64; --c2-art: #18264f; --c2-glow: #946b2d;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="slytherin"] body.cv-exec[class] { --c2-bg: #08160e; --c2-panel: #0f2416; --c2-ink: #eef5f0; --c2-quiet: #bfd0c4; --c2-accent: #c9c9c9; --c2-line: #2c4a36; --c2-art: #1a472a; --c2-glow: #5f7a68;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"]) { color-scheme: light; }
+/* light palettes (White, Light blue): the top bar and page edges follow the light film paper */
+html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"]) { background: var(--c2-bg, #f7f5f2); }
+html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"])  { --x-app-bg: var(--c2-bg); background-color: var(--c2-bg); }
+html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"])  .site-nav { background: var(--c2-bg); }
+html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"]) body[class] { --c2-deep: color-mix(in srgb, var(--c2-bg) 95%, #000); }

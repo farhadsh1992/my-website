@@ -12,15 +12,16 @@ html[data-projects-layout="cinema2"] body.projects-page,
 html[data-theme="light"][data-projects-layout="cinema2"] body.projects-page {
   --c2-bg: #1a1512; --c2-panel: #221b16; --c2-ink: #fff5e3; --c2-quiet: #d8cbb8; --c2-accent: #fac77e;
   --c2-line: #594635; --c2-art: #3d271e; --c2-glow: #8c6339;
+    --c2-deep: #120e0c;
   --c2-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --c2-meta: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
   --c2-r: 2px;
   /* the gallery's shared variables, so the top bar and ☰ menu follow */
   --pg-bg: var(--c2-bg); --pg-panel: var(--c2-panel); --pg-ink: var(--c2-ink); --pg-muted: var(--c2-quiet);
   --pg-accent: var(--c2-accent); --pg-line: var(--c2-line); --pg-glass: var(--c2-panel); --pg-sheen: transparent;
-  --pg-shadow: #000000b3; --pg-ambient: #3d271e8c;
-  --menu-hover: #fac77e1f;
-  background: radial-gradient(ellipse 70% 40% at 80% 0%, #3d271e8c, transparent 70%), #120e0c;
+  --pg-shadow: #000000b3; --pg-ambient: color-mix(in srgb, var(--c2-art) 55%, transparent);
+  --menu-hover: color-mix(in srgb, var(--c2-accent) 12%, transparent);
+  background: radial-gradient(ellipse 70% 40% at 80% 0%, color-mix(in srgb, var(--c2-art) 55%, transparent), transparent 70%), var(--c2-deep);
   background-attachment: fixed;
   color: var(--c2-ink);
 }
@@ -49,8 +50,8 @@ html[data-projects-layout="cinema2"] body.projects-page .pg-intro {
   min-height: clamp(440px, 50vw, 640px); overflow: hidden;
   padding: clamp(40px, 6vw, 80px) clamp(22px, 5vw, 64px) clamp(110px, 10vw, 136px);
   background:
-    linear-gradient(0deg, var(--c2-bg) 0%, #1a151299 9%, transparent 30%),
-    linear-gradient(78deg, #1a1512 1%, #1a1512e8 27%, #1a151285 56%, #1a151205 100%),
+    linear-gradient(0deg, var(--c2-bg) 0%, color-mix(in srgb, var(--c2-bg) 60%, transparent) 9%, transparent 30%),
+    linear-gradient(78deg, var(--c2-bg) 1%, color-mix(in srgb, var(--c2-bg) 91%, transparent) 27%, color-mix(in srgb, var(--c2-bg) 52%, transparent) 56%, color-mix(in srgb, var(--c2-bg) 2%, transparent) 100%),
     url("../assets/images/cv-cinema-portrait.webp") right -4% bottom 0 / auto 96% no-repeat,
     radial-gradient(ellipse 62% 78% at 74% 92%, var(--c2-glow), transparent 68%),
     var(--c2-art);
@@ -59,8 +60,8 @@ html[data-projects-layout="cinema2"] body.projects-page .pg-intro {
 html[data-projects-layout="cinema2"] body.projects-page .pg-intro::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background:
-    repeating-linear-gradient(90deg, transparent 0 34px, #fff5e314 34px 35px),
-    repeating-linear-gradient(0deg, transparent 0 34px, #fff5e314 34px 35px);
+    repeating-linear-gradient(90deg, transparent 0 34px, color-mix(in srgb, var(--c2-ink) 8%, transparent) 34px 35px),
+    repeating-linear-gradient(0deg, transparent 0 34px, color-mix(in srgb, var(--c2-ink) 8%, transparent) 34px 35px);
   -webkit-mask-image: radial-gradient(ellipse at 72% 60%, #000 10%, transparent 75%);
   mask-image: radial-gradient(ellipse at 72% 60%, #000 10%, transparent 75%);
 }
@@ -71,7 +72,7 @@ html[data-projects-layout="cinema2"] body.projects-page .pg-intro > * { position
 html[data-projects-layout="cinema2"] body.projects-page .pg-intro h1 {
   max-width: 11ch; color: var(--c2-ink); font-family: var(--c2-serif); font-weight: 500;
   font-size: clamp(3.4rem, 9vw, 7rem); line-height: .94; letter-spacing: -.058em; margin-left: -.04em;
-  text-wrap: balance; text-shadow: 0 2px 30px #1a151280;
+  text-wrap: balance; text-shadow: 0 2px 30px color-mix(in srgb, var(--c2-bg) 50%, transparent);
 }
 html[data-projects-layout="cinema2"] body.projects-page .pg-intro h1::before {
   content: ""; display: block; width: 23px; height: 1px; margin: 0 0 clamp(16px, 2.4vw, 26px) .06em; background: var(--c2-accent);
@@ -88,7 +89,7 @@ html[data-projects-layout="cinema2"] body.projects-page .pg-toolbar {
 }
 html[data-projects-layout="cinema2"] body.projects-page .pg-toolbar .project-filter-btn {
   min-height: 42px; padding: 6px 14px; border: 1px solid var(--c2-line); border-radius: var(--c2-r);
-  background: #1a151299; color: var(--c2-quiet); font: 600 11px/1.4 var(--c2-meta); letter-spacing: .12em; text-transform: uppercase;
+  background: color-mix(in srgb, var(--c2-bg) 60%, transparent); color: var(--c2-quiet); font: 600 11px/1.4 var(--c2-meta); letter-spacing: .12em; text-transform: uppercase;
 }
 html[data-projects-layout="cinema2"] body.projects-page .pg-toolbar .project-filter-btn:hover { border-color: var(--c2-accent); color: var(--c2-accent); }
 html[data-projects-layout="cinema2"] body.projects-page .pg-toolbar .project-filter-btn.is-active { background: var(--c2-accent); border-color: var(--c2-accent); color: var(--c2-bg); }
@@ -111,7 +112,7 @@ html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1)
 html[data-projects-layout="cinema2"] body.projects-page .pg-art video,
 html[data-projects-layout="cinema2"] body.projects-page .pg-art img.pg-still { filter: sepia(.24) saturate(.92); transition: filter .4s ease, transform .6s ease; }
 html[data-projects-layout="cinema2"] body.projects-page .pg-art::after {
-  background: linear-gradient(0deg, #1a1512b3 0%, transparent 38%), linear-gradient(78deg, #1a151266, transparent 45%); box-shadow: none;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--c2-bg) 70%, transparent) 0%, transparent 38%), linear-gradient(78deg, color-mix(in srgb, var(--c2-bg) 40%, transparent), transparent 45%); box-shadow: none;
 }
 /* the reel number, bottom-left on the still */
 html[data-projects-layout="cinema2"] body.projects-page .pg-art::before {
@@ -161,7 +162,7 @@ html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-role p
 html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-description a { color: var(--c2-accent); }
 html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-role { border-top-color: var(--c2-line); }
 html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-role h3 { color: var(--c2-ink); font-family: var(--c2-serif); font-weight: 500; font-style: italic; font-size: 1.2rem; }
-html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-close { border-radius: var(--c2-r); background: #1a1512cc; color: var(--c2-ink); border-color: var(--c2-line); }
+html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-close { border-radius: var(--c2-r); background: color-mix(in srgb, var(--c2-bg) 80%, transparent); color: var(--c2-ink); border-color: var(--c2-line); }
 html[data-projects-layout="cinema2"] body.projects-page.pg .project-tech-chip { border-radius: var(--c2-r); color: var(--c2-quiet); border-color: var(--c2-line); font: 600 11px/1.4 var(--c2-meta); letter-spacing: .06em; }
 html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-links .download-btn { border-radius: var(--c2-r); background: var(--c2-accent); border-color: var(--c2-accent); color: var(--c2-bg); }
 
@@ -171,7 +172,7 @@ html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-links 
   html[data-projects-layout="cinema2"] body.projects-page .pg-intro {
     min-height: 0; padding: clamp(250px, 66vw, 330px) 20px 22px;
     background:
-      linear-gradient(0deg, var(--c2-bg) 0%, var(--c2-bg) calc(100% - clamp(250px, 66vw, 330px) + 10px), #1a151255 calc(100% - clamp(180px, 46vw, 240px)), transparent 100%),
+      linear-gradient(0deg, var(--c2-bg) 0%, var(--c2-bg) calc(100% - clamp(250px, 66vw, 330px) + 10px), color-mix(in srgb, var(--c2-bg) 33%, transparent) calc(100% - clamp(180px, 46vw, 240px)), transparent 100%),
       url("../assets/images/cv-cinema-portrait.webp") center top 16px / auto clamp(240px, 64vw, 320px) no-repeat,
       radial-gradient(ellipse 70% 60% at 50% 40%, var(--c2-glow), transparent 70%),
       var(--c2-art);
@@ -185,3 +186,27 @@ html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-links 
   html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-summary { margin-top: .55rem; }
   html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) h2 { font-size: 1.9rem; }
 }
+
+/* ---- Colours: the Control Panel colour sets the film palette (Dune = the original gold look).
+   Selected by html[data-site-style="cinema2"][data-site-color] (public/site-style.js); same block on every page. ---- */
+html[data-site-style="cinema2"][data-site-color="blue"] body.projects-page[class] { --c2-bg: #0f1a2a; --c2-panel: #16243a; --c2-ink: #eef4ff; --c2-quiet: #b9c8dc; --c2-accent: #a7d0ff; --c2-line: #34496a; --c2-art: #1d3150; --c2-glow: #3f6fa8;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="red"] body.projects-page[class] { --c2-bg: #1c0d0a; --c2-panel: #26130f; --c2-ink: #fff0ea; --c2-quiet: #dcc0b6; --c2-accent: #ffad99; --c2-line: #5c2e24; --c2-art: #4a1a10; --c2-glow: #a0412a;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="dune"] body.projects-page[class] { --c2-bg: #1a1512; --c2-panel: #221b16; --c2-ink: #fff5e3; --c2-quiet: #d8cbb8; --c2-accent: #fac77e; --c2-line: #594635; --c2-art: #3d271e; --c2-glow: #8c6339;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="doomsday"] body.projects-page[class] { --c2-bg: #0d1612; --c2-panel: #142019; --c2-ink: #effff5; --c2-quiet: #bcd6c6; --c2-accent: #8ef0b0; --c2-line: #2f4a3b; --c2-art: #1b3327; --c2-glow: #3f8a5f;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="christmas"] body.projects-page[class] { --c2-bg: #1a0b0b; --c2-panel: #231010; --c2-ink: #fff3ef; --c2-quiet: #dcc3bd; --c2-accent: #3fbf72; --c2-line: #5a2a2a; --c2-art: #3a1212; --c2-glow: #8b1515;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="newyear"] body.projects-page[class] { --c2-bg: #070b1f; --c2-panel: #0e1430; --c2-ink: #fdf7e6; --c2-quiet: #cfc8b0; --c2-accent: #f5c451; --c2-line: #3a3c5a; --c2-art: #1c2048; --c2-glow: #8a6d1f;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="wine"] body.projects-page[class] { --c2-bg: #1a1018; --c2-panel: #241822; --c2-ink: #fff0f6; --c2-quiet: #dcc1cf; --c2-accent: #ffadc9; --c2-line: #55384b; --c2-art: #3d2234; --c2-glow: #8e4566;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="white"] body.projects-page[class] { --c2-bg: #f7f5f2; --c2-panel: #ffffff; --c2-ink: #141414; --c2-quiet: #555555; --c2-accent: #111111; --c2-line: #d8d4ce; --c2-art: #e8e4de; --c2-glow: #bdb6aa;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="black"] body.projects-page[class] { --c2-bg: #080808; --c2-panel: #121212; --c2-ink: #ffffff; --c2-quiet: #bdbdbd; --c2-accent: #ffffff; --c2-line: #3a3a3a; --c2-art: #1e1e1e; --c2-glow: #5a5a5a;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="lightblue"] body.projects-page[class] { --c2-bg: #eef4fa; --c2-panel: #f9fbfe; --c2-ink: #13263d; --c2-quiet: #4f6278; --c2-accent: #2a6db3; --c2-line: #c9d8e8; --c2-art: #dde8f4; --c2-glow: #8fb3d9;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="darkblue"] body.projects-page[class] { --c2-bg: #070f1b; --c2-panel: #0e1a2b; --c2-ink: #eaf2ff; --c2-quiet: #b3c3d8; --c2-accent: #7fb6ff; --c2-line: #2c4260; --c2-art: #142640; --c2-glow: #356aa8;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="gryffindor"] body.projects-page[class] { --c2-bg: #1d0606; --c2-panel: #2a0a0a; --c2-ink: #fff3e6; --c2-quiet: #e0c9a8; --c2-accent: #d3a625; --c2-line: #5a2a1a; --c2-art: #740001; --c2-glow: #9a6b10;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="hufflepuff"] body.projects-page[class] { --c2-bg: #17130f; --c2-panel: #221c17; --c2-ink: #fff8e6; --c2-quiet: #d9ccae; --c2-accent: #ecb939; --c2-line: #4d4130; --c2-art: #372e29; --c2-glow: #8a6d1f;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="ravenclaw"] body.projects-page[class] { --c2-bg: #070d22; --c2-panel: #0e1a40; --c2-ink: #f0f3ff; --c2-quiet: #c2c9de; --c2-accent: #c99b5a; --c2-line: #2e3a64; --c2-art: #18264f; --c2-glow: #946b2d;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"][data-site-color="slytherin"] body.projects-page[class] { --c2-bg: #08160e; --c2-panel: #0f2416; --c2-ink: #eef5f0; --c2-quiet: #bfd0c4; --c2-accent: #c9c9c9; --c2-line: #2c4a36; --c2-art: #1a472a; --c2-glow: #5f7a68;  --c2-deep: color-mix(in srgb, var(--c2-bg) 70%, #000); }
+html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"]) { color-scheme: light; }
+/* light palettes (White, Light blue): the top bar and page edges follow the light film paper */
+html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"]) { background: var(--c2-bg, #f7f5f2); }
+html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"])  { --x-app-bg: var(--c2-bg); background-color: var(--c2-bg); }
+html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"])  .site-nav { background: var(--c2-bg); }
+html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"]) body[class] { --c2-deep: color-mix(in srgb, var(--c2-bg) 95%, #000); }

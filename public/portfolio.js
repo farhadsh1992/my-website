@@ -40,15 +40,17 @@
     function show(rows) {
       // Only papers are listed; the research areas are their own table above.
       rows = rows.filter(function (r) { return r.type === 'Publications'; });
-      tbody.innerHTML = rows.map(function (r) {
+      // data-i = the row's place in the list, data-f = the field a piece holds (the panel edits the rows in place)
+      tbody.innerHTML = rows.map(function (r, n) {
         var ext = /^https?:/i.test(r.url);
-        return '<tr data-research-type="' + esc(r.type) + '"><th scope="row"><strong>' + esc(r.title) + '</strong>' +
-          (r.meta ? '<span class="port-research-meta">' + esc(r.meta) + '</span>' : '') +
+        return '<tr data-research-type="' + esc(r.type) + '" data-i="' + n + '"><th scope="row"><strong data-f="title">' + esc(r.title) + '</strong>' +
+          '<span class="port-research-meta" data-f="meta"' + (r.meta ? '' : ' hidden') + '>' + esc(r.meta) + '</span>' +
           (r.url ? '<a href="' + esc(r.url) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + ' aria-label="' + esc(r.label + ' for ' + r.title) + '">' + esc(r.label) + ' ↗</a>' : '') +
           '</th>' + ['problem', 'method', 'role', 'outcome'].map(function (k, i) {
-            return '<td>' + label(i) + esc(r[k]) + '</td>';
+            return '<td>' + label(i) + '<span data-f="' + k + '">' + esc(r[k]) + '</span></td>';
           }).join('') + '</tr>';
       }).join('');
+      window.pfResearch.rows = rows;
       refresh();
     }
     options.forEach(function (option) {
@@ -59,10 +61,10 @@
       });
     });
     search.addEventListener('input', refresh);
-    window.pfResearch = { show: show };
+    window.pfResearch = { show: show, rows: null };
     fetch('/api/research', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d && d.source === 'kv' && Array.isArray(d.rows)) show(d.rows); })
+      .then(function (d) { if (d && Array.isArray(d.rows) && (d.source === 'kv' || window.SITE_PANEL_PREVIEW)) show(d.rows); })
       .catch(function () {});
   }
 
@@ -235,9 +237,38 @@
     window.pfGallery.reload();
   }
 
+  // ---- Researcher: the portrait in the hero, set in /panel/researcher (GET /api/settings/researcher -> portrait):
+  // { show, src } — hidden from visitors when show is false (faded in the panel), src = an uploaded photo or null
+  // for the original. Cached in localStorage "researcher-portrait-live".
+  var ORIGINAL_PORTRAIT = 'assets/images/researcher-portrait.webp';
+  function applyPortrait(root, p) {
+    var fig = root.querySelector('.research-hero .port-art.is-portrait');
+    if (!fig || !p) return;
+    var img = fig.querySelector('img');
+    var src = p.src || ORIGINAL_PORTRAIT;
+    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    var panel = !!window.SITE_PANEL_PREVIEW;
+    fig.hidden = !p.show && !panel;
+    fig.classList.toggle('pf-off-panel', !p.show && panel);
+    fig.closest('.research-hero').classList.toggle('no-portrait', !p.show && !panel);
+  }
+  function wirePortrait(root) {
+    if (!root.querySelector('.research-hero .port-art.is-portrait')) return;
+    try { applyPortrait(root, JSON.parse(localStorage.getItem('researcher-portrait-live') || 'null')); } catch (e) {}
+    window.pfPortrait = { apply: function (p) { applyPortrait(root, p); } };
+    if (window.SiteLook && window.SiteLook.ready) {
+      window.SiteLook.ready.then(function (d) {
+        if (!d || !d.portrait) return;
+        try { localStorage.setItem('researcher-portrait-live', JSON.stringify(d.portrait)); } catch (e) {}
+        applyPortrait(root, d.portrait);
+      }, function () {});
+    }
+  }
+
   function init() {
     var root = document.querySelector('.portfolio');
     if (!root) return;
+    wirePortrait(root);
     wireResearch(root);
     wireGallery(root);
   }
