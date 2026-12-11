@@ -181,3 +181,21 @@ html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="l
 html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"])  { --x-app-bg: var(--c2-bg); background-color: var(--c2-bg); }
 html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"])  .site-nav { background: var(--c2-bg); }
 html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"]) body[class] { --c2-deep: color-mix(in srgb, var(--c2-bg) 95%, #000); }
+
+/* ---- Cinema 2 Curve (Control Panel style "cinema2curve"): Cinema 2 with round shapes. site-style.js sends the
+   Cinema 2 attributes plus html[data-site-curve="on"]; this block only rounds things (frame, hero, sections, cards,
+   pill buttons and chips, round icon buttons). Colours, type and layout stay Cinema 2's. ---- */
+html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page { --c2-r: 22px; --tw-radius: 28px; }
+html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page main.cv { border-radius: 44px; overflow: clip; }
+html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .cv-header--centered { border-radius: 36px; }
+html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page :is(.twin-info, .twin-trace, .chat-widget, .twin-workspace > *) { border-radius: 34px; }
+html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .chat-log { border-radius: 26px; }
+html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .chat-message--assistant .chat-bubble { border-radius: 22px 22px 22px 8px; }
+html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .chat-message--user .chat-bubble { border-radius: 22px 22px 8px 22px; }
+html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .chat-form input, html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .chat-form .download-btn, html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .twin-trace-badge, html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .twin-source a { border-radius: 999px; }
+html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .chat-avatar, html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .twin-glass-icon, html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .twin-title-icon, html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .site-nav .icon-btn, html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .nav-burger, html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .twin-steps li::before, html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .twin-step-dot { border-radius: 50%; }
+html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .twin-model { border-radius: 22px; }
+html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .twin-step-items li { border-radius: 16px; }
+html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .site-menu { border-radius: 26px; }
+html[data-site-curve="on"][data-twin-layout="cinema2"] body.twin-page .site-menu a { border-radius: 999px; }
+html[data-site-curve="on"][data-twin-layout="cinema2"] .twin-settings-dialog { border-radius: 34px; }

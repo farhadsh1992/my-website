@@ -221,3 +221,23 @@ html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="l
 html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"])  { --x-app-bg: var(--c2-bg); background-color: var(--c2-bg); }
 html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"])  .site-nav { background: var(--c2-bg); }
 html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"]) body[class] { --c2-deep: color-mix(in srgb, var(--c2-bg) 95%, #000); }
+
+/* ---- Cinema 2 Curve (Control Panel style "cinema2curve"): Cinema 2 with round shapes. site-style.js sends the
+   Cinema 2 attributes plus html[data-site-curve="on"]; this block only rounds things (frame, hero, sections, cards,
+   pill buttons and chips, round icon buttons). Colours, type and layout stay Cinema 2's. ---- */
+html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl { --c2-r: 22px; }
+html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl .bt-banner { border-radius: 40px; overflow: hidden; }
+html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl .bt-banner-buttons { border-radius: 999px; overflow: hidden; }
+html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl .bt-banner-buttons button, html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl .blog-mcp-copy, html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl .bt-planned summary, html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl .bt-watch { border-radius: 999px; }
+html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl .bt-portrait { border-radius: 50%; }
+html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl :is(.bt-contents, .bt-posts, .blog-mcp) {
+  padding: clamp(18px, 2.6vw, 34px); border: 1px solid var(--c2-line); border-radius: 36px;
+  background: color-mix(in srgb, var(--c2-panel) 55%, transparent);
+}
+html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl .bt-contents nav a { border-radius: 999px; }
+html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl .bt-card { border-radius: 28px; }
+html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl .bt-cover, html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl .bt-entry:nth-child(3n+1) .bt-cover { border-radius: 28px; overflow: hidden; }
+html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl .bt-planned li { border-radius: 18px; }
+html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl .site-nav .icon-btn, html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl .nav-burger { border-radius: 50%; }
+html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl .site-menu { border-radius: 26px; }
+html[data-site-curve="on"][data-blog-layout="cinema2"] body.blog-tl .site-menu a { border-radius: 999px; }

@@ -15,6 +15,7 @@ export const STYLES = [
   { id: 'classic', name: 'Classic', note: 'Standard layout', sw: ['#18395f', '#a7d0ff'] },
   { id: 'cinema', name: 'Cinema', note: 'Large imagery', sw: ['#281d18', '#e0a45f'] },
   { id: 'cinema2', name: 'Cinema 2', note: 'Full-page cinema, any colour', sw: ['#1a1512', '#fac77e'] },
+  { id: 'cinema2curve', name: 'Cinema 2 Curve', note: 'Cinema 2 with round boxes and buttons, any colour', sw: ['#1a1512', '#fac77e'] },
   { id: 'glass', name: 'Glass', note: 'Frosted glass cards', sw: ['#1f304a', '#b4d7ff'] },
   { id: 'spotlight', name: 'Spotlight', note: 'Two wide columns', sw: ['#0c1424', '#b6d8ff'] },
   { id: 'arctic', name: 'Arctic', note: 'Cool tones and space', sw: ['#e6f0f8', '#4a85ac'] },
@@ -62,19 +63,19 @@ export const PAGES = {
   // downloads: what the CV's "Download CV" button gives (first = default): 'page' = print/save-PDF of the page,
   // 'pdf' = the résumé file public/assets/documents/farhad-shadmand-resume.pdf
   // focus: parts of the CV can be added to or removed from a focus area's highlight in the panel
-  cv: { path: '/cv', title: 'CV', styles: ['classic', 'cinema', 'cinema2', 'old', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper', 'midnight', 'pearl'], colors: ALL_COLORS, downloads: ['page', 'pdf'], focus: true, sections: true, content: 'cv', toggle: true, shown: true },
-  'my-projects': { path: '/my-projects', title: 'My Projects', content: 'projects', heroMedia: true, styles: ['glass', 'spotlight', 'old', 'classic', 'cinema', 'cinema2', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },
+  cv: { path: '/cv', title: 'CV', styles: ['classic', 'cinema', 'cinema2', 'cinema2curve', 'old', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper', 'midnight', 'pearl'], colors: ALL_COLORS, downloads: ['page', 'pdf'], focus: true, sections: true, content: 'cv', toggle: true, shown: true },
+  'my-projects': { path: '/my-projects', title: 'My Projects', content: 'projects', heroMedia: true, styles: ['glass', 'spotlight', 'old', 'classic', 'cinema', 'cinema2', 'cinema2curve', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },
   // Researcher and Image Gallery share portfolio.css. toggle: the panel can hide the page from the public; shown: public until switched off (otherwise hidden by
   // default; worker/index.js answers 404 and site.js hides its menu links). gallery: the panel edits the photos
   // (worker/gallery.js). research: the panel edits the table rows (worker/research.js).
-  researcher: { path: '/researcher', title: 'Researcher', styles: [...PORTFOLIO, 'classic', 'cinema2', 'glass', 'spotlight', 'copper', 'old'], colors: ['own', ...ALL_COLORS], toggle: true, research: true, portrait: true, content: 'researcher' },
-  'image-gallery': { path: '/image-gallery', title: 'Image Gallery', styles: ['cinema', ...PORTFOLIO.filter((s) => s !== 'cinema'), 'classic', 'cinema2', 'glass', 'spotlight', 'copper', 'old'], colors: ['own', ...ALL_COLORS], toggle: true, gallery: true },
-  blog: { path: '/blog', title: 'Blog', styles: ['classic', 'copper', 'cinema', 'cinema2', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry'], colors: ALL_COLORS, toggle: true, shown: true, banner: true },
-  'ai-twin': { path: '/ai-twin', title: 'AI Twin', styles: ['glass', 'old', 'classic', 'cinema', 'cinema2', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },
+  researcher: { path: '/researcher', title: 'Researcher', styles: [...PORTFOLIO, 'classic', 'cinema2', 'cinema2curve', 'glass', 'spotlight', 'copper', 'old'], colors: ['own', ...ALL_COLORS], toggle: true, research: true, portrait: true, content: 'researcher' },
+  'image-gallery': { path: '/image-gallery', title: 'Image Gallery', styles: ['cinema', ...PORTFOLIO.filter((s) => s !== 'cinema'), 'classic', 'cinema2', 'cinema2curve', 'glass', 'spotlight', 'copper', 'old'], colors: ['own', ...ALL_COLORS], toggle: true, gallery: true },
+  blog: { path: '/blog', title: 'Blog', styles: ['classic', 'copper', 'cinema', 'cinema2', 'cinema2curve', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry'], colors: ALL_COLORS, toggle: true, shown: true, banner: true },
+  'ai-twin': { path: '/ai-twin', title: 'AI Twin', styles: ['glass', 'old', 'classic', 'cinema', 'cinema2', 'cinema2curve', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },
   home: { path: '/', title: 'Home', styles: [], colors: [] },
   // The T-801 chat button on every page (public/t801.js): not a page, so no path and no /panel/t801; its controls
   // open beside the chat when it is clicked in any panel. Default = Old, the widget's original look.
-  t801: { path: null, title: 'T-801 chatbot', widget: true, styles: ['old', 'classic', 'cinema', 'cinema2', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },
+  t801: { path: null, title: 'T-801 chatbot', widget: true, styles: ['old', 'classic', 'cinema', 'cinema2', 'cinema2curve', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },
 };
 
 // Before the Control Panel, each page stored one combined value in KV "style:<page>" (and "color:<page>").

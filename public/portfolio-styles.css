@@ -329,3 +329,23 @@ html[data-portfolio-style="copper"] .portfolio .port-team-filter select { border
 @media (prefers-reduced-motion: reduce) {
   html[data-portfolio-style] .portfolio[data-page="image-gallery"] .port-tile { transition: none; }
 }
+
+/* ---- Cinema 2 Curve (Control Panel style "cinema2curve"): Cinema 2 with round shapes. site-style.js sends the
+   Cinema 2 attributes plus html[data-site-curve="on"]; this block only rounds things (frame, hero, sections, cards,
+   pill buttons and chips, round icon buttons). Colours, type and layout stay Cinema 2's. ---- */
+html[data-site-curve="on"][data-portfolio-style="cinema2"] :where(.portfolio) { --radius: 24px; }
+html[data-site-curve="on"][data-portfolio-style="cinema2"] .pf-stage { border-radius: 0; }
+html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio :is(.research-hero, .team-hero) { border-radius: 40px; overflow: hidden; margin-inline: 12px; }
+html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio .research-hero .port-art, html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio .team-hero .port-art { border-radius: 32px; overflow: hidden; }
+html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio .port-section {
+  padding: clamp(20px, 3vw, 38px); border: 1px solid var(--line); border-radius: 36px;
+  background: color-mix(in srgb, var(--panel) 55%, transparent);
+}
+html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio .port-table-wrap, html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio .port-table { border-radius: 24px; overflow: hidden; }
+html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio .port-cta, html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio .port-search input, html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio .port-team-filter select, html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio .port-filter button, html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio .port-chip { border-radius: 999px; }
+html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio[data-page="image-gallery"] .port-tile, html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio[data-page="image-gallery"] .port-tile img { border-radius: 28px; }
+html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio[data-page="image-gallery"] .port-tile { overflow: hidden; border-top: 0; }
+html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio .port-photo-grid .port-tile:nth-child(3n+1) img { border-radius: 28px; }
+html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio .port-section { margin: 0 clamp(10px, 2vw, 24px) clamp(14px, 2vw, 22px); }
+html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio .research-hero { margin: 12px clamp(10px, 2vw, 24px) clamp(14px, 2vw, 22px); border: 1px solid var(--line); background: radial-gradient(ellipse 60% 80% at 75% 90%, color-mix(in srgb, var(--glow) 55%, transparent), transparent 70%), var(--art); }
+html[data-site-curve="on"][data-portfolio-style="cinema2"] .portfolio .team-hero { margin: 12px clamp(10px, 2vw, 24px) clamp(14px, 2vw, 22px); }

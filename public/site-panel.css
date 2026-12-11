@@ -242,3 +242,22 @@ tr.pf-row-off .pf-row-x { text-decoration: none; background: #1f5a3a; border-col
 .cvp-gal-pop label { display: grid; gap: 3px; font-size: 11px; font-weight: 600; color: #b9cbe3; }
 .cvp-gal-pop :is(input, textarea) { padding: 6px 8px; border: 1px solid #ffffff2e; border-radius: 8px; background: #0b1220; color: inherit; font: 13px/1.35 system-ui, sans-serif; resize: vertical; }
 .cvp-gal-pop-btns { display: flex; justify-content: flex-end; gap: 6px; }
+
+/* My Projects: ✥ Move on a card (site-panel.js moveCard): drag the picture; the bar shows only Save / Cancel */
+.pg-card .cvp-pg-msave, .pg-card .cvp-pg-mcancel { display: none; }
+.pg-card .cvp-secbar.is-moving > * { display: none; }
+.pg-card .cvp-secbar.is-moving > :is(.cvp-pg-msave, .cvp-pg-mcancel) { display: inline-flex; }
+.pg-card.pf-moving, .pg-card.pf-moving :is(.pg-surface, .pg-art, .pg-art video, .pg-art img) { transform: none !important; }
+.pg-card.pf-moving .pg-art { cursor: grab; outline: 3px dashed #7fb4ff; outline-offset: -3px; touch-action: none; }
+.pg-card.pf-moving .pg-art:active { cursor: grabbing; }
+.pg-card.pf-moving .pg-art::before, .pg-card.pf-moving .pg-art::after { pointer-events: none; }
+.pg-card .cvp-pg-move[hidden] { display: none; }
+.pg-card .cvp-pg-top[hidden] { display: none; }
+.pg-card .cvp-pg-top[aria-pressed="false"] { opacity: .75; border-style: dashed; }
+/* the top picture's bar: ✥ Move shows only Save / Cancel while moving */
+.cvp-hero-bar .cvp-hm-msave, .cvp-hero-bar .cvp-hm-mcancel { display: none; }
+.cvp-hero-bar.is-moving > * { display: none; }
+.cvp-hero-bar.is-moving > :is(.cvp-hm-msave, .cvp-hm-mcancel) { display: inline-flex; }
+.pg-hero-media.pf-moving, .pg-hero-media.pf-moving :is(img, video) { transform: none !important; }
+.pg-hero-media.pf-moving { cursor: grab; outline: 3px dashed #7fb4ff; outline-offset: -3px; touch-action: none; }
+.pg-hero-media.pf-moving:active { cursor: grabbing; }

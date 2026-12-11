@@ -892,7 +892,10 @@
     var bar = document.createElement('div');
     bar.className = 'cvp-secbar cvp-hero-bar';
     bar.innerHTML = '<label class="cvp-secbar-sw" title="Show a random project picture in the hero to visitors"><input type="checkbox" role="switch"><span class="cvp-switch-track" aria-hidden="true"></span><span class="cvp-secbar-state"></span></label>' +
-      '<button type="button" class="cvp-secbar-btn cvp-hero-next" title="Show another project here (preview only: visitors get a random one)">↻ Another</button>';
+      '<button type="button" class="cvp-secbar-btn cvp-hero-next" title="Show another project here (preview only: visitors get a random one)">↻ Another</button>' +
+      '<button type="button" class="cvp-secbar-btn cvp-hm-move" title="Drag this project\'s picture to choose the part the top picture shows">✥ Move</button>' +
+      '<button type="button" class="cvp-secbar-btn cvp-secbar-save cvp-hm-msave">Save</button>' +
+      '<button type="button" class="cvp-secbar-btn cvp-hm-mcancel">Cancel</button>';
     intro.appendChild(bar);
     var sw = bar.querySelector('input');
     function layoutOk() { return ['cinema', 'cinema2', 'masonry'].indexOf(document.documentElement.getAttribute('data-projects-layout')) >= 0; }
@@ -902,13 +905,27 @@
       bar.querySelector('.cvp-secbar-state').textContent = on ? 'Project picture shown' : 'Project picture hidden';
       bar.classList.toggle('is-hidden', !on);
       bar.hidden = !layoutOk();
-      M.hero(on);
+      M.hero(on, false, state.heroMedia.skip || []);
     }
     new MutationObserver(function () { bar.hidden = !layoutOk(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-projects-layout'] });
     sw.addEventListener('change', function () {
-      send({ heroMedia: { show: sw.checked } }, sw.checked ? 'Visitors see a random project picture in the hero.' : 'The hero picture is hidden from visitors.').then(draw);
+      send({ heroMedia: { show: sw.checked, skip: state.heroMedia.skip || [] } }, sw.checked ? 'Visitors see a random project picture in the hero.' : 'The hero picture is hidden from visitors.').then(draw);
     });
-    bar.querySelector('.cvp-hero-next').addEventListener('click', function () { M.hero(undefined, true); });
+    bar.querySelector('.cvp-hero-next').addEventListener('click', function () { if (picMoving) picMoving.cancel(); M.hero(undefined, true); });
+    // ✥ Move: the top picture's own position for the project it shows now (edits[id].heroPos in content:my-projects)
+    bar.querySelector('.cvp-hm-move').addEventListener('click', function () {
+      var fig = intro.querySelector('.pg-hero-media'), pic = fig && fig.querySelector('video, img');
+      if (!pic || !state.content) return;
+      var id = fig.getAttribute('data-project-id'), p = M.project(id);
+      movePicture({ box: fig, area: fig, bar: bar, pic: pic, what: 'the top picture',
+        onSave: function (pos) {
+          var c = JSON.parse(JSON.stringify(state.content)), e = c.edits[id] || {};
+          e.heroPos = pos; c.edits[id] = e;
+          send({ content: c }, p.title + ': top picture position saved.').then(function (ok) { if (ok) M.apply(state.content); });
+        } });
+    });
+    bar.querySelector('.cvp-hm-msave').addEventListener('click', function () { if (picMoving) picMoving.save(); });
+    bar.querySelector('.cvp-hm-mcancel').addEventListener('click', function () { if (picMoving) picMoving.cancel(); });
     draw();
   }
 
@@ -933,7 +950,11 @@
         bar.className = 'cvp-secbar';
         bar.innerHTML = '<label class="cvp-secbar-sw" title="Show this project to visitors"><input type="checkbox" role="switch"><span class="cvp-switch-track" aria-hidden="true"></span><span class="cvp-secbar-state"></span></label>' +
           '<button type="button" class="cvp-secbar-btn cvp-secbar-edit">✎ Edit</button>' +
-          '<button type="button" class="cvp-secbar-btn cvp-secbar-reset" title="Put this project back to the texts in my-projects.js">Reset</button>';
+          '<button type="button" class="cvp-secbar-btn cvp-pg-top" aria-pressed="true"></button>' +
+          '<button type="button" class="cvp-secbar-btn cvp-pg-move" title="Drag the picture to choose the part the card shows">✥ Move</button>' +
+          '<button type="button" class="cvp-secbar-btn cvp-secbar-reset" title="Put this project back to the texts in my-projects.js">Reset</button>' +
+          '<button type="button" class="cvp-secbar-btn cvp-secbar-save cvp-pg-msave">Save</button>' +
+          '<button type="button" class="cvp-secbar-btn cvp-pg-mcancel">Cancel</button>';
         ['click', 'pointerdown', 'keydown'].forEach(function (t) { bar.addEventListener(t, function (e) { e.stopPropagation(); }); });
         var sw = bar.querySelector('input'), on = state.content.hidden.indexOf(id) < 0;
         sw.checked = on;
@@ -951,6 +972,30 @@
           var c = copy(); delete c.edits[id];
           save(c, p.title + ' is back to the original.');
         });
+        var pic = card.querySelector('.pg-art video, .pg-art img.pg-still');
+        // Top picture: whether this project can be the random picture at the top of the page (Cinema, Cinema 2,
+        // Studio Masonry); off = its id in state.heroMedia.skip (KV heromedia:my-projects)
+        var top = bar.querySelector('.cvp-pg-top');
+        top.hidden = !pic || !state.heroMedia;
+        if (state.heroMedia) {
+          var inTop = (state.heroMedia.skip || []).indexOf(id) < 0;
+          top.setAttribute('aria-pressed', String(inTop));
+          top.textContent = inTop ? '★ Top picture: on' : '☆ Top picture: off';
+          top.title = inTop ? 'This project can be the random picture at the top of the page. Click to leave it out.' : 'Left out of the random picture at the top of the page. Click to put it back.';
+          top.addEventListener('click', function () {
+            var skip = (state.heroMedia.skip || []).filter(function (x) { return x !== id; });
+            if (inTop) skip.push(id);
+            send({ heroMedia: { show: state.heroMedia.show, skip: skip } }, p.title + (inTop ? ' is left out of the top picture.' : ' can be the top picture again.')).then(function (ok) {
+              if (!ok) return;
+              M.hero(undefined, false, state.heroMedia.skip || []);
+              M.apply(state.content); // redraws the cards and their bars
+            });
+          });
+        }
+        bar.querySelector('.cvp-pg-move').hidden = !pic;
+        bar.querySelector('.cvp-pg-move').addEventListener('click', function () { if (pic) moveCard(card, bar, pic, id, p); });
+        bar.querySelector('.cvp-pg-msave').addEventListener('click', function () { if (picMoving) picMoving.save(); });
+        bar.querySelector('.cvp-pg-mcancel').addEventListener('click', function () { if (picMoving) picMoving.cancel(); });
         bar.querySelector('.cvp-secbar-edit').addEventListener('click', function () {
           M.edit(id, function (v) {
             var base = M.base(id), c = copy(), e = c.edits[id] || {};
@@ -975,6 +1020,57 @@
         card.appendChild(bar);
       });
     });
+
+    // ✥ Move on a card: its picture's position is saved as edits[id].pos (CSS object-position), used by the card and,
+    // unless the top picture has its own (heroPos), by the top picture too.
+    function moveCard(card, bar, pic, id, p) {
+      movePicture({ box: card, area: card.querySelector('.pg-art'), bar: bar, pic: pic, what: 'the card',
+        onSave: function (pos) {
+          var c = copy(), e = c.edits[id] || {};
+          e.pos = pos; c.edits[id] = e;
+          save(c, p.title + ': picture position saved.');
+        } });
+    }
+  }
+
+  // ✥ Move (My Projects): drag a picture (image, GIF or video) to choose the part its frame shows. box = the element
+  // whose clicks are blocked meanwhile (it would open the project), area = where the drag starts, bar = the bar
+  // whose Save / Cancel stay shown (class is-moving), onSave(pos) gets 'X% Y%'.
+  var picMoving = null;
+  function movePicture(o) {
+    if (picMoving) picMoving.cancel();
+    var start = (getComputedStyle(o.pic).objectPosition || '50% 50%').split(' ').map(function (v) { return parseFloat(v); });
+    var pos = [isNaN(start[0]) ? 50 : start[0], isNaN(start[1]) ? 50 : start[1]];
+    var before = o.pic.style.objectPosition, drag = null, area = o.area;
+    o.box.classList.add('pf-moving');
+    o.bar.classList.add('is-moving');
+    function down(e) { if (o.bar.contains(e.target)) return; e.preventDefault(); e.stopPropagation(); drag = { x: e.clientX, y: e.clientY, p: pos.slice() }; area.setPointerCapture(e.pointerId); }
+    function move(e) {
+      if (!drag) return;
+      var r = area.getBoundingClientRect();
+      // dragging right shows more of the left side: the position goes down
+      pos[0] = Math.round(Math.max(0, Math.min(100, drag.p[0] - (e.clientX - drag.x) / r.width * 150)));
+      pos[1] = Math.round(Math.max(0, Math.min(100, drag.p[1] - (e.clientY - drag.y) / r.height * 150)));
+      o.pic.style.objectPosition = pos[0] + '% ' + pos[1] + '%';
+    }
+    function up() { drag = null; }
+    function block(e) { if (o.bar.contains(e.target)) return; e.preventDefault(); e.stopImmediatePropagation(); }
+    area.addEventListener('pointerdown', down);
+    area.addEventListener('pointermove', move);
+    area.addEventListener('pointerup', up);
+    o.box.addEventListener('click', block, true);
+    o.box.addEventListener('keydown', block, true);
+    function end() {
+      area.removeEventListener('pointerdown', down); area.removeEventListener('pointermove', move); area.removeEventListener('pointerup', up);
+      o.box.removeEventListener('click', block, true); o.box.removeEventListener('keydown', block, true);
+      o.box.classList.remove('pf-moving'); o.bar.classList.remove('is-moving');
+      picMoving = null;
+    }
+    picMoving = {
+      save: function () { end(); o.onSave(pos[0] + '% ' + pos[1] + '%'); },
+      cancel: function () { o.pic.style.objectPosition = before; end(); },
+    };
+    msg.textContent = 'Drag the picture to choose the part ' + o.what + ' shows, then Save.';
   }
 
   // CV only: add parts to, or remove parts from, a focus area's highlight (cv.html exposes window.cvFocus).

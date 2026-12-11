@@ -1,35 +1,38 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-themes="blue green">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Transformer Attention and DeepSeek Lab | Large Language Models</title>
+  <title data-pt="Laboratório: atenção do Transformer e DeepSeek | Modelos de linguagem de grande escala" data-fa="آزمایشگاه: توجه ترنسفورمر و DeepSeek | مدل‌های زبانی بزرگ">Lab: Transformer attention and DeepSeek | Large Language Models</title>
+  <!-- Same look as the lessons: style.css + ui.css (Blue / Green, Light / Dark, EN / PT / FA bar from ui.js). -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="ui.css">
+  <script src="ui.js"></script>
   <style>
+    /* Colours come from the lesson theme (ui.css): --bg, --surface, --ink, --line, --accent, --head, --head-link,
+       --head-soft. The lab's own names are derived from them, so Blue / Green and Light / Dark both work. */
     :root {
-      color-scheme: light;
-      --canvas: #f5f4f9;
-      --paper: #fff;
-      --ink: #1d1930;
-      --muted: #625c72;
-      --line: #e5e0ed;
-      --accent: #5836ad;
-      --accent-dark: #422489;
-      --tint: #f1eafd;
-      --subtle: #f9f7fc;
+      --canvas: var(--bg);
+      --paper: var(--surface);
+      --muted: color-mix(in srgb, var(--ink) 66%, var(--surface));
+      --accent-dark: color-mix(in srgb, var(--accent) 80%, var(--ink));
+      --tint: color-mix(in srgb, var(--accent) 12%, var(--surface));
+      --subtle: color-mix(in srgb, var(--accent) 4%, var(--surface));
+      --green: #3f8a7d; --blue: #4d7396; --red: #b52642;
       --mono: ui-monospace, "SF Mono", Consolas, monospace;
-      font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
     }
+    html[data-mode="dark"] { --green: #7fd0bf; --blue: #9ec0e0; --red: #ff8a9b; }
 
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body { margin: 0; background: var(--canvas); color: var(--ink); }
     button, input, select { font: inherit; }
     button, select, input[type="range"] { cursor: pointer; }
-    :focus-visible { outline: 3px solid #845bd9; outline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
     h1, h2, p { margin: 0; }
     code, output, .formula, .vector, td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-    main { width: min(1240px, calc(100% - 48px)); margin: 34px auto 42px; }
+    main { width: min(1240px, calc(100% - 48px)); margin: 0 auto 42px; }
     .hero {
       display: flex;
       align-items: center;
@@ -38,20 +41,27 @@
       min-height: 230px;
       padding: 32px 38px;
       border-radius: 24px;
-      background: radial-gradient(ellipse at 86% 12%, #432b6f 0%, transparent 58%), #211632;
-      color: #fff;
+      background: radial-gradient(ellipse at 86% 12%, color-mix(in srgb, var(--head-link) 24%, var(--head)) 0%, transparent 58%), var(--head);
+      color: #fffefa;
     }
     .eyebrow {
       margin-bottom: 8px;
-      color: #ddd0fa;
+      color: var(--head-link);
       font-size: .73rem;
       font-weight: 750;
       letter-spacing: .16em;
       text-transform: uppercase;
     }
-    h1 { font-size: clamp(2.4rem, 5.2vw, 4.65rem); line-height: 1.03; letter-spacing: -.065em; }
-    .hero-summary { margin-top: 15px; color: #e9dff7; font-size: 1rem; line-height: 1.55; }
-    .hero-link { display: inline-block; margin-top: 10px; color: #ebdcff; font-size: .82rem; text-underline-offset: .22em; }
+    .hero-title { margin: 0; color: #fffefa; font: 500 clamp(2.1rem, 4.4vw, 3.6rem)/1.05 Georgia, serif; letter-spacing: -.02em; }
+    /* the page header, like the lessons' (style.css + ui.css), as wide as the lab */
+    body > header .wrap { width: min(1240px, calc(100% - 48px)); }
+    body > header .wrap.header-row { padding-block: clamp(1.4rem, 5vw, 3.2rem); }
+    body > header h1 { max-width: 24ch; }
+    .llm-skip { position: absolute; inset-inline-start: .75rem; top: .5rem; transform: translateY(-180%); z-index: 20; padding: .5rem; background: var(--surface); color: var(--accent); }
+    .llm-skip:focus { transform: none; }
+    .lab-nav { background: var(--surface); }
+    .hero-summary { margin-top: 15px; color: var(--head-soft); font-size: 1rem; line-height: 1.55; }
+    .hero-link { display: inline-block; margin-top: 10px; color: var(--head-link); font-size: .82rem; text-underline-offset: .22em; }
     .mask-example {
       display: grid;
       grid-template-columns: auto auto;
@@ -60,22 +70,22 @@
       flex: 0 0 auto;
       margin: 0;
       padding: 15px 19px 15px 15px;
-      border: 1px solid #6b5489;
+      border: 1px solid color-mix(in srgb, var(--head-link) 35%, var(--head));
       border-radius: 16px;
-      background: #261b3b;
+      background: color-mix(in srgb, #000 18%, var(--head));
     }
     .mask-grid { display: grid; grid-template-columns: repeat(4, 17px); gap: 4px; }
-    .mask-grid span { width: 17px; height: 17px; border: 1px solid #58476e; border-radius: 4px; background: #332647; }
-    .mask-grid .allowed { background: #b991f4; border-color: #b991f4; }
+    .mask-grid span { width: 17px; height: 17px; border: 1px solid color-mix(in srgb, var(--head-link) 25%, var(--head)); border-radius: 4px; background: color-mix(in srgb, #fff 6%, var(--head)); }
+    .mask-grid .allowed { background: var(--head-link); border-color: var(--head-link); }
     .mask-example strong { display: block; font-size: .85rem; }
-    .mask-example code { display: block; margin-top: 4px; color: #ddc5ff; font-size: .86rem; }
+    .mask-example code { display: block; margin-top: 4px; color: var(--head-soft); font-size: .86rem; }
 
     .panel {
       min-width: 0;
       border: 1px solid var(--line);
       border-radius: 16px;
       background: var(--paper);
-      box-shadow: 0 2px 6px #21163208;
+      box-shadow: 0 2px 6px #0000000d;
     }
     .controls { margin-top: 18px; padding: 21px 24px 17px; }
     .control-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(140px, .7fr) minmax(145px, .85fr); gap: 22px; }
@@ -87,24 +97,24 @@
     input[type="text"], select {
       width: 100%;
       padding: 8px 11px;
-      border: 1px solid #cec6db;
+      border: 1px solid var(--line);
       background: var(--paper);
       color: var(--ink);
       font-size: .9rem;
     }
-    input[type="text"]::placeholder { color: #6f687e; }
-    input[aria-invalid="true"] { border-color: #b52642; }
+    input[type="text"]::placeholder { color: var(--muted); }
+    input[aria-invalid="true"] { border-color: var(--red); }
     button { padding: 8px 13px; border: 1px solid transparent; font-size: .86rem; font-weight: 750; }
-    .primary { background: var(--accent); color: #fff; }
+    .primary { background: var(--accent); color: var(--surface); }
     .primary:hover { background: var(--accent-dark); }
-    .secondary { border-color: #d7d0e2; background: var(--paper); color: var(--ink); }
+    .secondary { border-color: var(--line); background: var(--paper); color: var(--ink); }
     .secondary:hover { background: var(--subtle); }
     .temp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
     .temp-head output { color: var(--accent-dark); font-size: .79rem; }
     .range-controls { display: flex; min-height: 41px; flex-direction: column; justify-content: center; gap: 4px; }
     input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
     .range-ends { display: flex; justify-content: space-between; color: var(--muted); font: .67rem var(--mono); }
-    .form-message { margin-top: 7px; color: #9c1e39; font-size: .8rem; }
+    .form-message { margin-top: 7px; color: var(--red); font-size: .8rem; }
     .sentence-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--line); }
     .token-count { color: var(--muted); font-size: .8rem; white-space: nowrap; }
     .token-list { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; margin: 0; padding: 0; list-style: none; }
@@ -122,7 +132,7 @@
       font-weight: 650;
       overflow-wrap: anywhere;
     }
-    .token:last-child { border-color: #d8c6f4; background: var(--tint); color: var(--accent-dark); }
+    .token:last-child { border-color: color-mix(in srgb, var(--accent) 30%, var(--surface)); background: var(--tint); color: var(--accent-dark); }
     .index { color: var(--muted); font: .68rem var(--mono); }
 
     .result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
@@ -144,14 +154,14 @@
     .formula { color: var(--accent-dark); font-size: .8rem; }
     .table-scroll { margin: 0 18px; overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
     table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .82rem; }
-    thead th { background: #f2eff7; color: #3e3654; font-weight: 750; }
+    thead th { background: color-mix(in srgb, var(--accent) 6%, var(--surface)); color: var(--ink); font-weight: 750; }
     th, td { border-bottom: 1px solid var(--line); }
     tr > :not(:last-child) { border-right: 1px solid var(--line); }
     tbody tr:last-child > * { border-bottom: 0; }
     th { text-align: left; }
     .vectors th, .vectors td { padding: 7px 12px; }
     .vectors tbody th { background: var(--subtle); }
-    .vectors tbody td { color: #372b53; white-space: nowrap; }
+    .vectors tbody td { color: var(--ink); white-space: nowrap; }
     .vectors thead th:not(:first-child) { width: 25%; }
     .vectors .index, .matrix .index { margin-right: 5px; }
     .word-label { display: inline-block; max-width: 15ch; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; white-space: nowrap; }
@@ -162,12 +172,20 @@
     .matrix .column-label, .matrix td, .matrix .sum-heading { min-width: 48px; text-align: center; }
     .matrix td { font-size: .77rem; }
     .matrix .sum { background: var(--subtle); color: var(--accent-dark); font-weight: 750; }
+    /* Scores and weights use their own colours, not the theme's, so they stand apart: scores on a two-sided scale
+       (red = positive, blue = negative, stronger = larger), weights on a heat scale (pale amber → orange → deep red),
+       masked future keys as grey stripes. */
+    .matrix { --score-pos: #d43d51; --score-neg: #2f6fb5; --heat-1: #f5a524; --heat-2: #b4380b; }
     .matrix .masked {
-      background: #e4f1fb;
-      color: #39576b;
+      background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 9%, var(--surface)) 0 5px, var(--surface) 5px 10px);
+      color: var(--muted);
     }
-    .matrix .score { background: #f0eafa; color: #422773; }
-    .matrix .weight { background: var(--weight-bg); color: var(--weight-ink); font-weight: 650; }
+    .matrix .score { background: var(--score-bg, var(--surface)); color: var(--score-ink, var(--ink)); font-weight: 650; }
+    .matrix .score.strong { --score-ink: #fff; }
+    .matrix .weight { background: var(--weight-bg); color: var(--ink); font-weight: 650; }
+    .matrix .weight.mid { color: #241303; }
+    .matrix .weight.hi { color: #fff; }
+    html[data-mode="dark"] .matrix .weight.mid.soft { color: var(--ink); } /* a mid amber on the dark page is still dark: light text */
     .panel-foot {
       display: flex;
       flex-wrap: wrap;
@@ -181,7 +199,8 @@
       line-height: 1.45;
     }
     .legend { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-    .ramp { display: inline-block; width: 56px; height: 8px; border: 1px solid #d5cae6; border-radius: 9px; background: linear-gradient(90deg, hsl(263 66% 97%), hsl(263 66% 35%)); }
+    .ramp { display: inline-block; width: 56px; height: 8px; border: 1px solid var(--line); border-radius: 9px; background: linear-gradient(90deg, color-mix(in srgb, #f5a524 8%, var(--surface)), #f5a524 60%, #b4380b); }
+    .ramp.diverging { background: linear-gradient(90deg, #2f6fb5, var(--surface) 50%, #d43d51); }
     .empty { margin-top: 16px; padding: 23px 24px; color: var(--muted); font-size: .93rem; }
 
     .walkthrough { margin-top: 16px; padding: 22px 24px; scroll-margin-top: 15px; }
@@ -212,7 +231,7 @@
       grid-template-columns: repeat(var(--columns), max-content);
       gap: 4px 8px;
       padding: 4px 6px;
-      border-inline: 1px solid #a68bcc;
+      border-inline: 1px solid color-mix(in srgb, var(--accent) 55%, var(--surface));
       border-radius: 2px;
       background: var(--paper);
       color: var(--ink);
@@ -222,15 +241,15 @@
     .walkthrough .table-scroll { margin: 10px 0 0; }
     .walkthrough-table th, .walkthrough-table td { min-width: 62px; padding: 8px; white-space: nowrap; }
     .walkthrough-table td { text-align: right; }
-    .walkthrough-table .selected > * { box-shadow: inset 0 -2px #a587d6; }
-    .walkthrough-table .masked td { color: #39576b; background: #e4f1fb; }
+    .walkthrough-table .selected > * { box-shadow: inset 0 -2px color-mix(in srgb, var(--accent) 55%, var(--surface)); }
+    .walkthrough-table .masked td { color: color-mix(in srgb, var(--blue) 75%, var(--ink)); background: color-mix(in srgb, var(--blue) 12%, var(--surface)); }
     .probability-pair { display: inline-flex; gap: 7px; align-items: center; }
     .pair-bar {
       display: inline-block;
       width: 52px;
       height: 7px;
       border-radius: 6px;
-      background: linear-gradient(90deg, var(--accent) var(--first), #d9c8ef var(--first));
+      background: linear-gradient(90deg, var(--accent) var(--first), color-mix(in srgb, var(--accent) 22%, var(--surface)) var(--first));
     }
     .lab-nav {
       display: flex;
@@ -256,26 +275,31 @@
     .suggestions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; }
     .suggestions .control-label { margin: 0 2px 0 0; color: var(--muted); font-size: .73rem; font-weight: 650; }
     .suggestion-list { display: flex; flex-wrap: wrap; gap: 6px; }
-    .suggestion { min-height: 28px; padding: 3px 8px; border-color: #dfd1f6; background: var(--subtle); color: var(--accent-dark); font-size: .76rem; }
+    .suggestion { min-height: 28px; padding: 3px 8px; border-color: color-mix(in srgb, var(--accent) 22%, var(--surface)); background: var(--subtle); color: var(--accent-dark); font-size: .76rem; }
     .suggestion:hover { background: var(--tint); }
     .lab-page .hero { min-height: 184px; }
     .lab-page .hero-summary { max-width: 720px; }
     .lab-page .walkthrough { display: flow-root; }
     .lab-page .walkthrough p { overflow-wrap: anywhere; }
+    /* pages reserved for a future lab ("Soon" in the page bar) */
+    .lab-soon { margin-inline-start: 4px; padding: 1px 6px; border: 1px dashed var(--line); border-radius: 999px; color: var(--muted); font-size: .66rem; font-weight: 700; vertical-align: 1px; }
+    .lab-coming p + p { margin-top: 10px; }
+    .lab-coming h2 { margin: 4px 0 10px; }
+    .lab-soon-badge { display: inline-block; padding: 2px 10px; border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--surface)); border-radius: 999px; color: var(--accent); font-size: .74rem; font-weight: 750; letter-spacing: .04em; }
     .lab-page .walkthrough-controls { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
     .lab-page .walkthrough-controls .temp-control { grid-column: auto; }
     .lab-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 13px; }
     .lab-actions button:disabled { cursor: default; opacity: .58; }
-    .lab-note { margin-top: 10px; padding: 10px 12px; border-left: 3px solid #bca3e6; border-radius: 5px; background: var(--subtle); }
+    .lab-note { margin-top: 10px; padding: 10px 12px; border-left: 3px solid color-mix(in srgb, var(--accent) 45%, var(--surface)); border-radius: 5px; background: var(--subtle); }
     .lab-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr)); gap: 9px; margin-top: 12px; }
     .lab-card { min-width: 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--subtle); }
     .lab-card h3 { margin-bottom: 4px; font-size: .85rem; }
     .lab-card code { display: block; color: var(--accent-dark); font-size: .82rem; overflow-wrap: anywhere; }
-    .lab-table .active > * { background: #f3edfd; }
+    .lab-table .active > * { background: var(--tint); }
     .lab-table .active th { color: var(--accent-dark); }
     .lab-table .muted-row > * { color: var(--muted); }
     .probability-meter { display: flex; justify-content: flex-end; align-items: center; gap: 7px; }
-    .probability-track { width: 52px; height: 7px; border-radius: 6px; background: #e8def3; overflow: hidden; }
+    .probability-track { width: 52px; height: 7px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); overflow: hidden; }
     .probability-fill { display: block; width: var(--fraction); height: 100%; background: var(--accent); }
     .practice { margin-top: 13px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--subtle); }
     .practice summary { cursor: pointer; color: var(--accent-dark); font-size: .84rem; font-weight: 720; }
@@ -291,7 +315,7 @@
       background: var(--subtle);
     }
     .architecture-flow {
-      --wire: #82748f;
+      --wire: var(--muted);
       max-width: 860px;
       margin: 12px auto 0;
       text-align: center;
@@ -315,7 +339,7 @@
     .architecture-node {
       min-width: 0;
       padding: 7px 5px;
-      border: 1px solid #d5cadf;
+      border: 1px solid var(--line);
       border-radius: 8px;
       background: var(--paper);
       overflow-wrap: anywhere;
@@ -323,51 +347,106 @@
     .architecture-node strong { display: block; font-size: .79rem; line-height: 1.3; }
     .architecture-node small, .architecture-node code { display: block; margin-top: 3px; color: var(--muted); font-size: .7rem; }
     .architecture-terminal { width: min(100%, 284px); margin-inline: auto; }
-    .moe-lane.shared { --wire: #438077; }
-    .moe-lane.shared .architecture-node { border-color: #9dc9bf; background: #ecf8f4; }
-    .moe-lane.routed { --wire: #7a51bf; }
-    .moe-lane.routed .architecture-node { border-color: #d3bdf1; background: #f5eefc; }
-    .moe-lane.residual { --wire: #597187; }
-    .moe-lane.residual .architecture-node { border-color: #b7c8db; background: #eff5fa; }
+    .moe-lane.shared { --wire: var(--green); }
+    .moe-lane.shared .architecture-node { border-color: color-mix(in srgb, var(--green) 40%, var(--surface)); background: color-mix(in srgb, var(--green) 12%, var(--surface)); }
+    .moe-lane.routed { --wire: var(--accent); }
+    .moe-lane.routed .architecture-node { border-color: color-mix(in srgb, var(--accent) 30%, var(--surface)); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+    .moe-lane.residual { --wire: var(--blue); }
+    .moe-lane.residual .architecture-node { border-color: color-mix(in srgb, var(--blue) 35%, var(--surface)); background: color-mix(in srgb, var(--blue) 10%, var(--surface)); }
     .moe-experts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 5px 0 0; padding: 0; list-style: none; }
     .moe-expert {
       min-width: 0;
       padding: 4px 2px;
-      border: 1px dashed #c3b9cf;
+      border: 1px dashed var(--line);
       border-radius: 6px;
       background: var(--paper);
       color: var(--muted);
       font: .69rem var(--mono);
     }
     .moe-expert b, .moe-expert span { display: block; }
-    .moe-expert.active { border: 1px solid #a789d4; background: #e8dafa; color: var(--accent-dark); }
-    .architecture-output { border-color: #c3acdf; background: #eee3fa; }
+    .moe-expert.active { border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--surface)); background: color-mix(in srgb, var(--accent) 16%, var(--surface)); color: var(--accent-dark); }
+    .architecture-output { border-color: color-mix(in srgb, var(--accent) 35%, var(--surface)); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
     .architecture-output code { color: var(--accent-dark); }
     .walkthrough .architecture-details-title { margin-top: 15px; }
+    /* Mixture of Experts diagram: one colour per role, not the theme's. Blue = the input hidden vector and its wires,
+       green = the shared expert, violet = router and weighted sum, amber = the routed experts the router chose
+       (the others faded and dashed), grey = the residual, rose = the layer output. */
+    .moe-graph { --c-in: #2f6fb5; --c-shared: #1f9d74; --c-router: #7b4fd6; --c-expert: #d98200; --c-res: #64748b; --c-out: #d43d51; }
+    html[data-mode="dark"] .moe-graph { --c-in: #7fb0ea; --c-shared: #5fd3a6; --c-router: #b49af0; --c-expert: #f5b947; --c-res: #a3b1c4; --c-out: #ff8a9b; }
+    .moe-graph .architecture-flow { --wire: var(--c-in); }
+    .moe-graph .architecture-node { --role: var(--c-in); border: 1.5px solid color-mix(in srgb, var(--role) 55%, var(--surface)) !important;
+      border-left: 5px solid var(--role) !important; background: color-mix(in srgb, var(--role) 13%, var(--surface)) !important; }
+    .moe-graph .architecture-node strong { color: color-mix(in srgb, var(--role) 72%, var(--ink)); }
+    .moe-graph .architecture-node code { color: var(--ink); }
+    .moe-graph .moe-lane.shared { --wire: var(--c-shared); }
+    .moe-graph .moe-lane.shared .architecture-node { --role: var(--c-shared); }
+    .moe-graph .moe-lane.routed { --wire: var(--c-router); }
+    .moe-graph .moe-lane.routed .architecture-node { --role: var(--c-router); }
+    .moe-graph .moe-lane.residual { --wire: var(--c-res); }
+    .moe-graph .moe-lane.residual .architecture-node { --role: var(--c-res); }
+    .moe-graph .architecture-output { --role: var(--c-out); }
+    .moe-graph .moe-expert { opacity: .6; border: 1px dashed color-mix(in srgb, var(--ink) 30%, var(--surface)); background: var(--surface); }
+    .moe-graph .moe-expert.active { opacity: 1; border: 1.5px solid var(--c-expert); background: color-mix(in srgb, var(--c-expert) 30%, var(--surface)); color: var(--ink); font-weight: 700; }
+    .moe-graph .moe-expert.active b { color: color-mix(in srgb, var(--c-expert) 60%, var(--ink)); }
+    .moe-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: .74rem; }
+    .moe-legend li { display: inline-flex; align-items: center; gap: 6px; }
+    .moe-legend li::before { content: ""; width: 12px; height: 12px; border-radius: 3px; border-left: 4px solid var(--role); background: color-mix(in srgb, var(--role) 25%, var(--surface)); }
+    .moe-legend .off::before { border: 1px dashed var(--muted); background: none; opacity: .7; }
     .mla-flow { --rail-inset: 25%; }
+    .mla-graph { --c-query: #2f6fb5; --c-cache: #1f9d74; --c-attn: #7b4fd6; --c-head: #d98200; --c-cat: #64748b; --c-out: #d43d51; }
+    html[data-mode="dark"] .mla-graph { --c-query: #7fb0ea; --c-cache: #5fd3a6; --c-attn: #b49af0; --c-head: #f5b947; --c-cat: #a3b1c4; --c-out: #ff8a9b; }
+    .mla-graph .architecture-flow { --wire: var(--c-attn); }
+    .mla-graph .architecture-node { --role: var(--c-attn); border: 1.5px solid color-mix(in srgb, var(--role) 55%, var(--surface)) !important;
+      border-left: 5px solid var(--role) !important; background: color-mix(in srgb, var(--role) 13%, var(--surface)) !important; }
+    .mla-graph .architecture-node strong { color: color-mix(in srgb, var(--role) 72%, var(--ink)); }
+    .mla-graph .architecture-node code { color: var(--ink); }
+    .mla-graph .mla-query-path { --wire: var(--c-query); }
+    .mla-graph .mla-query-path .architecture-node { --role: var(--c-query); }
+    .mla-graph .mla-cache-path { --wire: var(--c-cache); }
+    .mla-graph .mla-cache-path .architecture-node { --role: var(--c-cache); }
+    .mla-graph .mla-head-node { --role: var(--c-head); opacity: .6; border-style: dashed !important; border-left-style: solid !important; background: color-mix(in srgb, var(--role) 5%, var(--surface)) !important; }
+    .mla-graph .mla-head-node[aria-current="true"] { opacity: 1; border-style: solid !important; background: color-mix(in srgb, var(--role) 22%, var(--surface)) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--role) 25%, transparent); }
+    .mla-graph .mla-head-node .mla-selected { color: color-mix(in srgb, var(--c-head) 65%, var(--ink)); }
+    .mla-graph .mla-concat-node { --role: var(--c-cat); }
+    .mla-graph .architecture-output { --role: var(--c-out); }
     .mla-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .mla-branch { display: flex; flex-direction: column; min-width: 0; padding-inline: 5px; }
-    .mla-query-path { --wire: #7a51bf; }
-    .mla-query-path .architecture-node { border-color: #d3bdf1; background: #f5eefc; }
-    .mla-cache-path { --wire: #438077; }
-    .mla-cache-path .architecture-node { border-color: #9dc9bf; background: #ecf8f4; }
+    .mla-query-path { --wire: var(--accent); }
+    .mla-query-path .architecture-node { border-color: color-mix(in srgb, var(--accent) 30%, var(--surface)); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+    .mla-cache-path { --wire: var(--green); }
+    .mla-cache-path .architecture-node { border-color: color-mix(in srgb, var(--green) 40%, var(--surface)); background: color-mix(in srgb, var(--green) 12%, var(--surface)); }
     .mla-delivery { width: min(100%, 520px); margin-inline: auto; }
     .mla-head-node { flex-grow: 1; }
-    .mla-head-node[aria-current="true"] { border-color: #a789d4; background: #f2eafb; }
+    .mla-head-node[aria-current="true"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--surface)); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
     .mla-head-node .mla-selected { display: inline-block; margin: 3px 0 0; color: var(--accent-dark); font-weight: 720; }
     .gpt-flow { display: grid; grid-template-columns: minmax(0, 2fr) 22px minmax(0, 1fr); align-items: center; }
     .gpt-main { grid-column: 1; }
-    .gpt-layer { background: #f5eefc; border-color: #d3bdf1; }
-    .gpt-cache { grid-column: 3; background: #ecf8f4; border-color: #9dc9bf; }
-    .gpt-cache-arrow { grid-column: 2; position: relative; height: 2px; background: #438077; }
+    /* KV cache across layers: one colour per role, not the theme's: blue = the token's hidden state, violet = the
+       attention layers, amber = the KV caches. A step that has not run yet is faded with a dashed border. */
+    .gpt-flow { --c-token: #2f6fb5; --c-attn: #7b4fd6; --c-cache: #d98200; }
+    html[data-mode="dark"] .gpt-flow { --c-token: #7fb0ea; --c-attn: #b49af0; --c-cache: #f5b947; }
+    .gpt-flow .architecture-node { --role: var(--c-token); border: 1.5px solid color-mix(in srgb, var(--role) 55%, var(--surface));
+      border-left-width: 5px; border-left-color: var(--role); background: color-mix(in srgb, var(--role) 13%, var(--surface));
+      transition: opacity .3s ease, background-color .3s ease; }
+    .gpt-flow .architecture-node strong { color: color-mix(in srgb, var(--role) 72%, var(--ink)); }
+    .gpt-flow .architecture-node code { color: var(--ink); }
+    .gpt-layer { --role: var(--c-attn) !important; }
+    .gpt-cache { grid-column: 3; --role: var(--c-cache) !important; }
+    .gpt-flow .architecture-node.is-waiting { opacity: .55; border-style: dashed; border-left-style: solid; background: color-mix(in srgb, var(--role) 5%, var(--surface)); }
+    .gpt-flow .architecture-node.is-new { box-shadow: 0 0 0 3px color-mix(in srgb, var(--role) 30%, transparent); }
+    .gpt-cache-arrow { grid-column: 2; position: relative; height: 2px; background: var(--c-cache); }
+    .gpt-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: .74rem; }
+    .gpt-legend li { display: inline-flex; align-items: center; gap: 6px; }
+    .gpt-legend li::before { content: ""; width: 12px; height: 12px; border-radius: 3px; border-left: 4px solid var(--role); background: color-mix(in srgb, var(--role) 25%, var(--surface)); }
+    .gpt-legend .waiting::before { border: 1.5px dashed var(--muted); border-left: 4px solid var(--muted); background: none; opacity: .7; }
     .gpt-cache-arrow::before {
       position: absolute;
       left: 0;
       top: 50%;
       width: 7px;
       height: 7px;
-      border-left: 2px solid #438077;
-      border-bottom: 2px solid #438077;
+      border-left: 2px solid var(--c-cache);
+      border-bottom: 2px solid var(--c-cache);
       transform: translateY(-50%) rotate(45deg);
       content: "";
     }
@@ -375,9 +454,9 @@
     .generation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .generation-prefix { margin: 11px 0; }
     .generation-prefix .token:last-child { background: var(--subtle); border-color: var(--line); color: var(--ink); }
-    .generation-prefix .token.query-token { background: var(--tint); border-color: #d8c6f4; color: var(--accent-dark); }
-    .generation-prefix .token.next-placeholder { border-color: #ebbdc5; background: #fff3f4; color: #96263b; }
-    .generation-prefix .token.selected-token { border-color: #b7d4ca; background: #edf8f3; color: #205949; }
+    .generation-prefix .token.query-token { background: var(--tint); border-color: color-mix(in srgb, var(--accent) 30%, var(--surface)); color: var(--accent-dark); }
+    .generation-prefix .token.next-placeholder { border-color: color-mix(in srgb, var(--red) 35%, var(--surface)); background: color-mix(in srgb, var(--red) 8%, var(--surface)); color: var(--red); }
+    .generation-prefix .token.selected-token { border-color: color-mix(in srgb, var(--green) 35%, var(--surface)); background: color-mix(in srgb, var(--green) 12%, var(--surface)); color: color-mix(in srgb, var(--green) 70%, var(--ink)); }
     .generation-token { font-family: var(--mono); white-space: pre; }
     .generation-controls select { width: auto; }
     .generation-controls .control-label { margin-bottom: 0; }
@@ -424,6 +503,121 @@
     }
     .lab-back { display: inline-block; margin: 0 0 14px; color: var(--accent); font-weight: 650; font-size: .9rem; text-decoration: none; }
     .lab-back:hover { text-decoration: underline; }
+    /* ---- Scratch DeepSeek (#scratch): a colour per stage, not the theme's ---- */
+    #scratch {
+      --sd-token: #2f6fb5; --sd-embed: #1f9d74; --sd-pos: #0e8fa8; --sd-norm: #64748b; --sd-attn: #7b4fd6;
+      --sd-cache: #d98200; --sd-res: #9a6a2f; --sd-ffn: #c2410c; --sd-out: #d43d51;
+      --sd-pos-cell: #d43d51; --sd-neg-cell: #2f6fb5;
+    }
+    html[data-mode="dark"] #scratch {
+      --sd-token: #7fb0ea; --sd-embed: #5fd3a6; --sd-pos: #5cc8dc; --sd-norm: #a3b1c4; --sd-attn: #b49af0;
+      --sd-cache: #f5b947; --sd-res: #d9aa6b; --sd-ffn: #ff9466; --sd-out: #ff8a9b;
+    }
+    .sd-control-row { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(150px, 1fr)); gap: 16px; align-items: end; }
+    .sd-seq { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; min-height: 41px; align-items: center; }
+    .sd-seq li { padding: 4px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--subtle); font-size: .8rem; font-weight: 650; }
+    .sd-seq li small { display: block; color: var(--muted); font: .6rem var(--mono); }
+    .sd-seq li.cached { border-color: color-mix(in srgb, var(--sd-cache) 55%, var(--surface)); background: color-mix(in srgb, var(--sd-cache) 12%, var(--surface)); }
+    .sd-seq li.current { border: 2px solid var(--sd-token); background: color-mix(in srgb, var(--sd-token) 14%, var(--surface)); }
+    .sd-progress { margin-inline-start: auto; color: var(--muted); font-size: .8rem; font-weight: 650; }
+    .sd-bar { height: 5px; margin-top: 12px; border-radius: 9px; background: color-mix(in srgb, var(--ink) 9%, var(--surface)); overflow: hidden; }
+    .sd-bar span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--sd-stage, var(--accent)); transition: width .35s ease, background-color .35s ease; }
+
+    .sd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; margin-top: 16px; align-items: start; }
+    .sd-diagram { margin: 0; padding: 18px 20px 20px; }
+    .sd-diagram figcaption p { margin: 4px 0 12px; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+    .sd-diagram h3 { margin: 0; font-size: 1rem; }
+    .sd-flow { display: flex; flex-direction: column; align-items: stretch; }
+    .sd-edge { width: 2px; height: 12px; margin: 0 auto; background: color-mix(in srgb, var(--ink) 30%, var(--surface)); position: relative; }
+    .sd-edge::after { content: ""; position: absolute; bottom: 0; left: 50%; width: 6px; height: 6px; border-right: 2px solid color-mix(in srgb, var(--ink) 30%, var(--surface)); border-bottom: 2px solid color-mix(in srgb, var(--ink) 30%, var(--surface)); transform: translateX(-50%) rotate(45deg); }
+    .sd-node {
+      --role: var(--sd-token);
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 10px;
+      width: 100%; padding: 7px 10px; font: inherit; color: inherit; border: 1.5px solid color-mix(in srgb, var(--role) 55%, var(--surface)); border-left: 5px solid var(--role);
+      border-radius: 9px; background: color-mix(in srgb, var(--role) 12%, var(--surface)); cursor: pointer; text-align: start;
+      transition: opacity .3s ease, box-shadow .3s ease, background-color .3s ease, transform .3s ease;
+    }
+    .sd-node:focus-visible { outline: 3px solid var(--role); outline-offset: 2px; }
+    .sd-node .sd-num { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--role); color: var(--surface); font: 700 .66rem var(--mono); }
+    .sd-node strong { display: block; color: color-mix(in srgb, var(--role) 72%, var(--ink)); font-size: .8rem; line-height: 1.25; }
+    .sd-node small { display: block; color: var(--muted); font-size: .68rem; line-height: 1.3; }
+    .sd-node.future { opacity: .5; border-style: dashed; border-left-style: solid; background: color-mix(in srgb, var(--role) 4%, var(--surface)); }
+    .sd-node.future .sd-chip { visibility: hidden; }
+    .sd-node.active { background: color-mix(in srgb, var(--role) 22%, var(--surface)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--role) 35%, transparent), 0 8px 22px -12px var(--role); transform: translateX(3px); }
+    .sd-node.active .sd-chip { animation: sd-arrive .45s ease; }
+    @keyframes sd-arrive { from { transform: translateY(-8px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+    .sd-chip { display: inline-flex; gap: 2px; padding: 2px; border-radius: 5px; background: var(--surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--role) 45%, var(--surface)); }
+    .sd-chip i { display: block; width: 11px; height: 15px; border-radius: 2px; }
+    .sd-chip.word { padding: 2px 8px; font: 700 .72rem var(--mono); color: var(--ink); }
+    .sd-block { position: relative; margin: 4px 0; padding: 22px 10px 10px; border: 1.5px dashed color-mix(in srgb, var(--ink) 28%, var(--surface)); border-radius: 12px; }
+    .sd-block-label { position: absolute; top: -9px; left: 12px; padding: 0 6px; background: var(--surface); color: var(--muted); font-size: .68rem; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+    .sd-attn-row { display: grid; grid-template-columns: minmax(0, 1fr) 18px minmax(0, .62fr); align-items: center; }
+    .sd-attn-col { display: flex; flex-direction: column; min-width: 0; }
+    .sd-cache-link { height: 2px; background: var(--sd-cache); position: relative; }
+    .sd-cache-link::before { content: ""; position: absolute; left: 0; top: 50%; width: 6px; height: 6px; border-left: 2px solid var(--sd-cache); border-bottom: 2px solid var(--sd-cache); transform: translateY(-50%) rotate(45deg); }
+    .sd-cache {
+      --role: var(--sd-cache);
+      padding: 8px 9px; border: 1.5px solid color-mix(in srgb, var(--role) 60%, var(--surface)); border-left: 5px solid var(--role); border-radius: 9px;
+      background: color-mix(in srgb, var(--role) 12%, var(--surface));
+    }
+    .sd-cache strong { display: block; color: color-mix(in srgb, var(--role) 70%, var(--ink)); font-size: .78rem; }
+    .sd-cache small { display: block; color: var(--muted); font-size: .66rem; }
+    .sd-cache ol { display: flex; flex-direction: column; gap: 3px; margin: 6px 0 0; padding: 0; list-style: none; }
+    .sd-cache li { display: flex; align-items: center; justify-content: space-between; gap: 6px; font: .66rem var(--mono); color: var(--ink); }
+    .sd-cache li.new { font-weight: 800; }
+    .sd-cache li.new .sd-chip { box-shadow: 0 0 0 2px var(--sd-cache); }
+    .sd-cache .sd-chip i { width: 7px; height: 11px; }
+
+    .sd-detail { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; padding: 18px 20px 20px; border-top: 5px solid var(--sd-stage, var(--accent)); }
+    .sd-detail .sd-kicker { color: var(--sd-stage); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .sd-detail h3 { margin: 4px 0 8px; font: 500 1.45rem/1.15 Georgia, serif; }
+    .sd-detail p { margin: 0 0 8px; color: var(--muted); font-size: .86rem; line-height: 1.55; }
+    .sd-detail .sd-formula { margin: 10px 0; padding: 8px 11px; border-radius: 8px; background: color-mix(in srgb, var(--sd-stage) 9%, var(--surface)); color: var(--ink); font: .8rem/1.5 var(--mono); overflow-x: auto; white-space: pre-wrap; }
+    .sd-vrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+    .sd-vrow > b { min-width: 7.5em; color: var(--ink); font-size: .8rem; }
+    .sd-vec { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+    .sd-vec span { min-width: 50px; padding: 4px 6px; border-radius: 6px; text-align: center; color: var(--ink); font: 650 .76rem var(--mono); }
+    .sd-vec span.strong { color: #fff; }
+    .sd-detail table { width: 100%; border-collapse: collapse; font-size: .76rem; }
+    .sd-detail th, .sd-detail td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: start; white-space: nowrap; }
+    .sd-detail td { font-family: var(--mono); }
+    .sd-detail tr.on td, .sd-detail tr.on th { background: color-mix(in srgb, var(--sd-stage) 12%, var(--surface)); font-weight: 750; }
+    .sd-detail .sd-table { margin: 8px 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+    .sd-detail .sd-table table tr:last-child > * { border-bottom: 0; }
+    .sd-heat { color: var(--ink); }
+    .sd-heat.strong { color: #fff; }
+    .sd-probs { display: grid; gap: 4px; margin: 8px 0; }
+    .sd-prob { display: grid; grid-template-columns: 4.5em minmax(0, 1fr) 4em; align-items: center; gap: 8px; font-size: .78rem; }
+    .sd-prob b { font-weight: 650; }
+    .sd-prob .track { height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 8%, var(--surface)); overflow: hidden; }
+    .sd-prob .track i { display: block; height: 100%; border-radius: inherit; background: color-mix(in srgb, var(--sd-out) 45%, var(--surface)); }
+    .sd-prob.top .track i { background: var(--sd-out); }
+    .sd-prob.top b { color: var(--sd-out); font-weight: 800; }
+    .sd-prob span { font-family: var(--mono); text-align: end; }
+    .sd-sizes { display: grid; gap: 4px; margin: 8px 0; }
+    .sd-size { display: grid; grid-template-columns: 3.4em minmax(0, 1fr) 6.5em; align-items: center; gap: 8px; font-size: .76rem; }
+    .sd-size .track { display: flex; gap: 2px; }
+    .sd-size .track i { width: 10px; height: 12px; border-radius: 2px; background: color-mix(in srgb, var(--sd-cache) 30%, var(--surface)); }
+    .sd-size.on .track i { background: var(--sd-cache); }
+    .sd-size.on b { color: color-mix(in srgb, var(--sd-cache) 70%, var(--ink)); }
+    .sd-result { display: inline-block; margin-top: 6px; padding: 6px 14px; border-radius: 999px; background: var(--sd-out); color: var(--surface); font-weight: 800; }
+    .sd-note { margin-top: 16px; }
+    @media (max-width: 920px) {
+      .sd-grid { grid-template-columns: 1fr; }
+      .sd-detail { position: static; max-height: none; }
+      .sd-control-row { grid-template-columns: 1fr 1fr; }
+      .sd-seq-box { grid-column: 1 / -1; }
+    }
+    @media (max-width: 540px) {
+      .sd-control-row { grid-template-columns: 1fr; }
+      .sd-attn-row { grid-template-columns: 1fr; }
+      .sd-cache-link { display: none; }
+      .sd-cache { margin-top: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sd-node, .sd-bar span { transition: none; }
+      .sd-node.active .sd-chip { animation: none; }
+    }
   </style>
 <script>
 (() => {
@@ -439,21 +633,28 @@
 </script>
 </head>
 <body>
-  <main>
-    <a class="lab-back" href="index.html#deepseek-lab">← Large Language Models: all topics</a>
+  <a class="llm-skip" href="#main" data-pt="Saltar para o conteúdo" data-fa="رفتن به محتوا">Skip to content</a>
+  <header id="top"><div class="wrap header-row"><div>
+    <p><a href="index.html" data-pt="Todos os temas" data-fa="همهٔ موضوع‌ها">All topics</a> / <a href="index.html#deepseek-lab" data-pt="Laboratório" data-fa="آزمایشگاه">Lab</a></p>
+    <h1 data-pt="Laboratório: atenção do Transformer e DeepSeek" data-fa="آزمایشگاه: توجه ترنسفورمر و DeepSeek">Lab: Transformer attention and DeepSeek</h1>
+    <p class="lede" data-pt="Sete páginas interativas mostram, com números, como um modelo causal ao estilo GPT lê, guarda em cache e escolhe o próximo token, e o que o DeepSeek muda." data-fa="هفت صفحهٔ تعاملی با عدد نشان می‌دهند یک مدل علّی شبیه GPT چگونه می‌خواند، در حافظهٔ نهان نگه می‌دارد و توکن بعدی را برمی‌گزیند، و DeepSeek چه چیزی را تغییر می‌دهد.">Seven interactive pages show, with real numbers, how a GPT-style causal model reads, caches and picks the next token, and what DeepSeek changes.</p>
+  </div><img class="author-photo" src="assets/author.png" alt="Farhad Shadmand" width="160" height="160"></div></header>
+  <main id="main">
     <nav class="lab-nav" aria-label="Transformer lab pages">
       <a href="#attention" data-lab-route="attention" aria-current="page">Self-attention</a>
       <a href="#layer-kv" data-lab-route="layer-kv">Layer-by-layer KV cache</a>
       <a href="#next-token" data-lab-route="next-token">Next-token prediction</a>
       <a href="#top-k" data-lab-route="top-k">Top-k sampling</a>
       <a href="#moe" data-lab-route="moe">DeepSeek MoE</a>
+      <a href="#gqa" data-lab-route="gqa">Grouped-query attention <span class="lab-soon">Soon</span></a>
       <a href="#mla" data-lab-route="mla">DeepSeek MLA</a>
+      <a href="#scratch" data-lab-route="scratch">Scratch DeepSeek</a>
     </nav>
     <div id="attention" data-lab-page>
     <header class="hero">
       <div>
         <p class="eyebrow">Transformer visualizer</p>
-        <h1>Self-attention</h1>
+        <h2 class="hero-title">Self-attention</h2>
         <p class="hero-summary">GPT-style causal attention lets each token see itself and earlier tokens. The top-right triangle is masked.</p>
         <a class="hero-link" href="#attention-walkthrough">See how the numbers are calculated ↓</a>
       </div>
@@ -539,7 +740,10 @@
         <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable scores table">
           <table class="matrix" id="score-table" aria-labelledby="scores-title"></table>
         </div>
-        <div class="panel-foot">Rows are queries (i). Columns are keys (j).</div>
+        <div class="panel-foot">
+          <span>Rows are queries (i). Columns are keys (j).</span>
+          <span class="legend" aria-label="Colour scale: blue for negative scores, red for positive"><span aria-hidden="true">−</span><span class="ramp diverging" aria-hidden="true"></span><span aria-hidden="true">+</span></span>
+        </div>
       </section>
 
       <section class="panel" aria-labelledby="weights-title">
@@ -652,7 +856,7 @@
       <header class="hero">
         <div>
           <p class="eyebrow">Next-token generation</p>
-          <h1>Top-k sampling</h1>
+          <h2 class="hero-title">Top-k sampling</h2>
           <p class="hero-summary">Rank words by logit, keep the highest <strong>k</strong>, then sample from the remaining probabilities.</p>
         </div>
       </header>
@@ -708,7 +912,7 @@
       <header class="hero">
         <div>
           <p class="eyebrow">DeepSeek-V3 architecture</p>
-          <h1>Mixture of experts</h1>
+          <h2 class="hero-title">Mixture of experts</h2>
           <p class="hero-summary">Route a token’s hidden vector to a few feed-forward experts and combine their outputs with the shared expert.</p>
         </div>
       </header>
@@ -746,7 +950,7 @@
             </div>
           </div>
         </div>
-        <figure class="architecture-graph" aria-labelledby="moe-graph-title">
+        <figure class="architecture-graph moe-graph" aria-labelledby="moe-graph-title">
           <figcaption>
             <h3 id="moe-graph-title">Mixture of Experts architecture</h3>
             <p>The token’s hidden vector feeds the router, the shared expert, and the residual connection. The router selects which routed experts process that same vector.</p>
@@ -799,6 +1003,15 @@
               <code id="moe-output"></code>
             </div>
           </div>
+          <ul class="moe-legend" aria-label="Colours in this diagram">
+            <li style="--role: var(--c-in)">Input hidden vector</li>
+            <li style="--role: var(--c-shared)">Shared expert</li>
+            <li style="--role: var(--c-router)">Router and routed sum</li>
+            <li style="--role: var(--c-expert)">Chosen expert</li>
+            <li class="off">Not chosen</li>
+            <li style="--role: var(--c-res)">Residual</li>
+            <li style="--role: var(--c-out)">Layer output</li>
+          </ul>
         </figure>
         <h3 class="architecture-details-title">Routing scores and contributions</h3>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable expert routing table">
@@ -818,11 +1031,30 @@
       </section>
     </div>
 
+    <!-- Grouped-query attention: page reserved for a future lab; replace the "coming soon" panel with the lab. -->
+    <div class="lab-page" id="gqa" data-lab-page hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Attention variant · coming soon</p>
+          <h2 class="hero-title">Grouped-query attention (GQA)</h2>
+          <p class="hero-summary">Several query heads share one key and value head, so the KV cache shrinks while each head keeps its own query.</p>
+        </div>
+      </header>
+      <section class="panel walkthrough lab-coming" aria-labelledby="gqa-soon-title">
+        <p class="lab-soon-badge">Coming soon</p>
+        <h2 id="gqa-soon-title">An interactive lab is on the way</h2>
+        <p>In standard multi-head attention (MHA) every query head has its own key and value head, so the KV cache stores one key and one value per head for each token. Multi-query attention (MQA) keeps a single key and value head for all query heads. Grouped-query attention sits between the two: the query heads are split into groups, and each group shares one key and value head.</p>
+        <p>With <code>H</code> query heads and <code>G</code> key/value heads, the cache holds <code>G</code> instead of <code>H</code> key and value vectors per token and layer, an <code>H / G</code> times smaller cache. Llama 2 70B, Llama 3 and Mistral 7B use GQA.</p>
+        <p>The lab will let you choose the number of heads and groups, see which query heads read which cached keys and values, and compare the cache size of MHA, GQA and MQA.</p>
+        <p>Until then: <a href="#layer-kv">Layer-by-layer KV cache</a> shows what the cache holds, and <a href="#mla">DeepSeek MLA</a> shows another way to make it smaller.</p>
+      </section>
+    </div>
+
     <div class="lab-page" id="mla" data-lab-page hidden>
       <header class="hero">
         <div>
           <p class="eyebrow">DeepSeek-V3 architecture</p>
-          <h1>Multi-head latent attention</h1>
+          <h2 class="hero-title">Multi-head latent attention</h2>
           <p class="hero-summary">Two heads read the same compact KV cache. Each head forms its own query, scores the cached tokens, and mixes their values.</p>
         </div>
       </header>
@@ -862,7 +1094,7 @@
             <select id="mla-path"><option value="expanded">Expand key · qᶜ · (Wₖ c)</option><option value="absorbed">Absorb projection · (Wₖᵀ qᶜ) · c</option></select>
           </div>
         </div>
-        <figure class="architecture-graph" aria-labelledby="mla-graph-title">
+        <figure class="architecture-graph mla-graph" aria-labelledby="mla-graph-title">
           <figcaption>
             <h3 id="mla-graph-title">Multi-head latent attention architecture</h3>
             <p>The query projection and shared cache feed both heads. Each head computes its own attention weights, and the output projection combines their results.</p>
@@ -933,7 +1165,7 @@
             </div>
             <div class="architecture-rail" aria-hidden="true"></div>
             <div class="architecture-edge arrow" aria-hidden="true"></div>
-            <div class="architecture-node architecture-terminal">
+            <div class="architecture-node architecture-terminal mla-concat-node">
               <strong>Concatenate the head outputs</strong>
               <code id="mla-concat"></code>
             </div>
@@ -943,6 +1175,15 @@
               <code id="mla-output"></code>
             </div>
           </div>
+          <ul class="moe-legend" aria-label="Colours in this diagram">
+            <li style="--role: var(--c-query)">Query path</li>
+            <li style="--role: var(--c-cache)">Compressed KV cache</li>
+            <li style="--role: var(--c-attn)">Attention (scores and softmax)</li>
+            <li style="--role: var(--c-head)">Selected head</li>
+            <li class="off">Other head</li>
+            <li style="--role: var(--c-cat)">Concatenation</li>
+            <li style="--role: var(--c-out)">Output projection</li>
+          </ul>
         </figure>
         <h3 class="architecture-details-title">Selected head scores and weights</h3>
         <code class="calculation" id="mla-query-vectors"></code>
@@ -964,7 +1205,7 @@
       <header class="hero">
         <div>
           <p class="eyebrow">GPT decoding</p>
-          <h1>KV cache across layers</h1>
+          <h2 class="hero-title">KV cache across layers</h2>
           <p class="hero-summary">Follow a new token from Layer 1 to Layer 2. Each layer reads its own history and passes the new token’s representation forward.</p>
         </div>
       </header>
@@ -1021,6 +1262,12 @@
               <code id="gpt-output"></code>
             </div>
           </div>
+          <ul class="gpt-legend gpt-flow" aria-label="Colours in this diagram">
+            <li style="--role: var(--c-token)">Token's hidden state</li>
+            <li style="--role: var(--c-attn)">Attention layer</li>
+            <li style="--role: var(--c-cache)">KV cache</li>
+            <li class="waiting">Not run yet</li>
+          </ul>
         </figure>
 
         <div class="gpt-tables">
@@ -1054,7 +1301,7 @@
       <header class="hero">
         <div>
           <p class="eyebrow">GPT decoding</p>
-          <h1>How GPT picks the next token</h1>
+          <h2 class="hero-title">How GPT picks the next token</h2>
           <p class="hero-summary">Read the input with attention, score the vocabulary with the language-model head, then choose a token ID.</p>
         </div>
       </header>
@@ -1113,6 +1360,64 @@
         <p class="lab-note" id="generation-result" role="status"></p>
         <p class="detail">Appending looks up the chosen token’s embedding and processes it as the next input. Its new attention row and hidden state drive the following prediction.</p>
       </section>
+    </div>
+    <!-- Scratch DeepSeek: one token through a whole modern decoder, a stage per click (script "Scratch DeepSeek" below). -->
+    <div class="lab-page" id="scratch" data-lab-page hidden>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Whole model · step by step</p>
+          <h2 class="hero-title">Scratch DeepSeek</h2>
+          <p class="hero-summary">Follow one token through a complete modern decoder: embedding, position, normalisation, attention with a KV cache (MHA, GQA or MLA), a feed-forward network or Mixture of Experts, and the language-model head. Each click on Next moves it one stage.</p>
+        </div>
+      </header>
+
+      <section class="panel walkthrough sd-controls" aria-label="Scratch DeepSeek controls">
+        <div class="sd-control-row">
+          <div class="sd-seq-box">
+            <span class="control-label" id="sd-seq-label">Sequence</span>
+            <ol class="sd-seq" id="sd-seq" aria-labelledby="sd-seq-label"></ol>
+          </div>
+          <div>
+            <label class="control-label" for="sd-word">Word to feed</label>
+            <select id="sd-word"></select>
+          </div>
+          <div>
+            <label class="control-label" for="sd-attn">Attention</label>
+            <select id="sd-attn">
+              <option value="mla">Multi-head latent attention (MLA)</option>
+              <option value="gqa">Grouped-query attention (GQA)</option>
+              <option value="mha">Multi-head attention (MHA)</option>
+            </select>
+          </div>
+          <div>
+            <label class="control-label" for="sd-ffn">Feed-forward</label>
+            <select id="sd-ffn">
+              <option value="moe">Mixture of Experts (MoE)</option>
+              <option value="dense">Dense FFN (SwiGLU)</option>
+            </select>
+          </div>
+        </div>
+        <div class="lab-actions">
+          <button type="button" class="secondary" id="sd-back">◀ Back</button>
+          <button type="button" class="primary" id="sd-next">Next ▶</button>
+          <button type="button" class="secondary" id="sd-play" aria-pressed="false">▶ Play</button>
+          <button type="button" class="secondary" id="sd-reset">Reset</button>
+          <span class="sd-progress" id="sd-progress" aria-live="polite"></span>
+        </div>
+        <div class="sd-bar" aria-hidden="true"><span id="sd-bar-fill"></span></div>
+      </section>
+
+      <div class="sd-grid">
+        <figure class="panel sd-diagram" aria-labelledby="sd-diagram-title">
+          <figcaption>
+            <h3 id="sd-diagram-title">The token's path</h3>
+            <p>Solid stages are done, the glowing one is the current stage, faded ones are still to come. The small cells are the token's vector: red for positive numbers, blue for negative, stronger for larger.</p>
+          </figcaption>
+          <div class="sd-flow" id="sd-flow"></div>
+        </figure>
+        <section class="panel sd-detail" id="sd-detail" aria-live="polite" aria-atomic="true"></section>
+      </div>
+      <p class="lab-note sd-note">Toy model: width 4, four query heads of size 2, one Transformer block, an eight-word vocabulary and fixed random weights. Every number is really computed, but the predicted word only shows the mechanics; it is not meaningful language. For scale, DeepSeek-V3 has width 7168, 128 attention heads, 61 blocks, MLA with a 512-number KV latent, and MoE layers with 256 routed experts (8 used per token) plus 1 shared expert.</p>
     </div>
   </main>
 
@@ -1289,6 +1594,14 @@
       const masked = score === -Infinity;
       const cell = element("td", masked ? "−∞" : score.toFixed(3), masked ? "masked" : "score");
       cell.title = masked ? "Masked future key (j > i)" : "Scaled score " + score.toPrecision(8);
+      if (!masked) {
+        // two-sided colour: red for positive, blue for negative, stronger for larger |score| in this table
+        const largest = Math.max(1e-9, ...scores.flat().filter(Number.isFinite).map(Math.abs));
+        const share = Math.min(1, Math.abs(score) / largest);
+        const percent = Math.round(6 + 80 * share);
+        cell.style.setProperty("--score-bg", "color-mix(in srgb, var(" + (score >= 0 ? "--score-pos" : "--score-neg") + ") " + percent + "%, var(--surface))");
+        if (percent > 58) cell.classList.add("strong");
+      }
       return cell;
     }
 
@@ -1440,9 +1753,15 @@
           cell.title = "Masked future key (j > i)";
         } else {
           const weight = weights[i][j];
-          const lightness = 97 - 62 * Math.sqrt(weight);
-          cell.style.setProperty("--weight-bg", "hsl(263 66% " + lightness + "%)");
-          cell.style.setProperty("--weight-ink", lightness >= 63 ? "#251542" : "#fff");
+          // heat colour: pale amber → amber (first 60 %) → deep red, text dark or white where the colour is strong
+          const strength = Math.sqrt(weight);
+          const amber = strength <= 0.6;
+          cell.style.setProperty("--weight-bg", amber
+            ? "color-mix(in srgb, var(--heat-1) " + Math.round(8 + 92 * strength / 0.6) + "%, var(--surface))"
+            : "color-mix(in srgb, var(--heat-2) " + Math.round(100 * (strength - 0.6) / 0.4) + "%, var(--heat-1))");
+          if (amber && strength > 0.27) cell.classList.add("mid");
+          if (amber && strength <= 0.47) cell.classList.add("soft");
+          if (!amber) cell.classList.add(strength > 0.78 ? "hi" : "mid");
           cell.title = "Softmax weight before display rounding: " + weight.toPrecision(8);
         }
         return cell;
@@ -1985,6 +2304,14 @@
       byId("gpt-query-2").textContent = secondStep ? "Q₂ = " + formatVector(secondStep.query)
         : (waiting ? "Ready with h⁽¹⁾(" + word + ")" : "Waiting for Layer 1");
       byId("gpt-output").textContent = secondStep ? "h⁽²⁾(" + word + ") = " + formatVector(secondStep.output) : "Waiting for Layer 2";
+      // colours: a step that has not run is faded; the step that just ran (and its cache) is outlined
+      const node = id => byId(id).closest(".architecture-node");
+      const states = [["gpt-query-1", firstStep, waiting], ["gpt-cache-1", firstStep, waiting], ["gpt-handoff", firstStep, waiting],
+        ["gpt-query-2", secondStep, !waiting && secondStep], ["gpt-cache-2", secondStep, !waiting && secondStep], ["gpt-output", secondStep, !waiting && secondStep]];
+      for (const [id, done, justRan] of states) {
+        node(id).classList.toggle("is-waiting", !done && !id.startsWith("gpt-cache")); // the caches already hold A and B
+        node(id).classList.toggle("is-new", !!(done && justRan));
+      }
       renderGptCache(0, tokenIndex);
       renderGptCache(1, tokenIndex);
     }
@@ -2101,7 +2428,7 @@
 
     function showLabPage() {
       const hash = window.location.hash.slice(1);
-      const page = ["layer-kv", "next-token", "top-k", "moe", "mla"].includes(hash) ? hash : "attention";
+      const page = ["layer-kv", "next-token", "top-k", "moe", "gqa", "mla", "scratch"].includes(hash) ? hash : "attention";
       const pageChanged = byId(page).hidden;
       for (const section of document.querySelectorAll("[data-lab-page]")) {
         section.hidden = section.id !== page;
@@ -2213,6 +2540,381 @@
     resetGptDemo();
     resetGenerationDemo();
     showLabPage();
+  </script>
+  <!-- Scratch DeepSeek (#scratch): a toy decoder computed for real; every click on Next shows one more stage. -->
+  <script>
+  (() => {
+    "use strict";
+    const page = document.getElementById("scratch");
+    if (!page) return;
+    const $ = id => document.getElementById(id);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+    // ---- the toy model: width 4, 4 query heads of size 2, one block, 8 words, fixed random weights ----
+    const VOCAB = ["The", "cat", "sat", "on", "the", "mat", "and", "."];
+    const D = 4, H = 4, HD = 2, ANGLE = 0.5;   // RoPE angle per position (radians), one frequency for head size 2
+    let seed = 801;
+    const rand = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const mat = (r, c, s) => Array.from({ length: r }, () => Array.from({ length: c }, () => Math.round((rand() * 2 - 1) * s * 100) / 100));
+    const W = {
+      E: mat(8, D, 1.1),                 // embedding table, also the LM head (tied)
+      q: mat(D, H * HD, .8), qr: mat(D, H * HD, .8),
+      mhaK: mat(D, H * HD, .8), mhaV: mat(D, H * HD, .8),
+      gqaK: mat(D, 2 * HD, .8), gqaV: mat(D, 2 * HD, .8),
+      dkv: mat(D, 2, .8), uk: mat(2, H * HD, .9), uv: mat(2, H * HD, .9), kr: mat(D, 2, .8),
+      o: mat(H * HD, D, .6),
+      gate: mat(D, 8, .7), up: mat(D, 8, .7), down: mat(8, D, .6),
+      router: mat(D, 4, .9),
+      experts: Array.from({ length: 5 }, () => ({ gate: mat(D, D, .8), up: mat(D, D, .8), down: mat(D, D, .7) })) // [0] = shared
+    };
+    const mul = (x, M) => M[0].map((_, j) => x.reduce((s, xi, i) => s + xi * M[i][j], 0));
+    const add = (a, b) => a.map((v, i) => v + b[i]);
+    const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+    const rms = x => { const r = Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length + 1e-6); return x.map(v => v / r); };
+    const silu = v => v / (1 + Math.exp(-v));
+    const sigmoid = v => 1 / (1 + Math.exp(-v));
+    const softmax = a => { const m = Math.max(...a); const e = a.map(v => Math.exp(v - m)); const s = e.reduce((x, y) => x + y, 0); return e.map(v => v / s); };
+    const heads = (v, n) => Array.from({ length: n }, (_, h) => v.slice(h * HD, h * HD + HD));
+    const rope = (p, pos) => { const a = pos * ANGLE, c = Math.cos(a), s = Math.sin(a); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; };
+    const swiglu = (x, w) => { const g = mul(x, w.gate), u = mul(x, w.up), hdn = g.map((v, i) => silu(v) * u[i]); return { g, u, hdn, out: mul(hdn, w.down) }; };
+    const kvHeadOf = (attn, h) => attn === "mha" ? h : attn === "gqa" ? h >> 1 : 0;
+
+    // what one token leaves in the KV cache, for each attention type
+    function cacheEntry(attn, n, pos) {
+      if (attn === "mha") return { k: heads(mul(n, W.mhaK), H).map(p => rope(p, pos)), v: heads(mul(n, W.mhaV), H) };
+      if (attn === "gqa") return { k: heads(mul(n, W.gqaK), 2).map(p => rope(p, pos)), v: heads(mul(n, W.gqaV), 2) };
+      return { c: mul(n, W.dkv), kr: rope(mul(n, W.kr), pos) };
+    }
+    const cacheNumbers = entry => entry.c ? [...entry.c, ...entry.kr] : [...entry.k.flat(), ...entry.v.flat()];
+    const CACHE_SIZE = { mha: 2 * H * HD, gqa: 2 * 2 * HD, mla: 2 + 2 };
+
+    // the full trace of the current (last) token
+    function trace(seq, attn, ffn) {
+      const pos = seq.length - 1, id = seq[pos];
+      const t = { id, pos, attn, ffn };
+      t.cache = seq.map((wid, p) => ({ word: VOCAB[wid], entry: cacheEntry(attn, rms(W.E[wid]), p) }));   // earlier tokens + this one
+      t.x0 = W.E[id].slice();
+      t.n1 = rms(t.x0);
+      const qAll = mul(t.n1, W.q);
+      if (attn === "mla") {
+        t.qc = heads(qAll, H);
+        t.qr = heads(mul(t.n1, W.qr), H).map(p => rope(p, pos));
+      } else {
+        t.q = heads(qAll, H).map(p => rope(p, pos));
+      }
+      t.heads = Array.from({ length: H }, (_, h) => {
+        const g = kvHeadOf(attn, h);
+        const scores = t.cache.map(({ entry }) => {
+          if (attn === "mla") {
+            const kc = heads(mul(entry.c, W.uk), H)[h];
+            return (dot(t.qc[h], kc) + dot(t.qr[h], entry.kr)) / Math.sqrt(2 * HD);
+          }
+          return dot(t.q[h], entry.k[g]) / Math.sqrt(HD);
+        });
+        const weights = softmax(scores);
+        const values = t.cache.map(({ entry }) => attn === "mla" ? heads(mul(entry.c, W.uv), H)[h] : entry.v[g]);
+        const out = [0, 1].map(i => weights.reduce((s, w, j) => s + w * values[j][i], 0));
+        return { g, scores, weights, out };
+      });
+      t.concat = t.heads.flatMap(hd => hd.out);
+      t.a = mul(t.concat, W.o);
+      t.h1 = add(t.x0, t.a);
+      t.n2 = rms(t.h1);
+      if (ffn === "dense") {
+        t.dense = swiglu(t.n2, W);
+        t.f = t.dense.out;
+      } else {
+        const aff = mul(t.n2, W.router).map(sigmoid);
+        const chosen = aff.map((s, e) => e).sort((a, b) => aff[b] - aff[a]).slice(0, 2);
+        const total = chosen.reduce((s, e) => s + aff[e], 0);
+        const shared = swiglu(t.n2, W.experts[0]).out;
+        const outs = [1, 2, 3, 4].map(e => swiglu(t.n2, W.experts[e]).out);
+        const gates = aff.map((s, e) => chosen.includes(e) ? s / total : 0);
+        t.moe = { aff, chosen, gates, shared, outs };
+        t.f = gates.reduce((acc, gt, e) => gt ? add(acc, outs[e].map(v => v * gt)) : acc, shared.slice());
+      }
+      t.h2 = add(t.h1, t.f);
+      t.z = rms(t.h2);
+      t.logits = VOCAB.map((_, w) => dot(t.z, W.E[w]));
+      t.probs = softmax(t.logits);
+      t.out = t.probs.indexOf(Math.max(...t.probs));
+      return t;
+    }
+
+    // ---- stages: the order of the clicks ----
+    const ATTN_NAME = { mha: "Multi-head attention", gqa: "Grouped-query attention", mla: "Multi-head latent attention" };
+    const STAGES = [
+      { key: "token", role: "token", title: "Word → token ID", sub: t => "“" + VOCAB[t.id] + "” is ID " + t.id, vec: t => null },
+      { key: "embed", role: "embed", title: "Embedding lookup", sub: () => "row of the embedding table", vec: t => t.x0 },
+      { key: "pos", role: "pos", title: "Position (RoPE)", sub: t => "position " + t.pos + " · angle " + (t.pos * ANGLE).toFixed(2) + " rad", vec: t => t.x0 },
+      { key: "norm1", role: "norm", title: "RMSNorm", sub: () => "scale to a common size", vec: t => t.n1, block: true },
+      { key: "qkv", role: "attn", title: "Q, K, V → KV cache", sub: t => ATTN_NAME[t.attn] + " (" + t.attn.toUpperCase() + ")", vec: t => t.attn === "mla" ? t.qc.flat() : t.q.flat(), block: true, attn: true },
+      { key: "attn", role: "attn", title: "Attention weights", sub: () => "4 heads read the cache", vec: t => t.heads.map(hd => hd.weights[hd.weights.length - 1]), block: true, attn: true },
+      { key: "wo", role: "attn", title: "Output projection Wₒ", sub: () => "concatenate heads, mix back to width 4", vec: t => t.a, block: true, attn: true },
+      { key: "res1", role: "res", title: "+ Residual", sub: () => "embedding + attention output", vec: t => t.h1, block: true },
+      { key: "norm2", role: "norm", title: "RMSNorm", sub: () => "scale before the feed-forward part", vec: t => t.n2, block: true },
+      { key: "ffn", role: "ffn", title: "Feed-forward", sub: t => t.ffn === "moe" ? "Mixture of Experts: shared + 2 of 4 experts" : "dense SwiGLU network", vec: t => t.f, block: true },
+      { key: "res2", role: "res", title: "+ Residual", sub: () => "add the feed-forward output", vec: t => t.h2, block: true },
+      { key: "norm3", role: "norm", title: "Final RMSNorm", sub: () => "after the last block", vec: t => t.z },
+      { key: "head", role: "out", title: "LM head → logits", sub: () => "one score per vocabulary word", vec: t => t.logits },
+      { key: "out", role: "out", title: "Softmax → next word", sub: t => "probabilities · pick the highest", vec: t => null }
+    ];
+
+    // ---- state ----
+    const START = [0, 1, 2];   // "The cat sat": The and cat are in the cache, sat is fed now
+    let seq = START.slice(), step = 0, T = null, timer = null;
+    const attnSel = $("sd-attn"), ffnSel = $("sd-ffn"), wordSel = $("sd-word");
+    VOCAB.forEach((w, i) => wordSel.append(new Option(w + "  (ID " + i + ")", i)));
+
+    // ---- drawing helpers ----
+    const fmt = v => (v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+    function cellColour(v, scale) {
+      const s = Math.min(1, Math.abs(v) / scale), p = Math.round(8 + 72 * s);
+      return { bg: "color-mix(in srgb, var(" + (v >= 0 ? "--sd-pos-cell" : "--sd-neg-cell") + ") " + p + "%, var(--surface))", strong: p > 56 };
+    }
+    function chip(values, scale = 2) {
+      const c = el("span", "sd-chip");
+      values.forEach(v => { const i = el("i"); i.style.background = cellColour(v, scale).bg; i.title = fmt(v); c.append(i); });
+      return c;
+    }
+    function vec(values, scale = 2) {
+      const box = el("span", "sd-vec");
+      values.forEach(v => { const s = el("span", "", fmt(v)); const col = cellColour(v, scale); s.style.background = col.bg; if (col.strong) s.classList.add("strong"); box.append(s); });
+      return box;
+    }
+    function vrow(label, values, scale) { const r = el("div", "sd-vrow"); r.append(el("b", "", label), vec(values, scale)); return r; }
+    function para(text) { return el("p", "", text); }
+    function formula(text) { return el("div", "sd-formula", text); }
+    function table(head, rows, onRow) {
+      const wrap = el("div", "sd-table"), t = el("table"), th = el("thead"), tr = el("tr"), tb = el("tbody");
+      head.forEach(h => { const c = el("th", "", h); c.scope = "col"; tr.append(c); });
+      th.append(tr);
+      rows.forEach((r, i) => { const row = el("tr"); r.forEach(c => row.append(c instanceof Node ? (() => { const td = el("td"); td.append(c); return td; })() : el("td", "", c))); if (onRow && onRow(i)) row.className = "on"; tb.append(row); });
+      t.append(th, tb); wrap.append(t); return wrap;
+    }
+    function heat(w) {   // a weight 0..1 as a coloured cell (pale amber → deep red, as on Self-attention)
+      const s = Math.sqrt(w), span = el("span", "sd-heat", w.toFixed(2));
+      span.style.cssText = "display:inline-block;min-width:44px;padding:2px 5px;border-radius:5px;background:" + (s <= .6
+        ? "color-mix(in srgb, #f5a524 " + Math.round(8 + 92 * s / .6) + "%, var(--surface))"
+        : "color-mix(in srgb, #b4380b " + Math.round(100 * (s - .6) / .4) + "%, #f5a524)");
+      if (s > .78) span.classList.add("strong"); else if (s > .27) span.style.color = "#241303";
+      return span;
+    }
+
+    // ---- the diagram ----
+    function nodeFor(i) {
+      const st = STAGES[i], b = el("button", "sd-node");
+      b.type = "button"; b.dataset.step = i;
+      b.style.setProperty("--role", "var(--sd-" + st.role + ")");
+      const txt = el("span");
+      txt.append(el("strong", "", st.title), el("small", "", st.sub(T)));
+      b.append(el("span", "sd-num", String(i + 1)), txt);
+      if (st.key === "token") { const c = el("span", "sd-chip word", VOCAB[T.id]); b.append(c); }
+      else if (st.key === "out") { const c = el("span", "sd-chip word", VOCAB[T.out]); b.append(c); }
+      else { const v = st.vec(T); b.append(chip(v, st.key === "attn" ? 1 : st.key === "head" ? 3 : 2)); }
+      b.classList.add(i < step ? "done" : i === step ? "active" : "future");
+      b.setAttribute("aria-current", i === step ? "step" : "false");
+      b.setAttribute("aria-label", "Stage " + (i + 1) + ": " + st.title + (i > step ? " (not reached yet)" : ""));
+      b.addEventListener("click", () => { stop(); step = i; render(); });
+      return b;
+    }
+    const edge = () => el("div", "sd-edge");
+    function cacheBox() {
+      const box = el("div", "sd-cache");
+      box.append(el("strong", "", "KV cache · " + T.attn.toUpperCase()), el("small", "", CACHE_SIZE[T.attn] + " numbers per token"));
+      const ol = el("ol");
+      T.cache.forEach((c, p) => {
+        const isNew = p === T.pos;
+        if (isNew && step < 4) return;   // the current token is cached at stage 5
+        const li = el("li", isNew ? "new" : "");
+        li.append(el("span", "", c.word), chip(cacheNumbers(c.entry), 2));
+        ol.append(li);
+      });
+      box.append(ol);
+      return box;
+    }
+    function renderFlow() {
+      const flow = $("sd-flow");
+      flow.replaceChildren();
+      const block = el("div", "sd-block");
+      block.append(el("span", "sd-block-label", "Transformer block · ×1 here, ×61 in DeepSeek-V3"));
+      const attnRow = el("div", "sd-attn-row"), attnCol = el("div", "sd-attn-col");
+      let attnPlaced = false;
+      STAGES.forEach((st, i) => {
+        const node = nodeFor(i);
+        if (st.attn) {
+          if (attnCol.childElementCount) attnCol.append(edge());
+          attnCol.append(node);
+          if (!attnPlaced) { attnPlaced = true; block.append(edge(), attnRow); attnRow.append(attnCol, el("span", "sd-cache-link"), cacheBox()); }
+          return;
+        }
+        if (st.block) {
+          if (block.childElementCount > 1) block.append(edge());
+          block.append(node);
+          if (!flow.contains(block)) { flow.append(edge(), block); }
+          return;
+        }
+        if (flow.childElementCount) flow.append(edge());
+        flow.append(node);
+      });
+    }
+
+    // ---- the explanation of the current stage ----
+    function detail() {
+      const st = STAGES[step], box = $("sd-detail"), t = T;
+      box.style.setProperty("--sd-stage", "var(--sd-" + st.role + ")");
+      $("sd-bar-fill").parentElement.style.setProperty("--sd-stage", "var(--sd-" + st.role + ")");
+      box.replaceChildren(el("p", "sd-kicker", "Stage " + (step + 1) + " of " + STAGES.length), el("h3", "", st.title));
+      const add_ = (...n) => box.append(...n);
+      switch (st.key) {
+        case "token":
+          add_(para("The tokenizer has turned the text into token IDs. Earlier tokens (" + (t.pos ? seq.slice(0, t.pos).map(i => VOCAB[i]).join(", ") : "none") + ") were processed before: their keys and values already sit in the KV cache, so only the new token “" + VOCAB[t.id] + "” goes through the model now."),
+            formula("“" + VOCAB[t.id] + "”  →  token ID " + t.id + "   (position " + t.pos + ")"),
+            para("Change the word with “Word to feed”, or the attention and feed-forward types above: the whole path is computed again."));
+          break;
+        case "embed":
+          add_(para("The ID picks one row of the embedding table. That row, learned in training, is the token's first vector."),
+            formula("x = E[" + t.id + "]"), vrow("x (width 4)", t.x0),
+            para("DeepSeek-V3's rows have 7168 numbers; here there are 4."));
+          break;
+        case "pos":
+          add_(para("The model must know where the token is. GPT-2 added a learned position vector here. Modern models (Llama, DeepSeek) use rotary position embedding (RoPE) instead: the vector itself stays the same, and inside attention each 2-number pair of the queries and keys is rotated by an angle that grows with the position."),
+            formula("angle = position × " + ANGLE + " = " + t.pos + " × " + ANGLE + " = " + (t.pos * ANGLE).toFixed(2) + " rad  (" + (t.pos * ANGLE * 180 / Math.PI).toFixed(0) + "°)"),
+            vrow("x (unchanged)", t.x0),
+            para("Because both query and key are rotated, their dot product depends on the distance between the two positions: that is how attention sees order."));
+          break;
+        case "norm1":
+          add_(para("RMSNorm divides the vector by its root mean square, so every token enters the block at a similar size (a learned per-number scale is 1 here)."),
+            formula("n = x / √(mean(x²))"), vrow("x", t.x0), vrow("n", t.n1));
+          break;
+        case "qkv": {
+          if (t.attn === "mla") {
+            add_(para("Multi-head latent attention compresses what is cached. Each token stores one small latent vector c (2 numbers) and one shared rotated position key kᴿ (2 numbers); every head rebuilds its own key and value from c when it needs them. The query has a content part and a rotated part per head."),
+              formula("c = n·W_DKV    kᴿ = RoPE(n·W_KR)    qᶜ = n·W_Q    qᴿ = RoPE(n·W_QR)"),
+              vrow("cache: c", t.cache[t.pos].entry.c), vrow("cache: kᴿ", t.cache[t.pos].entry.kr),
+              vrow("qᶜ (4 heads)", t.qc.flat()), vrow("qᴿ (4 heads)", t.qr.flat()));
+          } else {
+            const g = t.attn === "gqa";
+            add_(para(g ? "Grouped-query attention: the 4 query heads share 2 key/value heads (heads 1–2 use KV head 1, heads 3–4 use KV head 2). Each token caches 2 keys and 2 values instead of 4 of each." : "Multi-head attention: each of the 4 heads has its own query, key and value. Each token caches 4 keys and 4 values."),
+              formula("q = RoPE(n·W_Q)    k = RoPE(n·W_K)    v = n·W_V"),
+              vrow("q (4 heads)", t.q.flat()),
+              vrow("cache: k", t.cache[t.pos].entry.k.flat()), vrow("cache: v", t.cache[t.pos].entry.v.flat()));
+          }
+          add_(para("The new entry is added to the cache (bold in the diagram). Numbers cached per token and layer:"));
+          const sizes = el("div", "sd-sizes");
+          ["mha", "gqa", "mla"].forEach(k => {
+            const r = el("div", "sd-size" + (k === t.attn ? " on" : "")), tr = el("span", "track");
+            for (let i = 0; i < CACHE_SIZE[k]; i++) tr.append(el("i"));
+            r.append(el("b", "", k.toUpperCase()), tr, el("span", "", CACHE_SIZE[k] + " numbers"));
+            sizes.append(r);
+          });
+          add_(sizes);
+          break;
+        }
+        case "attn": {
+          add_(para("Each head scores the new token's query against every cached key (scaled dot product), then softmax turns the scores into weights that sum to 1. The causal mask is automatic here: the cache only holds this token and earlier ones."),
+            formula(t.attn === "mla" ? "score = (qᶜ·kᶜ + qᴿ·kᴿ) / √4     weights = softmax(scores)" : "score = q·k / √2     weights = softmax(scores)"));
+          const head = ["Head", "reads"].concat(t.cache.map(c => c.word));
+          const rows = t.heads.map((hd, h) => ["Head " + (h + 1), t.attn === "mla" ? "latent c" : "KV head " + (hd.g + 1)].concat(hd.weights.map(heat)));
+          add_(table(head, rows));
+          if (t.attn === "gqa") add_(para("Heads 1 and 2 read the same keys and values, so do heads 3 and 4, but each head has its own query, so their weights still differ."));
+          break;
+        }
+        case "wo":
+          add_(para("Each head mixes the cached values with its weights, giving 2 numbers per head. The 4 head outputs are joined into 8 numbers and the output matrix Wₒ maps them back to the model width 4."),
+            formula("headₕ = Σ weightⱼ · vⱼ      a = [head₁ … head₄] · Wₒ"),
+            vrow("heads joined", t.concat), vrow("a", t.a));
+          break;
+        case "res1":
+          add_(para("The residual connection adds the attention output to the vector that came in, so the block only has to learn a change, and the original signal is not lost."),
+            formula("h = x + a"), vrow("x", t.x0), vrow("a", t.a), vrow("h", t.h1));
+          break;
+        case "norm2":
+          add_(para("A second RMSNorm prepares the vector for the feed-forward part."), formula("n₂ = h / √(mean(h²))"), vrow("n₂", t.n2));
+          break;
+        case "ffn":
+          if (t.ffn === "moe") {
+            add_(para("Mixture of Experts: a router scores 4 routed experts (sigmoid affinity), keeps the best 2 and normalises their scores into gates. The shared expert always runs. Each expert is a small SwiGLU network; only the chosen ones are computed, which is why a huge MoE model is cheap per token."),
+              formula("f = shared(n₂) + Σ gateₑ · expertₑ(n₂)"));
+            add_(table(["Expert", "affinity", "chosen", "gate"], t.moe.aff.map((s, e) => ["E" + (e + 1), s.toFixed(3), t.moe.chosen.includes(e) ? "yes" : "—", t.moe.gates[e] ? t.moe.gates[e].toFixed(3) : "0"]), e => t.moe.chosen.includes(e)));
+            add_(vrow("shared expert", t.moe.shared));
+            t.moe.chosen.forEach(e => add_(vrow("E" + (e + 1) + " × " + t.moe.gates[e].toFixed(2), t.moe.outs[e].map(v => v * t.moe.gates[e]))));
+            add_(vrow("f", t.f), para("DeepSeek-V3 uses 256 routed experts, 8 per token, plus 1 shared expert."));
+          } else {
+            add_(para("A dense feed-forward network (SwiGLU, as in Llama): widen to 8 numbers through two matrices, gate one with SiLU, multiply, and project back to 4. Every token uses all the weights."),
+              formula("f = (SiLU(n₂·W_gate) ⊙ (n₂·W_up)) · W_down"),
+              vrow("hidden (8)", t.dense.hdn), vrow("f", t.f));
+          }
+          break;
+        case "res2":
+          add_(para("The second residual connection adds the feed-forward output. This vector is the block's output: in a real model it now enters the next block, and the same stages repeat (61 times in DeepSeek-V3)."),
+            formula("h₂ = h + f"), vrow("h", t.h1), vrow("f", t.f), vrow("h₂", t.h2));
+          break;
+        case "norm3":
+          add_(para("After the last block a final RMSNorm scales the vector once more."), formula("z = h₂ / √(mean(h₂²))"), vrow("z", t.z));
+          break;
+        case "head":
+          add_(para("The LM head scores every word of the vocabulary: the dot product of z with each word's vector (here the embedding table is reused, “tied”). DeepSeek-V3 scores about 129 000 tokens."),
+            formula("logitᵥ = z · E[v]"));
+          add_(table(["Word", "ID", "logit"], VOCAB.map((w, i) => [w, String(i), vec([t.logits[i]], 3)]), i => i === t.out));
+          break;
+        case "out": {
+          add_(para("Softmax turns the logits into probabilities. Greedy decoding picks the most likely word; sampling would draw from these probabilities."));
+          const probs = el("div", "sd-probs");
+          VOCAB.map((w, i) => i).sort((a, b) => t.probs[b] - t.probs[a]).forEach(i => {
+            const r = el("div", "sd-prob" + (i === t.out ? " top" : "")), tr = el("span", "track"), bar = el("i");
+            bar.style.width = (100 * t.probs[i]).toFixed(1) + "%"; tr.append(bar);
+            r.append(el("b", "", VOCAB[i]), tr, el("span", "", (100 * t.probs[i]).toFixed(1) + "%"));
+            probs.append(r);
+          });
+          add_(probs, el("p", "", ""), el("span", "sd-result", "Output: “" + VOCAB[t.out] + "”"));
+          add_(para(seq.length < 8 ? "Next appends “" + VOCAB[t.out] + "” to the sequence and runs it through the model: “" + VOCAB[t.id] + "” stays in the KV cache, so nothing is computed again for it." : "The sequence is full (8 tokens). Reset to start again."));
+          break;
+        }
+      }
+    }
+
+    function renderSeq() {
+      const ol = $("sd-seq");
+      ol.replaceChildren(...seq.map((wid, p) => {
+        const li = el("li", p === seq.length - 1 ? "current" : "cached", VOCAB[wid]);
+        li.append(el("small", "", p === seq.length - 1 ? "fed now" : "in cache"));
+        return li;
+      }));
+      wordSel.value = String(seq[seq.length - 1]);
+    }
+    function render() {
+      renderSeq();
+      renderFlow();
+      detail();
+      const last = step === STAGES.length - 1;
+      $("sd-back").disabled = step === 0;
+      $("sd-next").textContent = last ? (seq.length < 8 ? "Append “" + VOCAB[T.out] + "” · next token ▶" : "Sequence full") : "Next ▶";
+      $("sd-next").disabled = last && seq.length >= 8;
+      $("sd-progress").textContent = "Stage " + (step + 1) + " / " + STAGES.length + " · token " + (T.pos + 1) + " “" + VOCAB[T.id] + "”";
+      $("sd-bar-fill").style.width = (100 * (step + 1) / STAGES.length) + "%";
+    }
+    function rebuild() { T = trace(seq, attnSel.value, ffnSel.value); }
+    function next() {
+      if (step < STAGES.length - 1) { step++; render(); return true; }
+      if (seq.length >= 8) return false;
+      seq.push(T.out); step = 0; rebuild(); render(); return true;
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } $("sd-play").textContent = "▶ Play"; $("sd-play").setAttribute("aria-pressed", "false"); }
+    $("sd-next").addEventListener("click", () => { stop(); next(); });
+    $("sd-back").addEventListener("click", () => { stop(); if (step > 0) { step--; render(); } });
+    $("sd-reset").addEventListener("click", () => { stop(); seq = START.slice(); step = 0; rebuild(); render(); });
+    $("sd-play").addEventListener("click", () => {
+      if (timer) { stop(); return; }
+      if (step === STAGES.length - 1) next();
+      $("sd-play").textContent = "❚❚ Pause"; $("sd-play").setAttribute("aria-pressed", "true");
+      timer = setInterval(() => { if (step >= STAGES.length - 1 || !next()) stop(); }, 1300);
+    });
+    [attnSel, ffnSel].forEach(s => s.addEventListener("change", () => { stop(); rebuild(); render(); }));
+    wordSel.addEventListener("change", () => { stop(); seq[seq.length - 1] = Number(wordSel.value); step = 0; rebuild(); render(); });
+    rebuild();
+    render();
+  })();
   </script>
 </body>
 </html>

@@ -588,7 +588,10 @@
     if (!root || !st) return;
     var size = previewSize || (phoneMq.matches ? 'mobile' : 'web');
     var l = (st.looks && st.looks[size]) || { style: 'old', color: 'blue' };
+    var curve = l.style === 'cinema2curve';        // Cinema 2 Curve = Cinema 2 + rounder corners (t801.css)
+    if (curve) l = { style: 'cinema2', color: l.color };
     root.setAttribute('data-t8-style', l.style);
+    if (curve) root.setAttribute('data-t8-curve', 'on'); else root.removeAttribute('data-t8-curve');
     root.setAttribute('data-t8-color', OWN.indexOf(l.style) >= 0 ? 'own' : l.color);
     var off = st.visible === false;
     root.classList.toggle('t801--off', off && PANEL);

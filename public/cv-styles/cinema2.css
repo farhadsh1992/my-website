@@ -411,3 +411,64 @@ html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="l
 html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"])  { --x-app-bg: var(--c2-bg); background-color: var(--c2-bg); }
 html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"])  .site-nav { background: var(--c2-bg); }
 html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"]) body[class] { --c2-deep: color-mix(in srgb, var(--c2-bg) 95%, #000); }
+
+/* ---- Cinema 2 Curve (Control Panel style "cinema2curve"): Cinema 2 with round shapes. site-style.js sends the
+   Cinema 2 attributes plus html[data-site-curve="on"]; this block only rounds things: the page frame, an inset hero
+   card, a pill section bar, every section as a rounded panel, rounder entry cards, pill buttons and chips, round
+   icon buttons. Colours, type and layout stay Cinema 2's. Screen only, like the rest of this file. ---- */
+@media screen {
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec { --c2-r: 22px; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .cv-stage { --radius: 44px; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec:not(.cv-m) .cv-header { margin: 12px; border-radius: 36px; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .cv-header > .cinema-portrait { border-radius: inherit; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .cv-header .download-btn, html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .cv .download-btn--sm, html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec :is(.cv-focus-list, .skills) li, html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .skills li.cv-hl { border-radius: 999px; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .profile-links a { border-radius: 50%; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .cv .download-btn--sm::before { border-radius: inherit; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .cv-org-logo { border-radius: 50%; }
+
+  /* section bar: a floating pill with pill links */
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec:not(.cv-m) .section-nav {
+    margin: 8px 12px 0; padding: 5px; gap: 4px; border: 1px solid var(--c2-line); border-radius: 999px;
+    box-shadow: 0 14px 30px -18px #000;
+  }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .section-nav a { min-height: 38px; border-radius: 999px; padding: 0 .95rem; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .section-nav a:hover { background: color-mix(in srgb, var(--c2-accent) 10%, transparent); }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .section-nav a.active { background: color-mix(in srgb, var(--c2-accent) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c2-accent) 45%, transparent); }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .section-nav a.active::after { content: none; }
+
+  /* sections: rounded panels instead of open blocks under a rule */
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec:not(.cv-m) :is(.cv-section, .cv-sidebar) {
+    padding: clamp(22px, 3cqi, 40px); border: 1px solid var(--c2-line); border-radius: 36px;
+    background: radial-gradient(ellipse 70% 60% at 100% 0%, color-mix(in srgb, var(--c2-art) 30%, transparent), transparent 70%), color-mix(in srgb, var(--c2-panel) 55%, transparent);
+  }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec:not(.cv-m) .career > section { padding-block-start: clamp(22px, 3cqi, 40px); }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec:not(.cv-m) .cv-content { gap: clamp(18px, 2.4cqi, 28px); padding-inline: clamp(12px, 2cqi, 24px); }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec:not(.cv-m) .career { gap: clamp(18px, 2.4cqi, 28px); }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .cv-entry, html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .cv-entry:first-of-type { border-radius: 26px; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .proj-table-wrap { border-radius: 24px; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .cv-hl { border-radius: 16px; }
+
+  /* Pages mode */
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec :is(.cv-pager-btn, .cv-pager-prev, .cv-pager-next) { border-radius: 999px; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .cv-pager-dot { border-radius: 999px; }
+
+  /* phones: rounded poster hero, sections as rounded cards, pill and round buttons */
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec.cv-m .cv-stage { background: transparent; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec.cv-m .cv-header { margin: 6px 8px 0; border-radius: 34px; overflow: hidden; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec.cv-m .profile-links a, html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec.cv-m .profile-links a:first-child, html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec.cv-m .profile-links a:last-child { border-radius: 999px; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec.cv-m .cv-content { gap: 10px; margin-top: 12px; padding: 0 10px; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec.cv-m :is(.cv-section, .cv-content > .cv-sidebar) {
+    padding: 0 16px; border: 1px solid var(--c2-line); border-radius: 28px; background: color-mix(in srgb, var(--c2-panel) 70%, transparent);
+  }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec.cv-m .cv-content > :last-child { border-bottom: 1px solid var(--c2-line); }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec.cv-m .cv-acc-body > .cv-entry:first-child { border-top: 1px solid var(--c2-line); }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec.cv-m .cv-acc-icon { border-radius: 50%; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec.cv-m .cv-acc-toggle { border-radius: 999px; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec.cv-m .cv-entry { border-radius: 22px; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec.cv-m .nav-burger { border-radius: 50%; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec.cv-m .site-menu { border-radius: 26px; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec.cv-m .site-menu a { border-radius: 999px; }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec .site-nav .icon-btn { border-radius: 999px; }
+}
+
+/* The header's Download CV button and contact icons (water rising on hover): cv-styles/liquid-buttons.css */

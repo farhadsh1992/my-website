@@ -1,0 +1,101 @@
+/* CV header buttons with rising water, for the styles whose header shows the contacts as icons:
+   Cinema, Cinema 2 (and Cinema 2 Curve, which is Cinema 2 + html[data-site-curve="on"]), Bento, Midnight Glass, Pearl Glass.
+   - Download CV becomes an icon button like the contact icons beside it.
+   - On hover or keyboard focus water rises inside a button (a large, slowly turning rounded square = the wave) and the
+     button grows to show its text: "Download CV" (the button's own text, translated by site.js) or the contact's
+     name (its aria-label: Email, GitHub, LinkedIn, …).
+   - Touch screens have no hover: there Download CV is shown open and filled; the contact icons stay icons.
+   Each style sets the --lb-* values below; the rest look of the contact icons stays the style's own.
+   Loaded after every other cv-styles file. Screen only (print keeps the normal button). */
+@media screen {
+  /* ---- per style ---- */
+  html[data-cv-layout="cinema2"] body.cv-exec {
+    --lb-size: 40px; --lb-r: var(--c2-r); --lb-bg: color-mix(in srgb, var(--c2-bg) 60%, transparent); --lb-border: var(--c2-line);
+    --lb-ink: var(--c2-ink); --lb-fill: var(--c2-accent); --lb-fill-ink: var(--c2-bg); --lb-icon: 16px;
+  }
+  html[data-site-curve="on"][data-cv-layout="cinema2"] body.cv-exec { --lb-r: 999px; }
+  html[data-cv-layout="cinema"] body.cv-exec {
+    --lb-size: 35px; --lb-r: 999px; --lb-bg: transparent; --lb-border: #d5e8ff54;
+    --lb-ink: var(--cin-ink); --lb-fill: var(--cin-accent); --lb-fill-ink: var(--cin-btn-ink); --lb-icon: 15px;
+  }
+  html[data-cv-layout="bento"] body.cv-exec {
+    --lb-size: 40px; --lb-r: 12px; --lb-bg: #ffffff1c; --lb-border: transparent;
+    --lb-ink: var(--x-hero-ink); --lb-fill: var(--x-hero-ink); --lb-fill-ink: var(--x-hero); --lb-icon: 18px;
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec {
+    --lb-size: 38px; --lb-r: 999px; --lb-bg: var(--lq-glass); --lb-border: var(--lq-edge);
+    --lb-ink: var(--lq-muted); --lb-fill: var(--lq-btn-bg); --lb-fill-ink: var(--lq-btn-ink); --lb-icon: 16px;
+  }
+
+  /* ---- shared: both kinds of button ---- */
+  html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec .cv-header .download-btn,
+  html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec:not(.cv-m) .cv-header .profile-links a {
+    position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box;
+    display: inline-flex; align-items: center; justify-content: flex-start; flex: none;
+    width: auto; height: var(--lb-size); min-height: var(--lb-size); min-width: 0; max-width: var(--lb-size);
+    padding: 0 0 0 calc(var(--lb-size) - 2px); white-space: nowrap; border-radius: var(--lb-r);
+    font-size: 12.5px; font-weight: 750; letter-spacing: .02em; line-height: 1; text-decoration: none;
+    transform: none; filter: none;
+    transition: max-width .8s cubic-bezier(.3, 1.2, .4, 1) .1s, padding .8s ease .1s, color .4s ease .35s, border-color .35s ease, box-shadow .35s ease;
+  }
+  html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec:not(.cv-m) .cv-header .profile-links a { border: 1px solid var(--lb-border); }
+  /* the water */
+  html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec .cv-header .download-btn::before,
+  html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec:not(.cv-m) .cv-header .profile-links a::before {
+    content: ""; position: absolute; z-index: -1; left: 50%; top: calc(var(--lb-size) + 26px); right: auto; bottom: auto;
+    width: 1000px; height: 1000px; margin-left: -500px; padding: 0; border-radius: 45%;
+    background: var(--lb-fill); opacity: 1; -webkit-mask: none; mask: none; pointer-events: none;
+    animation: lb-water 7s linear infinite; transition: top 1.5s cubic-bezier(.55, .1, .35, 1);
+  }
+  /* open: wider, filled */
+  html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec .cv-header .download-btn:is(:hover, :focus-visible),
+  html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec:not(.cv-m) .cv-header .profile-links a:is(:hover, :focus-visible) {
+    max-width: 320px; padding-right: 16px; color: var(--lb-fill-ink); border-color: transparent;
+    background: var(--lb-bg); transform: none; filter: none; text-decoration: none; box-shadow: 0 10px 24px -12px #000c;
+  }
+  html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec .cv-header .download-btn:is(:hover, :focus-visible)::before,
+  html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec:not(.cv-m) .cv-header .profile-links a:is(:hover, :focus-visible)::before { top: -26px; }
+  html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec .cv-header .download-btn:active,
+  html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec:not(.cv-m) .cv-header .profile-links a:active { transform: scale(.97); }
+
+  /* ---- Download CV: the rest look of a contact icon, a download arrow drawn in ::after ---- */
+  html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec .cv-header .download-btn {
+    gap: 0; border: 1px solid var(--lb-border); background: var(--lb-bg); color: var(--lb-ink); box-shadow: none;
+  }
+  html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec .cv-header .download-btn::after {
+    content: ""; position: absolute; z-index: 1; left: calc((var(--lb-size) - 2px - var(--lb-icon)) / 2); top: 50%;
+    width: var(--lb-icon); height: var(--lb-icon); margin-top: calc(var(--lb-icon) / -2); font-size: 0; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3Cpath d='M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3Cpath d='M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  /* Download CV and the contact icons in one row where the style put them on two: Midnight / Pearl (a block) side by
+     side on a line of their own; Bento (a flex column) as a two-column grid, like Cinema and Cinema 2 */
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec:not(.cv-m) .cv-header .tagline { display: flex; width: max-content; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec:not(.cv-m) .cv-header .download-buttons { display: inline-flex; vertical-align: top; margin: 1.1rem .6rem 0 0; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec:not(.cv-m) .cv-header .download-buttons + .profile-links { display: inline-flex; vertical-align: top; margin-top: 1.1rem; }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .cv-header .profile-info { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: start; column-gap: .4rem; }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .cv-header .profile-info > * { grid-column: 1 / -1; }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .cv-header .profile-info > .download-buttons { grid-column: 1; margin-top: 1.1rem; }
+  html[data-cv-layout="bento"] body.cv-exec:not(.cv-m) .cv-header .profile-info > .profile-links { grid-column: 2; margin-top: 1.1rem; }
+
+  /* ---- contact icons: the icon stays at the left, the name (aria-label) comes in after it ---- */
+  html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec:not(.cv-m) .cv-header .profile-links a svg {
+    position: absolute; z-index: 1; left: calc((var(--lb-size) - 2px - var(--lb-icon)) / 2); top: 50%;
+    width: var(--lb-icon); height: var(--lb-icon); margin-top: calc(var(--lb-icon) / -2);
+  }
+  html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec:not(.cv-m) .cv-header .profile-links a::after {
+    content: attr(aria-label); position: static; display: inline; width: auto; height: auto; margin: 0; background: none;
+    font: inherit; color: inherit; -webkit-mask: none; mask: none;
+  }
+
+  @media (hover: none) {
+    html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec .cv-header .download-btn {
+      max-width: none; padding-right: 16px; color: var(--lb-fill-ink); border-color: transparent;
+    }
+    html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec .cv-header .download-btn::before { top: -26px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html:is([data-cv-layout="cinema"], [data-cv-layout="cinema2"], [data-cv-layout="bento"], [data-cv-layout="midnight"], [data-cv-layout="pearl"])[data-cv-layout] body.cv-exec.cv-exec .cv-header :is(.download-btn, .profile-links a)::before { animation: none; border-radius: 0; }
+  }
+}
+@keyframes lb-water { to { transform: rotate(360deg); } }

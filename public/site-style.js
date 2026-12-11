@@ -52,8 +52,13 @@
 
   function apply(look) {
     if (!look || !MAP[page]) return;
+    // Cinema 2 Curve = Cinema 2 (same files, colours and attributes) plus data-site-curve="on", read by the
+    // "Cinema 2 Curve" block at the end of each page's Cinema 2 CSS (rounder boxes, sections and buttons).
+    var curve = look.style === 'cinema2curve';
+    if (curve) look = { style: 'cinema2', color: look.color };
     var attrs = MAP[page](look.style, look.color);
     root.setAttribute('data-site-style', look.style);
+    if (curve) root.setAttribute('data-site-curve', 'on'); else root.removeAttribute('data-site-curve');
     // styles with their own palette ignore the chosen colour, so house-colors.css must not decorate them either
     root.setAttribute('data-site-color', OWN[look.style] ? 'own' : look.color);
     root.setAttribute('data-site-size', size());

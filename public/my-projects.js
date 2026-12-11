@@ -243,6 +243,8 @@
       });
       if (Array.isArray(e.keywords)) p.tech = e.keywords.slice();
       if (Array.isArray(e.links)) p.links = e.links.filter(function (l) { return safeUrl(l.url); });
+      if (typeof e.pos === 'string' && /^\d{1,3}% \d{1,3}%$/.test(e.pos)) p.cardPos = e.pos;
+      if (typeof e.heroPos === 'string' && /^\d{1,3}% \d{1,3}%$/.test(e.heroPos)) p.heroPos = e.heroPos;
       return p;
     });
   }
@@ -263,6 +265,32 @@
     } else {
       video.src = src;
     }
+  }
+  // Some browsers hold back autoplay (Safari in Low Power Mode, a tab opened in the background): start a looping
+  // video again once it has data, when the tab becomes visible, and on the visitor's first click, tap, key or scroll.
+  var stalled = [];
+  function kick(video) {
+    if (!video.isConnected || !video.paused) return;
+    var p = video.play();
+    if (p && p.catch) p.catch(function () { if (stalled.indexOf(video) < 0) stalled.push(video); });
+  }
+  function kickStalled() {
+    var list = stalled; stalled = [];
+    list.forEach(function (v) {
+      var r = v.getBoundingClientRect(); // only the ones on screen: the cards' observer starts the others
+      if (v.isConnected && r.bottom > -120 && r.top < innerHeight + 120 && r.width) kick(v); else if (v.isConnected) stalled.push(v);
+    });
+  }
+  ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (t) { window.addEventListener(t, kickStalled, { passive: true }); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    document.querySelectorAll('.pg-hero-media video').forEach(kick);
+    kickStalled();
+  });
+  function autoPlay(video) {
+    video.addEventListener('loadeddata', function () { kick(video); });
+    video.addEventListener('canplay', function () { kick(video); });
+    setTimeout(function () { kick(video); }, 0);
   }
   function loopVideo(src, poster) {
     var video = document.createElement('video');
@@ -297,6 +325,7 @@
       var video = loopVideo(cardVideoSrc, project.cardPoster || project.poster);
       video.className = 'project-card-video';
       video.setAttribute('aria-hidden', 'true');
+      if (project.cardPos) video.style.objectPosition = project.cardPos;
       art.appendChild(video);
     } else if (cardImageSrc) {
       var img = document.createElement('img');
@@ -304,6 +333,7 @@
       img.src = cardImageSrc;
       img.alt = '';
       img.loading = 'lazy';
+      if (project.cardPos) img.style.objectPosition = project.cardPos; // chosen with ✥ Move in the panel
       art.appendChild(img);
     } else if (project.gradient) {
       art.style.background = project.gradient;
@@ -384,7 +414,7 @@
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
           var v = en.target;
-          if (en.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+          if (en.isIntersecting) kick(v);
           else v.pause();
         });
       }, { rootMargin: '120px 0px' });
@@ -642,13 +672,14 @@
 
   // Hero picture: the Cinema, Cinema 2 and Studio Masonry styles show one random project's card picture (image,
   // GIF or looping video) in the hero instead of a portrait; a click opens that project. Switched on and off in
-  // /panel/my-projects (KV heromedia:my-projects, {show}); in the panel a hidden picture stays, faded.
+  // /panel/my-projects (KV heromedia:my-projects, {show, skip}; skip = projects left out of the random pick); in the
+  // panel a hidden picture stays, faded.
   var HERO_LAYOUTS = ['cinema', 'cinema2', 'masonry'];
-  var heroShow = true, heroPick = null;
+  var heroShow = true, heroSkip = [], heroPick = null;
   function heroLayout() { return HERO_LAYOUTS.indexOf(document.documentElement.getAttribute('data-projects-layout')) >= 0; }
   function heroCandidates() {
     return PROJECTS.filter(function (p) {
-      return (p.cardVideo || p.video || p.cardImage || p.image) && (PANEL || CONTENT.hidden.indexOf(p.id) < 0);
+      return (p.cardVideo || p.video || p.cardImage || p.image) && (PANEL || CONTENT.hidden.indexOf(p.id) < 0) && heroSkip.indexOf(p.id) < 0;
     });
   }
   function renderHero(reshuffle) {
@@ -673,7 +704,7 @@
       fig.tabIndex = 0;
       fig.setAttribute('role', 'button');
       var vsrc = project.cardVideo || project.video, isrc = project.cardImage || project.image;
-      if (vsrc) { var v = loopVideo(vsrc, project.cardPoster || project.poster); v.setAttribute('aria-hidden', 'true'); fig.appendChild(v); }
+      if (vsrc) { var v = loopVideo(vsrc, project.cardPoster || project.poster); v.setAttribute('aria-hidden', 'true'); fig.appendChild(v); autoPlay(v); }
       else { var im = document.createElement('img'); im.src = isrc; im.alt = ''; fig.appendChild(im); }
       var cap = document.createElement('figcaption');
       fig.appendChild(cap);
@@ -681,6 +712,8 @@
       fig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fig.click(); } });
       intro.insertBefore(fig, intro.firstChild);
     }
+    var heroPic = fig.querySelector('video, img');
+    if (heroPic) heroPic.style.objectPosition = project.heroPos || project.cardPos || ''; // ✥ Move in the panel
     fig.querySelector('figcaption').textContent = project.title;
     fig.setAttribute('aria-label', 'Open project: ' + project.title);
     fig.classList.toggle('pg-hm-off', !heroShow);
@@ -700,13 +733,13 @@
       onRender: function (f) { renderHooks.push(f); var g = document.getElementById('projects-grid'); if (g) f(g); },
       safeUrl: safeUrl,
       parts: STORY_PARTS,
-      hero: function (show, reshuffle) { if (typeof show === 'boolean') heroShow = show; renderHero(reshuffle); },
+      hero: function (show, reshuffle, skip) { if (typeof show === 'boolean') heroShow = show; if (Array.isArray(skip)) heroSkip = skip.slice(); renderHero(reshuffle); },
     };
     // first paint: the changes cached from the last visit; the live ones follow from /api/settings/my-projects
     var cached = null;
     if (!PANEL) { try { cached = JSON.parse(localStorage.getItem('projects-content-live') || 'null'); } catch (e) {} }
     if (cached) { CONTENT = { hidden: cached.hidden || [], edits: cached.edits || {} }; PROJECTS = merged(); }
-    try { var hc = JSON.parse(localStorage.getItem('projects-hero-live') || 'null'); if (hc && typeof hc.show === 'boolean') heroShow = hc.show; } catch (e) {}
+    try { var hc = JSON.parse(localStorage.getItem('projects-hero-live') || 'null'); if (hc && typeof hc.show === 'boolean') { heroShow = hc.show; heroSkip = Array.isArray(hc.skip) ? hc.skip : []; } } catch (e) {}
     renderGrid();
     renderHero();
     renderHooks.push(function () { renderHero(); });
@@ -714,7 +747,7 @@
     if (window.SiteLook && window.SiteLook.ready) window.SiteLook.ready.then(function (d) {
       if (d && d.heroMedia) {
         if (!PANEL) { try { localStorage.setItem('projects-hero-live', JSON.stringify(d.heroMedia)); } catch (e) {} }
-        heroShow = d.heroMedia.show; renderHero();
+        heroShow = d.heroMedia.show; heroSkip = Array.isArray(d.heroMedia.skip) ? d.heroMedia.skip : []; renderHero();
       }
       if (!d || !d.content) return;
       if (!PANEL) { try { localStorage.setItem('projects-content-live', JSON.stringify(d.content)); } catch (e) {} }

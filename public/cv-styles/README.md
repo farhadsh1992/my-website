@@ -9,3 +9,8 @@ Styles that take the chosen colour read the `--x-*` variables; `old`, `copper`, 
 `liquid.css` holds both Liquid Glass styles, `midnight` (Midnight Glass) and `pearl` (Pearl Glass), after
 ~/Documents/VisTeamPro/Programming11/Farhad-CV-Liquid-Glass/site (glass.css + midnight.css/pearl.css); they ignore the
 site's light/dark switch and are screen-only (printing keeps the classic layout).
+
+`liquid-buttons.css` (loaded after all the others) gives the header buttons of the styles that show the contacts as
+icons — Cinema, Cinema 2 / Cinema 2 Curve, Bento, Midnight Glass, Pearl Glass — rising water on hover: Download CV
+becomes an icon like the contact icons, and each button grows to show its text (the contact's `aria-label`). A new
+style with icon contacts joins by adding its id to the selector lists and setting its `--lb-*` values there.

@@ -2,8 +2,8 @@
    Cinema 2 (the "Cinema" theme of docs/Farhad-Researcher-Gallery-Styles.html; the CV's cv-styles/cinema2.css): the
    whole page as a film still. Warm near-black brown, cream ink, a gold accent, Iowan Old Style serif, monospaced
    capitals, hairline rules and 2px corners. A tall hero with a random project's card picture (my-projects.js), slightly sepia, on a dim gold glow
-   and a faint film grid, under a dark 78deg gradient, with the serif title bottom-left. The gallery keeps the design
-   file's rhythm: two columns, every third project across the full width with a letterbox (2.8:1) still; each still is
+   and a faint film grid, under a dark 78deg gradient, with the serif title bottom-left. The gallery has two columns of
+   same-size cards; each still is
    numbered (01, 02, …) and its text sits under it, below a single rule. Keeps its own colours whatever colour is
    chosen, and stays dark in both themes. */
 
@@ -99,7 +99,6 @@ html[data-projects-layout="cinema2"] body.projects-page .projects-grid.pg-galler
   padding: 0 clamp(16px, 3vw, 36px);
 }
 html[data-projects-layout="cinema2"] body.projects-page .pg-card { perspective: none; counter-increment: c2-reel; }
-html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) { grid-column: 1 / -1; }
 html[data-projects-layout="cinema2"] body.projects-page.pg .pg-surface {
   padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; transform: none;
 }
@@ -107,7 +106,6 @@ html[data-projects-layout="cinema2"] body.projects-page .pg-art {
   aspect-ratio: 1.6; border-radius: var(--c2-r); background-color: var(--c2-art);
   box-shadow: 0 0 0 1px var(--c2-line), 0 22px 40px -24px #000;
 }
-html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-art { aspect-ratio: 2.8; }
 html[data-projects-layout="cinema2"] body.projects-page .pg-art video,
 html[data-projects-layout="cinema2"] body.projects-page .pg-art img.pg-still { filter: sepia(.24) saturate(.92); transition: filter .4s ease, transform .6s ease; }
 html[data-projects-layout="cinema2"] body.projects-page .pg-art::after {
@@ -122,19 +120,12 @@ html[data-projects-layout="cinema2"] body.projects-page .pg-art .project-card-lo
 html[data-projects-layout="cinema2"] body.projects-page .pg-copy {
   margin-top: 16px; padding: 14px 2px 0; border-top: 1px solid var(--c2-line);
 }
-html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-copy {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 4px clamp(20px, 4vw, 50px); align-items: start;
-}
-html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-copy > * { grid-column: 1; }
-html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-summary { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
-html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-open { justify-self: start; }
 html[data-projects-layout="cinema2"] body.projects-page .pg-aff {
   margin: 0 0 .6rem; color: var(--c2-accent); font: 700 10.5px/1.5 var(--c2-meta); letter-spacing: .14em; text-transform: uppercase;
 }
 html[data-projects-layout="cinema2"] body.projects-page .pg-card h2 {
   color: var(--c2-ink); font-family: var(--c2-serif); font-weight: 500; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.05; letter-spacing: -.03em;
 }
-html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) h2 { font-size: clamp(1.9rem, 3.6vw, 3rem); }
 html[data-projects-layout="cinema2"] body.projects-page .pg-summary { margin: .55rem 0 1rem; color: var(--c2-quiet); font-size: .93rem; line-height: 1.6; text-wrap: pretty; }
 html[data-projects-layout="cinema2"] body.projects-page .pg-open {
   min-height: 40px; padding: 6px 12px; border: 1px solid var(--c2-line); border-radius: var(--c2-r); background: transparent;
@@ -179,10 +170,6 @@ html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-links 
   html[data-projects-layout="cinema2"] body.projects-page .pg-toolbar { margin: 0 0 26px; padding: 0 20px 20px; background: var(--c2-bg); }
   html[data-projects-layout="cinema2"] body.projects-page .pg-toolbar .project-filter-btn { padding-inline: 11px; }
   html[data-projects-layout="cinema2"] body.projects-page .projects-grid.pg-gallery { grid-template-columns: 1fr; padding-inline: 14px; }
-  html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-art { aspect-ratio: 1.6; }
-  html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-copy { display: flex; }
-  html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-summary { margin-top: .55rem; }
-  html[data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) h2 { font-size: 1.9rem; }
 }
 
 /* ---- Colours: the Control Panel colour sets the film palette (Dune = the original gold look).
@@ -232,3 +219,22 @@ html[data-projects-layout="cinema2"] body.projects-page .pg-intro > .pg-hero-med
     linear-gradient(90deg, color-mix(in srgb, var(--c2-bg) 70%, transparent) 0%, transparent 55%);
 }
 html[data-projects-layout="cinema2"] body.projects-page .pg-intro > .pg-hero-media figcaption { z-index: 1; }
+
+/* ---- Cinema 2 Curve (Control Panel style "cinema2curve"): Cinema 2 with round shapes. site-style.js sends the
+   Cinema 2 attributes plus html[data-site-curve="on"]; this block only rounds things (frame, hero, sections, cards,
+   pill buttons and chips, round icon buttons). Colours, type and layout stay Cinema 2's. ---- */
+html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page { --c2-r: 22px; }
+html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page main.pg-shell { border-radius: 44px; overflow: clip; }
+html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .pg-intro { border-radius: 36px; overflow: hidden; }
+html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .pg-intro > .pg-hero-media { border-radius: 32px; overflow: hidden; }
+html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .pg-toolbar { border-radius: 999px; }
+html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .pg-toolbar .project-filter-btn, html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .pg-open, html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page.pg .project-tech-chip, html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page.pg .project-modal-links .download-btn { border-radius: 999px; }
+html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .pg-card { padding: 12px; border: 1px solid var(--c2-line); border-radius: 34px; background: color-mix(in srgb, var(--c2-panel) 55%, transparent); }
+html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .pg-card .pg-art, html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-art { border-radius: 26px; overflow: hidden; }
+html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .pg-card .pg-copy { padding-inline: 8px; }
+html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .pg-art .project-card-logo { border-radius: 50%; }
+html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page.pg .project-modal-dialog { border-radius: 36px; overflow: hidden; }
+html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page.pg .project-modal-media, html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page.pg .project-modal-video { border-radius: 36px 36px 0 0; }
+html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page.pg .project-modal-close, html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .site-nav .icon-btn, html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .nav-burger { border-radius: 50%; }
+html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .site-menu { border-radius: 26px; }
+html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .site-menu a { border-radius: 999px; }

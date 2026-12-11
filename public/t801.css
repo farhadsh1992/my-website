@@ -375,3 +375,8 @@ html[dir="rtl"] .sm-toggle { bottom: 88px; }
 @media (max-width: 760px) {
   .t801-ctl { position: fixed; left: 8px; right: 8px; top: 8px; bottom: auto; width: auto; height: auto; max-height: 38vh; z-index: 1; }
 }
+
+/* Cinema 2 Curve: Cinema 2 with round shapes (t801.js sends data-t8-style="cinema2" + data-t8-curve="on") */
+.t801[data-t8-style="cinema2"][data-t8-curve="on"] { --t8-radius: 30px; --t8-bubble-r: 20px; }
+.t801[data-t8-style="cinema2"][data-t8-curve="on"] :is(.t801-send, .t801-input, .t801-chip, .t801-more) { border-radius: 999px; }
+.t801[data-t8-style="cinema2"][data-t8-curve="on"] .t801-card { border-radius: 22px; }

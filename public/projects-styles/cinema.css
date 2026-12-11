@@ -1,8 +1,8 @@
 /* My Projects style "cinema" (Control Panel). Active when html[data-projects-layout="cinema"].
    The CV's cinema header (cv-exec.css, html[data-cv-accent$="-cinema"]) on the projects page: a tall dark hero with
    a random project's card picture (my-projects.js, switched in the panel) on a glow at the right, a dark left-to-right gradient and a big serif title bottom-left,
-   the filters sitting on the hero's lower edge. Projects are film stills: 2 columns, every third one across the full
-   width, the image filling the card and the text over a dark gradient at its foot (on phones the text goes under the
+   the filters sitting on the hero's lower edge. Projects are film stills: 2 columns, all cards the same
+   size, the image filling the card and the text over a dark gradient at its foot (on phones the text goes under the
    image). Follows the chosen colour: hero and stills use the --cin-* values of the CV's cinema header, the page
    around them the colour's --pg-* palette (projects-gallery.css), so light theme gets a light page with dark stills. */
 
@@ -116,12 +116,10 @@ html[data-projects-layout="cinema"] body.projects-page .pg-toolbar .project-filt
 /* ---- film stills ---- */
 html[data-projects-layout="cinema"] body.projects-page .projects-grid.pg-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: clamp(12px, 1.6vw, 18px); }
 html[data-projects-layout="cinema"] body.projects-page .pg-card { perspective: none; }
-html[data-projects-layout="cinema"] body.projects-page .pg-card:nth-child(3n+1) { grid-column: 1 / -1; }
 html[data-projects-layout="cinema"] body.projects-page.pg .pg-surface {
   display: grid; grid-template-areas: "still"; min-height: clamp(320px, 33vw, 420px); padding: 0; overflow: hidden;
   border: 0; border-radius: var(--cin-r); background: var(--cin-deep); box-shadow: 0 22px 44px -26px #000d; transform: none;
 }
-html[data-projects-layout="cinema"] body.projects-page .pg-card:nth-child(3n+1) .pg-surface { min-height: clamp(340px, 40vw, 500px); }
 html[data-projects-layout="cinema"] body.projects-page .pg-art { grid-area: still; aspect-ratio: auto; height: 100%; border-radius: 0; }
 html[data-projects-layout="cinema"] body.projects-page .pg-art video,
 html[data-projects-layout="cinema"] body.projects-page .pg-art img.pg-still { position: absolute; inset: 0; transition: transform .6s ease; }
@@ -130,15 +128,9 @@ html[data-projects-layout="cinema"] body.projects-page .pg-art::after {
     linear-gradient(0deg, var(--cin-deep) 0%, color-mix(in srgb, var(--cin-deep) 94%, transparent) 34%, color-mix(in srgb, var(--cin-deep) 55%, transparent) 56%, transparent 80%);
   box-shadow: none;
 }
-html[data-projects-layout="cinema"] body.projects-page .pg-card:nth-child(3n+1) .pg-art::after {
-  background:
-    linear-gradient(78deg, var(--cin-deep) 0%, color-mix(in srgb, var(--cin-deep) 92%, transparent) 36%, color-mix(in srgb, var(--cin-deep) 40%, transparent) 62%, transparent 82%),
-    linear-gradient(0deg, color-mix(in srgb, var(--cin-deep) 70%, transparent), transparent 40%);
-}
 html[data-projects-layout="cinema"] body.projects-page .pg-copy {
   grid-area: still; z-index: 1; align-self: end; justify-content: flex-end; padding: clamp(18px, 2.4vw, 30px); color: var(--cin-ink);
 }
-html[data-projects-layout="cinema"] body.projects-page .pg-card:nth-child(3n+1) .pg-copy { max-width: min(60%, 560px); }
 html[data-projects-layout="cinema"] body.projects-page .pg-aff {
   display: flex; align-items: center; gap: 9px; margin: 0 0 .7rem; color: var(--cin-accent);
   font-size: .68rem; font-weight: 720; letter-spacing: .16em; text-transform: uppercase; line-height: 1.4;
@@ -148,7 +140,6 @@ html[data-projects-layout="cinema"] body.projects-page .pg-card h2 {
   color: var(--cin-ink); font-family: var(--cin-serif); font-weight: 500; letter-spacing: -.035em; line-height: 1;
   font-size: clamp(1.7rem, 2.8vw, 2.4rem); text-shadow: 0 2px 18px color-mix(in srgb, var(--cin-deep) 70%, transparent);
 }
-html[data-projects-layout="cinema"] body.projects-page .pg-card:nth-child(3n+1) h2 { font-size: clamp(2rem, 4.4vw, 3.6rem); }
 html[data-projects-layout="cinema"] body.projects-page .pg-summary { margin: .6rem 0 1.1rem; max-width: 52ch; color: var(--cin-muted); font-size: .92rem; line-height: 1.55; }
 html[data-projects-layout="cinema"] body.projects-page .pg-open {
   min-height: 42px; padding: 7px 13px; border: 1px solid var(--cin-accent); border-radius: var(--cin-r);
@@ -181,9 +172,6 @@ html[data-projects-layout="cinema"] body.projects-page.pg .project-tech-chip { b
 html[data-projects-layout="cinema"] body.projects-page.pg .project-modal-links .download-btn { border-radius: var(--cin-r); background: var(--cin-accent); border-color: var(--cin-accent); color: var(--cin-btn-ink); }
 
 /* ---- tablets and phones ---- */
-@media (max-width: 800px) {
-  html[data-projects-layout="cinema"] body.projects-page .pg-card:nth-child(3n+1) .pg-copy { max-width: 78%; }
-}
 @media (max-width: 640px) {
   html[data-projects-layout="cinema"] body.projects-page main.pg-shell { width: calc(100% - 20px); }
   /* the project picture above, the title under it (the CV's cinema header on phones) */
@@ -202,15 +190,11 @@ html[data-projects-layout="cinema"] body.projects-page.pg .project-modal-links .
   html[data-projects-layout="cinema"] body.projects-page .pg-toolbar .project-filter-btn { padding-inline: 11px; letter-spacing: .1em; }
   html[data-projects-layout="cinema"] body.projects-page .projects-grid.pg-gallery { grid-template-columns: 1fr; }
   /* text under the image */
-  html[data-projects-layout="cinema"] body.projects-page.pg .pg-surface,
-  html[data-projects-layout="cinema"] body.projects-page .pg-card:nth-child(3n+1) .pg-surface { display: flex; min-height: 0; }
+  html[data-projects-layout="cinema"] body.projects-page.pg .pg-surface { display: flex; min-height: 0; }
   html[data-projects-layout="cinema"] body.projects-page .pg-art { height: auto; aspect-ratio: 16 / 10; }
-  html[data-projects-layout="cinema"] body.projects-page .pg-art::after,
-  html[data-projects-layout="cinema"] body.projects-page .pg-card:nth-child(3n+1) .pg-art::after { background: linear-gradient(0deg, var(--cin-deep) 0%, transparent 42%); }
-  html[data-projects-layout="cinema"] body.projects-page .pg-copy,
-  html[data-projects-layout="cinema"] body.projects-page .pg-card:nth-child(3n+1) .pg-copy { max-width: none; margin-top: -34px; padding: 0 18px 20px; }
-  html[data-projects-layout="cinema"] body.projects-page .pg-card h2,
-  html[data-projects-layout="cinema"] body.projects-page .pg-card:nth-child(3n+1) h2 { font-size: 1.9rem; }
+  html[data-projects-layout="cinema"] body.projects-page .pg-art::after { background: linear-gradient(0deg, var(--cin-deep) 0%, transparent 42%); }
+  html[data-projects-layout="cinema"] body.projects-page .pg-copy { max-width: none; margin-top: -34px; padding: 0 18px 20px; }
+  html[data-projects-layout="cinema"] body.projects-page .pg-card h2 { font-size: 1.9rem; }
 }
 
 /* ---- hero picture: a random project's card picture on the right, fading into the dark gradient (my-projects.js) ---- */

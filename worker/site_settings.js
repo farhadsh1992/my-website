@@ -204,7 +204,7 @@ export async function onRequestPost({ request, env, page }) {
   if ('heroMedia' in body) {
     if (!P.heroMedia) return json({ error: 'This page has no hero picture.' }, 400);
     const x = cleanHeroMedia(body.heroMedia);
-    if (!x) return json({ error: 'heroMedia needs show (true or false).' }, 400);
+    if (!x) return json({ error: 'heroMedia needs show (true or false) and skip (project ids).' }, 400);
     await env.CV_SETTINGS.put('heromedia:' + page, JSON.stringify(x));
   }
   if ('portrait' in body) {
@@ -248,14 +248,17 @@ async function readPortrait(env, id) {
 }
 
 // My Projects hero picture (KV "heromedia:<page>"): show = the Cinema, Cinema 2 and Studio Masonry styles show a
-// random project's card picture (image, GIF or video) in the hero (public/my-projects.js).
+// random project's card picture (image, GIF or video) in the hero (public/my-projects.js); skip = projects left out
+// of that random pick (the card bar's "Top picture" button in the panel).
 function cleanHeroMedia(x) {
   if (!x || typeof x !== 'object' || typeof x.show !== 'boolean') return null;
-  return { show: x.show };
+  const skip = Array.isArray(x.skip) ? [...new Set(x.skip)] : [];
+  if (skip.length > 100 || !skip.every((id) => typeof id === 'string' && /^[a-z0-9-]{1,40}$/.test(id))) return null;
+  return { show: x.show, skip };
 }
 async function readHeroMedia(env, id) {
   const saved = env.CV_SETTINGS ? await env.CV_SETTINGS.get('heromedia:' + id, 'json') : null;
-  return cleanHeroMedia(saved) || { show: true };
+  return cleanHeroMedia(saved) || { show: true, skip: [] };
 }
 
 // Blog banner (KV "banner:<page>"): bar = show the Flags / Physics / Deep learning / Play bar to visitors,
@@ -334,7 +337,8 @@ function cleanContent(c) {
 }
 
 // My Projects edited in the panel: { hidden: [project ids], edits: { <id>: { title, short, story: { <part>: { <lang>: text } },
-// keywords: [text], links: [{ label, url }] } } }. Texts are shown with textContent; links only http(s) or site paths.
+// keywords: [text], links: [{ label, url }], pos: 'X% Y%', heroPos: 'X% Y%' } } }. Texts are shown with textContent; links only http(s) or
+// site paths; pos / heroPos = CSS object-position of the card picture / of the top picture (✥ Move in the panel).
 const STORY_PARTS = ['problem', 'complexity', 'ownership', 'approach', 'obstacles', 'persistence', 'outcome'];
 const LANG_KEYS = ['en', 'pt', 'nl', 'de', 'fr', 'it', 'es'];
 const PROJECT_ID = /^[a-z0-9-]{1,40}$/;
@@ -371,6 +375,12 @@ function cleanProjectsContent(c) {
       if (!Array.isArray(e.links) || e.links.length > 20) return null;
       if (!e.links.every((l) => l && str(l.label, 200) && okUrl(l.url))) return null;
       out.links = e.links.map((l) => ({ label: l.label, url: l.url }));
+    }
+    for (const k of ['pos', 'heroPos']) {
+      if (!(k in e)) continue;
+      const m = typeof e[k] === 'string' && /^(\d{1,3})% (\d{1,3})%$/.exec(e[k]);
+      if (!m || +m[1] > 100 || +m[2] > 100) return null;
+      out[k] = e[k];
     }
     if (Object.keys(out).length) edits[id] = out;
   }

@@ -1,6 +1,6 @@
 /* My Projects: glass gallery design (after ~/Documents/Programming/projects-gallery).
    Style = html[data-projects-style="<colour>-<layout>"], chosen in the private /panel/my-projects:
-   colours blue (default) / wine / red / dune / doomsday / christmas / newyear / white / black / lightblue / darkblue, layouts glass (default, 3-column grid) / spotlight (2 columns, Edge Shore card wide).
+   colours blue (default) / wine / red / dune / doomsday / christmas / newyear / white / black / lightblue / darkblue, layouts glass (default, 3-column grid) / spotlight (2 columns).
    Light/dark follows the site theme (html[data-theme]). Cards are built by my-projects.js (.pg-card). */
 
 html body.projects-page {
@@ -113,10 +113,6 @@ body.projects-page :focus-visible { outline: 3px solid var(--pg-accent); outline
 
 /* Spotlight layout: two columns, the Edge Shore project across the top */
 html[data-projects-style$="spotlight"] body.projects-page .projects-grid.pg-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-html[data-projects-style$="spotlight"] body.projects-page .pg-card[data-category="edgeshore"] { grid-column: 1 / -1; }
-html[data-projects-style$="spotlight"] body.projects-page .pg-card[data-category="edgeshore"] .pg-surface { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
-html[data-projects-style$="spotlight"] body.projects-page .pg-card[data-category="edgeshore"] h2 { font-size: clamp(1.5rem, 4vw, 3rem); }
-html[data-projects-style$="spotlight"] body.projects-page .pg-card[data-category="edgeshore"] .pg-copy { align-self: center; }
 
 @media (max-width: 800px) { body.projects-page .projects-grid.pg-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 540px) {
