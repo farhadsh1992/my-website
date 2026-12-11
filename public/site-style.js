@@ -35,7 +35,8 @@
     },
   };
   var OWN = { old: 1, copper: 1 };
-  function portfolio(s, c) { return { 'data-portfolio-style': s === 'research' ? 'atlas' : s, 'data-portfolio-color': c }; }
+  // Old and Copper keep their own colours (Researcher: public/portfolio-styles.css).
+  function portfolio(s, c) { return { 'data-portfolio-style': s === 'research' ? 'atlas' : s, 'data-portfolio-color': OWN[s] ? 'own' : c }; }
 
   var DEFAULTS = {
     cv: { style: 'classic', color: 'blue' },

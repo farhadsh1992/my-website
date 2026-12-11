@@ -456,6 +456,7 @@
       setupResearchBars();
       setupSecBars();
       setupProjectBars();
+      setupHeroBar();
       setupFocus();
       refresh();
     })
@@ -879,6 +880,38 @@
     });
   }
 
+  // My Projects only: a bar on the hero for the Cinema, Cinema 2 and Studio Masonry styles, which show a random
+  // project's card picture there (my-projects.js): Shown/Hidden switch (state.heroMedia, KV heromedia:my-projects)
+  // and "Another", which picks another project for this preview (visitors get a random one on every visit).
+  var heroReady = false;
+  function setupHeroBar() {
+    var M = window.myProjects, intro = document.querySelector('.pg-intro');
+    if (heroReady || !M || !M.hero || !intro || !state || !state.heroMedia || CFG.page !== 'my-projects') return;
+    heroReady = true;
+    intro.classList.add('cvp-has-secbar');
+    var bar = document.createElement('div');
+    bar.className = 'cvp-secbar cvp-hero-bar';
+    bar.innerHTML = '<label class="cvp-secbar-sw" title="Show a random project picture in the hero to visitors"><input type="checkbox" role="switch"><span class="cvp-switch-track" aria-hidden="true"></span><span class="cvp-secbar-state"></span></label>' +
+      '<button type="button" class="cvp-secbar-btn cvp-hero-next" title="Show another project here (preview only: visitors get a random one)">↻ Another</button>';
+    intro.appendChild(bar);
+    var sw = bar.querySelector('input');
+    function layoutOk() { return ['cinema', 'cinema2', 'masonry'].indexOf(document.documentElement.getAttribute('data-projects-layout')) >= 0; }
+    function draw() {
+      var on = state.heroMedia.show;
+      sw.checked = on;
+      bar.querySelector('.cvp-secbar-state').textContent = on ? 'Project picture shown' : 'Project picture hidden';
+      bar.classList.toggle('is-hidden', !on);
+      bar.hidden = !layoutOk();
+      M.hero(on);
+    }
+    new MutationObserver(function () { bar.hidden = !layoutOk(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-projects-layout'] });
+    sw.addEventListener('change', function () {
+      send({ heroMedia: { show: sw.checked } }, sw.checked ? 'Visitors see a random project picture in the hero.' : 'The hero picture is hidden from visitors.').then(draw);
+    });
+    bar.querySelector('.cvp-hero-next').addEventListener('click', function () { M.hero(undefined, true); });
+    draw();
+  }
+
   // My Projects only: a bar on every project card (my-projects.js, window.myProjects). The switch shows or hides the
   // project for visitors; Edit opens its popup in edit mode, where every text, the keywords and the links are typed
   // into directly. Only what differs from my-projects.js is saved (state.content.edits), story texts per language.
@@ -895,6 +928,7 @@
       grid.querySelectorAll('.pg-card').forEach(function (card) {
         if (card.querySelector('.cvp-secbar')) return;
         var id = card.getAttribute('data-project-id'), p = M.project(id);
+        card.classList.add('cvp-has-secbar'); // some styles (Cinema) leave the card static
         var bar = document.createElement('div');
         bar.className = 'cvp-secbar';
         bar.innerHTML = '<label class="cvp-secbar-sw" title="Show this project to visitors"><input type="checkbox" role="switch"><span class="cvp-switch-track" aria-hidden="true"></span><span class="cvp-secbar-state"></span></label>' +
@@ -1033,7 +1067,7 @@
     var gmsg = sec.querySelector('.cvp-gal-msg');
     var saveBtn = sec.querySelector('.cvp-gal-save');
 
-    function say(t) { gmsg.textContent = t; }
+    function say(t) { gmsg.textContent = t; var pm = document.querySelector('.cvp-gal-topmsg'); if (pm) pm.textContent = t; }
     function setDirty(on) { dirty = on; saveBtn.disabled = !on; }
     function showOnPage() { if (window.pfGallery) window.pfGallery.show(photos); }
 
@@ -1112,6 +1146,9 @@
     sec.querySelector('.cvp-gal-addbtn input').addEventListener('change', function (e) {
       var files = [].slice.call(e.target.files);
       e.target.value = '';
+      addFiles(files);
+    });
+    function addFiles(files) {
       if (!files.length) return;
       var added = [], n = 0;
       var chain = Promise.resolve();
@@ -1121,19 +1158,167 @@
           return upload(f).then(function (src) { added.push({ src: src, album: 'Photos', caption: '', year: '' }); });
         });
       });
-      chain.then(function () { return save(photos.concat(added), added.length + (added.length === 1 ? ' photo added' : ' photos added') + '. Give them an album and caption, then Save text.'); })
+      chain.then(function () { return save(photos.concat(added), added.length + (added.length === 1 ? ' photo added' : ' photos added') + '. Give them a title and info with ✎ Edit.'); })
         .catch(function (err) { if (added.length) save(photos.concat(added), err.message); else say(err.message); });
-    });
+    }
     saveBtn.addEventListener('click', function () {
       var bad = photos.filter(function (p) { return p.year && !/^\d{4}$/.test(p.year); })[0];
       if (bad) { say('A year must have 4 digits.'); return; }
       save(photos, 'Saved.');
     });
+
+    // On the page: a bar at the top of the photo collection (⬆ Upload photos, several at once) and a bar on every
+    // photo: ⬆ Replace, ✎ Edit (title = album, info = caption, date = year), ✥ Move (drag the photo to choose the
+    // part the card shows: pos, CSS object-position) and ✕ Remove. The tiles are rebuilt by portfolio.js
+    // (pfGallery.show), so the bars are added again whenever the grid changes.
+    var fileIn = document.createElement('input');
+    fileIn.type = 'file'; fileIn.accept = 'image/*'; fileIn.hidden = true;
+    document.body.appendChild(fileIn);
+    var onPick = null;
+    function choose(multiple, cb) { fileIn.multiple = multiple; onPick = cb; fileIn.value = ''; fileIn.click(); }
+    fileIn.addEventListener('change', function () { var fs = [].slice.call(fileIn.files); fileIn.value = ''; if (fs.length && onPick) onPick(fs); });
+    function replaceAt(i, f) {
+      var p = photos[i];
+      say('Uploading…');
+      upload(f).then(function (src) {
+        var next = photos.slice();
+        next[i] = { src: src, album: p.album, caption: p.caption, year: p.year, alt: p.sample ? '' : p.alt };
+        return save(next, 'Photo replaced.');
+      }).catch(function (err) { say(err.message); });
+    }
+    function stop(el) { ['click', 'pointerdown', 'keydown', 'mousedown'].forEach(function (t) { el.addEventListener(t, function (e) { e.stopPropagation(); }); }); }
+
+    var pop = null;
+    function closePop() { if (pop) { pop.remove(); pop = null; } }
+    function editAt(i, tile) {
+      closePop();
+      var p = photos[i];
+      pop = document.createElement('form');
+      pop.className = 'cvp-gal-pop';
+      pop.innerHTML = '<p class="cvp-gal-pop-h">Edit photo</p>' +
+        '<label>Title (album)<input name="album" maxlength="100" required></label>' +
+        '<label>Info (caption)<textarea name="caption" maxlength="200" rows="3"></textarea></label>' +
+        '<label>Date (year)<input name="year" maxlength="4" inputmode="numeric" pattern="\\d{4}" placeholder="e.g. 2025"></label>' +
+        '<div class="cvp-gal-pop-btns"><button type="button" class="cvp-secbar-btn" data-x>Cancel</button><button type="submit" class="cvp-secbar-btn cvp-secbar-save">Save</button></div>';
+      pop.elements.album.value = p.album || '';
+      pop.elements.caption.value = p.caption || '';
+      pop.elements.year.value = p.year || '';
+      document.body.appendChild(pop);
+      var r = tile.getBoundingClientRect();
+      var w = pop.offsetWidth;
+      pop.style.left = Math.max(8, Math.min(window.scrollX + r.left + r.width / 2 - w / 2, window.scrollX + document.documentElement.clientWidth - w - 8)) + 'px';
+      pop.style.top = (window.scrollY + r.top + 48) + 'px';
+      pop.elements.album.focus();
+      pop.querySelector('[data-x]').addEventListener('click', closePop);
+      pop.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); });
+      pop.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var year = pop.elements.year.value.trim();
+        if (year && !/^\d{4}$/.test(year)) { say('A year must have 4 digits.'); return; }
+        var next = photos.slice();
+        next[i] = Object.assign({}, p, { album: pop.elements.album.value.trim() || 'Photos', caption: pop.elements.caption.value.trim(), year: year });
+        closePop();
+        save(next, 'Photo saved.');
+      });
+    }
+
+    var moving = null;
+    function moveAt(i, tile, bar) {
+      if (moving) moving.cancel();
+      var img = tile.querySelector('img');
+      var start = (photos[i].pos || getComputedStyle(img).objectPosition || '50% 50%').split(' ').map(function (v) { return parseFloat(v); });
+      var pos = [isNaN(start[0]) ? 50 : start[0], isNaN(start[1]) ? 50 : start[1]];
+      var before = img.style.objectPosition;
+      tile.classList.add('pf-moving');
+      bar.classList.add('is-moving');
+      var drag = null;
+      function down(e) { e.preventDefault(); e.stopPropagation(); drag = { x: e.clientX, y: e.clientY, p: pos.slice() }; img.setPointerCapture(e.pointerId); }
+      function move(e) {
+        if (!drag) return;
+        var r = img.getBoundingClientRect();
+        // dragging right shows more of the left side: the position goes down
+        pos[0] = Math.round(Math.max(0, Math.min(100, drag.p[0] - (e.clientX - drag.x) / r.width * 150)));
+        pos[1] = Math.round(Math.max(0, Math.min(100, drag.p[1] - (e.clientY - drag.y) / r.height * 150)));
+        img.style.objectPosition = pos[0] + '% ' + pos[1] + '%';
+      }
+      function up() { drag = null; }
+      function block(e) { if (bar.contains(e.target)) return; e.preventDefault(); e.stopImmediatePropagation(); } // the bar's Save/Cancel still work
+      img.addEventListener('pointerdown', down);
+      img.addEventListener('pointermove', move);
+      img.addEventListener('pointerup', up);
+      tile.addEventListener('click', block, true);
+      function end() {
+        img.removeEventListener('pointerdown', down); img.removeEventListener('pointermove', move); img.removeEventListener('pointerup', up);
+        tile.removeEventListener('click', block, true);
+        tile.classList.remove('pf-moving'); bar.classList.remove('is-moving');
+        moving = null;
+      }
+      moving = {
+        save: function () {
+          end();
+          var next = photos.slice();
+          next[i] = Object.assign({}, photos[i], { pos: pos[0] + '% ' + pos[1] + '%' });
+          save(next, 'Photo position saved.');
+        },
+        cancel: function () { img.style.objectPosition = before; end(); },
+      };
+      say('Drag the photo to choose the part the card shows, then Save.');
+    }
+
+    function decorate() {
+      var grid = document.querySelector('[data-photo-grid]');
+      if (!grid) return;
+      var section = grid.closest('.port-section');
+      if (section && !section.querySelector('.cvp-gal-topbar')) {
+        section.classList.add('cvp-has-secbar');
+        var top = document.createElement('div');
+        top.className = 'cvp-secbar cvp-gal-topbar';
+        top.innerHTML = '<span class="cvp-secbar-state cvp-gal-count"></span>' +
+          '<button type="button" class="cvp-secbar-btn cvp-secbar-save cvp-gal-up">⬆︎ Upload photos</button>' +
+          '<span class="cvp-secbar-note cvp-gal-topmsg" role="status"></span>';
+        section.insertBefore(top, section.firstChild);
+        top.querySelector('.cvp-gal-up').addEventListener('click', function () { choose(true, addFiles); });
+      }
+      var count = section && section.querySelector('.cvp-gal-count');
+      if (count) count.textContent = photos.length + (photos.length === 1 ? ' photo' : ' photos');
+      grid.querySelectorAll('.port-tile').forEach(function (tile) {
+        if (tile.querySelector('.cvp-tile-bar')) return;
+        var i = Number(tile.getAttribute('data-image'));
+        if (!photos[i]) return;
+        tile.classList.add('cvp-has-secbar');
+        var bar = document.createElement('div');
+        bar.className = 'cvp-secbar cvp-tile-bar';
+        bar.innerHTML = '<button type="button" class="cvp-secbar-btn" data-a="rep" title="Upload a new image in place of this one">⬆︎ Replace</button>' +
+          '<button type="button" class="cvp-secbar-btn" data-a="edit" title="Title, info and date">✎ Edit</button>' +
+          '<button type="button" class="cvp-secbar-btn" data-a="move" title="Drag the photo to choose the part the card shows">✥ Move</button>' +
+          '<button type="button" class="cvp-secbar-btn cvp-tile-del" data-a="del" title="Remove this photo" aria-label="Remove this photo">✕</button>' +
+          '<button type="button" class="cvp-secbar-btn cvp-secbar-save" data-a="msave">Save</button>' +
+          '<button type="button" class="cvp-secbar-btn" data-a="mcancel">Cancel</button>';
+        stop(bar);
+        bar.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-a]');
+          if (!b) return;
+          var a = b.getAttribute('data-a');
+          if (a === 'rep') choose(false, function (fs) { replaceAt(i, fs[0]); });
+          else if (a === 'edit') editAt(i, tile);
+          else if (a === 'move') moveAt(i, tile, bar);
+          else if (a === 'msave' && moving) moving.save();
+          else if (a === 'mcancel' && moving) moving.cancel();
+          else if (a === 'del') {
+            if (!confirm('Remove this photo from the gallery?')) return;
+            var next = photos.slice(); next.splice(i, 1); save(next, 'Photo removed.');
+          }
+        });
+        tile.appendChild(bar);
+      });
+    }
+    var gridEl = document.querySelector('[data-photo-grid]');
+    if (gridEl) new MutationObserver(function () { closePop(); decorate(); }).observe(gridEl, { childList: true });
     window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
     fetch('/api/gallery', { cache: 'no-store' })
       .then(function (r) { return r.json(); })
-      .then(function (d) { photos = d.photos || []; draw(); })
+      .then(function (d) { photos = d.photos || []; draw(); showOnPage(); decorate(); })
       .catch(function () { ul.innerHTML = '<li class="cvp-empty">Could not read the photos.</li>'; });
   })();
 

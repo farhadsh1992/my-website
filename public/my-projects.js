@@ -640,6 +640,52 @@
     });
   }
 
+  // Hero picture: the Cinema, Cinema 2 and Studio Masonry styles show one random project's card picture (image,
+  // GIF or looping video) in the hero instead of a portrait; a click opens that project. Switched on and off in
+  // /panel/my-projects (KV heromedia:my-projects, {show}); in the panel a hidden picture stays, faded.
+  var HERO_LAYOUTS = ['cinema', 'cinema2', 'masonry'];
+  var heroShow = true, heroPick = null;
+  function heroLayout() { return HERO_LAYOUTS.indexOf(document.documentElement.getAttribute('data-projects-layout')) >= 0; }
+  function heroCandidates() {
+    return PROJECTS.filter(function (p) {
+      return (p.cardVideo || p.video || p.cardImage || p.image) && (PANEL || CONTENT.hidden.indexOf(p.id) < 0);
+    });
+  }
+  function renderHero(reshuffle) {
+    var intro = document.querySelector('.pg-intro');
+    if (!intro) return;
+    var fig = intro.querySelector('.pg-hero-media');
+    var list = heroCandidates();
+    var on = heroLayout() && list.length && (heroShow || PANEL);
+    intro.classList.toggle('pg-hm-none', !on);
+    if (!on) { if (fig) fig.remove(); return; }
+    var ids = list.map(function (p) { return p.id; });
+    if (reshuffle || !heroPick || ids.indexOf(heroPick) < 0) {
+      var others = ids.filter(function (id) { return id !== heroPick; });
+      heroPick = (others.length ? others : ids)[Math.floor(Math.random() * (others.length || ids.length))];
+    }
+    var project = findProject(heroPick);
+    if (!fig || fig.getAttribute('data-project-id') !== heroPick) {
+      if (fig) fig.remove();
+      fig = document.createElement('figure');
+      fig.className = 'pg-hero-media';
+      fig.setAttribute('data-project-id', heroPick);
+      fig.tabIndex = 0;
+      fig.setAttribute('role', 'button');
+      var vsrc = project.cardVideo || project.video, isrc = project.cardImage || project.image;
+      if (vsrc) { var v = loopVideo(vsrc, project.cardPoster || project.poster); v.setAttribute('aria-hidden', 'true'); fig.appendChild(v); }
+      else { var im = document.createElement('img'); im.src = isrc; im.alt = ''; fig.appendChild(im); }
+      var cap = document.createElement('figcaption');
+      fig.appendChild(cap);
+      fig.addEventListener('click', function () { var p = findProject(fig.getAttribute('data-project-id')); if (p) openModal(p); });
+      fig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fig.click(); } });
+      intro.insertBefore(fig, intro.firstChild);
+    }
+    fig.querySelector('figcaption').textContent = project.title;
+    fig.setAttribute('aria-label', 'Open project: ' + project.title);
+    fig.classList.toggle('pg-hm-off', !heroShow);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     modal = document.getElementById('project-modal');
     if (!modal) return;
@@ -654,13 +700,22 @@
       onRender: function (f) { renderHooks.push(f); var g = document.getElementById('projects-grid'); if (g) f(g); },
       safeUrl: safeUrl,
       parts: STORY_PARTS,
+      hero: function (show, reshuffle) { if (typeof show === 'boolean') heroShow = show; renderHero(reshuffle); },
     };
     // first paint: the changes cached from the last visit; the live ones follow from /api/settings/my-projects
     var cached = null;
     if (!PANEL) { try { cached = JSON.parse(localStorage.getItem('projects-content-live') || 'null'); } catch (e) {} }
     if (cached) { CONTENT = { hidden: cached.hidden || [], edits: cached.edits || {} }; PROJECTS = merged(); }
+    try { var hc = JSON.parse(localStorage.getItem('projects-hero-live') || 'null'); if (hc && typeof hc.show === 'boolean') heroShow = hc.show; } catch (e) {}
     renderGrid();
+    renderHero();
+    renderHooks.push(function () { renderHero(); });
+    new MutationObserver(function () { renderHero(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-projects-layout'] });
     if (window.SiteLook && window.SiteLook.ready) window.SiteLook.ready.then(function (d) {
+      if (d && d.heroMedia) {
+        if (!PANEL) { try { localStorage.setItem('projects-hero-live', JSON.stringify(d.heroMedia)); } catch (e) {} }
+        heroShow = d.heroMedia.show; renderHero();
+      }
       if (!d || !d.content) return;
       if (!PANEL) { try { localStorage.setItem('projects-content-live', JSON.stringify(d.content)); } catch (e) {} }
       applyContent(d.content);

@@ -1,7 +1,7 @@
 /* My Projects style "cinema2" (Control Panel). Active when html[data-projects-layout="cinema2"].
    Cinema 2 (the "Cinema" theme of docs/Farhad-Researcher-Gallery-Styles.html; the CV's cv-styles/cinema2.css): the
    whole page as a film still. Warm near-black brown, cream ink, a gold accent, Iowan Old Style serif, monospaced
-   capitals, hairline rules and 2px corners. A tall hero with the cut-out portrait, slightly sepia, on a dim gold glow
+   capitals, hairline rules and 2px corners. A tall hero with a random project's card picture (my-projects.js), slightly sepia, on a dim gold glow
    and a faint film grid, under a dark 78deg gradient, with the serif title bottom-left. The gallery keeps the design
    file's rhythm: two columns, every third project across the full width with a letterbox (2.8:1) still; each still is
    numbered (01, 02, …) and its text sits under it, below a single rule. Keeps its own colours whatever colour is
@@ -52,11 +52,10 @@ html[data-projects-layout="cinema2"] body.projects-page .pg-intro {
   background:
     linear-gradient(0deg, var(--c2-bg) 0%, color-mix(in srgb, var(--c2-bg) 60%, transparent) 9%, transparent 30%),
     linear-gradient(78deg, var(--c2-bg) 1%, color-mix(in srgb, var(--c2-bg) 91%, transparent) 27%, color-mix(in srgb, var(--c2-bg) 52%, transparent) 56%, color-mix(in srgb, var(--c2-bg) 2%, transparent) 100%),
-    url("../assets/images/cv-cinema-portrait.webp") right -4% bottom 0 / auto 96% no-repeat,
     radial-gradient(ellipse 62% 78% at 74% 92%, var(--c2-glow), transparent 68%),
     var(--c2-art);
 }
-/* the portrait is a background: tint it sepia with a soft-light wash, and lay the faint film grid on top */
+/* tint the project picture sepia with a soft-light wash, and lay the faint film grid on top */
 html[data-projects-layout="cinema2"] body.projects-page .pg-intro::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background:
@@ -173,7 +172,6 @@ html[data-projects-layout="cinema2"] body.projects-page.pg .project-modal-links 
     min-height: 0; padding: clamp(250px, 66vw, 330px) 20px 22px;
     background:
       linear-gradient(0deg, var(--c2-bg) 0%, var(--c2-bg) calc(100% - clamp(250px, 66vw, 330px) + 10px), color-mix(in srgb, var(--c2-bg) 33%, transparent) calc(100% - clamp(180px, 46vw, 240px)), transparent 100%),
-      url("../assets/images/cv-cinema-portrait.webp") center top 16px / auto clamp(240px, 64vw, 320px) no-repeat,
       radial-gradient(ellipse 70% 60% at 50% 40%, var(--c2-glow), transparent 70%),
       var(--c2-art);
   }
@@ -210,3 +208,27 @@ html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="l
 html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"])  { --x-app-bg: var(--c2-bg); background-color: var(--c2-bg); }
 html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"])  .site-nav { background: var(--c2-bg); }
 html[data-site-style="cinema2"]:is([data-site-color="white"],[data-site-color="lightblue"]) body[class] { --c2-deep: color-mix(in srgb, var(--c2-bg) 95%, #000); }
+
+/* ---- hero picture: a random project's card picture on the right, under the sepia wash (my-projects.js) ---- */
+html[data-projects-layout="cinema2"] body.projects-page .pg-intro > :not(.pg-hero-media) { position: relative; z-index: 1; }
+html[data-projects-layout="cinema2"] body.projects-page .pg-intro > .pg-hero-media {
+  display: block; position: absolute; z-index: 0; inset: 0 0 0 auto; width: min(66%, 800px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 42%); mask-image: linear-gradient(90deg, transparent 0%, #000 42%);
+}
+html[data-projects-layout="cinema2"] body.projects-page .pg-intro > .pg-hero-media figcaption { top: 16px; bottom: auto; }
+@media (max-width: 640px) {
+  html[data-projects-layout="cinema2"] body.projects-page .pg-intro > .pg-hero-media {
+    inset: 0 0 auto 0; width: 100%; height: clamp(250px, 66vw, 330px);
+    -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 45%); mask-image: linear-gradient(0deg, transparent 0%, #000 45%);
+  }
+  html[data-projects-layout="cinema2"] body.projects-page .pg-intro.pg-hm-none { padding-top: 40px; }
+}
+
+/* tone the picture down so bright pictures (white backgrounds) sit in the dark hero */
+html[data-projects-layout="cinema2"] body.projects-page .pg-intro > .pg-hero-media :is(img, video) { filter: brightness(.82) saturate(.95); }
+html[data-projects-layout="cinema2"] body.projects-page .pg-intro > .pg-hero-media::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(0deg, var(--c2-bg) 0%, color-mix(in srgb, var(--c2-bg) 55%, transparent) 22%, transparent 50%),
+    linear-gradient(90deg, color-mix(in srgb, var(--c2-bg) 70%, transparent) 0%, transparent 55%);
+}
+html[data-projects-layout="cinema2"] body.projects-page .pg-intro > .pg-hero-media figcaption { z-index: 1; }

@@ -83,8 +83,12 @@
     var img = cover.querySelector('img');
     img.src = f.src;
     img.alt = f.alt || f.caption || f.album;
+    img.style.objectPosition = f.pos || '';
     if (f.sample) cover.setAttribute('data-sample', 'true'); else cover.removeAttribute('data-sample');
     cover.querySelector('figcaption').innerHTML = esc(f.album) + (f.year ? '<span>' + esc(f.year) + '</span>' : '');
+    // the page title is the caption of the photo shown (the album when it has none)
+    var h1 = cover.closest('.team-hero') && cover.closest('.team-hero').querySelector('h1');
+    if (h1) { h1.textContent = f.caption || f.album || ''; h1.classList.add('is-caption'); }
   }
   function startCover(root, photos) {
     var cover = root.querySelector('[data-cover]');
@@ -105,7 +109,8 @@
       var pre = new Image();
       pre.onload = function () {
         cover.classList.add('is-fading');
-        setTimeout(function () { setCover(cover, f); cover.classList.remove('is-fading'); }, 450);
+        root.querySelector('.team-hero').classList.add('is-fading');
+        setTimeout(function () { setCover(cover, f); cover.classList.remove('is-fading'); root.querySelector('.team-hero').classList.remove('is-fading'); }, 450);
       };
       pre.src = f.src;
     }, COVER_EVERY);
@@ -133,7 +138,7 @@
 
     grid.innerHTML = photos.map(function (p, i) {
       return '<button type="button" class="port-tile" data-image="' + i + '" data-team="' + esc(p.album) + '"' + (p.sample ? ' data-sample="true"' : '') + (p.video ? ' data-video="' + esc(p.video) + '"' : '') + '>' +
-        '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || p.caption || p.album) + '" loading="lazy">' +
+        '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || p.caption || p.album) + '" loading="lazy"' + (p.pos ? ' style="object-position:' + esc(p.pos) + '"' : '') + '>' +
         (p.video ? '<span class="port-tile-play" aria-hidden="true">▶</span>' : '') +
         '<span class="port-tile-copy"><span class="port-tile-title">' + esc(p.album) + '</span>' +
         (p.caption ? '<span class="port-photo-caption">' + esc(p.caption) + '</span>' : '') +

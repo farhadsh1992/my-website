@@ -155,3 +155,15 @@ body.projects-page .project-modal-subhead { margin: 1.1rem 0 .1rem; padding-top:
   font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--pg-accent, #e63946); }
 body.projects-page .project-modal-subhead[hidden] { display: none; }
 body.projects-page .project-modal-subhead + .project-modal-tech, body.projects-page .project-modal-subhead + .project-modal-links { margin-top: .5rem; }
+
+/* Hero picture (my-projects.js renderHero): a random project's card picture, shown only by the Cinema, Cinema 2 and
+   Studio Masonry styles (projects-styles/<style>.css); faded in /panel/my-projects while switched off. */
+body.projects-page .pg-hero-media { display: none; margin: 0; cursor: pointer; overflow: hidden; }
+body.projects-page .pg-hero-media :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+body.projects-page .pg-hero-media figcaption {
+  position: absolute; right: 14px; bottom: 12px; max-width: calc(100% - 28px); padding: 5px 10px; border-radius: 999px;
+  background: #000000a6; color: #fff; font: 700 11px/1.3 system-ui, -apple-system, sans-serif; letter-spacing: .04em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+body.projects-page .pg-hero-media:focus-visible { outline: 2px solid var(--pg-accent, #fff); outline-offset: 3px; }
+body.projects-page .pg-hero-media.pg-hm-off { opacity: .35; filter: grayscale(.7); }

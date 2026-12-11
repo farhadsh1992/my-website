@@ -105,6 +105,7 @@ async function readState(env, id) {
   if (P.toggle) state.visible = await isVisible(env, id);
   if (P.banner) state.banner = await readBanner(env, id);
   if (P.portrait) state.portrait = await readPortrait(env, id);
+  if (P.heroMedia) state.heroMedia = await readHeroMedia(env, id);
   if (P.focus) {
     const saved = env.CV_SETTINGS ? await env.CV_SETTINGS.get('focus:' + id, 'json') : null;
     state.focus = cleanFocus(saved) || {};
@@ -200,6 +201,12 @@ export async function onRequestPost({ request, env, page }) {
     for (const s of sizes) base[s] = { style: l.style, color: l.color };
     await env.CV_SETTINGS.put('look:' + page, JSON.stringify(base));
   }
+  if ('heroMedia' in body) {
+    if (!P.heroMedia) return json({ error: 'This page has no hero picture.' }, 400);
+    const x = cleanHeroMedia(body.heroMedia);
+    if (!x) return json({ error: 'heroMedia needs show (true or false).' }, 400);
+    await env.CV_SETTINGS.put('heromedia:' + page, JSON.stringify(x));
+  }
   if ('portrait' in body) {
     if (!P.portrait) return json({ error: 'This page has no portrait.' }, 400);
     const x = cleanPortrait(body.portrait);
@@ -223,7 +230,7 @@ export async function onRequestPost({ request, env, page }) {
     if (!schedule) return json({ error: 'Bad schedule: each period needs a built style and colour, a size, and a start date on or before the end date (at most ' + MAX_PERIODS + ').' }, 400);
     await env.CV_SETTINGS.put('schedule:' + page, JSON.stringify(schedule));
   }
-  if (!['look', 'schedule', 'download', 'focus', 'visible', 'sections', 'content', 'banner', 'portrait'].some((k) => k in body)) return json({ error: 'Nothing to save.' }, 400);
+  if (!['look', 'schedule', 'download', 'focus', 'visible', 'sections', 'content', 'banner', 'portrait', 'heroMedia'].some((k) => k in body)) return json({ error: 'Nothing to save.' }, 400);
   return json({ ok: true, ...(await readState(env, page)) });
 }
 
@@ -238,6 +245,17 @@ function cleanPortrait(x) {
 async function readPortrait(env, id) {
   const saved = env.CV_SETTINGS ? await env.CV_SETTINGS.get('portrait:' + id, 'json') : null;
   return cleanPortrait(saved) || { show: true, src: null };
+}
+
+// My Projects hero picture (KV "heromedia:<page>"): show = the Cinema, Cinema 2 and Studio Masonry styles show a
+// random project's card picture (image, GIF or video) in the hero (public/my-projects.js).
+function cleanHeroMedia(x) {
+  if (!x || typeof x !== 'object' || typeof x.show !== 'boolean') return null;
+  return { show: x.show };
+}
+async function readHeroMedia(env, id) {
+  const saved = env.CV_SETTINGS ? await env.CV_SETTINGS.get('heromedia:' + id, 'json') : null;
+  return cleanHeroMedia(saved) || { show: true };
 }
 
 // Blog banner (KV "banner:<page>"): bar = show the Flags / Physics / Deep learning / Play bar to visitors,

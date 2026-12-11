@@ -382,7 +382,9 @@ html[data-portfolio-style="atlas"] .portfolio[data-page="image-gallery"] .port-t
 .portfolio[data-page="image-gallery"] .port-lightbox img { border-radius: 14px; }
 .portfolio [data-cover] img { transition: opacity .45s ease; }
 .portfolio [data-cover].is-fading img { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .portfolio [data-cover] img { transition: none; } }
+.portfolio .team-hero h1.is-caption { font-size: clamp(30px, 4.8cqi, 68px); line-height: 1.02; transition: opacity .45s ease; }
+.portfolio .team-hero.is-fading h1.is-caption { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .portfolio [data-cover] img, .portfolio .team-hero h1.is-caption { transition: none; } }
 .team-hero.no-cover { grid-template-columns: minmax(0, 1fr); min-height: 0; }
 .team-hero.no-cover .port-copy { grid-column: 1; grid-row: 1; }
 html[data-portfolio-style="cinema"] .portfolio .team-hero.no-cover { background: radial-gradient(ellipse at right bottom, var(--glow), var(--bg) 62%); }
@@ -405,7 +407,9 @@ html[data-portfolio-style="cinema"] .portfolio .team-hero.no-cover { background:
 .port-lightbox [hidden] { display: none !important; }
 
 /* Researcher: portrait hidden in /panel/researcher (visitors: gone, one column; panel: faded) */
-.portfolio .research-hero.no-portrait { grid-template-columns: minmax(0,1fr); }
+/* stronger than every style's own hero columns (bento, atlas, swiss, classic, copper, …): the text takes the whole width */
+html[data-portfolio-style] .portfolio .research-hero.no-portrait, .portfolio .research-hero.no-portrait { grid-template-columns: minmax(0,1fr); }
+html[data-portfolio-style] .portfolio .research-hero.no-portrait .port-copy { grid-column: 1 / -1; grid-row: auto; }
 .portfolio .port-art.pf-off-panel { opacity: .35; filter: grayscale(.7); }
 .portfolio .port-art[hidden] { display: none !important; }
 

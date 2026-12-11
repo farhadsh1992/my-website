@@ -61,12 +61,12 @@ export const PAGES = {
   // 'pdf' = the résumé file public/assets/documents/farhad-shadmand-resume.pdf
   // focus: parts of the CV can be added to or removed from a focus area's highlight in the panel
   cv: { path: '/cv', title: 'CV', styles: ['classic', 'cinema', 'cinema2', 'old', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, downloads: ['page', 'pdf'], focus: true, sections: true, content: 'cv', toggle: true, shown: true },
-  'my-projects': { path: '/my-projects', title: 'My Projects', content: 'projects', styles: ['glass', 'spotlight', 'old', 'classic', 'cinema', 'cinema2', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },
+  'my-projects': { path: '/my-projects', title: 'My Projects', content: 'projects', heroMedia: true, styles: ['glass', 'spotlight', 'old', 'classic', 'cinema', 'cinema2', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },
   // Researcher and Image Gallery share portfolio.css. toggle: the panel can hide the page from the public; shown: public until switched off (otherwise hidden by
   // default; worker/index.js answers 404 and site.js hides its menu links). gallery: the panel edits the photos
   // (worker/gallery.js). research: the panel edits the table rows (worker/research.js).
-  researcher: { path: '/researcher', title: 'Researcher', styles: PORTFOLIO, colors: ['own', ...ALL_COLORS], toggle: true, research: true, portrait: true, content: 'researcher' },
-  'image-gallery': { path: '/image-gallery', title: 'Image Gallery', styles: ['cinema', ...PORTFOLIO.filter((s) => s !== 'cinema')], colors: ['own', ...ALL_COLORS], toggle: true, gallery: true },
+  researcher: { path: '/researcher', title: 'Researcher', styles: [...PORTFOLIO, 'classic', 'cinema2', 'glass', 'spotlight', 'copper', 'old'], colors: ['own', ...ALL_COLORS], toggle: true, research: true, portrait: true, content: 'researcher' },
+  'image-gallery': { path: '/image-gallery', title: 'Image Gallery', styles: ['cinema', ...PORTFOLIO.filter((s) => s !== 'cinema'), 'classic', 'cinema2', 'glass', 'spotlight', 'copper', 'old'], colors: ['own', ...ALL_COLORS], toggle: true, gallery: true },
   blog: { path: '/blog', title: 'Blog', styles: ['classic', 'copper', 'cinema', 'cinema2', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry'], colors: ALL_COLORS, toggle: true, shown: true, banner: true },
   'ai-twin': { path: '/ai-twin', title: 'AI Twin', styles: ['glass', 'old', 'classic', 'cinema', 'cinema2', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },
   home: { path: '/', title: 'Home', styles: [], colors: [] },

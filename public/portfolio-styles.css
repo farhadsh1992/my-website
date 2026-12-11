@@ -1,0 +1,331 @@
+/* Researcher and Image Gallery pages: the Control Panel styles built after the first eight (portfolio.css), so every style of the
+   catalogue (worker/pages.js) works here: old, classic, cinema2, glass, spotlight, copper.
+   Active when html[data-portfolio-style="<style>"] (public/site-style.js).
+   Palettes use :where(.portfolio), so they are weaker than the colour rules at the end of portfolio.css: the colour
+   chosen in the panel replaces them, "own" keeps them. Old and Copper keep their own colours (site-style.js sends
+   data-portfolio-color="own" for them). */
+
+/* ================= Old: the site's original look (style.css), near-black with the red #e63946 ================= */
+html[data-portfolio-style="old"] :where(.portfolio) {
+  --bg: #151516; --panel: #1e1e1f; --ink: #f5f5f5; --quiet: #b3b3b3; --accent: #e63946;
+  --line: rgba(255, 255, 255, .15); --art: #1e1e1f; --glow: #3a1f24;
+  --heading: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --radius: 10px; --hero-font: clamp(34px, 5.6cqi, 68px);
+}
+html[data-theme="light"][data-portfolio-style="old"] :where(.portfolio) {
+  --bg: #f7f7f8; --panel: #f0f0f0; --ink: #16181d; --quiet: #5b5f6a; --line: rgba(0, 0, 0, .12); --art: #ececee; --glow: #f3d5d8;
+}
+html[data-portfolio-style="old"] .pf-stage { box-shadow: none; border-radius: 0; width: min(100% - 32px, 1100px); }
+html[data-portfolio-style="old"] .portfolio .port-hero { text-align: center; grid-template-columns: minmax(0, 1fr); justify-items: center; border-bottom: 0; }
+html[data-portfolio-style="old"] .portfolio .port-hero .port-art { order: -1; }
+html[data-portfolio-style="old"] .portfolio .port-copy { justify-items: center; }
+html[data-portfolio-style="old"] .portfolio .port-hero :is(h1, h2) { letter-spacing: -.02em; font-weight: 700; }
+html[data-portfolio-style="old"] .portfolio .port-deck { margin-inline: auto; }
+html[data-portfolio-style="old"] .portfolio .port-kicker::before { display: none; }
+html[data-portfolio-style="old"] .portfolio .research-hero .port-art {
+  width: clamp(130px, 22cqi, 210px); aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--accent); background: var(--panel);
+}
+html[data-portfolio-style="old"] .portfolio .research-hero .port-art::before { display: none; }
+html[data-portfolio-style="old"] .portfolio .research-hero .port-art.is-portrait img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }
+html[data-portfolio-style="old"] .portfolio .port-cta { border-radius: 999px; }
+html[data-portfolio-style="old"] .portfolio .port-section :is(h2, h3) { letter-spacing: -.02em; font-weight: 700; font-size: clamp(22px, 3cqi, 34px); }
+html[data-portfolio-style="old"] .portfolio .port-table thead th { background: transparent; color: var(--quiet); text-transform: uppercase; letter-spacing: .06em; font-size: .78em; }
+html[data-portfolio-style="old"] .portfolio .port-table tbody tr:hover > * { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+@container portfolio (max-width: 698px) {
+  html[data-portfolio-style="old"] .portfolio .research-hero .port-art { display: block; width: 110px; }
+}
+
+/* ================= Classic: the CV's standard design, a coloured header band and clean tables ================= */
+html[data-portfolio-style="classic"] :where(.portfolio) {
+  --bg: #f6f8fb; --panel: #ffffff; --ink: #14253a; --quiet: #4b5d73; --accent: #1f5c99; --line: #d6e0eb; --art: #18395f; --glow: #2c5c8f;
+  --heading: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --radius: 10px; --hero-font: clamp(34px, 5.8cqi, 72px);
+}
+html[data-portfolio-style="classic"] .portfolio .port-hero {
+  background: linear-gradient(135deg, var(--art), color-mix(in srgb, var(--art) 70%, #000)); border-bottom: 4px solid var(--accent);
+}
+/* the own (navy) band needs light text; with a chosen colour the band is the colour's art shade under its own ink */
+html[data-portfolio-style="classic"][data-portfolio-color="own"] .portfolio .port-hero { --ink: #ffffff; --quiet: #d4e3f5; --accent: #a7d0ff; --line: #ffffff33; --bg: #18395f; color: var(--ink); }
+html[data-portfolio-style="classic"] .portfolio .port-hero :is(h1, h2) { letter-spacing: -.035em; font-weight: 750; }
+html[data-portfolio-style="classic"] .portfolio .research-hero { grid-template-columns: minmax(0, 1fr) clamp(150px, 24cqi, 260px); }
+html[data-portfolio-style="classic"] .portfolio .research-hero .port-art {
+  aspect-ratio: 1; border-radius: 50%; border: 5px solid color-mix(in srgb, var(--ink) 85%, transparent); background: color-mix(in srgb, var(--ink) 12%, transparent);
+  box-shadow: 0 14px 30px -12px #0009;
+}
+html[data-portfolio-style="classic"] .portfolio .research-hero .port-art::before { display: none; }
+html[data-portfolio-style="classic"] .portfolio .research-hero .port-art.is-portrait img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }
+html[data-portfolio-style="classic"] .portfolio .port-section :is(h2, h3) { letter-spacing: -.03em; font-size: clamp(22px, 3.2cqi, 36px); padding-bottom: 8px; position: relative; }
+html[data-portfolio-style="classic"] .portfolio .port-section-head :is(h2, h3)::after { content: ""; position: absolute; left: 0; bottom: 0; width: 46px; height: 3px; border-radius: 2px; background: var(--accent); }
+html[data-portfolio-style="classic"] .portfolio .port-section + .port-section { border-top: 0; }
+html[data-portfolio-style="classic"] .portfolio .port-table { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+html[data-portfolio-style="classic"] .portfolio .port-table thead th { background: color-mix(in srgb, var(--accent) 12%, var(--panel)); color: var(--ink); border-top: 0; text-transform: uppercase; letter-spacing: .05em; font-size: .8em; }
+html[data-portfolio-style="classic"] .portfolio .port-table tbody tr:last-child > * { border-bottom: 0; }
+html[data-portfolio-style="classic"] .portfolio .port-table tbody tr:nth-child(even) > * { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+@container portfolio (max-width: 698px) {
+  html[data-portfolio-style="classic"] .portfolio .port-table { background: transparent; border: 0; overflow: visible; }
+  html[data-portfolio-style="classic"] .portfolio .research-hero { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ================= Cinema 2: the whole page as a film still (any colour; own = the original gold) ================= */
+html[data-portfolio-style="cinema2"] :where(.portfolio) {
+  --bg: #1a1512; --panel: #221b16; --ink: #fff5e3; --quiet: #d8cbb8; --accent: #fac77e; --line: #594635; --art: #3d271e; --glow: #8c6339;
+  --heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --radius: 2px; --hero-font: clamp(40px, 7.4cqi, 112px);
+}
+html[data-portfolio-style="cinema2"] .pf-stage { width: 100%; margin: 0; border-radius: 0; box-shadow: none; }
+html[data-portfolio-style="cinema2"] .portfolio { min-height: calc(100vh - 60px); counter-reset: c2sec; position: relative; }
+/* film grain */
+html[data-portfolio-style="cinema2"] .portfolio::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: .07; mix-blend-mode: overlay;
+  background: repeating-radial-gradient(circle at 17% 32%, #fff 0 1px, transparent 1px 3px), repeating-radial-gradient(circle at 73% 61%, #000 0 1px, transparent 1px 4px);
+}
+html[data-portfolio-style="cinema2"] .portfolio .research-hero {
+  position: relative; min-height: clamp(340px, 52cqi, 640px); grid-template-columns: minmax(0, 1fr); align-items: end; overflow: hidden;
+  padding-block: clamp(40px, 7cqi, 96px); border-bottom: 1px solid var(--line);
+  background: radial-gradient(ellipse 55% 80% at 82% 100%, var(--glow), transparent 70%), var(--bg);
+}
+html[data-portfolio-style="cinema2"] .portfolio .research-hero .port-art {
+  position: absolute; inset: 0 0 0 auto; width: min(58%, 640px); height: 100%; aspect-ratio: auto; min-height: 0;
+  border: 0; border-radius: 0; background: none; z-index: 0;
+}
+html[data-portfolio-style="cinema2"] .portfolio .research-hero .port-art::before { display: none; }
+html[data-portfolio-style="cinema2"] .portfolio .research-hero .port-art.is-portrait img { inset: auto 0 0 auto; width: 100%; height: 96%; object-fit: contain; object-position: right bottom; filter: sepia(.25) contrast(1.05) saturate(.9); }
+html[data-portfolio-style="cinema2"] .portfolio .research-hero::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(90deg, var(--bg) 18%, color-mix(in srgb, var(--bg) 70%, transparent) 46%, transparent 75%), linear-gradient(0deg, var(--bg), transparent 30%);
+}
+html[data-portfolio-style="cinema2"] .portfolio .research-hero .port-copy { position: relative; z-index: 1; max-width: 62%; }
+html[data-portfolio-style="cinema2"] .portfolio .research-hero.no-portrait .port-copy { max-width: none; }
+html[data-portfolio-style="cinema2"] .portfolio .port-hero :is(h1, h2) { font-weight: 500; letter-spacing: -.04em; }
+html[data-portfolio-style="cinema2"] .portfolio .port-hero :is(h1, h2) em { font-style: italic; }
+html[data-portfolio-style="cinema2"] .portfolio .port-cta { border-radius: 2px; text-transform: uppercase; letter-spacing: .1em; font-size: 10px; }
+html[data-portfolio-style="cinema2"] .portfolio .port-section { counter-increment: c2sec; }
+html[data-portfolio-style="cinema2"] .portfolio .port-section-head :is(h2, h3) { font-weight: 500; letter-spacing: -.03em; }
+html[data-portfolio-style="cinema2"] .portfolio .port-section-head :is(h2, h3)::before {
+  content: counter(c2sec, decimal-leading-zero) " —"; display: block; margin-bottom: 8px; color: var(--accent);
+  font: 700 10px/1.4 var(--meta); letter-spacing: .16em;
+}
+html[data-portfolio-style="cinema2"] .portfolio .port-table thead th { background: transparent; color: var(--accent); font: 700 10px/1.5 var(--meta); text-transform: uppercase; letter-spacing: .12em; border-top: 1px solid var(--accent); }
+html[data-portfolio-style="cinema2"] .portfolio .port-table tbody th strong { font-family: var(--heading); font-weight: 500; font-size: 1.3em; letter-spacing: -.01em; }
+html[data-portfolio-style="cinema2"] .portfolio .port-table tbody tr:hover > * { background: color-mix(in srgb, var(--glow) 18%, transparent); }
+html[data-portfolio-style="cinema2"] .portfolio .port-search input { border-radius: 2px; }
+@container portfolio (max-width: 698px) {
+  html[data-portfolio-style="cinema2"] .portfolio .research-hero .port-art { display: block; width: 70%; opacity: .55; }
+  html[data-portfolio-style="cinema2"] .portfolio .research-hero .port-copy { max-width: none; }
+}
+
+/* ================= Glass: frosted glass cards on a soft glow (any colour) ================= */
+html[data-portfolio-style="glass"] :where(.portfolio) {
+  --bg: #101b2e; --panel: #1a2a44; --ink: #eef5ff; --quiet: #b9cbe3; --accent: #b4d7ff; --line: #ffffff26; --art: #1f304a; --glow: #3a6aa8;
+  --radius: 18px; --hero-font: clamp(36px, 6.4cqi, 88px);
+}
+html[data-portfolio-style="glass"] .portfolio {
+  background:
+    radial-gradient(ellipse 50% 40% at 12% 8%, color-mix(in srgb, var(--glow) 75%, transparent), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 92% 38%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 30% 92%, color-mix(in srgb, var(--glow) 55%, transparent), transparent 70%),
+    var(--bg);
+  padding-bottom: clamp(12px, 3cqi, 36px);
+}
+html[data-portfolio-style="glass"] .portfolio :is(.port-hero, .port-section) {
+  margin: clamp(12px, 2.6cqi, 32px) clamp(10px, 2.6cqi, 32px) 0;
+  background: color-mix(in srgb, var(--panel) 48%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); border-radius: var(--radius);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 18%, transparent), 0 18px 40px -22px #000a;
+}
+html[data-portfolio-style="glass"] .portfolio .port-section + .port-section { border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
+html[data-portfolio-style="glass"] .portfolio .port-foot { border-top: 0; }
+html[data-portfolio-style="glass"] .portfolio .port-hero :is(h1, h2) { letter-spacing: -.05em; }
+html[data-portfolio-style="glass"] .portfolio .research-hero .port-art {
+  border-radius: 50%; aspect-ratio: 1; border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  background: radial-gradient(circle at 50% 85%, var(--glow), color-mix(in srgb, var(--panel) 60%, transparent) 70%);
+}
+html[data-portfolio-style="glass"] .portfolio .research-hero .port-art::before { display: none; }
+html[data-portfolio-style="glass"] .portfolio .research-hero .port-art.is-portrait img { inset: auto 8% 0; width: 84%; height: 92%; }
+html[data-portfolio-style="glass"] .portfolio .port-cta { border-radius: 999px; background: color-mix(in srgb, var(--panel) 50%, transparent); }
+html[data-portfolio-style="glass"] .portfolio .port-cta:first-child { background: var(--accent); }
+html[data-portfolio-style="glass"] .portfolio .port-table { border-spacing: 0 6px; }
+html[data-portfolio-style="glass"] .portfolio .port-table thead th { background: transparent; border-top: 0; }
+html[data-portfolio-style="glass"] .portfolio .port-table tbody tr > * { background: color-mix(in srgb, var(--ink) 6%, transparent); border-bottom: 0; }
+html[data-portfolio-style="glass"] .portfolio .port-table tbody tr > :first-child { border-radius: 12px 0 0 12px; }
+html[data-portfolio-style="glass"] .portfolio .port-table tbody tr > :last-child { border-radius: 0 12px 12px 0; }
+html[data-portfolio-style="glass"] .portfolio .port-search input { border-radius: 999px; background: color-mix(in srgb, var(--panel) 50%, transparent); padding-inline: 14px; }
+@container portfolio (max-width: 698px) {
+  html[data-portfolio-style="glass"] .portfolio .port-table tbody tr { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  html[data-portfolio-style="glass"] .portfolio .port-table tbody tr > * { background: none; border-radius: 0; }
+}
+
+/* ================= Spotlight: a beam of light on the hero, rows as cards in two wide columns (any colour) ================= */
+html[data-portfolio-style="spotlight"] :where(.portfolio) {
+  --bg: #0c1424; --panel: #13203a; --ink: #eef6ff; --quiet: #a9bdd8; --accent: #b6d8ff; --line: #26395a; --art: #16264a; --glow: #2d5aa0;
+  --radius: 16px; --hero-font: clamp(38px, 6.8cqi, 96px);
+}
+html[data-portfolio-style="spotlight"] .portfolio .port-hero {
+  position: relative;
+  background:
+    radial-gradient(ellipse 38% 85% at 72% -10%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 70%),
+    conic-gradient(from 180deg at 72% -12%, transparent 160deg, color-mix(in srgb, var(--accent) 10%, transparent) 175deg 185deg, transparent 200deg),
+    var(--bg);
+}
+html[data-portfolio-style="spotlight"] .portfolio .research-hero .port-art { border: 0; background: radial-gradient(ellipse 60% 45% at 50% 100%, var(--glow), transparent 75%); }
+html[data-portfolio-style="spotlight"] .portfolio .research-hero .port-art::before { display: none; }
+html[data-portfolio-style="spotlight"] .portfolio .port-hero :is(h1, h2) { letter-spacing: -.06em; }
+html[data-portfolio-style="spotlight"] .portfolio .port-section-head :is(h2, h3) { letter-spacing: -.05em; }
+html[data-portfolio-style="spotlight"] .portfolio .port-table,
+html[data-portfolio-style="spotlight"] .portfolio .port-table tbody { display: block; }
+html[data-portfolio-style="spotlight"] .portfolio .port-table thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+html[data-portfolio-style="spotlight"] .portfolio .port-table tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+html[data-portfolio-style="spotlight"] .portfolio .port-table tbody tr {
+  position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; padding: 14px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: radial-gradient(ellipse 70% 55% at 50% 0%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 75%), var(--panel);
+  transition: border-color .15s ease, transform .15s ease;
+}
+html[data-portfolio-style="spotlight"] .portfolio .port-table tbody tr:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); transform: translateY(-2px); }
+html[data-portfolio-style="spotlight"] .portfolio .port-table tbody tr > :is(th, td) { display: block; padding: 6px; border: 0; }
+html[data-portfolio-style="spotlight"] .portfolio .port-table tbody th { grid-column: 1 / -1; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+html[data-portfolio-style="spotlight"] .portfolio .port-areas-table tbody tr > td { grid-column: 1 / -1; }
+html[data-portfolio-style="spotlight"] .portfolio .port-cell-label { display: block; color: var(--accent); font: 700 10px/1.5 var(--meta); text-transform: uppercase; letter-spacing: .1em; }
+@container portfolio (max-width: 698px) {
+  html[data-portfolio-style="spotlight"] .portfolio .port-table tbody { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { html[data-portfolio-style="spotlight"] .portfolio .port-table tbody tr { transition: none; } }
+
+/* ================= Copper: warm rust banner, serif headings, glassy row cards (own colours) ================= */
+html[data-portfolio-style="copper"] :where(.portfolio) {
+  --bg: #1b1717; --panel: #261f1f; --ink: #fff5ee; --quiet: #cbbbaf; --accent: #ffa98e; --line: #50403a; --art: #5c1a0b; --glow: #b5512c;
+  --heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --radius: 16px; --hero-font: clamp(36px, 6.2cqi, 84px);
+}
+html[data-theme="light"][data-portfolio-style="copper"] :where(.portfolio) {
+  --bg: #fbf4ef; --panel: #ffffff; --ink: #2a1712; --quiet: #6b5148; --accent: #9c2007; --line: #e8d6cb;
+}
+html[data-portfolio-style="copper"] .portfolio .port-hero {
+  --ink: #fff5ee; --quiet: #f0d9cc; --accent: #ffc3a8; --line: #ffffff2e; --bg: #3a120a; color: var(--ink);
+  background:
+    radial-gradient(ellipse at 82% 20%, #ffb38c55, transparent 55%),
+    radial-gradient(ellipse at 12% 110%, #ffd0b02e, transparent 50%),
+    repeating-linear-gradient(115deg, #ffffff0a 0 2px, transparent 2px 14px),
+    linear-gradient(115deg, #241210 0%, #5c1a0b 38%, #8a2a10 70%, #b5512c 100%);
+  border-bottom: 0;
+}
+html[data-portfolio-style="copper"] .portfolio .port-hero :is(h1, h2) { font-weight: 600; letter-spacing: -.035em; }
+html[data-portfolio-style="copper"] .portfolio .research-hero { grid-template-columns: minmax(0, 1fr) clamp(150px, 25cqi, 270px); }
+html[data-portfolio-style="copper"] .portfolio .research-hero .port-art {
+  aspect-ratio: 1; border-radius: 50%; border: 5px solid #ffe3d1; background: radial-gradient(circle at 50% 80%, #b5512c, #3a120a 75%);
+  box-shadow: 0 20px 44px -16px #000c; transform: translateY(clamp(18px, 5cqi, 54px));
+}
+html[data-portfolio-style="copper"] .portfolio .research-hero .port-art::before { display: none; }
+html[data-portfolio-style="copper"] .portfolio .research-hero .port-art.is-portrait img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }
+html[data-portfolio-style="copper"] .portfolio .port-section-head :is(h2, h3) { font-weight: 600; letter-spacing: -.02em; }
+html[data-portfolio-style="copper"] .portfolio .port-section + .port-section { border-top: 0; }
+html[data-portfolio-style="copper"] .portfolio .port-cta { border-radius: 999px; }
+html[data-portfolio-style="copper"] .portfolio .port-table { border-spacing: 0 8px; }
+html[data-portfolio-style="copper"] .portfolio .port-table thead th { background: transparent; border-top: 0; text-transform: uppercase; letter-spacing: .08em; font-size: .78em; }
+html[data-portfolio-style="copper"] .portfolio .port-table tbody tr > * {
+  background: color-mix(in srgb, var(--panel) 85%, transparent); border-bottom: 0;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent) inset;
+}
+html[data-portfolio-style="copper"] .portfolio .port-table tbody tr > :first-child { border-radius: 14px 0 0 14px; border-left: 3px solid var(--accent); }
+html[data-portfolio-style="copper"] .portfolio .port-table tbody tr > :last-child { border-radius: 0 14px 14px 0; }
+html[data-portfolio-style="copper"] .portfolio .port-table tbody th strong { font-family: var(--heading); font-weight: 600; }
+@container portfolio (max-width: 698px) {
+  html[data-portfolio-style="copper"] .portfolio .research-hero .port-art { display: none; }
+  html[data-portfolio-style="copper"] .portfolio .research-hero { grid-template-columns: minmax(0, 1fr); }
+  html[data-portfolio-style="copper"] .portfolio .port-table tbody tr { border-left: 3px solid var(--accent); }
+  html[data-portfolio-style="copper"] .portfolio .port-table tbody tr > :is(*, :first-child, :last-child) { background: none; box-shadow: none; border-radius: 0; border-left: 0; }
+}
+
+/* =====================================================================================================
+   Image Gallery (image-gallery.html): the same six styles for the cover photo (.team-hero) and the photo grid.
+   ===================================================================================================== */
+:is(html[data-portfolio-style="old"], html[data-portfolio-style="classic"], html[data-portfolio-style="cinema2"],
+    html[data-portfolio-style="glass"], html[data-portfolio-style="spotlight"], html[data-portfolio-style="copper"])
+  .portfolio[data-page="image-gallery"] .team-hero .port-art::before { display: none; }
+
+/* Old: centred title, the cover as a wide rounded strip under it, square photos in three columns */
+html[data-portfolio-style="old"] .portfolio .team-hero .port-art { order: 0; width: 100%; aspect-ratio: 2.4; min-height: 0; border: 0; border-radius: 10px; }
+html[data-portfolio-style="old"] .portfolio[data-page="image-gallery"] .port-tile { border-radius: 10px; background: var(--panel); border-color: transparent; }
+html[data-portfolio-style="old"] .portfolio .port-tile img { aspect-ratio: 1; }
+html[data-portfolio-style="old"] .portfolio .port-tile:hover { border-color: var(--accent); }
+html[data-portfolio-style="old"] .portfolio .port-team-filter select { border-radius: 999px; padding-inline: 12px; }
+
+/* Classic: the cover in the header band as a framed photo, white cards with a soft shadow */
+html[data-portfolio-style="classic"] .portfolio .team-hero .port-art {
+  aspect-ratio: 1.35; min-height: 0; border: 5px solid color-mix(in srgb, var(--ink) 85%, transparent); border-radius: 12px; box-shadow: 0 16px 34px -14px #000a;
+}
+html[data-portfolio-style="classic"] .portfolio[data-page="image-gallery"] .port-tile { border-radius: 12px; box-shadow: 0 2px 4px #0000000d, 0 10px 22px -14px #0000004d; }
+html[data-portfolio-style="classic"] .portfolio[data-page="image-gallery"] .port-tile:hover { transform: translateY(-2px); }
+html[data-portfolio-style="classic"] .portfolio[data-page="image-gallery"] .port-tile { transition: transform .15s ease, border-color .15s ease; }
+
+/* Cinema 2: the cover fills the whole hero behind the title; photos in the film rhythm (every third one wide) */
+html[data-portfolio-style="cinema2"] .portfolio .team-hero {
+  position: relative; min-height: clamp(340px, 52cqi, 640px); grid-template-columns: minmax(0, 1fr); align-items: end; overflow: hidden;
+  padding-block: clamp(40px, 7cqi, 96px); background: var(--bg);
+}
+html[data-portfolio-style="cinema2"] .portfolio .team-hero .port-art {
+  position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; min-height: 0; border: 0; border-radius: 0; z-index: 0;
+}
+html[data-portfolio-style="cinema2"] .portfolio .team-hero .port-art img { filter: sepia(.2) contrast(1.05) saturate(.9); }
+html[data-portfolio-style="cinema2"] .portfolio .team-hero .port-art::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, var(--bg) 8%, color-mix(in srgb, var(--bg) 60%, transparent) 45%, transparent 80%), linear-gradient(0deg, var(--bg), transparent 45%);
+}
+html[data-portfolio-style="cinema2"] .portfolio .team-hero .port-art figcaption { inset: auto 0 0 auto; z-index: 2; text-align: right; background: none; padding: 14px var(--space); }
+html[data-portfolio-style="cinema2"] .portfolio .team-hero .port-copy { position: relative; z-index: 1; max-width: 60%; }
+html[data-portfolio-style="cinema2"] .portfolio .port-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+html[data-portfolio-style="cinema2"] .portfolio .port-photo-grid .port-tile:nth-child(3n+1) { grid-column: 1 / -1; }
+html[data-portfolio-style="cinema2"] .portfolio .port-photo-grid .port-tile:nth-child(3n+1) img { aspect-ratio: 2.6; }
+html[data-portfolio-style="cinema2"] .portfolio[data-page="image-gallery"] .port-tile { border-radius: 2px; background: transparent; border: 0; border-top: 1px solid var(--line); }
+html[data-portfolio-style="cinema2"] .portfolio[data-page="image-gallery"] .port-tile img { border-radius: 2px; filter: sepia(.15) saturate(.92); transition: filter .25s ease, transform .18s ease; }
+html[data-portfolio-style="cinema2"] .portfolio[data-page="image-gallery"] .port-tile:hover img { filter: none; }
+html[data-portfolio-style="cinema2"] .portfolio .port-tile-copy { padding-inline: 0; }
+html[data-portfolio-style="cinema2"] .portfolio .port-tile-title { font-family: var(--heading); font-weight: 500; font-size: 17px; }
+html[data-portfolio-style="cinema2"] .portfolio .port-team-filter select { border-radius: 2px; }
+@container portfolio (max-width: 698px) {
+  html[data-portfolio-style="cinema2"] .portfolio .team-hero .port-copy { max-width: none; }
+  html[data-portfolio-style="cinema2"] .portfolio .team-hero .port-art::after { background: linear-gradient(0deg, var(--bg) 35%, color-mix(in srgb, var(--bg) 55%, transparent) 70%, transparent); }
+  html[data-portfolio-style="cinema2"] .portfolio .port-photo-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Glass: the cover as a rounded pane, photos on frosted cards */
+html[data-portfolio-style="glass"] .portfolio .team-hero .port-art { border-radius: 16px; border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); }
+html[data-portfolio-style="glass"] .portfolio[data-page="image-gallery"] .port-tile {
+  border-radius: 20px; background: color-mix(in srgb, var(--panel) 45%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent);
+}
+html[data-portfolio-style="glass"] .portfolio[data-page="image-gallery"] .port-tile img { margin: 8px 8px 0; width: calc(100% - 16px); border-radius: 14px; }
+html[data-portfolio-style="glass"] .portfolio .port-team-filter select { border-radius: 999px; padding-inline: 12px; background: color-mix(in srgb, var(--panel) 50%, transparent); }
+
+/* Spotlight: the cover under the beam, photos large in two wide columns with a light from above */
+html[data-portfolio-style="spotlight"] .portfolio .team-hero .port-art { border: 0; border-radius: 16px; box-shadow: 0 0 0 1px var(--line), 0 30px 60px -30px color-mix(in srgb, var(--accent) 45%, transparent); }
+html[data-portfolio-style="spotlight"] .portfolio .port-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+html[data-portfolio-style="spotlight"] .portfolio .port-tile img { aspect-ratio: 1.5; }
+html[data-portfolio-style="spotlight"] .portfolio[data-page="image-gallery"] .port-tile {
+  border-radius: 18px; background: radial-gradient(ellipse 70% 60% at 50% 100%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 75%), var(--panel);
+  transition: border-color .15s ease, transform .15s ease;
+}
+html[data-portfolio-style="spotlight"] .portfolio[data-page="image-gallery"] .port-tile:hover { transform: translateY(-3px); }
+html[data-portfolio-style="spotlight"] .portfolio .port-tile-copy { padding: 12px 30px 14px 14px; }
+@container portfolio (max-width: 698px) {
+  html[data-portfolio-style="spotlight"] .portfolio .port-photo-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Copper: the cover framed in cream over the rust banner's edge, warm rounded cards with serif titles */
+html[data-portfolio-style="copper"] .portfolio .team-hero .port-art {
+  aspect-ratio: 1.3; min-height: 0; border: 5px solid #ffe3d1; border-radius: 18px; box-shadow: 0 20px 44px -16px #000c;
+  transform: translateY(clamp(18px, 5cqi, 54px));
+}
+html[data-portfolio-style="copper"] .portfolio[data-page="image-gallery"] .port-tile { border-radius: 18px; background: color-mix(in srgb, var(--panel) 90%, transparent); border-color: var(--line); }
+html[data-portfolio-style="copper"] .portfolio[data-page="image-gallery"] .port-tile:hover { border-color: var(--accent); }
+html[data-portfolio-style="copper"] .portfolio .port-tile-title { font-family: var(--heading); font-weight: 600; font-size: 15px; }
+html[data-portfolio-style="copper"] .portfolio .port-team-filter select { border-radius: 999px; padding-inline: 12px; }
+@container portfolio (max-width: 698px) {
+  html[data-portfolio-style="copper"] .portfolio .team-hero { grid-template-columns: minmax(0, 1fr); }
+  html[data-portfolio-style="copper"] .portfolio .team-hero .port-art { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-portfolio-style] .portfolio[data-page="image-gallery"] .port-tile { transition: none; }
+}

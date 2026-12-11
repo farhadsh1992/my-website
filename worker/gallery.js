@@ -7,7 +7,7 @@
 // GET  /gallery-img/<id>           the uploaded image (cached for a year: an id is never reused)
 //
 // Until the list is first saved in the panel, it comes from public/assets/images/gallery/photos.json.
-// KV namespace CV_SETTINGS: "gallery:list" = JSON list of { src, album, caption, alt, year, sample },
+// KV namespace CV_SETTINGS: "gallery:list" = JSON list of { src, album, caption, alt, year, sample, video, pos },
 // "gimg:<id>" = image bytes with metadata { type }. Images no longer in the list are deleted when it is saved.
 import { checkSession } from './session.js';
 
@@ -35,6 +35,8 @@ function cleanList(list) {
     const item = { src: p.src, album: text(p.album, 100) || 'Photos', caption: text(p.caption, 200), alt: text(p.alt, 200), year };
     if (p.sample === true) item.sample = true;
     if (typeof p.video === 'string' && STATIC_VID.test(p.video)) item.video = p.video;
+    // pos = which part of the photo the cards show (CSS object-position, set by dragging in the panel)
+    if (typeof p.pos === 'string' && /^(100|\d{1,2})% (100|\d{1,2})%$/.test(p.pos)) item.pos = p.pos;
     out.push(item);
   }
   return out;
