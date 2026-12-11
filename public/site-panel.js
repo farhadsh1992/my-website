@@ -31,7 +31,7 @@
   if (CFG.embed) {
     window.addEventListener('message', function (e) {
       if (e.origin !== location.origin || !e.data || e.data.type !== 'site-look') return;
-      SL.apply({ style: e.data.style, color: e.data.color });
+      SL.apply({ style: e.data.style, color: e.data.color, mode: e.data.mode });
     });
     window.addEventListener('message', function (e) {
       if (e.origin === location.origin && e.data && e.data.type === 'cv-sections' && window.cvPages) window.cvPages.set(e.data.sections);
@@ -103,8 +103,11 @@
   function sName(id) { var s = find(CAT.styles, id); return s ? s.name : id; }
   function cName(id) { var c = find(CAT.colors, id); return c ? c.name : id; }
   function ownColor(style) { return (CAT.ownColor || []).indexOf(style) >= 0; }
-  function lookName(l) { return l ? sName(l.style) + (ownColor(l.style) ? '' : ' · ' + cName(l.color)) : '—'; }
-  function same(a, b) { return !!a && !!b && a.style === b.style && (a.color === b.color || ownColor(a.style)); }
+  var MODE_NAMES = { auto: 'visitor’s light/dark', light: 'light', dark: 'dark' };
+  function modeOf(l) { return SL && SL.modeOf ? SL.modeOf(l) : (l.mode || 'auto'); }
+  function lookName(l) { return l ? sName(l.style) + (ownColor(l.style) ? '' : ' · ' + cName(l.color)) + ' · ' + MODE_NAMES[modeOf(l)] : '—'; }
+  function same(a, b) { return !!a && !!b && a.style === b.style && (a.color === b.color || ownColor(a.style)) && modeOf(a) === modeOf(b); }
+  function lookCopy(l) { var o = { style: l.style, color: l.color }; if (l.mode) o.mode = l.mode; return o; }
   function nice(d) {
     var p = d.split('-');
     return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -139,6 +142,11 @@
     '<h3 class="cvp-h">Colour <small class="cvp-for"></small></h3>' +
     '<p class="cvp-hint cvp-colnote" hidden></p>' +
     '<div class="cvp-grid cvp-colors" role="radiogroup" aria-label="Colour"></div>' +
+    '<h3 class="cvp-h">Light / dark <small class="cvp-for"></small></h3>' +
+    '<div class="cvp-modes" role="radiogroup" aria-label="Light or dark mode">' +
+    '<button type="button" role="radio" data-mode="auto"><span aria-hidden="true">◐</span> Visitor’s choice<small>☀/🌙 button, dark by default</small></button>' +
+    '<button type="button" role="radio" data-mode="light"><span aria-hidden="true">☀</span> Light<small>always; no ☀/🌙 button</small></button>' +
+    '<button type="button" role="radio" data-mode="dark"><span aria-hidden="true">🌙</span> Dark<small>always; no ☀/🌙 button</small></button></div>' +
     '<div class="cvp-savebar"><button type="button" class="cvp-save" disabled>Saved</button>' +
     '<button type="button" class="cvp-both" disabled title="Save this style and colour for computers and phones">Save for both</button></div>' +
     '<p class="cvp-msg" role="status"></p>' +
@@ -257,7 +265,7 @@
     placePhone();
   }
   function sendToPhone() {
-    if (frameReady && frame && picks.mobile) frame.contentWindow.postMessage({ type: 'site-look', style: picks.mobile.style, color: picks.mobile.color }, location.origin);
+    if (frameReady && frame && picks.mobile) frame.contentWindow.postMessage({ type: 'site-look', style: picks.mobile.style, color: picks.mobile.color, mode: modeOf(picks.mobile) }, location.origin);
     if (frameReady && frame && state && state.sections) frame.contentWindow.postMessage({ type: 'cv-sections', sections: state.sections }, location.origin);
   }
 
@@ -282,7 +290,7 @@
     b.innerHTML = sw(x) + '<span class="cvp-name">' + esc(x.name) + '</span><span class="cvp-note">' + esc(built ? x.note : 'Not built for this page yet') + '</span>';
     b.addEventListener('click', function () {
       if (b.classList.contains('is-off') || !picks[size]) return;
-      var next = { style: picks[size].style, color: picks[size].color };
+      var next = lookCopy(picks[size]);
       next[kind] = x.id;
       preview(next);
     });
@@ -295,6 +303,15 @@
 
   box.querySelectorAll('.cvp-size button').forEach(function (b) {
     b.addEventListener('click', function () { setSize(b.dataset.size); });
+  });
+  var mGrid = box.querySelector('.cvp-modes');
+  mGrid.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!picks[size]) return;
+      var next = lookCopy(picks[size]);
+      next.mode = b.dataset.mode;
+      preview(next);
+    });
   });
   function setSize(s) {
     size = s;
@@ -326,6 +343,12 @@
       b.setAttribute('aria-checked', String(!!p && b.dataset.style === p.style));
       b.classList.toggle('is-live', !!live && b.dataset.style === live.style);
       b.classList.toggle('is-base', !!base && b.dataset.style === base.style);
+    });
+    mGrid.querySelectorAll('button').forEach(function (b) {
+      var on = !!p && modeOf(p) === b.dataset.mode;
+      b.setAttribute('aria-checked', String(on));
+      b.classList.toggle('is-on', on);
+      b.classList.toggle('is-live', !!live && modeOf(live) === b.dataset.mode);
     });
     var own = !!p && ownColor(p.style);
     colNote.hidden = !own;
@@ -372,7 +395,7 @@
         '<button type="button" class="cvp-del" aria-label="Remove this period" title="Remove">✕</button>';
       li.querySelector('.cvp-period-text').addEventListener('click', function () {
         if (p.size !== 'both' && p.size !== size) setSize(p.size);
-        preview({ style: p.style, color: p.color });
+        preview(lookCopy(p));
       });
       li.querySelector('.cvp-del').addEventListener('click', function () {
         var next = state.schedule.slice();
@@ -400,14 +423,14 @@
 
   saveBtn.addEventListener('click', function () {
     var p = picks[size];
-    if (p) send({ look: { size: size, style: p.style, color: p.color } }, SIZES[size] + ' visitors now get ' + lookName(p) + '.');
+    if (p) send({ look: { size: size, style: p.style, color: p.color, mode: modeOf(p) } }, SIZES[size] + ' visitors now get ' + lookName(p) + '.');
   });
   bothBtn.addEventListener('click', function () {
     var p = picks[size];
     if (!p) return;
-    picks.web = picks.mobile = { style: p.style, color: p.color };
+    picks.web = lookCopy(p); picks.mobile = lookCopy(p);
     SL.apply(picks.web); sendToPhone();
-    send({ look: { size: 'both', style: p.style, color: p.color } }, 'Computers and phones now get ' + lookName(p) + '.');
+    send({ look: { size: 'both', style: p.style, color: p.color, mode: modeOf(p) } }, 'Computers and phones now get ' + lookName(p) + '.');
   });
 
   // Pages with `toggle`: show or hide the public page.
@@ -440,8 +463,8 @@
     .then(function (d) {
       state = d;
       if (d.base) {
-        picks.web = { style: d.base.web.style, color: d.base.web.color };
-        picks.mobile = { style: d.base.mobile.style, color: d.base.mobile.color };
+        picks.web = lookCopy(d.base.web);
+        picks.mobile = lookCopy(d.base.mobile);
         SL.apply(picks.web);
       }
       form.elements.from.value = d.today;

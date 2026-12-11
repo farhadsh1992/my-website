@@ -1,6 +1,6 @@
 // GET  /api/settings/<page>  -> { looks: {web, mobile}, base: {web, mobile}, active: {web, mobile}, schedule, today,
 //                                 styles, colors, … }   (public: the page applies looks.web or looks.mobile)
-// POST /api/settings/<page>  { look: { size, style, color } }  saves the default for 'web', 'mobile' or 'both'
+// POST /api/settings/<page>  { look: { size, style, color, mode? } }  (mode: auto | light | dark)  saves the default for 'web', 'mobile' or 'both'
 //                                                               (needs a /panel login session, as every POST)
 //                            { schedule }  replaces the scheduled periods [{ style, color, size, from, to }]
 //                            { focus }     CV only: parts added to/removed from focus-area highlights (KV "focus:<page>")
@@ -19,7 +19,7 @@
 // What visitors see today: the first scheduled period (sorted by start date, both days included, Lisbon time) that
 // contains today and is for that size ('both', 'web' or 'mobile'), otherwise the saved default of that size.
 //
-// KV namespace CV_SETTINGS (wrangler.toml), keys per page: "look:<page>" = { web: {style, color}, mobile: {…} } and
+// KV namespace CV_SETTINGS (wrangler.toml), keys per page: "look:<page>" = { web: {style, color, mode?}, mobile: {…} } and
 // "schedule:<page>". The older "style:<page>"/"color:<page>" keys are read once through fromOld() until the first save.
 // Login sessions: "session:<token>" (worker/session.js).
 import { PAGES, SIZES, fromOld } from './pages.js';
@@ -43,7 +43,11 @@ function validDate(s) {
   return !isNaN(d) && d.toISOString().slice(0, 10) === s;
 }
 
-const validLook = (id, l) => !!l && PAGES[id].styles.includes(l.style) && PAGES[id].colors.includes(l.color);
+const validLook = (id, l) => !!l && PAGES[id].styles.includes(l.style) && PAGES[id].colors.includes(l.color) && (l.mode == null || MODES.includes(l.mode));
+// Light/dark mode of a look: 'auto' = the visitor's ☀/🌙 choice, 'light' or 'dark' = always that one. Left out when not
+// chosen yet; public/site-style.js then uses the style's natural mode (Pearl Glass light, the others the visitor's).
+const MODES = ['auto', 'light', 'dark'];
+const pick = (l) => (l.mode ? { style: l.style, color: l.color, mode: l.mode } : { style: l.style, color: l.color });
 
 function cleanSchedule(id, list) {
   if (!Array.isArray(list) || list.length > MAX_PERIODS) return null;
@@ -55,7 +59,7 @@ function cleanSchedule(id, list) {
     }
     const size = p && (p.size || 'both');
     if (!p || !validLook(id, p) || !['both', ...SIZES].includes(size) || !validDate(p.from) || !validDate(p.to) || p.from > p.to) return null;
-    out.push({ style: p.style, color: p.color, size, from: p.from, to: p.to });
+    out.push({ ...pick(p), size, from: p.from, to: p.to });
   }
   return out.sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0));
 }
@@ -64,7 +68,7 @@ async function readBase(env, id) {
   const P = PAGES[id];
   const def = { style: P.styles[0], color: P.colors[0] };
   const saved = await env.CV_SETTINGS.get('look:' + id, 'json');
-  if (saved) return Object.fromEntries(SIZES.map((s) => [s, validLook(id, saved[s]) ? { style: saved[s].style, color: saved[s].color } : def]));
+  if (saved) return Object.fromEntries(SIZES.map((s) => [s, validLook(id, saved[s]) ? pick(saved[s]) : def]));
   const [old, oldColor] = await Promise.all([env.CV_SETTINGS.get('style:' + id), env.CV_SETTINGS.get('color:' + id)]);
   const l = (old && fromOld(id, old, oldColor)) || def;
   return { web: l, mobile: l };
@@ -88,7 +92,7 @@ async function readState(env, id) {
     for (const size of SIZES) {
       const a = state.schedule.find((p) => p.from <= now && now <= p.to && (p.size === 'both' || p.size === size)) || null;
       state.active[size] = a;
-      state.looks[size] = a ? { style: a.style, color: a.color } : state.base[size];
+      state.looks[size] = a ? pick(a) : state.base[size];
     }
   }
   const downloads = P.downloads;
@@ -198,7 +202,7 @@ export async function onRequestPost({ request, env, page }) {
     if (!sizes) return json({ error: 'size must be web, mobile or both.' }, 400);
     if (!validLook(page, l)) return json({ error: 'That style or colour is not built for this page yet.' }, 400);
     const base = await readBase(env, page);
-    for (const s of sizes) base[s] = { style: l.style, color: l.color };
+    for (const s of sizes) base[s] = pick(l);
     await env.CV_SETTINGS.put('look:' + page, JSON.stringify(base));
   }
   if ('heroMedia' in body) {

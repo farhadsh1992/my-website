@@ -16,7 +16,8 @@
     // CV: the colour (and the cinema header) in data-cv-accent (cv-exec.css), the other styles in data-cv-layout
     // (public/cv-styles/<style>.css). Old, Copper and Cinema 2 keep their own colours.
     cv: function (s, c) {
-      var own = !!OWN[s];
+      // Midnight/Pearl take the colour from data-site-color (cv-styles/liquid.css), not from cv-exec.css
+      var own = !!OWN[s] || s === 'midnight' || s === 'pearl';
       return { 'data-cv-accent': (own ? 'blue' : c === 'doomsday' ? 'avengers' : c) + (s === 'cinema' ? '-cinema' : ''), 'data-cv-layout': s };
     },
     // My Projects, Blog, AI Twin: the first-built styles keep their attributes; every other style sits on that
@@ -34,7 +35,7 @@
       return { 'data-twin-style': s === 'old' ? 'old' : 'glass', 'data-twin-color': OWN[s] ? 'blue' : c, 'data-twin-layout': s };
     },
   };
-  var OWN = { old: 1, copper: 1, midnight: 1, pearl: 1 };
+  var OWN = { old: 1, copper: 1 };
   // Old and Copper keep their own colours (Researcher: public/portfolio-styles.css).
   function portfolio(s, c) { return { 'data-portfolio-style': s === 'research' ? 'atlas' : s, 'data-portfolio-color': OWN[s] ? 'own' : c }; }
 
@@ -55,6 +56,7 @@
     // Cinema 2 Curve = Cinema 2 (same files, colours and attributes) plus data-site-curve="on", read by the
     // "Cinema 2 Curve" block at the end of each page's Cinema 2 CSS (rounder boxes, sections and buttons).
     var curve = look.style === 'cinema2curve';
+    setMode(modeOf(look));
     if (curve) look = { style: 'cinema2', color: look.color };
     var attrs = MAP[page](look.style, look.color);
     root.setAttribute('data-site-style', look.style);
@@ -63,6 +65,24 @@
     root.setAttribute('data-site-color', OWN[look.style] ? 'own' : look.color);
     root.setAttribute('data-site-size', size());
     for (var k in attrs) root.setAttribute(k, attrs[k]);
+  }
+
+  // Light/dark: a look's mode is 'auto' (the visitor's ☀/🌙 choice, localStorage 'theme', dark by default), 'light'
+  // or 'dark' (always; data-theme-lock hides the ☀/🌙 button, see style.css). Not chosen yet: the looks that were
+  // light before modes existed stay light (Pearl Glass; Cinema 2 / Curve in White or Light blue), the others follow
+  // the visitor.
+  function modeOf(look) {
+    if (look.mode) return look.mode;
+    var lightC2 = /^cinema2/.test(look.style) && (look.color === 'white' || look.color === 'lightblue');
+    return look.style === 'pearl' || lightC2 ? 'light' : 'auto';
+  }
+  function setMode(mode) {
+    var t = mode;
+    if (mode !== 'light' && mode !== 'dark') { try { t = localStorage.getItem('theme'); } catch (e) { t = null; } t = t === 'light' ? 'light' : 'dark'; }
+    root.setAttribute('data-theme', t);
+    if (mode === 'light' || mode === 'dark') root.setAttribute('data-theme-lock', mode); else root.removeAttribute('data-theme-lock');
+    var btn = document.getElementById('theme-toggle');
+    if (btn) { btn.textContent = t === 'dark' ? '☀️' : '🌙'; btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'); }
   }
 
   var looks = null;
@@ -88,5 +108,5 @@
   function onSize() { if (!window.SITE_PANEL_PREVIEW) apply(looks[size()]); }
   if (phone.addEventListener) phone.addEventListener('change', onSize); else if (phone.addListener) phone.addListener(onSize);
 
-  window.SiteLook = { page: page, map: MAP[page], apply: apply, size: size, ready: ready, looks: function () { return looks; } };
+  window.SiteLook = { page: page, map: MAP[page], apply: apply, modeOf: modeOf, size: size, ready: ready, looks: function () { return looks; } };
 })();

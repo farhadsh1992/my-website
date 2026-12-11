@@ -4,8 +4,10 @@
    a large glass hero card with the cut-out portrait in a glass frame with floating lens rings, the name in two lines,
    a floating glass rail for the section bar, and every section as a frosted card with softer cards inside.
    Midnight: deep navy, Avenir, ice-blue accents, portrait on the right. Pearl: pale pearl-blue and lilac,
-   Baskerville with an italic surname, portrait on the left. Both keep their own colours (the colour choice and the
-   site's light/dark switch do not change them; site-style.js sends data-cv-accent="blue"). Screen only: printing
+   Baskerville with an italic surname, portrait on the left. Blue gives the original palettes; every other Control Panel colour
+   (html[data-site-color]) gives a tinted palette mixed from 3 colours per colour. Light/dark (html[data-theme]):
+   Midnight is dark and Pearl light by nature; Midnight in light mode takes the light mix, Pearl in dark mode the
+   dark mix, so both keep their type and layout. site-style.js sends data-cv-accent="blue" so cv-exec.css stays out. Screen only: printing
    keeps the classic black-on-white layout. */
 
 @media screen {
@@ -49,6 +51,74 @@
     --lq-lens2: #fff9; --lq-lens2-glow: inset 0 0 27px #fff9, 0 0 22px #f8f6ffb5;
     --lq-portrait-shadow: drop-shadow(0 7px 22px #31487842);
     color-scheme: light;
+  }
+  /* ---- the Control Panel colours (blue = the palettes above) and light/dark: Midnight in light mode and Pearl in
+     dark mode use the mixed palettes below for every colour, blue included (html[data-theme], set by site-style.js
+     from the Control Panel's Light / dark choice). Each colour gives a deep base, a middle tone and
+     a light accent for Midnight, and a pale base with two accents for Pearl; everything else is mixed from them. ---- */
+  html[data-site-color="blue"] { --lqm-bg: #090f1d; --lqm-2: #2a4f86; --lqm-acc: #b0dbff; --lqp-bg: #edf2fb; --lqp-acc: #3056a2; --lqp-acc2: #8a7fd0; }
+  html[data-site-color="red"] { --lqm-bg: #1a0a07; --lqm-2: #701705; --lqm-acc: #ffad99; --lqp-bg: #fbefec; --lqp-acc: #8e2410; --lqp-acc2: #c76a4f; }
+  html[data-site-color="dune"] { --lqm-bg: #17110c; --lqm-2: #5b3519; --lqm-acc: #f2b766; --lqp-bg: #f8f1e6; --lqp-acc: #7a4a22; --lqp-acc2: #c08a4a; }
+  html[data-site-color="doomsday"] { --lqm-bg: #08120d; --lqm-2: #1e4a33; --lqm-acc: #8ef0b0; --lqp-bg: #edf6f0; --lqp-acc: #1f6a44; --lqp-acc2: #5b4b9a; }
+  html[data-site-color="christmas"] { --lqm-bg: #130808; --lqm-2: #8b1515; --lqm-acc: #ff9d9d; --lqp-bg: #fbf0ef; --lqp-acc: #8b1515; --lqp-acc2: #1f7a45; }
+  html[data-site-color="newyear"] { --lqm-bg: #070b22; --lqm-2: #1b2563; --lqm-acc: #f5c451; --lqp-bg: #f6f2e4; --lqp-acc: #7a5a10; --lqp-acc2: #1b2563; }
+  html[data-site-color="wine"] { --lqm-bg: #150c13; --lqm-2: #4b2340; --lqm-acc: #ffadc9; --lqp-bg: #f8eef3; --lqp-acc: #7a2350; --lqp-acc2: #a46ea0; }
+  html[data-site-color="white"] { --lqm-bg: #141518; --lqm-2: #3a3d44; --lqm-acc: #ffffff; --lqp-bg: #ffffff; --lqp-acc: #111111; --lqp-acc2: #8a8f99; }
+  html[data-site-color="black"] { --lqm-bg: #000000; --lqm-2: #1f1f1f; --lqm-acc: #f2f2f2; --lqp-bg: #ececec; --lqp-acc: #0a0a0a; --lqp-acc2: #555555; }
+  html[data-site-color="lightblue"] { --lqm-bg: #0c1726; --lqm-2: #2a6db3; --lqm-acc: #9fd0ff; --lqp-bg: #eef4fa; --lqp-acc: #2a6db3; --lqp-acc2: #7fa8d6; }
+  html[data-site-color="darkblue"] { --lqm-bg: #060d18; --lqm-2: #12305a; --lqm-acc: #7fb6ff; --lqp-bg: #e8eef7; --lqp-acc: #14315c; --lqp-acc2: #4a6fa5; }
+  html[data-site-color="gryffindor"] { --lqm-bg: #160303; --lqm-2: #740001; --lqm-acc: #d3a625; --lqp-bg: #f9f0e8; --lqp-acc: #740001; --lqp-acc2: #d3a625; }
+  html[data-site-color="hufflepuff"] { --lqm-bg: #120f0c; --lqm-2: #4a3e36; --lqm-acc: #ecb939; --lqp-bg: #faf5e4; --lqp-acc: #6b5410; --lqp-acc2: #ecb939; }
+  html[data-site-color="ravenclaw"] { --lqm-bg: #060b1c; --lqm-2: #0e1a40; --lqm-acc: #d0a06a; --lqp-bg: #eef0f7; --lqp-acc: #0e1a40; --lqp-acc2: #946b2d; }
+  html[data-site-color="slytherin"] { --lqm-bg: #07140c; --lqm-2: #1a472a; --lqm-acc: #8fe0ae; --lqp-bg: #eef4f0; --lqp-acc: #1a472a; --lqp-acc2: #8f9a94; }
+  html[data-cv-layout="midnight"]:not([data-theme="light"])[data-site-color]:not([data-site-color="blue"], [data-site-color="own"]) body.cv-exec,
+  html[data-cv-layout="pearl"][data-theme="dark"] body.cv-exec {
+    color-scheme: dark;
+    --lq-hl: #ff8e9f; --lq-avail: #a7e8d2; --lq-ring: #8ff0cf24; --lq-shadow: 0 24px 75px #05091254; --lq-inset: inset 0 1px 0 #e1efff19;
+    --lq-page: var(--lqm-bg);
+    --lq-page-bg: radial-gradient(ellipse at 86% 0%, color-mix(in srgb, var(--lqm-2) 70%, var(--lqm-bg)) 0, transparent 44rem), radial-gradient(ellipse at 9% 43rem, color-mix(in srgb, var(--lqm-2) 40%, var(--lqm-bg)) 0, transparent 41rem);
+    --lq-text: color-mix(in srgb, var(--lqm-acc) 8%, #fff); --lq-muted: color-mix(in srgb, var(--lqm-acc) 22%, #c6cad2);
+    --lq-accent: var(--lqm-acc); --lq-accent-text: var(--lqm-acc); --lq-name: var(--lqm-acc); --lq-link: var(--lqm-acc); --lq-focus: var(--lqm-acc);
+    --lq-line: color-mix(in srgb, var(--lqm-acc) 60%, var(--lqm-bg));
+    --lq-edge: color-mix(in srgb, var(--lqm-acc) 24%, transparent); --lq-selected: color-mix(in srgb, var(--lqm-acc) 15%, transparent);
+    --lq-glass: color-mix(in srgb, color-mix(in srgb, var(--lqm-2) 45%, var(--lqm-bg)) 65%, transparent);
+    --lq-subtle: color-mix(in srgb, var(--lqm-acc) 5%, transparent);
+    --lq-rail: color-mix(in srgb, color-mix(in srgb, var(--lqm-2) 30%, var(--lqm-bg)) 93%, transparent);
+    --lq-btn-ink: var(--lqm-bg); --lq-btn-border: color-mix(in srgb, var(--lqm-acc) 70%, #fff);
+    --lq-btn-bg: linear-gradient(155deg, color-mix(in srgb, var(--lqm-acc) 40%, #fff) 3%, var(--lqm-acc) 55%, color-mix(in srgb, var(--lqm-acc) 80%, var(--lqm-2)));
+    --lq-rim: inset 0 1px 1px color-mix(in srgb, var(--lqm-acc) 45%, transparent), inset 0 -1px 2px color-mix(in srgb, var(--lqm-acc) 21%, transparent);
+    --lq-hero-bg: radial-gradient(ellipse at 70% 28%, color-mix(in srgb, var(--lqm-2) 55%, transparent), transparent 58%), linear-gradient(113deg, var(--lqm-bg) 18%, color-mix(in srgb, var(--lqm-2) 35%, var(--lqm-bg)) 72%, var(--lqm-bg));
+    --lq-frame-bg: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--lqm-acc) 48%, transparent), color-mix(in srgb, var(--lqm-2) 43%, transparent) 51%, color-mix(in srgb, var(--lqm-bg) 50%, transparent) 81%);
+    --lq-frame-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lqm-acc) 28%, transparent), inset 0 0 60px color-mix(in srgb, var(--lqm-acc) 9%, transparent), 0 14px 80px #0006;
+    --lq-frame-fade: color-mix(in srgb, var(--lqm-bg) 72%, transparent);
+    --lq-lens: color-mix(in srgb, var(--lqm-acc) 56%, transparent);
+    --lq-lens-glow: 0 0 23px color-mix(in srgb, var(--lqm-acc) 42%, transparent), inset 0 0 31px color-mix(in srgb, var(--lqm-acc) 35%, transparent), inset 0 -15px 32px color-mix(in srgb, var(--lqm-2) 41%, transparent);
+    --lq-lens2: color-mix(in srgb, var(--lqm-acc) 48%, transparent);
+    --lq-lens2-glow: 0 0 24px color-mix(in srgb, var(--lqm-acc) 53%, transparent), inset 0 0 20px color-mix(in srgb, var(--lqm-acc) 42%, transparent);
+    --lq-portrait-shadow: drop-shadow(0 4px 32px color-mix(in srgb, var(--lqm-2) 47%, transparent));
+  }
+  html[data-cv-layout="pearl"]:not([data-theme="dark"])[data-site-color]:not([data-site-color="blue"], [data-site-color="own"]) body.cv-exec,
+  html[data-cv-layout="midnight"][data-theme="light"] body.cv-exec {
+    color-scheme: light;
+    --lq-hl: #b22550; --lq-avail: #175c54; --lq-ring: #3a9d8927; --lq-shadow: 0 22px 70px #485f8b20; --lq-inset: inset 0 1px 1px #fff;
+    --lq-rim: inset 0 1px 3px #fff, inset 0 -1px 2px #fff9; --lq-lens: #ffffff; --lq-lens2: #fff9; --lq-lens2-glow: inset 0 0 27px #fff9, 0 0 22px #f8f6ffb5;
+    --lq-page: var(--lqp-bg);
+    --lq-page-bg: radial-gradient(ellipse at 10% 12%, color-mix(in srgb, var(--lqp-acc) 16%, var(--lqp-bg)) 0, transparent 48rem), radial-gradient(ellipse at 90% 5%, color-mix(in srgb, var(--lqp-acc2) 18%, var(--lqp-bg)) 0, transparent 50rem);
+    --lq-text: color-mix(in srgb, var(--lqp-acc) 35%, #141821); --lq-muted: color-mix(in srgb, var(--lqp-acc) 22%, #4a4f5a);
+    --lq-accent: var(--lqp-acc); --lq-accent-text: color-mix(in srgb, var(--lqp-acc) 88%, #000); --lq-name: color-mix(in srgb, var(--lqp-acc) 88%, #000);
+    --lq-link: color-mix(in srgb, var(--lqp-acc) 88%, #000); --lq-focus: var(--lqp-acc);
+    --lq-line: color-mix(in srgb, var(--lqp-acc) 60%, #fff);
+    --lq-edge: color-mix(in srgb, var(--lqp-acc) 30%, transparent); --lq-selected: color-mix(in srgb, var(--lqp-acc) 20%, transparent);
+    --lq-glass: color-mix(in srgb, color-mix(in srgb, var(--lqp-bg) 50%, #fff) 79%, transparent);
+    --lq-rail: color-mix(in srgb, var(--lqp-bg) 94%, transparent);
+    --lq-btn-ink: #fff; --lq-btn-border: var(--lqp-acc);
+    --lq-btn-bg: linear-gradient(145deg, color-mix(in srgb, var(--lqp-acc) 80%, #fff), color-mix(in srgb, var(--lqp-acc) 85%, #000));
+    --lq-hero-bg: radial-gradient(ellipse at 70% 28%, #fff 0, transparent 55%), linear-gradient(120deg, color-mix(in srgb, var(--lqp-acc) 14%, var(--lqp-bg)) 4%, color-mix(in srgb, var(--lqp-bg) 50%, #fff) 48%, color-mix(in srgb, var(--lqp-acc2) 14%, var(--lqp-bg)));
+    --lq-frame-bg: radial-gradient(ellipse at 40% 34%, #faffffeb, transparent 54%), linear-gradient(145deg, color-mix(in srgb, var(--lqp-acc) 35%, #fff) 8%, color-mix(in srgb, var(--lqp-bg) 40%, #fff) 43%, color-mix(in srgb, var(--lqp-acc2) 35%, #fff) 98%);
+    --lq-frame-shadow: inset 0 0 0 1px #fff, inset 0 0 25px #fff9, 0 14px 30px color-mix(in srgb, var(--lqp-acc) 25%, transparent);
+    --lq-frame-fade: color-mix(in srgb, var(--lqp-acc) 30%, transparent);
+    --lq-lens-glow: inset 0 0 26px #fff, 0 0 35px #fffa, 15px 20px 48px color-mix(in srgb, var(--lqp-acc) 42%, transparent);
+    --lq-portrait-shadow: drop-shadow(0 7px 22px color-mix(in srgb, var(--lqp-acc) 26%, transparent));
   }
   /* the CV's own variables follow the palette, for every part this file does not restyle */
   html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec {

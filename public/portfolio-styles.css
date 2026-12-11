@@ -330,6 +330,27 @@ html[data-portfolio-style="copper"] .portfolio .port-team-filter select { border
   html[data-portfolio-style] .portfolio[data-page="image-gallery"] .port-tile { transition: none; }
 }
 
+/* ---- Cinema 2 light / dark (Control Panel mode, html[data-theme]): every colour gets a light film palette (paper tinted by the
+   colour, dark ink, a readable accent) and a dark one; White and Light blue get a dark twin. Generated. ---- */
+html[data-theme="light"][data-portfolio-style="cinema2"][data-portfolio-color="darkblue"] .portfolio { --bg: #eef0f2; --panel: #f8f9fb; --ink: #101720; --quiet: #4e545b; --accent: #4c6d99; --line: #c5d2e2; --art: #d5dfea; --glow: #97afca; }
+html[data-theme="dark"][data-portfolio-style="cinema2"][data-portfolio-color="lightblue"] .portfolio { --bg: #1e2227; --panel: #292d34; --ink: #f7fbff; --quiet: #bdcad9; --accent: #9fd0ff; --line: #454e5a; --art: #3a424c; --glow: #72859b; }
+html[data-theme="light"][data-portfolio-style="cinema2"][data-portfolio-color="wine"] .portfolio { --bg: #f3eded; --panel: #faf8f9; --ink: #1b1115; --quiet: #574f51; --accent: #99566a; --line: #dac4cc; --art: #e4d5da; --glow: #bc96a4; }
+html[data-theme="light"][data-portfolio-style="cinema2"][data-portfolio-color="black"] .portfolio { --bg: #efeeec; --panel: #f8f8f8; --ink: #111111; --quiet: #4f4f4e; --accent: #111111; --line: #cbcbcb; --art: #dadada; --glow: #a2a2a2; }
+html[data-theme="dark"][data-portfolio-style="cinema2"][data-portfolio-color="white"] .portfolio { --bg: #222223; --panel: #2e2e2f; --ink: #ffffff; --quiet: #d0d3d9; --accent: #ffffff; --line: #4f4f51; --art: #434344; --glow: #878789; }
+html[data-theme="light"][data-portfolio-style="cinema2"][data-portfolio-color="blue"] .portfolio { --bg: #eff1f3; --panel: #f8fafc; --ink: #111e2c; --quiet: #4f5964; --accent: #576c85; --line: #c9d7e7; --art: #d8e2ee; --glow: #9eb7d4; }
+html[data-theme="light"][data-portfolio-style="cinema2"][data-portfolio-color="red"] .portfolio { --bg: #f6ede9; --panel: #fcf8f7; --ink: #2e0f09; --quiet: #664d48; --accent: #8a5d53; --line: #e7c6bf; --art: #eed6d1; --glow: #d4998c; }
+html[data-theme="light"][data-portfolio-style="cinema2"][data-portfolio-color="dune"] .portfolio { --bg: #f5f1eb; --panel: #fbfaf8; --ink: #271a10; --quiet: #61564d; --accent: #886639; --line: #e3d4c5; --art: #ebe0d6; --glow: #ccb298; }
+html[data-theme="light"][data-portfolio-style="cinema2"][data-portfolio-color="doomsday"] .portfolio { --bg: #eef3ee; --panel: #f8fbf9; --ink: #111714; --quiet: #4f5551; --accent: #447354; --line: #c5decf; --art: #d5e8dd; --glow: #97c4aa; }
+html[data-theme="light"][data-portfolio-style="cinema2"][data-portfolio-color="christmas"] .portfolio { --bg: #edf2ec; --panel: #f7faf8; --ink: #380e0e; --quiet: #6b4e4c; --accent: #4a745a; --line: #c0dacb; --art: #d2e4da; --glow: #8fbca2; }
+html[data-theme="light"][data-portfolio-style="cinema2"][data-portfolio-color="newyear"] .portfolio { --bg: #f4f1ea; --panel: #fbfaf7; --ink: #0e1121; --quiet: #4e5059; --accent: #7f662a; --line: #ded6c0; --art: #e8e2d2; --glow: #c4b68e; }
+html[data-theme="light"][data-portfolio-style="cinema2"][data-portfolio-color="gryffindor"] .portfolio { --bg: #f9f5ea; --panel: #fdfcf7; --ink: #300708; --quiet: #684a47; --accent: #826b33; --line: #f3e6c2; --art: #f6edd3; --glow: #e9d292; }
+html[data-theme="light"][data-portfolio-style="cinema2"][data-portfolio-color="hufflepuff"] .portfolio { --bg: #fbf6ec; --panel: #fefdf8; --ink: #1a1716; --quiet: #595552; --accent: #896b21; --line: #faebc8; --art: #fbf1d7; --glow: #f6dc9c; }
+html[data-theme="light"][data-portfolio-style="cinema2"][data-portfolio-color="ravenclaw"] .portfolio { --bg: #f5f1eb; --panel: #fbfaf8; --ink: #0c101e; --quiet: #4d4f57; --accent: #826640; --line: #e1d6c4; --art: #eae1d5; --glow: #cab596; }
+html[data-theme="light"][data-portfolio-style="cinema2"][data-portfolio-color="slytherin"] .portfolio { --bg: #f6f5f3; --panel: #fcfcfc; --ink: #102016; --quiet: #505c54; --accent: #1f5a35; --line: #e7e7e7; --art: #eeeeee; --glow: #d4d4d4; }
+html[data-theme="light"][data-portfolio-style="cinema2"][data-portfolio-color="own"] .portfolio { --bg: #f4f0ec; --panel: #fbfaf8; --ink: #1c1512; --quiet: #58524f; --accent: #826742; --line: #dfd3c8; --art: #e8e0d7; --glow: #c6b19c; }
+html[data-portfolio-style="cinema2"][data-theme="light"] { color-scheme: light; }
+/* ---- end Cinema 2 light / dark ---- */
+
 /* ---- Cinema 2 Curve (Control Panel style "cinema2curve"): Cinema 2 with round shapes. site-style.js sends the
    Cinema 2 attributes plus html[data-site-curve="on"]; this block only rounds things (frame, hero, sections, cards,
    pill buttons and chips, round icon buttons). Colours, type and layout stay Cinema 2's. ---- */

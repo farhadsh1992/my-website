@@ -519,9 +519,13 @@
     .sd-seq li small { display: block; color: var(--muted); font: .6rem var(--mono); }
     .sd-seq li.cached { border-color: color-mix(in srgb, var(--sd-cache) 55%, var(--surface)); background: color-mix(in srgb, var(--sd-cache) 12%, var(--surface)); }
     .sd-seq li.current { border: 2px solid var(--sd-token); background: color-mix(in srgb, var(--sd-token) 14%, var(--surface)); }
+    .sd-speed { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border: 1px solid var(--line); border-radius: 9px; }
+    .sd-speed button { min-width: 34px; padding-inline: 8px; }
+    .sd-speed output { min-width: 64px; text-align: center; font: 650 .8rem var(--mono); }
+    .sd-speed output::before { content: "Speed "; font-family: inherit; color: var(--muted); font-weight: 500; }
     .sd-progress { margin-inline-start: auto; color: var(--muted); font-size: .8rem; font-weight: 650; }
     .sd-bar { height: 5px; margin-top: 12px; border-radius: 9px; background: color-mix(in srgb, var(--ink) 9%, var(--surface)); overflow: hidden; }
-    .sd-bar span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--sd-stage, var(--accent)); transition: width .35s ease, background-color .35s ease; }
+    .sd-bar span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--sd-stage, var(--accent)); transition: width calc(.35s * var(--sd-anim, 1)) ease, background-color calc(.35s * var(--sd-anim, 1)) ease; }
 
     .sd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; margin-top: 16px; align-items: start; }
     .sd-diagram { margin: 0; padding: 18px 20px 20px; }
@@ -535,7 +539,7 @@
       display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 10px;
       width: 100%; padding: 7px 10px; font: inherit; color: inherit; border: 1.5px solid color-mix(in srgb, var(--role) 55%, var(--surface)); border-left: 5px solid var(--role);
       border-radius: 9px; background: color-mix(in srgb, var(--role) 12%, var(--surface)); cursor: pointer; text-align: start;
-      transition: opacity .3s ease, box-shadow .3s ease, background-color .3s ease, transform .3s ease;
+      transition-property: opacity, box-shadow, background-color, transform; transition-duration: calc(.3s * var(--sd-anim, 1)); transition-timing-function: ease;
     }
     .sd-node:focus-visible { outline: 3px solid var(--role); outline-offset: 2px; }
     .sd-node .sd-num { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--role); color: var(--surface); font: 700 .66rem var(--mono); }
@@ -544,7 +548,7 @@
     .sd-node.future { opacity: .5; border-style: dashed; border-left-style: solid; background: color-mix(in srgb, var(--role) 4%, var(--surface)); }
     .sd-node.future .sd-chip { visibility: hidden; }
     .sd-node.active { background: color-mix(in srgb, var(--role) 22%, var(--surface)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--role) 35%, transparent), 0 8px 22px -12px var(--role); transform: translateX(3px); }
-    .sd-node.active .sd-chip { animation: sd-arrive .45s ease; }
+    .sd-node.active .sd-chip { animation: sd-arrive calc(.45s * var(--sd-anim, 1)) ease; }
     @keyframes sd-arrive { from { transform: translateY(-8px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
     .sd-chip { display: inline-flex; gap: 2px; padding: 2px; border-radius: 5px; background: var(--surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--role) 45%, var(--surface)); }
     .sd-chip i { display: block; width: 11px; height: 15px; border-radius: 2px; }
@@ -1402,6 +1406,11 @@
           <button type="button" class="primary" id="sd-next">Next ▶</button>
           <button type="button" class="secondary" id="sd-play" aria-pressed="false">▶ Play</button>
           <button type="button" class="secondary" id="sd-reset">Reset</button>
+          <span class="sd-speed" role="group" aria-label="Play speed">
+            <button type="button" class="secondary" id="sd-slower" aria-label="Slower">−</button>
+            <output id="sd-speed" aria-live="polite">1×</output>
+            <button type="button" class="secondary" id="sd-faster" aria-label="Faster">+</button>
+          </span>
           <span class="sd-progress" id="sd-progress" aria-live="polite"></span>
         </div>
         <div class="sd-bar" aria-hidden="true"><span id="sd-bar-fill"></span></div>
@@ -2908,8 +2917,30 @@
       if (timer) { stop(); return; }
       if (step === STAGES.length - 1) next();
       $("sd-play").textContent = "❚❚ Pause"; $("sd-play").setAttribute("aria-pressed", "true");
-      timer = setInterval(() => { if (step >= STAGES.length - 1 || !next()) stop(); }, 1300);
+      startTimer();
     });
+    const SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4];
+    let speed = SPEEDS.indexOf(Number(localStorage.getItem("sd-speed")));
+    if (speed < 0) speed = 3;
+    function startTimer() {
+      if (timer) clearInterval(timer);
+      timer = setInterval(() => { if (step >= STAGES.length - 1 || !next()) stop(); }, 1300 / SPEEDS[speed]);
+    }
+    function showSpeed() {
+      $("sd-speed").textContent = SPEEDS[speed] + "×";
+      $("sd-slower").disabled = speed === 0;
+      $("sd-faster").disabled = speed === SPEEDS.length - 1;
+      document.getElementById("scratch").style.setProperty("--sd-anim", (1 / SPEEDS[speed]).toFixed(2));
+    }
+    function setSpeed(d) {
+      speed = Math.max(0, Math.min(SPEEDS.length - 1, speed + d));
+      try { localStorage.setItem("sd-speed", String(SPEEDS[speed])); } catch (e) {}
+      showSpeed();
+      if (timer) startTimer();
+    }
+    $("sd-slower").addEventListener("click", () => setSpeed(-1));
+    $("sd-faster").addEventListener("click", () => setSpeed(1));
+    showSpeed();
     [attnSel, ffnSel].forEach(s => s.addEventListener("change", () => { stop(); rebuild(); render(); }));
     wordSel.addEventListener("change", () => { stop(); seq[seq.length - 1] = Number(wordSel.value); step = 0; rebuild(); render(); });
     rebuild();

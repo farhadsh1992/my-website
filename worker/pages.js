@@ -26,8 +26,8 @@ export const STYLES = [
   { id: 'swiss', name: 'Swiss Grid', note: 'Bold type and rules', sw: ['#fffaf7', '#c52b42'] },
   { id: 'masonry', name: 'Studio Masonry', note: 'Asymmetric wall', sw: ['#f6e5e6', '#b26087'] },
   { id: 'copper', name: 'Copper', note: 'Warm rust, own colours', sw: ['#211b1b', '#ffa98e'] },
-  { id: 'midnight', name: 'Midnight Glass', note: 'Liquid glass, deep navy, own colours', sw: ['#101b30', '#b0dbff'] },
-  { id: 'pearl', name: 'Pearl Glass', note: 'Liquid glass, pale pearl, own colours', sw: ['#edf2fb', '#3056a2'] },
+  { id: 'midnight', name: 'Midnight Glass', note: 'Liquid glass, deep and dark', sw: ['#101b30', '#b0dbff'] },
+  { id: 'pearl', name: 'Pearl Glass', note: 'Liquid glass, pale and light', sw: ['#edf2fb', '#3056a2'] },
 ];
 
 export const COLORS = [
@@ -51,7 +51,7 @@ export const COLORS = [
 ];
 
 // Styles that keep their own colours: the colour choice does not change them.
-export const OWN_COLOR_STYLES = ['old', 'copper', 'midnight', 'pearl'];
+export const OWN_COLOR_STYLES = ['old', 'copper'];
 
 export const SIZES = ['web', 'mobile']; // computers and phones (640px and narrower)
 
