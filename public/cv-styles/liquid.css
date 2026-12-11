@@ -1,0 +1,265 @@
+/* CV styles "midnight" (Midnight Glass) and "pearl" (Pearl Glass) (Control Panel). Active when
+   html[data-cv-layout="midnight"|"pearl"]; see public/cv-styles/README.md. After the Liquid Glass CV
+   (~/Documents/VisTeamPro/Programming11/Farhad-CV-Liquid-Glass/site: glass.css, midnight.css, pearl.css):
+   a large glass hero card with the cut-out portrait in a glass frame with floating lens rings, the name in two lines,
+   a floating glass rail for the section bar, and every section as a frosted card with softer cards inside.
+   Midnight: deep navy, Avenir, ice-blue accents, portrait on the right. Pearl: pale pearl-blue and lilac,
+   Baskerville with an italic surname, portrait on the left. Both keep their own colours (the colour choice and the
+   site's light/dark switch do not change them; site-style.js sends data-cv-accent="blue"). Screen only: printing
+   keeps the classic black-on-white layout. */
+
+@media screen {
+  /* ---- palettes ---- */
+  html[data-cv-layout="midnight"] body.cv-exec, html[data-theme="light"][data-cv-layout="midnight"] body.cv-exec {
+    --lq-page: #090f1d;
+    --lq-page-bg: radial-gradient(ellipse at 86% 0%, #1a2e56 0, transparent 44rem), radial-gradient(ellipse at 9% 43rem, #10243d 0, transparent 41rem);
+    --lq-text: #f0f5ff; --lq-muted: #becbe0; --lq-accent: #b0dbff; --lq-accent-text: #acd9ff; --lq-name: #abd6ff; --lq-link: #b5d9ff;
+    --lq-focus: #95d5ff; --lq-line: #6ea2db; --lq-hl: #ff8e9f; --lq-edge: #91b9f039; --lq-selected: #8dbffc24; --lq-glass: #17263ba6;
+    --lq-subtle: #b0d1ff0b; --lq-rail: #111e32ed; --lq-avail: #a7e8d2; --lq-ring: #8ff0cf24;
+    --lq-shadow: 0 24px 75px #05091254; --lq-inset: inset 0 1px 0 #e1efff19;
+    --lq-btn-ink: #0c2241; --lq-btn-bg: linear-gradient(155deg, #e1f3ff 3%, #aad6ff 55%, #86baff); --lq-btn-border: #b5e0ff;
+    --lq-hero-font: "Avenir Next", Avenir, system-ui, sans-serif; --lq-hero-weight: 720; --lq-hero-tracking: -.083em;
+    --lq-section-font: "Avenir Next", Avenir, system-ui, sans-serif; --lq-section-weight: 690;
+    --lq-rim: inset 0 1px 1px #e6f4ff72, inset 0 -1px 2px #8acbff36;
+    --lq-hero-bg: radial-gradient(ellipse at 70% 28%, #396bac82, transparent 58%), linear-gradient(113deg, #101b30 18%, #132747 72%, #142137);
+    --lq-frame-bg: radial-gradient(ellipse at 50% 35%, #9ec9ff7a, #254e856e 51%, #192e5580 81%);
+    --lq-frame-shadow: inset 0 0 0 1px #accdff47, inset 0 0 60px #7cb4ff17, 0 14px 80px #040d2a42;
+    --lq-frame-fade: #0e1c32b8;
+    --lq-lens: #d5eeff8f; --lq-lens-glow: 0 0 23px #9accff6b, inset 0 0 31px #b1dbff59, inset 0 -15px 32px #5086fa69;
+    --lq-lens2: #b4dcff7a; --lq-lens2-glow: 0 0 24px #a0caff88, inset 0 0 20px #abd7ff6b;
+    --lq-portrait-shadow: drop-shadow(0 4px 32px #0f2d6277);
+    color-scheme: dark;
+  }
+  html[data-cv-layout="pearl"] body.cv-exec, html[data-theme="light"][data-cv-layout="pearl"] body.cv-exec {
+    --lq-page: #edf2fb;
+    --lq-page-bg: radial-gradient(ellipse at 10% 12%, #d1e5fc 0, transparent 48rem), radial-gradient(ellipse at 90% 5%, #e0dbf9 0, transparent 50rem);
+    --lq-text: #172b49; --lq-muted: #455777; --lq-accent: #3056a2; --lq-accent-text: #304c94; --lq-name: #374e91; --lq-link: #304c94;
+    --lq-focus: #4a43b0; --lq-line: #6d82c2; --lq-hl: #b22550; --lq-edge: #96a9cd65; --lq-selected: #c2cff28c; --lq-glass: #f9fbffc9;
+    --lq-subtle: #ffffff70; --lq-rail: #edf3fff0; --lq-avail: #175c54; --lq-ring: #3a9d8927;
+    --lq-shadow: 0 22px 70px #485f8b20; --lq-inset: inset 0 1px 1px #fff;
+    --lq-btn-ink: #fff; --lq-btn-bg: linear-gradient(145deg, #546ab3, #344c8b); --lq-btn-border: #4760a6;
+    --lq-hero-font: "Baskerville", "Libre Baskerville", Georgia, serif; --lq-hero-weight: 500; --lq-hero-tracking: -.068em;
+    --lq-section-font: "Baskerville", "Libre Baskerville", Georgia, serif; --lq-section-weight: 550;
+    --lq-rim: inset 0 1px 3px #fff, inset 0 -1px 2px #fff9;
+    --lq-hero-bg: radial-gradient(ellipse at 70% 28%, #fff 0, transparent 55%), linear-gradient(120deg, #dce8f9 4%, #f1f5ff 48%, #ede9f9);
+    --lq-frame-bg: radial-gradient(ellipse at 40% 34%, #faffffeb, transparent 54%), linear-gradient(145deg, #a5c7e9 8%, #ecf6ff 43%, #a7b3df 98%);
+    --lq-frame-shadow: inset 0 0 0 1px #fff, inset 0 0 25px #fff9, 0 14px 30px #515e8740;
+    --lq-frame-fade: #516da04c;
+    --lq-lens: #ffffff; --lq-lens-glow: inset 0 0 26px #fff, 0 0 35px #f4fbfcaa, 15px 20px 48px #6888c46b;
+    --lq-lens2: #fff9; --lq-lens2-glow: inset 0 0 27px #fff9, 0 0 22px #f8f6ffb5;
+    --lq-portrait-shadow: drop-shadow(0 7px 22px #31487842);
+    color-scheme: light;
+  }
+  /* the CV's own variables follow the palette, for every part this file does not restyle */
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec {
+    --x-app-bg: var(--lq-page); --x-page: var(--lq-page); --x-surface: var(--lq-subtle); --x-ink: var(--lq-text); --x-muted: var(--lq-muted);
+    --x-accent: var(--lq-accent-text); --x-line: var(--lq-edge); --x-hero: transparent; --x-hero-ink: var(--lq-text); --x-hero-muted: var(--lq-muted);
+    --x-glow-hero: var(--lq-accent); --x-hl: var(--lq-hl);
+    --lq-r-large: 36px; --lq-r-card: 26px; --lq-r-small: 17px; --lq-ease: cubic-bezier(.2, .7, .25, 1);
+    background: var(--lq-page-bg), var(--lq-page); background-attachment: fixed;
+    color: var(--lq-text);
+    font-family: "Avenir Next", Avenir, system-ui, sans-serif;
+  }
+
+  /* ---- top bar ---- */
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .site-nav { background: transparent; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .site-nav .site-logo { color: var(--lq-text); font-weight: 720; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .site-nav-links a:not(.panel-public-btn) { color: var(--lq-muted); font-weight: 650; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .site-nav-links a:not(.panel-public-btn):hover, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .site-nav-links a.active:not(.panel-public-btn) { color: var(--lq-accent-text); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .site-nav .icon-btn, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .site-nav select, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .nav-burger {
+    color: var(--lq-text); border: 1px solid var(--lq-edge); background: var(--lq-glass); box-shadow: var(--lq-inset); border-radius: 999px;
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .site-nav select option { background: var(--lq-page); color: var(--lq-text); }
+
+  /* ---- frame: the page is see-through, the cards are the surfaces ---- */
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-stage { width: min(100% - clamp(24px, 6vw, 104px), 1260px); background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv { background: transparent; color: var(--lq-text); font-family: inherit; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv a { color: var(--lq-link); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv :focus-visible { outline: 2px solid var(--lq-focus); outline-offset: 4px; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec ::selection { color: var(--lq-btn-ink); background: var(--lq-accent); }
+
+  /* glass surface: hero, section bar, every card */
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-header, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-content > .cv-section, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .career > .cv-section, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-content > .cv-sidebar {
+    border: 1px solid var(--lq-edge); border-radius: var(--lq-r-large); background: var(--lq-glass);
+    box-shadow: var(--lq-shadow), var(--lq-inset);
+  }
+
+  /* ---- hero ---- */
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-header {
+    position: relative; isolation: isolate; overflow: clip; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center; min-height: 552px; padding: 0; margin: 0; color: var(--lq-text);
+    background: var(--lq-hero-bg);
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-header::after { content: ""; position: absolute; z-index: 3; inset: 0; border-radius: inherit; box-shadow: var(--lq-rim); pointer-events: none; background: none; animation: none; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-header > .profile-row { grid-area: 1 / 1; position: relative; z-index: 2; display: block; min-width: 0; padding: clamp(30px, 4.65vw, 68px); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .avatar-frame { display: none; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .profile-info { display: block; text-align: start; }
+  /* the portrait in a glass frame with two floating lens rings */
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-header > .cinema-portrait {
+    display: block; grid-area: 1 / 2; align-self: stretch; position: relative; z-index: 1; min-height: 0; overflow: hidden; isolation: isolate;
+    margin: 21px 22px 21px -15px; border-radius: 30px; background: var(--lq-frame-bg); box-shadow: var(--lq-frame-shadow); pointer-events: none;
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cinema-portrait img {
+    display: block; position: absolute; z-index: 2; left: 50%; bottom: 0; top: auto; right: auto; width: clamp(94%, 51vw, 126%); max-width: none; height: auto;
+    translate: -50% 5%; object-fit: contain; filter: var(--lq-portrait-shadow); opacity: 1;
+    -webkit-mask-image: linear-gradient(0deg, transparent 0, #000 14%); mask-image: linear-gradient(0deg, transparent 0, #000 14%);
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cinema-portrait::before, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cinema-portrait::after { content: ""; position: absolute; pointer-events: none; border-radius: 49%; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cinema-portrait::before {
+    z-index: 1; inset: 12% 2% 14%; rotate: -27deg; border: 1px solid var(--lq-lens); box-shadow: var(--lq-lens-glow);
+    background: linear-gradient(163deg, color-mix(in srgb, var(--lq-accent) 16%, transparent), transparent 68%);
+    animation: lq-lens-flow 11s ease-in-out infinite alternate;
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cinema-portrait::after {
+    z-index: 3; inset: 20% 12% 22%; rotate: 24deg; border: 1px solid var(--lq-lens2); box-shadow: var(--lq-lens2-glow);
+    animation: lq-lens-flow 14s -4s ease-in-out infinite alternate-reverse;
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cinema-kicker {
+    display: flex; align-items: center; gap: .75rem; margin: 0 0 1.2rem; color: var(--lq-accent-text);
+    font: 785 .77rem/1.4 "Avenir Next", Avenir, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .19em;
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cinema-kicker::before { content: ""; width: 32px; height: 1px; background: currentColor; flex: none; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv h1 {
+    margin: 0; font-family: var(--lq-hero-font); font-size: clamp(3.4rem, 8cqi, 7.55rem); font-weight: var(--lq-hero-weight); line-height: .96;
+    letter-spacing: var(--lq-hero-tracking); color: var(--lq-text); background: none; text-shadow: none;
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-surname { display: block; color: var(--lq-name); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .title-row { margin: 1.34rem 0 .58rem; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv .title { margin: 0; color: var(--lq-text); font-size: clamp(1.05rem, 1.65vw, 1.35rem); font-weight: 740; line-height: 1.35; letter-spacing: -.021em; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv .specialty { max-width: 43ch; margin: 0; color: var(--lq-muted); line-height: 1.65; font-size: .94rem; opacity: 1; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv .tagline { display: inline-flex; align-items: center; gap: .54rem; margin: 1rem 0 0; color: var(--lq-avail); font-size: .85rem; font-weight: 680; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .status-dot { width: .46rem; height: .46rem; background: currentColor; box-shadow: 0 0 0 .24rem var(--lq-ring); animation: lq-ripple 5s ease-out infinite; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .download-buttons { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.25rem; justify-content: flex-start; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-header .download-btn, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv .download-btn {
+    display: inline-flex; gap: .64rem; min-height: 46px; align-items: center; justify-content: center; padding: .55rem 1.1rem;
+    border: 1px solid var(--lq-btn-border); border-radius: 999px; background: var(--lq-btn-bg); color: var(--lq-btn-ink);
+    font-size: .875rem; font-weight: 780; text-decoration: none; box-shadow: var(--lq-inset);
+    transition: transform .25s var(--lq-ease), box-shadow .25s var(--lq-ease);
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv .download-btn::before { content: none; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv .download-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 22px var(--lq-line), var(--lq-inset); color: var(--lq-btn-ink); text-decoration: none; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec:not(.cv-m) .profile-links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .95rem; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .profile-links a {
+    display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--lq-edge); border-radius: 50%;
+    color: var(--lq-muted); background: var(--lq-glass); box-shadow: var(--lq-inset); transition: transform .25s var(--lq-ease), color .25s, background-color .25s;
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .profile-links a:hover { transform: translateY(-2px); color: var(--lq-accent-text); background: var(--lq-selected); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .profile-links svg { width: .97rem; height: .97rem; }
+
+  /* ---- section bar: a floating glass rail with pill links ---- */
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .section-nav {
+    position: sticky; z-index: 5; top: .65rem; display: flex; gap: .2rem; margin: 1rem 0 1.4rem; padding: .35rem; overflow-x: auto; scrollbar-width: thin;
+    border: 1px solid var(--lq-edge); border-radius: 24px; background: var(--lq-rail); box-shadow: var(--lq-shadow), var(--lq-inset);
+    -webkit-backdrop-filter: blur(20px) saturate(155%); backdrop-filter: blur(20px) saturate(155%);
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .section-nav a {
+    flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: .54rem .76rem; white-space: nowrap;
+    border: 1px solid transparent; border-radius: 999px; color: var(--lq-muted); font-size: .85rem; font-weight: 720; text-decoration: none; background: transparent;
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .section-nav a:hover { color: var(--lq-accent-text); background: var(--lq-selected); text-decoration: none; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .section-nav a.active { color: var(--lq-accent-text); background: var(--lq-selected); border-color: var(--lq-edge); box-shadow: var(--lq-inset); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .section-nav a.active::after { content: none; }
+
+  /* ---- content: About + Contacts side by side, the rest below, every section a card ---- */
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-content { padding: 0; grid-template-columns: minmax(0, 1fr) minmax(245px, .39fr); gap: 1.3rem; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .career { display: grid; gap: 1.3rem; grid-column: 1 / -1; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-content > .cv-section, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .career > .cv-section { padding: clamp(1.15rem, 3.25vw, 2.7rem); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-content > .cv-sidebar { padding: clamp(1.1rem, 2.4vw, 1.75rem); border-top: 1px solid var(--lq-edge); position: static; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv h2 {
+    margin: 0 0 1.05rem; font-family: var(--lq-section-font); font-weight: var(--lq-section-weight); font-size: clamp(1.95rem, 3.7vw, 3.15rem);
+    line-height: 1.05; letter-spacing: -.045em; color: var(--lq-text); border: 0; padding: 0; text-transform: none;
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv h2::before, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv h2::after { content: none; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-sidebar h2 { font-size: clamp(1.55rem, 2.7vw, 2.6rem); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv h3 { font-size: 1.1rem; letter-spacing: -.015em; line-height: 1.4; color: var(--lq-text); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-section p, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-entry > ul { color: var(--lq-muted); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-meta, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-org, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .pub-venue { color: var(--lq-muted); font-size: .88rem; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-dates { color: var(--lq-accent-text); font-weight: 720; font-size: .83rem; background: none; border: 0; padding: 0; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .sidebar-icon { color: var(--lq-accent-text); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .sidebar-label { color: var(--lq-muted); font-weight: 500; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .sidebar-list li { border-radius: var(--lq-r-small); padding: .4rem; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-org-logo { background: #f9faff; padding: 6px; border-radius: 13px; }
+  /* chips */
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-focus-list li, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .skills li {
+    color: var(--lq-text); background: var(--lq-subtle); border: 1px solid var(--lq-edge); border-radius: 999px; padding: .32rem .68rem; font-size: .85rem;
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-focus-list li[role="button"]:hover, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .skills li:hover { background: var(--lq-selected); color: var(--lq-accent-text); border-color: var(--lq-edge); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-focus-list li[aria-pressed="true"] { color: var(--lq-accent-text); border-color: var(--lq-line); background: var(--lq-selected); }
+  /* inner cards */
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-entry, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .skill-group, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .pub-list li {
+    margin: .7rem 0 0; padding: clamp(.95rem, 2vw, 1.45rem); background: var(--lq-subtle); border: 1px solid var(--lq-edge);
+    border-radius: var(--lq-r-card); box-shadow: var(--lq-inset); transition: border-color .25s var(--lq-ease);
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-entry:hover, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .skill-group:hover, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .pub-list li:hover { border-color: var(--lq-line); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-entry + .cv-entry { border-top: 1px solid var(--lq-edge); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .pub-list { display: grid; gap: .6rem; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .pub-list li { margin: 0; padding: .8rem 1rem; border-radius: var(--lq-r-small); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec:not(.cv-m) #skills { display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec:not(.cv-m) #skills > :not(.skill-group) { grid-column: 1 / -1; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec:not(.cv-m) #skills > h2 { margin-bottom: .1rem; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec:not(.cv-m) #skills .skill-group { margin: 0; }
+  /* project tables */
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .proj-table-wrap { border: 1px solid var(--lq-edge); border-radius: var(--lq-r-small); background: var(--lq-subtle); box-shadow: var(--lq-inset); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .proj-table { color: var(--lq-text); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .proj-table th, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .proj-table td { border-bottom-color: var(--lq-edge); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .proj-table thead th { background: var(--lq-selected); color: var(--lq-accent-text); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .proj-table tbody th { color: var(--lq-text); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv-hl, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv .cv-hl { outline-color: var(--lq-hl); }
+
+  /* ---- Pearl: mirrored hero (portrait left), italic serif surname ---- */
+  html[data-cv-layout="pearl"] body.cv-exec .cv-header { grid-template-columns: minmax(0, .95fr) minmax(0, 1.15fr); }
+  html[data-cv-layout="pearl"] body.cv-exec .cv-header > .profile-row { grid-area: 1 / 2; padding-inline: clamp(24px, 4vw, 64px); }
+  html[data-cv-layout="pearl"] body.cv-exec .cv-header > .cinema-portrait { grid-area: 1 / 1; margin: 22px 0 22px 22px; }
+  html[data-cv-layout="pearl"] body.cv-exec .cinema-portrait img { width: clamp(98%, 47vw, 134%); }
+  html[data-cv-layout="pearl"] body.cv-exec .cinema-portrait::before { inset: 11% 1% 11%; rotate: 35deg; border-radius: 50%; background: linear-gradient(115deg, #fff8, transparent 74%); animation-direction: alternate-reverse; animation-duration: 12s; }
+  html[data-cv-layout="pearl"] body.cv-exec .cinema-portrait::after { inset: 17% 12% 7%; rotate: -32deg; border-radius: 50%; animation-duration: 14s; animation-delay: -3s; animation-direction: alternate; }
+  html[data-cv-layout="pearl"] body.cv-exec .cv-surname { font-style: italic; }
+  html[data-cv-layout="pearl"] body.cv-exec .cv h1 { font-size: clamp(3.6rem, 8.6cqi, 8.2rem); }
+
+  /* ---- narrower screens ---- */
+  @container cv (max-width: 900px) {
+    html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec:not(.cv-m) .cv-header, html[data-cv-layout="pearl"] body.cv-exec:not(.cv-m) .cv-header { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec:not(.cv-m) .cv-header > .cinema-portrait, html[data-cv-layout="pearl"] body.cv-exec:not(.cv-m) .cv-header > .cinema-portrait { grid-area: 1 / 1; aspect-ratio: 1.28; max-height: 410px; margin: 12px 12px 0; border-radius: 22px; }
+    html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec:not(.cv-m) .cv-header > .profile-row, html[data-cv-layout="pearl"] body.cv-exec:not(.cv-m) .cv-header > .profile-row { grid-area: 2 / 1; }
+    html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec:not(.cv-m) .cv-content { grid-template-columns: minmax(0, 1fr); }
+    html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec:not(.cv-m) #skills { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* ---- phones (body.cv-m, the accordion layout): portrait on top of the hero card, folding glass cards ---- */
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .cv-stage { width: calc(100% - 20px); padding: 0; background: transparent; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .cv-header, html[data-cv-layout="pearl"] body.cv-exec.cv-m .cv-header { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 0; border-radius: 26px; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .cv-header > .cinema-portrait, html[data-cv-layout="pearl"] body.cv-exec.cv-m .cv-header > .cinema-portrait {
+    grid-area: 1 / 1; aspect-ratio: 1.28; max-height: 410px; margin: 12px 12px 0; border-radius: 20px;
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .cinema-portrait img { width: auto; height: 107%; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .cv-header > .profile-row, html[data-cv-layout="pearl"] body.cv-exec.cv-m .cv-header > .profile-row { grid-area: 2 / 1; display: block; padding: 1.3rem 1.2rem 1.4rem; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .profile-info { display: block; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .cv h1 { font-size: clamp(2.9rem, 13vw, 4.2rem); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .cinema-kicker { margin-bottom: .8rem; font-size: .7rem; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .title-row { margin-top: .9rem; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .cv .title { font-size: 1.02rem; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .cv .specialty { font-size: .86rem; margin-top: .4rem; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .cv .tagline { font-size: .8rem; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .download-buttons { justify-content: flex-start; margin-top: 1rem; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .profile-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .85rem; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .profile-links a, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .profile-links a:first-child, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .profile-links a:last-child { width: 40px; height: 40px; min-height: 0; border-radius: 50%; border: 1px solid var(--lq-edge); background: var(--lq-glass); color: var(--lq-muted); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .profile-links a + a { border-inline-start: 1px solid var(--lq-edge); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .profile-links svg { width: 17px; height: 17px; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .cv-content { gap: 10px; margin-top: 12px; padding: 0; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m :is(.cv-section, .cv-content > .cv-sidebar) {
+    padding: .3rem 1rem; border: 1px solid var(--lq-edge); border-radius: 22px; background: var(--lq-glass); box-shadow: var(--lq-shadow), var(--lq-inset);
+  }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .cv-acc > summary h2 { font-family: var(--lq-section-font); font-weight: var(--lq-section-weight); font-size: 1.45rem; letter-spacing: -.035em; color: var(--lq-text); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .cv-acc[open] > summary h2 { color: var(--lq-accent-text); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .cv-acc-icon { color: var(--lq-accent-text); background: var(--lq-selected); }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .cv-acc-toggle { background: var(--lq-selected); color: var(--lq-accent-text); border-radius: 999px; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .cv-entry, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .skill-group { padding: .9rem; border-radius: 18px; }
+  html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .site-nav { background: transparent; }
+
+  @keyframes lq-lens-flow { from { transform: translate3d(-1.5%, -2%, 0) rotate(-5deg) scale(.96); } to { transform: translate3d(2%, 3%, 0) rotate(7deg) scale(1.055); } }
+  @keyframes lq-ripple { 0%, 78%, 100% { box-shadow: 0 0 0 .24rem var(--lq-ring); } 89% { box-shadow: 0 0 0 .44rem transparent; } }
+  @media (prefers-reduced-motion: reduce) {
+    html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cinema-portrait::before, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cinema-portrait::after, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .status-dot { animation: none; }
+    html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .cv .download-btn:hover, html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec .profile-links a:hover { transform: none; }
+  }
+}

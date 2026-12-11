@@ -16,7 +16,7 @@
     // CV: the colour (and the cinema header) in data-cv-accent (cv-exec.css), the other styles in data-cv-layout
     // (public/cv-styles/<style>.css). Old, Copper and Cinema 2 keep their own colours.
     cv: function (s, c) {
-      var own = s === 'old' || s === 'copper';
+      var own = !!OWN[s];
       return { 'data-cv-accent': (own ? 'blue' : c === 'doomsday' ? 'avengers' : c) + (s === 'cinema' ? '-cinema' : ''), 'data-cv-layout': s };
     },
     // My Projects, Blog, AI Twin: the first-built styles keep their attributes; every other style sits on that
@@ -34,7 +34,7 @@
       return { 'data-twin-style': s === 'old' ? 'old' : 'glass', 'data-twin-color': OWN[s] ? 'blue' : c, 'data-twin-layout': s };
     },
   };
-  var OWN = { old: 1, copper: 1 };
+  var OWN = { old: 1, copper: 1, midnight: 1, pearl: 1 };
   // Old and Copper keep their own colours (Researcher: public/portfolio-styles.css).
   function portfolio(s, c) { return { 'data-portfolio-style': s === 'research' ? 'atlas' : s, 'data-portfolio-color': OWN[s] ? 'own' : c }; }
 

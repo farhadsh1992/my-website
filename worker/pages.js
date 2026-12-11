@@ -25,6 +25,8 @@ export const STYLES = [
   { id: 'swiss', name: 'Swiss Grid', note: 'Bold type and rules', sw: ['#fffaf7', '#c52b42'] },
   { id: 'masonry', name: 'Studio Masonry', note: 'Asymmetric wall', sw: ['#f6e5e6', '#b26087'] },
   { id: 'copper', name: 'Copper', note: 'Warm rust, own colours', sw: ['#211b1b', '#ffa98e'] },
+  { id: 'midnight', name: 'Midnight Glass', note: 'Liquid glass, deep navy, own colours', sw: ['#101b30', '#b0dbff'] },
+  { id: 'pearl', name: 'Pearl Glass', note: 'Liquid glass, pale pearl, own colours', sw: ['#edf2fb', '#3056a2'] },
 ];
 
 export const COLORS = [
@@ -48,7 +50,7 @@ export const COLORS = [
 ];
 
 // Styles that keep their own colours: the colour choice does not change them.
-export const OWN_COLOR_STYLES = ['old', 'copper'];
+export const OWN_COLOR_STYLES = ['old', 'copper', 'midnight', 'pearl'];
 
 export const SIZES = ['web', 'mobile']; // computers and phones (640px and narrower)
 
@@ -60,7 +62,7 @@ export const PAGES = {
   // downloads: what the CV's "Download CV" button gives (first = default): 'page' = print/save-PDF of the page,
   // 'pdf' = the résumé file public/assets/documents/farhad-shadmand-resume.pdf
   // focus: parts of the CV can be added to or removed from a focus area's highlight in the panel
-  cv: { path: '/cv', title: 'CV', styles: ['classic', 'cinema', 'cinema2', 'old', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, downloads: ['page', 'pdf'], focus: true, sections: true, content: 'cv', toggle: true, shown: true },
+  cv: { path: '/cv', title: 'CV', styles: ['classic', 'cinema', 'cinema2', 'old', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper', 'midnight', 'pearl'], colors: ALL_COLORS, downloads: ['page', 'pdf'], focus: true, sections: true, content: 'cv', toggle: true, shown: true },
   'my-projects': { path: '/my-projects', title: 'My Projects', content: 'projects', heroMedia: true, styles: ['glass', 'spotlight', 'old', 'classic', 'cinema', 'cinema2', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },
   // Researcher and Image Gallery share portfolio.css. toggle: the panel can hide the page from the public; shown: public until switched off (otherwise hidden by
   // default; worker/index.js answers 404 and site.js hides its menu links). gallery: the panel edits the photos

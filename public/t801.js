@@ -578,7 +578,7 @@
   // looks = { web: {style, color}, mobile: {…} } (phones = 640px and narrower); visible = false hides the button
   // for visitors. Cached in localStorage "t801-look" so the button keeps its look before the answer arrives.
   var LOOK_KEY = 't801-look';
-  var OWN = ['old', 'copper'];                     // styles with their own colours (the colour is ignored)
+  var OWN = ['old', 'copper', 'midnight', 'pearl'];                     // styles with their own colours (the colour is ignored)
   var PANEL = !!window.SITE_PANEL_PREVIEW;
   var phoneMq = window.matchMedia ? matchMedia('(max-width: 640px)') : { matches: false };
   var lookState = null;                           // last state from the server
