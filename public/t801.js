@@ -71,6 +71,8 @@
       fr: "Rédaction de la réponse… cela peut prendre jusqu'à deux minutes.", it: 'Sto scrivendo la risposta… può richiedere fino a due minuti.',
       es: 'Escribiendo la respuesta… puede tardar hasta dos minutos.'
     },
+    // same text as the AI Twin page when the model cannot write: the passages are shown instead
+    noModelList: { en: "The language model isn't available right now, so here are the most relevant passages from the website:", pt: 'O modelo de linguagem não está disponível neste momento; eis os excertos mais relevantes do site:', nl: 'Het taalmodel is nu niet beschikbaar; dit zijn de meest relevante passages van de website:', de: 'Das Sprachmodell ist gerade nicht verfügbar, hier sind die passendsten Textstellen der Website:', fr: "Le modèle de langage n'est pas disponible pour l'instant ; voici les passages les plus pertinents du site :", it: 'Il modello linguistico non è disponibile al momento; ecco i passaggi più pertinenti del sito:', es: 'El modelo de lenguaje no está disponible ahora; estos son los pasajes más relevantes del sitio:' },
     noModel: { en: "The language model isn't available right now; the passage above is the best match.", pt: 'O modelo de linguagem não está disponível agora; o excerto acima é o mais relevante.', nl: 'Het taalmodel is nu niet beschikbaar; de passage hierboven past het best.', de: 'Das Sprachmodell ist gerade nicht verfügbar; die Textstelle oben passt am besten.', fr: "Le modèle de langage n'est pas disponible pour l'instant ; le passage ci-dessus est le plus pertinent.", it: 'Il modello linguistico non è disponibile ora; il passaggio sopra è il più pertinente.', es: 'El modelo de lenguaje no está disponible ahora; el pasaje de arriba es el más relevante.' },
     retrieval: { en: 'Retrieval (fast)', pt: 'Recuperação (rápido)', nl: 'Retrieval (snel)', de: 'Retrieval (schnell)', fr: 'Récupération (rapide)', it: 'Recupero (veloce)', es: 'Recuperación (rápido)' },
     modelPick: { en: 'Answer with', pt: 'Responder com', nl: 'Antwoorden met', de: 'Antworten mit', fr: 'Répondre avec', it: 'Rispondi con', es: 'Responder con' },
@@ -615,7 +617,8 @@
       removeRow(statusNode);
       var body = botRow();
       if (turn.mode !== 'direct_llm' && !(ans.mode === 'llm' && ans.answer)) {
-        body.appendChild(el('div', 't801-bubble', t('noModel')));
+        // as on the AI Twin page: the model could not write, so the passages are the answer
+        passagesInstead(body, turn, question);
         debugBox(body, turn, ans);
         return 'after-answering';
       }
@@ -626,7 +629,20 @@
       debugBox(body, turn, ans);
       log.scrollTop = Math.max(0, body.parentNode.offsetTop - 8);
       return 'after-answering';
-    }, function () { removeRow(statusNode); botText(t('noModel')); return 'after-answering'; });
+    }, function () {
+      removeRow(statusNode);
+      if (turn.mode === 'direct_llm') { botText(t('noModel')); return 'after-answering'; }
+      passagesInstead(botRow(), turn, question);
+      return 'after-answering';
+    });
+  }
+  // The model is unavailable (or failed): show the retrieved passages, like the AI Twin page does.
+  function passagesInstead(body, turn, question) {
+    var sources = (turn.results || []).slice(0, Math.max(topK(), 1));
+    if (!sources.length) { body.appendChild(el('div', 't801-bubble', t('noModel'))); return; }
+    body.appendChild(el('div', 't801-bubble', t('noModelList')));
+    sources.forEach(function (src) { body.appendChild(sourceCard(src, question)); });
+    log.scrollTop = Math.max(0, body.parentNode.offsetTop - 8);
   }
 
   // Intent-aware flow: POST /turn routes the message (and searches only if needed), then POST /reply

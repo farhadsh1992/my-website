@@ -1,0 +1,75 @@
+/* AI Twin on phones (≤640px), every style: the Trajectory panel moves above the chat and folds into one line that
+   shows only the step titles (the latest at the right). A tap opens it (tap again or outside to close); holding a
+   finger or the mouse on it opens it for as long as it is held. It opens over the chat and grows like honey: it
+   stretches down, wobbles and settles, with every step's details. Classes .is-open / .is-peek: twin-trace-mobile.js.
+   Loaded after every other AI Twin stylesheet. */
+@media (max-width: 640px) {
+  html body.twin-page.twin-page .twin-workspace {
+    display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: 44px minmax(0, 1fr) !important;
+    gap: 8px !important; position: relative;
+  }
+  html body.twin-page.twin-page .twin-workspace > .chat-widget { grid-row: 2; grid-column: 1; min-height: 0; }
+  html body.twin-page.twin-page .twin-workspace > .twin-trace {
+    grid-row: 1; grid-column: 1; align-self: start; position: relative; z-index: 30;
+    display: flex !important; flex-direction: row; align-items: center; height: 44px; min-height: 44px; max-height: 44px;
+    overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none; transform-origin: top center;
+  }
+  /* ---- one line: title, badge, then the step titles in a row ---- */
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-head {
+    flex: none; padding: 0 8px 0 12px !important; border: 0 !important; gap: 6px;
+  }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-title { font-size: .82rem !important; }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-badge { font-size: .6rem; padding: 1px 6px; }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-steps {
+    display: flex; flex: 1; flex-direction: row; align-items: center; gap: 0; min-width: 0; height: 100%;
+    margin: 0; padding: 0 30px 0 4px !important; overflow: hidden; white-space: nowrap;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px); mask-image: linear-gradient(90deg, transparent, #000 18px);
+    justify-content: flex-end;   /* the newest steps stay in view */
+  }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-steps > li {
+    position: relative; display: inline-flex; flex: none; flex-wrap: nowrap; align-items: center; gap: 5px; margin: 0 0 0 12px; padding: 0; border: 0; animation: none; background: none;
+    grid-template-columns: none; min-height: 0;
+  }
+  /* the styles' own step numbers (Swiss draws them in the dot) and connector lines belong to the open panel */
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-step-dot::before,
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-step-dot::after { content: none !important; display: none !important; }
+  /* the styles' own step numbers / connector lines belong to the open panel */
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-steps > li::before,
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-steps > li::after { display: none !important; }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-step-dot { position: static !important; flex: none; width: 6px !important; height: 6px !important; margin: 0 !important; inset: auto !important; }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-step-top { display: inline-flex !important; margin: 0 !important; padding: 0 !important; font-size: .76rem; white-space: nowrap; }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) :is(.twin-step-ms, .twin-step-detail, .twin-step-items, .twin-debug) { display: none !important; }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-empty { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: .74rem; padding: 0; }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-steps:has(.twin-trace-empty) { justify-content: flex-start; -webkit-mask-image: none; mask-image: none; }
+  /* a small ▾ at the right end */
+  html body.twin-page.twin-page .twin-trace::after {
+    content: ""; position: absolute; right: 12px; top: 17px; width: 7px; height: 7px; pointer-events: none;
+    border: solid currentColor; border-width: 0 2px 2px 0; opacity: .6; transform: rotate(45deg); transition: transform .3s ease;
+  }
+  html body.twin-page.twin-page .twin-trace:is(.is-open, .is-peek)::after { display: none; }   /* the badge sits there when open */
+
+  /* ---- open: the whole panel, over the chat, growing like honey ---- */
+  html body.twin-page.twin-page .twin-workspace > .twin-trace:is(.is-open, .is-peek) {
+    flex-direction: column; align-items: stretch; height: auto; max-height: min(64vh, 560px); overflow: auto; overscroll-behavior: contain;
+    cursor: default; user-select: text; -webkit-user-select: text;
+    -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: 0 22px 48px -12px #000b, 0 2px 0 #ffffff14 inset;
+    animation: tw-honey .9s cubic-bezier(.25, .8, .3, 1) both;
+  }
+  /* glass and other see-through panels get a solid base while open, so the chat under them does not show through */
+  html body.twin-page.twin-page .twin-trace:is(.is-open, .is-peek) { background-color: var(--tw-solid, var(--bg, #10151f)); }
+  html body.twin-page.twin-page .twin-trace.is-closing { animation: tw-honey-close .28s ease-in both; }
+  @keyframes tw-honey {
+    0%   { transform: scale(.97, .18); border-radius: 22px 22px 46% 46% / 22px 22px 40% 40%; opacity: .6; }
+    28%  { transform: scale(.985, 1.07); border-radius: 22px 22px 34% 34% / 22px 22px 18% 18%; opacity: 1; }
+    52%  { transform: scale(1.01, .95); }
+    72%  { transform: scale(.997, 1.025); }
+    88%  { transform: scale(1.002, .993); }
+    100% { transform: none; }
+  }
+  @keyframes tw-honey-close { from { transform: none; opacity: 1; } to { transform: scale(.98, .3); opacity: 0; } }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  html body.twin-page.twin-page .twin-trace:is(.is-open, .is-peek), html body.twin-page.twin-page .twin-trace.is-closing { animation: none; }
+}
