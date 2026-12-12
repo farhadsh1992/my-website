@@ -427,6 +427,15 @@ def main():
                         help="only report; exit code 1 if the index is out of date (writes nothing)")
     args = parser.parse_args()
     changed = build(args.site.resolve(), args.db.resolve(), embed=not args.no_embed, force=args.force, check=args.check)
+    # The intent router's example embeddings (rag/intents.json -> rag/intent_vectors.npz) use the same model;
+    # keep them in step so the Render host, which cannot load the model, finds them ready.
+    from .router import build_vectors, vectors_stale, VECTORS_PATH
+    stale = vectors_stale()
+    if stale and args.check:
+        print(f"Intent vectors are out of date: {VECTORS_PATH.name}")
+        changed = True
+    elif stale and not args.no_embed:
+        print(f"{build_vectors()} intent examples embedded -> {VECTORS_PATH.name}")
     if args.check and changed:
         raise SystemExit(1)
 

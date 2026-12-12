@@ -1,0 +1,193 @@
+{
+  "_comment": "Direct template replies (response modes A and E): no database, no LLM, no sources. One entry per reply key, one text per language; English is the fallback.",
+  "greeting": {
+    "en": "Hello! I'm T-801, Farhad Shadmand's AI assistant. Ask me about his research, experience, projects or blog.",
+    "pt": "Olá! Sou o T-801, o assistente de IA do Farhad Shadmand. Pergunte-me sobre a investigação, a experiência, os projetos ou o blogue dele.",
+    "fr": "Bonjour ! Je suis T-801, l'assistant IA de Farhad Shadmand. Posez-moi vos questions sur ses recherches, son expérience, ses projets ou son blog.",
+    "fa": "سلام! من T-801 هستم، دستیار هوش مصنوعی فرهاد شادمند. درباره پژوهش‌ها، تجربه کاری، پروژه‌ها یا وبلاگ او از من بپرسید.",
+    "es": "¡Hola! Soy T-801, el asistente de IA de Farhad Shadmand. Pregúntame por su investigación, su experiencia, sus proyectos o su blog.",
+    "de": "Hallo! Ich bin T-801, der KI-Assistent von Farhad Shadmand. Frag mich nach seiner Forschung, seiner Erfahrung, seinen Projekten oder seinem Blog.",
+    "it": "Ciao! Sono T-801, l'assistente IA di Farhad Shadmand. Chiedimi della sua ricerca, della sua esperienza, dei suoi progetti o del suo blog.",
+    "nl": "Hallo! Ik ben T-801, de AI-assistent van Farhad Shadmand. Vraag me naar zijn onderzoek, ervaring, projecten of blog."
+  },
+  "how_are_you": {
+    "en": "I'm ready to help! What would you like to explore today?",
+    "pt": "Estou pronto para ajudar! O que gostaria de explorar hoje?",
+    "fr": "Je suis prêt à vous aider ! Que souhaitez-vous découvrir aujourd'hui ?",
+    "fa": "آماده‌ی کمک هستم! امروز دوست دارید درباره چه چیزی بدانید؟",
+    "es": "¡Listo para ayudar! ¿Qué te gustaría explorar hoy?",
+    "de": "Ich bin bereit zu helfen! Was möchtest du heute erkunden?",
+    "it": "Sono pronto ad aiutarti! Cosa vorresti esplorare oggi?",
+    "nl": "Ik sta klaar om te helpen! Wat wil je vandaag ontdekken?"
+  },
+  "thanks": {
+    "en": "You're welcome! Is there anything else you'd like to know?",
+    "pt": "De nada! Há mais alguma coisa que queira saber?",
+    "fr": "Avec plaisir ! Souhaitez-vous savoir autre chose ?",
+    "fa": "خواهش می‌کنم! چیز دیگری هست که بخواهید بدانید؟",
+    "es": "¡De nada! ¿Hay algo más que quieras saber?",
+    "de": "Gern geschehen! Möchtest du noch etwas wissen?",
+    "it": "Prego! C'è altro che vorresti sapere?",
+    "nl": "Graag gedaan! Wil je nog iets anders weten?"
+  },
+  "bye": {
+    "en": "Goodbye! Come back any time you want to explore Farhad's work.",
+    "pt": "Adeus! Volte sempre que quiser explorar o trabalho do Farhad.",
+    "fr": "Au revoir ! Revenez quand vous voulez pour explorer le travail de Farhad.",
+    "fa": "خداحافظ! هر وقت خواستید درباره کارهای فرهاد بیشتر بدانید، برگردید.",
+    "es": "¡Adiós! Vuelve cuando quieras para explorar el trabajo de Farhad.",
+    "de": "Tschüss! Komm jederzeit wieder, um Farhads Arbeit zu erkunden.",
+    "it": "Arrivederci! Torna quando vuoi per esplorare il lavoro di Farhad.",
+    "nl": "Tot ziens! Kom gerust terug om Farhads werk te verkennen."
+  },
+  "ack": {
+    "en": "Great! What would you like to explore next?",
+    "pt": "Ótimo! O que gostaria de explorar a seguir?",
+    "fr": "Parfait ! Que souhaitez-vous découvrir ensuite ?",
+    "fa": "عالی! بعد از این درباره چه چیزی می‌خواهید بدانید؟",
+    "es": "¡Genial! ¿Qué te gustaría explorar ahora?",
+    "de": "Super! Was möchtest du als Nächstes erkunden?",
+    "it": "Perfetto! Cosa vorresti esplorare adesso?",
+    "nl": "Top! Wat wil je hierna ontdekken?"
+  },
+  "compliment": {
+    "en": "Thank you, that's kind of you! What else can I help you find?",
+    "pt": "Obrigado, é muito simpático! Em que mais posso ajudar?",
+    "fr": "Merci, c'est gentil ! Que puis-je encore vous aider à trouver ?",
+    "fa": "ممنون، لطف دارید! در چه چیز دیگری می‌توانم کمکتان کنم؟",
+    "es": "¡Gracias, muy amable! ¿En qué más puedo ayudarte?",
+    "de": "Danke, das ist nett! Wobei kann ich dir sonst noch helfen?",
+    "it": "Grazie, sei gentile! In cos'altro posso aiutarti?",
+    "nl": "Dank je, dat is aardig! Waarmee kan ik je nog meer helpen?"
+  },
+  "chat": {
+    "en": "I'm best at questions about Farhad Shadmand and this website: his research, experience, projects and blog. What would you like to know?",
+    "pt": "Sou melhor com perguntas sobre o Farhad Shadmand e este site: investigação, experiência, projetos e blogue. O que gostaria de saber?",
+    "fr": "Je suis surtout doué pour les questions sur Farhad Shadmand et ce site : recherches, expérience, projets et blog. Que voulez-vous savoir ?",
+    "fa": "من بیشتر برای پرسش‌ها درباره فرهاد شادمند و این وب‌سایت ساخته شده‌ام: پژوهش، تجربه، پروژه‌ها و وبلاگ. چه چیزی می‌خواهید بدانید؟",
+    "es": "Lo mío son las preguntas sobre Farhad Shadmand y este sitio: investigación, experiencia, proyectos y blog. ¿Qué te gustaría saber?",
+    "de": "Am besten kann ich Fragen zu Farhad Shadmand und dieser Website beantworten: Forschung, Erfahrung, Projekte und Blog. Was möchtest du wissen?",
+    "it": "Rispondo al meglio a domande su Farhad Shadmand e su questo sito: ricerca, esperienza, progetti e blog. Cosa vorresti sapere?",
+    "nl": "Ik ben het best in vragen over Farhad Shadmand en deze website: onderzoek, ervaring, projecten en blog. Wat wil je weten?"
+  },
+  "name": {
+    "en": "My name is T-801. I am Farhad Shadmand's AI assistant.",
+    "pt": "O meu nome é T-801. Sou o assistente de IA do Farhad Shadmand.",
+    "fr": "Je m'appelle T-801. Je suis l'assistant IA de Farhad Shadmand.",
+    "fa": "اسم من T-801 است. من دستیار هوش مصنوعی فرهاد شادمند هستم.",
+    "es": "Me llamo T-801. Soy el asistente de IA de Farhad Shadmand.",
+    "de": "Ich heiße T-801. Ich bin der KI-Assistent von Farhad Shadmand.",
+    "it": "Mi chiamo T-801. Sono l'assistente IA di Farhad Shadmand.",
+    "nl": "Mijn naam is T-801. Ik ben de AI-assistent van Farhad Shadmand."
+  },
+  "who": {
+    "en": "I'm T-801, an AI assistant created by Farhad Shadmand for his website. I'm not Farhad himself: I search his website to answer questions about his research, experience, projects and blog, and I link to the sources.",
+    "pt": "Sou o T-801, um assistente de IA criado pelo Farhad Shadmand para o site dele. Não sou o Farhad: pesquiso o site para responder a perguntas sobre a investigação, a experiência, os projetos e o blogue dele, com ligações às fontes.",
+    "fr": "Je suis T-801, un assistant IA créé par Farhad Shadmand pour son site. Je ne suis pas Farhad : je cherche dans son site pour répondre aux questions sur ses recherches, son expérience, ses projets et son blog, avec des liens vers les sources.",
+    "fa": "من T-801 هستم، دستیار هوش مصنوعی که فرهاد شادمند برای وب‌سایتش ساخته است. من خود فرهاد نیستم: وب‌سایت او را جست‌وجو می‌کنم تا به پرسش‌ها درباره پژوهش، تجربه، پروژه‌ها و وبلاگش پاسخ دهم و پیوند منبع‌ها را نشان دهم.",
+    "es": "Soy T-801, un asistente de IA creado por Farhad Shadmand para su sitio web. No soy Farhad: busco en su sitio para responder preguntas sobre su investigación, experiencia, proyectos y blog, con enlaces a las fuentes.",
+    "de": "Ich bin T-801, ein KI-Assistent, den Farhad Shadmand für seine Website gebaut hat. Ich bin nicht Farhad selbst: Ich durchsuche seine Website, um Fragen zu seiner Forschung, Erfahrung, seinen Projekten und seinem Blog zu beantworten, mit Links zu den Quellen.",
+    "it": "Sono T-801, un assistente IA creato da Farhad Shadmand per il suo sito. Non sono Farhad: cerco nel suo sito per rispondere a domande sulla sua ricerca, esperienza, progetti e blog, con i link alle fonti.",
+    "nl": "Ik ben T-801, een AI-assistent die Farhad Shadmand voor zijn website heeft gemaakt. Ik ben niet Farhad zelf: ik doorzoek zijn website om vragen over zijn onderzoek, ervaring, projecten en blog te beantwoorden, met links naar de bronnen."
+  },
+  "creator": {
+    "en": "I was created by Farhad Shadmand to help visitors explore his research, professional experience, projects, and website content.",
+    "pt": "Fui criado pelo Farhad Shadmand para ajudar os visitantes a explorar a investigação, a experiência profissional, os projetos e o conteúdo do site dele.",
+    "fr": "J'ai été créé par Farhad Shadmand pour aider les visiteurs à découvrir ses recherches, son expérience professionnelle, ses projets et le contenu de son site.",
+    "fa": "من را فرهاد شادمند ساخته است تا به بازدیدکنندگان کمک کنم پژوهش‌ها، تجربه حرفه‌ای، پروژه‌ها و محتوای وب‌سایت او را بشناسند.",
+    "es": "Me creó Farhad Shadmand para ayudar a los visitantes a explorar su investigación, su experiencia profesional, sus proyectos y el contenido de su sitio.",
+    "de": "Farhad Shadmand hat mich entwickelt, damit Besucher seine Forschung, seine Berufserfahrung, seine Projekte und die Inhalte seiner Website erkunden können.",
+    "it": "Mi ha creato Farhad Shadmand per aiutare i visitatori a esplorare la sua ricerca, la sua esperienza professionale, i suoi progetti e i contenuti del suo sito.",
+    "nl": "Farhad Shadmand heeft mij gemaakt om bezoekers te helpen zijn onderzoek, werkervaring, projecten en de inhoud van zijn website te verkennen."
+  },
+  "how": {
+    "en": "I'm a retrieval-augmented assistant. For questions about the website I search it two ways (keywords with BM25 and meaning with multilingual embeddings), merge the results, and a small open model (Qwen3 1.7B or BitNet 2B) writes the answer from those passages only, with links to the sources.",
+    "pt": "Sou um assistente com recuperação aumentada (RAG). Para perguntas sobre o site, pesquiso de duas formas (palavras-chave com BM25 e significado com embeddings multilingues), junto os resultados, e um pequeno modelo aberto (Qwen3 1.7B ou BitNet 2B) escreve a resposta só com esses excertos, com ligações às fontes.",
+    "fr": "Je suis un assistant à génération augmentée par récupération (RAG). Pour les questions sur le site, je cherche de deux façons (mots-clés avec BM25 et sens avec des embeddings multilingues), je fusionne les résultats, puis un petit modèle ouvert (Qwen3 1.7B ou BitNet 2B) rédige la réponse à partir de ces seuls passages, avec des liens vers les sources.",
+    "fa": "من یک دستیار مبتنی بر بازیابی (RAG) هستم. برای پرسش‌های مربوط به وب‌سایت، به دو روش جست‌وجو می‌کنم (کلیدواژه با BM25 و معنا با embeddingهای چندزبانه)، نتایج را ترکیب می‌کنم و یک مدل زبانی کوچک و باز (Qwen3 1.7B یا BitNet 2B) فقط از همان متن‌ها پاسخ را می‌نویسد، همراه با پیوند منبع‌ها.",
+    "es": "Soy un asistente de generación aumentada por recuperación (RAG). Para preguntas sobre el sitio busco de dos formas (palabras clave con BM25 y significado con embeddings multilingües), combino los resultados y un pequeño modelo abierto (Qwen3 1.7B o BitNet 2B) escribe la respuesta solo con esos pasajes, con enlaces a las fuentes.",
+    "de": "Ich bin ein RAG-Assistent. Bei Fragen zur Website suche ich auf zwei Arten (Stichwörter mit BM25 und Bedeutung mit mehrsprachigen Embeddings), führe die Ergebnisse zusammen, und ein kleines offenes Modell (Qwen3 1.7B oder BitNet 2B) schreibt die Antwort nur aus diesen Textstellen, mit Links zu den Quellen.",
+    "it": "Sono un assistente RAG. Per le domande sul sito cerco in due modi (parole chiave con BM25 e significato con embedding multilingue), unisco i risultati e un piccolo modello aperto (Qwen3 1.7B o BitNet 2B) scrive la risposta solo da quei passaggi, con i link alle fonti.",
+    "nl": "Ik ben een RAG-assistent. Bij vragen over de website zoek ik op twee manieren (trefwoorden met BM25 en betekenis met meertalige embeddings), voeg ik de resultaten samen, en een klein open model (Qwen3 1.7B of BitNet 2B) schrijft het antwoord alleen op basis van die passages, met links naar de bronnen."
+  },
+  "capabilities": {
+    "en": "I can answer questions about Farhad Shadmand, explain his research projects and publications, walk you through his professional experience, search the website, explain his blog posts and technical lessons, and give you links to the exact sources. You can ask in English, Portuguese, French, Persian and more.",
+    "pt": "Posso responder a perguntas sobre o Farhad Shadmand, explicar os projetos de investigação e as publicações dele, apresentar a experiência profissional, pesquisar o site, explicar os artigos e as aulas técnicas do blogue e dar ligações para as fontes exatas. Pode perguntar em português, inglês, francês, persa e outras línguas.",
+    "fr": "Je peux répondre aux questions sur Farhad Shadmand, expliquer ses projets de recherche et ses publications, présenter son expérience professionnelle, chercher dans le site, expliquer ses articles et leçons techniques, et donner les liens vers les sources exactes. Vous pouvez demander en français, anglais, portugais, persan et d'autres langues.",
+    "fa": "می‌توانم به پرسش‌ها درباره فرهاد شادمند پاسخ دهم، پروژه‌های پژوهشی و مقاله‌هایش را توضیح دهم، تجربه حرفه‌ای او را معرفی کنم، در وب‌سایت جست‌وجو کنم، نوشته‌ها و درس‌های فنی وبلاگ را توضیح دهم و پیوند دقیق منبع‌ها را بدهم. می‌توانید به فارسی، انگلیسی، پرتغالی، فرانسوی و زبان‌های دیگر بپرسید.",
+    "es": "Puedo responder preguntas sobre Farhad Shadmand, explicar sus proyectos de investigación y publicaciones, presentar su experiencia profesional, buscar en el sitio, explicar sus artículos y lecciones técnicas del blog y darte enlaces a las fuentes exactas. Puedes preguntar en español, inglés, portugués, francés, persa y más.",
+    "de": "Ich kann Fragen zu Farhad Shadmand beantworten, seine Forschungsprojekte und Publikationen erklären, seine Berufserfahrung vorstellen, die Website durchsuchen, seine Blogartikel und technischen Lektionen erklären und Links zu den genauen Quellen geben. Du kannst auf Deutsch, Englisch, Portugiesisch, Französisch, Persisch und mehr fragen.",
+    "it": "Posso rispondere a domande su Farhad Shadmand, spiegare i suoi progetti di ricerca e le pubblicazioni, presentare la sua esperienza professionale, cercare nel sito, spiegare gli articoli e le lezioni tecniche del blog e darti i link alle fonti esatte. Puoi chiedere in italiano, inglese, portoghese, francese, persiano e altro.",
+    "nl": "Ik kan vragen over Farhad Shadmand beantwoorden, zijn onderzoeksprojecten en publicaties uitleggen, zijn werkervaring toelichten, de website doorzoeken, zijn blogposts en technische lessen uitleggen en links naar de exacte bronnen geven. Je kunt vragen in het Nederlands, Engels, Portugees, Frans, Perzisch en meer."
+  },
+  "clarify": {
+    "en": "Could you tell me a bit more about what you're looking for? For example: Farhad's research, his experience, a project or a blog topic.",
+    "pt": "Pode dizer-me um pouco mais sobre o que procura? Por exemplo: a investigação do Farhad, a experiência dele, um projeto ou um tema do blogue.",
+    "fr": "Pouvez-vous préciser ce que vous cherchez ? Par exemple : les recherches de Farhad, son expérience, un projet ou un sujet du blog.",
+    "fa": "می‌شود کمی بیشتر بگویید دنبال چه هستید؟ مثلاً پژوهش‌های فرهاد، تجربه کاری او، یک پروژه یا یکی از موضوع‌های وبلاگ.",
+    "es": "¿Puedes contarme un poco más sobre lo que buscas? Por ejemplo: la investigación de Farhad, su experiencia, un proyecto o un tema del blog.",
+    "de": "Kannst du etwas genauer sagen, was du suchst? Zum Beispiel: Farhads Forschung, seine Erfahrung, ein Projekt oder ein Blogthema.",
+    "it": "Puoi dirmi un po' di più su cosa cerchi? Per esempio: la ricerca di Farhad, la sua esperienza, un progetto o un tema del blog.",
+    "nl": "Kun je iets meer vertellen over wat je zoekt? Bijvoorbeeld: Farhads onderzoek, zijn ervaring, een project of een blogonderwerp."
+  },
+  "followup_none": {
+    "en": "I'm not sure what \"that\" refers to yet. Could you ask the full question? For example: \"What is Farhad's PhD research about?\"",
+    "pt": "Ainda não sei a que se refere. Pode fazer a pergunta completa? Por exemplo: \"Sobre o que é o doutoramento do Farhad?\"",
+    "fr": "Je ne sais pas encore à quoi cela fait référence. Pouvez-vous poser la question complète ? Par exemple : « Sur quoi porte le doctorat de Farhad ? »",
+    "fa": "هنوز نمی‌دانم منظورتان چیست. می‌شود پرسش کامل را بپرسید؟ مثلاً: «موضوع دکترای فرهاد چیست؟»",
+    "es": "Todavía no sé a qué te refieres. ¿Puedes hacer la pregunta completa? Por ejemplo: \"¿De qué trata el doctorado de Farhad?\"",
+    "de": "Ich weiß noch nicht, worauf du dich beziehst. Kannst du die ganze Frage stellen? Zum Beispiel: „Worum geht es in Farhads Promotion?“",
+    "it": "Non so ancora a cosa ti riferisci. Puoi fare la domanda completa? Per esempio: \"Di cosa tratta il dottorato di Farhad?\"",
+    "nl": "Ik weet nog niet waar je naar verwijst. Kun je de volledige vraag stellen? Bijvoorbeeld: \"Waar gaat Farhads promotieonderzoek over?\""
+  },
+  "out_of_scope": {
+    "en": "That's outside what I can do. I'm T-801, the assistant for Farhad Shadmand's website: I can answer questions about his research, experience, projects and blog, with links to the sources.",
+    "pt": "Isso está fora do que consigo fazer. Sou o T-801, o assistente do site do Farhad Shadmand: respondo a perguntas sobre a investigação, a experiência, os projetos e o blogue dele, com ligações às fontes.",
+    "fr": "Cela dépasse ce que je peux faire. Je suis T-801, l'assistant du site de Farhad Shadmand : je réponds aux questions sur ses recherches, son expérience, ses projets et son blog, avec des liens vers les sources.",
+    "fa": "این کار از توان من خارج است. من T-801، دستیار وب‌سایت فرهاد شادمند هستم: به پرسش‌ها درباره پژوهش، تجربه، پروژه‌ها و وبلاگ او پاسخ می‌دهم و پیوند منبع‌ها را می‌دهم.",
+    "es": "Eso queda fuera de lo que puedo hacer. Soy T-801, el asistente del sitio de Farhad Shadmand: respondo preguntas sobre su investigación, experiencia, proyectos y blog, con enlaces a las fuentes.",
+    "de": "Das kann ich leider nicht. Ich bin T-801, der Assistent von Farhad Shadmands Website: Ich beantworte Fragen zu seiner Forschung, Erfahrung, seinen Projekten und seinem Blog, mit Links zu den Quellen.",
+    "it": "Questo va oltre ciò che posso fare. Sono T-801, l'assistente del sito di Farhad Shadmand: rispondo a domande sulla sua ricerca, esperienza, progetti e blog, con i link alle fonti.",
+    "nl": "Dat valt buiten wat ik kan. Ik ben T-801, de assistent van de website van Farhad Shadmand: ik beantwoord vragen over zijn onderzoek, ervaring, projecten en blog, met links naar de bronnen."
+  },
+  "general_off": {
+    "en": "I only answer from Farhad Shadmand's website, and I couldn't find that there. Try asking about his research, experience, projects or one of his blog topics.",
+    "pt": "Só respondo com o conteúdo do site do Farhad Shadmand, e não encontrei isso lá. Experimente perguntar sobre a investigação, a experiência, os projetos ou um tema do blogue dele.",
+    "fr": "Je réponds uniquement à partir du site de Farhad Shadmand, et je n'y ai pas trouvé cela. Essayez une question sur ses recherches, son expérience, ses projets ou un sujet de son blog.",
+    "fa": "من فقط از محتوای وب‌سایت فرهاد شادمند پاسخ می‌دهم و این را آن‌جا پیدا نکردم. درباره پژوهش، تجربه، پروژه‌ها یا یکی از موضوع‌های وبلاگ او بپرسید.",
+    "es": "Solo respondo con el contenido del sitio de Farhad Shadmand, y no encontré eso allí. Prueba a preguntar por su investigación, experiencia, proyectos o algún tema de su blog.",
+    "de": "Ich antworte nur mit Inhalten von Farhad Shadmands Website, und dort habe ich das nicht gefunden. Frag nach seiner Forschung, Erfahrung, seinen Projekten oder einem seiner Blogthemen.",
+    "it": "Rispondo solo con i contenuti del sito di Farhad Shadmand, e lì non l'ho trovato. Prova a chiedere della sua ricerca, esperienza, progetti o di un tema del suo blog.",
+    "nl": "Ik antwoord alleen vanuit de website van Farhad Shadmand, en daar vond ik dit niet. Vraag eens naar zijn onderzoek, ervaring, projecten of een van zijn blogonderwerpen."
+  },
+  "general_no_llm": {
+    "en": "General questions need a language model, and \"Retrieval (fast)\" mode has none. Pick Qwen3 1.7B, or ask me about Farhad's website.",
+    "pt": "Perguntas gerais precisam de um modelo de linguagem, e o modo \"Recuperação (rápido)\" não tem nenhum. Escolha o Qwen3 1.7B, ou pergunte-me sobre o site do Farhad.",
+    "fr": "Les questions générales demandent un modèle de langage, et le mode « Récupération (rapide) » n'en a pas. Choisissez Qwen3 1.7B, ou posez-moi une question sur le site de Farhad.",
+    "fa": "پرسش‌های عمومی به مدل زبانی نیاز دارند و حالت «بازیابی (سریع)» مدلی ندارد. Qwen3 1.7B را انتخاب کنید یا درباره وب‌سایت فرهاد بپرسید.",
+    "es": "Las preguntas generales necesitan un modelo de lenguaje, y el modo \"Recuperación (rápido)\" no tiene ninguno. Elige Qwen3 1.7B o pregúntame por el sitio de Farhad.",
+    "de": "Allgemeine Fragen brauchen ein Sprachmodell, und der Modus „Retrieval (schnell)“ hat keins. Wähle Qwen3 1.7B oder frag mich nach Farhads Website.",
+    "it": "Le domande generali richiedono un modello linguistico, e la modalità \"Recupero (veloce)\" non ne ha. Scegli Qwen3 1.7B o chiedimi del sito di Farhad.",
+    "nl": "Algemene vragen hebben een taalmodel nodig, en de modus \"Retrieval (snel)\" heeft er geen. Kies Qwen3 1.7B of vraag me naar Farhads website."
+  },
+  "contextual_no_llm": {
+    "en": "Rewording needs a language model, and \"Retrieval (fast)\" mode has none. Here are the passages my previous answer came from:",
+    "pt": "Reformular precisa de um modelo de linguagem, e o modo \"Recuperação (rápido)\" não tem nenhum. Eis os excertos em que se baseou a resposta anterior:",
+    "fr": "La reformulation demande un modèle de langage, et le mode « Récupération (rapide) » n'en a pas. Voici les passages sur lesquels reposait ma réponse précédente :",
+    "fa": "بازنویسی پاسخ به مدل زبانی نیاز دارد و حالت «بازیابی (سریع)» مدلی ندارد. این‌ها متن‌هایی هستند که پاسخ قبلی من از آن‌ها آمده بود:",
+    "es": "Reformular necesita un modelo de lenguaje, y el modo \"Recuperación (rápido)\" no tiene ninguno. Estos son los pasajes de mi respuesta anterior:",
+    "de": "Umformulieren braucht ein Sprachmodell, und der Modus „Retrieval (schnell)“ hat keins. Das sind die Textstellen meiner vorigen Antwort:",
+    "it": "Riformulare richiede un modello linguistico, e la modalità \"Recupero (veloce)\" non ne ha. Ecco i passaggi della mia risposta precedente:",
+    "nl": "Herformuleren heeft een taalmodel nodig, en de modus \"Retrieval (snel)\" heeft er geen. Dit zijn de passages van mijn vorige antwoord:"
+  },
+  "llm_unavailable": {
+    "en": "The language model isn't available right now, so I can't write a free-form reply. Ask me about Farhad's research, experience, projects or blog and I'll find the passages on the website.",
+    "pt": "O modelo de linguagem não está disponível agora, por isso não consigo escrever uma resposta livre. Pergunte-me sobre a investigação, a experiência, os projetos ou o blogue do Farhad e encontro os excertos no site.",
+    "fr": "Le modèle de langage n'est pas disponible pour l'instant, je ne peux donc pas rédiger de réponse libre. Posez-moi une question sur les recherches, l'expérience, les projets ou le blog de Farhad et je trouverai les passages du site.",
+    "fa": "مدل زبانی الان در دسترس نیست، پس نمی‌توانم پاسخ آزاد بنویسم. درباره پژوهش، تجربه، پروژه‌ها یا وبلاگ فرهاد بپرسید تا متن‌های مربوط را در وب‌سایت پیدا کنم.",
+    "es": "El modelo de lenguaje no está disponible ahora, así que no puedo escribir una respuesta libre. Pregúntame por la investigación, la experiencia, los proyectos o el blog de Farhad y buscaré los pasajes en el sitio.",
+    "de": "Das Sprachmodell ist gerade nicht verfügbar, daher kann ich keine freie Antwort schreiben. Frag mich nach Farhads Forschung, Erfahrung, Projekten oder Blog, und ich finde die Textstellen auf der Website.",
+    "it": "Il modello linguistico non è disponibile ora, quindi non posso scrivere una risposta libera. Chiedimi della ricerca, dell'esperienza, dei progetti o del blog di Farhad e troverò i passaggi nel sito.",
+    "nl": "Het taalmodel is nu niet beschikbaar, dus ik kan geen vrij antwoord schrijven. Vraag me naar Farhads onderzoek, ervaring, projecten of blog en ik zoek de passages op de website."
+  }
+}

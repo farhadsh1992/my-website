@@ -993,3 +993,89 @@ html[data-theme="dark"][data-cv-accent|="lightblue"] body.cv-exec .site-nav .ico
 /* Sections hidden in /panel/cv (cv-content.js): gone for visitors, dimmed in the panel */
 body.cv-exec .cv-off { display: none !important; }
 body.cv-exec .cv-off-panel { opacity: .45; filter: grayscale(.6); }
+
+/* ---- Section menu on phones (cv-mnav.js): sticky bar over the sections, wheel of section names in the middle,
+   ☰ list on the right. Every style; colours from the style's variables. Off for visitors: html[data-cv-mnav="off"]. */
+body.cv-exec .cv-mnav { display: none; }
+body.cv-exec.cv-m .cv-mnav {
+  --mn-bg: color-mix(in srgb, var(--x-surface) 86%, transparent); --mn-ink: var(--x-ink); --mn-acc: var(--x-accent); --mn-line: var(--x-line);
+  position: sticky; top: 8px; z-index: 40; display: flex; align-items: center; gap: 8px; margin: 8px 0 2px; padding: 2px 3px 2px 4px; transition: padding .25s ease, margin .25s ease, border-radius .25s ease;
+  /* no border: it is the top "section" of the list, with the section cards' own background and corners, which
+     cv-mnav.js copies from the first card of the style shown (--mn-card, --mn-r) */
+  border: 0; border-radius: var(--mn-r, 13px); background: var(--mn-img, none) var(--mn-card, var(--mn-bg)); color: var(--mn-ink);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: none;
+}
+/* a soft shadow only while it floats over the cards */
+body.cv-exec.cv-m .cv-mnav.is-stuck { box-shadow: 0 6px 18px #00000033; }
+html[data-cv-mnav="off"] body.cv-exec .cv-mnav { display: none; }
+html[data-cv-layout="cinema2"] body.cv-exec.cv-m .cv-mnav { --mn-bg: color-mix(in srgb, var(--c2-panel) 88%, transparent); --mn-ink: var(--c2-ink); --mn-acc: var(--c2-accent); --mn-line: var(--c2-line); }
+html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) body.cv-exec.cv-m .cv-mnav { --mn-bg: var(--lq-glass); --mn-ink: var(--lq-text); --mn-acc: var(--lq-accent); --mn-line: var(--lq-edge); }
+.cv-mnav-drum {
+  /* room on the left as wide as ☰ on the right, so the name sits in the middle of the bar */
+  margin-inline-start: 34px; position: relative; flex: 1; min-width: 0; height: 30px; transition: height .25s ease, margin .25s ease; overflow: hidden; perspective: 260px; cursor: grab;
+  touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 12px; outline: none;
+  -webkit-mask-image: linear-gradient(#0000, #000 30%, #000 70%, #0000); mask-image: linear-gradient(#0000, #000 30%, #000 70%, #0000);
+}
+.cv-mnav-drum:active { cursor: grabbing; }
+.cv-mnav-drum:focus-visible { box-shadow: inset 0 0 0 2px var(--mn-acc); }
+.cv-mnav-ring { position: absolute; inset: 0; transform-style: preserve-3d; }
+.cv-mnav-item {
+  position: absolute; left: 50%; top: 50%; max-width: 100%; padding: 0 6px; border: 0; background: none; color: inherit;
+  font-family: inherit; font-size: .66rem; font-weight: 600; line-height: 1.3; transition: font-size .25s ease; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  backface-visibility: hidden; pointer-events: none; opacity: .5;
+}
+.cv-mnav-item.is-cur { font-size: .78rem; line-height: 1.15; font-weight: 750; color: var(--mn-acc); letter-spacing: -.01em; }
+/* thin guide lines around the centre slot, like a picker wheel */
+.cv-mnav-drum::before, .cv-mnav-drum::after {
+  content: ""; position: absolute; left: 14%; right: 14%; height: 1px; background: color-mix(in srgb, var(--mn-acc) 35%, transparent); pointer-events: none;
+}
+.cv-mnav-drum::before { top: calc(50% - 8px); }
+.cv-mnav-drum::after { top: calc(50% + 8px); }
+.cv-mnav-burger {
+  display: inline-grid; align-content: center; justify-items: center; gap: 3px; flex: 0 0 26px; height: 26px; padding: 0; transition: flex-basis .25s ease, height .25s ease;
+  border: 1px solid var(--mn-line); border-radius: 9px; background: color-mix(in srgb, var(--mn-acc) 10%, transparent); color: var(--mn-ink); cursor: pointer;
+}
+.cv-mnav-burger span { display: block; width: 13px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .25s ease, opacity .2s ease; }
+.cv-mnav.is-open .cv-mnav-burger span:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+.cv-mnav.is-open .cv-mnav-burger span:nth-child(2) { opacity: 0; }
+.cv-mnav.is-open .cv-mnav-burger span:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+.cv-mnav-list {
+  position: absolute; top: calc(100% + 6px); right: 0; left: 0; display: grid; gap: 2px; max-height: 70vh; overflow: auto; padding: 6px;
+  border: 1px solid var(--mn-line); border-radius: 16px; background: var(--x-page); color: var(--mn-ink);
+  box-shadow: 0 4px 10px #0000002e, 0 18px 40px #00000052; animation: cv-x-menu .18s ease-out;
+}
+html[data-cv-layout="cinema2"] .cv-mnav-list { background: var(--c2-bg); }
+html:is([data-cv-layout="midnight"], [data-cv-layout="pearl"]) .cv-mnav-list { background: var(--lq-page); }
+.cv-mnav-list[hidden] { display: none; }
+.cv-mnav-opt {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 11px;
+  background: none; color: inherit; font-family: inherit; font-size: .95rem; font-weight: 600; line-height: 1.2; text-align: start; cursor: pointer;
+}
+.cv-mnav-opt:hover { background: color-mix(in srgb, var(--mn-acc) 12%, transparent); }
+.cv-mnav-opt.is-cur { background: color-mix(in srgb, var(--mn-acc) 20%, transparent); color: var(--mn-acc); }
+.cv-mnav-opt-icon { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 8px; background: color-mix(in srgb, var(--mn-acc) 16%, transparent); color: var(--mn-acc); font: 700 14px/1 system-ui, sans-serif; }
+/* at rest: only the current name, with small up / down arrows instead of the neighbours' names */
+.cv-mnav:not(.is-big) .cv-mnav-item:not(.is-cur) { opacity: 0 !important; }
+.cv-mnav:not(.is-big) .cv-mnav-drum::before, .cv-mnav:not(.is-big) .cv-mnav-drum::after { opacity: 0; }
+.cv-mnav-drum::before, .cv-mnav-drum::after { transition: opacity .2s ease; }
+.cv-mnav-arrow {
+  position: absolute; left: 50%; width: 5px; height: 5px; margin-left: -3px; pointer-events: none;
+  border: solid var(--mn-acc); border-width: 1.6px 0 0 1.6px; opacity: .75; transition: opacity .2s ease;
+}
+.cv-mnav-up { top: 3px; transform: rotate(45deg); }
+.cv-mnav-down { bottom: 3px; transform: rotate(225deg); }
+.cv-mnav.is-big .cv-mnav-arrow { opacity: 0; }
+.cv-mnav-drum { -webkit-mask-image: none; mask-image: none; }
+.cv-mnav.is-big .cv-mnav-drum { -webkit-mask-image: linear-gradient(#0000, #000 30%, #000 70%, #0000); mask-image: linear-gradient(#0000, #000 30%, #000 70%, #0000); }
+/* while a finger or the mouse is on it: bigger and easier to use */
+body.cv-exec.cv-m .cv-mnav.is-big { padding: 4px 5px 4px 7px; margin-bottom: -26px; } /* grows over the cards, they do not move */
+.cv-mnav.is-big .cv-mnav-drum { height: 54px; margin-inline-start: 46px; }
+.cv-mnav.is-big .cv-mnav-item { font-size: .8rem; }
+.cv-mnav.is-big .cv-mnav-item.is-cur { font-size: 1rem; }
+.cv-mnav.is-big .cv-mnav-drum::before { top: calc(50% - 13px); }
+.cv-mnav.is-big .cv-mnav-drum::after { top: calc(50% + 13px); }
+.cv-mnav.is-big .cv-mnav-burger { flex-basis: 38px; height: 38px; }
+.cv-mnav.is-big .cv-mnav-burger span { width: 17px; }
+@media (prefers-reduced-motion: reduce) { .cv-mnav-list { animation: none; } .cv-mnav, .cv-mnav * { transition: none !important; } }
+@media print { .cv-mnav { display: none !important; } }

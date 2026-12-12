@@ -36,6 +36,9 @@
     window.addEventListener('message', function (e) {
       if (e.origin === location.origin && e.data && e.data.type === 'cv-sections' && window.cvPages) window.cvPages.set(e.data.sections);
     });
+    window.addEventListener('message', function (e) {
+      if (e.origin === location.origin && e.data && e.data.type === 'cv-mnav' && window.cvMnav) window.cvMnav.set(e.data.on);
+    });
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href]');
       if (a && !/^#/.test(a.getAttribute('href'))) e.preventDefault();
@@ -158,6 +161,10 @@
     '<label><input type="radio" name="cvp-secs" value="scroll"> <span><b>Scroll</b><small>One long page, scroll down through every section</small></span></label>' +
     '<label><input type="radio" name="cvp-secs" value="pages"> <span><b>Pages</b><small>One section at a time, turned left and right (section bar, ← → buttons, arrow keys, swipe)</small></span></label>' +
     '</fieldset>' +
+    '<fieldset class="cvp-dl cvp-mnav" hidden><legend>Section menu on phones</legend>' +
+    '<label class="cvp-switch"><input type="checkbox" role="switch" class="cvp-mnav-box"><span class="cvp-switch-track" aria-hidden="true"></span>' +
+    '<span><b class="cvp-mnav-state">Active</b><small>A bar over the CV sections on phones: ☰ lists every section, and the wheel in the middle shows the section you are in — drag it up or down to move to another one. Switch to Mobile to try it in the phone frame.</small></span></label>' +
+    '</fieldset>' +
     '<fieldset class="cvp-dl cvp-banner" hidden><legend>Banner (top of the blog)</legend>' +
     '<label><input type="checkbox" name="bar"> <span><b>Show the banner menu bar</b><small>Flags · Physics · Deep learning · Play animation. Off: visitors cannot switch or pause.</small></span></label>' +
     '<label><input type="checkbox" name="autoplay"> <span><b>Play the animation always</b><small>Plays by itself. Off: a still picture until the visitor presses Play.</small></span></label>' +
@@ -267,6 +274,7 @@
   function sendToPhone() {
     if (frameReady && frame && picks.mobile) frame.contentWindow.postMessage({ type: 'site-look', style: picks.mobile.style, color: picks.mobile.color, mode: modeOf(picks.mobile) }, location.origin);
     if (frameReady && frame && state && state.sections) frame.contentWindow.postMessage({ type: 'cv-sections', sections: state.sections }, location.origin);
+    if (frameReady && frame && state && typeof state.mnav === 'boolean') frame.contentWindow.postMessage({ type: 'cv-mnav', on: state.mnav }, location.origin);
   }
 
   // ---- Style and colour grids ----
@@ -474,6 +482,7 @@
       if ('visible' in d) { visBox.checked = d.visible; showVis(); }
       showDownload();
       showSections();
+      showMnav();
       showBanner();
       setupPortraitBar();
       setupResearchBars();
@@ -797,6 +806,23 @@
   secs.addEventListener('change', function (e) {
     var v = e.target.value;
     send({ sections: { size: size, mode: v } }, 'The CV now ' + (v === 'pages' ? 'turns its sections as pages' : 'scrolls through its sections') + ' on ' + (size === 'web' ? 'computers.' : 'phones.')).then(showSections);
+  });
+
+  // CV only: the section menu on phones (cv-mnav.js) on or off for visitors (state.mnav); the page and the phone
+  // frame show the choice at once.
+  var mnav = box.querySelector('.cvp-mnav');
+  var mnavBox = box.querySelector('.cvp-mnav-box');
+  function showMnav() {
+    if (!state || typeof state.mnav !== 'boolean') return;
+    mnav.hidden = false;
+    mnavBox.checked = state.mnav;
+    box.querySelector('.cvp-mnav-state').textContent = state.mnav ? 'Active — shown to visitors' : 'Inactive — hidden from visitors';
+    if (window.cvMnav) window.cvMnav.set(state.mnav);
+    sendToPhone();
+  }
+  mnavBox.addEventListener('change', function () {
+    var on = mnavBox.checked;
+    send({ mnav: on }, on ? 'The section menu now shows on phones.' : 'The section menu is now hidden from visitors.').then(showMnav);
   });
 
   // CV only: a bar on each section (cv-content.js). The switch shows or hides the section for visitors; Edit makes

@@ -59,6 +59,14 @@ def embed_query(text: str) -> np.ndarray:
     return _normalize(next(iter(_model().embed([text]))))
 
 
+def embed_texts(texts: list[str]) -> np.ndarray:
+    """One unit vector per (short) text: here when the model runs locally, else on the Space in batches
+    of 16 (its /embed limit). Used for the intent router's example sentences."""
+    if config.REMOTE_EMBED:
+        return _normalize(np.concatenate([_remote(texts[i:i + 16]) for i in range(0, len(texts), 16)]))
+    return _normalize(np.array(list(_model().embed(texts, batch_size=64)), dtype=np.float32))
+
+
 def embed_windows(texts: list[str], batch_size: int = 64):
     """Embed every ~450-character window of every text. Returns (vectors, owner index per vector)."""
     pieces, owner = [], []

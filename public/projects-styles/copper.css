@@ -3,24 +3,44 @@
    the warm rust palette (#9c2007 in light theme, #ffa98e accent in dark), a rust banner across the top with the big
    centred serif title over its lower edge, glassy pill filters, and the projects as wide glassy cards on a vertical
    timeline (a dot per project on a thin line), image on one side and serif title and text on the other.
-   Keeps its own colours: the colour choice does not change it (site-style.js sends the blue base). */
+   Colours (My Projects only): Red gives the original rust palette below; every other Control Panel colour gives
+   its palette from projects-gallery.css (html[data-projects-style="<colour>-glass"]), and the banner, the seal and
+   the dots are mixed from that palette's accent. */
 
 html[data-projects-layout="copper"] body.projects-page {
+  /* any colour: banner and seal mixed from the palette (deep end from the page, bright end from the accent) */
+  --cu-on-accent: var(--pg-bg);
+  --cu-serif: Georgia, "Times New Roman", serif;
+  --cu-deep: color-mix(in srgb, var(--pg-accent) 18%, #0b0b0d);
+  --cu-mid: color-mix(in srgb, var(--pg-accent) 55%, #15161a);
+  --cu-hi: color-mix(in srgb, var(--pg-accent) 85%, #ffffff);
+  --cu-banner:
+    radial-gradient(ellipse at 82% 20%, color-mix(in srgb, var(--cu-hi) 33%, transparent), transparent 55%),
+    radial-gradient(ellipse at 12% 110%, color-mix(in srgb, var(--cu-hi) 18%, transparent), transparent 50%),
+    repeating-linear-gradient(115deg, #ffffff0a 0 2px, transparent 2px 14px),
+    linear-gradient(115deg, var(--cu-deep) 0%, color-mix(in srgb, var(--cu-mid) 60%, var(--cu-deep)) 38%, var(--cu-mid) 70%, color-mix(in srgb, var(--cu-hi) 70%, var(--cu-mid)) 100%);
+  --cu-seal: radial-gradient(circle at 35% 30%, var(--cu-hi), var(--cu-mid) 60%, var(--cu-deep));
+  --cu-ring: color-mix(in srgb, var(--cu-hi) 60%, #fff);
+  --cu-tl: clamp(18px, 2.6vw, 30px);
+  --menu-hover: color-mix(in srgb, var(--pg-accent) 12%, transparent);
+  background: radial-gradient(ellipse at 86% 13%, var(--pg-ambient), transparent 49rem), var(--pg-bg);
+  background-attachment: fixed;
+}
+/* Red = Copper's own warm rust */
+html[data-projects-layout="copper"][data-projects-style^="red-"] body.projects-page {
   --pg-bg: #171414; --pg-panel: #211b1b; --pg-ink: #fff5ee; --pg-muted: #cbbbaf; --pg-accent: #ffa98e; --pg-line: #50403a;
   --pg-glass: #312525d9; --pg-sheen: #ffe3d138; --pg-shadow: #0008; --pg-ambient: #824d504f;
   --cu-on-accent: #211b1b;
-  --cu-serif: Georgia, "Times New Roman", serif;
   --cu-banner:
     radial-gradient(ellipse at 82% 20%, #ffb38c55, transparent 55%),
     radial-gradient(ellipse at 12% 110%, #ffd0b02e, transparent 50%),
     repeating-linear-gradient(115deg, #ffffff0a 0 2px, transparent 2px 14px),
     linear-gradient(115deg, #241210 0%, #5c1a0b 38%, #8a2a10 70%, #b5512c 100%);
-  --cu-tl: clamp(18px, 2.6vw, 30px);
+  --cu-seal: radial-gradient(circle at 35% 30%, #d0663c, #8a2a10 60%, #5c1a0b);
+  --cu-ring: #ffe3d1;
   --menu-hover: #ffa98e1f;
-  background: radial-gradient(ellipse at 86% 13%, var(--pg-ambient), transparent 49rem), var(--pg-bg);
-  background-attachment: fixed;
 }
-html[data-theme="light"][data-projects-layout="copper"] body.projects-page {
+html[data-theme="light"][data-projects-layout="copper"][data-projects-style^="red-"] body.projects-page {
   --pg-bg: #f4efe9; --pg-panel: #fffdfa; --pg-ink: #221c1a; --pg-muted: #665951; --pg-accent: #9c2007; --pg-line: #dfd3ca;
   --pg-glass: #fffaf0d9; --pg-sheen: #ffffffcf; --pg-shadow: #78635132; --pg-ambient: #e5b79e70;
   --cu-on-accent: #fffdfa;
@@ -42,8 +62,8 @@ html[data-projects-layout="copper"] body.projects-page .pg-intro::after {
   content: ""; position: absolute; left: 50%; top: calc(clamp(130px, 15vw, 190px) - 34px); width: 68px; height: 68px; transform: translateX(-50%);
   border-radius: 50%; pointer-events: none;
   background:
-    radial-gradient(circle at 50% 50%, transparent 0 13px, #ffe3d1 13px 15px, transparent 15px),
-    radial-gradient(circle at 35% 30%, #d0663c, #8a2a10 60%, #5c1a0b);
+    radial-gradient(circle at 50% 50%, transparent 0 13px, var(--cu-ring) 13px 15px, transparent 15px),
+    var(--cu-seal);
   box-shadow: 0 10px 22px var(--pg-shadow), 0 0 0 5px var(--pg-bg);
 }
 html[data-projects-layout="copper"] body.projects-page .pg-intro h1 {
@@ -100,7 +120,7 @@ html[data-projects-layout="copper"] body.projects-page .pg-card:focus-within .pg
 }
 
 /* ---- popup ---- */
-html[data-projects-layout="copper"] body.projects-page.pg .project-modal-backdrop { background: #120c0bb3; }
+html[data-projects-layout="copper"] body.projects-page.pg .project-modal-backdrop { background: color-mix(in srgb, var(--pg-bg) 70%, transparent); }
 html[data-projects-layout="copper"] body.projects-page.pg .project-modal-dialog { border-radius: 17px; }
 html[data-projects-layout="copper"] body.projects-page.pg .project-modal-body h2,
 html[data-projects-layout="copper"] body.projects-page.pg .project-modal-role h3 { font-family: var(--cu-serif); font-weight: 500; letter-spacing: -.03em; }

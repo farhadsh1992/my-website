@@ -21,6 +21,10 @@ a short answer in the visitor's language. Two models are served with llama.cpp o
 
 - `POST /generate` with `{"question": "...", "chunks": [{"title": "...", "text": "..."}], "model": "qwen3-1.7b"}`
   returns `{"answer": "...", "seconds": ..., "model": "..."}`
+  (optional: `identity`, `history`, `previous_answer`, `task: "contextual"` to rework the previous answer)
+- `POST /chat` with `{"question": "...", "history": [...], "identity": {...}}`: a direct reply without passages
+- `POST /classify` with `{"message": "...", "history": "..."}` returns `{"raw": "{...}"}`: intent JSON for the
+  website's router (Qwen3, thinking off, constrained by a JSON-schema grammar)
 - `GET /health` shows whether the model is loaded
 - `/` is a small test page
 

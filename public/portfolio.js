@@ -133,7 +133,6 @@
     var filter = root.querySelector('[data-team-filter]');
     root.querySelector('[data-sample-note]').hidden = !photos.some(function (p) { return p.sample; });
     root.querySelector('[data-photo-empty]').hidden = photos.length > 0;
-    root.querySelector('[data-browse]').hidden = !photos.length;
     startCover(root, photos);
 
     grid.innerHTML = photos.map(function (p, i) {

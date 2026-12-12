@@ -1,0 +1,144 @@
+/* My Projects styles "midnight" (Midnight Glass) and "pearl" (Pearl Glass) (Control Panel). Active when
+   html[data-projects-layout="midnight"|"pearl"]. After the CV's Liquid Glass styles (cv-styles/liquid.css): the page
+   floats on soft coloured light, the filters sit in a floating glass rail, every project is a frosted liquid-glass
+   card with a bright rim, and the popup is the same glass. Midnight: deep and dark, Avenir. Pearl: pale and light,
+   Baskerville with an italic title. Every Control Panel colour works (html[data-site-color]): each gives a deep base,
+   a middle tone and a light accent for the dark palette and a pale base with two accents for the light one (the same
+   mixes as the CV); --pg-* are mixed from them. Light/dark (html[data-theme]): Midnight is dark and Pearl light by
+   nature; Midnight in light mode takes the light palette, Pearl in dark mode the dark one, each keeping its type. */
+
+/* ---- the three colours per Control Panel colour (as in cv-styles/liquid.css) ---- */
+html[data-site-color="blue"] { --lqm-bg: #090f1d; --lqm-2: #2a4f86; --lqm-acc: #b0dbff; --lqp-bg: #edf2fb; --lqp-acc: #3056a2; --lqp-acc2: #8a7fd0; }
+html[data-site-color="red"] { --lqm-bg: #1a0a07; --lqm-2: #701705; --lqm-acc: #ffad99; --lqp-bg: #fbefec; --lqp-acc: #8e2410; --lqp-acc2: #c76a4f; }
+html[data-site-color="dune"] { --lqm-bg: #17110c; --lqm-2: #5b3519; --lqm-acc: #f2b766; --lqp-bg: #f8f1e6; --lqp-acc: #7a4a22; --lqp-acc2: #c08a4a; }
+html[data-site-color="doomsday"] { --lqm-bg: #08120d; --lqm-2: #1e4a33; --lqm-acc: #8ef0b0; --lqp-bg: #edf6f0; --lqp-acc: #1f6a44; --lqp-acc2: #5b4b9a; }
+html[data-site-color="christmas"] { --lqm-bg: #130808; --lqm-2: #8b1515; --lqm-acc: #ff9d9d; --lqp-bg: #fbf0ef; --lqp-acc: #8b1515; --lqp-acc2: #1f7a45; }
+html[data-site-color="newyear"] { --lqm-bg: #070b22; --lqm-2: #1b2563; --lqm-acc: #f5c451; --lqp-bg: #f6f2e4; --lqp-acc: #7a5a10; --lqp-acc2: #1b2563; }
+html[data-site-color="wine"] { --lqm-bg: #150c13; --lqm-2: #4b2340; --lqm-acc: #ffadc9; --lqp-bg: #f8eef3; --lqp-acc: #7a2350; --lqp-acc2: #a46ea0; }
+html[data-site-color="white"] { --lqm-bg: #141518; --lqm-2: #3a3d44; --lqm-acc: #ffffff; --lqp-bg: #ffffff; --lqp-acc: #111111; --lqp-acc2: #8a8f99; }
+html[data-site-color="black"] { --lqm-bg: #000000; --lqm-2: #1f1f1f; --lqm-acc: #f2f2f2; --lqp-bg: #ececec; --lqp-acc: #0a0a0a; --lqp-acc2: #555555; }
+html[data-site-color="lightblue"] { --lqm-bg: #0c1726; --lqm-2: #2a6db3; --lqm-acc: #9fd0ff; --lqp-bg: #eef4fa; --lqp-acc: #2a6db3; --lqp-acc2: #7fa8d6; }
+html[data-site-color="darkblue"] { --lqm-bg: #060d18; --lqm-2: #12305a; --lqm-acc: #7fb6ff; --lqp-bg: #e8eef7; --lqp-acc: #14315c; --lqp-acc2: #4a6fa5; }
+html[data-site-color="gryffindor"] { --lqm-bg: #160303; --lqm-2: #740001; --lqm-acc: #d3a625; --lqp-bg: #f9f0e8; --lqp-acc: #740001; --lqp-acc2: #d3a625; }
+html[data-site-color="hufflepuff"] { --lqm-bg: #120f0c; --lqm-2: #4a3e36; --lqm-acc: #ecb939; --lqp-bg: #faf5e4; --lqp-acc: #6b5410; --lqp-acc2: #ecb939; }
+html[data-site-color="ravenclaw"] { --lqm-bg: #060b1c; --lqm-2: #0e1a40; --lqm-acc: #d0a06a; --lqp-bg: #eef0f7; --lqp-acc: #0e1a40; --lqp-acc2: #946b2d; }
+html[data-site-color="slytherin"] { --lqm-bg: #07140c; --lqm-2: #1a472a; --lqm-acc: #8fe0ae; --lqp-bg: #eef4f0; --lqp-acc: #1a472a; --lqp-acc2: #8f9a94; }
+
+/* ---- palettes ---- */
+html:is([data-projects-layout="midnight"]:not([data-theme="light"]), [data-projects-layout="pearl"][data-theme="dark"]) body.projects-page.pg {
+  --pg-bg: var(--lqm-bg, #090f1d);
+  --pg-panel: color-mix(in srgb, var(--lqm-2, #2a4f86) 26%, var(--pg-bg));
+  --pg-ink: color-mix(in srgb, var(--lqm-acc, #b0dbff) 8%, #fff);
+  --pg-muted: color-mix(in srgb, var(--lqm-acc, #b0dbff) 24%, #c3c8d2);
+  --pg-accent: var(--lqm-acc, #b0dbff);
+  --pg-line: color-mix(in srgb, var(--lqm-acc, #b0dbff) 24%, transparent);
+  --pg-glass: color-mix(in srgb, color-mix(in srgb, var(--lqm-2, #2a4f86) 38%, var(--pg-bg)) 64%, transparent);
+  --pg-sheen: color-mix(in srgb, var(--lqm-acc, #b0dbff) 20%, transparent);
+  --pg-shadow: #02040a99;
+  --pg-ambient: color-mix(in srgb, var(--lqm-2, #2a4f86) 75%, transparent);
+  --lq-orb: color-mix(in srgb, var(--lqm-acc, #b0dbff) 16%, transparent);
+  --lq-rim: inset 0 1px 1px color-mix(in srgb, var(--lqm-acc, #b0dbff) 45%, transparent), inset 0 -1px 2px color-mix(in srgb, var(--lqm-acc, #b0dbff) 18%, transparent);
+  color-scheme: dark;
+}
+html:is([data-projects-layout="pearl"]:not([data-theme="dark"]), [data-projects-layout="midnight"][data-theme="light"]) body.projects-page.pg {
+  --pg-bg: var(--lqp-bg, #edf2fb);
+  --pg-panel: color-mix(in srgb, #fff 78%, var(--pg-bg));
+  --pg-ink: color-mix(in srgb, var(--lqp-acc, #3056a2) 50%, #0c1322);
+  --pg-muted: color-mix(in srgb, var(--lqp-acc, #3056a2) 32%, #5d6577);
+  --pg-accent: var(--lqp-acc, #3056a2);
+  --pg-line: color-mix(in srgb, var(--lqp-acc, #3056a2) 22%, transparent);
+  --pg-glass: #ffffffb3;
+  --pg-sheen: #ffffffe6;
+  --pg-shadow: color-mix(in srgb, var(--lqp-acc, #3056a2) 20%, transparent);
+  --pg-ambient: color-mix(in srgb, var(--lqp-acc2, #8a7fd0) 34%, transparent);
+  --lq-orb: color-mix(in srgb, var(--lqp-acc, #3056a2) 16%, transparent);
+  --lq-rim: inset 0 1px 3px #fff, inset 0 -1px 2px #ffffff99;
+  color-scheme: light;
+}
+html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page.pg {
+  --pg-radius: 28px;
+  --menu-hover: color-mix(in srgb, var(--pg-accent) 12%, transparent);
+  /* soft coloured light behind the glass */
+  background:
+    radial-gradient(42rem 30rem at 88% -6%, var(--pg-ambient), transparent 70%),
+    radial-gradient(36rem 28rem at -8% 38%, var(--lq-orb), transparent 70%),
+    radial-gradient(30rem 24rem at 70% 105%, color-mix(in srgb, var(--pg-ambient) 60%, transparent), transparent 70%),
+    var(--pg-bg);
+  background-attachment: fixed;
+}
+html[data-projects-layout="midnight"] body.projects-page.pg { font-family: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; }
+html[data-projects-layout="pearl"] body.projects-page.pg { font-family: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; --lq-serif: Baskerville, "Baskerville Old Face", "Libre Baskerville", Georgia, serif; }
+
+/* ---- title ---- */
+html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page .pg-intro { padding-block: clamp(34px, 6vw, 80px) clamp(20px, 3vw, 34px); }
+html[data-projects-layout="midnight"] body.projects-page .pg-intro h1 { font-weight: 700; letter-spacing: -.055em; }
+html[data-projects-layout="pearl"] body.projects-page .pg-intro h1 { font-family: var(--lq-serif); font-style: italic; font-weight: 400; letter-spacing: -.03em; }
+html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page .pg-intro h1 {
+  background: linear-gradient(180deg, var(--pg-ink) 30%, color-mix(in srgb, var(--pg-accent) 70%, var(--pg-ink)));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* ---- filters: a floating glass rail with pill buttons ---- */
+html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page .pg-toolbar {
+  width: fit-content; max-width: 100%; margin: 0 auto clamp(24px, 4vw, 40px); padding: 6px; gap: 4px; border-radius: 999px;
+  background: var(--pg-glass); border: 1px solid var(--pg-line);
+  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: var(--lq-rim), 0 14px 40px var(--pg-shadow);
+}
+html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page .pg-toolbar .project-filter-btn {
+  min-height: 40px; padding: 5px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--pg-muted);
+  font-family: inherit; font-size: .86rem; font-weight: 650; line-height: 1; transition: background .2s ease, color .2s ease;
+}
+html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page .pg-toolbar .project-filter-btn:hover { color: var(--pg-ink); background: color-mix(in srgb, var(--pg-accent) 12%, transparent); }
+html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page .pg-toolbar .project-filter-btn.is-active {
+  color: var(--pg-bg); background: linear-gradient(180deg, color-mix(in srgb, var(--pg-accent) 80%, #fff), var(--pg-accent));
+  box-shadow: inset 0 1px 1px #ffffff80, 0 4px 14px color-mix(in srgb, var(--pg-accent) 35%, transparent);
+}
+
+/* ---- project cards: frosted liquid glass with a bright rim ---- */
+:root:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page.pg .pg-surface,
+:root:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page.pg .project-modal-dialog {
+  background: linear-gradient(160deg, var(--pg-sheen), transparent 42%) var(--pg-glass);
+  border: 1px solid var(--pg-line);
+  -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: var(--lq-rim), 0 18px 50px var(--pg-shadow);
+}
+html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page .pg-surface { padding: 9px; }
+html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page .pg-art { border-radius: 21px; box-shadow: 0 6px 18px var(--pg-shadow); }
+/* a glass lens ring floating on the picture's corner */
+html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page .pg-surface::before {
+  content: ""; position: absolute; z-index: 2; top: -9px; left: -9px; width: 30px; height: 30px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #ffffffb0, transparent 55%), color-mix(in srgb, var(--pg-accent) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--pg-accent) 40%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--pg-accent) 40%, transparent), inset 0 0 10px #ffffff55;
+  opacity: 0; transform: scale(.6); transition: opacity .3s ease, transform .4s cubic-bezier(.34, 1.56, .64, 1);
+}
+html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page .pg-card:is(:hover, :focus-within) .pg-surface::before { opacity: 1; transform: none; }
+html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page .pg-copy { padding: 14px 10px 8px; }
+html[data-projects-layout="pearl"] body.projects-page .pg-card h2 { font-family: var(--lq-serif); font-weight: 500; letter-spacing: -.02em; }
+html[data-projects-layout="midnight"] body.projects-page .pg-card h2 { font-weight: 700; letter-spacing: -.03em; }
+html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page .pg-aff { letter-spacing: .06em; text-transform: uppercase; font-size: .7rem; }
+html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page .pg-open {
+  min-height: 40px; padding: 5px 16px; border-radius: 999px; border: 1px solid var(--pg-line);
+  background: color-mix(in srgb, var(--pg-accent) 10%, transparent); color: var(--pg-ink); font-family: inherit; box-shadow: var(--lq-rim);
+}
+html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page :is(.pg-open:hover, .pg-card:focus-within .pg-open) {
+  color: var(--pg-bg); background: var(--pg-accent); border-color: var(--pg-accent);
+}
+
+/* ---- the project popup ---- */
+:root:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page.pg .project-modal-backdrop { background: color-mix(in srgb, var(--pg-bg) 55%, transparent); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+:root:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page.pg .project-modal-dialog { border-radius: 30px; background-color: transparent; }
+:root:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page.pg .project-modal-close { border-radius: 50%; background: var(--pg-glass); box-shadow: var(--lq-rim); }
+:root:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page.pg .project-tech-chip { border-radius: 999px; background: color-mix(in srgb, var(--pg-accent) 8%, transparent); }
+:root:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page.pg .project-modal-links .download-btn { border-radius: 999px; }
+:root[data-projects-layout="pearl"] body.projects-page.pg .project-modal-body h2 { font-family: var(--lq-serif); font-weight: 500; }
+
+@media (max-width: 640px) {
+  html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page .pg-toolbar { border-radius: 22px; }
+  html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page .pg-surface::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:is([data-projects-layout="midnight"], [data-projects-layout="pearl"]) body.projects-page .pg-surface::before { transition: none; }
+}

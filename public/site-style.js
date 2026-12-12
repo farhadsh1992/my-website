@@ -23,8 +23,9 @@
     // My Projects, Blog, AI Twin: the first-built styles keep their attributes; every other style sits on that
     // base (colours included) and adds data-<page>-layout, read by public/<projects|blog|twin>-styles/<style>.css.
     // Old, Copper and Cinema 2 keep their own colours.
+    // (Copper and Midnight / Pearl Glass take the colour here: projects-styles/copper.css, liquid.css)
     'my-projects': function (s, c) {
-      return { 'data-projects-style': (OWN[s] ? 'blue' : c) + '-' + (s === 'spotlight' ? 'spotlight' : 'glass'), 'data-projects-layout': s };
+      return { 'data-projects-style': (ownOn(s) ? 'blue' : c) + '-' + (s === 'spotlight' ? 'spotlight' : 'glass'), 'data-projects-layout': s };
     },
     researcher: portfolio,
     'image-gallery': portfolio,
@@ -36,6 +37,9 @@
     },
   };
   var OWN = { old: 1, copper: 1 };
+  // styles a page builds in every colour although they keep their own elsewhere (worker/pages.js `colored`)
+  var COLORED = { 'my-projects': { copper: 1 } };
+  function ownOn(s) { return !!OWN[s] && !(COLORED[page] && COLORED[page][s]); }
   // Old and Copper keep their own colours (Researcher: public/portfolio-styles.css).
   function portfolio(s, c) { return { 'data-portfolio-style': s === 'research' ? 'atlas' : s, 'data-portfolio-color': OWN[s] ? 'own' : c }; }
 
@@ -62,7 +66,7 @@
     root.setAttribute('data-site-style', look.style);
     if (curve) root.setAttribute('data-site-curve', 'on'); else root.removeAttribute('data-site-curve');
     // styles with their own palette ignore the chosen colour, so house-colors.css must not decorate them either
-    root.setAttribute('data-site-color', OWN[look.style] ? 'own' : look.color);
+    root.setAttribute('data-site-color', ownOn(look.style) ? 'own' : look.color);
     root.setAttribute('data-site-size', size());
     for (var k in attrs) root.setAttribute(k, attrs[k]);
   }

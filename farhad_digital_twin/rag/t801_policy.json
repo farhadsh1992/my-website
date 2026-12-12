@@ -1,0 +1,28 @@
+{
+  "_comment": "T-801 routing policy. Every key can be overridden by an environment variable T801_<KEY IN CAPITALS>, e.g. T801_ALLOW_GENERAL_KNOWLEDGE=true. semantic_min_similarity / semantic_min_margin were calibrated with `python -m rag.router_eval` on rag/intent_validation.json; re-run it after editing rag/intents.json.",
+  "allow_general_knowledge": false,
+  "allow_small_talk": true,
+  "allow_multilingual_responses": true,
+  "enable_contextual_followups": true,
+  "enable_semantic_router": true,
+  "enable_llm_router": true,
+  "probe_site_for_general_queries": true,
+  "semantic_min_similarity": 0.4,
+  "semantic_min_margin": 0.04,
+  "llm_router_timeout_s": 20,
+  "llm_router_min_confidence": 0.6,
+  "history_max_turns": 6,
+  "history_token_budget": 600,
+  "session_ttl_minutes": 30,
+  "max_sessions": 1000,
+  "supported_languages": [
+    "en",
+    "pt",
+    "fr",
+    "fa",
+    "es",
+    "de",
+    "it",
+    "nl"
+  ]
+}

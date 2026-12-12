@@ -1,8 +1,9 @@
-/* AI Twin page: T-801 chat on top of the site's RAG system.
-   Questions go to the backend's /ask endpoint (farhad_digital_twin/api.py): it searches the
-   CV, projects and blog (hybrid keyword + semantic search) and has the chosen small LLM
-   (Qwen3 1.7B or BitNet 2B, on a free Hugging Face CPU Space) write the answer from the
-   passages it found. The model and top_k chosen here are saved in localStorage
+/* AI Twin page: T-801 chat on top of the site's Intent-Aware Adaptive Hybrid RAG.
+   Each message goes to the backend's POST /turn (farhad_digital_twin/rag/agent.py): an intent
+   router decides whether the website must be searched (greetings, identity and capability
+   questions are answered directly), follow-ups use this tab's conversation, and website questions
+   run the hybrid search (keyword + semantic, RRF, evidence gate). POST /reply then has the chosen
+   small LLM (Qwen3 1.7B or BitNet 2B, on a free Hugging Face CPU Space) write the answer. The model and top_k chosen here are saved in localStorage
    ("t801-model", "t801-top-k", "t801-temperature") and also used by the T801 button on every other page. */
 (function () {
   var LANGS = ['en', 'pt', 'nl', 'de', 'fr', 'it', 'es'];
@@ -60,8 +61,37 @@
       it: 'Mi dispiace, al momento non riesco a raggiungere il server. Riprova tra poco.',
       es: 'Lo siento, ahora no puedo contactar con el servidor. Inténtalo de nuevo en un momento.'
     },
-    sources: { en: 'Sources', pt: 'Fontes', nl: 'Bronnen', de: 'Quellen', fr: 'Sources', it: 'Fonti', es: 'Fuentes' }
+    sources: { en: 'Sources', pt: 'Fontes', nl: 'Bronnen', de: 'Quellen', fr: 'Sources', it: 'Fonti', es: 'Fuentes' },
+    // Status lines that follow the path the intent router actually took.
+    understanding: { en: 'Understanding your message…', pt: 'A compreender a sua mensagem…', nl: 'Je bericht begrijpen…', de: 'Deine Nachricht wird verstanden…', fr: 'Compréhension de votre message…', it: 'Sto capendo il tuo messaggio…', es: 'Entendiendo tu mensaje…' },
+    searchingSite: { en: 'Searching website content…', pt: 'A pesquisar o conteúdo do site…', nl: 'Website-inhoud doorzoeken…', de: 'Website-Inhalte werden durchsucht…', fr: 'Recherche dans le contenu du site…', it: 'Cerco nei contenuti del sito…', es: 'Buscando en el contenido del sitio…' },
+    ranking: { en: 'Ranking relevant information…', pt: 'A ordenar a informação relevante…', nl: 'Relevante informatie rangschikken…', de: 'Relevante Informationen werden sortiert…', fr: 'Classement des informations pertinentes…', it: 'Ordino le informazioni pertinenti…', es: 'Ordenando la información relevante…' },
+    generating: { en: 'Generating grounded answer… this can take up to two minutes.', pt: 'A gerar uma resposta fundamentada… pode demorar até dois minutos.', nl: 'Onderbouwd antwoord genereren… dit kan tot twee minuten duren.', de: 'Fundierte Antwort wird erstellt… das kann bis zu zwei Minuten dauern.', fr: "Génération d'une réponse sourcée… cela peut prendre jusqu'à deux minutes.", it: 'Genero una risposta basata sulle fonti… può richiedere fino a due minuti.', es: 'Generando una respuesta fundamentada… puede tardar hasta dos minutos.' },
+    contextStatus: { en: 'Understanding conversation context…', pt: 'A compreender o contexto da conversa…', nl: 'Context van het gesprek begrijpen…', de: 'Gesprächskontext wird verstanden…', fr: 'Compréhension du contexte de la conversation…', it: 'Capisco il contesto della conversazione…', es: 'Entendiendo el contexto de la conversación…' },
+    preparing: { en: 'Preparing response…', pt: 'A preparar a resposta…', nl: 'Antwoord voorbereiden…', de: 'Antwort wird vorbereitet…', fr: 'Préparation de la réponse…', it: 'Preparo la risposta…', es: 'Preparando la respuesta…' }
   };
+
+  // One conversation per browser tab (shared key with the T801 widget): the backend keeps a few
+  // recent turns under this random id so follow-up questions can be understood. Never shared.
+  function sessionId() {
+    var id = null;
+    try { id = sessionStorage.getItem('t801-session'); } catch (e) {}
+    if (!id || !/^[A-Za-z0-9_-]{8,64}$/.test(id)) {
+      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+        : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+      try { sessionStorage.setItem('t801-session', id); } catch (e) {}
+    }
+    return id;
+  }
+
+  // Router debug panel: hidden from visitors; shown in the panel (/panel/ai-twin), with ?t801debug=1
+  // or localStorage "t801-debug" = "1".
+  function debugOn() {
+    if (window.SITE_PANEL_PREVIEW || /[?&]t801debug=1\b/.test(location.search)) return true;
+    try { return localStorage.getItem('t801-debug') === '1'; } catch (e) { return false; }
+  }
+
+  function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
 
   function storedLang() {
     var stored = localStorage.getItem('lang');
@@ -227,7 +257,7 @@
       reset: function (question, k, modelLabel) {
         if (!els()) return;
         list.textContent = '';
-        this.badge('RETRIEVAL', '');
+        this.badge('ROUTING', '');
         make({ label: 'Question received', detail: '“' + question + '” · top_k ' + k + ' · ' + modelLabel + ' · temperature ' + temperature() });
       },
       badge: function (text, cls) {
@@ -237,13 +267,16 @@
       },
       add: function (step, state) { if (els()) make(step, state); },
       // Show the backend's retrieval steps one after another, so the process can be followed.
-      play: function (steps, totalMs) {
+      play: function (steps, totalMs, finalLabel, finalDetail) {
         if (!els()) return Promise.resolve();
         var i = 0;
         return new Promise(function (resolve) {
           (function next() {
             if (i >= steps.length) {
-              make({ label: 'Retrieval finished', ms: totalMs, detail: 'Total time for search and ranking on the server.' });
+              if (finalLabel !== null) {
+                make({ label: finalLabel || 'Retrieval finished', ms: totalMs,
+                       detail: finalDetail || 'Total time for search and ranking on the server.' });
+              }
               resolve();
               return;
             }
@@ -351,63 +384,180 @@
       var signal = controller ? controller.signal : undefined;
 
       trace.reset(text, k, modelLabel);
-      var sources = [];
+      bubble.textContent = t('understanding');
 
-      // Step 1: retrieval (fast), shown step by step in the trajectory panel.
-      post('/search', { query: text, top_k: Math.max(k, 3), trace: true }, signal)
-        .then(function (data) {
-          return trace.play(data.trace || [], data.ms).then(function () { return data; });
-        })
-        .then(function (data) {
-          var results = data.results || [];
-          if (!results.length) {
-            trace.add({ label: 'Nothing relevant found', detail: 'No passage passed the relevance check, so nothing is sent to the model.' }, 'warn');
-            trace.badge('DONE', 'is-done');
-            bubble.textContent = t('none');
-            return null;
-          }
-          sources = results.slice(0, k);
-          if (model === 'retrieval') {   // "Retrieval (fast)": show the passages, no language model
-            trace.add({ label: 'Reply', detail: 'Retrieval only: ' + sources.length + ' passage(s) shown, no language model used.' });
-            trace.badge('DONE', 'is-done');
-            fillAnswer(bubble, { mode: 'retrieval-only', answer: null, sources: sources }, modelLabel);
-            return null;
-          }
-          // Step 1b: the best passage goes into the chat straight away (retrieval, top-k = 1)...
-          fillTop1(bubble, results[0]);
-          bubble.classList.remove('chat-bubble--pending');
-          trace.add({ label: 'Retrieval answer · top-k=1', detail: 'Best passage shown in the chat: ' + results[0].title });
-          // Step 2: ...then the chosen model writes the answer (slow on the free CPU) in a second message.
-          bubble = addMessage(log, t('writing'), 'assistant');
-          bubble.classList.add('chat-bubble--pending');
-          trace.badge('GENERATION', 'is-generation');
-          var gen = trace.running({
-            label: 'Generate answer · ' + modelLabel,
-            detail: 'Sending ' + Math.min(results.length, 3) + ' passage(s) to the model on Hugging Face (free CPU)…'
-          });
-          return post('/answer', { query: text, ids: results.map(function (r) { return r.id; }), top_k: k, model: model, temperature: temperature() }, signal)
-            .then(function (ans) {
-              var written = ans.mode === 'llm' && ans.answer;
-              gen.finish(written
-                ? 'Answer written by ' + modelLabel + ' from ' + Math.min(results.length, 3) + ' passage(s).'
-                : 'Model unavailable, so the passages are shown instead.', written ? null : 'warn', ans.seconds);
-              trace.add({ label: 'Reply', detail: 'Answer shown with ' + sources.length + ' source link(s).' });
-              trace.badge('DONE', 'is-done');
+      function finish() {
+        clearTimeout(timeout);
+        bubble.classList.remove('chat-bubble--pending');
+        busy = false;
+        if (sendBtn) sendBtn.disabled = false;
+        log.scrollTop = Math.max(0, bubble.parentNode.offsetTop - log.offsetTop - 8);
+      }
+
+      // The LLM half (POST /reply): grounded (C), contextual (D) or direct (B) answer.
+      function writeReply(turn, label, sources) {
+        var gen = trace.running({ label: label, detail: turn.mode === 'direct_llm'
+          ? 'Direct reply by ' + modelLabel + ' with T-801\'s identity and the conversation, no website passages.'
+          : 'Sending ' + Math.min((turn.results || []).length, 3) + ' passage(s)' + (turn.mode === 'contextual' ? ' and the previous answer' : '') + ' to ' + modelLabel + ' on Hugging Face (free CPU)…' });
+        trace.badge('GENERATION', 'is-generation');
+        return post('/reply', { message: text, mode: turn.mode, ids: (turn.results || []).map(function (r) { return r.id; }),
+                                session_id: sessionId(), turn_id: turn.turn_id, top_k: k, model: model, temperature: temperature() }, signal)
+          .then(function (ans) {
+            var written = ans.mode === 'llm' && ans.answer;
+            gen.finish(written ? 'Answer written by ' + modelLabel + '.' : 'Model unavailable: ' + (turn.mode === 'direct_llm' ? 'fallback message shown.' : 'the passages are shown instead.'),
+                       written ? null : 'warn', ans.seconds);
+            if (turn.mode === 'direct_llm') {
+              bubble.textContent = ans.answer || '';
+              trace.add({ label: 'Reply', detail: 'Direct answer, no sources (nothing was retrieved).' });
+            } else {
               fillAnswer(bubble, { mode: ans.mode, answer: ans.answer, seconds: ans.seconds, sources: sources }, modelLabel);
-            }, function (err) { gen.finish('Failed: ' + err.message, 'warn'); throw err; });
+              trace.add({ label: 'Reply', detail: 'Answer shown with ' + sources.length + ' source link(s).' });
+            }
+            trace.badge('DONE', 'is-done');
+            showDebug(turn, ans);
+          }, function (err) { gen.finish('Failed: ' + err.message, 'warn'); throw err; });
+      }
+
+      post('/turn', { message: text, session_id: sessionId(), lang: storedLang(), top_k: k, model: model, trace: true }, signal)
+        .then(function (turn) {
+          var steps = turn.trace || [];
+          var routeSteps = steps.filter(function (s) { return /^(context|router|necessity)$/.test(s.step); });
+          var searchSteps = steps.filter(function (s) { return !/^(context|router|necessity)$/.test(s.step); });
+          var r = turn.route || {};
+          return trace.play(routeSteps, turn.timing && turn.timing.classification_ms, null).then(function () {
+            // 1) No retrieval and the reply is already here (template, clarification, retrieval-only contextual).
+            if (turn.answer != null && !(turn.results && turn.results.length)) {
+              bubble.textContent = turn.answer;
+              trace.add({ label: 'Reply', detail: 'Direct response · ' + r.response_mode + ' · no database, no language model.' });
+              trace.badge('DONE', 'is-done');
+              showDebug(turn);
+              return null;
+            }
+            // 2) Direct LLM reply (mode B): no searching, no sources.
+            if (turn.mode === 'direct_llm') {
+              bubble.textContent = t('preparing');
+              return writeReply(turn, 'Direct reply · ' + modelLabel, []);
+            }
+            // 3) Contextual reply (mode D): the previous answer and its evidence, no new search.
+            if (turn.mode === 'contextual') {
+              bubble.textContent = t('contextStatus');
+              var ctxSources = (turn.results || []).slice(0, k);
+              trace.add({ label: 'Earlier evidence', detail: (turn.results || []).length + ' passage(s) from the previous answer reused, no new search.' });
+              return wait(250).then(function () {
+                if (!turn.needs_reply) {
+                  fillAnswer(bubble, { mode: 'retrieval-only', answer: null, sources: ctxSources }, modelLabel);
+                  bubble.firstChild.textContent = turn.answer;
+                  trace.badge('DONE', 'is-done');
+                  showDebug(turn);
+                  return null;
+                }
+                bubble.textContent = t('preparing');
+                return writeReply(turn, 'Contextual reply · ' + modelLabel, ctxSources);
+              });
+            }
+            // 4) Grounded hybrid RAG (mode C): replay the search, then passages / written answer.
+            trace.badge('RETRIEVAL', '');
+            bubble.textContent = t('searchingSite');
+            return trace.play(searchSteps.slice(0, 3), null, null).then(function () {
+              bubble.textContent = t('ranking');
+              return trace.play(searchSteps.slice(3), turn.timing && turn.timing.retrieval_ms);
+            }).then(function () {
+              var results = turn.results || [];
+              if (!results.length) {
+                trace.add({ label: 'Nothing relevant found', detail: 'No passage passed the evidence relevance gate, so nothing is sent to the model.' }, 'warn');
+                trace.badge('DONE', 'is-done');
+                bubble.textContent = t('none');
+                showDebug(turn);
+                return null;
+              }
+              var sources = results.slice(0, k);
+              if (!turn.needs_reply) {   // "Retrieval (fast)": show the passages, no language model
+                trace.add({ label: 'Reply', detail: 'Retrieval only: ' + sources.length + ' passage(s) shown, no language model used.' });
+                trace.badge('DONE', 'is-done');
+                fillAnswer(bubble, { mode: 'retrieval-only', answer: null, sources: sources }, modelLabel);
+                showDebug(turn);
+                return null;
+              }
+              // The best passage goes into the chat straight away (retrieval, top-k = 1)...
+              fillTop1(bubble, results[0]);
+              bubble.classList.remove('chat-bubble--pending');
+              trace.add({ label: 'Retrieval answer · top-k=1', detail: 'Best passage shown in the chat: ' + results[0].title });
+              // ...then the chosen model writes the grounded answer in a second message.
+              bubble = addMessage(log, t('generating'), 'assistant');
+              bubble.classList.add('chat-bubble--pending');
+              return writeReply(turn, 'Generate answer · ' + modelLabel, sources);
+            });
+          });
+        })
+        .catch(function (err) {
+          if (err && /HTTP 404/.test(err.message)) return legacyAsk();   // backend without /turn yet
+          throw err;
         })
         .catch(function () {
           trace.badge('ERROR', 'is-idle');
           bubble.textContent = t('error');
         })
-        .then(function () {
-          clearTimeout(timeout);
-          bubble.classList.remove('chat-bubble--pending');
-          busy = false;
-          if (sendBtn) sendBtn.disabled = false;
-          log.scrollTop = Math.max(0, bubble.parentNode.offsetTop - log.offsetTop - 8);
-        });
+        .then(finish);
+
+      // Previous flow (always retrieve), used only while the backend has no /turn endpoint.
+      function legacyAsk() {
+        var sources = [];
+        bubble.textContent = t('thinking');
+        return post('/search', { query: text, top_k: Math.max(k, 3), trace: true }, signal)
+          .then(function (data) { return trace.play(data.trace || [], data.ms).then(function () { return data; }); })
+          .then(function (data) {
+            var results = data.results || [];
+            if (!results.length) { trace.badge('DONE', 'is-done'); bubble.textContent = t('none'); return null; }
+            sources = results.slice(0, k);
+            if (model === 'retrieval') {
+              trace.badge('DONE', 'is-done');
+              fillAnswer(bubble, { mode: 'retrieval-only', answer: null, sources: sources }, modelLabel);
+              return null;
+            }
+            fillTop1(bubble, results[0]);
+            bubble.classList.remove('chat-bubble--pending');
+            bubble = addMessage(log, t('writing'), 'assistant');
+            bubble.classList.add('chat-bubble--pending');
+            trace.badge('GENERATION', 'is-generation');
+            return post('/answer', { query: text, ids: results.map(function (r) { return r.id; }), top_k: k, model: model, temperature: temperature() }, signal)
+              .then(function (ans) {
+                trace.badge('DONE', 'is-done');
+                fillAnswer(bubble, { mode: ans.mode, answer: ans.answer, seconds: ans.seconds, sources: sources }, modelLabel);
+              });
+          });
+      }
     });
+
+    // Router debug panel in the trajectory column (developers only, see debugOn()).
+    var debugEl = document.getElementById('twin-debug');
+    if (debugEl && debugOn()) debugEl.hidden = false;
+    function showDebug(turn, ans) {
+      if (!debugEl || debugEl.hidden || !turn || !turn.route) return;
+      var r = turn.route, tm = Object.assign({}, turn.timing || {}, (ans && ans.timing) || {}), ctx = (ans && ans.context) || turn.context || {};
+      var ms = function (v) { return v == null ? '—' : (v >= 1000 ? (v / 1000).toFixed(1) + ' s' : (v < 10 ? v.toFixed(1) : Math.round(v)) + ' ms'); };
+      var rows = [
+        ['Detected intent', r.intent], ['Classification confidence', r.confidence], ['Routing method', r.routing_method],
+        ['Response mode', turn.mode || r.response_mode], ['Retrieval activated', turn.retrieved ? 'Yes' : 'No'],
+        ['Selected collection', turn.retrieved ? r.collection : '—'], ['Retrieved passages', turn.passages || 0],
+        ['Language', r.language], ['Retrieval query', r.rewritten_query || '—'],
+        ['Classification latency', ms(tm.classification_ms)], ['Retrieval latency', ms(tm.retrieval_ms)],
+        ['LLM inference latency', ms(tm.llm_ms)], ['Total response time', ms((tm.total_ms || 0) + (tm.llm_ms || 0))],
+        ['Conversation context', (ctx.turns || 0) + ' turns · ' + (ctx.tokens_used || 0) + ' / ' + (ctx.token_budget || 0) + ' tokens']
+      ];
+      var body = debugEl.querySelector('.twin-debug-rows');
+      body.textContent = '';
+      rows.forEach(function (row) {
+        var dt = document.createElement('dt'); dt.textContent = row[0];
+        var dd = document.createElement('dd'); dd.textContent = String(row[1]);
+        body.appendChild(dt); body.appendChild(dd);
+      });
+      (r.stages || []).forEach(function (st) {
+        var dt = document.createElement('dt'); dt.textContent = 'Stage · ' + st.stage;
+        var dd = document.createElement('dd');
+        dd.textContent = (st.result || '—') + (st.similarity != null ? ' · cos ' + st.similarity + ' · margin ' + st.margin + (st.accepted ? '' : ' (below threshold)') : '') + (st.error ? ' · ' + st.error : '');
+        body.appendChild(dt); body.appendChild(dd);
+      });
+    }
 
     var langSelect = document.getElementById('lang-select');
     if (langSelect) {

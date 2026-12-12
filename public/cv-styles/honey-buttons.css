@@ -1,0 +1,112 @@
+/* Phones (body.cv-m), every CV style: the contact buttons in the profile card (Email, GitHub, LinkedIn, ORCID,
+   ResearchGate, Google Scholar). While a finger or the mouse stays on one (or it has keyboard focus) it grows like
+   honey: a pill of the style's fill colour oozes out of the button, wobbles, settles bigger than the button and shows
+   the full name (its aria-label), with a drop that drips from it. Class .is-honey (and .is-honey-out while it closes)
+   is set by public/cv-honey.js. Loaded after liquid-buttons.css. */
+@media screen {
+  body.cv-exec.cv-m .cv-header .profile-links { position: relative; z-index: 2; overflow: visible; }
+  body.cv-exec.cv-m .cv-header .profile-links a {
+    --hn-fill: var(--lb-fill, var(--x-hero-ink)); --hn-ink: var(--lb-fill-ink, var(--x-hero)); --hn-x: -50%;
+    position: relative; overflow: visible; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent; transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  body.cv-exec.cv-m .cv-header .profile-links a svg { transition: opacity .25s ease, transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+  /* the honey pill with the name */
+  body.cv-exec.cv-m .cv-header .profile-links a::after {
+    content: attr(aria-label); position: absolute; z-index: 3; top: 50%; left: 50%; right: auto;
+    display: grid; place-items: center; box-sizing: border-box; height: calc(100% + 8px); min-width: calc(100% + 8px); width: max-content;
+    padding: 0 16px; border-radius: 999px; background: var(--hn-fill); color: var(--hn-ink);
+    font: 750 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .01em; white-space: nowrap;
+    box-shadow: 0 10px 22px -10px #000c, inset 0 2px 3px #ffffff40, inset 0 -3px 5px #0000002e;
+    transform: translate(var(--hn-x), -50%) scale(.3, .6); opacity: 0; pointer-events: none;
+  }
+  /* the first and last buttons open inwards, so the name stays inside the card */
+  body.cv-exec.cv-m .cv-header .profile-links a:first-child { --hn-x: 0%; }
+  body.cv-exec.cv-m .cv-header .profile-links a:first-child::after { left: -4px; transform-origin: left center; }
+  body.cv-exec.cv-m .cv-header .profile-links a:last-child { --hn-x: 0%; }
+  body.cv-exec.cv-m .cv-header .profile-links a:last-child::after { left: auto; right: -4px; transform-origin: right center; }
+  /* the drop */
+  body.cv-exec.cv-m .cv-header .profile-links a::before {
+    content: ""; position: absolute; z-index: 2; left: 50%; top: calc(100% - 2px); width: 11px; height: 13px; margin-left: -5.5px;
+    border-radius: 50% 50% 50% 50% / 62% 62% 40% 40%; background: var(--hn-fill); opacity: 0; pointer-events: none;
+  }
+  body.cv-exec.cv-m .cv-header .profile-links a:is(.is-honey, :focus-visible) { z-index: 4; transform: scale(1.06); }
+  body.cv-exec.cv-m .cv-header .profile-links a:is(.is-honey, :focus-visible) svg { opacity: 0; transform: scale(.5); }
+  body.cv-exec.cv-m .cv-header .profile-links a:is(.is-honey, :focus-visible)::after { animation: hn-open .95s cubic-bezier(.25, .8, .3, 1) forwards; }
+  body.cv-exec.cv-m .cv-header .profile-links a:is(.is-honey, :focus-visible)::before { animation: hn-drip 1.3s cubic-bezier(.45, 0, .55, 1) .35s forwards; }
+  body.cv-exec.cv-m .cv-header .profile-links a.is-honey-out::after { animation: hn-close .32s ease-in forwards; }
+  @keyframes hn-open {
+    0%   { opacity: 0; transform: translate(var(--hn-x), -50%) scale(.3, .6); border-radius: 46% 54% 50% 50%; }
+    22%  { opacity: 1; transform: translate(var(--hn-x), -50%) scale(.7, 1.16); border-radius: 40% 60% 46% 54%; }
+    46%  { transform: translate(var(--hn-x), -50%) scale(1.1, .88); border-radius: 999px; }
+    66%  { transform: translate(var(--hn-x), -50%) scale(.97, 1.05); }
+    84%  { transform: translate(var(--hn-x), -50%) scale(1.015, .985); }
+    100% { opacity: 1; transform: translate(var(--hn-x), -50%) scale(1); border-radius: 999px; }
+  }
+  @keyframes hn-close {
+    from { opacity: 1; transform: translate(var(--hn-x), -50%) scale(1); }
+    to   { opacity: 0; transform: translate(var(--hn-x), -50%) scale(.45, .75); }
+  }
+  @keyframes hn-drip {
+    0%   { opacity: 0; transform: translateY(-8px) scale(.3, .2); }
+    25%  { opacity: 1; transform: translateY(-2px) scale(.9, 1.35); }
+    55%  { opacity: 1; transform: translateY(4px) scale(.75, 1.15); }
+    100% { opacity: 0; transform: translateY(14px) scale(.35, .5); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body.cv-exec.cv-m .cv-header .profile-links a:is(.is-honey, :focus-visible)::after { animation: none; opacity: 1; transform: translate(var(--hn-x), -50%); }
+    body.cv-exec.cv-m .cv-header .profile-links a:is(.is-honey, :focus-visible)::before,
+    body.cv-exec.cv-m .cv-header .profile-links a.is-honey-out::after { animation: none; }
+    body.cv-exec.cv-m .cv-header .profile-links a { transition: none; }
+  }
+}
+
+/* Phones, every style: Download CV becomes an icon button (download arrow) in the style's fill colour. Held or
+   hovered it grows like honey to the left and shows its name ("Download CV", translated: data-hn-label, kept in step
+   with the button's text by cv-honey.js), the arrow staying at the right. Strong selector: it overrides the Cinema /
+   Bento / Liquid Glass water button of liquid-buttons.css on phones. */
+@media screen {
+  html body.cv-exec.cv-exec.cv-m.cv-m .cv-header.cv-header .download-buttons .download-btn.js-cv-print {
+    --hn-fill: var(--lb-fill, var(--x-hero-ink)); --hn-ink: var(--lb-fill-ink, var(--x-hero)); --hn-x: 0%;
+    position: relative; overflow: visible; isolation: auto; display: block; box-sizing: border-box; flex: none;
+    /* at rest it looks like the contact buttons beside it: cv-honey.js copies their look into --dl-* */
+    width: var(--dl-w, 44px); min-width: var(--dl-w, 44px); max-width: var(--dl-w, 44px); height: var(--dl-h, 44px); min-height: var(--dl-h, 44px); padding: 0; margin: 0;
+    border: var(--dl-border, 0); border-radius: var(--dl-r, 12px); background: var(--dl-img, none) var(--dl-bg, var(--hn-fill)); color: var(--dl-ink, var(--hn-ink)); box-shadow: var(--dl-shadow, none);
+    -webkit-backdrop-filter: var(--dl-blur, none); backdrop-filter: var(--dl-blur, none);
+    font-size: 0; line-height: 0; text-indent: 0; letter-spacing: 0; white-space: nowrap;
+    -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    transform: none; filter: none; transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  /* the arrow */
+  html body.cv-exec.cv-exec.cv-m.cv-m .cv-header.cv-header .download-buttons .download-btn.js-cv-print::after {
+    content: ""; position: absolute; z-index: 5; left: 50%; right: auto; top: 50%; bottom: auto; width: var(--dl-icon, 20px); height: var(--dl-icon, 20px); margin: calc(var(--dl-icon, 20px) / -2) 0 0 calc(var(--dl-icon, 20px) / -2);
+    padding: 0; border: 0; border-radius: 0; background: currentColor; opacity: 1; animation: none; transform: none; font-size: 0;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3Cpath d='M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3Cpath d='M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  /* the honey pill with the name, growing to the left; the arrow stays visible at its right end */
+  html body.cv-exec.cv-exec.cv-m.cv-m .cv-header.cv-header .download-buttons .download-btn.js-cv-print::before {
+    content: attr(data-hn-label); position: absolute; z-index: 4; top: 50%; right: -4px; left: auto; bottom: auto;
+    display: flex; align-items: center; box-sizing: border-box; width: max-content; min-width: calc(100% + 8px); height: calc(100% + 8px); margin: 0;
+    padding: 0 48px 0 18px; border-radius: 999px; background: var(--hn-fill); color: var(--hn-ink);
+    font: 750 13.5px/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .01em; white-space: nowrap;
+    box-shadow: 0 10px 22px -10px #000c, inset 0 2px 3px #ffffff40, inset 0 -3px 5px #0000002e;
+    -webkit-mask: none; mask: none; transform-origin: right center;
+    transform: translate(0, -50%) scale(.3, .6); opacity: 0; pointer-events: none; animation: none; transition: none;
+  }
+  html body.cv-exec.cv-exec.cv-m.cv-m .cv-header.cv-header .download-buttons .download-btn.js-cv-print:is(.is-honey, :focus-visible) { z-index: 4; transform: scale(1.06); }
+  html body.cv-exec.cv-exec.cv-m.cv-m .cv-header.cv-header .download-buttons .download-btn.js-cv-print:is(.is-honey, :focus-visible)::after { background: var(--hn-ink); }
+  html body.cv-exec.cv-exec.cv-m.cv-m .cv-header.cv-header .download-buttons .download-btn.js-cv-print:is(.is-honey, :focus-visible)::before { animation: hn-open .95s cubic-bezier(.25, .8, .3, 1) forwards; }
+  html body.cv-exec.cv-exec.cv-m.cv-m .cv-header.cv-header .download-buttons .download-btn.js-cv-print.is-honey-out::before { animation: hn-close .32s ease-in forwards; }
+  html body.cv-exec.cv-exec.cv-m.cv-m .cv-header.cv-header .download-buttons { position: relative; z-index: 3; overflow: visible; }
+  @media (prefers-reduced-motion: reduce) {
+    html body.cv-exec.cv-exec.cv-m.cv-m .cv-header.cv-header .download-buttons .download-btn.js-cv-print:is(.is-honey, :focus-visible)::before { animation: none; opacity: 1; transform: translate(0, -50%); }
+    html body.cv-exec.cv-exec.cv-m.cv-m .cv-header.cv-header .download-buttons .download-btn.js-cv-print.is-honey-out::before { animation: none; }
+  }
+}
+/* when Download CV sits on the left of the card (Cinema 2, Liquid Glass, Swiss, …) the pill grows to the right */
+@media screen {
+  html body.cv-exec.cv-exec.cv-m.cv-m .cv-header.cv-header .download-buttons .download-btn.js-cv-print.hn-right::before {
+    right: auto; left: -4px; padding: 0 18px 0 48px; transform-origin: left center;
+  }
+}

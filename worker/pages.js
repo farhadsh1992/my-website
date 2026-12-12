@@ -50,7 +50,8 @@ export const COLORS = [
   { id: 'slytherin', name: 'Slytherin', note: 'Green and silver', sw: ['#1a472a', '#aaaaaa'] },
 ];
 
-// Styles that keep their own colours: the colour choice does not change them.
+// Styles that keep their own colours: the colour choice does not change them (a page can list in `colored` the
+// ones it builds in every colour instead: Copper on My Projects).
 export const OWN_COLOR_STYLES = ['old', 'copper'];
 
 export const SIZES = ['web', 'mobile']; // computers and phones (640px and narrower)
@@ -63,8 +64,8 @@ export const PAGES = {
   // downloads: what the CV's "Download CV" button gives (first = default): 'page' = print/save-PDF of the page,
   // 'pdf' = the résumé file public/assets/documents/farhad-shadmand-resume.pdf
   // focus: parts of the CV can be added to or removed from a focus area's highlight in the panel
-  cv: { path: '/cv', title: 'CV', styles: ['classic', 'cinema', 'cinema2', 'cinema2curve', 'old', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper', 'midnight', 'pearl'], colors: ALL_COLORS, downloads: ['page', 'pdf'], focus: true, sections: true, content: 'cv', toggle: true, shown: true },
-  'my-projects': { path: '/my-projects', title: 'My Projects', content: 'projects', heroMedia: true, styles: ['glass', 'spotlight', 'old', 'classic', 'cinema', 'cinema2', 'cinema2curve', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },
+  cv: { path: '/cv', title: 'CV', styles: ['classic', 'cinema', 'cinema2', 'cinema2curve', 'old', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper', 'midnight', 'pearl'], colors: ALL_COLORS, downloads: ['page', 'pdf'], focus: true, sections: true, mnav: true, content: 'cv', toggle: true, shown: true },
+  'my-projects': { path: '/my-projects', title: 'My Projects', content: 'projects', heroMedia: true, styles: ['glass', 'spotlight', 'old', 'classic', 'cinema', 'cinema2', 'cinema2curve', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper', 'midnight', 'pearl'], colors: ALL_COLORS, colored: ['copper'], toggle: true, shown: true },
   // Researcher and Image Gallery share portfolio.css. toggle: the panel can hide the page from the public; shown: public until switched off (otherwise hidden by
   // default; worker/index.js answers 404 and site.js hides its menu links). gallery: the panel edits the photos
   // (worker/gallery.js). research: the panel edits the table rows (worker/research.js).

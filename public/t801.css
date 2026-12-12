@@ -178,6 +178,11 @@
 .t801 .t801-open { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--t8-accent); text-decoration: none; }
 .t801 .t801-open:hover { text-decoration: underline; }
 .t801-source-link { display: flex; margin: 2px 0 0 2px; }
+/* Router debug line (panel, ?t801debug=1 or localStorage t801-debug=1 only) */
+.t801-debug { margin: 4px 0 0 2px; font-size: 11px; color: var(--t8-muted); }
+.t801-debug summary { cursor: pointer; letter-spacing: 0.04em; }
+.t801-debug-row { display: flex; justify-content: space-between; gap: 10px; padding: 1px 0; border-bottom: 1px dashed color-mix(in srgb, currentColor 20%, transparent); }
+.t801-debug-row b { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 .t801 .t801-source-link .t801-open { margin-left: 0; }
 
 /* Input */

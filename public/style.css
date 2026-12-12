@@ -2341,6 +2341,12 @@ body {
 .twin-trace-badge.is-idle { background: var(--hairline); color: var(--muted); }
 .twin-trace-steps { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0.6rem 0.9rem 0.9rem; list-style: none; }
 .twin-trace-empty { color: var(--muted); line-height: 1.5; padding: 0.4rem 0; }
+/* Router debug panel (developers only: panel mode, ?t801debug=1 or localStorage t801-debug=1) */
+.twin-debug { border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); padding: 0.4rem 0.9rem 0.6rem; font-size: 0.75rem; max-height: 40%; overflow-y: auto; }
+.twin-debug summary { cursor: pointer; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.twin-debug-rows { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.8rem; margin: 0.4rem 0 0; }
+.twin-debug-rows dt { color: var(--muted); }
+.twin-debug-rows dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .twin-step {
   position: relative;
   padding: 0 0 0.75rem 1.5rem;

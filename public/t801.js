@@ -1,8 +1,11 @@
 /* T801: site-search chat widget shown on every page.
-   A round avatar button (bottom-right) opens a small chat window. Questions go
-   to the backend's /ask endpoint (farhad_digital_twin/api.py), which searches
-   the CV, Projects and blog pages (hybrid keyword + semantic search) and returns
-   the best passages. Each answer shows the passage, its page title and a link.
+   A round avatar button (bottom-right) opens a small chat window. Each message goes to the
+   backend's POST /turn (farhad_digital_twin/rag/agent.py): an intent router decides whether the
+   website must be searched at all. Greetings, identity and capability questions get a direct
+   reply; website questions run the hybrid search (keyword + semantic, RRF, relevance gate) over
+   the CV, projects and blog; follow-ups use this tab's conversation (session id in sessionStorage
+   "t801-session"). When a language model is chosen, POST /reply writes the answer. The status
+   line follows the path really taken; ?t801debug=1 (or the panel) shows a router debug line.
    The header has a model picker (Qwen3, BitNet or "Retrieval (fast)" = passages only, no LLM),
    shared with the AI Twin page via localStorage "t801-model". The number of passages (top_k) is set on the AI Twin page and saved in
    localStorage under "t801-top-k" (default 1).
@@ -55,6 +58,13 @@
     placeholder: { en: 'Ask about Farhad…', pt: 'Pergunte sobre o Farhad…', nl: 'Vraag over Farhad…', de: 'Frag nach Farhad…', fr: 'Une question sur Farhad…', it: 'Chiedi di Farhad…', es: 'Pregunta sobre Farhad…' },
     send: { en: 'Send', pt: 'Enviar', nl: 'Verzenden', de: 'Senden', fr: 'Envoyer', it: 'Invia', es: 'Enviar' },
     searching: { en: 'Searching…', pt: 'A pesquisar…', nl: 'Zoeken…', de: 'Suche…', fr: 'Recherche…', it: 'Cerco…', es: 'Buscando…' },
+    // Status lines that follow the path the intent router actually took (no "searching" without a search).
+    understanding: { en: 'Understanding your message…', pt: 'A compreender a sua mensagem…', nl: 'Je bericht begrijpen…', de: 'Deine Nachricht wird verstanden…', fr: 'Compréhension de votre message…', it: 'Sto capendo il tuo messaggio…', es: 'Entendiendo tu mensaje…' },
+    searchingSite: { en: 'Searching website content…', pt: 'A pesquisar o conteúdo do site…', nl: 'Website-inhoud doorzoeken…', de: 'Website-Inhalte werden durchsucht…', fr: 'Recherche dans le contenu du site…', it: 'Cerco nei contenuti del sito…', es: 'Buscando en el contenido del sitio…' },
+    ranking: { en: 'Ranking relevant information…', pt: 'A ordenar a informação relevante…', nl: 'Relevante informatie rangschikken…', de: 'Relevante Informationen werden sortiert…', fr: 'Classement des informations pertinentes…', it: 'Ordino le informazioni pertinenti…', es: 'Ordenando la información relevante…' },
+    generating: { en: 'Generating grounded answer… this can take up to two minutes.', pt: 'A gerar uma resposta fundamentada… pode demorar até dois minutos.', nl: 'Onderbouwd antwoord genereren… dit kan tot twee minuten duren.', de: 'Fundierte Antwort wird erstellt… das kann bis zu zwei Minuten dauern.', fr: "Génération d'une réponse sourcée… cela peut prendre jusqu'à deux minutes.", it: 'Genero una risposta basata sulle fonti… può richiedere fino a due minuti.', es: 'Generando una respuesta fundamentada… puede tardar hasta dos minutos.' },
+    contextStatus: { en: 'Understanding conversation context…', pt: 'A compreender o contexto da conversa…', nl: 'Context van het gesprek begrijpen…', de: 'Gesprächskontext wird verstanden…', fr: 'Compréhension du contexte de la conversation…', it: 'Capisco il contesto della conversazione…', es: 'Entendiendo el contexto de la conversación…' },
+    preparing: { en: 'Preparing response…', pt: 'A preparar a resposta…', nl: 'Antwoord voorbereiden…', de: 'Antwort wird vorbereitet…', fr: 'Préparation de la réponse…', it: 'Preparo la risposta…', es: 'Preparando la respuesta…' },
     waking: {
       en: 'Writing the answer… this can take up to two minutes.', pt: 'A escrever a resposta… pode demorar até dois minutos.',
       nl: 'Antwoord wordt geschreven… dit kan tot twee minuten duren.', de: 'Die Antwort wird geschrieben… das kann bis zu zwei Minuten dauern.',
@@ -116,6 +126,27 @@
     var m = null;
     try { m = localStorage.getItem('t801-model'); } catch (e) {}
     return m === 'qwen3-1.7b' || m === 'bitnet-2b' || m === 'retrieval' ? m : undefined;
+  }
+
+  // One conversation per browser tab: a random id in sessionStorage (never shared, gone when the tab closes).
+  // The backend keeps a few recent turns under it so follow-ups ("where did he study?") can be resolved.
+  var SESSION_KEY = 't801-session';
+  function sessionId() {
+    var id = null;
+    try { id = sessionStorage.getItem(SESSION_KEY); } catch (e) {}
+    if (!id || !/^[A-Za-z0-9_-]{8,64}$/.test(id)) {
+      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+        : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+      try { sessionStorage.setItem(SESSION_KEY, id); } catch (e) {}
+    }
+    return id;
+  }
+
+  // Router debug line under each reply: off for visitors; on in the panel, with ?t801debug=1,
+  // or localStorage "t801-debug" = "1".
+  function debugOn() {
+    if (window.SITE_PANEL_PREVIEW || /[?&]t801debug=1\b/.test(location.search)) return true;
+    try { return localStorage.getItem('t801-debug') === '1'; } catch (e) { return false; }
   }
 
   function el(tag, cls, text) {
@@ -537,6 +568,122 @@
     if (row && row.parentNode) row.parentNode.removeChild(row);
   }
 
+  function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+
+  function setStatus(node, key) { if (node) node.textContent = t(key); }
+
+  function debugBox(body, turn, extra) {
+    if (!debugOn() || !turn || !turn.route) return;
+    var r = turn.route, tm = Object.assign({}, turn.timing || {}, (extra && extra.timing) || {}), ctx = (extra && extra.context) || turn.context || {};
+    var d = el('details', 't801-debug');
+    d.appendChild(el('summary', null, 'Router · ' + r.intent + ' · ' + r.response_mode));
+    var ms = function (v) { return v == null ? '—' : (v >= 1000 ? (v / 1000).toFixed(1) + ' s' : Math.round(v) + ' ms'); };
+    [['Intent', r.intent], ['Confidence', r.confidence], ['Routing', r.routing_method], ['Mode', turn.mode || r.response_mode],
+     ['Retrieval', turn.retrieved ? 'yes' : 'no'], ['Collection', r.requires_retrieval || turn.retrieved ? r.collection : '—'],
+     ['Passages', turn.passages || 0], ['Language', r.language], ['Query', r.rewritten_query || '—'],
+     ['Classification', ms(tm.classification_ms)], ['Retrieval time', ms(tm.retrieval_ms)], ['LLM', ms(tm.llm_ms)],
+     ['Total', ms((tm.total_ms || 0) + (tm.llm_ms || 0))],
+     ['Context', (ctx.turns || 0) + ' turns · ' + (ctx.tokens_used || 0) + '/' + (ctx.token_budget || 0) + ' tokens']
+    ].forEach(function (row) {
+      var line = el('div', 't801-debug-row');
+      line.appendChild(el('span', null, row[0]));
+      line.appendChild(el('b', null, String(row[1])));
+      d.appendChild(line);
+    });
+    body.appendChild(d);
+  }
+
+  function sourceLinks(body, sources, label) {
+    if (!sources || !sources.length) return;            // no empty "Sources" block for direct replies
+    body.appendChild(el('div', 't801-sources-label', label));
+    sources.forEach(function (src) {
+      var row = el('div', 't801-source-link');
+      var a = el('a', 't801-open', src.title + ' →');
+      a.href = src.path || src.url;
+      row.appendChild(a);
+      body.appendChild(row);
+    });
+  }
+
+  // The LLM half of a turn (POST /reply): grounded (C), contextual (D) or direct (B) answer.
+  function writeReply(question, turn, model, statusNode, signal) {
+    var k = topK();
+    return postJSON('/reply', {
+      message: question, mode: turn.mode, ids: (turn.results || []).map(function (r) { return r.id; }),
+      session_id: sessionId(), turn_id: turn.turn_id, top_k: k, model: model, temperature: savedTemperature()
+    }, signal).then(function (ans) {
+      removeRow(statusNode);
+      var body = botRow();
+      if (turn.mode !== 'direct_llm' && !(ans.mode === 'llm' && ans.answer)) {
+        body.appendChild(el('div', 't801-bubble', t('noModel')));
+        debugBox(body, turn, ans);
+        return 'after-answering';
+      }
+      body.appendChild(el('div', 't801-bubble', ans.answer || t('noModel')));
+      if (turn.mode !== 'direct_llm') {
+        sourceLinks(body, ans.sources, t('sources') + ' · ' + (MODEL_LABELS[model] || model) + (ans.seconds ? ' · ' + ans.seconds + ' s' : ''));
+      }
+      debugBox(body, turn, ans);
+      log.scrollTop = Math.max(0, body.parentNode.offsetTop - 8);
+      return 'after-answering';
+    }, function () { removeRow(statusNode); botText(t('noModel')); return 'after-answering'; });
+  }
+
+  // Intent-aware flow: POST /turn routes the message (and searches only if needed), then POST /reply
+  // writes the answer with the language model when the route needs one.
+  function askAdaptive(question, model, status, signal) {
+    return postJSON('/turn', { message: question, session_id: sessionId(), lang: lang(), top_k: topK(), model: model }, signal)
+      .then(function (turn) {
+        if (turn.error) { removeRow(status); botText(t('error')); return 'sad'; }
+        var r = turn.route || {};
+        // No retrieval: a direct reply (template, clarification) is already here.
+        if (turn.answer != null && !(turn.results && turn.results.length)) {
+          removeRow(status);
+          var body = botRow();
+          body.appendChild(el('div', 't801-bubble', turn.answer));
+          debugBox(body, turn);
+          log.scrollTop = Math.max(0, body.parentNode.offsetTop - 8);
+          return r.intent === 'GREETING' || r.intent === 'SMALL_TALK' ? 'happy' : 'after-answering';
+        }
+        if (turn.mode === 'direct_llm') {
+          setStatus(status, 'preparing');
+          return writeReply(question, turn, model, status, signal);
+        }
+        if (turn.mode === 'contextual') {
+          setStatus(status, 'contextStatus');
+          return wait(250).then(function () {
+            if (turn.needs_reply) { setStatus(status, 'preparing'); return writeReply(question, turn, model, status, signal); }
+            removeRow(status);
+            var b = botRow();
+            b.appendChild(el('div', 't801-bubble', turn.answer || t('found')));
+            (turn.results || []).forEach(function (src) { b.appendChild(sourceCard(src, question)); });
+            debugBox(b, turn);
+            return 'after-answering';
+          });
+        }
+        // Retrieval happened on the server: show its steps, then the passages / the written answer.
+        setStatus(status, 'searchingSite');
+        return wait(260).then(function () { setStatus(status, 'ranking'); return wait(260); }).then(function () {
+          var results = turn.results || [];
+          if (!results.length) { removeRow(status); var nb = botRow(); nb.appendChild(el('div', 't801-bubble', t('none'))); debugBox(nb, turn); return 'not-found'; }
+          if (!turn.needs_reply) {
+            removeRow(status);
+            var mood = showAnswer({ found: true, sources: results.slice(0, topK()) }, question);
+            debugBox(log.lastChild.querySelector('.t801-bot-body'), turn);
+            return mood;
+          }
+          removeRow(status);
+          var first = botRow();
+          first.appendChild(el('div', 't801-sources-label', 'Retrieval · top-k=1'));
+          first.appendChild(sourceCard(results[0], question));
+          log.scrollTop = Math.max(0, first.parentNode.offsetTop - 8);
+          var writing = botText(t('generating'));
+          writing.classList.add('t801-status');
+          return writeReply(question, turn, model, writing, signal);
+        });
+      });
+  }
+
   function ask(question) {
     question = (question || '').trim();
     if (!question || busy) return;
@@ -545,7 +692,7 @@
     sendBtn.disabled = true;
     input.value = '';
     userText(question);
-    var status = botText(t('searching'));
+    var status = botText(t('understanding'));
     status.classList.add('t801-status');
     var model = savedModel() || 'qwen3-1.7b';
     var fast = model === 'retrieval';
@@ -553,10 +700,16 @@
     var timeout = setTimeout(function () { if (controller) controller.abort(); }, 150000);
     var signal = controller ? controller.signal : undefined;
 
-    (fast
-      ? postJSON('/ask', { query: question, top_k: topK(), llm: false }, signal)
-          .then(function (data) { removeRow(status); return showAnswer(data, question); })
-      : askWithModel(question, model, status, signal))
+    askAdaptive(question, model, status, signal)
+      .catch(function (err) {
+        // Backend without /turn yet (older deploy): the previous always-retrieve flow.
+        if (!(err && /HTTP 404/.test(err.message))) throw err;
+        setStatus(status, 'searching');
+        return fast
+          ? postJSON('/ask', { query: question, top_k: topK(), llm: false, adaptive: false }, signal)
+              .then(function (data) { removeRow(status); return showAnswer(data, question); })
+          : askWithModel(question, model, status, signal);
+      })
       .catch(function () { removeRow(status); botText(t('error')); return 'sad'; })
       .then(function (mood) {
         clearTimeout(timeout);

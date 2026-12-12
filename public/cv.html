@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="cv-styles/cinema2.css">
   <link rel="stylesheet" href="cv-styles/liquid.css">
   <link rel="stylesheet" href="cv-styles/liquid-buttons.css">
+  <link rel="stylesheet" href="cv-styles/honey-buttons.css">
   <script>
     (function () {
       var theme = localStorage.getItem('theme') || 'dark';
@@ -66,6 +67,12 @@
           window.CV_SECTIONS = d.sections;
           try { localStorage.setItem('cv-sections-live', JSON.stringify(d.sections)); } catch (e) {}
           if (window.cvPages) window.cvPages.set(d.sections);
+        }
+        if (typeof d.mnav === 'boolean') {
+          // section menu on phones (cv-mnav.js), on or off for visitors
+          window.CV_MNAV = d.mnav;
+          try { localStorage.setItem('cv-mnav-live', d.mnav ? 'on' : 'off'); } catch (e) {}
+          if (window.cvMnav) window.cvMnav.set(d.mnav);
         }
         if (d.download) {
           window.CV_DOWNLOAD = d.download;
@@ -895,7 +902,7 @@
     })();
   </script>
   <script>
-    // Mobile design (≤640px): every section becomes a fold-open card (About starts open), Contacts last.
+    // Mobile design (≤640px): every section becomes a fold-open card (all closed at first), Contacts last.
     // Built from the same markup and undone again for wider screens and for printing.
     (() => {
       const mq = matchMedia('(max-width: 640px)');
@@ -909,7 +916,7 @@
           const key = sec.id || 'contacts';
           const d = document.createElement('details');
           d.className = 'cv-acc';
-          d.open = key === 'about';
+          d.open = false; // every card starts closed (the section menu opens the one chosen)
           const sum = document.createElement('summary');
           const icon = document.createElement('span');
           icon.className = 'cv-acc-icon'; icon.setAttribute('aria-hidden', 'true'); icon.textContent = ICONS[key] || '•';
@@ -941,5 +948,7 @@
   </script>
   <script src="cv-content.js"></script>
   <script src="cv-pages.js"></script>
+  <script src="cv-mnav.js"></script>
+  <script src="cv-honey.js"></script>
 </body>
 </html>

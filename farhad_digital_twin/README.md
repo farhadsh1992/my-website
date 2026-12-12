@@ -124,8 +124,18 @@ public/*.html, blog/  --rag/ingest.py-->  rag/site_index.db  --rag/retrieve.py--
 
 | Endpoint | Body | Returns |
 | --- | --- | --- |
+| `POST /turn` | `{"message": "...", "session_id": "...", "lang": "en", "top_k": 1, "model": "qwen3-1.7b", "trace": false}` | `{"route", "mode", "answer" (direct replies), "results", "needs_reply", "turn_id", "timing", "context"}` — intent router, retrieval only when needed |
+| `POST /reply` | `{"message", "mode", "ids", "session_id", "turn_id", "top_k", "model", "temperature"}` | `{"found", "mode", "answer", "sources"}` — the LLM half (grounded, contextual or direct) |
 | `POST /search` | `{"query": "...", "top_k": 1, "collection": null}` | `{"results": [chunk, ...]}` (retrieval only) |
-| `POST /ask` | same | `{"found", "mode", "answer", "sources": [chunk, ...]}` |
+| `POST /ask` | same (+ `session_id`, `lang`, `adaptive`) | `{"found", "mode", "answer", "sources": [chunk, ...], "route"}` — `/turn` + `/reply` in one call; `"adaptive": false` always retrieves |
+
+**Intent-Aware Adaptive Hybrid RAG.** `/turn` first runs the intent router (`rag/router.py`: rules → semantic
+similarity to `rag/intents.json` → optional LLM classifier on the Space), so greetings, identity and capability
+questions are answered from `rag/responses.json` without touching the index, and follow-ups use the visitor's
+session (`rag/conversation.py`). Identity: `rag/agent_identity.json`; policy and thresholds: `rag/t801_policy.json`
+(env `T801_<KEY>` overrides). After editing the examples: `.venv/bin/python -m rag.router_eval --write`
+(calibration on `rag/intent_validation.json`). Tests: `.venv/bin/python -m unittest discover -s tests`.
+Details in `../claude-ai.md`.
 
 `collection` can be `"profile"`, `"blog"` or `null` (both). Each chunk has `title`, `text`, `path`,
 `url`, `collection`, `chunk_index`, `score`, `cosine` and the keyword/semantic ranks.

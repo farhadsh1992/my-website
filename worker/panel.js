@@ -149,7 +149,7 @@ export async function onRequestGet({ request, env, id }) {
   const live = await env.ASSETS.fetch(new Request(new URL(cfg.path, url), { headers: { accept: 'text/html' } }));
   // ?embed=1: the page inside the Control Panel's phone preview (no panel card; the parent page sends the look)
   const embed = url.searchParams.has('embed');
-  const boot = { page: id, path: cfg.path, title: cfg.title, embed, gallery: !!cfg.gallery, research: !!cfg.research, styles: cfg.styles, colors: cfg.colors, catalog: { styles: STYLES, colors: COLORS, ownColor: OWN_COLOR_STYLES }, pages: Object.fromEntries(Object.entries(PAGES).filter(([, p]) => !p.widget).map(([k, p]) => [k, p.title])), paths: Object.fromEntries(Object.entries(PAGES).filter(([, p]) => !p.widget).map(([k, p]) => [k, p.path])), lockMinutes: minutes, lockChoices: LOCK_CHOICES };
+  const boot = { page: id, path: cfg.path, title: cfg.title, embed, gallery: !!cfg.gallery, research: !!cfg.research, styles: cfg.styles, colors: cfg.colors, catalog: { styles: STYLES, colors: COLORS, ownColor: OWN_COLOR_STYLES.filter((x) => !(cfg.colored || []).includes(x)) }, pages: Object.fromEntries(Object.entries(PAGES).filter(([, p]) => !p.widget).map(([k, p]) => [k, p.title])), paths: Object.fromEntries(Object.entries(PAGES).filter(([, p]) => !p.widget).map(([k, p]) => [k, p.path])), lockMinutes: minutes, lockChoices: LOCK_CHOICES };
   const out = new HTMLRewriter()
     .on('head', {
       element(el) {

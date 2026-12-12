@@ -12,6 +12,8 @@
 //                                          keywords and links edited in the panel (public/my-projects.js applies them)
 //                            { sections: { size, mode } }  CV only: 'scroll' (one long page) or 'pages' (one section at
 //                                          a time, turned left/right) for 'web', 'mobile' or 'both' (KV "sections:<page>")
+//                            { mnav: true|false }  CV only: the section menu on phones (☰ list + wheel of section names,
+//                                          public/cv-mnav.js) shown to visitors or not (KV "mnav:<page>" = on|off)
 // GET  /api/pages            -> { "<page>": true|false } for the pages with `toggle` (public: site.js hides menu links)
 // /api/cv-settings is kept as another name for /api/settings/cv.
 //
@@ -102,6 +104,7 @@ async function readState(env, id) {
     state.downloads = downloads;
   }
   if (P.sections) state.sections = await readSections(env, id);
+  if (P.mnav) state.mnav = (env.CV_SETTINGS ? await env.CV_SETTINGS.get('mnav:' + id) : null) !== 'off';
   if (P.content) {
     const clean = CLEAN_CONTENT[P.content];
     state.content = clean(env.CV_SETTINGS ? await env.CV_SETTINGS.get('content:' + id, 'json') : null) || clean({});
@@ -196,6 +199,11 @@ export async function onRequestPost({ request, env, page }) {
     for (const z of sizes) cur[z] = x.mode;
     await env.CV_SETTINGS.put('sections:' + page, JSON.stringify(cur));
   }
+  if ('mnav' in body) {
+    if (!P.mnav) return json({ error: 'This page has no section menu.' }, 400);
+    if (typeof body.mnav !== 'boolean') return json({ error: 'mnav needs true or false.' }, 400);
+    await env.CV_SETTINGS.put('mnav:' + page, body.mnav ? 'on' : 'off');
+  }
   if ('look' in body) {
     const l = body.look || {};
     const sizes = l.size === 'both' ? SIZES : SIZES.includes(l.size) ? [l.size] : null;
@@ -234,7 +242,7 @@ export async function onRequestPost({ request, env, page }) {
     if (!schedule) return json({ error: 'Bad schedule: each period needs a built style and colour, a size, and a start date on or before the end date (at most ' + MAX_PERIODS + ').' }, 400);
     await env.CV_SETTINGS.put('schedule:' + page, JSON.stringify(schedule));
   }
-  if (!['look', 'schedule', 'download', 'focus', 'visible', 'sections', 'content', 'banner', 'portrait', 'heroMedia'].some((k) => k in body)) return json({ error: 'Nothing to save.' }, 400);
+  if (!['look', 'schedule', 'download', 'focus', 'visible', 'sections', 'mnav', 'content', 'banner', 'portrait', 'heroMedia'].some((k) => k in body)) return json({ error: 'Nothing to save.' }, 400);
   return json({ ok: true, ...(await readState(env, page)) });
 }
 

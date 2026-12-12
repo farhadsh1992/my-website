@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!--
+  Source of public/assets/images/projects/t801/workflow.jpg (the T-801 card picture on My Projects).
+  Render it again after editing (1600x900, then JPEG):
+
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+      --window-size=1600,900 --screenshot=/tmp/t801-workflow.png scripts/t801_workflow.html
+    sips -s format jpeg -s formatOptions 88 /tmp/t801-workflow.png --out public/assets/images/projects/t801/workflow.jpg
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>T-801 · Intent-Aware Adaptive Hybrid RAG · workflow</title>
+<style>
+  :root {
+    --bg: #0f1622; --box: #151d2b; --edge: #33405a; --text: #f3f5f8; --sub: #aab4c3;
+    --purple: #a08cf0; --blue: #6c9fe3; --teal: #3fb39c; --orange: #e0a23b; --red: #e45757; --green: #59bd68; --pink: #d77bc4;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1600px; height: 900px; overflow: hidden; }
+  body {
+    position: relative; color: var(--text);
+    font-family: -apple-system, "SF Pro Display", "Inter", "Helvetica Neue", Arial, sans-serif;
+    background: radial-gradient(1100px 600px at 92% 0%, rgba(120, 34, 40, .38), transparent 60%),
+                radial-gradient(900px 700px at 0% 100%, rgba(30, 50, 90, .35), transparent 60%), var(--bg);
+  }
+  body::before {           /* faint dot grid, as in the original */
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px); background-size: 22px 22px;
+  }
+  .head { position: absolute; left: 44px; top: 30px; display: flex; align-items: center; gap: 18px; }
+  .head img { width: 82px; height: 82px; border-radius: 50%; object-fit: cover; border: 4px solid var(--red); }
+  .head h1 { font-size: 50px; font-weight: 800; letter-spacing: .01em; line-height: 1; }
+  .head h1 span { font-size: 29px; font-weight: 500; color: var(--sub); margin-left: 16px; letter-spacing: 0; }
+  .head p { margin-top: 10px; font-size: 17px; color: #cfd6e0; }
+  .section { position: absolute; border: 1.5px dashed; border-radius: 18px; }
+  .section b { position: absolute; left: 22px; top: 13px; font-size: 15px; letter-spacing: .22em; font-weight: 700; }
+  .s-index { left: 40px; top: 128px; width: 1520px; height: 180px; border-color: rgba(108,159,227,.45); }
+  .s-index b { color: var(--blue); }
+  .s-answer { left: 40px; top: 326px; width: 1520px; height: 556px; border-color: rgba(228,87,87,.45); }
+  .s-answer b { color: var(--red); }
+  .box {
+    position: absolute; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    background: var(--box); border: 1.5px solid var(--edge); border-top: 3px solid var(--c, var(--edge)); border-radius: 13px;
+    box-shadow: 0 10px 24px rgba(0,0,0,.28); padding: 6px 10px;
+  }
+  .box h3 { font-size: 21px; font-weight: 700; line-height: 1.15; }
+  .box p { margin-top: 5px; font-size: 14.5px; line-height: 1.32; color: var(--sub); }
+  .box.small h3 { font-size: 18px; }
+  .box.small p { font-size: 13.5px; margin-top: 3px; }
+  .new { border-color: color-mix(in srgb, var(--c) 55%, var(--edge)); }
+  .router { justify-content: flex-start; padding-top: 12px; }
+  .pill {
+    width: 100%; margin-top: 7px; padding: 5px 10px; white-space: nowrap; border-radius: 9px; text-align: left; font-size: 13.5px; color: var(--sub);
+    background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.08);
+  }
+  .pill strong { color: var(--text); font-weight: 650; margin-right: 6px; }
+  .router .pill { font-size: 12.8px; }
+  .group { position: absolute; border: 1.5px dashed rgba(255,255,255,.18); border-radius: 14px; }
+  .note { position: absolute; font-size: 14px; color: var(--sub); line-height: 1.35; }
+  .tag { position: absolute; font-size: 12.5px; font-weight: 700; letter-spacing: .16em; }
+  svg { position: absolute; inset: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <img src="../public/assets/images/profile.png" alt="">
+    <div>
+      <h1>T-801<span>Intent-Aware Adaptive Hybrid RAG · workflow</span></h1>
+      <p>Answers questions about the CV, projects and blog from farhadshad.com’s own content, and searches only when a message needs it</p>
+    </div>
+  </div>
+
+  <!-- INDEXING ---------------------------------------------------------------------------- -->
+  <div class="section s-index"><b>INDEXING · OFFLINE, RE-RUN WHEN CONTENT CHANGES</b></div>
+  <div class="box" style="--c: var(--purple); left: 78px; top: 180px; width: 200px; height: 104px">
+    <h3>Website pages</h3><p>CV · Projects<br>Blog posts &amp; lessons</p></div>
+  <div class="box" style="--c: var(--purple); left: 322px; top: 180px; width: 222px; height: 104px">
+    <h3>Clean &amp; chunk</h3><p>strip nav, scripts, MathML<br>1500 chars · 150 overlap</p></div>
+  <div class="box small" style="--c: var(--blue); left: 600px; top: 166px; width: 240px; height: 60px">
+    <h3>Keyword index</h3><p>SQLite FTS5 · BM25</p></div>
+  <div class="box small" style="--c: var(--teal); left: 600px; top: 238px; width: 240px; height: 60px">
+    <h3>Vector index</h3><p>MiniLM-L12 · 384-d · sqlite-vec</p></div>
+  <div class="box" style="--c: var(--blue); left: 896px; top: 180px; width: 200px; height: 104px">
+    <h3>site_index.db</h3><p>2 collections:<br>profile · blog</p></div>
+  <div class="box" style="--c: #2b3447; left: 1140px; top: 180px; width: 170px; height: 104px">
+    <h3>Metadata</h3><p>title · URL<br>section anchors</p></div>
+  <div class="box new" style="--c: var(--pink); left: 1352px; top: 180px; width: 186px; height: 104px">
+    <h3>Intent examples</h3><p>~300 sentences, 4 languages<br>same MiniLM · cached</p></div>
+
+  <!-- ANSWERING --------------------------------------------------------------------------- -->
+  <div class="section s-answer"><b>ANSWERING · LIVE, FOR EVERY QUESTION</b></div>
+
+  <div class="box" style="--c: var(--orange); left: 64px; top: 404px; width: 148px; height: 92px">
+    <h3>Question</h3><p>any language</p></div>
+  <div class="box new" style="--c: var(--orange); left: 240px; top: 398px; width: 188px; height: 104px">
+    <h3 style="font-size: 19px">Conversation context</h3><p>this visitor’s last turns<br>600-token budget</p></div>
+  <div class="box router new" style="--c: var(--pink); left: 458px; top: 368px; width: 318px; height: 164px">
+    <h3>Intent Classification Router</h3>
+    <div class="pill"><strong>A · Rules</strong>fast path, no DB, no model</div>
+    <div class="pill"><strong>B · Semantic</strong>cosine to examples + margin</div>
+    <div class="pill"><strong>C · LLM</strong>optional · strict JSON schema</div>
+  </div>
+  <div class="box new" style="--c: var(--pink); left: 806px; top: 398px; width: 190px; height: 104px">
+    <h3>Retrieval Necessity Gate</h3><p>search the website,<br>or not?</p></div>
+
+  <div class="tag" style="left: 1064px; top: 350px; color: var(--green)">NO RETRIEVAL</div>
+  <div class="box small new" style="--c: var(--green); left: 1060px; top: 372px; width: 262px; height: 70px">
+    <h3>Direct response</h3><p>template (no DB, no LLM) or LLM · no sources</p></div>
+  <div class="box small new" style="--c: var(--green); left: 1060px; top: 458px; width: 262px; height: 70px">
+    <h3>Contextual response</h3><p>reuses the last answer + its evidence</p></div>
+  <div class="note" style="left: 1062px; top: 534px; font-size: 13px">greeting · small talk · identity · capabilities<br>clarification · out of scope</div>
+
+  <div class="tag" style="left: 820px; top: 566px; color: var(--blue)">RETRIEVAL REQUIRED</div>
+  <div class="box new" style="--c: var(--orange); left: 232px; top: 680px; width: 200px; height: 104px">
+    <h3>Query rewriting</h3><p>resolve “he”, “this topic”<br>→ CV &amp; projects or blog</p></div>
+  <div class="group" style="left: 462px; top: 626px; width: 232px; height: 214px"></div>
+  <div class="box small" style="--c: var(--blue); left: 478px; top: 640px; width: 200px; height: 78px">
+    <h3>Keyword search</h3><p>BM25 ranking</p></div>
+  <div class="box small" style="--c: var(--teal); left: 478px; top: 748px; width: 200px; height: 78px">
+    <h3>Semantic search</h3><p>cosine · router’s vector reused</p></div>
+  <div class="note" style="left: 500px; top: 846px; color: var(--blue); font-weight: 650">both read site_index.db</div>
+  <div class="box" style="--c: var(--purple); left: 728px; top: 680px; width: 168px; height: 104px">
+    <h3>Rank fusion</h3><p>RRF · k = 60</p></div>
+  <div class="box" style="--c: var(--purple); left: 930px; top: 680px; width: 200px; height: 104px">
+    <h3>Evidence Relevance Gate</h3><p>cosine ≥ 0.33<br>top_k passages</p></div>
+  <div class="box" style="--c: var(--red); left: 1166px; top: 680px; width: 180px; height: 104px">
+    <h3>LLM writer</h3><p>Qwen3 1.7B · BitNet 2B<br>llama.cpp · HF Space</p></div>
+  <div class="box small" style="--c: #2b3447; left: 1166px; top: 800px; width: 180px; height: 52px">
+    <h3 style="font-size: 15px">Not found response</h3></div>
+
+  <div class="box new" style="--c: var(--green); left: 1370px; top: 540px; width: 172px; height: 116px">
+    <h3>Final response</h3><p>answer + links to the exact page section</p></div>
+
+  <div class="note" style="left: 64px; top: 520px; width: 360px; font-size: 13.5px">
+    Two separate gates: the <b style="color:#e7c8ff">Retrieval Necessity Gate</b> decides whether to search; the
+    <b style="color:#d8cdfa">Evidence Relevance Gate</b> decides whether what was found can answer.</div>
+  <div class="note" style="right: 56px; bottom: 30px; text-align: right; font-size: 13px">If the LLM is unavailable,<br>T-801 shows the passages it found.</div>
+
+  <svg viewBox="0 0 1600 900" width="1600" height="900">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker>
+    </defs>
+    <g fill="none" stroke-width="2.2" marker-end="url(#a)">
+      <!-- indexing -->
+      <path d="M280 232 H318" stroke="#a08cf0"/>
+      <path d="M546 232 C 575 232, 572 196, 596 196" stroke="#6c9fe3"/>
+      <path d="M546 232 C 575 232, 572 268, 596 268" stroke="#3fb39c"/>
+      <path d="M842 196 C 870 196, 866 232, 892 232" stroke="#6c9fe3"/>
+      <path d="M842 268 C 870 268, 866 232, 892 232" stroke="#3fb39c"/>
+      <path d="M1098 232 H1136" stroke="#8a95a8" stroke-dasharray="5 5"/>
+      <!-- site_index.db -> both searches; intent examples -> router -->
+      <path d="M996 286 C 996 330, 1030 326, 1030 362 L 1030 560 C 1030 604, 740 596, 694 624" stroke="#6c9fe3" stroke-dasharray="5 6" stroke-width="1.8"/>
+      <path d="M1444 286 C 1444 318, 1300 317, 1100 317 L 760 317 C 640 317, 618 326, 618 352" stroke="#d77bc4" stroke-dasharray="5 6" stroke-width="1.8"/>
+      <!-- router line -->
+      <path d="M214 450 H242" stroke="#e0a23b"/>
+      <path d="M430 450 H454" stroke="#e0a23b"/>
+      <path d="M778 450 H802" stroke="#d77bc4"/>
+      <!-- no retrieval -->
+      <path d="M996 434 C 1030 434, 1026 407, 1056 407" stroke="#59bd68"/>
+      <path d="M996 468 C 1030 468, 1026 493, 1056 493" stroke="#59bd68"/>
+      <path d="M1324 407 C 1420 407, 1456 470, 1456 536" stroke="#59bd68"/>
+      <path d="M1324 493 C 1390 493, 1430 500, 1440 536" stroke="#59bd68"/>
+      <!-- retrieval required -->
+      <path d="M900 504 C 900 610, 336 570, 334 676" stroke="#6c9fe3"/>
+      <path d="M434 732 C 452 732, 452 679, 474 679" stroke="#6c9fe3"/>
+      <path d="M434 732 C 452 732, 452 787, 474 787" stroke="#3fb39c"/>
+      <path d="M680 679 C 706 679, 702 732, 724 732" stroke="#6c9fe3"/>
+      <path d="M680 787 C 706 787, 702 732, 724 732" stroke="#3fb39c"/>
+      <path d="M898 732 H926" stroke="#a08cf0"/>
+      <path d="M1132 732 H1162" stroke="#e45757"/>
+      <path d="M1348 732 C 1400 732, 1420 700, 1430 660" stroke="#59bd68"/>
+      <path d="M1030 786 C 1030 826, 1110 826, 1162 826" stroke="#8a95a8" stroke-dasharray="5 5"/>
+      <path d="M1348 826 C 1450 826, 1500 760, 1496 660" stroke="#8a95a8" stroke-dasharray="5 5"/>
+    </g>
+    <text x="1052" y="846" fill="#aab4c3" font-size="13" font-family="-apple-system, Inter, sans-serif" text-anchor="end">nothing relevant</text>
+  </svg>
+</body>
+</html>

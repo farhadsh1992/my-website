@@ -33,6 +33,7 @@ from rag import config as rag_config
 from rag.retrieve import search as rag_search, chunks_by_id as rag_chunks_by_id
 from rag.answer import answer as rag_answer
 from rag.mcp_server import router as mcp_router
+from rag import agent as t801_agent, router as t801_router
 
 MODEL_NAME = "llama-3.3-70b-versatile"
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
@@ -66,6 +67,29 @@ class SearchRequest(BaseModel):
     llm: Optional[bool] = None        # /ask only: write an answer with an LLM (None: follow USE_LLM)
     model: Optional[str] = None       # /ask only: "qwen3-1.7b" or "bitnet-2b"
     temperature: Optional[float] = None  # /ask only: sampling temperature for the written answer (0-1.5)
+    session_id: Optional[str] = None  # /ask only: the visitor's conversation (random id kept by the page)
+    lang: Optional[str] = None        # /ask only: the page language, a hint for language detection
+    adaptive: bool = True             # /ask only: False = the old behaviour (always retrieve)
+
+
+class TurnRequest(BaseModel):
+    message: str
+    session_id: Optional[str] = None  # random id per browser tab (sessionStorage); history is never shared
+    lang: Optional[str] = None        # page language (hint only: the message's own language wins)
+    top_k: int = rag_config.DEFAULT_TOP_K
+    model: Optional[str] = None       # "qwen3-1.7b" | "bitnet-2b" | "retrieval" (no LLM)
+    trace: bool = False               # include the step-by-step record (router + retrieval)
+
+
+class ReplyRequest(BaseModel):
+    message: str                      # the visitor's original message (the LLM answers this, not the rewrite)
+    mode: str                         # response_mode from /turn: grounded_rag | contextual | direct_llm
+    ids: List[int] = []               # chunk ids from /turn (grounded / contextual)
+    session_id: Optional[str] = None
+    turn_id: Optional[int] = None
+    top_k: int = rag_config.DEFAULT_TOP_K
+    model: Optional[str] = None
+    temperature: Optional[float] = None
 
 
 class AnswerRequest(BaseModel):
@@ -104,7 +128,9 @@ def health():
     return {"status": "ok", "groq_configured": bool(GROQ_API_KEY), "twin_name": TWIN_NAME,
             "rag_index": rag_config.DB_PATH.exists(), "use_llm": rag_config.USE_LLM,
             "embeddings": "local" if rag_config.LOCAL_EMBED else "space" if rag_config.REMOTE_EMBED else "off",
-            "llm_url_set": bool(rag_config.LLM_URL)}
+            "llm_url_set": bool(rag_config.LLM_URL),
+            "router": {"semantic_vectors": "cached" if not t801_router.vectors_stale() else "stale",
+                       "policy": {k: v for k, v in t801_router.POLICY.items() if k != "supported_languages"}}}
 
 
 _llm_status_cache = {"at": 0.0, "value": None}
@@ -175,8 +201,10 @@ def chat_endpoint(req: ChatRequest):
 
 # ---------------------------------------------------------------------------
 # T801 site search (website chat widget, ../public/t801.js). See rag/ and README.
+#   POST /turn    intent router + retrieval only when needed (rag/agent.py, rag/router.py)
+#   POST /reply   the LLM half of a turn: grounded, contextual or direct answer
 #   POST /search  retrieval only: hybrid keyword + semantic search over the site
-#   POST /ask     retrieval, then answer generation (chunks today; an LLM when USE_LLM=true)
+#   POST /ask     /turn + /reply in one call (adaptive=false: always retrieve, the old behaviour)
 # ---------------------------------------------------------------------------
 @app.post("/search")
 def search_endpoint(req: SearchRequest):
@@ -193,14 +221,45 @@ def search_endpoint(req: SearchRequest):
 
 @app.post("/ask")
 def ask_endpoint(req: SearchRequest):
-    # With an LLM, retrieve a few extra passages for it to read; only top_k are shown as sources.
+    """One-call answer. adaptive (default): the intent router decides whether to search at all
+    (greetings, identity questions... get a direct reply). adaptive=false: always retrieve, as before."""
     use_llm = rag_config.USE_LLM if req.llm is None else req.llm
+    if req.adaptive:
+        try:
+            return t801_agent.ask(req.query, req.session_id, req.lang, req.top_k,
+                                  req.model if use_llm else "retrieval", req.temperature)
+        except FileNotFoundError as err:
+            return {"error": str(err), "found": False, "sources": []}
+    # With an LLM, retrieve a few extra passages for it to read; only top_k are shown as sources.
     k = max(req.top_k, rag_config.LLM_CONTEXT_CHUNKS) if use_llm else req.top_k
     try:
         chunks = rag_search(req.query[:500], k, req.collection)
     except FileNotFoundError as err:
         return {"error": str(err), "found": False, "sources": []}
     return rag_answer(req.query[:500], chunks, req.top_k, use_llm, req.model, req.temperature)
+
+
+@app.post("/turn")
+def turn_endpoint(req: TurnRequest):
+    """First half of a T-801 turn (fast): intent routing, and retrieval only when it is needed.
+    Returns the route, a direct answer (templates) or the passages, and needs_reply when /reply
+    should write the answer with the language model."""
+    try:
+        return t801_agent.turn(req.message, req.session_id, req.lang, req.top_k, req.model, req.trace)
+    except FileNotFoundError as err:
+        return {"error": str(err), "found": False, "results": []}
+
+
+@app.post("/reply")
+def reply_endpoint(req: ReplyRequest):
+    """Second half (slow): the language model writes a grounded (C), contextual (D) or direct (B) answer."""
+    if req.mode not in ("grounded_rag", "contextual", "direct_llm"):
+        return {"error": "mode must be grounded_rag, contextual or direct_llm", "found": False, "sources": []}
+    try:
+        return t801_agent.reply(req.message, req.mode, req.ids, req.session_id, req.turn_id, req.top_k,
+                                req.model, req.temperature)
+    except FileNotFoundError as err:
+        return {"error": str(err), "found": False, "sources": []}
 
 
 @app.post("/answer")

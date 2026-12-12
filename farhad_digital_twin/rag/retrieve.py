@@ -101,16 +101,15 @@ def _all_vectors(db_mtime: float):
     return ids, cols, mat
 
 
-def query_vector(conn, query: str):
-    """Embedding of the question, or None if semantic search is off or unavailable."""
+def embed_text(text: str):
+    """Unit embedding of a question, or None if semantic search is off or unavailable. Shared by the
+    intent router (rag/router.py), so one vector can serve both routing and retrieval."""
     global _semantic_failed, _remote_retry_at
     if not config.SEMANTIC or _semantic_failed or time.time() < _remote_retry_at:
         return None
-    if conn.execute("SELECT 1 FROM chunk_vectors LIMIT 1").fetchone() is None:
-        return None
     try:
         from .embed import embed_query
-        return embed_query(query)
+        return embed_query(text)
     except Exception as err:
         if config.REMOTE_EMBED:
             # Space asleep or unreachable: keyword search for a minute, then try again.
@@ -120,6 +119,13 @@ def query_vector(conn, query: str):
             _semantic_failed = True
             log.warning("Semantic search disabled, embedding model failed to load: %s", err)
         return None
+
+
+def query_vector(conn, query: str):
+    """Embedding of the question, or None if semantic search is off or unavailable."""
+    if conn.execute("SELECT 1 FROM chunk_vectors LIMIT 1").fetchone() is None:
+        return None
+    return embed_text(query)
 
 
 def _best_per_chunk(pairs) -> list[tuple[int, float]]:
@@ -198,7 +204,7 @@ def _titles(conn, ids) -> dict[int, str]:
 
 
 def _hybrid(conn, query: str, q, collection: str | None, top_k: int, trust_top_keyword: bool = False,
-            trace: list | None = None) -> list[dict]:
+            trace: list | None = None, exclude: set | None = None) -> list[dict]:
     scope = collection or "profile + blog"
     t = time.perf_counter()
     keyword = keyword_search(conn, query, collection, config.CANDIDATES)
@@ -235,7 +241,7 @@ def _hybrid(conn, query: str, q, collection: str | None, top_k: int, trust_top_k
         return sim >= config.MIN_COSINE or (strong_keyword and sim >= config.MIN_COSINE_KEYWORD)
 
     order = sorted(fused, key=fused.get, reverse=True)
-    ranked = [cid for cid in order if relevant(cid)][:top_k]
+    ranked = [cid for cid in order if relevant(cid) and not (exclude and cid in exclude)][:top_k]
 
     if trace is not None:   # step-by-step record for the AI Twin page's trajectory panel
         names = _titles(conn, set(keyword[:3]) | {c for c, _ in semantic[:3]} | set(order[:5]))
@@ -277,39 +283,56 @@ def _hybrid(conn, query: str, q, collection: str | None, top_k: int, trust_top_k
     } for cid in ranked]
 
 
+_UNSET = object()
+
+
 def search(query: str, top_k: int = config.DEFAULT_TOP_K, collection: str | None = None,
-           trace: list | None = None) -> list[dict]:
+           trace: list | None = None, query_vec=_UNSET, prefer: str | None = None,
+           exclude_ids: list[int] | None = None) -> list[dict]:
     """Hybrid search over both collections (or one). Returns up to top_k relevant chunks, best first.
-    Pass a list as trace to get a step-by-step record of the search (used by the AI Twin page)."""
+    Pass a list as trace to get a step-by-step record of the search (used by the AI Twin page).
+    query_vec: the question's embedding if the intent router already computed it (None = keyword only).
+    prefer: "profile" or "blog" = search that collection first, then everything if nothing passes the
+    relevance gate (default: questions about Farhad prefer "profile", as before).
+    exclude_ids: chunks already shown (e.g. "tell me more")."""
     query = (query or "").strip()
     if not query:
         return []
     top_k = max(1, min(int(top_k or config.DEFAULT_TOP_K), config.MAX_TOP_K))
     if collection not in config.COLLECTIONS:
         collection = None
+    exclude = set(int(i) for i in exclude_ids or [])
 
     conn = _connect()
     try:
         t = time.perf_counter()
-        q = query_vector(conn, query)
+        reused = query_vec is not _UNSET
+        q = query_vec if reused else query_vector(conn, query)
         if trace is not None:
-            trace.append({"step": "embed", "label": "Embed question", "ms": round((time.perf_counter() - t) * 1000, 1),
-                          "detail": (f"{config.EMBED_MODEL.split('/')[-1]} · {config.EMBED_DIM} dims"
-                                     + (" · on Hugging Face" if config.REMOTE_EMBED else "")) if q is not None
-                          else "embeddings unavailable, keyword search only"})
-        if collection is None and ABOUT_HIM.search(query) and not BLOG_WORDS.search(query):
+            detail = (f"{config.EMBED_MODEL.split('/')[-1]} · {config.EMBED_DIM} dims"
+                      + (" · reused from the intent router" if reused else "")
+                      + (" · on Hugging Face" if config.REMOTE_EMBED and not reused else "")) if q is not None \
+                else "embeddings unavailable, keyword search only"
+            trace.append({"step": "embed", "label": "Embed question", "ms": 0.0 if reused else
+                          round((time.perf_counter() - t) * 1000, 1), "detail": detail})
+        if prefer not in config.COLLECTIONS:
+            prefer = "profile" if ABOUT_HIM.search(query) and not BLOG_WORDS.search(query) else None
+        if collection is None and prefer:
+            names = {"profile": "CV & projects", "blog": "the blog"}
             if trace is not None:
                 trace.append({"step": "route", "label": "Route", "ms": None,
-                              "detail": "question about Farhad → search CV & projects first"})
-            results = _hybrid(conn, query, q, "profile", top_k, trust_top_keyword=True, trace=trace)
+                              "detail": f"search {names[prefer]} first"})
+            results = _hybrid(conn, query, q, prefer, top_k, trust_top_keyword=prefer == "profile", trace=trace,
+                              exclude=exclude)
             if results:
                 return results
             if trace is not None:
                 trace.append({"step": "route", "label": "Route", "ms": None,
-                              "detail": "nothing relevant in CV & projects → search everything"})
-        return _hybrid(conn, query, q, collection, top_k, trace=trace)
+                              "detail": f"nothing relevant in {names[prefer]} → search everything"})
+        return _hybrid(conn, query, q, collection, top_k, trace=trace, exclude=exclude)
     finally:
         conn.close()
+
 
 def chunks_by_id(ids: list[int]) -> list[dict]:
     """Chunks by id, in the given order (for /answer, which receives ids from the page)."""
