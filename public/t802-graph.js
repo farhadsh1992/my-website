@@ -5,8 +5,10 @@
   var W = 1240, HGT = 840, NW = 124, NH = 52, BUS = 800, RETRY = 850;
 
   var NODES = {
-    question: { x: 70, y: 250, label: 'Question', sub: 'you ask', info: 'Your message, plus the last turns of the chat for follow-ups.' },
-    intent:   { x: 205, y: 250, label: 'Intent router', sub: 'direct · rag · tools', info: 'Every message is classified first. Translating or rewriting text you supplied goes to the Direct LLM (the words are never acted on); questions go to the RAG pipeline; an email or event to write becomes a draft card; application tasks (Telegram, reminders, documents, links, system status, MCP…) go to the tool agents. A message with several requests becomes a multi-step plan.' },
+    question: { x: 70, y: 115, label: 'Question', sub: 'you ask', info: 'Your message, plus the last turns of the chat for follow-ups.' },
+    intent:   { x: 70, y: 250, label: 'Intent router', sub: 'rules · context', info: 'Whole-message rules first, then the selected model for ambiguous requests. Invalid classifications ask for clarification.' },
+    retrieval:{ x: 205, y: 250, label: 'Retrieval gate', sub: 'evidence needed?', info: 'Only evidence requests can start the source router, embeddings and adaptive search. Each part of a mixed question is checked separately.' },
+    utility:  { x: 70, y: 420, label: 'Local reply', sub: 'identity · utilities', info: 'Assistant configuration, date, time zones, arithmetic and conversions run without a model or search.' },
     router:   { x: 205, y: 115, label: 'Source router', sub: 'plan sources', info: 'For questions: decides which sources they need. Words like “latest”, “news” or a year ask for the web; “my files”, “downloads” for the device; “how many”, “total”, “average” for SQL over your tables. In Hybrid mode only the knowledge base is used.' },
     embed:    { x: 350, y: 115, label: 'Embed', sub: 'MiniLM-L12 · 384d', info: 'The question becomes a 384-dimension vector with paraphrase-multilingual-MiniLM-L12-v2, on the device (the same model as the website index).' },
     keyword:  { x: 350, y: 250, label: 'Keyword', sub: 'BM25', info: 'BM25 over every passage’s title and text: rewards rare words of the question that appear often in a passage.' },
@@ -19,12 +21,12 @@
     device:   { x: 940, y: 410, label: 'Device', sub: 'files by name', info: 'Finds files on the computer whose names match the query (Documents, Desktop, Downloads or chosen folders) and reads them.' },
     mcp:      { x: 940, y: 480, label: 'MCP', sub: 'tool servers', info: 'Calls the search tool of each enabled MCP server (e.g. the farhadshad.com MCP) and uses its results as passages. Tools switched off in Settings → MCP are not called.' },
     sql:      { x: 940, y: 550, label: 'SQL', sub: 'tables · LLM', info: 'The model writes a read-only SQLite query over the tables made from your spreadsheets; the result becomes a passage.' },
-    calendar: { x: 940, y: 620, label: 'Calendar', sub: 'this device', info: 'Reads the events in the days the question is about from every calendar on the Mac or iPhone (iCloud, Google, Outlook). Used whenever a question is about your schedule.' },
-    mail:     { x: 940, y: 690, label: 'Mail', sub: 'Gmail · Outlook', info: 'Searches the connected Gmail and Outlook mailboxes and uses the matching messages as passages. Used whenever a question is about your mail.' },
+    calendar: { x: 940, y: 620, label: 'Calendar', sub: 'this device', info: 'Reads the events in the days the question is about from every calendar on the Mac or iPhone (iCloud, Google, Outlook). Used whenever a question is about your schedule, in every mode.' },
+    mail:     { x: 940, y: 690, label: 'Mail', sub: 'Gmail · Outlook', info: 'Searches your connected Gmail and Outlook mailboxes and uses the matching messages as passages. Used whenever a question is about your mail.' },
     merge:    { x: 940, y: 250, label: 'Merge', sub: 'score + RRF', info: 'New passages are scored against the question (cosine), weak ones dropped, and all sources are fused into one ranking.' },
     generate: { x: 1085, y: 250, label: 'Generate', sub: 'LLM · cites [n]', info: 'The chosen language model writes the answer from the numbered passages only, citing them.' },
     check:    { x: 1085, y: 395, label: 'Self-check', sub: 'not found?', info: 'If the answer says “not found”, try the sources not used yet once, then answer again.' },
-    direct:   { x: 205, y: 420, label: 'Direct LLM', sub: 'translate · rewrite', info: 'Language transformations of text you gave (translate, proofread, shorten, change the tone): the model only, no retrieval and no tools. The text is treated as content, so “send an email…” inside it is translated, never done.' },
+    direct:   { x: 205, y: 420, label: 'Direct LLM', sub: 'chat · text · history', info: 'Conversation, general knowledge, follow-ups and transformations of text you gave (translate, proofread, shorten, change the tone): the model only, no retrieval and no tools. The text is treated as content, so “send an email…” inside it is translated, never done.' },
     draft:    { x: 340, y: 420, label: 'Draft card', sub: 'email · event', info: 'A request to write an email or add a calendar event: the model prepares it as an editable card. Nothing is created or sent until you press its button.' },
     plan:     { x: 475, y: 420, label: 'Planner', sub: 'DAG · arguments', info: 'Turns the request into a plan of steps with dependencies (“summarise this PDF and send it to Sara on Telegram” = two steps, the second waits for the first). Arguments come from rules first, then the model; every plan is saved, so an approved step never runs twice.' },
     scheduler:{ x: 610, y: 420, label: 'Scheduler', sub: 'reminders · jobs', info: 'Reminders, recurring agent jobs, website monitors, file watches and event triggers. They run while the app is open, wait while a chat answer is being written, and use the same registry and permissions as chat requests.' },
@@ -35,7 +37,7 @@
   };
 
   var EDGES = [
-    ['question', 'intent'], ['intent', 'router', 'question'], ['intent', 'direct'], ['intent', 'draft'], ['intent', 'plan', '', 'down'],
+    ['question', 'intent'], ['intent', 'retrieval'], ['retrieval', 'router'], ['retrieval', 'utility'], ['retrieval', 'direct'], ['retrieval', 'draft'], ['retrieval', 'plan', '', 'down'],
     ['router', 'embed'], ['router', 'keyword'], ['embed', 'semantic'],
     ['keyword', 'fusion'], ['semantic', 'fusion'], ['fusion', 'gate'], ['gate', 'grade'],
     ['grade', 'merge', 'enough'], ['grade', 'rewrite', 'not enough'], ['grade', 'sql', '', 'curve'], ['grade', 'calendar', '', 'curve'], ['grade', 'mail', '', 'curve'],
@@ -43,7 +45,7 @@
     ['web', 'merge'], ['device', 'merge'], ['mcp', 'merge'], ['sql', 'merge'], ['calendar', 'merge'], ['mail', 'merge'],
     ['merge', 'generate'], ['generate', 'check'], ['check', 'rewrite', 'retry when “not found”', 'dashed'], ['generate', 'answer', '', 'curve2'], ['check', 'answer'],
     ['plan', 'tools'], ['scheduler', 'tools'], ['tools', 'approval'], ['tools', 'run'], ['approval', 'run'],
-    ['direct', 'answer', '', 'bus'], ['draft', 'answer', '', 'bus'], ['run', 'answer', '', 'bus']
+    ['utility', 'answer', '', 'bus'], ['direct', 'answer', '', 'bus'], ['draft', 'answer', '', 'bus'], ['run', 'answer', '', 'bus']
   ];
 
   var NS = 'http://www.w3.org/2000/svg';
@@ -76,7 +78,7 @@
     container.textContent = '';
     var head = document.createElement('div');
     head.className = 'wf-head';
-    head.innerHTML = '<strong>Workflow of the RAG agent</strong><span>From Settings → Workflow in the T-802 app. Every message passes the intent router first: questions take the RAG path (top), translations the Direct LLM, and tasks the tool agents (bottom left: plan → registry → your approval → run).</span>';
+    head.innerHTML = '<strong>Workflow of the RAG agent</strong><span>From Settings → Workflow in the T-802 app. Every message passes the intent router first. The retrieval gate sends only evidence questions down the RAG path (top); identity and utilities get a local reply, conversation and text work go to the Direct LLM, and tasks to the tool agents (bottom left: plan → registry → your approval → run).</span>';
 
     var wrap = document.createElement('div');
     wrap.className = 'wf-wrap';
