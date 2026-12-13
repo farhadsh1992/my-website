@@ -11,7 +11,7 @@
 //   /api/research               Researcher table rows edited in the panel (worker/research.js)
 //   /api/panel/approve/status   browser waiting for the Mac app to approve a panel login (worker/device.js)
 //   /api/panel/device/pending, /api/panel/device/decide   the webiste_panel Mac app (worker/device.js)
-import { pageId, TOGGLED } from './pages.js';
+import { pageId, TOGGLED, PANEL_ONLY } from './pages.js';
 import * as gallery from './gallery.js';
 import * as research from './research.js';
 import * as panel from './panel.js';
@@ -35,8 +35,29 @@ function hiddenPage(request, env) {
 }
 const notFound = () => new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
 
+// Local test over plain http (wrangler dev on localhost): Safari and other browsers drop cookies marked Secure there,
+// so the panel login would never stick. Strip Secure from the cookies only in that case; the live site is https.
+function localCookies(res) {
+  const cookies = res.headers.getSetCookie ? res.headers.getSetCookie() : [];
+  if (!cookies.some((c) => /;\s*Secure/i.test(c))) return res;
+  const out = new Response(res.body, res);
+  out.headers.delete('set-cookie');
+  cookies.forEach((c) => out.headers.append('set-cookie', c.replace(/;\s*Secure/ig, '')));
+  return out;
+}
+
 export default {
   async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.protocol === 'http:' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(url.hostname)) {
+      return localCookies(await handle(request, env, ctx));
+    }
+    return handle(request, env, ctx);
+  },
+};
+
+async function handle(request, env, ctx) {
+  {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '').replace(/\.html$/, '') || '/';
 
@@ -77,6 +98,9 @@ export default {
     m = path.match(/^\/gallery-img\/([^/]+)$/);
     if (m) return request.method === 'GET' || request.method === 'HEAD' ? gallery.serveImage({ env, id: m[1] }) : notAllowed();
 
+    // Panel-only pages (Data): never shown to visitors; the panel reads the file straight from the assets.
+    if (PANEL_ONLY[url.pathname.replace(/\/+$/, '')] || PANEL_ONLY[path]) return hiddenPage(request, env);
+
     // A page the panel can hide: not found while hidden; when shown, never cached long, so hiding it works at once.
     if (TOGGLED[path]) {
       if (!(await settings.isVisible(env, TOGGLED[path]))) return hiddenPage(request, env);
@@ -93,5 +117,5 @@ export default {
     }
 
     return env.ASSETS.fetch(request);
-  },
-};
+  }
+}

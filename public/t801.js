@@ -55,6 +55,16 @@
       it: 'Ciao, sono T801. Chiedimi di Farhad, del suo CV, dei suoi progetti o del suo blog e troverò il passaggio più pertinente del sito.',
       es: 'Hola, soy T801. Pregúntame sobre Farhad, su CV, sus proyectos o su blog, y encontraré el pasaje más relevante del sitio.'
     },
+    // phones (≤640px): a one-line greeting
+    greetingShort: {
+      en: "Hi, ask me about Farhad's website.",
+      pt: 'Olá, pergunte-me sobre o site do Farhad.',
+      nl: 'Hoi, vraag me naar de website van Farhad.',
+      de: 'Hallo, frag mich zu Farhads Website.',
+      fr: 'Bonjour, posez-moi vos questions sur le site de Farhad.',
+      it: 'Ciao, chiedimi del sito di Farhad.',
+      es: 'Hola, pregúntame sobre el sitio de Farhad.'
+    },
     placeholder: { en: 'Ask about Farhad…', pt: 'Pergunte sobre o Farhad…', nl: 'Vraag over Farhad…', de: 'Frag nach Farhad…', fr: 'Une question sur Farhad…', it: 'Chiedi di Farhad…', es: 'Pregunta sobre Farhad…' },
     send: { en: 'Send', pt: 'Enviar', nl: 'Verzenden', de: 'Senden', fr: 'Envoyer', it: 'Invia', es: 'Enviar' },
     searching: { en: 'Searching…', pt: 'A pesquisar…', nl: 'Zoeken…', de: 'Suche…', fr: 'Recherche…', it: 'Cerco…', es: 'Buscando…' },
@@ -368,7 +378,7 @@
     launcher.setAttribute('aria-expanded', 'true');
     if (!greeted) {
       greeted = true;
-      botText(t('greeting'));
+      botText(t(window.matchMedia('(max-width: 640px)').matches ? 'greetingShort' : 'greeting'));
     }
     setCover(baseState());          // ready (ask-me), or thinking again if a search is still pending
     if (!reducedMotion.matches) preloadAnims();

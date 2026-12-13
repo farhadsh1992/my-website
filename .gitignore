@@ -11,3 +11,6 @@ public/style-cv2.css
 # T801 search: downloaded embedding model and half-written index files
 farhad_digital_twin/rag/.model_cache/
 farhad_digital_twin/rag/*.tmp
+
+# local Worker secrets for wrangler dev (panel password etc.)
+.dev.vars

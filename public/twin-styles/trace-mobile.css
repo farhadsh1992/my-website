@@ -2,49 +2,77 @@
    shows only the step titles (the latest at the right). A tap opens it (tap again or outside to close); holding a
    finger or the mouse on it opens it for as long as it is held. It opens over the chat and grows like honey: it
    stretches down, wobbles and settles, with every step's details. Classes .is-open / .is-peek: twin-trace-mobile.js.
+   Folded, it shows no title: only a row of green dots, one per step, with a short tag under each ("? get", "BM25", …;
+   .twin-step-short, written by ai-twin.js). Also on phones: no T-801 title / subtitle above the chat, and the chat box
+   text is 16px so iOS does not zoom the page when it is tapped.
    Loaded after every other AI Twin stylesheet. */
+.twin-step-short { display: none; }
 @media (max-width: 640px) {
+  /* iOS zooms into any text box under 16px, which made the whole page bigger than the screen */
+  html body.twin-page.twin-page .chat-form input { font-size: 16px !important; }
+  /* the T-801 title and subtitle go (the chat head already shows the model, ⚙ and ⓘ); in Old the model select stays */
+  html body.twin-page.twin-page .cv-header :is(.twin-title-icon, h1 > span[data-en]), html body.twin-page.twin-page .twin-glass-sub,
+  html body.twin-page.twin-page .twin-about { display: none !important; }
+  html body.twin-page.twin-page .cv-header:not(:has(select, .t801-settings, .model-status)) { display: none !important; }
+  html body.twin-page.twin-page .cv-header { margin-bottom: 4px !important; padding: 0 !important; }
   html body.twin-page.twin-page .twin-workspace {
-    display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: 44px minmax(0, 1fr) !important;
+    display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: 48px minmax(0, 1fr) !important;
     gap: 8px !important; position: relative;
   }
   html body.twin-page.twin-page .twin-workspace > .chat-widget { grid-row: 2; grid-column: 1; min-height: 0; }
   html body.twin-page.twin-page .twin-workspace > .twin-trace {
     grid-row: 1; grid-column: 1; align-self: start; position: relative; z-index: 30;
-    display: flex !important; flex-direction: row; align-items: center; height: 44px; min-height: 44px; max-height: 44px;
+    display: flex !important; flex-direction: row; align-items: center; height: 48px; min-height: 48px; max-height: 48px;
     overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
     -webkit-touch-callout: none; transform-origin: top center;
   }
-  /* ---- one line: title, badge, then the step titles in a row ---- */
-  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-head {
-    flex: none; padding: 0 8px 0 12px !important; border: 0 !important; gap: 6px;
-  }
-  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-title { font-size: .82rem !important; }
-  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-badge { font-size: .6rem; padding: 1px 6px; }
+  /* ---- folded: no title or badge, a row of green dots with a short tag under each ---- */
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-head { display: none !important; }
   html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-steps {
     display: flex; flex: 1; flex-direction: row; align-items: center; gap: 0; min-width: 0; height: 100%;
-    margin: 0; padding: 0 30px 0 4px !important; overflow: hidden; white-space: nowrap;
+    margin: 0; padding: 0 30px 0 10px !important; overflow: hidden; white-space: nowrap; list-style: none;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px); mask-image: linear-gradient(90deg, transparent, #000 18px);
     justify-content: flex-end;   /* the newest steps stay in view */
   }
-  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-steps > li {
-    position: relative; display: inline-flex; flex: none; flex-wrap: nowrap; align-items: center; gap: 5px; margin: 0 0 0 12px; padding: 0; border: 0; animation: none; background: none;
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-steps > li.twin-step {
+    position: relative; display: flex !important; flex: none; flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: center;
+    gap: 4px; width: 46px; margin: 0; padding: 0; border: 0; animation: tw-dot-in .35s ease-out both; background: none;
     grid-template-columns: none; min-height: 0;
   }
   /* the styles' own step numbers (Swiss draws them in the dot) and connector lines belong to the open panel */
   html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-step-dot::before,
-  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-step-dot::after { content: none !important; display: none !important; }
-  /* the styles' own step numbers / connector lines belong to the open panel */
-  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-steps > li::before,
-  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-steps > li::after { display: none !important; }
-  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-step-dot { position: static !important; flex: none; width: 6px !important; height: 6px !important; margin: 0 !important; inset: auto !important; }
-  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-step-top { display: inline-flex !important; margin: 0 !important; padding: 0 !important; font-size: .76rem; white-space: nowrap; }
-  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) :is(.twin-step-ms, .twin-step-detail, .twin-step-items, .twin-debug) { display: none !important; }
-  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-empty { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: .74rem; padding: 0; }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-step-dot::after,
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-steps > li::before { content: none !important; display: none !important; }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-steps > li::after { content: none !important; display: none !important; }
+  /* our own line joining each dot to the one before */
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-steps > li.twin-step + li.twin-step::after {
+    content: "" !important; display: block !important; position: absolute; top: 4px; right: calc(50% + 5px); width: 36px; height: 2px;
+    border-radius: 2px; background: #22c55e; opacity: .55;
+  }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-step-dot {
+    position: static !important; flex: none; width: 10px !important; height: 10px !important; margin: 0 !important; inset: auto !important;
+    border: 0 !important; border-radius: 50% !important; background: #22c55e !important; box-shadow: 0 0 0 3px #22c55e33, 0 0 8px #22c55e88 !important;
+  }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-step.is-running .twin-step-dot { animation: tw-dot-pulse 1s ease-in-out infinite; }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-step.is-warn .twin-step-dot { background: #f59e0b !important; box-shadow: 0 0 0 3px #f59e0b33, 0 0 8px #f59e0b88 !important; }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-step-short {
+    display: block; max-width: 46px; overflow: hidden; text-overflow: ellipsis; font-size: .64rem; line-height: 1; letter-spacing: .01em; opacity: .85;
+  }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) :is(.twin-step-top, .twin-step-ms, .twin-step-detail, .twin-step-items, .twin-debug) { display: none !important; }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-empty { display: block !important; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .74rem; padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; }
   html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek) .twin-trace-steps:has(.twin-trace-empty) { justify-content: flex-start; -webkit-mask-image: none; mask-image: none; }
+  /* before the first question: only the title "Trajectory", no hint text and no badge */
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek):has(.twin-trace-empty) .twin-trace-head {
+    display: flex !important; flex: 1; align-items: center; padding: 0 30px 0 14px !important; border: 0 !important; background: none !important;
+  }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek):has(.twin-trace-empty) .twin-trace-badge,
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek):has(.twin-trace-empty) .twin-trace-steps { display: none !important; }
+  html body.twin-page.twin-page .twin-trace:not(.is-open):not(.is-peek):has(.twin-trace-empty) .twin-trace-title { font-size: .9rem !important; }
+  @keyframes tw-dot-in { from { opacity: 0; transform: translateY(4px) scale(.6); } to { opacity: 1; transform: none; } }
+  @keyframes tw-dot-pulse { 50% { transform: scale(1.45); opacity: .6; } }
   /* a small ▾ at the right end */
   html body.twin-page.twin-page .twin-trace::after {
-    content: ""; position: absolute; right: 12px; top: 17px; width: 7px; height: 7px; pointer-events: none;
+    content: ""; position: absolute; right: 12px; top: 19px; width: 7px; height: 7px; pointer-events: none;
     border: solid currentColor; border-width: 0 2px 2px 0; opacity: .6; transform: rotate(45deg); transition: transform .3s ease;
   }
   html body.twin-page.twin-page .twin-trace:is(.is-open, .is-peek)::after { display: none; }   /* the badge sits there when open */

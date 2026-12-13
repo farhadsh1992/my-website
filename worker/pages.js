@@ -74,6 +74,9 @@ export const PAGES = {
   blog: { path: '/blog', title: 'Blog', styles: ['classic', 'copper', 'cinema', 'cinema2', 'cinema2curve', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry'], colors: ALL_COLORS, toggle: true, shown: true, banner: true },
   'ai-twin': { path: '/ai-twin', title: 'AI Twin', styles: ['glass', 'old', 'classic', 'cinema', 'cinema2', 'cinema2curve', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },
   home: { path: '/', title: 'Home', styles: [], colors: [] },
+  // Data: private page, only in the panel (/panel/data); visitors always get 404 at /data (PANEL_ONLY in worker/index.js).
+  // T-801 question/answer history and blog community moderation (accounts, comments, likes); public/data.html.
+  data: { path: '/data', title: 'Data', panelOnly: true, styles: [], colors: [] },
   // The T-801 chat button on every page (public/t801.js): not a page, so no path and no /panel/t801; its controls
   // open beside the chat when it is clicked in any panel. Default = Old, the widget's original look.
   t801: { path: null, title: 'T-801 chatbot', widget: true, styles: ['old', 'classic', 'cinema', 'cinema2', 'cinema2curve', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },
@@ -108,9 +111,12 @@ export function fromOld(id, value, color) {
 
 // Other spellings people type after /panel/ (my project, myprojects, aitwin, index …): compared without
 // spaces, dashes or underscores, case ignored. Returns the PAGES key or ''.
-const ALIASES = { myproject: 'my-projects', projects: 'my-projects', project: 'my-projects', twin: 'ai-twin', index: 'home',
+const ALIASES = { tracking: 'data', track: 'data', history: 'data', insights: 'data', stats: 'data', myproject: 'my-projects', projects: 'my-projects', project: 'my-projects', twin: 'ai-twin', index: 'home',
   research: 'researcher', gallery: 'image-gallery', images: 'image-gallery', photos: 'image-gallery' };
 // Pages the panel can hide, by their public path: { '/researcher': 'researcher', … }.
+// Panel-only pages, by their public path (and .html): visitors always get 404 there.
+export const PANEL_ONLY = Object.fromEntries(Object.entries(PAGES).filter(([, p]) => p.panelOnly && p.path)
+  .flatMap(([id, p]) => [[p.path, id], [p.path + '.html', id]]));
 export const TOGGLED = Object.fromEntries(Object.entries(PAGES).filter(([, p]) => p.toggle && p.path).map(([id, p]) => [p.path, id]));
 
 export function pageId(raw) {

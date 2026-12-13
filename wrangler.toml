@@ -9,6 +9,8 @@ run_worker_first = ["/panel", "/panel/*", "/cv_panel", "/cv_panel.html", "/api/*
   # pages the panel can hide (worker/pages.js `toggle`)
   "/cv", "/cv.html", "/cv/", "/my-projects", "/my-projects.html", "/my-projects/", "/blog", "/blog.html",
   "/ai-twin", "/ai-twin.html", "/ai-twin/",
+  # panel-only pages (worker/pages.js `panelOnly`): always 404 for visitors
+  "/data", "/data.html", "/data/",
   "/researcher", "/researcher.html", "/researcher/", "/image-gallery", "/image-gallery.html", "/image-gallery/",
   # Image Gallery photos uploaded in /panel/image-gallery (worker/gallery.js)
   "/gallery-img/*"]

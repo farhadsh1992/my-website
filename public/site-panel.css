@@ -68,6 +68,10 @@
 .site-nav .panel-public-btn:hover, .site-nav .panel-public-btn:focus-visible { background: #3d7ddb55; transform: translateY(-1px); }
 .site-nav .panel-public-btn b { font-weight: inherit; }
 @media (max-width: 640px) { .site-nav .panel-public-btn { padding: 6px 9px; } .site-nav .panel-public-btn b { display: none; } }
+/* Data button (panel only), after AI Twin in the menu: same look as Public site; keeps its name inside the phone ☰ menu */
+.site-nav .panel-data-btn { margin-left: 4px; }
+.site-nav .panel-data-btn.active { background: #3d7ddb55; border-color: #7fb4ff; }
+@media (max-width: 640px) { .site-nav .site-menu .panel-data-btn { align-self: flex-start; margin: 4px 0 0; padding: 6px 12px; } .site-nav .site-menu .panel-data-btn b { display: inline; } }
 
 .cvp-dl { margin: 10px 0 4px; padding: 8px 10px 10px; border: 1px solid #ffffff1f; border-radius: 14px; }
 .cvp-dl[hidden] { display: none; }

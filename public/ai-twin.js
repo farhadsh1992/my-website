@@ -26,6 +26,16 @@
       it: 'Ciao, sono T-801. Rispondo con ciò che dice il sito di Farhad: CV, progetti e blog. Chiedimi quello che vuoi!',
       es: 'Hola, soy T-801. Respondo con lo que dice el sitio de Farhad: su CV, sus proyectos y su blog. ¡Pregúntame lo que quieras!'
     },
+    // phones (≤640px): a one-line greeting
+    greetingShort: {
+      en: "Hi, ask me about Farhad's website.",
+      pt: 'Olá, pergunte-me sobre o site do Farhad.',
+      nl: 'Hoi, vraag me naar de website van Farhad.',
+      de: 'Hallo, frag mich zu Farhads Website.',
+      fr: 'Bonjour, posez-moi vos questions sur le site de Farhad.',
+      it: 'Ciao, chiedimi del sito di Farhad.',
+      es: 'Hola, pregúntame sobre el sitio de Farhad.'
+    },
     thinking: { en: 'Searching the website…', pt: 'A pesquisar no site…', nl: 'De website doorzoeken…', de: 'Durchsuche die Website…', fr: 'Recherche dans le site…', it: 'Cerco nel sito…', es: 'Buscando en el sitio…' },
     writing: {
       en: 'Writing the answer… this can take up to two minutes.', pt: 'A escrever a resposta… pode demorar até dois minutos.',
@@ -187,6 +197,8 @@
   }
 
   function post(path, body, signal) {
+    // Panel-only demo questions (twin-demo.js) answer with preset, offline replies.
+    if (window.T801_DEMO && window.T801_DEMO.answer) return window.T801_DEMO.answer(path, body);
     return fetch(API_BASE + path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -213,6 +225,16 @@
       if (ms == null) return '';
       return ms >= 1000 ? (ms / 1000).toFixed(1) + ' s' : (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + ' ms';
     }
+    // Short tags for the folded phone line (twin-styles/trace-mobile.css): a dot per step with this under it.
+    var SHORT = [[/^Question received/, '? get'], [/^Conversation context/, 'context'], [/^Intent router/, 'intent'],
+      [/^Retrieval necessity/, 'gate'], [/^Site check/, 'site'], [/^Embed question/, 'embed'], [/^Route/, 'route'],
+      [/^Keyword search/, 'BM25'], [/^Semantic search/, 'vector'], [/^Reciprocal Rank/, 'RRF'], [/^Relevance check/, 'check'],
+      [/^Retrieval finished/, 'found'], [/^Earlier evidence/, 'reuse'], [/^Nothing relevant/, 'none'],
+      [/^Retrieval answer/, 'top-1'], [/^(Generate answer|Direct reply|Contextual reply)/, 'write'], [/^Reply/, 'reply']];
+    function shortOf(label) {
+      for (var i = 0; i < SHORT.length; i++) if (SHORT[i][0].test(label || '')) return SHORT[i][1];
+      return String(label || '').split(/[\s·]/)[0].toLowerCase().slice(0, 8);
+    }
     function make(step, state) {
       var li = document.createElement('li');
       li.className = 'twin-step' + (state ? ' is-' + state : '');
@@ -227,7 +249,12 @@
       ms.textContent = fmtMs(step.ms);
       top.appendChild(label);
       top.appendChild(ms);
+      var short = document.createElement('span');
+      short.className = 'twin-step-short';
+      short.setAttribute('aria-hidden', 'true');
+      short.textContent = shortOf(step.label);
       li.appendChild(dot);
+      li.appendChild(short);
       li.appendChild(top);
       var detail = document.createElement('div');
       detail.className = 'twin-step-detail';
@@ -362,7 +389,7 @@
     }
 
     updatePlaceholder(input, storedLang());
-    addMessage(log, t('greeting'), 'assistant');
+    addMessage(log, t(window.matchMedia('(max-width: 640px)').matches ? 'greetingShort' : 'greeting'), 'assistant');
 
     var busy = false;
     form.addEventListener('submit', function (e) {

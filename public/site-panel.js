@@ -94,6 +94,18 @@
     var before = nav.querySelector('#theme-toggle');
     if (before) nav.insertBefore(a, before); else nav.appendChild(a);
   })();
+  // Panel only: a "Data" button after AI Twin in the menu, styled like Public site so it reads as not public.
+  (function addDataButton() {
+    var twin = document.querySelector('.site-nav-links a[data-hide-gate="ai-twin"], .site-nav-links a[href$="ai-twin.html"], .site-nav-links a[href$="/ai-twin"]');
+    if (!twin || document.querySelector('.panel-data-btn')) return;
+    var a = document.createElement('a');
+    a.className = 'panel-public-btn panel-data-btn' + (CFG.page === 'data' ? ' active' : '');
+    a.href = '/panel/data';
+    a.setAttribute('data-panel-href', '');
+    a.title = 'Data: T-801 conversations and blog community (panel only, not on the public site)';
+    a.innerHTML = '<span aria-hidden="true">🔒</span><b>Data</b>';
+    twin.parentNode.insertBefore(a, twin.nextSibling);
+  })();
   markLinks();
   new MutationObserver(markLinks).observe(document.body, { childList: true, subtree: true });
 
@@ -1580,4 +1592,6 @@
     min.setAttribute('aria-expanded', String(!closed));
     min.textContent = closed ? '+' : '–';
   });
+  // The Data page has no styles to choose: its Control Panel card starts closed (– / + still opens it).
+  if (CFG.page === 'data') { box.classList.add('is-min'); min.setAttribute('aria-expanded', 'false'); min.textContent = '+'; }
 })();

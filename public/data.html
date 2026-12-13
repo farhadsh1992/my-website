@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Data · Farhad Shadmand</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="data.css">
+  <script>
+    (function () {
+      var theme = localStorage.getItem('theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+<link rel="stylesheet" href="/t801.css">
+<script src="/t801.js" defer></script>
+</head>
+<!-- Data: private page, shown only in the panel (/panel/data); visitors get 404 at /data (worker/pages.js panelOnly).
+     Two tabs: T-801 conversations (every question, answer, path and visitor IP) and Blog community (accounts to
+     validate, comments to moderate, likes / dislikes per post). No backend yet: data.js reads GET /api/data/t801 and
+     GET /api/data/blog when they exist and shows "not connected" until then; "Preview with sample data" fills the page
+     with made-up rows to show the layout. Not in the sitemap, the menus or the T-801 index. -->
+<body class="data-page">
+  <header class="site-nav">
+    <a href="index.html" class="site-logo" data-en="Farhad Shadmand" data-pt="Farhad Shadmand" data-nl="Farhad Shadmand" data-de="Farhad Shadmand" data-fr="Farhad Shadmand" data-it="Farhad Shadmand" data-es="Farhad Shadmand">Farhad Shadmand</a>
+    <nav class="site-nav-links">
+      <button type="button" class="nav-burger" aria-expanded="false" aria-controls="site-menu" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="site-menu" id="site-menu">
+        <a href="cv.html" data-hide-gate="cv" data-en="CV" data-pt="CV" data-nl="CV" data-de="Lebenslauf" data-fr="CV" data-it="CV" data-es="CV">CV</a>
+        <a href="my-projects.html" data-hide-gate="my-projects" data-en="My Projects" data-pt="Meus Projetos" data-nl="Mijn Projecten" data-de="Meine Projekte" data-fr="Mes Projets" data-it="I Miei Progetti" data-es="Mis Proyectos">My Projects</a>
+        <a href="researcher.html" data-gate="researcher" data-en="Researcher" data-pt="Investigador" data-nl="Onderzoeker" data-de="Forscher" data-fr="Chercheur" data-it="Ricercatore" data-es="Investigador">Researcher</a>
+        <a href="image-gallery.html" data-gate="image-gallery" data-en="Image Gallery" data-pt="Galeria de Imagens" data-nl="Fotogalerij" data-de="Bildergalerie" data-fr="Galerie d&#x27;images" data-it="Galleria di immagini" data-es="Galería de imágenes">Image Gallery</a>
+        <a href="blog.html" data-hide-gate="blog" data-en="Blog" data-pt="Blog" data-nl="Blog" data-de="Blog" data-fr="Blog" data-it="Blog" data-es="Blog">Blog</a>
+        <a href="ai-twin.html" data-hide-gate="ai-twin" data-en="AI Twin" data-pt="Gémeo IA" data-nl="AI-tweeling" data-de="KI-Zwilling" data-fr="Jumeau IA" data-it="Gemello IA" data-es="Gemelo IA">AI Twin</a>
+      </div>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark and light mode">🌙</button>
+      <select id="lang-select" class="icon-btn lang-select" aria-label="Switch language">
+        <option value="en">EN</option>
+        <option value="pt">PT</option>
+        <option value="nl">NL</option>
+        <option value="de">DE</option>
+        <option value="fr">FR</option>
+        <option value="it">IT</option>
+        <option value="es">ES</option>
+      </select>
+    </nav>
+  </header>
+
+  <main class="cv">
+
+  <main class="dt">
+    <header class="dt-head">
+      <div>
+        <p class="dt-kicker">Private · panel only</p>
+        <h1>Data</h1>
+        <p class="dt-sub">What visitors ask T-801 and how it answers, and the blog community: accounts, comments, likes.</p>
+      </div>
+      <label class="dt-sample"><input type="checkbox" id="dt-sample"> <span>Preview with sample data</span></label>
+    </header>
+
+    <p class="dt-banner" id="dt-banner" hidden>Sample data: made-up rows to show the layout. Nothing here is real and nothing is saved.</p>
+
+    <nav class="dt-tabs" role="tablist" aria-label="Data sections">
+      <button type="button" role="tab" id="tab-t801" aria-controls="panel-t801" aria-selected="true">T-801 conversations <span class="dt-count" data-count="t801">0</span></button>
+      <button type="button" role="tab" id="tab-blog" aria-controls="panel-blog" aria-selected="false" tabindex="-1">Blog community <span class="dt-count" data-count="blog">0</span></button>
+    </nav>
+
+    <!-- ===== T-801 conversations ===== -->
+    <section class="dt-panel" id="panel-t801" role="tabpanel" aria-labelledby="tab-t801">
+      <div class="dt-source" data-source="t801"><span class="dt-dot"></span><span class="dt-source-text">Checking the T-801 log…</span></div>
+
+      <div class="dt-tiles">
+        <div class="dt-tile"><span class="dt-tile-label">Questions</span><span class="dt-tile-value" data-kpi="questions">—</span><span class="dt-tile-note" data-kpi-note="questions"></span></div>
+        <div class="dt-tile"><span class="dt-tile-label">Today</span><span class="dt-tile-value" data-kpi="today">—</span><span class="dt-tile-note">Lisbon time</span></div>
+        <div class="dt-tile"><span class="dt-tile-label">Visitors</span><span class="dt-tile-value" data-kpi="visitors">—</span><span class="dt-tile-note">different IPs</span></div>
+        <div class="dt-tile"><span class="dt-tile-label">Answered</span><span class="dt-tile-value" data-kpi="answered">—</span><span class="dt-tile-note">found something on the site</span></div>
+        <div class="dt-tile"><span class="dt-tile-label">Median reply</span><span class="dt-tile-value" data-kpi="median">—</span><span class="dt-tile-note">question to last word</span></div>
+      </div>
+
+      <div class="dt-filters">
+        <input type="search" id="f-text" placeholder="Search questions and answers" aria-label="Search questions and answers">
+        <select id="f-mode" aria-label="Path">
+          <option value="">Every path</option>
+          <option value="template">Template (Hi, who are you…)</option>
+          <option value="grounded_rag">Search + answer</option>
+          <option value="contextual">Follow-up</option>
+          <option value="direct_llm">Chat (no search)</option>
+          <option value="none">Nothing found</option>
+          <option value="error">Error</option>
+        </select>
+        <input type="text" id="f-ip" placeholder="IP" aria-label="Filter by IP" inputmode="decimal">
+        <label class="dt-date"><span>From</span><input type="date" id="f-from"></label>
+        <label class="dt-date"><span>To</span><input type="date" id="f-to"></label>
+        <button type="button" class="dt-btn" id="f-clear">Clear</button>
+        <button type="button" class="dt-btn dt-btn-strong" id="f-csv">⬇ CSV</button>
+      </div>
+
+      <div class="dt-table-wrap">
+        <table class="dt-table" id="t801-table">
+          <thead><tr><th>Time</th><th>Visitor</th><th>Question</th><th>Answer</th><th>Path</th><th>Model</th><th class="num">Reply</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="dt-empty" id="t801-empty">No questions yet. T-801 does not keep a log yet; the prompt in <code>docs/prompts/data-page.md</code> switches it on.</p>
+      </div>
+      <div class="dt-pager" id="t801-pager"></div>
+    </section>
+
+    <!-- ===== Blog community ===== -->
+    <section class="dt-panel" id="panel-blog" role="tabpanel" aria-labelledby="tab-blog" hidden>
+      <div class="dt-source" data-source="blog"><span class="dt-dot"></span><span class="dt-source-text">Checking blog accounts…</span></div>
+
+      <div class="dt-tiles">
+        <div class="dt-tile"><span class="dt-tile-label">Accounts</span><span class="dt-tile-value" data-kpi="accounts">—</span><span class="dt-tile-note" data-kpi-note="accounts"></span></div>
+        <div class="dt-tile is-attn"><span class="dt-tile-label">To validate</span><span class="dt-tile-value" data-kpi="pending">—</span><span class="dt-tile-note">accounts waiting</span></div>
+        <div class="dt-tile is-attn"><span class="dt-tile-label">Comments to review</span><span class="dt-tile-value" data-kpi="review">—</span><span class="dt-tile-note" data-kpi-note="review"></span></div>
+        <div class="dt-tile"><span class="dt-tile-label">Likes</span><span class="dt-tile-value" data-kpi="likes">—</span><span class="dt-tile-note">👍 on all posts</span></div>
+        <div class="dt-tile"><span class="dt-tile-label">Dislikes</span><span class="dt-tile-value" data-kpi="dislikes">—</span><span class="dt-tile-note">👎 on all posts</span></div>
+      </div>
+
+      <div class="dt-subtabs" role="group" aria-label="Blog community parts">
+        <button type="button" class="is-on" data-sub="accounts">Accounts</button>
+        <button type="button" data-sub="comments">Comments</button>
+        <button type="button" data-sub="reactions">Likes &amp; dislikes</button>
+      </div>
+
+      <div class="dt-subpanel" data-sub-panel="accounts">
+        <div class="dt-filters">
+          <input type="search" id="a-text" placeholder="Name or email" aria-label="Search accounts">
+          <select id="a-status" aria-label="Account status">
+            <option value="">Every account</option><option value="pending">Waiting</option><option value="approved">Validated</option><option value="blocked">Blocked</option>
+          </select>
+        </div>
+        <div class="dt-table-wrap">
+          <table class="dt-table" id="accounts-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>IP</th><th class="num">Comments</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="dt-empty">No accounts yet. Blog accounts are not built yet; see <code>docs/prompts/data-page.md</code>.</p>
+        </div>
+      </div>
+
+      <div class="dt-subpanel" data-sub-panel="comments" hidden>
+        <div class="dt-filters">
+          <input type="search" id="c-text" placeholder="Comment, author or post" aria-label="Search comments">
+          <select id="c-status" aria-label="Comment status">
+            <option value="">Every comment</option><option value="pending">To review</option><option value="approved">Shown</option><option value="hidden">Hidden</option>
+          </select>
+        </div>
+        <div class="dt-table-wrap">
+          <table class="dt-table" id="comments-table">
+            <thead><tr><th>Post</th><th>Author</th><th>Comment</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="dt-empty">No comments yet.</p>
+        </div>
+      </div>
+
+      <div class="dt-subpanel" data-sub-panel="reactions" hidden>
+        <div class="dt-table-wrap">
+          <table class="dt-table" id="reactions-table">
+            <thead><tr><th>Post</th><th class="num">👍 Likes</th><th class="num">👎 Dislikes</th><th>Share of likes</th><th class="num">Comments</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="dt-empty">No likes or dislikes yet.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="dt-dialog" id="dt-detail" aria-labelledby="dt-detail-title">
+    <div class="dt-dialog-head"><h2 id="dt-detail-title">Conversation</h2><button type="button" class="dt-x" id="dt-detail-close" aria-label="Close">×</button></div>
+    <div class="dt-dialog-body" id="dt-detail-body"></div>
+  </dialog>
+
+  <script src="site.js"></script>
+  <script src="data.js"></script>
+</body>
+</html>
