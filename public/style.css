@@ -2569,3 +2569,9 @@ a[data-gate]:not(.gate-open), a[data-hide-gate].gate-closed { display: none !imp
 /* A Control Panel look with a fixed mode (Light or Dark, html[data-theme-lock], set by site-style.js) leaves visitors
    no ☀/🌙 choice. */
 html[data-theme-lock] #theme-toggle { display: none !important; }
+
+/* My Projects: while a project card's window is open the page behind it does not scroll (my-projects.js adds
+   html.pm-lock); the window scrolls on its own and does not hand the scroll on to the page at its ends. */
+html.pm-lock { overflow: hidden; scrollbar-gutter: stable; }
+html.pm-lock body { overflow: hidden; }
+.project-modal, .project-modal-dialog { overscroll-behavior: contain; }

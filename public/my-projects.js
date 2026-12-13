@@ -631,6 +631,7 @@
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    document.documentElement.classList.add('pm-lock');   // the page scrolls on <html>: lock it too (style.css)
     modal.querySelector('.project-modal-close').focus();
   }
 
@@ -654,6 +655,7 @@
     modal.classList.remove('is-open');
     modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    document.documentElement.classList.remove('pm-lock');
     // Opened from a link like my-projects.html#codeface: drop the hash so the same link works again.
     if (location.hash && findProject(location.hash.slice(1))) {
       history.replaceState(null, '', location.pathname + location.search);
