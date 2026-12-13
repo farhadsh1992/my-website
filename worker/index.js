@@ -20,6 +20,7 @@ import * as settings from './site_settings.js';
 import * as session from './session.js';
 import * as device from './device.js';
 import * as t801log from './t801_log.js';
+export { Approvals } from './approvals.js';   // Durable Object for the panel login approvals (worker/device.js)
 
 function pick(mod, method) {
   if (method === 'GET' || method === 'HEAD') return mod.onRequestGet;

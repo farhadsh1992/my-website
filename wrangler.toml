@@ -19,3 +19,13 @@ run_worker_first = ["/panel", "/panel/*", "/cv_panel", "/cv_panel.html", "/api/*
 [[kv_namespaces]]
 binding = "CV_SETTINGS"
 id = "cf9d640d6e574dd7953dd2fbd1e1f672"
+
+# Panel login approvals (worker/approvals.js, worker/device.js): a Durable Object, because KV reads are cached for up
+# to 60 s per location and that delayed the Mac app's approval by up to a minute. SQLite storage (free plan).
+[[durable_objects.bindings]]
+name = "APPROVALS"
+class_name = "Approvals"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Approvals"]

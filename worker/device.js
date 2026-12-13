@@ -4,7 +4,9 @@
 // (several devices: separate them with commas). Without it the password alone opens the panel.
 // To switch it off again (e.g. the Mac is lost): `npx wrangler secret delete PANEL_DEVICE_KEY`.
 //
-// 1. Right password (worker/panel.js) -> startApproval(): KV "approve:<id>" = the request, "approve:pending" = <id>
+// Storage: a Durable Object (worker/approvals.js, binding APPROVALS), not KV: KV keeps reads for up to 60 s per
+// location, which delayed both the app and the browser by up to a minute.
+// 1. Right password (worker/panel.js) -> startApproval(): "approve:<id>" = the request, "approve:pending" = <id>
 //    (one request at a time, 2 minutes), cookie cvp_pending=<id>.<secret> in the browser, which shows a 2-digit code.
 // 2. The app asks GET /api/panel/device/pending every few seconds (signed), shows the request with the same code,
 //    and answers POST /api/panel/device/decide {id, decision: approve|deny} (signed).
@@ -13,9 +15,10 @@
 // Signatures: Ed25519 over "pending|<time>" and "decide|<id>|<decision>|<time>", time in ms, at most 2 min off.
 // Header x-panel-time + x-panel-sig (pending) or fields time + sig in the JSON body (decide). Polling only reads KV.
 import { startSession } from './session.js';
+import { approvalStore } from './approvals.js';
 
 const WAIT_MS = 2 * 60 * 1000;   // a request can be approved for 2 minutes
-const KV_TTL = 180;              // seconds; KV keeps it a little longer so the browser can learn "expired"
+const KV_TTL = 180;              // seconds; kept a little longer so the browser can learn "expired"
 const SKEW_MS = 2 * 60 * 1000;
 const COOKIE_AGE = 60 * 60 * 24 * 7;
 
@@ -76,8 +79,9 @@ export async function startApproval(request, env, page) {
     ip: request.headers.get('cf-connecting-ip') || '', ua: (request.headers.get('user-agent') || '').slice(0, 300),
     city: cf.city || '', country: cf.country || '', t: Date.now(), state: 'pending', b: await sha256hex(secret),
   };
-  await env.CV_SETTINGS.put('approve:' + id, JSON.stringify(rec), { expirationTtl: KV_TTL });
-  await env.CV_SETTINGS.put('approve:pending', id, { expirationTtl: KV_TTL });
+  const db = approvalStore(env);
+  await db.put('approve:' + id, rec, KV_TTL);
+  await db.put('approve:pending', id, KV_TTL);
   return { code: rec.code, cookie: `cvp_pending=${id}.${secret}; Path=/; Max-Age=${KV_TTL}; HttpOnly; Secure; SameSite=Strict` };
 }
 
@@ -85,7 +89,7 @@ export async function startApproval(request, env, page) {
 export async function ownRequest(request, env) {
   const c = pendingCookie(request);
   if (!c) return null;
-  const rec = await env.CV_SETTINGS.get('approve:' + c.id, 'json');
+  const rec = await approvalStore(env).get('approve:' + c.id);
   if (!rec || rec.b !== (await sha256hex(c.secret))) return null;
   if (rec.state === 'pending' && Date.now() - rec.t > WAIT_MS) rec.state = 'expired';
   return rec;
@@ -98,7 +102,7 @@ export async function onStatus({ request, env }) {
   if (!rec) return json({ state: 'none' }, 200, { 'set-cookie': clearPendingCookie });
   if (rec.state === 'pending') return json({ state: 'pending', code: rec.code, left: Math.max(0, Math.ceil((WAIT_MS - (Date.now() - rec.t)) / 1000)) });
 
-  await env.CV_SETTINGS.delete('approve:' + rec.id);
+  await approvalStore(env).del('approve:' + rec.id);
   const headers = new Headers({ 'content-type': 'application/json; charset=utf-8', ...noStore });
   headers.append('set-cookie', clearPendingCookie);
   if (rec.state === 'approved') {
@@ -113,8 +117,9 @@ export async function onStatus({ request, env }) {
 export async function cancelApproval(request, env) {
   const rec = await ownRequest(request, env);
   if (!rec) return;
-  await env.CV_SETTINGS.delete('approve:' + rec.id);
-  if ((await env.CV_SETTINGS.get('approve:pending')) === rec.id) await env.CV_SETTINGS.delete('approve:pending');
+  const db = approvalStore(env);
+  await db.del('approve:' + rec.id);
+  await db.clearPending(rec.id);
 }
 
 // ---- Mac app side ------------------------------------------------------------------------------------------
@@ -126,8 +131,9 @@ export async function onDevicePending({ request, env }) {
   if (!freshTime(time)) return json({ error: 'Clock is off or the request is old.', now: Date.now() }, 401);
   if (!(await verify(env, `pending|${time}`, request.headers.get('x-panel-sig') || ''))) return json({ error: 'Unknown device key.' }, 401);
 
-  const id = await env.CV_SETTINGS.get('approve:pending');
-  let rec = id ? await env.CV_SETTINGS.get('approve:' + id, 'json') : null;
+  const db = approvalStore(env);
+  const id = await db.get('approve:pending');
+  let rec = id ? await db.get('approve:' + id) : null;
   if (rec && (rec.state !== 'pending' || Date.now() - rec.t > WAIT_MS)) rec = null;
   if (rec) delete rec.b;
   return json({ request: rec, now: Date.now() });
@@ -143,11 +149,12 @@ export async function onDeviceDecide({ request, env }) {
   if (!freshTime(time)) return json({ error: 'Clock is off or the request is old.', now: Date.now() }, 401);
   if (!(await verify(env, `decide|${id}|${decision}|${time}`, sig || ''))) return json({ error: 'Unknown device key.' }, 401);
 
-  const rec = await env.CV_SETTINGS.get('approve:' + id, 'json');
+  const db = approvalStore(env);
+  const rec = await db.get('approve:' + id);
   if (!rec) return json({ error: 'This login request is gone.' }, 404);
   if (rec.state !== 'pending' || Date.now() - rec.t > WAIT_MS) return json({ error: 'This login request has expired or was already answered.' }, 409);
   rec.state = decision === 'approve' ? 'approved' : 'denied';
-  await env.CV_SETTINGS.put('approve:' + id, JSON.stringify(rec), { expirationTtl: KV_TTL });
-  if ((await env.CV_SETTINGS.get('approve:pending')) === id) await env.CV_SETTINGS.delete('approve:pending');
+  await db.put('approve:' + id, rec, KV_TTL);
+  await db.clearPending(id);
   return json({ ok: true, state: rec.state });
 }
