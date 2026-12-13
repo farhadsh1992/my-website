@@ -233,7 +233,7 @@ html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .p
 html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .pg-card .pg-art, html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .pg-card:nth-child(3n+1) .pg-art { border-radius: 26px; overflow: hidden; }
 html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .pg-card .pg-copy { padding-inline: 8px; }
 html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .pg-art .project-card-logo { border-radius: 50%; }
-html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page.pg .project-modal-dialog { border-radius: 36px; overflow: hidden; }
+html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page.pg .project-modal-dialog { border-radius: 36px; overflow: hidden auto; } /* clips the round corners and still scrolls */
 html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page.pg .project-modal-media, html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page.pg .project-modal-video { border-radius: 36px 36px 0 0; }
 html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page.pg .project-modal-close, html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .site-nav .icon-btn, html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .nav-burger { border-radius: 50%; }
 html[data-site-curve="on"][data-projects-layout="cinema2"] body.projects-page .site-menu { border-radius: 26px; }
