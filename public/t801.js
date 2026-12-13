@@ -401,6 +401,7 @@
       greeted = true;
       greetBubble = typedBubble(botRow(), t(greetKey()));
     }
+    if (compose) compose.refresh();
     setCover(baseState());          // ready (ask-me), or thinking again if a search is still pending
     if (!reducedMotion.matches) preloadAnims();
     if (!phoneMq.matches) setTimeout(function () { input.focus(); }, 50);   // phones: no keyboard until the visitor taps "Ask me"
@@ -707,7 +708,7 @@
   window.T801Compose = window.T801Compose || function (o) {
     var phone = window.matchMedia ? matchMedia('(max-width: 640px)') : { matches: false };
     var mode = 'box', draft = null, editing = false;
-    var home = { parent: o.form.parentNode, next: o.form.nextSibling };   // where the bar lives
+    var home = null;   // where the bar lives, noted when the form first moves into the chat (it may not be placed yet now)
     function useBox() { return mode === 'box' && phone.matches; }
     function useInline() { return mode === 'inline' && phone.matches; }
     function ensure() {
@@ -812,7 +813,9 @@
     }) : null;
     function placeForm() {
       if (useInline()) {
-        if (o.form.parentNode !== o.log || o.log.lastElementChild !== o.form) o.log.appendChild(o.form);
+        if (o.form.parentNode !== o.log && !o.form.parentNode) return;            // not on the page yet
+        if (o.form.parentNode !== o.log) home = { parent: o.form.parentNode, next: o.form.nextSibling };
+        if (o.log.lastElementChild !== o.form) o.log.appendChild(o.form);
         o.form.classList.add('t8-ask-inline');
         o.scope.classList.add('t8-inline');
         if (keepLast) keepLast.observe(o.log, { childList: true });
@@ -821,7 +824,7 @@
         if (keepLast) keepLast.disconnect();
         o.form.classList.remove('t8-ask-inline');
         o.scope.classList.remove('t8-inline');
-        if (o.form.parentNode !== home.parent) home.parent.insertBefore(o.form, home.next && home.next.parentNode === home.parent ? home.next : null);
+        if (home && o.form.parentNode === o.log) home.parent.insertBefore(o.form, home.next && home.next.parentNode === home.parent ? home.next : null);
       }
     }
     o.input.addEventListener('input', mirror);
@@ -845,6 +848,7 @@
     }
     return {
       setMode: setMode,
+      refresh: function () { placeForm(); },   // the chat was opened / its form is now on the page
       setDirect: function (v) { setMode(v === true ? 'box' : v === false ? 'bar' : v); }   // older boolean setting
     };
   };

@@ -208,7 +208,17 @@
     burger.setAttribute('aria-expanded', on);
     bar.classList.toggle('is-open', on);
   };
-  burger.addEventListener('click', () => showMenu(menu.hidden));
+  // The bar grows on pointerdown, so the ☰ button moves under the finger and the browser's click may never reach it:
+  // toggle on the pointer's release instead, so one tap grows the bar AND opens the list.
+  let burgerDown = false, skipClick = false;
+  burger.addEventListener('pointerdown', (e) => { if (!e.button) burgerDown = true; });
+  addEventListener('pointerup', () => {
+    if (!burgerDown) return;
+    burgerDown = false; skipClick = true; setTimeout(() => { skipClick = false; }, 400);
+    showMenu(menu.hidden);
+  }, true);
+  addEventListener('pointercancel', () => { burgerDown = false; }, true);
+  burger.addEventListener('click', (e) => { if (skipClick) return; if (e.detail === 0) showMenu(menu.hidden); });   // keyboard
   menu.addEventListener('click', (e) => {
     const b = e.target.closest('.cv-mnav-opt');
     if (!b) return;
@@ -217,7 +227,7 @@
     let d = i - mod(pos); d -= Math.round(d / N) * N;
     goIndex(Math.round(pos) + d);
   });
-  document.addEventListener('click', (e) => { if (!menu.hidden && !bar.contains(e.target)) showMenu(false); });
+  document.addEventListener('click', (e) => { if (!skipClick && !menu.hidden && !bar.contains(e.target)) showMenu(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { showMenu(false); burger.focus(); } });
 
   // ---- follow the page: the section in view sits in the middle of the ring ----
