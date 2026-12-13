@@ -385,3 +385,171 @@ html[dir="rtl"] .sm-toggle { bottom: 88px; }
 .t801[data-t8-style="cinema2"][data-t8-curve="on"] { --t8-radius: 30px; --t8-bubble-r: 20px; }
 .t801[data-t8-style="cinema2"][data-t8-curve="on"] :is(.t801-send, .t801-input, .t801-chip, .t801-more) { border-radius: 999px; }
 .t801[data-t8-style="cinema2"][data-t8-curve="on"] .t801-card { border-radius: 22px; }
+
+/* ---- Trajectory strip (computers only, >640px): a narrow vertical column at the left of the open chat, one green dot
+   per step with a short tag under it (? get, intent, BM25, RRF, write…), from top to bottom as the steps happen. Before
+   the first question it shows only the word "Trajectory". The mouse resting on it opens it (.is-peek, while it stays);
+   a click pins it open (.is-open; click again, outside or Escape closes). Open, it grows to the left like honey (stretch,
+   wobble, settle; the AI Twin phone Trajectory turned sideways) and shows every step's name, time, detail and top
+   matches. Shown to visitors when switched on in the Chatbot Control Panel (.t801--trace, KV trace:t801); always shown
+   in the panel, marked "hidden" when off (.t801--trace-off). Built by t801.js (trace, wireTrace). */
+.t801-trace { display: none; }
+.t801-trace-full { display: none; }
+@media (min-width: 641px) {
+  .t801.t801--open.t801--trace .t801-trace {
+    position: absolute; z-index: 3; right: calc(min(380px, 100vw - 32px) + 10px); bottom: 74px; width: 54px; height: min(560px, calc(100vh - 110px));
+    display: flex; flex-direction: column; align-items: center; padding: 14px 0; overflow: hidden; cursor: pointer; outline: none;
+    background: var(--t8-panel); color: var(--t8-fg); border: 1px solid var(--t8-line); border-radius: var(--t8-radius, 18px);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35); transform-origin: right center; -webkit-tap-highlight-color: transparent;
+    animation: t801-trace-in .45s cubic-bezier(.25, .8, .3, 1.2) both;
+  }
+  .t801.t801--open.t801--trace .t801-trace:focus-visible { box-shadow: 0 0 0 2px #7fb6ff, 0 18px 50px rgba(0, 0, 0, 0.35); }
+  .t801-trace-title { margin: auto 0; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--t8-muted); }
+  .t801-trace.has-steps .t801-trace-title { display: none; }
+  .t801-trace-steps { display: none; flex: 1; flex-direction: column; justify-content: flex-start; align-items: center; width: 100%; min-height: 0; margin: 0; padding: 0; list-style: none;
+    overflow-y: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior: contain; }
+  .t801-trace-steps::-webkit-scrollbar { display: none; }
+  .t801-trace.has-steps .t801-trace-steps { display: flex; }
+  .t801-trace-step { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; padding-top: 12px; animation: t801-dot-in .3s ease-out both; }
+  .t801-trace-step:first-child { padding-top: 0; }
+  .t801-trace-step + .t801-trace-step::before { content: ""; position: absolute; top: -12px; left: calc(50% - 1px); width: 2px; height: 24px; border-radius: 2px; background: #22c55e; opacity: .5; }
+  .t801-trace-dot { flex: none; display: block; width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px #22c55e33, 0 0 8px #22c55e88; }
+  .t801-trace-step.is-running .t801-trace-dot { animation: t801-dot-pulse 1s ease-in-out infinite; }
+  .t801-trace-step.is-warn .t801-trace-dot { background: #f59e0b; box-shadow: 0 0 0 3px #f59e0b33, 0 0 8px #f59e0b88; }
+  .t801-trace-tag { max-width: 48px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.5px; line-height: 1.1; color: var(--t8-muted); }
+
+  /* ---- open: wider, to the left, with every step's details ---- */
+  .t801.t801--open.t801--trace .t801-trace:is(.is-open, .is-peek) {
+    width: min(300px, calc(100vw - min(380px, 100vw - 32px) - 60px)); align-items: stretch; padding: 14px 14px 12px; cursor: default; user-select: text;
+    box-shadow: 0 24px 60px -10px rgba(0, 0, 0, 0.6); animation: t801-honey .9s cubic-bezier(.25, .8, .3, 1) both;
+  }
+  .t801-trace:is(.is-open, .is-peek) .t801-trace-title { display: block; margin: 0 0 10px; writing-mode: horizontal-tb; transform: none; letter-spacing: .1em; font-size: 11px; }
+  .t801-trace:is(.is-open, .is-peek) .t801-trace-steps { align-items: stretch; scrollbar-width: thin; }
+  .t801-trace:is(.is-open, .is-peek) .t801-trace-step { flex-direction: row; align-items: flex-start; gap: 10px; padding: 0 0 12px 0; }
+  .t801-trace:is(.is-open, .is-peek) .t801-trace-step::before { display: none; }
+  .t801-trace:is(.is-open, .is-peek) .t801-trace-step:not(:last-child)::after { content: ""; position: absolute; left: 4px; top: 12px; bottom: 0; width: 2px; border-radius: 2px; background: #22c55e; opacity: .4; }
+  .t801-trace:is(.is-open, .is-peek) .t801-trace-dot { margin-top: 4px; }
+  .t801-trace:is(.is-open, .is-peek) .t801-trace-tag { display: none; }
+  .t801-trace:is(.is-open, .is-peek) .t801-trace-full { display: block; flex: 1; min-width: 0; font-size: 12px; line-height: 1.4; animation: t801-full-in .5s .15s ease-out both; }
+  .t801-trace-top { display: flex; justify-content: space-between; gap: 8px; }
+  .t801-trace-top strong { font-weight: 650; }
+  .t801-trace-ms { flex: none; color: var(--t8-muted); font-variant-numeric: tabular-nums; }
+  .t801-trace-detail { color: var(--t8-muted); overflow-wrap: anywhere; }
+  .t801-trace-detail:empty { display: none; }
+  .t801-trace-items { margin: 4px 0 0; padding: 0; list-style: none; font-size: 11px; color: var(--t8-muted); }
+  .t801-trace-items li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .t801-trace-items li.kept { color: var(--t8-fg); }
+  .t801-trace-items li.kept::before { content: "✓ "; color: #22c55e; }
+  .t801.t801--open.t801--trace .t801-trace.is-closing { animation: t801-honey-close .26s ease-in both; }
+
+  /* panel: the Control Panel moves left to make room; the open strip goes over it */
+  .t801.t801--open.t801--trace .t801-ctl { right: calc(min(380px, 100vw - 32px) + 74px); }
+  .t801.t801--trace-off .t801-trace { opacity: .55; border-style: dashed; }
+  .t801.t801--trace-off .t801-trace:is(.is-open, .is-peek) { opacity: 1; }
+  .t801.t801--trace-off .t801-trace::after { content: "hidden"; position: absolute; top: 4px; left: 0; right: 0; text-align: center; font: 700 9px/1 sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--t8-muted); }
+}
+@keyframes t801-trace-in { 0% { opacity: 0; transform: scaleX(.3); } 60% { opacity: 1; transform: scaleX(1.06); } 100% { transform: none; } }
+@keyframes t801-honey {
+  0%   { transform: scale(.2, .97); border-radius: 46% 22px 22px 46% / 40% 22px 22px 40%; opacity: .6; }
+  28%  { transform: scale(1.07, .985); border-radius: 18% 22px 22px 18% / 34% 22px 22px 34%; opacity: 1; }
+  52%  { transform: scale(.95, 1.01); }
+  72%  { transform: scale(1.025, .997); }
+  88%  { transform: scale(.993, 1.002); }
+  100% { transform: none; }
+}
+@keyframes t801-honey-close { from { transform: scaleX(2.6); opacity: .5; } to { transform: none; opacity: 1; } }
+@keyframes t801-full-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+@keyframes t801-dot-in { from { opacity: 0; transform: translateY(-6px) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes t801-dot-pulse { 50% { transform: scale(1.45); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .t801-trace, .t801-trace-step, .t801-trace-dot, .t801-trace-full { animation: none !important; } }
+
+/* ---- Thinking light: the CV page's travelling light (cv-exec.css: a bright streak with a white tip that runs round
+   the photo and the Download CV button) runs round T-801's pictures while it works, from the question until the
+   answer is done, in one colour per step of the Trajectory (the colour fades into the next one):
+     route  amber   question received, conversation context, intent router, retrieval gate
+     taught green   a taught answer from the Data page
+     search blue    keyword (BM25) and semantic search
+     rank   violet  Reciprocal Rank Fusion, relevance check, best passage
+     reuse  cyan    a follow-up reuses the earlier evidence
+     write  pink    the language model writes the answer
+     reply  green   the answer is given
+     warn   red     nothing relevant found / failed
+   Markup: span.t8-ring, placed over each picture by window.T801Ring() in t801.js (chat button: the button, the head
+   picture, the avatar of the newest bot message; AI Twin page: the title icon and the avatar of the message being
+   written); data-t8-phase on .t801 / <body> picks the colour. Only the edge is drawn (masked), never the inside. */
+@property --t8-ring { syntax: "<color>"; inherits: true; initial-value: #f5a524; }
+@property --t8-ring-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.t8-ring-host { position: relative; }
+.t8-ring {
+  position: absolute; z-index: 4; pointer-events: none; box-sizing: border-box; padding: 2.5px; border-radius: 50%;
+  background: conic-gradient(from var(--t8-ring-a), transparent 0%, transparent 62%, var(--t8-ring) 86%, #fff 95%, var(--t8-ring) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0; transition: opacity .35s ease, --t8-ring .6s ease;
+  animation: t8-ring-spin 1.8s linear infinite;
+}
+.t8-ring.is-on { opacity: 1; }
+[data-t8-phase="route"] .t8-ring { --t8-ring: #f5a524; }
+[data-t8-phase="taught"] .t8-ring { --t8-ring: #22c55e; }
+[data-t8-phase="search"] .t8-ring { --t8-ring: #3b82f6; }
+[data-t8-phase="rank"] .t8-ring { --t8-ring: #a855f7; }
+[data-t8-phase="reuse"] .t8-ring { --t8-ring: #06b6d4; }
+[data-t8-phase="write"] .t8-ring { --t8-ring: #ec4899; }
+[data-t8-phase="reply"] .t8-ring { --t8-ring: #22c55e; }
+[data-t8-phase="warn"] .t8-ring { --t8-ring: #ef4444; }
+@keyframes t8-ring-spin { to { --t8-ring-a: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .t8-ring { animation: none; } }
+@media print { .t8-ring { display: none !important; } }
+
+/* ---- Typing: the greeting and final answers appear letter by letter (typeInto() in t801.js / ai-twin.js) with a
+   blinking caret; the answer's sources fade in once it is typed (.t8-later -> .t8-shown, AI Twin page). */
+.t8-typing::after { content: ""; display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -0.15em; border-radius: 1px;
+  background: currentColor; animation: t8-caret .8s steps(1) infinite; }
+@keyframes t8-caret { 50% { opacity: 0; } }
+.t8-later:not(.t8-shown) { display: none; }
+.t8-later.t8-shown { animation: t8-fade-up .45s ease both; }
+@keyframes t8-fade-up { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .t8-typing::after, .t8-later.t8-shown { animation: none; } }
+
+/* ---- Writing in the chat (window.T801Compose in t801.js; both chats, the AI Twin page loads this file too).
+   .t8-draft = your next message while you type it (dashed outline, caret); on phones with the panel's "Write in the
+   chat" switch on (.t8-compose-direct) a tap on "Ask me" makes it editable (.is-editing, its own ➤ send button) and
+   .t8-composing on the chat hides the "Ask me" bar while the keyboard is up. */
+.t8-draft .t8-draft-bubble { outline: 1.5px dashed currentColor; outline-offset: 3px; opacity: .92; white-space: pre-wrap; overflow-wrap: anywhere; }
+.t8-draft .t8-draft-bubble::after { content: ""; display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -.15em;
+  background: currentColor; animation: t8-caret 1s steps(1) infinite; }
+.t8-draft.is-editing .t8-draft-bubble { outline-style: solid; outline-width: 1.5px; opacity: 1; min-width: 4.5em; cursor: text; font-size: 16px; -webkit-user-select: text; user-select: text; }
+.t8-draft.is-editing .t8-draft-bubble::after { content: none; }
+.t8-draft .t8-draft-bubble.is-empty::before { content: attr(data-ph); opacity: .55; pointer-events: none; }
+.t8-draft-send { display: none; flex: none; align-self: flex-end; width: 40px; height: 40px; margin-left: 8px; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--t8-accent, var(--accent, #3b82f6)); color: #fff; font: 700 16px/1 system-ui, sans-serif; box-shadow: 0 4px 14px #0004; }
+.t8-draft.is-editing .t8-draft-send { display: inline-flex; align-items: center; justify-content: center; }
+.t8-draft.is-editing { display: flex; align-items: flex-end; justify-content: flex-end; }
+.t8-composing .t801-form, .t8-composing .chat-form { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .t8-draft .t8-draft-bubble::after { animation: none; } }
+
+/* ---- Pop-up windows open like honey spreading on a surface (every page loads this file, so it lives here):
+   the window flows out from a point (--hp-x / --hp-y; the middle, or the chat button for the chat), slow and thick,
+   stretching a little too far one way, then the other, and settling. Used by the T-801 chat window, the My Projects
+   card window (.project-modal.is-open), the Image Gallery / Researcher picture window (.port-lightbox), the AI Twin
+   settings and info windows (.twin-settings-dialog, .twin-info) and the Data page windows (.dt-dialog). */
+@keyframes honey-spread {
+  0%   { clip-path: circle(0% at var(--hp-x, 50%) var(--hp-y, 50%)); transform: scale(.9, .8); opacity: .55; filter: saturate(1.3) brightness(1.08); }
+  30%  { clip-path: circle(38% at var(--hp-x, 50%) var(--hp-y, 50%)); transform: scale(1.045, .955); opacity: 1; }
+  55%  { clip-path: circle(80% at var(--hp-x, 50%) var(--hp-y, 50%)); transform: scale(.975, 1.03); }
+  75%  { clip-path: circle(120% at var(--hp-x, 50%) var(--hp-y, 50%)); transform: scale(1.012, .99); filter: none; }
+  100% { clip-path: circle(150% at var(--hp-x, 50%) var(--hp-y, 50%)); transform: none; opacity: 1; }
+}
+.t801 .t801-panel:not([hidden]),
+.project-modal.is-open .project-modal-dialog,
+dialog.port-lightbox[open],
+dialog.twin-info[open], dialog.twin-settings-dialog[open],
+dialog.dt-dialog[open] {
+  animation: honey-spread .8s cubic-bezier(.22, .85, .3, 1) backwards;   /* nothing kept after it ends (no clip-path left behind) */
+  transform-origin: var(--hp-x, 50%) var(--hp-y, 50%);
+}
+.t801 .t801-panel { --hp-x: 100%; --hp-y: 100%; }   /* out of the chat button, bottom right */
+@media (prefers-reduced-motion: reduce) {
+  .t801 .t801-panel:not([hidden]), .project-modal.is-open .project-modal-dialog, dialog.port-lightbox[open],
+  dialog.twin-info[open], dialog.twin-settings-dialog[open], dialog.dt-dialog[open] { animation: none; }
+}

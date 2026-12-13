@@ -12,6 +12,11 @@
 //                                          keywords and links edited in the panel (public/my-projects.js applies them)
 //                            { sections: { size, mode } }  CV only: 'scroll' (one long page) or 'pages' (one section at
 //                                          a time, turned left/right) for 'web', 'mobile' or 'both' (KV "sections:<page>")
+//                            { trace: true|false }  T-801 chatbot only: the vertical Trajectory strip beside the open chat on
+//                                          computers, shown to visitors or not (KV "trace:t801" = on|off, default off)
+//                            { compose: true|false }  T-801 chatbot and AI Twin: on phones the question is written right
+//                                          in the chat, in a message box (the "Ask me" bar hides while the keyboard
+//                                          is up) (KV "compose:<page>" = on|off, default on)
 //                            { mnav: true|false }  CV only: the section menu on phones (☰ list + wheel of section names,
 //                                          public/cv-mnav.js) shown to visitors or not (KV "mnav:<page>" = on|off)
 // GET  /api/pages            -> { "<page>": true|false } for the pages with `toggle` (public: site.js hides menu links)
@@ -104,6 +109,8 @@ async function readState(env, id) {
     state.downloads = downloads;
   }
   if (P.sections) state.sections = await readSections(env, id);
+  if (P.trace) state.trace = (env.CV_SETTINGS ? await env.CV_SETTINGS.get('trace:' + id) : null) === 'on';
+  if (P.compose) state.compose = (env.CV_SETTINGS ? await env.CV_SETTINGS.get('compose:' + id) : null) !== 'off';
   if (P.mnav) state.mnav = (env.CV_SETTINGS ? await env.CV_SETTINGS.get('mnav:' + id) : null) !== 'off';
   if (P.content) {
     const clean = CLEAN_CONTENT[P.content];
@@ -199,6 +206,16 @@ export async function onRequestPost({ request, env, page }) {
     for (const z of sizes) cur[z] = x.mode;
     await env.CV_SETTINGS.put('sections:' + page, JSON.stringify(cur));
   }
+  if ('trace' in body) {
+    if (!P.trace) return json({ error: 'This page has no Trajectory strip.' }, 400);
+    if (typeof body.trace !== 'boolean') return json({ error: 'trace needs true or false.' }, 400);
+    await env.CV_SETTINGS.put('trace:' + page, body.trace ? 'on' : 'off');
+  }
+  if ('compose' in body) {
+    if (!P.compose) return json({ error: 'This page has no chat.' }, 400);
+    if (typeof body.compose !== 'boolean') return json({ error: 'compose needs true or false.' }, 400);
+    await env.CV_SETTINGS.put('compose:' + page, body.compose ? 'on' : 'off');
+  }
   if ('mnav' in body) {
     if (!P.mnav) return json({ error: 'This page has no section menu.' }, 400);
     if (typeof body.mnav !== 'boolean') return json({ error: 'mnav needs true or false.' }, 400);
@@ -242,7 +259,7 @@ export async function onRequestPost({ request, env, page }) {
     if (!schedule) return json({ error: 'Bad schedule: each period needs a built style and colour, a size, and a start date on or before the end date (at most ' + MAX_PERIODS + ').' }, 400);
     await env.CV_SETTINGS.put('schedule:' + page, JSON.stringify(schedule));
   }
-  if (!['look', 'schedule', 'download', 'focus', 'visible', 'sections', 'mnav', 'content', 'banner', 'portrait', 'heroMedia'].some((k) => k in body)) return json({ error: 'Nothing to save.' }, 400);
+  if (!['look', 'schedule', 'download', 'focus', 'visible', 'sections', 'mnav', 'trace', 'compose', 'content', 'banner', 'portrait', 'heroMedia'].some((k) => k in body)) return json({ error: 'Nothing to save.' }, 400);
   return json({ ok: true, ...(await readState(env, page)) });
 }
 

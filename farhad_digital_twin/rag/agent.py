@@ -16,7 +16,7 @@ session (rag/conversation.py) so follow-ups can be resolved.
 import logging
 import time
 
-from . import config, router
+from . import config, router, taught
 from .answer import answer as rag_answer, chat as llm_chat, classify as llm_classify, pick_model, pick_temperature
 from .conversation import SessionStore
 from .retrieve import chunks_by_id, embed_text, search
@@ -66,6 +66,43 @@ def _gate_text(r: router.Route) -> str:
             "clarification": "no retrieval → clarification / scope response"}[r.response_mode]
 
 
+def _taught_turn(message: str, session_id: str | None, steps: list | None, embed_fn, t0: float) -> dict | None:
+    """A taught answer (written on the Data page, rag/taught.py) for this message: answered at once, before the
+    router, with no search and no language model. None when nothing taught matches."""
+    if not P.get("enable_taught_answers", True):
+        return None
+    t = time.perf_counter()
+    try:
+        taught.refresh(embed_text if config.SEMANTIC else None)
+        hit = taught.match(message, embed_fn, float(P.get("taught_min_similarity", 0.93)))
+    except Exception as err:
+        log.warning("Taught answer check failed: %s", err)
+        return None
+    if not hit:
+        return None
+    ms = (time.perf_counter() - t) * 1000
+    lang = router.detect_language(message)
+    if steps is not None:
+        steps.append({"step": "taught", "label": "Taught answer · Data page", "ms": round(ms, 1),
+                      "detail": f"{hit['how']} as “{hit['question']}” (similarity {hit['similarity']:.2f}) → the answer "
+                                "saved on the Data page, no search and no language model"})
+    route = {"intent": "TAUGHT", "confidence": hit["similarity"], "requires_retrieval": False, "collection": "all",
+             "rewritten_query": None, "language": lang, "response_mode": "template", "routing_method": "taught",
+             "reply_key": None, "classification_ms": round(ms, 1), "stages": []}
+    turn_rec = STORE.add(session_id, user=message, intent="TAUGHT", mode="template", language=lang, query=None,
+                         source_ids=[], answer=hit["answer"], based_on=None)
+    out = {"route": route, "mode": "template", "answer": hit["answer"], "results": [], "found": True,
+           "needs_reply": False, "retrieved": False, "taught": {"id": hit["id"], "question": hit["question"],
+                                                                 "similarity": hit["similarity"]},
+           "turn_id": turn_rec.id if turn_rec else None,
+           "timing": {"classification_ms": round(ms, 1), "retrieval_ms": None,
+                      "total_ms": round((time.perf_counter() - t0) * 1000, 1)},
+           "context": STORE.usage(session_id, BUDGET), "passages": 0}
+    if steps is not None:
+        out["trace"] = steps
+    return out
+
+
 def turn(message: str, session_id: str | None = None, lang: str | None = None, top_k: int = 1,
          model: str | None = None, trace: bool = False) -> dict:
     t0 = time.perf_counter()
@@ -79,8 +116,21 @@ def turn(message: str, session_id: str | None = None, lang: str | None = None, t
                       "detail": (f"{usage['turns']} earlier turn(s) · {usage['tokens_used']} / {BUDGET} tokens of history"
                                  if usage["turns"] else "new conversation")})
 
+    # One embedding of the message, shared by the taught-answer check and the intent router.
+    vec_cache: dict = {}
+
+    def embed_once(text: str):
+        if text not in vec_cache:
+            vec_cache[text] = embed_text(text)
+        return vec_cache[text]
+
+    embed_fn = embed_once if config.SEMANTIC else None
+    taught_out = _taught_turn(message, session_id, steps if trace else None, embed_fn, t0)
+    if taught_out is not None:
+        return taught_out
+
     r = router.route(message, lang, session, llm_allowed=use_llm,
-                     embed_fn=embed_text if config.SEMANTIC else None, llm_fn=_classifier if use_llm else None)
+                     embed_fn=embed_fn, llm_fn=_classifier if use_llm else None)
     if trace:
         steps.append({"step": "router", "label": f"Intent router · {r.routing_method}", "ms": round(r.ms, 1),
                       "detail": f"{r.intent} · confidence {r.confidence:.2f} · language {r.language}"

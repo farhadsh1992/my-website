@@ -39,6 +39,9 @@
     window.addEventListener('message', function (e) {
       if (e.origin === location.origin && e.data && e.data.type === 'cv-mnav' && window.cvMnav) window.cvMnav.set(e.data.on);
     });
+    window.addEventListener('message', function (e) {
+      if (e.origin === location.origin && e.data && e.data.type === 'twin-compose' && window.twinCompose) window.twinCompose.set(e.data.on);
+    });
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href]');
       if (a && !/^#/.test(a.getAttribute('href'))) e.preventDefault();
@@ -177,6 +180,10 @@
     '<label class="cvp-switch"><input type="checkbox" role="switch" class="cvp-mnav-box"><span class="cvp-switch-track" aria-hidden="true"></span>' +
     '<span><b class="cvp-mnav-state">Active</b><small>A bar over the CV sections on phones: ☰ lists every section, and the wheel in the middle shows the section you are in — drag it up or down to move to another one. Switch to Mobile to try it in the phone frame.</small></span></label>' +
     '</fieldset>' +
+    '<fieldset class="cvp-dl cvp-compose" hidden><legend>Writing on phones</legend>' +
+    '<label class="cvp-switch"><input type="checkbox" role="switch" class="cvp-compose-box"><span class="cvp-switch-track" aria-hidden="true"></span>' +
+    '<span><b class="cvp-compose-state">Active</b><small>On phones, tapping “Ask me” opens a message box right in the chat: the question is written there, letter by letter, and sent with its ➤; the “Ask me” bar hides while the keyboard is up. Off: the usual “Ask me” bar. Switch to Mobile to try it in the phone frame.</small></span></label>' +
+    '</fieldset>' +
     '<fieldset class="cvp-dl cvp-banner" hidden><legend>Banner (top of the blog)</legend>' +
     '<label><input type="checkbox" name="bar"> <span><b>Show the banner menu bar</b><small>Flags · Physics · Deep learning · Play animation. Off: visitors cannot switch or pause.</small></span></label>' +
     '<label><input type="checkbox" name="autoplay"> <span><b>Play the animation always</b><small>Plays by itself. Off: a still picture until the visitor presses Play.</small></span></label>' +
@@ -287,6 +294,7 @@
     if (frameReady && frame && picks.mobile) frame.contentWindow.postMessage({ type: 'site-look', style: picks.mobile.style, color: picks.mobile.color, mode: modeOf(picks.mobile) }, location.origin);
     if (frameReady && frame && state && state.sections) frame.contentWindow.postMessage({ type: 'cv-sections', sections: state.sections }, location.origin);
     if (frameReady && frame && state && typeof state.mnav === 'boolean') frame.contentWindow.postMessage({ type: 'cv-mnav', on: state.mnav }, location.origin);
+    if (frameReady && frame && state && typeof state.compose === 'boolean') frame.contentWindow.postMessage({ type: 'twin-compose', on: state.compose }, location.origin);
   }
 
   // ---- Style and colour grids ----
@@ -495,6 +503,7 @@
       showDownload();
       showSections();
       showMnav();
+      showCompose();
       showBanner();
       setupPortraitBar();
       setupResearchBars();
@@ -832,6 +841,21 @@
     if (window.cvMnav) window.cvMnav.set(state.mnav);
     sendToPhone();
   }
+  // AI Twin only: on phones the question is written right in the chat (state.compose, window.twinCompose in ai-twin.js).
+  var composeSet = box.querySelector('.cvp-compose');
+  var composeBox = box.querySelector('.cvp-compose-box');
+  function showCompose() {
+    if (!state || typeof state.compose !== 'boolean') return;
+    composeSet.hidden = false;
+    composeBox.checked = state.compose;
+    box.querySelector('.cvp-compose-state').textContent = state.compose ? 'Active — write in the chat' : 'Inactive — the “Ask me” bar';
+    if (window.twinCompose) window.twinCompose.set(state.compose);
+    sendToPhone();
+  }
+  composeBox.addEventListener('change', function () {
+    var on = composeBox.checked;
+    send({ compose: on }, on ? 'On phones the question is now written right in the chat.' : 'On phones the question is written in the “Ask me” bar again.').then(showCompose);
+  });
   mnavBox.addEventListener('change', function () {
     var on = mnavBox.checked;
     send({ mnav: on }, on ? 'The section menu now shows on phones.' : 'The section menu is now hidden from visitors.').then(showMnav);

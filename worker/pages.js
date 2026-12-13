@@ -72,14 +72,15 @@ export const PAGES = {
   researcher: { path: '/researcher', title: 'Researcher', styles: [...PORTFOLIO, 'classic', 'cinema2', 'cinema2curve', 'glass', 'spotlight', 'copper', 'old'], colors: ['own', ...ALL_COLORS], toggle: true, research: true, portrait: true, content: 'researcher' },
   'image-gallery': { path: '/image-gallery', title: 'Image Gallery', styles: ['cinema', ...PORTFOLIO.filter((s) => s !== 'cinema'), 'classic', 'cinema2', 'cinema2curve', 'glass', 'spotlight', 'copper', 'old'], colors: ['own', ...ALL_COLORS], toggle: true, gallery: true },
   blog: { path: '/blog', title: 'Blog', styles: ['classic', 'copper', 'cinema', 'cinema2', 'cinema2curve', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry'], colors: ALL_COLORS, toggle: true, shown: true, banner: true },
-  'ai-twin': { path: '/ai-twin', title: 'AI Twin', styles: ['glass', 'old', 'classic', 'cinema', 'cinema2', 'cinema2curve', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },
+  'ai-twin': { path: '/ai-twin', title: 'AI Twin', compose: true, styles: ['glass', 'old', 'classic', 'cinema', 'cinema2', 'cinema2curve', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },
   home: { path: '/', title: 'Home', styles: [], colors: [] },
   // Data: private page, only in the panel (/panel/data); visitors always get 404 at /data (PANEL_ONLY in worker/index.js).
   // T-801 question/answer history and blog community moderation (accounts, comments, likes); public/data.html.
   data: { path: '/data', title: 'Data', panelOnly: true, styles: [], colors: [] },
   // The T-801 chat button on every page (public/t801.js): not a page, so no path and no /panel/t801; its controls
   // open beside the chat when it is clicked in any panel. Default = Old, the widget's original look.
-  t801: { path: null, title: 'T-801 chatbot', widget: true, styles: ['old', 'classic', 'cinema', 'cinema2', 'cinema2curve', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },
+  // trace: the vertical Trajectory strip beside the open chat on computers, shown to visitors or not (KV trace:t801, default off)
+  t801: { path: null, title: 'T-801 chatbot', widget: true, trace: true, compose: true, styles: ['old', 'classic', 'cinema', 'cinema2', 'cinema2curve', 'glass', 'spotlight', 'arctic', 'signature', 'journal', 'bento', 'research', 'swiss', 'masonry', 'copper'], colors: ALL_COLORS, toggle: true, shown: true },
 };
 
 // Before the Control Panel, each page stored one combined value in KV "style:<page>" (and "color:<page>").

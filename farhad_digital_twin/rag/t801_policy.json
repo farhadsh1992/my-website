@@ -7,6 +7,8 @@
   "enable_semantic_router": true,
   "enable_llm_router": true,
   "probe_site_for_general_queries": true,
+  "enable_taught_answers": true,
+  "taught_min_similarity": 0.93,
   "semantic_min_similarity": 0.4,
   "semantic_min_margin": 0.04,
   "llm_router_timeout_s": 20,

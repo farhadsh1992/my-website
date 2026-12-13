@@ -3,8 +3,10 @@
 // code play every path of the T-801 agent without the Render / Hugging Face servers:
 //   Hi (template, no search) · Blog + CV (grounded hybrid RAG, then the model writes) · Follow-up (contextual, no new
 //   search) · Chat (direct LLM, no sources) · General (site check finds passages) · Nothing found (relevance gate) ·
-//   Model down (passages shown instead) · Retrieval only (model "Retrieval (fast)" chosen) · ▶ All (one after another).
-// ai-twin.js asks window.T801_DEMO first in post(); the demo answers /turn and /reply, then switches itself off.
+//   Model down (passages shown instead) · Retrieval only (model "Retrieval (fast)" chosen) · Taught (an answer written on
+//   the Data page, rag/taught.py: matched before the router, no search, no model) · ▶ All (one after another).
+// ai-twin.js (post) and t801.js (postJSON) ask window.T801_DEMO first; the demo answers /turn and /reply, then switches
+// itself off. The chat button loads this file in panel mode and calls T801Demo.mount() for its own chat window.
 (function () {
   if (!window.SITE_PANEL_PREVIEW) return;
 
@@ -54,6 +56,13 @@
         route: route('GREETING', 'template', 'rules'), mode: 'template', retrieved: false, results: [], needs_reply: false,
         answer: "Hello! I'm T-801, Farhad Shadmand's AI assistant. Ask me about his research, experience, projects or blog.",
         timing: { classification_ms: 0.4, total_ms: 3 } } },
+    { id: 'taught', label: '📌 Taught', q: 'What is his favourite pizza?', turn: {
+        trace: [ctx(0), { step: 'taught', label: 'Taught answer · Data page', ms: 9.4,
+          detail: 'same meaning as “Favourite food of Farhad?” (similarity 0.95) → the answer saved on the Data page, no search and no language model' }],
+        route: { intent: 'TAUGHT', confidence: 0.95, routing_method: 'taught', response_mode: 'template', collection: 'all', language: 'en', rewritten_query: null, stages: [] },
+        mode: 'template', retrieved: false, results: [], needs_reply: false, found: true, taught: { id: 'demo', question: 'Favourite food of Farhad?', similarity: 0.95 },
+        answer: 'That is not on the website, but Farhad says: a Margherita, every time. (Demo: a taught answer from the Data page.)',
+        timing: { classification_ms: 9.4, total_ms: 11 } } },
     { id: 'blog', label: '📝 Blog', q: 'What does Farhad’s blog say about K-quants and I-quants?', turn: {
         trace: [ctx(1), router('semantic', 'WEBSITE_QUERY', 0.91, ['rules: —', 'semantic: WEBSITE_QUERY (cos 0.82, margin 0.21)'], 'K-quants I-quants quantization blog'),
                 gate('retrieval needed → hybrid search · collection blog')]
@@ -109,12 +118,15 @@
         timing: { classification_ms: 17.5, retrieval_ms: 12.9, total_ms: 32 } } }
   ];
 
+  // Real-life timing: routing + search on Render take 1.5–3 s; the language model on the free CPU Space writes for
+  // 30–60 s (so the whole question takes 30 s to 1 minute); a failing model is given up after the same wait.
+  function between(a, b) { return Math.round(a + Math.random() * (b - a)); }
   function delay(ms, value) { return new Promise(function (r) { setTimeout(function () { r(value); }, ms); }); }
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
 
   // The fake backend for one question; switches itself off after its last answer.
   function arm(sc) {
-    var safety = setTimeout(function () { if (window.T801_DEMO === demo) window.T801_DEMO = null; }, 30000);
+    var safety = setTimeout(function () { if (window.T801_DEMO === demo) window.T801_DEMO = null; }, 120000);
     var demo = {
       answer: function (path, body) {
         if (path === '/turn') {
@@ -125,9 +137,15 @@
           if (!writes && turn.mode === 'contextual') turn.answer = 'Here is what I found earlier (no language model):';
           if (!writes && turn.mode === 'direct_llm') { turn.answer = 'I can only answer questions about Farhad’s website right now.'; }
           if (!turn.needs_reply) done();
-          return delay(650, turn);
+          return delay(turn.needs_reply ? between(1500, 3000) : between(1200, 2500), turn);
         }
-        if (path === '/reply') { done(); return delay(sc.reply.mode === 'llm' ? 2600 : 1800, copy(sc.reply)); }
+        if (path === '/reply') {
+          done();
+          var rep = copy(sc.reply);
+          if (rep.mode === 'llm' && sc.turn.mode !== 'direct_llm') rep.sources = copy(sc.turn.results).slice(0, Math.max(1, body.top_k || 1));
+          if (rep.mode === 'llm') { rep.seconds = Math.round(between(28000, 57000) / 100) / 10; rep.timing = { llm_ms: rep.seconds * 1000 }; }
+          return delay(rep.mode === 'llm' ? rep.seconds * 1000 : between(30000, 55000), rep);
+        }
         return Promise.reject(new Error('demo: no ' + path));
       }
     };
@@ -135,14 +153,28 @@
     window.T801_DEMO = demo;
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
-    var form = document.getElementById('chat-form');
-    var input = document.getElementById('chat-input');
-    var log = document.getElementById('chat-log');
-    var modelSelect = document.getElementById('model-select');
-    var send = form && form.querySelector('button[type="submit"]');
-    if (!form || !input || !log) return;
+  var cssDone = false;
+  function addCss() {
+    if (cssDone) return;
+    cssDone = true;
+    var css = document.createElement('style');
+    css.textContent =
+      '.twin-demo{display:flex;align-items:center;gap:6px;padding:6px 10px;overflow-x:auto;scrollbar-width:none;border-bottom:1px dashed color-mix(in srgb,currentColor 25%,transparent);flex:none}' +
+      '.twin-demo::-webkit-scrollbar{display:none}' +
+      '.twin-demo-tag{flex:none;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin-right:2px}' +
+      '.twin-demo-btn{flex:none;font:inherit;font-size:.76rem;line-height:1;padding:6px 10px;border-radius:999px;cursor:pointer;color:inherit;' +
+        'background:color-mix(in srgb,currentColor 8%,transparent);border:1px solid color-mix(in srgb,currentColor 22%,transparent);white-space:nowrap}' +
+      '.twin-demo-btn:hover{background:color-mix(in srgb,currentColor 16%,transparent)}' +
+      '.twin-demo-all{font-weight:700;border-color:#22c55e;color:#22c55e}' +
+      '.twin-demo.is-busy .twin-demo-btn{opacity:.45;cursor:wait}' +
+      '.t801 .twin-demo{padding:6px 12px;font-size:13px}.t801 .twin-demo-btn{font-size:12px;padding:5px 9px}';
+    document.head.appendChild(css);
+  }
 
+  // The row of demo buttons for one chat: o = { form, input, send, log, modelSelect }; the row goes just above o.log.
+  function mount(o) {
+    if (!o || !o.form || !o.input || !o.log || o.log.parentNode.querySelector('.twin-demo')) return;
+    addCss();
     var bar = document.createElement('div');
     bar.className = 'twin-demo';
     bar.setAttribute('role', 'group');
@@ -154,22 +186,23 @@
     bar.appendChild(tag);
 
     var running = false;
-    function busy() { return running || (send && send.disabled); }
+    function busy() { return running || (o.send && o.send.disabled); }
     function ask(sc) {
       return new Promise(function (resolve) {
         var prevModel = null;
-        if (sc.fast && modelSelect) { prevModel = modelSelect.value; modelSelect.value = 'retrieval'; }
+        if (sc.fast && o.modelSelect) { prevModel = o.modelSelect.value; o.modelSelect.value = 'retrieval'; }
         arm(sc);
-        input.value = sc.q;
-        form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true }));
-        if (prevModel !== null) modelSelect.value = prevModel;   // only this question uses Retrieval (fast)
+        o.input.value = sc.q;
+        o.form.requestSubmit ? o.form.requestSubmit() : o.form.dispatchEvent(new Event('submit', { cancelable: true }));
+        if (prevModel !== null) o.modelSelect.value = prevModel;   // only this question uses Retrieval (fast)
         var t = setInterval(function () {
-          if (send && send.disabled) return;
+          if (o.send && o.send.disabled) return;
           if (window.T801_DEMO) return;
           clearInterval(t); setTimeout(resolve, 400);
         }, 200);
       });
     }
+    function lock(on) { running = on; bar.classList.toggle('is-busy', on); }
 
     SCENARIOS.forEach(function (sc) {
       var b = document.createElement('button');
@@ -179,8 +212,8 @@
       b.title = sc.q;
       b.addEventListener('click', function () {
         if (busy()) return;
-        running = true; bar.classList.add('is-busy');
-        ask(sc).then(function () { running = false; bar.classList.remove('is-busy'); });
+        lock(true);
+        ask(sc).then(function () { lock(false); });
       });
       bar.appendChild(b);
     });
@@ -191,23 +224,21 @@
     all.title = 'Ask every demo question, one after another';
     all.addEventListener('click', function () {
       if (busy()) return;
-      running = true; bar.classList.add('is-busy');
+      lock(true);
       SCENARIOS.reduce(function (p, sc) { return p.then(function () { return ask(sc).then(function () { return delay(1200); }); }); }, Promise.resolve())
-        .then(function () { running = false; bar.classList.remove('is-busy'); });
+        .then(function () { lock(false); });
     });
     bar.appendChild(all);
+    o.log.parentNode.insertBefore(bar, o.log);
+  }
+  // The T-801 chat button (t801.js) loads this file in panel mode and calls T801Demo.mount() with its own chat.
+  window.T801Demo = { mount: mount };
 
-    log.parentNode.insertBefore(bar, log);
-    var css = document.createElement('style');
-    css.textContent =
-      '.twin-demo{display:flex;align-items:center;gap:6px;padding:6px 10px;overflow-x:auto;scrollbar-width:none;border-bottom:1px dashed color-mix(in srgb,currentColor 25%,transparent);flex:none}' +
-      '.twin-demo::-webkit-scrollbar{display:none}' +
-      '.twin-demo-tag{flex:none;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin-right:2px}' +
-      '.twin-demo-btn{flex:none;font:inherit;font-size:.76rem;line-height:1;padding:6px 10px;border-radius:999px;cursor:pointer;color:inherit;' +
-        'background:color-mix(in srgb,currentColor 8%,transparent);border:1px solid color-mix(in srgb,currentColor 22%,transparent);white-space:nowrap}' +
-      '.twin-demo-btn:hover{background:color-mix(in srgb,currentColor 16%,transparent)}' +
-      '.twin-demo-all{font-weight:700;border-color:#22c55e;color:#22c55e}' +
-      '.twin-demo.is-busy .twin-demo-btn{opacity:.45;cursor:wait}';
-    document.head.appendChild(css);
+  // AI Twin page
+  document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('chat-form');
+    if (!form) return;
+    mount({ form: form, input: document.getElementById('chat-input'), send: form.querySelector('button[type="submit"]'),
+            log: document.getElementById('chat-log'), modelSelect: document.getElementById('model-select') });
   });
 })();

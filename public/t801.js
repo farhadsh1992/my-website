@@ -168,7 +168,7 @@
     return node;
   }
 
-  var root, launcher, panel, log, form, input, sendBtn, titleSub, closeBtn, modelPick, greeted = false, busy = false;
+  var root, launcher, panel, log, form, input, sendBtn, titleSub, closeBtn, modelPick, headPic, greeted = false, busy = false;
 
   // ---- Animated covers ----
   var covers = [];          // animated <img> laid over each static portrait
@@ -292,7 +292,7 @@
     panel.hidden = true;
 
     var head = el('header', 't801-head');
-    var headImg = el('span', 't801-head-avatar');
+    var headImg = headPic = el('span', 't801-head-avatar');
     var headStatic = el('img', 't801-cover-static');
     headStatic.src = AVATAR;
     headStatic.alt = '';
@@ -333,11 +333,24 @@
     sendBtn.type = 'submit';
     form.appendChild(input);
     form.appendChild(sendBtn);
+    compose = window.T801Compose({ form: form, input: input, send: sendBtn, log: log, scope: root, row: function (text) {
+      var row = el('div', 't801-row t801-row--user'), b = el('div', 't801-bubble', text);
+      row.appendChild(b);
+      return { row: row, bubble: b };
+    } });
 
     panel.appendChild(head);
     panel.appendChild(log);
     panel.appendChild(form);
     root.appendChild(panel);
+    // Computers only: the vertical Trajectory strip at the left of the open chat (see trace below; t801.css).
+    traceEl = el('aside', 't801-trace');
+    traceEl.setAttribute('aria-label', 'Trajectory');
+    traceEl.appendChild(el('span', 't801-trace-title', 'Trajectory'));
+    traceList = el('ol', 't801-trace-steps');
+    traceEl.appendChild(traceList);
+    root.appendChild(traceEl);
+    wireTrace();
     root.appendChild(launcher);
     document.body.appendChild(root);
 
@@ -371,6 +384,14 @@
     modelPick.value = savedModel() || 'qwen3-1.7b';   // may have changed on the AI Twin page
   }
 
+  // Phones get the one-line greeting; in the panel, the Control Panel's Website / Mobile choice decides (previewSize).
+  var greetBubble = null;
+  function greetKey() {
+    var phone = previewSize ? previewSize === 'mobile' : window.matchMedia('(max-width: 640px)').matches;
+    return phone ? 'greetingShort' : 'greeting';
+  }
+  function refreshGreeting() { if (greetBubble) greetBubble.textContent = t(greetKey()); }
+
   function open() {
     applyText();
     panel.hidden = false;
@@ -378,11 +399,11 @@
     launcher.setAttribute('aria-expanded', 'true');
     if (!greeted) {
       greeted = true;
-      botText(t(window.matchMedia('(max-width: 640px)').matches ? 'greetingShort' : 'greeting'));
+      greetBubble = typedBubble(botRow(), t(greetKey()));
     }
     setCover(baseState());          // ready (ask-me), or thinking again if a search is still pending
     if (!reducedMotion.matches) preloadAnims();
-    setTimeout(function () { input.focus(); }, 50);
+    if (!phoneMq.matches) setTimeout(function () { input.focus(); }, 50);   // phones: no keyboard until the visitor taps "Ask me"
   }
 
   function close() {
@@ -414,10 +435,42 @@
     return body;
   }
 
+
+  // Typing effect for the greeting and the final answers: letter by letter like a person, quicker for long texts,
+  // short pauses after spaces and punctuation; instant with "reduce motion". t801.css styles .t8-typing (caret).
+  function typeInto(node, text, done) {
+    text = String(text == null ? '' : text);
+    if (reducedMotion.matches || !text) { node.t8Tok = (node.t8Tok || 0) + 1; node.classList.remove('t8-typing'); node.textContent = text; if (done) done(); return; }
+    var tok = node.t8Tok = (node.t8Tok || 0) + 1, written = '';
+    node.textContent = '';
+    node.classList.add('t8-typing');
+    var i = 0, per = Math.max(5, Math.min(30, 2600 / text.length)), step = per < 10 ? 3 : per < 16 ? 2 : 1;
+    (function tick() {
+      var follow = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+      if (node.t8Tok !== tok) return;                                  // newer text typed into this node
+      if (node.textContent !== written) { node.classList.remove('t8-typing'); return; }   // replaced by other content
+      i = Math.min(text.length, i + step);
+      node.textContent = written = text.slice(0, i);
+      if (follow) log.scrollTop = log.scrollHeight;
+      if (i >= text.length) { node.classList.remove('t8-typing'); if (done) done(); return; }
+      var ch = text.charAt(i - 1);
+      var pause = /[.!?]/.test(ch) ? per * 7 : /[,;:]/.test(ch) ? per * 4 : ch === ' ' ? per * 1.4 : per;
+      setTimeout(tick, pause * (0.7 + Math.random() * 0.6));
+    })();
+  }
+  function typedBubble(body, text, done) {
+    var b = el('div', 't801-bubble');
+    body.appendChild(b);
+    typeInto(b, text, done);
+    return b;
+  }
+
+  // Every chat message types itself out, status lines ("Generating grounded answer…") too.
   function botText(text) {
     var body = botRow();
-    var bubble = el('div', 't801-bubble', text);
+    var bubble = el('div', 't801-bubble');
     body.appendChild(bubble);
+    typeInto(bubble, text);
     scrollDown();
     return bubble;
   }
@@ -524,9 +577,246 @@
     return 'after-answering';
   }
 
+  // ---- Conversation log for the Data page (/panel/data; worker/t801_log.js, POST /api/log/t801) ----
+  // One record per question: the question, the answer, the path, the model and every Trajectory step, sent when
+  // the answer is done. Used by this chat and by the AI Twin page (ai-twin.js). The panel's offline demo
+  // questions (twin-demo.js, window.T801_DEMO) are not logged.
+  var MODEL_NAMES = { 'qwen3-1.7b': 'Qwen3 1.7B', 'bitnet-2b': 'BitNet 2B', 'retrieval': 'Retrieval (fast)' };
+  window.T801Log = window.T801Log || {
+    start: function (o) {
+      var rec = { question: o.question, client: o.client, lang: o.lang, session: o.session, model: o.model,
+        page: location.pathname.replace(/^\/panel\/?/, '/'), panel: !!window.SITE_PANEL_PREVIEW, steps: [],
+        demo: !!window.T801_DEMO, t0: Date.now(), mode: null, intent: '', found: false, answer: null, sources: [],
+        wrote: false, taught: '' };
+      return {
+        step: function (label, detail, ms, items, state) {
+          rec.steps.push({ label: label, detail: detail || '', ms: ms == null ? null : ms, state: state || '',
+            items: items && items.length ? items.slice(0, 5).map(function (it) {
+              return { rank: it.rank, title: it.title, kept: !!it.kept, rrf: it.rrf, cosine: it.cosine };
+            }) : undefined });
+          return rec.steps.length - 1;
+        },
+        update: function (i, detail, state, ms) {
+          var st = rec.steps[i];
+          if (!st) return;
+          if (detail) st.detail = detail;
+          st.state = state || '';
+          if (ms != null) st.ms = ms;
+        },
+        turn: function (turn) {
+          var r = turn.route || {};
+          rec.mode = turn.mode || r.response_mode || null; rec.intent = r.intent || ''; rec.found = !!turn.found;
+          rec.taught = turn.taught && turn.taught.id || '';
+          if (turn.answer != null) rec.answer = turn.answer;
+          rec.sources = (turn.results || []).map(function (c) { return { title: c.title, path: c.path || c.url }; });
+        },
+        reply: function (ans) {
+          if (ans && ans.mode === 'llm' && ans.answer) { rec.answer = ans.answer; rec.wrote = true; }
+          if (ans && ans.sources && ans.sources.length) rec.sources = ans.sources.map(function (c) { return { title: c.title, path: c.path || c.url }; });
+        },
+        fail: function () { rec.mode = 'error'; },
+        send: function () {
+          if (rec.demo || rec.sent) return;
+          rec.sent = true;
+          var answer = rec.answer;
+          if (!answer && rec.sources.length && rec.mode !== 'error') answer = 'Passages: ' + rec.sources.map(function (s) { return s.title; }).join('; ');
+          var body = { question: rec.question, answer: answer, mode: rec.mode || 'error', intent: rec.intent, found: rec.found,
+            model: rec.wrote ? (MODEL_NAMES[rec.model] || rec.model) : rec.model === 'retrieval' && rec.sources.length ? MODEL_NAMES.retrieval : '—',
+            reply_ms: Date.now() - rec.t0, sources: rec.sources.slice(0, 8), steps: rec.steps, lang: rec.lang, session: rec.session,
+            page: rec.page, client: rec.client, panel: rec.panel, taught: rec.taught };
+          try {
+            fetch('/api/log/t801', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true })
+              .catch(function () {});
+          } catch (e) {}
+        }
+      };
+    }
+  };
+  var curLog = null;
+
+  // ---- Thinking light: the CV page's travelling light (cv-exec.css, round the photo and Download CV) runs round
+  // T-801's pictures while it works, in a colour for each step (t801.css .t8-ring, data-t8-phase). Shared with the
+  // AI Twin page: window.T801Ring(scope, targets) → { phase(label), stop() }; targets() lists the pictures now
+  // (the newest message's avatar changes while T-801 answers, so it is re-checked every 200 ms).
+  var PHASES = [[/^(Question received|Conversation context|Intent router|Retrieval necessity)/, 'route'], [/^Taught answer/, 'taught'],
+    [/^(Site check|Embed question|Route|Keyword search|Semantic search)/, 'search'],
+    [/^(Reciprocal Rank|Relevance check|Retrieval finished|Retrieval answer)/, 'rank'], [/^Earlier evidence/, 'reuse'],
+    [/^(Generate answer|Direct reply|Contextual reply)/, 'write'], [/^Reply/, 'reply'], [/^(Nothing relevant|Failed)/, 'warn']];
+  window.T801Ring = window.T801Ring || function (scope, targets) {
+    var rings = [], timer;
+    function sync() {
+      var want = targets().filter(function (t) { return t && t.isConnected && t.offsetWidth; });
+      rings = rings.filter(function (r) {
+        if (want.indexOf(r.t) !== -1 && r.el.isConnected) return true;
+        r.el.remove(); return false;
+      });
+      want.forEach(function (t) {
+        var r = rings.filter(function (x) { return x.t === t; })[0];
+        if (!r) {
+          t.parentNode.classList.add('t8-ring-host');
+          var el = document.createElement('span');
+          el.className = 't8-ring';
+          el.setAttribute('aria-hidden', 'true');
+          t.parentNode.appendChild(el);
+          r = { t: t, el: el };
+          rings.push(r);
+          requestAnimationFrame(function () { el.classList.add('is-on'); });
+        }
+        var cs = getComputedStyle(t);
+        r.el.style.left = (t.offsetLeft - 4) + 'px';
+        r.el.style.top = (t.offsetTop - 4) + 'px';
+        r.el.style.width = (t.offsetWidth + 8) + 'px';
+        r.el.style.height = (t.offsetHeight + 8) + 'px';
+        r.el.style.borderRadius = cs.borderRadius === '50%' || parseFloat(cs.borderRadius) >= t.offsetWidth / 2 ? '50%' : 'calc(' + cs.borderRadius + ' + 4px)';
+      });
+    }
+    scope.setAttribute('data-t8-phase', 'route');
+    sync();
+    timer = setInterval(sync, 200);
+    return {
+      phase: function (label) {
+        for (var i = 0; i < PHASES.length; i++) if (PHASES[i][0].test(label || '')) { scope.setAttribute('data-t8-phase', PHASES[i][1]); break; }
+        sync();
+      },
+      stop: function () {
+        clearInterval(timer);
+        rings.forEach(function (r) { r.el.classList.remove('is-on'); setTimeout(function () { r.el.remove(); }, 400); });
+        rings = [];
+        scope.removeAttribute('data-t8-phase');
+      }
+    };
+  };
+  var ring = null;
+
+  // ---- Writing in the chat (both chats; t801.css .t8-draft). Every size: what is typed in the "Ask me" box shows at
+  // once as your next message, in a dashed box at the end of the chat; it disappears when the box is emptied and turns
+  // into the real message on Send. Phones (≤640px), when switched on in the panel (KV compose:<page>, default on):
+  // tapping "Ask me" opens that box for writing right in the chat, the "Ask me" bar hides while the keyboard is up,
+  // and the box's own ➤ (or Enter) sends it. window.T801Compose(o) with o = { form, input, send, log, scope,
+  // row(text) → { row, bubble } } → { setDirect(on) }.
+  window.T801Compose = window.T801Compose || function (o) {
+    var phone = window.matchMedia ? matchMedia('(max-width: 640px)') : { matches: false };
+    var direct = true, draft = null, editing = false;
+    function useDirect() { return direct && phone.matches; }
+    function ensure() {
+      if (!draft) {
+        draft = o.row('');
+        draft.row.classList.add('t8-draft');
+        var b = draft.bubble;
+        b.classList.add('t8-draft-bubble');
+        b.addEventListener('click', function () { if (useDirect() && !editing) edit(); });
+        b.addEventListener('input', function () {
+          if (!editing) return;
+          o.input.value = b.innerText.replace(/\n+$/, '');
+          b.classList.toggle('is-empty', !o.input.value);
+          keepVisible();
+        });
+        b.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendNow(); }
+          if (e.key === 'Escape') { e.preventDefault(); b.blur(); }
+        });
+        b.addEventListener('blur', function () {
+          setTimeout(function () { if (editing && document.activeElement !== b) stopEdit(); }, 150);
+        });
+        var send = draft.send = document.createElement('button');
+        send.type = 'button';
+        send.className = 't8-draft-send';
+        send.setAttribute('aria-label', 'Send');
+        send.textContent = '➤';
+        send.addEventListener('pointerdown', function (e) { e.preventDefault(); });   // keep the keyboard up until sent
+        send.addEventListener('click', sendNow);
+        draft.row.appendChild(send);
+      }
+      if (draft.row !== o.log.lastElementChild) o.log.appendChild(draft.row);
+      return draft;
+    }
+    function drop() {
+      if (draft) { draft.row.remove(); draft = null; }
+      editing = false;
+      o.scope.classList.remove('t8-composing');
+    }
+    function keepVisible() { o.log.scrollTop = o.log.scrollHeight; }
+    function mirror() {
+      if (editing) return;
+      var text = o.input.value;
+      if (!text.trim()) { drop(); return; }
+      ensure().bubble.textContent = text;
+      keepVisible();
+    }
+    function edit() {
+      var d = ensure(), b = d.bubble;
+      editing = true;
+      o.scope.classList.add('t8-composing');
+      d.row.classList.add('is-editing');
+      try { b.contentEditable = 'plaintext-only'; } catch (e) {}
+      if (b.contentEditable !== 'plaintext-only') b.contentEditable = 'true';
+      b.setAttribute('role', 'textbox');
+      b.setAttribute('aria-label', o.input.getAttribute('aria-label') || o.input.placeholder || 'Message');
+      b.setAttribute('data-ph', o.input.placeholder || '');
+      b.textContent = o.input.value;
+      b.classList.toggle('is-empty', !o.input.value);
+      if (o.send) {                     // the ➤ looks like this chat's own Send button
+        var sc = getComputedStyle(o.send);
+        d.send.style.backgroundColor = sc.backgroundColor;
+        d.send.style.backgroundImage = sc.backgroundImage;
+        d.send.style.color = sc.color;
+      }
+      b.focus();
+      try {
+        var r = document.createRange(); r.selectNodeContents(b); r.collapse(false);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      } catch (e) {}
+      keepVisible();
+      setTimeout(keepVisible, 350);   // after the keyboard has come up
+    }
+    function stopEdit() {
+      editing = false;
+      o.scope.classList.remove('t8-composing');
+      if (!draft) return;
+      draft.row.classList.remove('is-editing');
+      draft.bubble.removeAttribute('contenteditable');
+      draft.bubble.removeAttribute('role');
+      if (!o.input.value.trim()) drop();
+    }
+    function sendNow() {
+      if (!draft) return;
+      var text = editing ? draft.bubble.innerText.trim() : o.input.value.trim();
+      if (!text) return;
+      o.input.value = text;
+      var b = draft.bubble;
+      editing = false;
+      drop();
+      if (b === document.activeElement) b.blur();
+      if (o.form.requestSubmit) o.form.requestSubmit(); else if (o.send) o.send.click();
+    }
+    o.input.addEventListener('input', mirror);
+    o.form.addEventListener('submit', function () {
+      if (editing) return;
+      drop();
+      setTimeout(mirror, 0);          // a question that was not sent (T-801 still busy) keeps its box
+    }, true);
+    // phones: a tap on "Ask me" opens the box in the chat instead of the bar (touchend keeps the keyboard request
+    // inside the tap, so iOS shows the keyboard for the box)
+    o.input.addEventListener('touchend', function (e) { if (useDirect()) { e.preventDefault(); edit(); } }, { passive: false });
+    o.input.addEventListener('focus', function () { if (useDirect() && !editing) edit(); });
+    if (window.visualViewport) visualViewport.addEventListener('resize', function () { if (editing) keepVisible(); });
+    return {
+      setDirect: function (on) {
+        direct = on !== false;
+        o.scope.classList.toggle('t8-compose-direct', direct);
+        if (!direct && editing) { if (draft) draft.bubble.blur(); stopEdit(); mirror(); }
+      }
+    };
+  };
+  var compose = null;
+
+
+
   var MODEL_LABELS = { 'qwen3-1.7b': 'Qwen3 1.7B', 'bitnet-2b': 'BitNet 2B' };
 
   function postJSON(path, body, signal) {
+    // Panel-only demo questions (twin-demo.js) answer with preset, offline replies.
+    if (window.T801_DEMO && window.T801_DEMO.answer) return window.T801_DEMO.answer(path, body);
     return fetch(API_BASE + path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -582,7 +872,7 @@
 
   function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
 
-  function setStatus(node, key) { if (node) node.textContent = t(key); }
+  function setStatus(node, key) { if (node) typeInto(node, t(key)); }
 
   function debugBox(body, turn, extra) {
     if (!debugOn() || !turn || !turn.route) return;
@@ -620,32 +910,47 @@
   // The LLM half of a turn (POST /reply): grounded (C), contextual (D) or direct (B) answer.
   function writeReply(question, turn, model, statusNode, signal) {
     var k = topK();
+    var gen = trace.add((turn.mode === 'direct_llm' ? 'Direct reply · ' : turn.mode === 'contextual' ? 'Contextual reply · ' : 'Generate answer · ') + (MODEL_LABELS[model] || model),
+                        'the language model is writing…', 'running');
     return postJSON('/reply', {
       message: question, mode: turn.mode, ids: (turn.results || []).map(function (r) { return r.id; }),
       session_id: sessionId(), turn_id: turn.turn_id, top_k: k, model: model, temperature: savedTemperature()
     }, signal).then(function (ans) {
+      if (curLog) curLog.reply(ans);
       removeRow(statusNode);
+      dropTop1();
       var body = botRow();
+      var wrote = ans.mode === 'llm' && ans.answer;
+      if (gen) gen.done(wrote || turn.mode === 'direct_llm' ? null : 'warn', wrote ? 'answer written by ' + (MODEL_LABELS[model] || model) + (ans.seconds ? ' in ' + ans.seconds + ' s' : '') : 'the model did not answer');
+      trace.add('Reply', wrote ? 'answer written by the language model' : 'model unavailable: passages shown instead');
       if (turn.mode !== 'direct_llm' && !(ans.mode === 'llm' && ans.answer)) {
         // as on the AI Twin page: the model could not write, so the passages are the answer
         passagesInstead(body, turn, question);
         debugBox(body, turn, ans);
         return 'after-answering';
       }
-      body.appendChild(el('div', 't801-bubble', ans.answer || t('noModel')));
-      if (turn.mode !== 'direct_llm') {
-        sourceLinks(body, ans.sources, t('sources') + ' · ' + (MODEL_LABELS[model] || model) + (ans.seconds ? ' · ' + ans.seconds + ' s' : ''));
-      }
-      debugBox(body, turn, ans);
+      typedBubble(body, ans.answer || t('noModel'), function () {
+        if (turn.mode !== 'direct_llm') {
+          sourceLinks(body, ans.sources, t('sources') + ' · ' + (MODEL_LABELS[model] || model) + (ans.seconds ? ' · ' + ans.seconds + ' s' : ''));
+        }
+        debugBox(body, turn, ans);
+      });
       log.scrollTop = Math.max(0, body.parentNode.offsetTop - 8);
       return 'after-answering';
     }, function () {
       removeRow(statusNode);
+      dropTop1();
+      if (gen) gen.done('warn', 'the model did not answer');
+      trace.add('Reply', 'model unavailable: passages shown instead', 'warn');
       if (turn.mode === 'direct_llm') { botText(t('noModel')); return 'after-answering'; }
       passagesInstead(botRow(), turn, question);
       return 'after-answering';
     });
   }
+  // The "Retrieval · top-k=1" message is shown only until the final answer (or the passages instead) arrives.
+  var top1Row = null;
+  function dropTop1() { if (top1Row && top1Row.parentNode) top1Row.parentNode.removeChild(top1Row); top1Row = null; }
+
   // The model is unavailable (or failed): show the retrieved passages, like the AI Twin page does.
   function passagesInstead(body, turn, question) {
     var sources = (turn.results || []).slice(0, Math.max(topK(), 1));
@@ -658,17 +963,22 @@
   // Intent-aware flow: POST /turn routes the message (and searches only if needed), then POST /reply
   // writes the answer with the language model when the route needs one.
   function askAdaptive(question, model, status, signal) {
-    return postJSON('/turn', { message: question, session_id: sessionId(), lang: lang(), top_k: topK(), model: model }, signal)
+    return postJSON('/turn', { message: question, session_id: sessionId(), lang: lang(), top_k: topK(), model: model, trace: true }, signal)
       .then(function (turn) {
-        if (turn.error) { removeRow(status); botText(t('error')); return 'sad'; }
+        if (turn.error) { if (curLog) curLog.fail(); removeRow(status); botText(t('error')); trace.add('Failed', turn.error, 'warn'); return 'sad'; }
+        if (curLog) curLog.turn(turn);
+        return trace.play(turn.trace).then(function () { return turnPaths(turn); });
+      });
+    function turnPaths(turn) {
         var r = turn.route || {};
         // No retrieval: a direct reply (template, clarification) is already here.
         if (turn.answer != null && !(turn.results && turn.results.length)) {
           removeRow(status);
           var body = botRow();
-          body.appendChild(el('div', 't801-bubble', turn.answer));
+          typedBubble(body, turn.answer);
           debugBox(body, turn);
           log.scrollTop = Math.max(0, body.parentNode.offsetTop - 8);
+          trace.add('Reply', 'direct response, no search and no language model');
           return r.intent === 'GREETING' || r.intent === 'SMALL_TALK' ? 'happy' : 'after-answering';
         }
         if (turn.mode === 'direct_llm') {
@@ -677,6 +987,7 @@
         }
         if (turn.mode === 'contextual') {
           setStatus(status, 'contextStatus');
+          trace.add('Earlier evidence', 'passages of the previous answer reused, no new search');
           return wait(250).then(function () {
             if (turn.needs_reply) { setStatus(status, 'preparing'); return writeReply(question, turn, model, status, signal); }
             removeRow(status);
@@ -684,6 +995,7 @@
             b.appendChild(el('div', 't801-bubble', turn.answer || t('found')));
             (turn.results || []).forEach(function (src) { b.appendChild(sourceCard(src, question)); });
             debugBox(b, turn);
+            trace.add('Reply', 'earlier passages shown, no language model');
             return 'after-answering';
           });
         }
@@ -691,9 +1003,10 @@
         setStatus(status, 'searchingSite');
         return wait(260).then(function () { setStatus(status, 'ranking'); return wait(260); }).then(function () {
           var results = turn.results || [];
-          if (!results.length) { removeRow(status); var nb = botRow(); nb.appendChild(el('div', 't801-bubble', t('none'))); debugBox(nb, turn); return 'not-found'; }
+          if (!results.length) { removeRow(status); var nb = botRow(); typedBubble(nb, t('none')); debugBox(nb, turn); trace.add('Nothing relevant found', 'no passage passed the relevance check', 'warn'); return 'not-found'; }
           if (!turn.needs_reply) {
             removeRow(status);
+            trace.add('Reply', 'retrieval only: passages shown, no language model');
             var mood = showAnswer({ found: true, sources: results.slice(0, topK()) }, question);
             debugBox(log.lastChild.querySelector('.t801-bot-body'), turn);
             return mood;
@@ -702,25 +1015,134 @@
           var first = botRow();
           first.appendChild(el('div', 't801-sources-label', 'Retrieval · top-k=1'));
           first.appendChild(sourceCard(results[0], question));
+          top1Row = first.parentNode;
           log.scrollTop = Math.max(0, first.parentNode.offsetTop - 8);
+          trace.add('Retrieval answer · top-k=1', 'best passage shown: ' + results[0].title);
           var writing = botText(t('generating'));
           writing.classList.add('t801-status');
           return writeReply(question, turn, model, writing, signal);
         });
-      });
+    }
   }
+
+  // Open the strip to the left with every step's details: the mouse resting on it opens it while it stays
+  // (.is-peek); a click pins it open (.is-open), a second click, a click outside or Escape closes it.
+  function wireTrace() {
+    var hoverT = 0, leaveT = 0;
+    traceEl.tabIndex = 0;
+    traceEl.setAttribute('role', 'button');
+    traceEl.setAttribute('aria-expanded', 'false');
+    function sync() { traceEl.setAttribute('aria-expanded', String(traceEl.classList.contains('is-open') || traceEl.classList.contains('is-peek'))); }
+    function shut(cls) {
+      if (!traceEl.classList.contains(cls)) return;
+      traceEl.classList.remove(cls);
+      if (!traceEl.classList.contains('is-open') && !traceEl.classList.contains('is-peek')) {
+        traceEl.classList.add('is-closing');
+        setTimeout(function () { traceEl.classList.remove('is-closing'); traceList.scrollTop = traceList.scrollHeight; }, 260);
+      }
+      sync();
+    }
+    function grow(cls) {
+      if (traceEl.classList.contains('is-open') || traceEl.classList.contains('is-peek')) { traceEl.classList.add(cls); sync(); return; }
+      traceEl.classList.remove('is-closing');
+      traceEl.classList.add(cls);
+      sync();
+    }
+    traceEl.addEventListener('mouseenter', function () { clearTimeout(leaveT); hoverT = setTimeout(function () { grow('is-peek'); }, 160); });
+    traceEl.addEventListener('mouseleave', function () { clearTimeout(hoverT); leaveT = setTimeout(function () { shut('is-peek'); }, 260); });
+    traceEl.addEventListener('click', function () {
+      if (traceEl.classList.contains('is-open')) { shut('is-open'); shut('is-peek'); } else grow('is-open');
+    });
+    traceEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); traceEl.classList.contains('is-open') ? shut('is-open') : grow('is-open'); }
+    });
+    document.addEventListener('pointerdown', function (e) { if (traceEl.classList.contains('is-open') && !traceEl.contains(e.target)) shut('is-open'); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut('is-open'); });
+  }
+
+  // ---- Trajectory strip (computers): one green dot per step with a short tag; hover = full step name ----
+  var traceEl = null, traceList = null;
+  var SHORT = [[/^Question received/, '? get'], [/^Conversation context/, 'context'], [/^Intent router/, 'intent'],
+    [/^Retrieval necessity/, 'gate'], [/^Site check/, 'site'], [/^Embed question/, 'embed'], [/^Route/, 'route'],
+    [/^Keyword search/, 'BM25'], [/^Semantic search/, 'vector'], [/^Reciprocal Rank/, 'RRF'], [/^Relevance check/, 'check'],
+    [/^Retrieval finished/, 'found'], [/^Taught answer/, 'taught'], [/^Earlier evidence/, 'reuse'], [/^Nothing relevant/, 'none'],
+    [/^Retrieval answer/, 'top-1'], [/^(Generate answer|Direct reply|Contextual reply)/, 'write'], [/^Reply/, 'reply'], [/^Failed/, 'error']];
+  function shortOf(label) {
+    for (var i = 0; i < SHORT.length; i++) if (SHORT[i][0].test(label || '')) return SHORT[i][1];
+    return String(label || '').split(/[\s·]/)[0].toLowerCase().slice(0, 8);
+  }
+  function fmtMs(ms) { return ms == null ? '' : ms >= 1000 ? (ms / 1000).toFixed(1) + ' s' : (ms < 10 ? Number(ms).toFixed(1) : Math.round(ms)) + ' ms'; }
+  var trace = {
+    reset: function () { if (traceList) { traceList.textContent = ''; traceEl.classList.remove('has-steps'); } },
+    // a step: dot + short tag (folded); full name, time, detail and top matches show when the strip is open
+    add: function (label, detail, state, ms, items) {
+      var rec = curLog, idx = rec ? rec.step(label, detail, ms, items, state) : -1;
+      if (ring) ring.phase(label);
+      if (!traceList) return { done: function (st, d) { if (rec) rec.update(idx, d, st); } };
+      var li = el('li', 't801-trace-step' + (state ? ' is-' + state : ''));
+      li.title = label + (detail ? ' — ' + detail : '');
+      li.appendChild(el('i', 't801-trace-dot'));
+      li.appendChild(el('span', 't801-trace-tag', shortOf(label)));
+      var full = el('div', 't801-trace-full');
+      var top = el('div', 't801-trace-top');
+      top.appendChild(el('strong', null, label));
+      var msEl = el('span', 't801-trace-ms', fmtMs(ms));
+      top.appendChild(msEl);
+      full.appendChild(top);
+      var det = el('div', 't801-trace-detail', detail || '');
+      full.appendChild(det);
+      if (items && items.length) {
+        var ul = el('ul', 't801-trace-items');
+        items.slice(0, 3).forEach(function (it) {
+          var extra = it.rrf != null ? ' · rrf ' + it.rrf.toFixed(4) : it.cosine != null ? ' · cos ' + Number(it.cosine).toFixed(2) : '';
+          ul.appendChild(el('li', it.kept ? 'kept' : null, (it.rank ? it.rank + '. ' : '') + (it.title || '') + extra));
+        });
+        full.appendChild(ul);
+      }
+      li.appendChild(full);
+      traceList.appendChild(li);
+      traceEl.classList.add('has-steps');
+      traceList.scrollTop = traceList.scrollHeight;
+      var t0 = Date.now(), tick = state === 'running' ? setInterval(function () { msEl.textContent = fmtMs(Date.now() - t0); }, 100) : 0;
+      return { done: function (st, d) {
+        clearInterval(tick);
+        if (rec) rec.update(idx, d, st, state === 'running' ? Date.now() - t0 : null);
+        if (state === 'running') msEl.textContent = fmtMs(Date.now() - t0);
+        if (d) { det.textContent = d; li.title = label + ' — ' + d; }
+        li.className = 't801-trace-step' + (st ? ' is-' + st : '');
+      } };
+    },
+    // the backend's own steps (POST /turn with trace: true), one after another
+    play: function (steps) {
+      var i = 0;
+      return new Promise(function (resolve) {
+        (function next() {
+          if (!steps || i >= steps.length) return resolve();
+          var st = steps[i++];
+          trace.add(st.label, st.detail, null, st.ms, st.items);
+          setTimeout(next, 160);
+        })();
+      });
+    }
+  };
 
   function ask(question) {
     question = (question || '').trim();
     if (!question || busy) return;
     busy = true;
+    panel.classList.add('is-thinking');
+    if (ring) ring.stop();
+    ring = window.T801Ring(root, function () { return [launcher, headPic, log.querySelector('.t801-row--bot:last-child .t801-avatar')]; });
     setCover(panel.hidden ? 'portrait' : 'think');   // a new search clears any reaction
     sendBtn.disabled = true;
     input.value = '';
     userText(question);
+    trace.reset();
+    var model = savedModel() || 'qwen3-1.7b';
+    curLog = window.T801Log.start({ question: question, client: 'chat', lang: lang(), session: sessionId(), model: model });
+    trace.add('Question received', '“' + question + '”');
     var status = botText(t('understanding'));
     status.classList.add('t801-status');
-    var model = savedModel() || 'qwen3-1.7b';
     var fast = model === 'retrieval';
     var controller = window.AbortController ? new AbortController() : null;
     var timeout = setTimeout(function () { if (controller) controller.abort(); }, 150000);
@@ -736,13 +1158,16 @@
               .then(function (data) { removeRow(status); return showAnswer(data, question); })
           : askWithModel(question, model, status, signal);
       })
-      .catch(function () { removeRow(status); botText(t('error')); return 'sad'; })
+      .catch(function () { if (curLog) curLog.fail(); removeRow(status); botText(t('error')); trace.add('Failed', 'the backend did not answer', 'warn'); return 'sad'; })
       .then(function (mood) {
+        if (curLog) { curLog.send(); curLog = null; }
         clearTimeout(timeout);
         busy = false;
+        panel.classList.remove('is-thinking');
+        if (ring) { ring.stop(); ring = null; }
         sendBtn.disabled = false;
         setCover(mood);              // plays once, then back to ready (open) or the portrait (closed)
-        if (!panel.hidden) input.focus();
+        if (!panel.hidden && !phoneMq.matches) input.focus();
       });
   }
 
@@ -775,6 +1200,10 @@
     var off = st.visible === false;
     root.classList.toggle('t801--off', off && PANEL);
     root.hidden = off && !PANEL;
+    // Trajectory strip: visitors see it only when switched on; the panel always shows it (marked hidden when off)
+    root.classList.toggle('t801--trace', st.trace === true || PANEL);
+    if (compose) compose.setDirect(st.compose !== false);
+    root.classList.toggle('t801--trace-off', st.trace !== true && PANEL);
   }
   function loadLook() {
     applyLook(cachedLook());
@@ -783,7 +1212,7 @@
       .then(function (st) {
         if (!st || !st.looks) return lookState;
         lookState = st;
-        try { localStorage.setItem(LOOK_KEY, JSON.stringify({ looks: st.looks, visible: st.visible })); } catch (e) {}
+        try { localStorage.setItem(LOOK_KEY, JSON.stringify({ looks: st.looks, visible: st.visible, trace: st.trace, compose: st.compose })); } catch (e) {}
         applyLook(st);
         return st;
       }, function () { return lookState; });
@@ -803,6 +1232,8 @@
     ctl.innerHTML =
       '<div class="t801-ctl-head"><strong>Chatbot Control Panel</strong><small>T-801 on every page</small></div>' +
       '<label class="t801-ctl-switch"><input type="checkbox" class="t801-ctl-vis"><span class="t801-ctl-track" aria-hidden="true"></span><span class="t801-ctl-vis-text"></span></label>' +
+      '<label class="t801-ctl-switch"><input type="checkbox" class="t801-ctl-trace"><span class="t801-ctl-track" aria-hidden="true"></span><span class="t801-ctl-trace-text"></span></label>' +
+      '<label class="t801-ctl-switch"><input type="checkbox" class="t801-ctl-compose"><span class="t801-ctl-track" aria-hidden="true"></span><span class="t801-ctl-compose-text"></span></label>' +
       '<div class="t801-ctl-sizes" role="group" aria-label="Size"><button type="button" data-size="web">Website</button><button type="button" data-size="mobile">Mobile</button></div>' +
       '<p class="t801-ctl-label">Style</p><div class="t801-ctl-grid t801-ctl-styles"></div>' +
       '<p class="t801-ctl-label">Colour <small class="t801-ctl-own"></small></p><div class="t801-ctl-grid t801-ctl-colors"></div>' +
@@ -811,6 +1242,8 @@
     var size = 'web';
     var msg = ctl.querySelector('.t801-ctl-msg');
     var vis = ctl.querySelector('.t801-ctl-vis');
+    var tr = ctl.querySelector('.t801-ctl-trace');
+    var cp = ctl.querySelector('.t801-ctl-compose');
     function say(t) { msg.textContent = t; }
     function draw() {
       var st = lookState;
@@ -818,6 +1251,10 @@
       var cur = st.looks[size];
       vis.checked = st.visible !== false;
       ctl.querySelector('.t801-ctl-vis-text').textContent = vis.checked ? 'Active — shown to visitors' : 'Inactive — hidden from visitors';
+      tr.checked = st.trace === true;
+      ctl.querySelector('.t801-ctl-trace-text').textContent = tr.checked ? 'Trajectory beside the chat — shown on computers' : 'Trajectory beside the chat — hidden from visitors';
+      cp.checked = st.compose !== false;
+      ctl.querySelector('.t801-ctl-compose-text').textContent = cp.checked ? 'Write in the chat on phones — on (no "Ask me" bar with the keyboard)' : 'Write in the chat on phones — off (the "Ask me" bar)';
       [].forEach.call(ctl.querySelectorAll('[data-size]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.size === size)); });
       var own = OWN.indexOf(cur.style) >= 0;
       ctl.querySelector('.t801-ctl-own').textContent = own ? '(this style keeps its own colours)' : '';
@@ -833,6 +1270,7 @@
       }).join('');
       previewSize = size;
       applyLook(st);
+      refreshGreeting();
     }
     function send(body, ok) {
       say('Saving…');
@@ -840,7 +1278,7 @@
         .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Could not save.'); return d; }); })
         .then(function (d) {
           lookState = d;
-          try { localStorage.setItem(LOOK_KEY, JSON.stringify({ looks: d.looks, visible: d.visible })); } catch (e) {}
+          try { localStorage.setItem(LOOK_KEY, JSON.stringify({ looks: d.looks, visible: d.visible, trace: d.trace, compose: d.compose })); } catch (e) {}
           draw(); say(ok);
         }, function (err) { draw(); say(err.message); });
     }
@@ -851,6 +1289,12 @@
       if (b.dataset.size) { size = b.dataset.size; draw(); say(''); return; }
       if (b.dataset.style) send({ look: { size: size, style: b.dataset.style, color: cur.color } }, 'Saved: visitors on ' + (size === 'web' ? 'computers' : 'phones') + ' see this style.');
       if (b.dataset.color) send({ look: { size: size, style: cur.style, color: b.dataset.color } }, 'Saved: visitors on ' + (size === 'web' ? 'computers' : 'phones') + ' see this colour.');
+    });
+    cp.addEventListener('change', function () {
+      send({ compose: cp.checked }, cp.checked ? 'On phones the question is now written right in the chat.' : 'On phones the question is written in the "Ask me" bar again.');
+    });
+    tr.addEventListener('change', function () {
+      send({ trace: tr.checked }, tr.checked ? 'Visitors on computers see the Trajectory beside the chat.' : 'The Trajectory is hidden from visitors (still shown here).');
     });
     vis.addEventListener('change', function () {
       send({ visible: vis.checked }, vis.checked ? 'The chatbot is shown to visitors.' : 'The chatbot is hidden from visitors (still shown here).');
@@ -865,6 +1309,12 @@
     lookReady = loadLook();
     if (PANEL) {
       buildControls();
+      // demo questions with fake answers inside the chat (twin-demo.js, shared with the AI Twin page); not in the phone preview
+      if (!(window.SITE_PANEL || {}).embed) {
+        var mountDemo = function () { if (window.T801Demo) window.T801Demo.mount({ form: form, input: input, send: sendBtn, log: log }); };
+        if (window.T801Demo) mountDemo();
+        else { var sc = document.createElement('script'); sc.src = '/twin-demo.js'; sc.onload = mountDemo; document.head.appendChild(sc); }
+      }
       launcher.addEventListener('click', function () { if (ctl) ctl.hidden = panel.hidden; });
       closeBtn.addEventListener('click', function () { if (ctl) ctl.hidden = true; });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ctl) ctl.hidden = true; });

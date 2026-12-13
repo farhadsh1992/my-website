@@ -1,10 +1,15 @@
-// Data page (public/data.html, panel only). Two tabs:
-//   T-801 conversations: GET /api/data/t801 → { items: [Conversation] }
+// Data page (public/data.html, panel only). Three tabs:
+//   T-801 conversations: GET /api/data/t801 → { items: [Conversation] } (worker/t801_log.js; the chats send each
+//                        finished conversation with its trajectory to POST /api/log/t801, kept 90 days)
+//                        POST /api/data/t801 { action: 'delete', ids } | { action: 'delete-ip', ip }
+//   Taught answers:      GET|POST /api/data/taught → { items: [Taught] }; the T-801 backend reads the switched-on ones
+//                        (GET /api/t801/taught, farhad_digital_twin/rag/taught.py) and answers them before searching.
+//                        Taught { id, questions: [text], answer, on, note, from (conversation id), updated (ISO) }
 //   Blog community:      GET /api/data/blog → { accounts: [Account], comments: [Comment], reactions: [Reaction] }
 //                        POST /api/data/blog { kind: 'account'|'comment', id, status } → { ok: true }
 // Shapes (docs/prompts/data-page.md has the full contract):
-//   Conversation { id, ts (ISO), ip, country, ua, lang, session, page, question, answer, mode, intent, model, found,
-//                  reply_ms, sources: [{ title, path }], steps: [{ label, ms, detail }] }
+//   Conversation { id, ts (ISO), ip, country, ua, lang, session, page, client, panel, question, answer, mode, intent, model,
+//                  found, reply_ms, taught, sources: [{ title, path }], steps: [{ label, ms, detail, state, items }] }
 //   Account  { id, name, email, joined (ISO), ip, comments, status: pending|approved|blocked }
 //   Comment  { id, post, post_title, author, text, date (ISO), status: pending|approved|hidden }
 //   Reaction { post, post_title, likes, dislikes, comments }
@@ -12,7 +17,7 @@
 // (documentation IP ranges, invented names) so the layout can be seen; actions then change only the page, nothing is saved.
 (function () {
   var PAGE_SIZE = 25;
-  var state = { sample: false, live: { t801: null, blog: null }, data: { t801: [], blog: { accounts: [], comments: [], reactions: [] } }, page: 0 };
+  var state = { sample: false, live: { t801: null, blog: null, taught: null }, data: { t801: [], taught: [], blog: { accounts: [], comments: [], reactions: [] } }, page: 0 };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -37,10 +42,10 @@
   function fmtMs(ms) { if (ms == null) return '—'; return ms >= 1000 ? (ms / 1000).toFixed(1) + ' s' : Math.round(ms) + ' ms'; }
 
   var MODES = {
-    template: ['Template', 'plain'], grounded_rag: ['Search + answer', 'ok'], contextual: ['Follow-up', 'info'],
+    template: ['Template', 'plain'], taught: ['Taught answer', 'ok'], grounded_rag: ['Search + answer', 'ok'], contextual: ['Follow-up', 'info'],
     direct_llm: ['Chat', 'info'], none: ['Nothing found', 'warn'], error: ['Error', 'bad']
   };
-  function modeOf(c) { return c.mode === 'error' ? 'error' : (c.mode === 'grounded_rag' && !c.found ? 'none' : c.mode); }
+  function modeOf(c) { return c.mode === 'error' ? 'error' : c.taught ? 'taught' : (c.mode === 'grounded_rag' && !c.found ? 'none' : c.mode); }
   function chip(text, tone) { return el('span', { cls: 'dt-chip ' + (tone || 'plain'), text: text }); }
   var STATUS = {
     pending: ['Waiting', 'warn'], approved: ['Validated', 'ok'], blocked: ['Blocked', 'bad'], hidden: ['Hidden', 'bad']
@@ -56,11 +61,26 @@
     box.className = 'dt-source ' + cls;
     $('.dt-source-text', box).textContent = text;
   }
+  function why(e) {
+    return /401/.test(e && e.message) ? 'The panel locked itself: reload the page and log in again.'
+      : /404/.test(e && e.message) ? 'Not connected: the Worker has no T-801 log yet (deploy worker/t801_log.js).' : 'Could not load (' + (e && e.message) + ').';
+  }
+  function getJSON(path) {
+    return fetch(path, { credentials: 'same-origin', headers: { accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+  function postJSON(path, body) {
+    return fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || 'HTTP ' + r.status); return d; }); });
+  }
   function load() {
-    fetch('/api/data/t801', { credentials: 'same-origin', headers: { accept: 'application/json' } })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) { state.live.t801 = d.items || []; source('t801', 'is-on', 'Connected · ' + state.live.t801.length + ' conversations loaded'); })
-      .catch(function () { state.live.t801 = null; source('t801', 'is-off', 'Not connected yet: T-801 does not keep a log. See docs/prompts/data-page.md, prompt 1.'); })
+    getJSON('/api/data/t801')
+      .then(function (d) { state.live.t801 = d.items || []; source('t801', 'is-on', 'Connected · ' + state.live.t801.length + ' conversations, each kept ' + (d.keep_days || 90) + ' days'); })
+      .catch(function (e) { state.live.t801 = null; source('t801', 'is-off', why(e)); })
+      .then(useData);
+    getJSON('/api/data/taught')
+      .then(function (d) { state.live.taught = d.items || []; source('taught', 'is-on', 'Connected · ' + state.live.taught.length + ' taught answer(s), ' + state.live.taught.filter(function (k) { return k.on; }).length + ' switched on'); })
+      .catch(function (e) { state.live.taught = null; source('taught', 'is-off', why(e)); })
       .then(useData);
     fetch('/api/data/blog', { credentials: 'same-origin', headers: { accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -72,21 +92,24 @@
     if (state.sample) {
       state.data = sample();
       source('t801', 'is-sample', 'Sample data · ' + state.data.t801.length + ' made-up conversations');
+      source('taught', 'is-sample', 'Sample data · changes are not saved');
       source('blog', 'is-sample', 'Sample data · made-up accounts, comments and likes');
     } else {
-      state.data = { t801: state.live.t801 || [], blog: state.live.blog || { accounts: [], comments: [], reactions: [] } };
+      state.data = { t801: state.live.t801 || [], taught: state.live.taught || [], blog: state.live.blog || { accounts: [], comments: [], reactions: [] } };
     }
     $('#dt-banner').hidden = !state.sample;
     state.page = 0;
     renderT801();
+    renderTaught();
     renderBlog();
   }
 
   // ---------- T-801 ----------
   function filtered() {
     var q = $('#f-text').value.trim().toLowerCase(), mode = $('#f-mode').value, ip = $('#f-ip').value.trim();
-    var from = $('#f-from').value, to = $('#f-to').value;
+    var from = $('#f-from').value, to = $('#f-to').value, mine = $('#f-mine').checked;
     return state.data.t801.filter(function (c) {
+      if (mine && c.panel) return false;
       if (q && (c.question + ' ' + (c.answer || '')).toLowerCase().indexOf(q) === -1) return false;
       if (mode && modeOf(c) !== mode) return false;
       if (ip && String(c.ip || '').indexOf(ip) !== 0) return false;
@@ -122,7 +145,7 @@
       var m = MODES[modeOf(c)] || [c.mode, 'plain'];
       var tr = el('tr', { cls: 'is-click', tabindex: '0', 'aria-label': 'Open conversation' }, [
         td('Time', [fmtTime(c.ts)], 'time'),
-        td('Visitor', [el('div', { cls: 'ip', text: c.ip || '—' }), el('div', { cls: 'muted', text: [c.country, c.lang && c.lang.toUpperCase()].filter(Boolean).join(' · ') })]),
+        td('Visitor', [el('div', { cls: 'ip' }, [c.ip || '—', c.panel ? chip('you · panel', 'info') : null]), el('div', { cls: 'muted', text: [c.country, c.lang && c.lang.toUpperCase()].filter(Boolean).join(' · ') })]),
         td('Question', [el('div', { cls: 'clip', text: c.question })]),
         td('Answer', [el('div', { cls: 'clip muted', text: c.answer || '—' })]),
         td('Path', [chip(m[0], m[1])]),
@@ -149,7 +172,8 @@
     body.textContent = '';
     var m = MODES[modeOf(c)] || [c.mode, 'plain'];
     var dl = el('dl');
-    [['Time', fmtTime(c.ts) + ' (Lisbon)'], ['IP', c.ip], ['Country', c.country], ['Language', c.lang], ['Session', c.session], ['Asked on', c.page],
+    [['Time', fmtTime(c.ts) + ' (Lisbon)'], ['IP', c.ip], ['Country', c.country], ['Language', c.lang], ['Session', c.session],
+     ['Asked on', c.page ? c.page + (c.client === 'ai-twin' ? ' (AI Twin page)' : ' (chat button)') + (c.panel ? ' · you, in the panel' : '') : ''],
      ['Intent', c.intent], ['Model', c.model], ['Reply time', fmtMs(c.reply_ms)], ['Browser', c.ua]].forEach(function (r) {
       if (r[1] == null || r[1] === '') return;
       dl.appendChild(el('dt', { text: r[0] })); dl.appendChild(el('dd', { text: String(r[1]) }));
@@ -170,25 +194,145 @@
       body.appendChild(ul);
     }
     if (c.steps && c.steps.length) {
-      body.appendChild(el('h3', { text: 'Trajectory' }));
+      body.appendChild(el('h3', { text: 'Trajectory · ' + c.steps.length + ' steps' }));
       var ol = el('ol', { cls: 'dt-steps' });
       c.steps.forEach(function (s) {
-        ol.appendChild(el('li', {}, [el('strong', { text: s.label }), s.ms != null ? ' · ' + fmtMs(s.ms) : '', s.detail ? el('div', {}, [el('span', { text: s.detail })]) : null]));
+        var items = (s.items || []).length ? el('ul', {}, s.items.map(function (it) {
+          var score = it.rrf != null ? ' · rrf ' + Number(it.rrf).toFixed(4) : it.cosine != null ? ' · cos ' + Number(it.cosine).toFixed(2) : '';
+          return el('li', { cls: it.kept ? 'kept' : '', text: (it.rank != null ? it.rank + '. ' : '') + (it.title || '') + score });
+        })) : null;
+        ol.appendChild(el('li', { cls: s.state ? 'is-' + s.state : '' }, [el('strong', { text: s.label }),
+          s.ms != null ? el('span', { cls: 'dt-step-ms', text: ' · ' + fmtMs(s.ms) }) : null,
+          s.detail ? el('div', { cls: 'dt-step-detail', text: s.detail }) : null, items]));
       });
       body.appendChild(ol);
     }
+    var acts = el('div', { cls: 'dt-dialog-actions' });
+    var known = taughtFor(c.question);
+    acts.appendChild(actionBtn(known ? '✎ Edit taught answer' : '✎ Teach T-801 a better answer', 'ok', function () {
+      $('#dt-detail').close();
+      openTeach(known || { questions: [c.question], answer: c.mode === 'error' || /^Passages: /.test(c.answer || '') ? '' : c.answer || '', on: true, from: c.id });
+    }));
+    acts.appendChild(el('span', { cls: 'dt-spacer' }));
+    acts.appendChild(actionBtn('🗑 Delete', 'bad', function () { deleteRows({ action: 'delete', ids: [c.id] }, 'this conversation'); }));
+    if (c.ip) acts.appendChild(actionBtn('🗑 All rows of ' + c.ip, 'bad', function () { deleteRows({ action: 'delete-ip', ip: c.ip }, 'every conversation from ' + c.ip + ' (a visitor\'s erase request)'); }));
+    body.appendChild(acts);
     var d = $('#dt-detail');
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   }
+  function deleteRows(body, what) {
+    if (!confirm('Delete ' + what + '? This cannot be undone.')) return;
+    var drop = function (c) { return body.action === 'delete' ? body.ids.indexOf(c.id) !== -1 : c.ip === body.ip; };
+    var done = function () {
+      state.data.t801 = state.data.t801.filter(function (c) { return !drop(c); });
+      if (!state.sample && state.live.t801) state.live.t801 = state.data.t801;
+      $('#dt-detail').close(); renderT801(); renderTaught();
+    };
+    if (state.sample) return done();
+    postJSON('/api/data/t801', body).then(done, function (e) { alert('Could not delete: ' + e.message); });
+  }
+  function download(name, text, type) {
+    var a = el('a', { href: URL.createObjectURL(new Blob([text], { type: type })), download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function jsonDump() {
+    download('t801-conversations-' + lisbonDay(new Date().toISOString()) + '.json', JSON.stringify(filtered(), null, 2), 'application/json');
+  }
   function csv() {
     var rows = filtered();
-    var head = ['time', 'ip', 'country', 'lang', 'session', 'question', 'answer', 'path', 'intent', 'model', 'reply_ms'];
+    var head = ['time', 'ip', 'country', 'lang', 'session', 'page', 'question', 'answer', 'path', 'intent', 'model', 'reply_ms', 'taught', 'trajectory'];
     var esc = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var text = [head.join(',')].concat(rows.map(function (c) {
-      return [c.ts, c.ip, c.country, c.lang, c.session, c.question, c.answer, modeOf(c), c.intent, c.model, c.reply_ms].map(esc).join(',');
+      return [c.ts, c.ip, c.country, c.lang, c.session, c.page, c.question, c.answer, modeOf(c), c.intent, c.model, c.reply_ms, c.taught,
+        (c.steps || []).map(function (st) { return st.label + (st.ms != null ? ' (' + fmtMs(st.ms) + ')' : ''); }).join(' > ')].map(esc).join(',');
     })).join('\n');
-    var a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/csv' })), download: 't801-conversations-' + lisbonDay(new Date().toISOString()) + '.csv' });
-    document.body.appendChild(a); a.click(); a.remove();
+    download('t801-conversations-' + lisbonDay(new Date().toISOString()) + '.csv', text, 'text/csv');
+  }
+
+  // ---------- taught answers ----------
+  function norm(q) { return String(q || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim(); }
+  function taughtFor(question) {
+    var n = norm(question);
+    return state.data.taught.filter(function (k) { return k.questions.some(function (q) { return norm(q) === n; }); })[0] || null;
+  }
+  function saveTaught(list, then) {
+    if (state.sample) { state.data.taught = list; renderTaught(); if (then) then(); return; }
+    postJSON('/api/data/taught', { items: list }).then(function (d) {
+      state.live.taught = state.data.taught = d.items || [];
+      source('taught', 'is-on', 'Saved · ' + state.data.taught.length + ' taught answer(s), ' + state.data.taught.filter(function (k) { return k.on; }).length + ' switched on · T-801 uses them within about 2 minutes');
+      renderTaught(); renderT801();
+      if (then) then();
+    }, function (e) { alert('Could not save: ' + e.message); });
+  }
+  var editing = null;
+  function openTeach(item) {
+    editing = item;
+    $('#dt-teach-title').textContent = item.id ? 'Edit taught answer' : 'Teach T-801';
+    $('#t-questions').value = (item.questions || []).join('\n');
+    $('#t-answer').value = item.answer || '';
+    $('#t-note').value = item.note || '';
+    $('#t-on').checked = item.on !== false;
+    var from = item.from && state.data.t801.filter(function (c) { return c.id === item.from; })[0];
+    $('#t-from').hidden = !from;
+    if (from) $('#t-from').textContent = 'From the conversation of ' + fmtTime(from.ts) + ' · ' + (from.ip || '') + (from.answer ? ' · T-801 had answered: “' + from.answer.slice(0, 160) + (from.answer.length > 160 ? '…' : '') + '”' : '');
+    var d = $('#dt-teach');
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    setTimeout(function () { (item.answer ? $('#t-questions') : $('#t-answer')).focus(); }, 30);
+  }
+  function submitTeach() {
+    var questions = $('#t-questions').value.split('\n').map(function (q) { return q.trim(); }).filter(Boolean);
+    var answer = $('#t-answer').value.trim();
+    if (!questions.length || !answer) { alert('Write at least one question and the answer.'); return; }
+    var item = { id: editing && editing.id, questions: questions, answer: answer, note: $('#t-note').value.trim(), on: $('#t-on').checked,
+      from: editing && editing.from || '', updated: new Date().toISOString() };
+    var list = state.data.taught.slice();
+    var i = item.id ? list.map(function (k) { return k.id; }).indexOf(item.id) : -1;
+    if (i === -1) { item.id = 'k' + Date.now().toString(36); list.unshift(item); } else list[i] = item;
+    saveTaught(list, function () { $('#dt-teach').close(); });
+  }
+  function renderTaught() {
+    var list = state.data.taught, q = norm($('#k-text').value);
+    $('[data-count="taught"]').textContent = list.length;
+    var used = {}; state.data.t801.forEach(function (c) { if (c.taught) used[c.taught] = (used[c.taught] || 0) + 1; });
+    var tb = $('#taught-table tbody'); tb.textContent = '';
+    list.filter(function (k) { return !q || norm(k.questions.join(' ') + ' ' + k.answer + ' ' + (k.note || '')).indexOf(q) !== -1; }).forEach(function (k) {
+      var acts = el('div', { cls: 'actions' });
+      acts.appendChild(actionBtn('✎ Edit', '', function () { openTeach(k); }));
+      acts.appendChild(actionBtn(k.on ? 'Switch off' : 'Switch on', k.on ? '' : 'ok', function () {
+        saveTaught(state.data.taught.map(function (x) { return x.id === k.id ? Object.assign({}, x, { on: !x.on, updated: new Date().toISOString() }) : x; }));
+      }));
+      acts.appendChild(actionBtn('🗑', 'bad', function () {
+        if (confirm('Delete this taught answer?')) saveTaught(state.data.taught.filter(function (x) { return x.id !== k.id; }));
+      }));
+      var tr = el('tr', { cls: k.on ? '' : 'is-off' }, [
+        td('Questions', [el('ul', { cls: 'dt-qs' }, k.questions.map(function (x) { return el('li', { text: x }); }))]),
+        td('Answer', [el('div', { cls: 'clip', text: k.answer, title: k.answer }), k.note ? el('div', { cls: 'muted', text: '✎ ' + k.note }) : null]),
+        td('Updated', [fmtDay(k.updated)], 'time'),
+        td('Used', [String(used[k.id] || 0) + '×'], 'num'),
+        td('Status', [k.on ? chip('On', 'ok') : chip('Off', 'plain')]),
+        td('Actions', [acts])
+      ]);
+      tb.appendChild(tr);
+    });
+  }
+  function importTaught(file) {
+    var r = new FileReader();
+    r.onload = function () {
+      var data;
+      try { data = JSON.parse(r.result); } catch (e) { alert('Not a JSON file.'); return; }
+      var items = Array.isArray(data) ? data : data && data.items;
+      if (!Array.isArray(items)) { alert('Expected a list of taught answers ({ items: [...] }).'); return; }
+      items = items.filter(function (k) { return k && Array.isArray(k.questions) && k.answer; });
+      var list = state.data.taught.slice(), ids = list.map(function (k) { return k.id; });
+      var added = 0, replaced = 0;
+      items.forEach(function (k) {
+        var i = k.id ? ids.indexOf(k.id) : -1;
+        if (i === -1) { list.push(Object.assign({ on: true }, k)); added++; } else { list[i] = Object.assign({}, list[i], k); replaced++; }
+      });
+      if (!confirm('Import ' + items.length + ' taught answer(s): ' + added + ' new, ' + replaced + ' replacing ones with the same id?')) return;
+      saveTaught(list);
+    };
+    r.readAsText(file);
   }
 
   // ---------- blog ----------
@@ -297,7 +441,12 @@
         status: i === 4 ? 'pending' : i < 2 ? 'pending' : i === 6 ? 'hidden' : 'approved' };
     });
     var reactions = posts.map(function (p, i) { return { post: p[0], post_title: p[1], likes: [48, 31, 22, 9, 15][i], dislikes: [3, 1, 6, 0, 2][i], comments: comments.filter(function (c) { return c.post === p[0]; }).length }; });
-    return { t801: t801, blog: { accounts: accounts, comments: comments, reactions: reactions } };
+    var taught = [{ id: 'kpizza', questions: ['What is his favourite pizza?', 'Favourite food of Farhad?'], answer: 'That is not on the website, but Farhad says: a Margherita, every time.',
+      on: true, note: 'asked often', from: '', updated: new Date(now - 2 * 86400000).toISOString() },
+      { id: 'kroles', questions: ['Is he open to new roles?', 'Is Farhad looking for a job?'], answer: 'Yes, Farhad is open to AI research and engineering roles. Write to him from the contacts on the CV.',
+      on: false, note: '', from: '', updated: new Date(now - 5 * 86400000).toISOString() }];
+    t801.forEach(function (c) { if (c.question === 'What is his favourite pizza?' && rnd() < 0.5) { c.taught = 'kpizza'; c.answer = taught[0].answer; c.mode = 'template'; c.found = true; } });
+    return { t801: t801, taught: taught, blog: { accounts: accounts, comments: comments, reactions: reactions } };
   }
 
   // ---------- wiring ----------
@@ -329,8 +478,22 @@
 
     ['#f-text', '#f-ip'].forEach(function (s) { $(s).addEventListener('input', function () { state.page = 0; renderT801(); }); });
     ['#f-mode', '#f-from', '#f-to'].forEach(function (s) { $(s).addEventListener('change', function () { state.page = 0; renderT801(); }); });
-    $('#f-clear').addEventListener('click', function () { ['#f-text', '#f-ip', '#f-mode', '#f-from', '#f-to'].forEach(function (s) { $(s).value = ''; }); state.page = 0; renderT801(); });
+    $('#f-mine').addEventListener('change', function () { state.page = 0; renderT801(); });
+    $('#f-clear').addEventListener('click', function () { ['#f-text', '#f-ip', '#f-mode', '#f-from', '#f-to'].forEach(function (s) { $(s).value = ''; }); $('#f-mine').checked = false; state.page = 0; renderT801(); });
     $('#f-csv').addEventListener('click', csv);
+    $('#f-json').addEventListener('click', jsonDump);
+
+    $('#k-text').addEventListener('input', renderTaught);
+    $('#k-new').addEventListener('click', function () { openTeach({ questions: [], answer: '', on: true }); });
+    $('#k-json').addEventListener('click', function () {
+      download('t801-taught-answers-' + lisbonDay(new Date().toISOString()) + '.json', JSON.stringify({ items: state.data.taught }, null, 2), 'application/json');
+    });
+    $('#k-import').addEventListener('change', function () { var f = this.files[0]; this.value = ''; if (f) importTaught(f); });
+    var teach = $('#dt-teach');
+    $('#dt-teach-form').addEventListener('submit', function (e) { e.preventDefault(); submitTeach(); });
+    $('#dt-teach-close').addEventListener('click', function () { teach.close(); });
+    $('#t-cancel').addEventListener('click', function () { teach.close(); });
+    teach.addEventListener('click', function (e) { if (e.target === teach) teach.close(); });
     ['#a-text', '#c-text'].forEach(function (s) { $(s).addEventListener('input', renderBlog); });
     ['#a-status', '#c-status'].forEach(function (s) { $(s).addEventListener('change', renderBlog); });
 
@@ -341,7 +504,7 @@
     var sampleBox = $('#dt-sample');
     sampleBox.addEventListener('change', function () { state.sample = sampleBox.checked; useData(); });
 
-    renderT801(); renderBlog();
+    renderT801(); renderTaught(); renderBlog();
     load();
   });
 })();

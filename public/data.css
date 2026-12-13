@@ -146,3 +146,36 @@
   .dt-table .clip { max-width: none; }
   .dt-empty { border: 1px solid var(--hairline); border-radius: 12px; background: var(--dt-card); }
 }
+
+/* T-801 log: trajectory in the dialog, teach form, taught answers tab */
+.dt-check { display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; color: var(--muted); cursor: pointer; user-select: none; }
+.dt-check input { width: 16px; height: 16px; margin: 0; min-height: 0; accent-color: var(--dt-info); }
+.dt-file { display: inline-flex; align-items: center; }
+.dt-note { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: var(--dt-card); border: 1px solid var(--hairline); font-size: .86rem; line-height: 1.55; color: var(--muted); max-width: 90ch; }
+.dt-note strong { color: var(--fg); }
+.dt-mine { margin-left: 6px; }
+.dt-steps li.is-warn::before { background: var(--dt-warn); }
+.dt-steps li.is-running::before { background: var(--dt-info); }
+.dt-steps .dt-step-ms { color: var(--muted); font-variant-numeric: tabular-nums; }
+.dt-steps .dt-step-detail { margin-top: 2px; color: var(--muted); overflow-wrap: anywhere; }
+.dt-steps ul { margin: 4px 0 0; padding: 0 0 0 2px; list-style: none; font-size: .78rem; color: var(--muted); }
+.dt-steps ul li { padding: 1px 0; }
+.dt-steps ul li::before { content: none; }
+.dt-steps ul li.kept { color: var(--fg); }
+.dt-steps ul li.kept::after { content: " ✓"; color: var(--dt-ok); }
+.dt-dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--hairline); }
+.dt-dialog-actions .dt-spacer { flex: 1; }
+.dt-form { display: grid; gap: 14px; }
+.dt-form label:not(.dt-check) { display: grid; gap: 6px; font-size: .86rem; font-weight: 600; }
+.dt-form small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+.dt-form textarea, .dt-form input[type="text"] { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid var(--hairline); border-radius: 10px;
+  background: var(--dt-card); color: var(--fg); font: inherit; font-size: .92rem; font-weight: 400; line-height: 1.5; resize: vertical; }
+.dt-form-from { margin: 0; font-size: .8rem; color: var(--muted); }
+.dt-form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.dt-qs { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.dt-qs li { overflow-wrap: anywhere; }
+.dt-qs li + li { color: var(--muted); font-size: .84rem; }
+#taught-table tr.is-off td:not(:last-child) { opacity: .55; }
+@media (max-width: 640px) {
+  .dt-form textarea, .dt-form input[type="text"] { font-size: 16px; }
+}

@@ -120,6 +120,31 @@
     return v >= 0 && v <= 1.5 ? Math.round(v * 10) / 10 : 0.2;
   }
 
+
+  // Typing effect for the greeting and the final answers: letter by letter like a person, quicker for long texts,
+  // short pauses after spaces and punctuation; instant with "reduce motion". t801.css styles .t8-typing (caret).
+  var reduceMotion = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function typeInto(node, text, done, scroller) {
+    text = String(text == null ? '' : text);
+    if (reduceMotion.matches || !text) { node.t8Tok = (node.t8Tok || 0) + 1; node.classList.remove('t8-typing'); node.textContent = text; if (done) done(); return; }
+    var tok = node.t8Tok = (node.t8Tok || 0) + 1, written = '';
+    node.textContent = '';
+    node.classList.add('t8-typing');
+    var i = 0, per = Math.max(5, Math.min(30, 2600 / text.length)), step = per < 10 ? 3 : per < 16 ? 2 : 1;
+    (function tick() {
+      var follow = scroller && scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 40;
+      if (node.t8Tok !== tok) return;                                  // newer text typed into this node
+      if (node.textContent !== written) { node.classList.remove('t8-typing'); return; }   // replaced by other content
+      i = Math.min(text.length, i + step);
+      node.textContent = written = text.slice(0, i);
+      if (follow) scroller.scrollTop = scroller.scrollHeight;
+      if (i >= text.length) { node.classList.remove('t8-typing'); if (done) done(); return; }
+      var ch = text.charAt(i - 1);
+      var pause = /[.!?]/.test(ch) ? per * 7 : /[,;:]/.test(ch) ? per * 4 : ch === ' ' ? per * 1.4 : per;
+      setTimeout(tick, pause * (0.7 + Math.random() * 0.6));
+    })();
+  }
+
   function addMessage(log, text, who) {
     var wrap = document.createElement('div');
     wrap.className = 'chat-message chat-message--' + who;
@@ -164,7 +189,6 @@
     bubble.textContent = '';
     var written = data.mode === 'llm' && data.answer;
     var main = document.createElement('div');
-    main.textContent = written ? data.answer : t(data.mode === 'retrieval-only' ? 'retrievalOnly' : 'noModel');
     bubble.appendChild(main);
 
     var list = document.createElement('div');
@@ -194,6 +218,11 @@
       list.appendChild(item);
     });
     bubble.appendChild(list);
+    // the answer types out, then its sources fade in
+    list.classList.add('t8-later');
+    var logEl = bubble.closest('.chat-log');
+    typeInto(main, written ? data.answer : t(data.mode === 'retrieval-only' ? 'retrievalOnly' : 'noModel'),
+             function () { list.classList.add('t8-shown'); }, logEl);
   }
 
   function post(path, body, signal) {
@@ -214,6 +243,8 @@
   }
 
   // ---- Live trajectory panel (right side): each step of retrieval and generation ----
+  // The question being answered: its record for the Data page log (window.T801Log, defined in t801.js).
+  var curRec = null, curRing = null;   // curRing: the thinking light round T-801's pictures (window.T801Ring, t801.js)
   var trace = (function () {
     var list, badgeEl;
     function els() {
@@ -229,13 +260,15 @@
     var SHORT = [[/^Question received/, '? get'], [/^Conversation context/, 'context'], [/^Intent router/, 'intent'],
       [/^Retrieval necessity/, 'gate'], [/^Site check/, 'site'], [/^Embed question/, 'embed'], [/^Route/, 'route'],
       [/^Keyword search/, 'BM25'], [/^Semantic search/, 'vector'], [/^Reciprocal Rank/, 'RRF'], [/^Relevance check/, 'check'],
-      [/^Retrieval finished/, 'found'], [/^Earlier evidence/, 'reuse'], [/^Nothing relevant/, 'none'],
+      [/^Retrieval finished/, 'found'], [/^Taught answer/, 'taught'], [/^Earlier evidence/, 'reuse'], [/^Nothing relevant/, 'none'],
       [/^Retrieval answer/, 'top-1'], [/^(Generate answer|Direct reply|Contextual reply)/, 'write'], [/^Reply/, 'reply']];
     function shortOf(label) {
       for (var i = 0; i < SHORT.length; i++) if (SHORT[i][0].test(label || '')) return SHORT[i][1];
       return String(label || '').split(/[\s·]/)[0].toLowerCase().slice(0, 8);
     }
     function make(step, state) {
+      var idx = curRec ? curRec.step(step.label, step.detail, step.ms, step.items, state) : -1;
+      if (curRing) curRing.phase(step.label);
       var li = document.createElement('li');
       li.className = 'twin-step' + (state ? ' is-' + state : '');
       var dot = document.createElement('span');
@@ -278,7 +311,7 @@
       }
       list.appendChild(li);
       list.scrollTop = list.scrollHeight;
-      return { li: li, ms: ms, detail: detail };
+      return { li: li, ms: ms, detail: detail, idx: idx, rec: curRec };
     }
     return {
       reset: function (question, k, modelLabel) {
@@ -292,7 +325,7 @@
         badgeEl.textContent = text;
         badgeEl.className = 'twin-trace-badge' + (cls ? ' ' + cls : '');
       },
-      add: function (step, state) { if (els()) make(step, state); },
+      add: function (step, state) { if (els()) make(step, state); else if (curRec) curRec.step(step.label, step.detail, step.ms, step.items, state); },
       // Show the backend's retrieval steps one after another, so the process can be followed.
       play: function (steps, totalMs, finalLabel, finalDetail) {
         if (!els()) return Promise.resolve();
@@ -321,6 +354,7 @@
         return {
           finish: function (detail, state, seconds) {
             clearInterval(timer);
+            if (node.rec) node.rec.update(node.idx, detail, state, seconds != null ? seconds * 1000 : Date.now() - start);
             node.li.className = 'twin-step' + (state ? ' is-' + state : '');
             node.ms.textContent = seconds != null ? seconds + ' s (model)' : fmtMs(Date.now() - start);
             if (detail) node.detail.textContent = detail;
@@ -347,6 +381,13 @@
     var input = document.getElementById('chat-input');
     var modelSelect = document.getElementById('model-select');
     var sendBtn = form && form.querySelector('button[type="submit"]');
+    // Writing in the chat (window.T801Compose, t801.js): the "Ask me" text shows as a box at the end of the chat; on
+    // phones, when switched on in /panel/ai-twin (KV compose:ai-twin), the question is written right there.
+    var compose = window.T801Compose && log && form && input ? window.T801Compose({ form: form, input: input, send: sendBtn, log: log,
+      scope: log.closest('.chat-widget') || log.parentNode,
+      row: function (text) { var b = addMessage(log, text, 'user'); return { row: b.parentNode, bubble: b }; } }) : null;
+    window.twinCompose = { set: function (on) { if (compose) compose.setDirect(on); } };
+    if (window.SiteLook && window.SiteLook.ready) window.SiteLook.ready.then(function (st) { if (st && 'compose' in st) window.twinCompose.set(st.compose); });
     if (!log || !form || !input) return;
 
     // Model choice, shared with the T801 button on other pages.
@@ -389,7 +430,11 @@
     }
 
     updatePlaceholder(input, storedLang());
-    addMessage(log, t(window.matchMedia('(max-width: 640px)').matches ? 'greetingShort' : 'greeting'), 'assistant');
+    typeInto(addMessage(log, '', 'assistant'), t(window.matchMedia('(max-width: 640px)').matches ? 'greetingShort' : 'greeting'), null, log);
+
+    // While T-801 thinks: .is-thinking on the chat box, and the CV page's travelling light runs round T-801's pictures
+    // (the title icon and the avatar of the message being written) in a colour per step (window.T801Ring, t801.js/.css).
+    var chatBox = log.closest('.chat-widget') || log.parentNode;
 
     var busy = false;
     form.addEventListener('submit', function (e) {
@@ -397,6 +442,11 @@
       var text = input.value.trim();
       if (!text || busy) return;
       busy = true;
+      chatBox.classList.add('is-thinking');
+      if (curRing) curRing.stop();
+      var ring = curRing = window.T801Ring ? window.T801Ring(document.body, function () {
+        return [document.querySelector('.twin-title-icon'), log.querySelector('.chat-message--assistant:last-child .chat-avatar')];
+      }) : null;
       if (sendBtn) sendBtn.disabled = true;
       addMessage(log, text, 'user');
       input.value = '';
@@ -404,19 +454,24 @@
       var model = modelSelect ? modelSelect.value : MODELS[0];
       var modelLabel = modelSelect ? modelSelect.options[modelSelect.selectedIndex].text : 'Qwen3 1.7B';
       var k = topK();
-      var bubble = addMessage(log, t('thinking'), 'assistant');
+      var bubble = addMessage(log, '', 'assistant');
       bubble.classList.add('chat-bubble--pending');
       var controller = window.AbortController ? new AbortController() : null;
       var timeout = setTimeout(function () { if (controller) controller.abort(); }, 150000);
       var signal = controller ? controller.signal : undefined;
 
+      var top1Row = null;   // the "Retrieval · top-k=1" message, shown only until the final answer
+      var rec = curRec = window.T801Log ? window.T801Log.start({ question: text, client: 'ai-twin', lang: storedLang(), session: sessionId(), model: model }) : null;
       trace.reset(text, k, modelLabel);
-      bubble.textContent = t('understanding');
+      typeInto(bubble, t('understanding'), null, log);
 
       function finish() {
+        if (rec) { rec.send(); if (curRec === rec) curRec = null; }
         clearTimeout(timeout);
         bubble.classList.remove('chat-bubble--pending');
         busy = false;
+        chatBox.classList.remove('is-thinking');
+        if (ring) { ring.stop(); if (curRing === ring) curRing = null; }
         if (sendBtn) sendBtn.disabled = false;
         log.scrollTop = Math.max(0, bubble.parentNode.offsetTop - log.offsetTop - 8);
       }
@@ -430,11 +485,13 @@
         return post('/reply', { message: text, mode: turn.mode, ids: (turn.results || []).map(function (r) { return r.id; }),
                                 session_id: sessionId(), turn_id: turn.turn_id, top_k: k, model: model, temperature: temperature() }, signal)
           .then(function (ans) {
+            if (rec) rec.reply(ans);
             var written = ans.mode === 'llm' && ans.answer;
             gen.finish(written ? 'Answer written by ' + modelLabel + '.' : 'Model unavailable: ' + (turn.mode === 'direct_llm' ? 'fallback message shown.' : 'the passages are shown instead.'),
                        written ? null : 'warn', ans.seconds);
+            if (top1Row) { top1Row.remove(); top1Row = null; }   // the final answer replaces the top-1 passage
             if (turn.mode === 'direct_llm') {
-              bubble.textContent = ans.answer || '';
+              typeInto(bubble, ans.answer || '', null, log);
               trace.add({ label: 'Reply', detail: 'Direct answer, no sources (nothing was retrieved).' });
             } else {
               fillAnswer(bubble, { mode: ans.mode, answer: ans.answer, seconds: ans.seconds, sources: sources }, modelLabel);
@@ -447,6 +504,7 @@
 
       post('/turn', { message: text, session_id: sessionId(), lang: storedLang(), top_k: k, model: model, trace: true }, signal)
         .then(function (turn) {
+          if (rec) { if (turn.error) rec.fail(); else rec.turn(turn); }
           var steps = turn.trace || [];
           var routeSteps = steps.filter(function (s) { return /^(context|router|necessity)$/.test(s.step); });
           var searchSteps = steps.filter(function (s) { return !/^(context|router|necessity)$/.test(s.step); });
@@ -454,7 +512,7 @@
           return trace.play(routeSteps, turn.timing && turn.timing.classification_ms, null).then(function () {
             // 1) No retrieval and the reply is already here (template, clarification, retrieval-only contextual).
             if (turn.answer != null && !(turn.results && turn.results.length)) {
-              bubble.textContent = turn.answer;
+              typeInto(bubble, turn.answer, null, log);
               trace.add({ label: 'Reply', detail: 'Direct response · ' + r.response_mode + ' · no database, no language model.' });
               trace.badge('DONE', 'is-done');
               showDebug(turn);
@@ -462,12 +520,12 @@
             }
             // 2) Direct LLM reply (mode B): no searching, no sources.
             if (turn.mode === 'direct_llm') {
-              bubble.textContent = t('preparing');
+              typeInto(bubble, t('preparing'), null, log);
               return writeReply(turn, 'Direct reply · ' + modelLabel, []);
             }
             // 3) Contextual reply (mode D): the previous answer and its evidence, no new search.
             if (turn.mode === 'contextual') {
-              bubble.textContent = t('contextStatus');
+              typeInto(bubble, t('contextStatus'), null, log);
               var ctxSources = (turn.results || []).slice(0, k);
               trace.add({ label: 'Earlier evidence', detail: (turn.results || []).length + ' passage(s) from the previous answer reused, no new search.' });
               return wait(250).then(function () {
@@ -478,22 +536,22 @@
                   showDebug(turn);
                   return null;
                 }
-                bubble.textContent = t('preparing');
+                typeInto(bubble, t('preparing'), null, log);
                 return writeReply(turn, 'Contextual reply · ' + modelLabel, ctxSources);
               });
             }
             // 4) Grounded hybrid RAG (mode C): replay the search, then passages / written answer.
             trace.badge('RETRIEVAL', '');
-            bubble.textContent = t('searchingSite');
+            typeInto(bubble, t('searchingSite'), null, log);
             return trace.play(searchSteps.slice(0, 3), null, null).then(function () {
-              bubble.textContent = t('ranking');
+              typeInto(bubble, t('ranking'), null, log);
               return trace.play(searchSteps.slice(3), turn.timing && turn.timing.retrieval_ms);
             }).then(function () {
               var results = turn.results || [];
               if (!results.length) {
                 trace.add({ label: 'Nothing relevant found', detail: 'No passage passed the evidence relevance gate, so nothing is sent to the model.' }, 'warn');
                 trace.badge('DONE', 'is-done');
-                bubble.textContent = t('none');
+                typeInto(bubble, t('none'), null, log);
                 showDebug(turn);
                 return null;
               }
@@ -507,10 +565,12 @@
               }
               // The best passage goes into the chat straight away (retrieval, top-k = 1)...
               fillTop1(bubble, results[0]);
+              top1Row = bubble.parentNode;
               bubble.classList.remove('chat-bubble--pending');
               trace.add({ label: 'Retrieval answer · top-k=1', detail: 'Best passage shown in the chat: ' + results[0].title });
               // ...then the chosen model writes the grounded answer in a second message.
-              bubble = addMessage(log, t('generating'), 'assistant');
+              bubble = addMessage(log, '', 'assistant');
+              typeInto(bubble, t('generating'), null, log);
               bubble.classList.add('chat-bubble--pending');
               return writeReply(turn, 'Generate answer · ' + modelLabel, sources);
             });
@@ -521,20 +581,21 @@
           throw err;
         })
         .catch(function () {
+          if (rec) rec.fail();
           trace.badge('ERROR', 'is-idle');
-          bubble.textContent = t('error');
+          typeInto(bubble, t('error'), null, log);
         })
         .then(finish);
 
       // Previous flow (always retrieve), used only while the backend has no /turn endpoint.
       function legacyAsk() {
         var sources = [];
-        bubble.textContent = t('thinking');
+        typeInto(bubble, t('thinking'), null, log);
         return post('/search', { query: text, top_k: Math.max(k, 3), trace: true }, signal)
           .then(function (data) { return trace.play(data.trace || [], data.ms).then(function () { return data; }); })
           .then(function (data) {
             var results = data.results || [];
-            if (!results.length) { trace.badge('DONE', 'is-done'); bubble.textContent = t('none'); return null; }
+            if (!results.length) { trace.badge('DONE', 'is-done'); typeInto(bubble, t('none'), null, log); return null; }
             sources = results.slice(0, k);
             if (model === 'retrieval') {
               trace.badge('DONE', 'is-done');
@@ -543,7 +604,8 @@
             }
             fillTop1(bubble, results[0]);
             bubble.classList.remove('chat-bubble--pending');
-            bubble = addMessage(log, t('writing'), 'assistant');
+            bubble = addMessage(log, '', 'assistant');
+            typeInto(bubble, t('writing'), null, log);
             bubble.classList.add('chat-bubble--pending');
             trace.badge('GENERATION', 'is-generation');
             return post('/answer', { query: text, ids: results.map(function (r) { return r.id; }), top_k: k, model: model, temperature: temperature() }, signal)

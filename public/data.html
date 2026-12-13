@@ -63,6 +63,7 @@
 
     <nav class="dt-tabs" role="tablist" aria-label="Data sections">
       <button type="button" role="tab" id="tab-t801" aria-controls="panel-t801" aria-selected="true">T-801 conversations <span class="dt-count" data-count="t801">0</span></button>
+      <button type="button" role="tab" id="tab-taught" aria-controls="panel-taught" aria-selected="false" tabindex="-1">Taught answers <span class="dt-count" data-count="taught">0</span></button>
       <button type="button" role="tab" id="tab-blog" aria-controls="panel-blog" aria-selected="false" tabindex="-1">Blog community <span class="dt-count" data-count="blog">0</span></button>
     </nav>
 
@@ -84,6 +85,7 @@
           <option value="">Every path</option>
           <option value="template">Template (Hi, who are you…)</option>
           <option value="grounded_rag">Search + answer</option>
+          <option value="taught">Taught answer</option>
           <option value="contextual">Follow-up</option>
           <option value="direct_llm">Chat (no search)</option>
           <option value="none">Nothing found</option>
@@ -92,8 +94,10 @@
         <input type="text" id="f-ip" placeholder="IP" aria-label="Filter by IP" inputmode="decimal">
         <label class="dt-date"><span>From</span><input type="date" id="f-from"></label>
         <label class="dt-date"><span>To</span><input type="date" id="f-to"></label>
+        <label class="dt-check"><input type="checkbox" id="f-mine"> <span>Hide my panel questions</span></label>
         <button type="button" class="dt-btn" id="f-clear">Clear</button>
-        <button type="button" class="dt-btn dt-btn-strong" id="f-csv">⬇ CSV</button>
+        <button type="button" class="dt-btn dt-btn-strong" id="f-csv" title="The rows shown, one line each (trajectory as step names)">⬇ CSV</button>
+        <button type="button" class="dt-btn dt-btn-strong" id="f-json" title="The rows shown with the full trajectory: every step, time, detail and top matches">⬇ JSON</button>
       </div>
 
       <div class="dt-table-wrap">
@@ -101,9 +105,31 @@
           <thead><tr><th>Time</th><th>Visitor</th><th>Question</th><th>Answer</th><th>Path</th><th>Model</th><th class="num">Reply</th></tr></thead>
           <tbody></tbody>
         </table>
-        <p class="dt-empty" id="t801-empty">No questions yet. T-801 does not keep a log yet; the prompt in <code>docs/prompts/data-page.md</code> switches it on.</p>
+        <p class="dt-empty" id="t801-empty">No questions yet. Every question asked in the chat button or on the AI Twin page is saved here with its trajectory, for 90 days.</p>
       </div>
       <div class="dt-pager" id="t801-pager"></div>
+    </section>
+
+    <!-- ===== Taught answers ===== -->
+    <section class="dt-panel" id="panel-taught" role="tabpanel" aria-labelledby="tab-taught" hidden>
+      <div class="dt-source" data-source="taught"><span class="dt-dot"></span><span class="dt-source-text">Checking taught answers…</span></div>
+      <p class="dt-note">T-801 checks these <strong>before it searches</strong>: when a visitor's question has the same words or the same meaning
+        as one of the questions here (similarity 0.93 or more), it gives your answer at once, with no search and no language model.
+        Write a few wordings of each question to catch more of them. Changes reach T-801 within about 2 minutes.
+        Teach from a conversation (open it, then ✎ Teach T-801) or start a new one here.</p>
+      <div class="dt-filters">
+        <input type="search" id="k-text" placeholder="Search questions and answers" aria-label="Search taught answers">
+        <button type="button" class="dt-btn dt-btn-strong" id="k-new">+ New answer</button>
+        <button type="button" class="dt-btn" id="k-json">⬇ JSON</button>
+        <label class="dt-btn dt-file">⬆ Import JSON<input type="file" id="k-import" accept="application/json,.json" hidden></label>
+      </div>
+      <div class="dt-table-wrap">
+        <table class="dt-table" id="taught-table">
+          <thead><tr><th>Questions</th><th>Answer</th><th>Updated</th><th>Used</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="dt-empty">Nothing taught yet.</p>
+      </div>
     </section>
 
     <!-- ===== Blog community ===== -->
@@ -171,6 +197,25 @@
   <dialog class="dt-dialog" id="dt-detail" aria-labelledby="dt-detail-title">
     <div class="dt-dialog-head"><h2 id="dt-detail-title">Conversation</h2><button type="button" class="dt-x" id="dt-detail-close" aria-label="Close">×</button></div>
     <div class="dt-dialog-body" id="dt-detail-body"></div>
+  </dialog>
+
+  <dialog class="dt-dialog" id="dt-teach" aria-labelledby="dt-teach-title">
+    <form method="dialog" id="dt-teach-form">
+      <div class="dt-dialog-head"><h2 id="dt-teach-title">Teach T-801</h2><button type="button" class="dt-x" id="dt-teach-close" aria-label="Close">×</button></div>
+      <div class="dt-dialog-body dt-form">
+        <label><span>Questions <small>one per line: the question and other ways to ask it</small></span>
+          <textarea id="t-questions" rows="4" required maxlength="3600"></textarea></label>
+        <label><span>Answer <small>what T-801 says, exactly as written here</small></span>
+          <textarea id="t-answer" rows="7" required maxlength="4000"></textarea></label>
+        <label><span>Note <small>only for you</small></span><input type="text" id="t-note" maxlength="300"></label>
+        <label class="dt-check"><input type="checkbox" id="t-on" checked> <span>Switched on (T-801 uses it)</span></label>
+        <p class="dt-form-from" id="t-from" hidden></p>
+        <div class="dt-form-actions">
+          <button type="button" class="dt-btn" id="t-cancel">Cancel</button>
+          <button type="submit" class="dt-btn dt-btn-strong" id="t-save">Save</button>
+        </div>
+      </div>
+    </form>
   </dialog>
 
   <script src="site.js"></script>

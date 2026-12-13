@@ -33,7 +33,7 @@ from rag import config as rag_config
 from rag.retrieve import search as rag_search, chunks_by_id as rag_chunks_by_id
 from rag.answer import answer as rag_answer
 from rag.mcp_server import router as mcp_router
-from rag import agent as t801_agent, router as t801_router
+from rag import agent as t801_agent, router as t801_router, taught as t801_taught
 
 MODEL_NAME = "llama-3.3-70b-versatile"
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
@@ -129,6 +129,7 @@ def health():
             "rag_index": rag_config.DB_PATH.exists(), "use_llm": rag_config.USE_LLM,
             "embeddings": "local" if rag_config.LOCAL_EMBED else "space" if rag_config.REMOTE_EMBED else "off",
             "llm_url_set": bool(rag_config.LLM_URL),
+            "taught_answers": t801_taught.status(),
             "router": {"semantic_vectors": "cached" if not t801_router.vectors_stale() else "stale",
                        "policy": {k: v for k, v in t801_router.POLICY.items() if k != "supported_languages"}}}
 

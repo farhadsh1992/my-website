@@ -11,6 +11,7 @@
 //   /api/research               Researcher table rows edited in the panel (worker/research.js)
 //   /api/panel/approve/status   browser waiting for the Mac app to approve a panel login (worker/device.js)
 //   /api/panel/device/pending, /api/panel/device/decide   the webiste_panel Mac app (worker/device.js)
+//   /api/log/t801, /api/data/t801, /api/data/taught, /api/t801/taught   T-801 log and taught answers (worker/t801_log.js)
 import { pageId, TOGGLED, PANEL_ONLY } from './pages.js';
 import * as gallery from './gallery.js';
 import * as research from './research.js';
@@ -18,6 +19,7 @@ import * as panel from './panel.js';
 import * as settings from './site_settings.js';
 import * as session from './session.js';
 import * as device from './device.js';
+import * as t801log from './t801_log.js';
 
 function pick(mod, method) {
   if (method === 'GET' || method === 'HEAD') return mod.onRequestGet;
@@ -81,6 +83,11 @@ async function handle(request, env, ctx) {
     if (path === '/api/panel/approve/status') return request.method === 'GET' ? device.onStatus({ request, env }) : notAllowed();
     if (path === '/api/panel/device/pending') return request.method === 'GET' ? device.onDevicePending({ request, env }) : notAllowed();
     if (path === '/api/panel/device/decide') return request.method === 'POST' ? device.onDeviceDecide({ request, env }) : notAllowed();
+
+    if (path === '/api/log/t801') return request.method === 'POST' ? t801log.onLog({ request, env }) : notAllowed();
+    if (path === '/api/data/t801') return request.method === 'GET' ? t801log.onDataGet({ request, env }) : request.method === 'POST' ? t801log.onDataPost({ request, env }) : notAllowed();
+    if (path === '/api/data/taught') return request.method === 'GET' ? t801log.onTaughtGet({ request, env }) : request.method === 'POST' ? t801log.onTaughtPost({ request, env }) : notAllowed();
+    if (path === '/api/t801/taught') return request.method === 'GET' || request.method === 'HEAD' ? t801log.onTaughtPublic({ env }) : notAllowed();
 
     if (path === '/api/pages') return settings.onRequestPages({ env });
 
