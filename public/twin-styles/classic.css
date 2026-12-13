@@ -113,10 +113,9 @@ html[data-theme="light"][data-twin-layout="classic"] body.twin-page .chat-form .
 html[data-twin-layout="classic"] .twin-settings-dialog,
 html[data-twin-layout="classic"] body.twin-page .twin-info { border-radius: 12px; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 24px 60px #00000059; }
 
-/* house colours: the band in both house colours with the scarf stripes (as the CV's Classic header) */
+/* house colours: the band in both house colours (as the CV's Classic header) */
 html[data-twin-layout="classic"]:is([data-site-color="gryffindor"], [data-site-color="hufflepuff"], [data-site-color="ravenclaw"], [data-site-color="slytherin"]) body.twin-page .cv-header--centered {
-  background-image: var(--house-stripes-r), linear-gradient(110deg, var(--tw-hero) 0%, var(--tw-hero) 52%, color-mix(in srgb, var(--h2) 55%, var(--tw-hero)) 100%);
-  background-size: 110px 110px, 100% 100%; background-position: right top, 0 0; background-repeat: no-repeat;
+  background-image: linear-gradient(110deg, var(--tw-hero) 0%, var(--tw-hero) 52%, color-mix(in srgb, var(--h2) 55%, var(--tw-hero)) 100%);
 }
 
 @media (max-width: 760px) {
