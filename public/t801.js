@@ -42,6 +42,7 @@
   var REACTIONS = ['happy', 'laughing', 'angry'];
   var reducedMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
+  var privacyNote = null;   // the short note under the chat: questions are saved with the IP for 90 days
   var T = {
     open: { en: 'Chat with T801', pt: 'Conversar com o T801', nl: 'Chat met T801', de: 'Mit T801 chatten', fr: 'Discuter avec T801', it: 'Chatta con T801', es: 'Chatear con T801' },
     close: { en: 'Close', pt: 'Fechar', nl: 'Sluiten', de: 'Schließen', fr: 'Fermer', it: 'Chiudi', es: 'Cerrar' },
@@ -84,6 +85,15 @@
     // same text as the AI Twin page when the model cannot write: the passages are shown instead
     noModelList: { en: "The language model isn't available right now, so here are the most relevant passages from the website:", pt: 'O modelo de linguagem não está disponível neste momento; eis os excertos mais relevantes do site:', nl: 'Het taalmodel is nu niet beschikbaar; dit zijn de meest relevante passages van de website:', de: 'Das Sprachmodell ist gerade nicht verfügbar, hier sind die passendsten Textstellen der Website:', fr: "Le modèle de langage n'est pas disponible pour l'instant ; voici les passages les plus pertinents du site :", it: 'Il modello linguistico non è disponibile al momento; ecco i passaggi più pertinenti del sito:', es: 'El modelo de lenguaje no está disponible ahora; estos son los pasajes más relevantes del sitio:' },
     noModel: { en: "The language model isn't available right now; the passage above is the best match.", pt: 'O modelo de linguagem não está disponível agora; o excerto acima é o mais relevante.', nl: 'Het taalmodel is nu niet beschikbaar; de passage hierboven past het best.', de: 'Das Sprachmodell ist gerade nicht verfügbar; die Textstelle oben passt am besten.', fr: "Le modèle de langage n'est pas disponible pour l'instant ; le passage ci-dessus est le plus pertinent.", it: 'Il modello linguistico non è disponibile ora; il passaggio sopra è il più pertinente.', es: 'El modelo de lenguaje no está disponible ahora; el pasaje de arriba es el más relevante.' },
+    privacy: {
+      en: 'Questions and answers are saved with your IP address for up to 90 days to improve T801. To have them deleted, email farhadsh1992@gmail.com.',
+      pt: 'As perguntas e respostas são guardadas com o seu endereço IP até 90 dias para melhorar o T801. Para as apagar, escreva para farhadsh1992@gmail.com.',
+      nl: 'Vragen en antwoorden worden tot 90 dagen met je IP-adres bewaard om T801 te verbeteren. Laten verwijderen? Mail farhadsh1992@gmail.com.',
+      de: 'Fragen und Antworten werden mit Ihrer IP-Adresse bis zu 90 Tage gespeichert, um T801 zu verbessern. Löschung per E-Mail an farhadsh1992@gmail.com.',
+      fr: 'Les questions et réponses sont conservées avec votre adresse IP jusqu’à 90 jours pour améliorer T801. Pour les faire supprimer, écrivez à farhadsh1992@gmail.com.',
+      it: 'Domande e risposte vengono salvate con il tuo indirizzo IP fino a 90 giorni per migliorare T801. Per cancellarle, scrivi a farhadsh1992@gmail.com.',
+      es: 'Las preguntas y respuestas se guardan con tu dirección IP hasta 90 días para mejorar T801. Para borrarlas, escribe a farhadsh1992@gmail.com.'
+    },
     retrieval: { en: 'Retrieval (fast)', pt: 'Recuperação (rápido)', nl: 'Retrieval (snel)', de: 'Retrieval (schnell)', fr: 'Récupération (rapide)', it: 'Recupero (veloce)', es: 'Recuperación (rápido)' },
     modelPick: { en: 'Answer with', pt: 'Responder com', nl: 'Antwoorden met', de: 'Antworten mit', fr: 'Répondre avec', it: 'Rispondi con', es: 'Responder con' },
     sources: { en: 'Sources', pt: 'Fontes', nl: 'Bronnen', de: 'Quellen', fr: 'Sources', it: 'Fonti', es: 'Fuentes' },
@@ -342,6 +352,8 @@
     panel.appendChild(head);
     panel.appendChild(log);
     panel.appendChild(form);
+    privacyNote = el('p', 't801-privacy');
+    panel.appendChild(privacyNote);
     root.appendChild(panel);
     // Computers only: the vertical Trajectory strip at the left of the open chat (see trace below; t801.css).
     traceEl = el('aside', 't801-trace');
@@ -378,6 +390,7 @@
     input.placeholder = t('placeholder');
     input.setAttribute('aria-label', t('placeholder'));
     sendBtn.textContent = t('send');
+    privacyNote.textContent = t('privacy');
     modelPick.options[2].textContent = t('retrieval');
     modelPick.setAttribute('aria-label', t('modelPick'));
     modelPick.title = t('modelPick');
@@ -584,6 +597,11 @@
   // questions (twin-demo.js, window.T801_DEMO) are not logged.
   var MODEL_NAMES = { 'qwen3-1.7b': 'Qwen3 1.7B', 'bitnet-2b': 'BitNet 2B', 'retrieval': 'Retrieval (fast)' };
   window.T801Log = window.T801Log || {
+    // Sent with /turn: when the backend logs (LOG_TOKEN set, rag/turn_log.py) it answers `logged: true` and the
+    // page sends nothing itself.
+    meta: function (client) {
+      return { page: location.pathname.replace(/^\/panel\/?/, '/'), client: client, panel: !!window.SITE_PANEL_PREVIEW };
+    },
     start: function (o) {
       var rec = { question: o.question, client: o.client, lang: o.lang, session: o.session, model: o.model,
         page: location.pathname.replace(/^\/panel\/?/, '/'), panel: !!window.SITE_PANEL_PREVIEW, steps: [],
@@ -608,6 +626,7 @@
           var r = turn.route || {};
           rec.mode = turn.mode || r.response_mode || null; rec.intent = r.intent || ''; rec.found = !!turn.found;
           rec.taught = turn.taught && turn.taught.id || '';
+          if (turn.logged) rec.logged = true;
           if (turn.answer != null) rec.answer = turn.answer;
           rec.sources = (turn.results || []).map(function (c) { return { title: c.title, path: c.path || c.url }; });
         },
@@ -617,7 +636,7 @@
         },
         fail: function () { rec.mode = 'error'; },
         send: function () {
-          if (rec.demo || rec.sent) return;
+          if (rec.demo || rec.sent || rec.logged) return;
           rec.sent = true;
           var answer = rec.answer;
           if (!answer && rec.sources.length && rec.mode !== 'error') answer = 'Passages: ' + rec.sources.map(function (s) { return s.title; }).join('; ');
@@ -1008,7 +1027,7 @@
   // Intent-aware flow: POST /turn routes the message (and searches only if needed), then POST /reply
   // writes the answer with the language model when the route needs one.
   function askAdaptive(question, model, status, signal) {
-    return postJSON('/turn', { message: question, session_id: sessionId(), lang: lang(), top_k: topK(), model: model, trace: true }, signal)
+    return postJSON('/turn', Object.assign({ message: question, session_id: sessionId(), lang: lang(), top_k: topK(), model: model, trace: true }, window.T801Log.meta('chat')), signal)
       .then(function (turn) {
         if (turn.error) { if (curLog) curLog.fail(); removeRow(status); botText(t('error')); trace.add('Failed', turn.error, 'warn'); return 'sad'; }
         if (curLog) curLog.turn(turn);

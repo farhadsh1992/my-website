@@ -502,7 +502,7 @@
           }, function (err) { gen.finish('Failed: ' + err.message, 'warn'); throw err; });
       }
 
-      post('/turn', { message: text, session_id: sessionId(), lang: storedLang(), top_k: k, model: model, trace: true }, signal)
+      post('/turn', Object.assign({ message: text, session_id: sessionId(), lang: storedLang(), top_k: k, model: model, trace: true }, window.T801Log ? window.T801Log.meta('ai-twin') : {}), signal)
         .then(function (turn) {
           if (rec) { if (turn.error) rec.fail(); else rec.turn(turn); }
           var steps = turn.trace || [];

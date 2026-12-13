@@ -570,3 +570,9 @@ dialog.dt-dialog[open] {
   .t8-draft.is-editing .t8-draft-bubble { font-size: 16px !important; }
   .t801-input, #chat-input { font-size: 16px !important; }
 }
+
+/* Privacy note under both chats (t801.js .t801-privacy, ai-twin.html .twin-privacy): questions are saved with the
+   IP address for 90 days (worker/t801_log.js). Small and quiet, in the chat's own text colour. */
+.t801 .t801-privacy { margin: 0; padding: 4px 12px 7px; font-size: 10.5px; line-height: 1.35; opacity: .62; text-align: center; }
+.twin-page .twin-privacy { max-width: 46rem; margin: 6px auto 0; padding: 0 10px; font-size: .7rem; line-height: 1.4; opacity: .62; text-align: center; overflow-wrap: anywhere; }
+.t801-privacy, .twin-privacy { overflow-wrap: anywhere; }

@@ -22,7 +22,7 @@ from dotenv import load_dotenv
 
 load_dotenv(override=True)
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from openai import OpenAI
@@ -33,7 +33,7 @@ from rag import config as rag_config
 from rag.retrieve import search as rag_search, chunks_by_id as rag_chunks_by_id
 from rag.answer import answer as rag_answer
 from rag.mcp_server import router as mcp_router
-from rag import agent as t801_agent, router as t801_router, taught as t801_taught
+from rag import agent as t801_agent, router as t801_router, taught as t801_taught, turn_log as t801_log
 
 MODEL_NAME = "llama-3.3-70b-versatile"
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
@@ -79,6 +79,9 @@ class TurnRequest(BaseModel):
     top_k: int = rag_config.DEFAULT_TOP_K
     model: Optional[str] = None       # "qwen3-1.7b" | "bitnet-2b" | "retrieval" (no LLM)
     trace: bool = False               # include the step-by-step record (router + retrieval)
+    page: Optional[str] = None        # for the conversation log: the page it was asked on (/ai-twin, /cv, …)
+    client: Optional[str] = None      # "ai-twin" | "chat" (the chat button)
+    panel: bool = False               # asked from Farhad's own panel (the Data page can hide these)
 
 
 class ReplyRequest(BaseModel):
@@ -130,6 +133,7 @@ def health():
             "embeddings": "local" if rag_config.LOCAL_EMBED else "space" if rag_config.REMOTE_EMBED else "off",
             "llm_url_set": bool(rag_config.LLM_URL),
             "taught_answers": t801_taught.status(),
+            "conversation_log": "backend (LOG_TOKEN set)" if t801_log.enabled() else "browser",
             "router": {"semantic_vectors": "cached" if not t801_router.vectors_stale() else "stale",
                        "policy": {k: v for k, v in t801_router.POLICY.items() if k != "supported_languages"}}}
 
@@ -241,14 +245,25 @@ def ask_endpoint(req: SearchRequest):
 
 
 @app.post("/turn")
-def turn_endpoint(req: TurnRequest):
+def turn_endpoint(req: TurnRequest, request: Request):
     """First half of a T-801 turn (fast): intent routing, and retrieval only when it is needed.
     Returns the route, a direct answer (templates) or the passages, and needs_reply when /reply
-    should write the answer with the language model."""
+    should write the answer with the language model. With LOG_TOKEN set, the finished turn is logged
+    for the Data page from here (rag/turn_log.py) and `logged: true` tells the page not to log it itself."""
+    logging_on = t801_log.enabled()
     try:
-        return t801_agent.turn(req.message, req.session_id, req.lang, req.top_k, req.model, req.trace)
+        out = t801_agent.turn(req.message, req.session_id, req.lang, req.top_k, req.model, req.trace or logging_on)
     except FileNotFoundError as err:
-        return {"error": str(err), "found": False, "results": []}
+        out = {"error": str(err), "found": False, "results": []}
+    if logging_on:
+        try:
+            t801_log.after_turn(out, req, request)
+        except Exception as err:
+            print(f"T-801 log skipped: {err}", file=sys.stderr)
+        if not req.trace:
+            out.pop("trace", None)
+        out["logged"] = True
+    return out
 
 
 @app.post("/reply")
@@ -257,10 +272,15 @@ def reply_endpoint(req: ReplyRequest):
     if req.mode not in ("grounded_rag", "contextual", "direct_llm"):
         return {"error": "mode must be grounded_rag, contextual or direct_llm", "found": False, "sources": []}
     try:
-        return t801_agent.reply(req.message, req.mode, req.ids, req.session_id, req.turn_id, req.top_k,
-                                req.model, req.temperature)
+        out = t801_agent.reply(req.message, req.mode, req.ids, req.session_id, req.turn_id, req.top_k,
+                               req.model, req.temperature)
     except FileNotFoundError as err:
-        return {"error": str(err), "found": False, "sources": []}
+        out = {"error": str(err), "found": False, "sources": []}
+    try:
+        t801_log.after_reply(out, req)
+    except Exception as err:
+        print(f"T-801 log skipped: {err}", file=sys.stderr)
+    return out
 
 
 @app.post("/answer")

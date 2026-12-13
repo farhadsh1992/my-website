@@ -3,6 +3,9 @@
 //   POST /api/log/t801       one finished conversation, sent by the chats in the browser (public/t801.js,
 //                            public/ai-twin.js) after the answer: question, answer, path, model, the whole trajectory.
 //                            The Worker adds time, IP, country and browser. Same-origin only, a few per minute per IP.
+//                            With the Worker secret LOG_TOKEN set, it is sent by the T-801 backend instead
+//                            (farhad_digital_twin/rag/turn_log.py, Bearer LOG_TOKEN, IP and browser in the body)
+//                            and browser posts are refused, so visitors cannot add fake rows.
 //                            Stored in KV CV_SETTINGS as t801log:<newest-first key>, kept 90 days (KV expiry).
 //   GET  /api/data/t801      the log, newest first (panel login)            → { items: [Conversation] }
 //   POST /api/data/t801      { action: 'delete', ids } | { action: 'delete-ip', ip }  (panel login)
@@ -53,24 +56,41 @@ function cleanSources(list) {
   }).filter((s) => s.title);
 }
 
+// Same length and every character compared, so the time taken does not leak the token.
+function sameToken(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
 export async function onLog({ request, env }) {
   if (!env.CV_SETTINGS) return json({ error: 'no storage' }, 503);
   const url = new URL(request.url);
-  const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== url.host) return json({ error: 'wrong origin' }, 403);
-  const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || '';
-  if (tooMany(ip || 'unknown')) return json({ error: 'slow down' }, 429);
+  const auth = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  // With the Worker secret LOG_TOKEN set, only the T-801 backend (same token in Render) may log: it sends the
+  // visitor's IP and browser in the body. Without it, the chats log from the browser (same-origin, rate-limited).
+  const fromBackend = !!env.LOG_TOKEN && sameToken(auth, env.LOG_TOKEN);
+  if (env.LOG_TOKEN && !fromBackend) return json({ error: 'logged by the backend' }, auth ? 401 : 403);
+  let ip;
+  if (!fromBackend) {
+    const origin = request.headers.get('origin');
+    if (origin && new URL(origin).host !== url.host) return json({ error: 'wrong origin' }, 403);
+    ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || '';
+    if (tooMany(ip || 'unknown')) return json({ error: 'slow down' }, 429);
+  }
   const text = await request.text();
   if (text.length > 64000) return json({ error: 'too large' }, 413);
   let b;
   try { b = JSON.parse(text); } catch { return json({ error: 'bad json' }, 400); }
+  if (fromBackend) ip = cut(b.ip, 64);
   const question = cut(b.question, 500).trim();
   if (!question) return json({ error: 'no question' }, 400);
   const now = Date.now();
   const id = String(9999999999999 - now).padStart(13, '0') + '-' + Math.random().toString(36).slice(2, 8);
   const row = {
-    id, ts: new Date(now).toISOString(), ip, country: cut(request.cf && request.cf.country, 4),
-    ua: cut(request.headers.get('user-agent'), 200), lang: cut(b.lang, 5), session: cut(b.session, 40),
+    id, ts: new Date(now).toISOString(), ip, country: fromBackend ? cut(b.country, 4) : cut(request.cf && request.cf.country, 4),
+    ua: cut(fromBackend ? b.ua : request.headers.get('user-agent'), 200), lang: cut(b.lang, 5), session: cut(b.session, 40),
     page: cut(b.page, 120), client: b.client === 'ai-twin' ? 'ai-twin' : 'chat', panel: !!b.panel,
     question, answer: cut(b.answer, 4000) || null, mode: cut(b.mode, 20) || 'error', intent: cut(b.intent, 40),
     model: cut(b.model, 40), found: !!b.found, reply_ms: num(b.reply_ms), taught: cut(b.taught, 40) || undefined,
