@@ -545,7 +545,7 @@ html[dir="rtl"] .sm-toggle { bottom: 88px; }
 dialog.port-lightbox[open],
 dialog.twin-info[open], dialog.twin-settings-dialog[open],
 dialog.dt-dialog[open] {
-  animation: honey-spread .8s cubic-bezier(.22, .85, .3, 1) backwards;   /* nothing kept after it ends (no clip-path left behind) */
+  animation: honey-spread .45s cubic-bezier(.22, .85, .3, 1) backwards;   /* nothing kept after it ends (no clip-path left behind) */
   transform-origin: var(--hp-x, 50%) var(--hp-y, 50%);
 }
 .t801 .t801-panel { --hp-x: 100%; --hp-y: 100%; }   /* out of the chat button, bottom right */
