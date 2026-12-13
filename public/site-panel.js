@@ -181,8 +181,9 @@
     '<span><b class="cvp-mnav-state">Active</b><small>A bar over the CV sections on phones: ☰ lists every section, and the wheel in the middle shows the section you are in — drag it up or down to move to another one. Switch to Mobile to try it in the phone frame.</small></span></label>' +
     '</fieldset>' +
     '<fieldset class="cvp-dl cvp-compose" hidden><legend>Writing on phones</legend>' +
-    '<label class="cvp-switch"><input type="checkbox" role="switch" class="cvp-compose-box"><span class="cvp-switch-track" aria-hidden="true"></span>' +
-    '<span><b class="cvp-compose-state">Active</b><small>On phones, tapping “Ask me” opens a message box right in the chat: the question is written there, letter by letter, and sent with its ➤; the “Ask me” bar hides while the keyboard is up. Off: the usual “Ask me” bar. Switch to Mobile to try it in the phone frame.</small></span></label>' +
+    '<label><input type="radio" name="cvp-compose" value="bar"> <span><b>Ask bar</b><small>The usual “Ask me” bar under the chat.</small></span></label>' +
+    '<label><input type="radio" name="cvp-compose" value="box"> <span><b>Message box</b><small>A tap on “Ask me” opens a message box right in the chat; the question is written there and sent with its ➤. The bar hides while the keyboard is up.</small></span></label>' +
+    '<label><input type="radio" name="cvp-compose" value="inline"> <span><b>In the chat</b><small>No bar under the chat: the “Ask me” box and Send sit in the chat, right after the last message. Switch to Mobile to try it in the phone frame.</small></span></label>' +
     '</fieldset>' +
     '<fieldset class="cvp-dl cvp-banner" hidden><legend>Banner (top of the blog)</legend>' +
     '<label><input type="checkbox" name="bar"> <span><b>Show the banner menu bar</b><small>Flags · Physics · Deep learning · Play animation. Off: visitors cannot switch or pause.</small></span></label>' +
@@ -294,7 +295,7 @@
     if (frameReady && frame && picks.mobile) frame.contentWindow.postMessage({ type: 'site-look', style: picks.mobile.style, color: picks.mobile.color, mode: modeOf(picks.mobile) }, location.origin);
     if (frameReady && frame && state && state.sections) frame.contentWindow.postMessage({ type: 'cv-sections', sections: state.sections }, location.origin);
     if (frameReady && frame && state && typeof state.mnav === 'boolean') frame.contentWindow.postMessage({ type: 'cv-mnav', on: state.mnav }, location.origin);
-    if (frameReady && frame && state && typeof state.compose === 'boolean') frame.contentWindow.postMessage({ type: 'twin-compose', on: state.compose }, location.origin);
+    if (frameReady && frame && state && state.compose != null) frame.contentWindow.postMessage({ type: 'twin-compose', on: state.compose }, location.origin);
   }
 
   // ---- Style and colour grids ----
@@ -843,18 +844,18 @@
   }
   // AI Twin only: on phones the question is written right in the chat (state.compose, window.twinCompose in ai-twin.js).
   var composeSet = box.querySelector('.cvp-compose');
-  var composeBox = box.querySelector('.cvp-compose-box');
   function showCompose() {
-    if (!state || typeof state.compose !== 'boolean') return;
+    if (!state || state.compose == null) return;
     composeSet.hidden = false;
-    composeBox.checked = state.compose;
-    box.querySelector('.cvp-compose-state').textContent = state.compose ? 'Active — write in the chat' : 'Inactive — the “Ask me” bar';
-    if (window.twinCompose) window.twinCompose.set(state.compose);
+    var m = state.compose === false ? 'bar' : state.compose === true ? 'box' : state.compose;
+    [].forEach.call(composeSet.querySelectorAll('input[name="cvp-compose"]'), function (r) { r.checked = r.value === m; });
+    if (window.twinCompose) window.twinCompose.set(m);
     sendToPhone();
   }
-  composeBox.addEventListener('change', function () {
-    var on = composeBox.checked;
-    send({ compose: on }, on ? 'On phones the question is now written right in the chat.' : 'On phones the question is written in the “Ask me” bar again.').then(showCompose);
+  composeSet.addEventListener('change', function (e) {
+    var m = e.target && e.target.value;
+    if (!m) return;
+    send({ compose: m }, 'Saved: phones now write ' + { bar: 'in the “Ask me” bar.', box: 'in a message box in the chat.', inline: 'in the “Ask me” box inside the chat.' }[m]).then(showCompose);
   });
   mnavBox.addEventListener('change', function () {
     var on = mnavBox.checked;

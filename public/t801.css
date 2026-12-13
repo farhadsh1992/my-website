@@ -553,3 +553,20 @@ dialog.dt-dialog[open] {
   .t801 .t801-panel:not([hidden]), .project-modal.is-open .project-modal-dialog, dialog.port-lightbox[open],
   dialog.twin-info[open], dialog.twin-settings-dialog[open], dialog.dt-dialog[open] { animation: none; }
 }
+.t801-ctl-compose-text { margin: 0 0 4px; font-size: 11.5px; line-height: 1.4; opacity: .75; }
+
+/* Phones, "In the chat": the "Ask me" box and Send sit in the chat after the last message (.t8-ask-inline, moved
+   into the log by T801Compose), no bar under the chat. 16px text so iPhone Safari does not zoom in. */
+.t801-log > .t801-form.t8-ask-inline, .chat-log > .chat-form.t8-ask-inline,
+#chat-log > form.t8-ask-inline {
+  display: flex; gap: 8px; align-items: center; flex: none; margin: 4px 0 2px; padding: 6px;
+  border: 1.5px dashed color-mix(in srgb, currentColor 35%, transparent); border-radius: 16px;
+  background: color-mix(in srgb, currentColor 5%, transparent); position: static; box-shadow: none;
+}
+.t8-ask-inline input { flex: 1; min-width: 0; font-size: 16px !important; }
+.t8-ask-inline button[type="submit"] { flex: none; align-self: stretch; height: auto; min-height: 44px; }
+/* iPhone: anything you type in is 16px, so Safari does not zoom the page in */
+@media (max-width: 640px) {
+  .t8-draft.is-editing .t8-draft-bubble { font-size: 16px !important; }
+  .t801-input, #chat-input { font-size: 16px !important; }
+}

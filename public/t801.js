@@ -688,23 +688,35 @@
   };
   var ring = null;
 
-  // ---- Writing in the chat (both chats; t801.css .t8-draft). Every size: what is typed in the "Ask me" box shows at
-  // once as your next message, in a dashed box at the end of the chat; it disappears when the box is emptied and turns
-  // into the real message on Send. Phones (≤640px), when switched on in the panel (KV compose:<page>, default on):
-  // tapping "Ask me" opens that box for writing right in the chat, the "Ask me" bar hides while the keyboard is up,
-  // and the box's own ➤ (or Enter) sends it. window.T801Compose(o) with o = { form, input, send, log, scope,
-  // row(text) → { row, bubble } } → { setDirect(on) }.
+  // ---- Writing a question on phones (both chats; t801.css .t8-draft / .t8-ask-inline). Three ways, chosen per chat in
+  // the panel (KV compose:<page> = bar | box | inline, default box; window.T801Compose(o).setMode(mode)):
+  //   bar     the usual "Ask me" bar under the chat;
+  //   box     a tap on "Ask me" opens a message box right in the chat to write in (its own ➤, Enter sends) and the
+  //           bar hides while the keyboard is up;
+  //   inline  no bar under the chat: the "Ask me" box and Send sit in the chat itself, right after the last message.
+  // On every size (and in bar mode) what is typed in "Ask me" also shows at once as your next message, in a dashed box
+  // at the end of the chat; it disappears when emptied and turns into the real message on Send (not in inline mode,
+  // where the box is already in the chat). iPhone: a text box under 16px makes Safari zoom the page in and leave it
+  // zoomed, so the boxes are 16px and the page gets maximum-scale=1 (Safari still lets people pinch-zoom).
+  // o = { form, input, send, log, scope, row(text) → { row, bubble } }.
+  (function noIosZoom() {
+    if (!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))) return;
+    var m = document.querySelector('meta[name="viewport"]');
+    if (m && !/maximum-scale/.test(m.content)) m.content += ', maximum-scale=1';
+  })();
   window.T801Compose = window.T801Compose || function (o) {
     var phone = window.matchMedia ? matchMedia('(max-width: 640px)') : { matches: false };
-    var direct = true, draft = null, editing = false;
-    function useDirect() { return direct && phone.matches; }
+    var mode = 'box', draft = null, editing = false;
+    var home = { parent: o.form.parentNode, next: o.form.nextSibling };   // where the bar lives
+    function useBox() { return mode === 'box' && phone.matches; }
+    function useInline() { return mode === 'inline' && phone.matches; }
     function ensure() {
       if (!draft) {
         draft = o.row('');
         draft.row.classList.add('t8-draft');
         var b = draft.bubble;
         b.classList.add('t8-draft-bubble');
-        b.addEventListener('click', function () { if (useDirect() && !editing) edit(); });
+        b.addEventListener('click', function () { if (useBox() && !editing) edit(); });
         b.addEventListener('input', function () {
           if (!editing) return;
           o.input.value = b.innerText.replace(/\n+$/, '');
@@ -739,7 +751,7 @@
     function mirror() {
       if (editing) return;
       var text = o.input.value;
-      if (!text.trim()) { drop(); return; }
+      if (!text.trim() || useInline()) { drop(); return; }
       ensure().bubble.textContent = text;
       keepVisible();
     }
@@ -761,7 +773,7 @@
         d.send.style.backgroundImage = sc.backgroundImage;
         d.send.style.color = sc.color;
       }
-      b.focus();
+      b.focus({ preventScroll: true });
       try {
         var r = document.createRange(); r.selectNodeContents(b); r.collapse(false);
         var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
@@ -789,26 +801,55 @@
       if (b === document.activeElement) b.blur();
       if (o.form.requestSubmit) o.form.requestSubmit(); else if (o.send) o.send.click();
     }
+    // inline mode: the form sits in the chat after the last message (kept last whenever a message is added)
+    var keepLast = window.MutationObserver ? new MutationObserver(function () {
+      if (useInline() && o.form.parentNode === o.log && o.log.lastElementChild !== o.form) {
+        var had = document.activeElement === o.input;
+        o.log.appendChild(o.form);
+        if (had) o.input.focus({ preventScroll: true });
+        keepVisible();
+      }
+    }) : null;
+    function placeForm() {
+      if (useInline()) {
+        if (o.form.parentNode !== o.log || o.log.lastElementChild !== o.form) o.log.appendChild(o.form);
+        o.form.classList.add('t8-ask-inline');
+        o.scope.classList.add('t8-inline');
+        if (keepLast) keepLast.observe(o.log, { childList: true });
+        keepVisible();
+      } else {
+        if (keepLast) keepLast.disconnect();
+        o.form.classList.remove('t8-ask-inline');
+        o.scope.classList.remove('t8-inline');
+        if (o.form.parentNode !== home.parent) home.parent.insertBefore(o.form, home.next && home.next.parentNode === home.parent ? home.next : null);
+      }
+    }
     o.input.addEventListener('input', mirror);
     o.form.addEventListener('submit', function () {
       if (editing) return;
       drop();
       setTimeout(mirror, 0);          // a question that was not sent (T-801 still busy) keeps its box
     }, true);
-    // phones: a tap on "Ask me" opens the box in the chat instead of the bar (touchend keeps the keyboard request
+    // box mode: a tap on "Ask me" opens the box in the chat instead of the bar (touchend keeps the keyboard request
     // inside the tap, so iOS shows the keyboard for the box)
-    o.input.addEventListener('touchend', function (e) { if (useDirect()) { e.preventDefault(); edit(); } }, { passive: false });
-    o.input.addEventListener('focus', function () { if (useDirect() && !editing) edit(); });
-    if (window.visualViewport) visualViewport.addEventListener('resize', function () { if (editing) keepVisible(); });
+    o.input.addEventListener('touchend', function (e) { if (useBox()) { e.preventDefault(); edit(); } }, { passive: false });
+    o.input.addEventListener('focus', function () { if (useBox() && !editing) edit(); });
+    if (window.visualViewport) visualViewport.addEventListener('resize', function () { if (editing || (useInline() && document.activeElement === o.input)) keepVisible(); });
+    if (phone.addEventListener) phone.addEventListener('change', placeForm);
+    function setMode(m) {
+      mode = m === 'bar' || m === 'inline' ? m : 'box';
+      o.scope.classList.toggle('t8-compose-direct', mode === 'box');
+      if (mode !== 'box' && editing) { if (draft) draft.bubble.blur(); stopEdit(); }
+      placeForm();
+      mirror();
+    }
     return {
-      setDirect: function (on) {
-        direct = on !== false;
-        o.scope.classList.toggle('t8-compose-direct', direct);
-        if (!direct && editing) { if (draft) draft.bubble.blur(); stopEdit(); mirror(); }
-      }
+      setMode: setMode,
+      setDirect: function (v) { setMode(v === true ? 'box' : v === false ? 'bar' : v); }   // older boolean setting
     };
   };
   var compose = null;
+  function composeMode(v) { return v === false ? 'bar' : v === true || v == null ? 'box' : v; }
 
 
 
@@ -1202,7 +1243,7 @@
     root.hidden = off && !PANEL;
     // Trajectory strip: visitors see it only when switched on; the panel always shows it (marked hidden when off)
     root.classList.toggle('t801--trace', st.trace === true || PANEL);
-    if (compose) compose.setDirect(st.compose !== false);
+    if (compose) compose.setMode(composeMode(st.compose));
     root.classList.toggle('t801--trace-off', st.trace !== true && PANEL);
   }
   function loadLook() {
@@ -1233,8 +1274,12 @@
       '<div class="t801-ctl-head"><strong>Chatbot Control Panel</strong><small>T-801 on every page</small></div>' +
       '<label class="t801-ctl-switch"><input type="checkbox" class="t801-ctl-vis"><span class="t801-ctl-track" aria-hidden="true"></span><span class="t801-ctl-vis-text"></span></label>' +
       '<label class="t801-ctl-switch"><input type="checkbox" class="t801-ctl-trace"><span class="t801-ctl-track" aria-hidden="true"></span><span class="t801-ctl-trace-text"></span></label>' +
-      '<label class="t801-ctl-switch"><input type="checkbox" class="t801-ctl-compose"><span class="t801-ctl-track" aria-hidden="true"></span><span class="t801-ctl-compose-text"></span></label>' +
       '<div class="t801-ctl-sizes" role="group" aria-label="Size"><button type="button" data-size="web">Website</button><button type="button" data-size="mobile">Mobile</button></div>' +
+      '<p class="t801-ctl-label">Writing on phones</p>' +
+      '<div class="t801-ctl-sizes t801-ctl-compose" role="group" aria-label="Writing on phones"><button type="button" data-compose="bar" title="The usual Ask me bar under the chat">Ask bar</button>' +
+      '<button type="button" data-compose="box" title="A tap on Ask me opens a message box in the chat to write in; the bar hides with the keyboard">Message box</button>' +
+      '<button type="button" data-compose="inline" title="No bar under the chat: the Ask me box and Send sit right after the last message">In the chat</button></div>' +
+      '<p class="t801-ctl-compose-text"></p>' +
       '<p class="t801-ctl-label">Style</p><div class="t801-ctl-grid t801-ctl-styles"></div>' +
       '<p class="t801-ctl-label">Colour <small class="t801-ctl-own"></small></p><div class="t801-ctl-grid t801-ctl-colors"></div>' +
       '<p class="t801-ctl-msg" role="status"></p>';
@@ -1243,7 +1288,6 @@
     var msg = ctl.querySelector('.t801-ctl-msg');
     var vis = ctl.querySelector('.t801-ctl-vis');
     var tr = ctl.querySelector('.t801-ctl-trace');
-    var cp = ctl.querySelector('.t801-ctl-compose');
     function say(t) { msg.textContent = t; }
     function draw() {
       var st = lookState;
@@ -1253,8 +1297,9 @@
       ctl.querySelector('.t801-ctl-vis-text').textContent = vis.checked ? 'Active — shown to visitors' : 'Inactive — hidden from visitors';
       tr.checked = st.trace === true;
       ctl.querySelector('.t801-ctl-trace-text').textContent = tr.checked ? 'Trajectory beside the chat — shown on computers' : 'Trajectory beside the chat — hidden from visitors';
-      cp.checked = st.compose !== false;
-      ctl.querySelector('.t801-ctl-compose-text').textContent = cp.checked ? 'Write in the chat on phones — on (no "Ask me" bar with the keyboard)' : 'Write in the chat on phones — off (the "Ask me" bar)';
+      var cm = composeMode(st.compose);
+      [].forEach.call(ctl.querySelectorAll('[data-compose]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.compose === cm)); });
+      ctl.querySelector('.t801-ctl-compose-text').textContent = { bar: 'The usual “Ask me” bar under the chat.', box: 'A tap on “Ask me” opens a message box in the chat; the bar hides with the keyboard.', inline: 'No bar under the chat: “Ask me” and Send sit right after the last message.' }[cm];
       [].forEach.call(ctl.querySelectorAll('[data-size]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.size === size)); });
       var own = OWN.indexOf(cur.style) >= 0;
       ctl.querySelector('.t801-ctl-own').textContent = own ? '(this style keeps its own colours)' : '';
@@ -1287,11 +1332,9 @@
       if (!b || b.disabled || !lookState) return;
       var cur = lookState.looks[size];
       if (b.dataset.size) { size = b.dataset.size; draw(); say(''); return; }
+      if (b.dataset.compose) { send({ compose: b.dataset.compose }, 'Saved: phones now write ' + { bar: 'in the “Ask me” bar.', box: 'in a message box in the chat.', inline: 'in the “Ask me” box inside the chat.' }[b.dataset.compose]); return; }
       if (b.dataset.style) send({ look: { size: size, style: b.dataset.style, color: cur.color } }, 'Saved: visitors on ' + (size === 'web' ? 'computers' : 'phones') + ' see this style.');
       if (b.dataset.color) send({ look: { size: size, style: cur.style, color: b.dataset.color } }, 'Saved: visitors on ' + (size === 'web' ? 'computers' : 'phones') + ' see this colour.');
-    });
-    cp.addEventListener('change', function () {
-      send({ compose: cp.checked }, cp.checked ? 'On phones the question is now written right in the chat.' : 'On phones the question is written in the "Ask me" bar again.');
     });
     tr.addEventListener('change', function () {
       send({ trace: tr.checked }, tr.checked ? 'Visitors on computers see the Trajectory beside the chat.' : 'The Trajectory is hidden from visitors (still shown here).');

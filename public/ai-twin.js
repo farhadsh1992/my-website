@@ -381,8 +381,8 @@
     var input = document.getElementById('chat-input');
     var modelSelect = document.getElementById('model-select');
     var sendBtn = form && form.querySelector('button[type="submit"]');
-    // Writing in the chat (window.T801Compose, t801.js): the "Ask me" text shows as a box at the end of the chat; on
-    // phones, when switched on in /panel/ai-twin (KV compose:ai-twin), the question is written right there.
+    // Writing a question (window.T801Compose, t801.js): the "Ask me" text shows as a box at the end of the chat; on
+    // phones /panel/ai-twin chooses the Ask bar, a message box in the chat, or the Ask box inside the chat (KV compose:ai-twin).
     var compose = window.T801Compose && log && form && input ? window.T801Compose({ form: form, input: input, send: sendBtn, log: log,
       scope: log.closest('.chat-widget') || log.parentNode,
       row: function (text) { var b = addMessage(log, text, 'user'); return { row: b.parentNode, bubble: b }; } }) : null;

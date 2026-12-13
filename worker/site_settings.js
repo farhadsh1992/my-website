@@ -14,9 +14,10 @@
 //                                          a time, turned left/right) for 'web', 'mobile' or 'both' (KV "sections:<page>")
 //                            { trace: true|false }  T-801 chatbot only: the vertical Trajectory strip beside the open chat on
 //                                          computers, shown to visitors or not (KV "trace:t801" = on|off, default off)
-//                            { compose: true|false }  T-801 chatbot and AI Twin: on phones the question is written right
-//                                          in the chat, in a message box (the "Ask me" bar hides while the keyboard
-//                                          is up) (KV "compose:<page>" = on|off, default on)
+//                            { compose: 'bar'|'box'|'inline' }  T-801 chatbot and AI Twin, how phones write a question:
+//                                          the usual "Ask me" bar, a message box in the chat (the bar hides while the
+//                                          keyboard is up), or the "Ask me" box and Send inside the chat after the last
+//                                          message (KV "compose:<page>", default box; the older on/off = box/bar)
 //                            { mnav: true|false }  CV only: the section menu on phones (☰ list + wheel of section names,
 //                                          public/cv-mnav.js) shown to visitors or not (KV "mnav:<page>" = on|off)
 // GET  /api/pages            -> { "<page>": true|false } for the pages with `toggle` (public: site.js hides menu links)
@@ -110,7 +111,10 @@ async function readState(env, id) {
   }
   if (P.sections) state.sections = await readSections(env, id);
   if (P.trace) state.trace = (env.CV_SETTINGS ? await env.CV_SETTINGS.get('trace:' + id) : null) === 'on';
-  if (P.compose) state.compose = (env.CV_SETTINGS ? await env.CV_SETTINGS.get('compose:' + id) : null) !== 'off';
+  if (P.compose) {
+    const c = env.CV_SETTINGS ? await env.CV_SETTINGS.get('compose:' + id) : null;
+    state.compose = c === 'off' || c === 'bar' ? 'bar' : c === 'inline' ? 'inline' : 'box';
+  }
   if (P.mnav) state.mnav = (env.CV_SETTINGS ? await env.CV_SETTINGS.get('mnav:' + id) : null) !== 'off';
   if (P.content) {
     const clean = CLEAN_CONTENT[P.content];
@@ -213,8 +217,9 @@ export async function onRequestPost({ request, env, page }) {
   }
   if ('compose' in body) {
     if (!P.compose) return json({ error: 'This page has no chat.' }, 400);
-    if (typeof body.compose !== 'boolean') return json({ error: 'compose needs true or false.' }, 400);
-    await env.CV_SETTINGS.put('compose:' + page, body.compose ? 'on' : 'off');
+    const c = body.compose === true ? 'box' : body.compose === false ? 'bar' : body.compose;
+    if (!['bar', 'box', 'inline'].includes(c)) return json({ error: 'compose needs bar, box or inline.' }, 400);
+    await env.CV_SETTINGS.put('compose:' + page, c);
   }
   if ('mnav' in body) {
     if (!P.mnav) return json({ error: 'This page has no section menu.' }, 400);
