@@ -63,6 +63,13 @@ function page(title, inner, status = 200, extraHeaders = {}, cls = '') {
   a.box b { font-size: 1.1rem; } a.box span { color: #c4d2e3; font-size: .88rem; }
   a.box small { color: #9fb0c6; font-size: .8rem; } a.box em { margin-top: auto; padding-top: 8px; color: #7fb4ff; font: 12px/1 ui-monospace, Menlo, monospace; }
   a.box.site { background: #3d7ddb1f; border-style: dashed; }
+  .mcp { margin: 18px 0 0; padding: 16px 18px; border-radius: 18px; background: #ffffff0a; border: 1px solid #ffffff1f; text-align: left; }
+  .mcp h2 { margin: 0 0 4px; font-size: 1.05rem; } .mcp p { margin: 0 0 10px; font-size: .86rem; }
+  .mcp-url { display: flex; gap: 8px; align-items: center; } .mcp-url code { flex: 1; min-width: 0; overflow-x: auto; padding: 8px 10px; border-radius: 10px; background: #0b1220; border: 1px solid #ffffff2e; font: 13px/1.4 ui-monospace, Menlo, monospace; white-space: nowrap; }
+  .mcp-url button { width: auto; margin: 0; padding: 8px 16px; }
+  .mcp ul { gap: 10px; }
+  .mcp li { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; background: #ffffff08; border: 1px solid #ffffff14; font-size: .84rem; color: #c4d2e3; }
+  .mcp li b { color: #eef4fb; font-size: .95rem; } .mcp-tools code { color: #a7d0ff; font: 12px/1.6 ui-monospace, Menlo, monospace; }
   .foot { margin: 16px 0 0; font-size: .85rem; color: #9fb0c6; } .foot a { color: #a7d0ff; }
   .foot select { margin: 0 4px; padding: 3px 6px; border-radius: 8px; border: 1px solid #ffffff2e; background: #0b1220; color: inherit; font: inherit; }
 </style></head><body><main class="card ${cls}">${inner}</main></body></html>`;
@@ -105,6 +112,22 @@ function notSetUp() {
   return page('Control Panel', '<h1>Control Panel</h1><p>The Control Panel is not set up yet: the KV binding CV_SETTINGS or the secret PANEL_PASSWORD is missing on the Cloudflare Worker.</p>', 503);
 }
 
+// MCP servers (farhad_digital_twin/rag/mcp_server.py): one for the blog, one for the other pages
+const MCP_BASE = 'https://my-website-1pap.onrender.com';
+const MCP_SERVERS = [
+  ['Blog', '/mcp', 'Posts and lessons', ['search_blog', 'list_blog_posts']],
+  ['CV and projects', '/mcp/site', 'The CV page and My Projects', ['search_profile', 'search_cv', 'search_projects', 'list_projects']],
+];
+
+function mcpBox() {
+  return `<section class="mcp" aria-labelledby="mcp-title"><h2 id="mcp-title">MCP servers</h2>` +
+    `<p>For AI tools (Claude, apps): Streamable HTTP, read-only, no key. The Render server sleeps when idle, so the first request can take up to a minute.</p>` +
+    `<ul>${MCP_SERVERS.map(([name, path, what, tools]) => `<li><b>${esc(name)}</b><span>${esc(what)}</span>` +
+      `<div class="mcp-url"><code>${esc(MCP_BASE + path)}</code><button type="button" class="mcp-copy">Copy</button></div>` +
+      `<div class="mcp-tools">${tools.map((t) => `<code>${esc(t)}</code>`).join(' · ')}</div></li>`).join('')}</ul></section>` +
+    `<script>document.querySelectorAll('.mcp-copy').forEach((btn) => btn.addEventListener('click', () => { navigator.clipboard.writeText(btn.previousElementSibling.textContent).then(() => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500); }); }));</script>`;
+}
+
 function indexPage(minutes) {
   const blurb = { cv: 'Colour style and schedule', blog: 'Colour style and schedule', home: 'The start page', 'my-projects': 'Project cards', 'ai-twin': 'T-801 chat', researcher: 'Research table', 'image-gallery': 'Photo gallery' };
   const items = Object.entries(PAGES).filter(([, p]) => !p.widget).map(([id, p]) =>
@@ -112,6 +135,7 @@ function indexPage(minutes) {
     `<small>${p.styles.length ? p.styles.length + ' of ' + STYLES.length + ' styles · ' + p.colors.filter((c) => c !== 'own').length + ' of ' + (COLORS.length - 1) + ' colours' : 'no styles built yet'}</small><em>/panel/${id}</em></a></li>`).join('');
   return page('Control Panel', `<h1>Control Panel</h1><p>Choose a page. Its menu links stay in the Control Panel. Each page has a style and a colour for computers and one for phones.</p><ul class="boxes">${items}` +
     `<li><a class="box site" href="/"><b>Public website</b><span>farhadshad.com, as visitors see it</span><small>leaves panel mode</small><em>/</em></a></li></ul>` +
+    mcpBox() +
     `<p class="foot"><label>Auto-lock after <select class="panel-lock-min" aria-label="Auto-lock after">` +
     LOCK_CHOICES.map((n) => `<option value="${n}"${n === minutes ? ' selected' : ''}>${n} min</option>`).join('') +
     `</select> idle</label> <span class="panel-lock-left"></span> · <a href="/panel?logout">Lock now</a></p>` +
